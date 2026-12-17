@@ -1,0 +1,467 @@
+{
+  "entries": [
+    {
+      "id": "dnd-2024:class:fighter",
+      "type": "class",
+      "name": {
+        "en": "Fighter",
+        "de": "Kämpfer"
+      },
+      "data": {
+        "hitDie": 10,
+        "savingThrows": ["str", "con"]
+      },
+      "progression": {
+        "track": "level",
+        "max": 20,
+        "steps": [
+          {
+            "at": 1,
+            "choices": [
+              {
+                "id": "skills",
+                "type": "pick",
+                "count": 2,
+                "grantAs": "proficiency",
+                "from": {
+                  "types": ["skill"],
+                  "ids": ["dnd-2024:skill:athletics", "dnd-2024:skill:insight", "dnd-2024:skill:perception"]
+                }
+              }
+            ]
+          },
+          {
+            "at": 4,
+            "choices": [
+              {
+                "id": "feat-4",
+                "type": "pick",
+                "count": 1,
+                "from": {
+                  "types": ["feat"]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dnd-2024:class:wizard",
+      "type": "class",
+      "name": {
+        "en": "Wizard",
+        "de": "Magier"
+      },
+      "data": {
+        "hitDie": 6,
+        "savingThrows": ["int", "wis"]
+      }
+    },
+    {
+      "id": "dnd-2024:armor:leather",
+      "type": "armor",
+      "name": {
+        "en": "Leather Armor",
+        "de": "Lederrüstung"
+      },
+      "data": {
+        "category": "light",
+        "baseArmorClass": 11
+      }
+    },
+    {
+      "id": "dnd-2024:armor:scale-mail",
+      "type": "armor",
+      "name": {
+        "en": "Scale Mail",
+        "de": "Schuppenpanzer"
+      },
+      "data": {
+        "category": "medium",
+        "baseArmorClass": 14
+      }
+    },
+    {
+      "id": "dnd-2024:armor:chain-mail",
+      "type": "armor",
+      "name": {
+        "en": "Chain Mail",
+        "de": "Kettenpanzer"
+      },
+      "data": {
+        "category": "heavy",
+        "baseArmorClass": 16
+      }
+    },
+    {
+      "id": "dnd-2024:armor:shield",
+      "type": "armor",
+      "name": {
+        "en": "Shield",
+        "de": "Schild"
+      },
+      "data": {
+        "category": "shield",
+        "armorClassBonus": 2
+      }
+    },
+    {
+      "id": "dnd-2024:skill:athletics",
+      "type": "skill",
+      "name": {
+        "en": "Athletics",
+        "de": "Athletik"
+      },
+      "data": {
+        "ability": "str"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:insight",
+      "type": "skill",
+      "name": {
+        "en": "Insight",
+        "de": "Motiv erkennen"
+      },
+      "data": {
+        "ability": "wis"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:perception",
+      "type": "skill",
+      "name": {
+        "en": "Perception",
+        "de": "Wahrnehmung"
+      },
+      "data": {
+        "ability": "wis"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:religion",
+      "type": "skill",
+      "name": {
+        "en": "Religion",
+        "de": "Religion"
+      },
+      "data": {
+        "ability": "int"
+      }
+    },
+    {
+      "id": "dnd-2024:feat:magic-initiate-cleric",
+      "type": "feat",
+      "name": {
+        "en": "Magic Initiate (Cleric)",
+        "de": "Magieeingeweihter (Kleriker)"
+      },
+      "tags": ["origin"]
+    },
+    {
+      "id": "dnd-2024:tool:calligraphers-supplies",
+      "type": "tool",
+      "name": {
+        "en": "Calligrapher's Supplies",
+        "de": "Kalligrafiewerkzeug"
+      }
+    },
+    {
+      "id": "dnd-2024:item:book-prayers",
+      "type": "item",
+      "name": {
+        "en": "Book (Prayers)",
+        "de": "Buch (Gebete)"
+      }
+    },
+    {
+      "id": "dnd-2024:item:holy-symbol",
+      "type": "item",
+      "name": {
+        "en": "Holy Symbol",
+        "de": "Heiliges Symbol"
+      }
+    },
+    {
+      "id": "dnd-2024:item:parchment",
+      "type": "item",
+      "name": {
+        "en": "Parchment",
+        "de": "Pergament"
+      }
+    },
+    {
+      "id": "dnd-2024:item:robe",
+      "type": "item",
+      "name": {
+        "en": "Robe",
+        "de": "Robe"
+      }
+    },
+    {
+      "id": "dnd-2024:background:acolyte",
+      "type": "background",
+      "name": {
+        "en": "Acolyte",
+        "de": "Tempeldiener"
+      },
+      "choices": [
+        {
+          "id": "ability-scores",
+          "type": "assign",
+          "label": {
+            "en": "Ability Scores",
+            "de": "Attributswerte"
+          },
+          "targets": ["int", "wis", "cha"],
+          "patterns": [
+            [2, 1],
+            [1, 1, 1]
+          ],
+          "mode": "add"
+        },
+        {
+          "id": "equipment",
+          "type": "pick",
+          "label": {
+            "en": "Equipment",
+            "de": "Ausrüstung"
+          },
+          "count": 1,
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "en": "Package A",
+                "de": "Paket A"
+              },
+              "grants": [
+                {
+                  "type": "entry",
+                  "entry": "dnd-2024:tool:calligraphers-supplies"
+                },
+                {
+                  "type": "entry",
+                  "entry": "dnd-2024:item:book-prayers"
+                },
+                {
+                  "type": "entry",
+                  "entry": "dnd-2024:item:holy-symbol"
+                },
+                {
+                  "type": "entry",
+                  "entry": "dnd-2024:item:parchment",
+                  "quantity": 10
+                },
+                {
+                  "type": "entry",
+                  "entry": "dnd-2024:item:robe"
+                },
+                {
+                  "type": "currency",
+                  "currency": "gp",
+                  "amount": 8
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "label": {
+                "en": "50 GP",
+                "de": "50 GM"
+              },
+              "grants": [
+                {
+                  "type": "currency",
+                  "currency": "gp",
+                  "amount": 50
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "grants": [
+        {
+          "type": "entry",
+          "entry": "dnd-2024:feat:magic-initiate-cleric"
+        },
+        {
+          "type": "entry",
+          "entry": "dnd-2024:skill:insight",
+          "as": "proficiency"
+        },
+        {
+          "type": "entry",
+          "entry": "dnd-2024:skill:religion",
+          "as": "proficiency"
+        },
+        {
+          "type": "entry",
+          "entry": "dnd-2024:tool:calligraphers-supplies",
+          "as": "proficiency"
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:weapon:longsword",
+      "type": "weapon",
+      "name": {
+        "en": "Longsword",
+        "de": "Langschwert"
+      },
+      "rolls": [
+        {
+          "id": "attack",
+          "type": "attack",
+          "stat": "str",
+          "proficient": true,
+          "damage": [
+            {
+              "id": "damage",
+              "type": "damage",
+              "dice": "1d8",
+              "stat": "str",
+              "damageType": "slashing"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sheet": {
+    "sections": [
+      {
+        "id": "abilities",
+        "label": {
+          "en": "Abilities",
+          "de": "Attribute"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "str",
+            "widget": "stat",
+            "bind": "values.str"
+          },
+          {
+            "id": "dex",
+            "widget": "stat",
+            "bind": "values.dex"
+          },
+          {
+            "id": "con",
+            "widget": "stat",
+            "bind": "values.con"
+          },
+          {
+            "id": "int",
+            "widget": "stat",
+            "bind": "values.int"
+          },
+          {
+            "id": "wis",
+            "widget": "stat",
+            "bind": "values.wis"
+          },
+          {
+            "id": "cha",
+            "widget": "stat",
+            "bind": "values.cha"
+          }
+        ]
+      },
+      {
+        "id": "defense",
+        "label": {
+          "en": "Defense",
+          "de": "Verteidigung"
+        },
+        "fields": [
+          {
+            "id": "armor-class",
+            "widget": "number",
+            "bind": "values.armorClass",
+            "label": {
+              "en": "Armor Class",
+              "de": "Rüstungsklasse"
+            }
+          },
+          {
+            "id": "hit-points",
+            "widget": "resource",
+            "bind": "resources.hitPoints"
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "label": {
+        "en": "Create a character",
+        "de": "Charakter erstellen"
+      },
+      "kind": "create",
+      "steps": [
+        {
+          "id": "class",
+          "label": {
+            "en": "Class",
+            "de": "Klasse"
+          },
+          "kind": "select-entry",
+          "entries": {
+            "types": ["class"]
+          }
+        },
+        {
+          "id": "background",
+          "label": {
+            "en": "Background",
+            "de": "Hintergrund"
+          },
+          "kind": "select-entry",
+          "entries": {
+            "types": ["background"]
+          }
+        },
+        {
+          "id": "abilities",
+          "label": {
+            "en": "Ability Scores",
+            "de": "Attributswerte"
+          },
+          "kind": "values",
+          "values": ["str", "dex", "con", "int", "wis", "cha"]
+        },
+        {
+          "id": "choices",
+          "label": {
+            "en": "Choices",
+            "de": "Auswahl"
+          },
+          "kind": "choices"
+        },
+        {
+          "id": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "kind": "review"
+        }
+      ]
+    }
+  ],
+  "theme": {
+    "tokens": {
+      "accent": {
+        "dark": "#e5484d",
+        "light": "#ce2c31"
+      }
+    }
+  }
+}

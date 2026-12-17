@@ -1,0 +1,16 @@
+{
+  "name": "@dm-tool/system-dnd-2024",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../tooling/build-system-plugin.ts .",
+    "typecheck": "node ../../../node_modules/typescript-7/bin/tsc -p .",
+    "test": "node ../../../tooling/build-system-plugin.ts . && vitest run"
+  },
+  "devDependencies": {
+    "@dm-tool/system-api": "*",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

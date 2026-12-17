@@ -1,0 +1,949 @@
+[
+  {
+    "name": "fighter level 1, leather armor",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 16,
+        "dex": 12,
+        "con": 14,
+        "int": 10,
+        "wis": 12,
+        "cha": 8
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:armor:leather",
+          "as": "equipped"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 16,
+        "strModifier": 3,
+        "dex": 12,
+        "dexModifier": 1,
+        "con": 14,
+        "conModifier": 2,
+        "int": 10,
+        "intModifier": 0,
+        "wis": 12,
+        "wisModifier": 1,
+        "cha": 8,
+        "chaModifier": -1,
+        "proficiencyBonus": 2,
+        "armorClass": 12
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 12
+        }
+      }
+    }
+  },
+  {
+    "name": "fighter level 5, chain mail and shield",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 5,
+      "values": {
+        "str": 16,
+        "dex": 12,
+        "con": 14,
+        "int": 10,
+        "wis": 12,
+        "cha": 8
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:armor:chain-mail",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:armor:shield",
+          "as": "equipped"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 16,
+        "strModifier": 3,
+        "dex": 12,
+        "dexModifier": 1,
+        "con": 14,
+        "conModifier": 2,
+        "int": 10,
+        "intModifier": 0,
+        "wis": 12,
+        "wisModifier": 1,
+        "cha": 8,
+        "chaModifier": -1,
+        "proficiencyBonus": 3,
+        "armorClass": 18
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 44
+        }
+      }
+    }
+  },
+  {
+    "name": "fighter level 20, scale mail caps dex at 2",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 20,
+      "values": {
+        "str": 16,
+        "dex": 18,
+        "con": 14,
+        "int": 10,
+        "wis": 12,
+        "cha": 8
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:armor:scale-mail",
+          "as": "equipped"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 16,
+        "strModifier": 3,
+        "dex": 18,
+        "dexModifier": 4,
+        "con": 14,
+        "conModifier": 2,
+        "int": 10,
+        "intModifier": 0,
+        "wis": 12,
+        "wisModifier": 1,
+        "cha": 8,
+        "chaModifier": -1,
+        "proficiencyBonus": 6,
+        "armorClass": 16
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 164
+        }
+      }
+    }
+  },
+  {
+    "name": "wizard level 1, no armor",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 8,
+        "dex": 14,
+        "con": 12,
+        "int": 16,
+        "wis": 13,
+        "cha": 10
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:wizard"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 8,
+        "strModifier": -1,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 12,
+        "conModifier": 1,
+        "int": 16,
+        "intModifier": 3,
+        "wis": 13,
+        "wisModifier": 1,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 2,
+        "armorClass": 12
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 7
+        }
+      }
+    }
+  },
+  {
+    "name": "wizard level 9, no armor and shield",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 9,
+      "values": {
+        "str": 8,
+        "dex": 14,
+        "con": 12,
+        "int": 16,
+        "wis": 13,
+        "cha": 10
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:wizard"
+        },
+        {
+          "id": "dnd-2024:armor:shield",
+          "as": "equipped"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 8,
+        "strModifier": -1,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 12,
+        "conModifier": 1,
+        "int": 16,
+        "intModifier": 3,
+        "wis": 13,
+        "wisModifier": 1,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 4,
+        "armorClass": 14
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 47
+        }
+      }
+    }
+  },
+  {
+    "name": "wizard level 4, very low scores keep at least 1 hit point per level",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 4,
+      "values": {
+        "str": 3,
+        "dex": 3,
+        "con": 1,
+        "int": 8,
+        "wis": 8,
+        "cha": 8
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:wizard"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 3,
+        "strModifier": -4,
+        "dex": 3,
+        "dexModifier": -4,
+        "con": 1,
+        "conModifier": -5,
+        "int": 8,
+        "intModifier": -1,
+        "wis": 8,
+        "wisModifier": -1,
+        "cha": 8,
+        "chaModifier": -1,
+        "proficiencyBonus": 2,
+        "armorClass": 6
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 4
+        }
+      }
+    }
+  },
+  {
+    "name": "attack hits",
+    "operation": "resolveRoll",
+    "seed": 2,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "attack",
+        "stat": "str",
+        "proficient": true,
+        "bonus": 1
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 5,
+        "values": {
+          "str": 16,
+          "dex": 12,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 8
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "advantage": "none"
+      },
+      "target": {
+        "armorClass": 16
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": 21,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 14,
+          "kept": true
+        }
+      ],
+      "outcome": "success",
+      "details": {
+        "natural": 14
+      }
+    }
+  },
+  {
+    "name": "attack misses",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "attack",
+        "stat": "str",
+        "proficient": true,
+        "bonus": 1
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 5,
+        "values": {
+          "str": 16,
+          "dex": 12,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 8
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "advantage": "none"
+      },
+      "target": {
+        "armorClass": 16
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": 15,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 8,
+          "kept": true
+        }
+      ],
+      "outcome": "failure",
+      "details": {
+        "natural": 8
+      }
+    }
+  },
+  {
+    "name": "attack natural 20 is a critical hit",
+    "operation": "resolveRoll",
+    "seed": 21,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "attack",
+        "stat": "str",
+        "proficient": true,
+        "bonus": 1
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 5,
+        "values": {
+          "str": 16,
+          "dex": 12,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 8
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "advantage": "none"
+      },
+      "target": {
+        "armorClass": 16
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": 27,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 20,
+          "kept": true
+        }
+      ],
+      "outcome": "critical-success",
+      "details": {
+        "natural": 20
+      }
+    }
+  },
+  {
+    "name": "attack natural 1 always misses",
+    "operation": "resolveRoll",
+    "seed": 4,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "attack",
+        "stat": "str",
+        "proficient": true,
+        "bonus": 1
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 5,
+        "values": {
+          "str": 16,
+          "dex": 12,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 8
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "advantage": "none"
+      },
+      "target": {
+        "armorClass": 1
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": 8,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 1,
+          "kept": true
+        }
+      ],
+      "outcome": "critical-failure",
+      "details": {
+        "natural": 1
+      }
+    }
+  },
+  {
+    "name": "attack with advantage",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "attack",
+        "stat": "str",
+        "proficient": true,
+        "bonus": 1
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 5,
+        "values": {
+          "str": 16,
+          "dex": 12,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 8
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "advantage": "advantage"
+      },
+      "target": {
+        "armorClass": 16
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": 21,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 8,
+          "kept": false
+        },
+        {
+          "sides": 20,
+          "value": 14,
+          "kept": true
+        }
+      ],
+      "outcome": "success",
+      "details": {
+        "natural": 14
+      }
+    }
+  },
+  {
+    "name": "attack with disadvantage",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "attack",
+        "stat": "str",
+        "proficient": true,
+        "bonus": 1
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 5,
+        "values": {
+          "str": 16,
+          "dex": 12,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 8
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "advantage": "disadvantage"
+      },
+      "target": {
+        "armorClass": 16
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": 15,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 8,
+          "kept": true
+        },
+        {
+          "sides": 20,
+          "value": 14,
+          "kept": false
+        }
+      ],
+      "outcome": "failure",
+      "details": {
+        "natural": 8
+      }
+    }
+  },
+  {
+    "name": "saving throw, proficient (fighter con)",
+    "operation": "resolveRoll",
+    "seed": 2,
+    "input": {
+      "roll": {
+        "id": "save",
+        "type": "save",
+        "stat": "con",
+        "difficulty": 15
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 5,
+        "values": {
+          "str": 16,
+          "dex": 12,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 8
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "advantage": "none"
+      }
+    },
+    "expected": {
+      "type": "save",
+      "total": 19,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 14,
+          "kept": true
+        }
+      ],
+      "outcome": "success",
+      "details": {
+        "natural": 14
+      }
+    }
+  },
+  {
+    "name": "saving throw, not proficient (fighter wis)",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "save",
+        "type": "save",
+        "stat": "wis",
+        "difficulty": 15
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 5,
+        "values": {
+          "str": 16,
+          "dex": 12,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 8
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "advantage": "none"
+      }
+    },
+    "expected": {
+      "type": "save",
+      "total": 9,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 8,
+          "kept": true
+        }
+      ],
+      "outcome": "failure",
+      "details": {
+        "natural": 8
+      }
+    }
+  },
+  {
+    "name": "acolyte adds +2 wis and +1 int to the ability scores",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 8,
+        "dex": 14,
+        "con": 12,
+        "int": 15,
+        "wis": 13,
+        "cha": 10
+      },
+      "choices": {
+        "dnd-2024:background:acolyte#ability-scores": {
+          "assign": {
+            "wis": 2,
+            "int": 1
+          }
+        },
+        "dnd-2024:background:acolyte#equipment": {
+          "options": ["b"]
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:wizard"
+        },
+        {
+          "id": "dnd-2024:background:acolyte"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 8,
+        "strModifier": -1,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 12,
+        "conModifier": 1,
+        "int": 16,
+        "intModifier": 3,
+        "wis": 15,
+        "wisModifier": 2,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 2,
+        "armorClass": 12
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 7
+        }
+      }
+    }
+  },
+  {
+    "name": "acolyte choices that fit the patterns have no issues",
+    "operation": "validateChoices",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {},
+      "choices": {
+        "dnd-2024:background:acolyte#ability-scores": {
+          "assign": {
+            "int": 1,
+            "wis": 1,
+            "cha": 1
+          }
+        },
+        "dnd-2024:background:acolyte#equipment": {
+          "options": ["a"]
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:background:acolyte"
+        }
+      ]
+    },
+    "expected": []
+  },
+  {
+    "name": "acolyte reports a wrong assignment and a missing equipment pick",
+    "operation": "validateChoices",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {},
+      "choices": {
+        "dnd-2024:background:acolyte#ability-scores": {
+          "assign": {
+            "str": 2,
+            "wis": 1
+          }
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:background:acolyte"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "choice": "dnd-2024:background:acolyte#ability-scores",
+        "code": "pattern-mismatch"
+      },
+      {
+        "choice": "dnd-2024:background:acolyte#equipment",
+        "code": "missing"
+      }
+    ]
+  },
+  {
+    "name": "longsword damage",
+    "operation": "resolveRoll",
+    "seed": 3,
+    "input": {
+      "roll": {
+        "id": "damage",
+        "type": "damage",
+        "dice": "1d8+3",
+        "damageType": "slashing"
+      }
+    },
+    "expected": {
+      "type": "damage",
+      "total": 6,
+      "dice": [
+        {
+          "sides": 8,
+          "value": 3,
+          "kept": true
+        }
+      ],
+      "outcome": null
+    }
+  },
+  {
+    "name": "an unknown entry is a script error",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "values": {},
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:nope"
+        }
+      ]
+    },
+    "error": "Unknown entry dnd-2024"
+  }
+]
