@@ -40,7 +40,33 @@
         "cha": 8,
         "chaModifier": -1,
         "proficiencyBonus": 2,
-        "armorClass": 12
+        "armorClass": 12,
+        "initiative": 1,
+        "save.str": 5,
+        "save.dex": 1,
+        "save.con": 4,
+        "save.int": 0,
+        "save.wis": 1,
+        "save.cha": -1,
+        "skill.acrobatics": 1,
+        "skill.animalHandling": 1,
+        "skill.arcana": 0,
+        "skill.athletics": 3,
+        "skill.deception": -1,
+        "skill.history": 0,
+        "skill.insight": 1,
+        "skill.intimidation": -1,
+        "skill.investigation": 0,
+        "skill.medicine": 1,
+        "skill.nature": 0,
+        "skill.perception": 1,
+        "skill.performance": -1,
+        "skill.persuasion": -1,
+        "skill.religion": 0,
+        "skill.sleightOfHand": 1,
+        "skill.stealth": 1,
+        "skill.survival": 1,
+        "passive.perception": 11
       },
       "resources": {
         "hitPoints": {
@@ -94,7 +120,33 @@
         "cha": 8,
         "chaModifier": -1,
         "proficiencyBonus": 3,
-        "armorClass": 18
+        "armorClass": 18,
+        "initiative": 1,
+        "save.str": 6,
+        "save.dex": 1,
+        "save.con": 5,
+        "save.int": 0,
+        "save.wis": 1,
+        "save.cha": -1,
+        "skill.acrobatics": 1,
+        "skill.animalHandling": 1,
+        "skill.arcana": 0,
+        "skill.athletics": 3,
+        "skill.deception": -1,
+        "skill.history": 0,
+        "skill.insight": 1,
+        "skill.intimidation": -1,
+        "skill.investigation": 0,
+        "skill.medicine": 1,
+        "skill.nature": 0,
+        "skill.perception": 1,
+        "skill.performance": -1,
+        "skill.persuasion": -1,
+        "skill.religion": 0,
+        "skill.sleightOfHand": 1,
+        "skill.stealth": 1,
+        "skill.survival": 1,
+        "passive.perception": 11
       },
       "resources": {
         "hitPoints": {
@@ -144,7 +196,33 @@
         "cha": 8,
         "chaModifier": -1,
         "proficiencyBonus": 6,
-        "armorClass": 16
+        "armorClass": 16,
+        "initiative": 4,
+        "save.str": 9,
+        "save.dex": 4,
+        "save.con": 8,
+        "save.int": 0,
+        "save.wis": 1,
+        "save.cha": -1,
+        "skill.acrobatics": 4,
+        "skill.animalHandling": 1,
+        "skill.arcana": 0,
+        "skill.athletics": 3,
+        "skill.deception": -1,
+        "skill.history": 0,
+        "skill.insight": 1,
+        "skill.intimidation": -1,
+        "skill.investigation": 0,
+        "skill.medicine": 1,
+        "skill.nature": 0,
+        "skill.perception": 1,
+        "skill.performance": -1,
+        "skill.persuasion": -1,
+        "skill.religion": 0,
+        "skill.sleightOfHand": 4,
+        "skill.stealth": 4,
+        "skill.survival": 1,
+        "passive.perception": 11
       },
       "resources": {
         "hitPoints": {
@@ -190,7 +268,35 @@
         "cha": 10,
         "chaModifier": 0,
         "proficiencyBonus": 2,
-        "armorClass": 12
+        "armorClass": 12,
+        "initiative": 2,
+        "save.str": -1,
+        "save.dex": 2,
+        "save.con": 1,
+        "save.int": 5,
+        "save.wis": 3,
+        "save.cha": 0,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 1,
+        "skill.arcana": 3,
+        "skill.athletics": -1,
+        "skill.deception": 0,
+        "skill.history": 3,
+        "skill.insight": 1,
+        "skill.intimidation": 0,
+        "skill.investigation": 3,
+        "skill.medicine": 1,
+        "skill.nature": 3,
+        "skill.perception": 1,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": 3,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": 1,
+        "passive.perception": 11,
+        "spellSaveDc": 13,
+        "spellAttack": 5
       },
       "resources": {
         "hitPoints": {
@@ -240,7 +346,35 @@
         "cha": 10,
         "chaModifier": 0,
         "proficiencyBonus": 4,
-        "armorClass": 14
+        "armorClass": 14,
+        "initiative": 2,
+        "save.str": -1,
+        "save.dex": 2,
+        "save.con": 1,
+        "save.int": 7,
+        "save.wis": 5,
+        "save.cha": 0,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 1,
+        "skill.arcana": 3,
+        "skill.athletics": -1,
+        "skill.deception": 0,
+        "skill.history": 3,
+        "skill.insight": 1,
+        "skill.intimidation": 0,
+        "skill.investigation": 3,
+        "skill.medicine": 1,
+        "skill.nature": 3,
+        "skill.perception": 1,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": 3,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": 1,
+        "passive.perception": 11,
+        "spellSaveDc": 15,
+        "spellAttack": 7
       },
       "resources": {
         "hitPoints": {
@@ -286,7 +420,35 @@
         "cha": 8,
         "chaModifier": -1,
         "proficiencyBonus": 2,
-        "armorClass": 6
+        "armorClass": 6,
+        "initiative": -4,
+        "save.str": -4,
+        "save.dex": -4,
+        "save.con": -5,
+        "save.int": 1,
+        "save.wis": 1,
+        "save.cha": -1,
+        "skill.acrobatics": -4,
+        "skill.animalHandling": -1,
+        "skill.arcana": -1,
+        "skill.athletics": -4,
+        "skill.deception": -1,
+        "skill.history": -1,
+        "skill.insight": -1,
+        "skill.intimidation": -1,
+        "skill.investigation": -1,
+        "skill.medicine": -1,
+        "skill.nature": -1,
+        "skill.perception": -1,
+        "skill.performance": -1,
+        "skill.persuasion": -1,
+        "skill.religion": -1,
+        "skill.sleightOfHand": -4,
+        "skill.stealth": -4,
+        "skill.survival": -1,
+        "passive.perception": 9,
+        "spellSaveDc": 9,
+        "spellAttack": 1
       },
       "resources": {
         "hitPoints": {
@@ -835,7 +997,35 @@
         "cha": 10,
         "chaModifier": 0,
         "proficiencyBonus": 2,
-        "armorClass": 12
+        "armorClass": 12,
+        "initiative": 2,
+        "save.str": -1,
+        "save.dex": 2,
+        "save.con": 1,
+        "save.int": 5,
+        "save.wis": 4,
+        "save.cha": 0,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 2,
+        "skill.arcana": 3,
+        "skill.athletics": -1,
+        "skill.deception": 0,
+        "skill.history": 3,
+        "skill.insight": 4,
+        "skill.intimidation": 0,
+        "skill.investigation": 3,
+        "skill.medicine": 2,
+        "skill.nature": 3,
+        "skill.perception": 2,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": 5,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": 2,
+        "passive.perception": 12,
+        "spellSaveDc": 13,
+        "spellAttack": 5
       },
       "resources": {
         "hitPoints": {
@@ -906,6 +1096,79 @@
     ]
   },
   {
+    "name": "fighter reports too many class skills",
+    "operation": "validateChoices",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 15,
+        "dex": 14,
+        "con": 13,
+        "int": 8,
+        "wis": 10,
+        "cha": 12
+      },
+      "choices": {
+        "dnd-2024:class:fighter#skills": {
+          "entries": ["dnd-2024:skill:athletics", "dnd-2024:skill:perception", "dnd-2024:skill:history"]
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "choice": "dnd-2024:class:fighter#skills",
+        "code": "count-mismatch",
+        "params": {
+          "min": 2,
+          "max": 2
+        }
+      }
+    ]
+  },
+  {
+    "name": "fighter reports a class skill outside the list",
+    "operation": "validateChoices",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 15,
+        "dex": 14,
+        "con": 13,
+        "int": 8,
+        "wis": 10,
+        "cha": 12
+      },
+      "choices": {
+        "dnd-2024:class:fighter#skills": {
+          "entries": ["dnd-2024:skill:athletics", "dnd-2024:skill:arcana"]
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "choice": "dnd-2024:class:fighter#skills",
+        "code": "not-allowed",
+        "params": {
+          "entries": "dnd-2024:skill:arcana"
+        }
+      }
+    ]
+  },
+  {
     "name": "longsword damage",
     "operation": "resolveRoll",
     "seed": 3,
@@ -945,5 +1208,2594 @@
       ]
     },
     "error": "Unknown entry dnd-2024"
+  },
+  {
+    "name": "PHB fighter level 1: soldier +2 str +1 con, standard array, chain mail and shield",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 15,
+        "dex": 14,
+        "con": 13,
+        "int": 8,
+        "wis": 10,
+        "cha": 12
+      },
+      "choices": {
+        "dnd-2024:background:soldier#ability-scores": {
+          "assign": {
+            "str": 2,
+            "con": 1
+          }
+        },
+        "dnd-2024:class:fighter#skills": {
+          "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:survival"]
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:armor:chain-mail",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:armor:shield",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:weapon:longsword",
+          "as": "equipped"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 17,
+        "strModifier": 3,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 14,
+        "conModifier": 2,
+        "int": 8,
+        "intModifier": -1,
+        "wis": 10,
+        "wisModifier": 0,
+        "cha": 12,
+        "chaModifier": 1,
+        "proficiencyBonus": 2,
+        "armorClass": 18,
+        "initiative": 2,
+        "save.str": 5,
+        "save.dex": 2,
+        "save.con": 4,
+        "save.int": -1,
+        "save.wis": 0,
+        "save.cha": 1,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 0,
+        "skill.arcana": -1,
+        "skill.athletics": 5,
+        "skill.deception": 1,
+        "skill.history": -1,
+        "skill.insight": 0,
+        "skill.intimidation": 3,
+        "skill.investigation": -1,
+        "skill.medicine": 0,
+        "skill.nature": -1,
+        "skill.perception": 2,
+        "skill.performance": 1,
+        "skill.persuasion": 1,
+        "skill.religion": -1,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": 2,
+        "passive.perception": 12
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 12
+        }
+      }
+    }
+  },
+  {
+    "name": "PHB wizard level 1: acolyte +2 int +1 wis, standard array, spell save DC 13 and spell attack +5",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 8,
+        "dex": 12,
+        "con": 13,
+        "int": 15,
+        "wis": 14,
+        "cha": 10
+      },
+      "choices": {
+        "dnd-2024:background:acolyte#ability-scores": {
+          "assign": {
+            "int": 2,
+            "wis": 1
+          }
+        },
+        "dnd-2024:background:acolyte#equipment": {
+          "options": ["b"]
+        },
+        "dnd-2024:class:wizard#skills": {
+          "entries": ["dnd-2024:skill:arcana", "dnd-2024:skill:investigation"]
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:wizard"
+        },
+        {
+          "id": "dnd-2024:background:acolyte"
+        },
+        {
+          "id": "dnd-2024:weapon:dagger",
+          "as": "equipped"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 8,
+        "strModifier": -1,
+        "dex": 12,
+        "dexModifier": 1,
+        "con": 13,
+        "conModifier": 1,
+        "int": 17,
+        "intModifier": 3,
+        "wis": 15,
+        "wisModifier": 2,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 2,
+        "armorClass": 11,
+        "initiative": 1,
+        "save.str": -1,
+        "save.dex": 1,
+        "save.con": 1,
+        "save.int": 5,
+        "save.wis": 4,
+        "save.cha": 0,
+        "skill.acrobatics": 1,
+        "skill.animalHandling": 2,
+        "skill.arcana": 5,
+        "skill.athletics": -1,
+        "skill.deception": 0,
+        "skill.history": 3,
+        "skill.insight": 4,
+        "skill.intimidation": 0,
+        "skill.investigation": 5,
+        "skill.medicine": 2,
+        "skill.nature": 3,
+        "skill.perception": 2,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": 5,
+        "skill.sleightOfHand": 1,
+        "skill.stealth": 1,
+        "skill.survival": 2,
+        "passive.perception": 12,
+        "spellSaveDc": 13,
+        "spellAttack": 5
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 7
+        }
+      }
+    }
+  },
+  {
+    "name": "fighter level 8 raises con by 2 with the ability score improvement feat",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 8,
+      "values": {
+        "str": 15,
+        "dex": 14,
+        "con": 13,
+        "int": 8,
+        "wis": 10,
+        "cha": 12
+      },
+      "choices": {
+        "dnd-2024:background:soldier#ability-scores": {
+          "assign": {
+            "str": 2,
+            "con": 1
+          }
+        },
+        "dnd-2024:class:fighter#skills": {
+          "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:survival"]
+        },
+        "dnd-2024:class:fighter#feat-4": {
+          "entries": ["dnd-2024:feat:ability-score-improvement"]
+        },
+        "dnd-2024:feat:ability-score-improvement#abilities": {
+          "assign": {
+            "con": 2
+          }
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:armor:chain-mail",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:armor:shield",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:weapon:longsword",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:feat:ability-score-improvement"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 17,
+        "strModifier": 3,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 16,
+        "conModifier": 3,
+        "int": 8,
+        "intModifier": -1,
+        "wis": 10,
+        "wisModifier": 0,
+        "cha": 12,
+        "chaModifier": 1,
+        "proficiencyBonus": 3,
+        "armorClass": 18,
+        "initiative": 2,
+        "save.str": 6,
+        "save.dex": 2,
+        "save.con": 6,
+        "save.int": -1,
+        "save.wis": 0,
+        "save.cha": 1,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 0,
+        "skill.arcana": -1,
+        "skill.athletics": 6,
+        "skill.deception": 1,
+        "skill.history": -1,
+        "skill.insight": 0,
+        "skill.intimidation": 4,
+        "skill.investigation": -1,
+        "skill.medicine": 0,
+        "skill.nature": -1,
+        "skill.perception": 3,
+        "skill.performance": 1,
+        "skill.persuasion": 1,
+        "skill.religion": -1,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": 3,
+        "passive.perception": 13
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 76
+        }
+      }
+    }
+  },
+  {
+    "name": "expertise doubles the proficiency bonus of a skill",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 15,
+        "dex": 14,
+        "con": 13,
+        "int": 8,
+        "wis": 10,
+        "cha": 12
+      },
+      "choices": {
+        "dnd-2024:background:soldier#ability-scores": {
+          "assign": {
+            "str": 2,
+            "con": 1
+          }
+        },
+        "dnd-2024:class:fighter#skills": {
+          "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:survival"]
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:armor:chain-mail",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:armor:shield",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:weapon:longsword",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:skill:stealth",
+          "as": "expertise"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 17,
+        "strModifier": 3,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 14,
+        "conModifier": 2,
+        "int": 8,
+        "intModifier": -1,
+        "wis": 10,
+        "wisModifier": 0,
+        "cha": 12,
+        "chaModifier": 1,
+        "proficiencyBonus": 2,
+        "armorClass": 18,
+        "initiative": 2,
+        "save.str": 5,
+        "save.dex": 2,
+        "save.con": 4,
+        "save.int": -1,
+        "save.wis": 0,
+        "save.cha": 1,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 0,
+        "skill.arcana": -1,
+        "skill.athletics": 5,
+        "skill.deception": 1,
+        "skill.history": -1,
+        "skill.insight": 0,
+        "skill.intimidation": 3,
+        "skill.investigation": -1,
+        "skill.medicine": 0,
+        "skill.nature": -1,
+        "skill.perception": 2,
+        "skill.performance": 1,
+        "skill.persuasion": 1,
+        "skill.religion": -1,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 6,
+        "skill.survival": 2,
+        "passive.perception": 12
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 12
+        }
+      }
+    }
+  },
+  {
+    "name": "skill check adds proficiency (fighter perception)",
+    "operation": "resolveRoll",
+    "seed": 3,
+    "input": {
+      "roll": {
+        "id": "perception",
+        "type": "check",
+        "stat": "wis",
+        "skill": "dnd-2024:skill:perception",
+        "difficulty": 12
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:survival"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:weapon:longsword",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 5,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 3,
+          "kept": true
+        }
+      ],
+      "outcome": "failure",
+      "details": {
+        "natural": 3
+      }
+    }
+  },
+  {
+    "name": "skill check with expertise adds twice the proficiency bonus",
+    "operation": "resolveRoll",
+    "seed": 3,
+    "input": {
+      "roll": {
+        "id": "stealth",
+        "type": "check",
+        "stat": "dex",
+        "skill": "dnd-2024:skill:stealth"
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:survival"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:weapon:longsword",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:skill:stealth",
+            "as": "expertise"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 9,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 3,
+          "kept": true
+        }
+      ],
+      "outcome": null,
+      "details": {
+        "natural": 3
+      }
+    }
+  },
+  {
+    "name": "critical longsword damage doubles the dice, not the modifier",
+    "operation": "resolveRoll",
+    "seed": 5,
+    "input": {
+      "roll": {
+        "id": "damage",
+        "type": "damage",
+        "dice": "1d8",
+        "stat": "str",
+        "damageType": "slashing"
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:survival"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:weapon:longsword",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "critical": true
+      }
+    },
+    "expected": {
+      "type": "damage",
+      "total": 16,
+      "dice": [
+        {
+          "sides": 8,
+          "value": 5,
+          "kept": true
+        },
+        {
+          "sides": 8,
+          "value": 8,
+          "kept": true
+        }
+      ],
+      "outcome": null,
+      "details": {
+        "critical": true
+      }
+    }
+  },
+  {
+    "name": "cantrip damage scales with the character level (fire bolt at level 5)",
+    "operation": "resolveRoll",
+    "seed": 5,
+    "input": {
+      "roll": {
+        "id": "fire",
+        "type": "damage",
+        "dice": "1d10",
+        "damageType": "fire",
+        "data": {
+          "scaling": {
+            "kind": "cantrip",
+            "dice": "1d10",
+            "levels": [5, 11, 17]
+          }
+        }
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 5,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 13,
+          "int": 15,
+          "wis": 14,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "int": 2,
+              "wis": 1
+            }
+          },
+          "dnd-2024:background:acolyte#equipment": {
+            "options": ["b"]
+          },
+          "dnd-2024:class:wizard#skills": {
+            "entries": ["dnd-2024:skill:arcana", "dnd-2024:skill:investigation"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:weapon:dagger",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "type": "damage",
+      "total": 13,
+      "dice": [
+        {
+          "sides": 10,
+          "value": 5,
+          "kept": true
+        },
+        {
+          "sides": 10,
+          "value": 8,
+          "kept": true
+        }
+      ],
+      "outcome": null
+    }
+  },
+  {
+    "name": "cantrip damage scales with the level option without a character (level 17)",
+    "operation": "resolveRoll",
+    "seed": 5,
+    "input": {
+      "roll": {
+        "id": "fire",
+        "type": "damage",
+        "dice": "1d10",
+        "damageType": "fire",
+        "data": {
+          "scaling": {
+            "kind": "cantrip",
+            "dice": "1d10",
+            "levels": [5, 11, 17]
+          }
+        }
+      },
+      "options": {
+        "characterLevel": 17
+      }
+    },
+    "expected": {
+      "type": "damage",
+      "total": 18,
+      "dice": [
+        {
+          "sides": 10,
+          "value": 5,
+          "kept": true
+        },
+        {
+          "sides": 10,
+          "value": 8,
+          "kept": true
+        },
+        {
+          "sides": 10,
+          "value": 3,
+          "kept": true
+        },
+        {
+          "sides": 10,
+          "value": 2,
+          "kept": true
+        }
+      ],
+      "outcome": null
+    }
+  },
+  {
+    "name": "slot spell damage scales above its base level (fireball at slot 5)",
+    "operation": "resolveRoll",
+    "seed": 5,
+    "input": {
+      "roll": {
+        "id": "fire",
+        "type": "damage",
+        "dice": "8d6",
+        "damageType": "fire",
+        "data": {
+          "scaling": {
+            "kind": "slot",
+            "dice": "1d6",
+            "baseLevel": 3
+          }
+        }
+      },
+      "options": {
+        "slotLevel": 5
+      }
+    },
+    "expected": {
+      "type": "damage",
+      "total": 34,
+      "dice": [
+        {
+          "sides": 6,
+          "value": 1,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 2,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 3,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 6,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 4,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 3,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 6,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 4,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 1,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 4,
+          "kept": true
+        }
+      ],
+      "outcome": null
+    }
+  },
+  {
+    "name": "save with half damage on success reports it in the details",
+    "operation": "resolveRoll",
+    "seed": 7,
+    "input": {
+      "roll": {
+        "id": "save",
+        "type": "save",
+        "stat": "dex",
+        "onSuccess": "half",
+        "difficulty": 15
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 13,
+          "int": 15,
+          "wis": 14,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "int": 2,
+              "wis": 1
+            }
+          },
+          "dnd-2024:background:acolyte#equipment": {
+            "options": ["b"]
+          },
+          "dnd-2024:class:wizard#skills": {
+            "entries": ["dnd-2024:skill:arcana", "dnd-2024:skill:investigation"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:weapon:dagger",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "type": "save",
+      "total": 14,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 13,
+          "kept": true
+        }
+      ],
+      "outcome": "failure",
+      "details": {
+        "natural": 13,
+        "onSuccess": "half"
+      }
+    }
+  },
+  {
+    "name": "monster attack uses only its flat bonus",
+    "operation": "resolveRoll",
+    "seed": 2,
+    "input": {
+      "roll": {
+        "id": "scimitar",
+        "type": "attack",
+        "stat": "attack",
+        "bonus": 4,
+        "label": {
+          "en": "Scimitar",
+          "de": "Krummsäbel"
+        },
+        "damage": [
+          {
+            "id": "scimitar-slashing",
+            "type": "damage",
+            "dice": "1d6+2",
+            "damageType": "slashing"
+          }
+        ]
+      },
+      "target": {
+        "armorClass": 15
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": 18,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 14,
+          "kept": true
+        }
+      ],
+      "outcome": "success",
+      "details": {
+        "natural": 14
+      }
+    }
+  },
+  {
+    "name": "spell attack uses the spell attack bonus of the caster",
+    "operation": "resolveRoll",
+    "seed": 2,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "attack",
+        "stat": "spellAttack",
+        "data": {
+          "kind": "ranged"
+        },
+        "damage": [
+          {
+            "id": "fire",
+            "type": "damage",
+            "dice": "1d10",
+            "damageType": "fire",
+            "data": {
+              "scaling": {
+                "kind": "cantrip",
+                "dice": "1d10",
+                "levels": [5, 11, 17]
+              }
+            }
+          }
+        ]
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 13,
+          "int": 15,
+          "wis": 14,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "int": 2,
+              "wis": 1
+            }
+          },
+          "dnd-2024:background:acolyte#equipment": {
+            "options": ["b"]
+          },
+          "dnd-2024:class:wizard#skills": {
+            "entries": ["dnd-2024:skill:arcana", "dnd-2024:skill:investigation"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:weapon:dagger",
+            "as": "equipped"
+          }
+        ]
+      },
+      "target": {
+        "armorClass": 12
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": 19,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 14,
+          "kept": true
+        }
+      ],
+      "outcome": "success",
+      "details": {
+        "natural": 14
+      }
+    }
+  },
+  {
+    "name": "dagger uses dexterity when it is higher (finesse)",
+    "operation": "resolveRoll",
+    "seed": 2,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "attack",
+        "stat": "str",
+        "proficient": true,
+        "data": {
+          "finesse": true
+        },
+        "damage": [
+          {
+            "id": "damage",
+            "type": "damage",
+            "dice": "1d4",
+            "stat": "str",
+            "damageType": "piercing",
+            "data": {
+              "finesse": true
+            }
+          }
+        ]
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 18,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:survival"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:weapon:longsword",
+            "as": "equipped"
+          }
+        ]
+      },
+      "target": {
+        "armorClass": 10
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": 20,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 14,
+          "kept": true
+        }
+      ],
+      "outcome": "success",
+      "details": {
+        "natural": 14
+      }
+    }
+  },
+  {
+    "name": "damage adds the spellcasting modifier when the spell says so",
+    "operation": "resolveRoll",
+    "seed": 4,
+    "input": {
+      "roll": {
+        "id": "heal",
+        "type": "damage",
+        "dice": "2d8",
+        "data": {
+          "addModifier": "spellcasting"
+        }
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 13,
+          "int": 15,
+          "wis": 14,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "int": 2,
+              "wis": 1
+            }
+          },
+          "dnd-2024:background:acolyte#equipment": {
+            "options": ["b"]
+          },
+          "dnd-2024:class:wizard#skills": {
+            "entries": ["dnd-2024:skill:arcana", "dnd-2024:skill:investigation"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:weapon:dagger",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "type": "damage",
+      "total": 9,
+      "dice": [
+        {
+          "sides": 8,
+          "value": 5,
+          "kept": true
+        },
+        {
+          "sides": 8,
+          "value": 1,
+          "kept": true
+        }
+      ],
+      "outcome": null
+    }
+  },
+  {
+    "name": "describes the longsword of the PHB fighter",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "rolls": [
+        {
+          "id": "attack",
+          "type": "attack",
+          "stat": "str",
+          "proficient": true,
+          "damage": [
+            {
+              "id": "damage",
+              "type": "damage",
+              "dice": "1d8",
+              "stat": "str",
+              "damageType": "slashing"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:survival"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:weapon:longsword",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "id": "attack",
+        "stat": "STR",
+        "type": "attack",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5",
+        "damage": [
+          {
+            "id": "damage",
+            "type": "damage",
+            "dice": "1d8+3",
+            "modifier": 3,
+            "damageType": "slashing",
+            "text": "1d8+3 slashing"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "describes fireball with the caster's DC at slot level 4 in German",
+    "operation": "describeRolls",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "rolls": [
+        {
+          "id": "save",
+          "type": "save",
+          "stat": "dex",
+          "onSuccess": "half"
+        },
+        {
+          "id": "fire",
+          "type": "damage",
+          "dice": "8d6",
+          "damageType": "fire",
+          "data": {
+            "scaling": {
+              "kind": "slot",
+              "dice": "1d6",
+              "baseLevel": 3
+            }
+          }
+        }
+      ],
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 13,
+          "int": 15,
+          "wis": 14,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "int": 2,
+              "wis": 1
+            }
+          },
+          "dnd-2024:background:acolyte#equipment": {
+            "options": ["b"]
+          },
+          "dnd-2024:class:wizard#skills": {
+            "entries": ["dnd-2024:skill:arcana", "dnd-2024:skill:investigation"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:weapon:dagger",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "slotLevel": 4
+      }
+    },
+    "expected": [
+      {
+        "id": "save",
+        "stat": "GES",
+        "type": "save",
+        "difficulty": 13,
+        "onSuccess": "half",
+        "text": "SG 13 GES"
+      },
+      {
+        "id": "fire",
+        "type": "damage",
+        "dice": "9d6",
+        "modifier": 0,
+        "damageType": "Feuer",
+        "text": "9d6 Feuer"
+      }
+    ]
+  },
+  {
+    "name": "describes a monster attack without a character",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "rolls": [
+        {
+          "id": "scimitar",
+          "type": "attack",
+          "stat": "attack",
+          "bonus": 4,
+          "label": {
+            "en": "Scimitar",
+            "de": "Krummsäbel"
+          },
+          "damage": [
+            {
+              "id": "scimitar-slashing",
+              "type": "damage",
+              "dice": "1d6+2",
+              "damageType": "slashing"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": [
+      {
+        "id": "scimitar",
+        "label": "Scimitar",
+        "type": "attack",
+        "dice": "1d20+4",
+        "modifier": 4,
+        "text": "1d20+4",
+        "damage": [
+          {
+            "id": "scimitar-slashing",
+            "type": "damage",
+            "dice": "1d6+2",
+            "modifier": 2,
+            "damageType": "slashing",
+            "text": "1d6+2 slashing"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "describes fire bolt at level 11 with advantage",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "rolls": [
+        {
+          "id": "attack",
+          "type": "attack",
+          "stat": "spellAttack",
+          "data": {
+            "kind": "ranged"
+          },
+          "damage": [
+            {
+              "id": "fire",
+              "type": "damage",
+              "dice": "1d10",
+              "damageType": "fire",
+              "data": {
+                "scaling": {
+                  "kind": "cantrip",
+                  "dice": "1d10",
+                  "levels": [5, 11, 17]
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 11,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 13,
+          "int": 15,
+          "wis": 14,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "int": 2,
+              "wis": 1
+            }
+          },
+          "dnd-2024:background:acolyte#equipment": {
+            "options": ["b"]
+          },
+          "dnd-2024:class:wizard#skills": {
+            "entries": ["dnd-2024:skill:arcana", "dnd-2024:skill:investigation"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:weapon:dagger",
+            "as": "equipped"
+          }
+        ]
+      },
+      "options": {
+        "advantage": "advantage"
+      }
+    },
+    "expected": [
+      {
+        "id": "attack",
+        "type": "attack",
+        "dice": "2d20kh1+7",
+        "modifier": 7,
+        "text": "2d20kh1+7",
+        "damage": [
+          {
+            "id": "fire",
+            "type": "damage",
+            "dice": "3d10",
+            "modifier": 0,
+            "damageType": "fire",
+            "text": "3d10 fire"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "describes a check with a fixed DC and its skill",
+    "operation": "describeRolls",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "rolls": [
+        {
+          "id": "escape",
+          "type": "check",
+          "stat": "str",
+          "skill": "dnd-2024:skill:athletics",
+          "difficulty": 15
+        }
+      ]
+    },
+    "expected": [
+      {
+        "id": "escape",
+        "stat": "STÄ",
+        "type": "check",
+        "difficulty": 15,
+        "text": "SG 15 STÄ (Athletik)"
+      }
+    ]
+  },
+  {
+    "name": "describes a save without DC and without character",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "rolls": [
+        {
+          "id": "save",
+          "type": "save",
+          "stat": "wis",
+          "onSuccess": "none"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "id": "save",
+        "stat": "WIS",
+        "type": "save",
+        "onSuccess": "none",
+        "text": "WIS save"
+      }
+    ]
+  },
+  {
+    "name": "wizard adds the proficiency bonus to a simple weapon but not to a martial one",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 13,
+          "int": 17,
+          "wis": 15,
+          "cha": 10
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          }
+        ]
+      },
+      "rolls": [
+        {
+          "id": "longbow",
+          "type": "attack",
+          "stat": "dex",
+          "data": {
+            "weapon": "dnd-2024:weapon:longbow",
+            "category": "martial"
+          }
+        },
+        {
+          "id": "dagger",
+          "type": "attack",
+          "stat": "str",
+          "data": {
+            "finesse": true,
+            "weapon": "dnd-2024:weapon:dagger",
+            "category": "simple"
+          }
+        }
+      ]
+    },
+    "expected": [
+      {
+        "id": "longbow",
+        "stat": "DEX",
+        "type": "attack",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "dagger",
+        "stat": "DEX",
+        "type": "attack",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      }
+    ]
+  },
+  {
+    "name": "lists the own rolls of the PHB wizard",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 13,
+          "int": 15,
+          "wis": 14,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "int": 2,
+              "wis": 1
+            }
+          },
+          "dnd-2024:background:acolyte#equipment": {
+            "options": ["b"]
+          },
+          "dnd-2024:class:wizard#skills": {
+            "entries": ["dnd-2024:skill:arcana", "dnd-2024:skill:investigation"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:weapon:dagger",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "id": "initiative",
+        "type": "check",
+        "label": "Initiative",
+        "stat": "DEX",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "check-str",
+        "type": "check",
+        "label": "Strength",
+        "stat": "STR",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "check-dex",
+        "type": "check",
+        "label": "Dexterity",
+        "stat": "DEX",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "check-con",
+        "type": "check",
+        "label": "Constitution",
+        "stat": "CON",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "check-int",
+        "type": "check",
+        "label": "Intelligence",
+        "stat": "INT",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      },
+      {
+        "id": "check-wis",
+        "type": "check",
+        "label": "Wisdom",
+        "stat": "WIS",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "check-cha",
+        "type": "check",
+        "label": "Charisma",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "save-str",
+        "type": "save",
+        "label": "Strength Save",
+        "stat": "STR",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "save-dex",
+        "type": "save",
+        "label": "Dexterity Save",
+        "stat": "DEX",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "save-con",
+        "type": "save",
+        "label": "Constitution Save",
+        "stat": "CON",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "save-int",
+        "type": "save",
+        "label": "Intelligence Save",
+        "stat": "INT",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5"
+      },
+      {
+        "id": "save-wis",
+        "type": "save",
+        "label": "Wisdom Save",
+        "stat": "WIS",
+        "dice": "1d20+4",
+        "modifier": 4,
+        "text": "1d20+4"
+      },
+      {
+        "id": "save-cha",
+        "type": "save",
+        "label": "Charisma Save",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "skill-acrobatics",
+        "type": "check",
+        "label": "Acrobatics",
+        "stat": "DEX",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "skill-animal-handling",
+        "type": "check",
+        "label": "Animal Handling",
+        "stat": "WIS",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "skill-arcana",
+        "type": "check",
+        "label": "Arcana",
+        "stat": "INT",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5"
+      },
+      {
+        "id": "skill-athletics",
+        "type": "check",
+        "label": "Athletics",
+        "stat": "STR",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "skill-deception",
+        "type": "check",
+        "label": "Deception",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "skill-history",
+        "type": "check",
+        "label": "History",
+        "stat": "INT",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      },
+      {
+        "id": "skill-insight",
+        "type": "check",
+        "label": "Insight",
+        "stat": "WIS",
+        "dice": "1d20+4",
+        "modifier": 4,
+        "text": "1d20+4"
+      },
+      {
+        "id": "skill-intimidation",
+        "type": "check",
+        "label": "Intimidation",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "skill-investigation",
+        "type": "check",
+        "label": "Investigation",
+        "stat": "INT",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5"
+      },
+      {
+        "id": "skill-medicine",
+        "type": "check",
+        "label": "Medicine",
+        "stat": "WIS",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "skill-nature",
+        "type": "check",
+        "label": "Nature",
+        "stat": "INT",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      },
+      {
+        "id": "skill-perception",
+        "type": "check",
+        "label": "Perception",
+        "stat": "WIS",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "skill-performance",
+        "type": "check",
+        "label": "Performance",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "skill-persuasion",
+        "type": "check",
+        "label": "Persuasion",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "skill-religion",
+        "type": "check",
+        "label": "Religion",
+        "stat": "INT",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5"
+      },
+      {
+        "id": "skill-sleight-of-hand",
+        "type": "check",
+        "label": "Sleight of Hand",
+        "stat": "DEX",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "skill-stealth",
+        "type": "check",
+        "label": "Stealth",
+        "stat": "DEX",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "skill-survival",
+        "type": "check",
+        "label": "Survival",
+        "stat": "WIS",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "dagger-attack",
+        "stat": "DEX",
+        "type": "attack",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "damage": [
+          {
+            "id": "damage",
+            "type": "damage",
+            "dice": "1d4+1",
+            "modifier": 1,
+            "damageType": "piercing",
+            "text": "1d4+1 piercing"
+          }
+        ],
+        "label": "Dagger"
+      }
+    ]
+  },
+  {
+    "name": "lists the own rolls of the PHB fighter in German",
+    "operation": "describeRolls",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:survival"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          },
+          {
+            "id": "dnd-2024:armor:chain-mail",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:weapon:longsword",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "id": "initiative",
+        "type": "check",
+        "label": "Initiative",
+        "stat": "GES",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "check-str",
+        "type": "check",
+        "label": "Stärke",
+        "stat": "STÄ",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      },
+      {
+        "id": "check-dex",
+        "type": "check",
+        "label": "Geschicklichkeit",
+        "stat": "GES",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "check-con",
+        "type": "check",
+        "label": "Konstitution",
+        "stat": "KON",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "check-int",
+        "type": "check",
+        "label": "Intelligenz",
+        "stat": "INT",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "check-wis",
+        "type": "check",
+        "label": "Weisheit",
+        "stat": "WEI",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "check-cha",
+        "type": "check",
+        "label": "Charisma",
+        "stat": "CHA",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "save-str",
+        "type": "save",
+        "label": "Rettungswurf Stärke",
+        "stat": "STÄ",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5"
+      },
+      {
+        "id": "save-dex",
+        "type": "save",
+        "label": "Rettungswurf Geschicklichkeit",
+        "stat": "GES",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "save-con",
+        "type": "save",
+        "label": "Rettungswurf Konstitution",
+        "stat": "KON",
+        "dice": "1d20+4",
+        "modifier": 4,
+        "text": "1d20+4"
+      },
+      {
+        "id": "save-int",
+        "type": "save",
+        "label": "Rettungswurf Intelligenz",
+        "stat": "INT",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "save-wis",
+        "type": "save",
+        "label": "Rettungswurf Weisheit",
+        "stat": "WEI",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "save-cha",
+        "type": "save",
+        "label": "Rettungswurf Charisma",
+        "stat": "CHA",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "skill-acrobatics",
+        "type": "check",
+        "label": "Akrobatik",
+        "stat": "GES",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "skill-animal-handling",
+        "type": "check",
+        "label": "Mit Tieren umgehen",
+        "stat": "WEI",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "skill-arcana",
+        "type": "check",
+        "label": "Arkane Kunde",
+        "stat": "INT",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "skill-athletics",
+        "type": "check",
+        "label": "Athletik",
+        "stat": "STÄ",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5"
+      },
+      {
+        "id": "skill-deception",
+        "type": "check",
+        "label": "Täuschen",
+        "stat": "CHA",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "skill-history",
+        "type": "check",
+        "label": "Geschichte",
+        "stat": "INT",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "skill-insight",
+        "type": "check",
+        "label": "Motiv erkennen",
+        "stat": "WEI",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "skill-intimidation",
+        "type": "check",
+        "label": "Einschüchtern",
+        "stat": "CHA",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      },
+      {
+        "id": "skill-investigation",
+        "type": "check",
+        "label": "Nachforschungen",
+        "stat": "INT",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "skill-medicine",
+        "type": "check",
+        "label": "Heilkunde",
+        "stat": "WEI",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "skill-nature",
+        "type": "check",
+        "label": "Naturkunde",
+        "stat": "INT",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "skill-perception",
+        "type": "check",
+        "label": "Wahrnehmung",
+        "stat": "WEI",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "skill-performance",
+        "type": "check",
+        "label": "Auftreten",
+        "stat": "CHA",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "skill-persuasion",
+        "type": "check",
+        "label": "Überzeugen",
+        "stat": "CHA",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "skill-religion",
+        "type": "check",
+        "label": "Religion",
+        "stat": "INT",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "skill-sleight-of-hand",
+        "type": "check",
+        "label": "Fingerfertigkeit",
+        "stat": "GES",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "skill-stealth",
+        "type": "check",
+        "label": "Heimlichkeit",
+        "stat": "GES",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "skill-survival",
+        "type": "check",
+        "label": "Überlebenskunst",
+        "stat": "WEI",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "longsword-attack",
+        "stat": "STÄ",
+        "type": "attack",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5",
+        "damage": [
+          {
+            "id": "damage",
+            "type": "damage",
+            "dice": "1d8+3",
+            "modifier": 3,
+            "damageType": "Hieb",
+            "text": "1d8+3 Hieb"
+          }
+        ],
+        "label": "Langschwert"
+      }
+    ]
+  },
+  {
+    "name": "needs rolls or a character",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {},
+    "error": "describeRolls needs rolls or a character."
+  },
+  {
+    "name": "no opponents is trivial",
+    "operation": "difficulty",
+    "seed": 0,
+    "input": {
+      "party": [
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        }
+      ],
+      "opponents": []
+    },
+    "expected": {
+      "rating": "trivial",
+      "value": 0,
+      "thresholds": {
+        "low": 200,
+        "moderate": 300,
+        "high": 400
+      },
+      "details": {
+        "partySize": 4,
+        "opponents": 0
+      }
+    }
+  },
+  {
+    "name": "four level 1 characters against a bugbear warrior (200 XP) is low",
+    "operation": "difficulty",
+    "seed": 0,
+    "input": {
+      "party": [
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        }
+      ],
+      "opponents": [
+        {
+          "entry": "dnd-2024:monster:bugbear-warrior",
+          "data": {
+            "cr": 1,
+            "xp": 200
+          }
+        }
+      ]
+    },
+    "expected": {
+      "rating": "low",
+      "value": 200,
+      "thresholds": {
+        "low": 200,
+        "moderate": 300,
+        "high": 400
+      },
+      "details": {
+        "partySize": 4,
+        "opponents": 1
+      }
+    }
+  },
+  {
+    "name": "challenge ratings as fraction text and number give the same XP (moderate)",
+    "operation": "difficulty",
+    "seed": 0,
+    "input": {
+      "party": [
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        }
+      ],
+      "opponents": [
+        {
+          "data": {
+            "cr": "1/4"
+          },
+          "quantity": 3
+        },
+        {
+          "data": {
+            "cr": 0.25
+          },
+          "quantity": 2
+        }
+      ]
+    },
+    "expected": {
+      "rating": "moderate",
+      "value": 250,
+      "thresholds": {
+        "low": 200,
+        "moderate": 300,
+        "high": 400
+      },
+      "details": {
+        "partySize": 4,
+        "opponents": 5
+      }
+    }
+  },
+  {
+    "name": "a mixed party adds the budget of each character (high)",
+    "operation": "difficulty",
+    "seed": 0,
+    "input": {
+      "party": [
+        {
+          "level": 3
+        },
+        {
+          "level": 3
+        },
+        {
+          "level": 4
+        },
+        {
+          "level": 5
+        }
+      ],
+      "opponents": [
+        {
+          "data": {
+            "cr": 3,
+            "xp": 700
+          }
+        },
+        {
+          "data": {
+            "cr": 2
+          },
+          "quantity": 2
+        }
+      ]
+    },
+    "expected": {
+      "rating": "high",
+      "value": 1600,
+      "thresholds": {
+        "low": 1050,
+        "moderate": 1575,
+        "high": 2400
+      },
+      "details": {
+        "partySize": 4,
+        "opponents": 3
+      }
+    }
+  },
+  {
+    "name": "above the high budget is extreme",
+    "operation": "difficulty",
+    "seed": 0,
+    "input": {
+      "party": [
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        }
+      ],
+      "opponents": [
+        {
+          "data": {
+            "cr": 2,
+            "xp": 450
+          }
+        }
+      ]
+    },
+    "expected": {
+      "rating": "extreme",
+      "value": 450,
+      "thresholds": {
+        "low": 200,
+        "moderate": 300,
+        "high": 400
+      },
+      "details": {
+        "partySize": 4,
+        "opponents": 1
+      }
+    }
+  },
+  {
+    "name": "levels outside 1 to 20 use the nearest row",
+    "operation": "difficulty",
+    "seed": 0,
+    "input": {
+      "party": [
+        {
+          "level": 0
+        },
+        {
+          "level": 25
+        }
+      ],
+      "opponents": [
+        {
+          "data": {
+            "xp": 6450
+          }
+        }
+      ]
+    },
+    "expected": {
+      "rating": "low",
+      "value": 6450,
+      "thresholds": {
+        "low": 6450,
+        "moderate": 13275,
+        "high": 22100
+      },
+      "details": {
+        "partySize": 2,
+        "opponents": 1
+      }
+    }
+  },
+  {
+    "name": "an opponent without XP and challenge rating is an error",
+    "operation": "difficulty",
+    "seed": 0,
+    "input": {
+      "party": [
+        {
+          "level": 1
+        }
+      ],
+      "opponents": [
+        {
+          "entry": "dnd-2024:monster:mystery",
+          "data": {}
+        }
+      ]
+    },
+    "error": "The opponent dnd-2024:monster:mystery has no XP and no known challenge rating."
   }
 ]

@@ -9,7 +9,8 @@
       },
       "data": {
         "hitDie": 10,
-        "savingThrows": ["str", "con"]
+        "savingThrows": ["str", "con"],
+        "weaponProficiencies": ["simple", "martial"]
       },
       "progression": {
         "track": "level",
@@ -25,7 +26,17 @@
                 "grantAs": "proficiency",
                 "from": {
                   "types": ["skill"],
-                  "ids": ["dnd-2024:skill:athletics", "dnd-2024:skill:insight", "dnd-2024:skill:perception"]
+                  "ids": [
+                    "dnd-2024:skill:acrobatics",
+                    "dnd-2024:skill:animal-handling",
+                    "dnd-2024:skill:athletics",
+                    "dnd-2024:skill:history",
+                    "dnd-2024:skill:insight",
+                    "dnd-2024:skill:intimidation",
+                    "dnd-2024:skill:perception",
+                    "dnd-2024:skill:persuasion",
+                    "dnd-2024:skill:survival"
+                  ]
                 }
               }
             ]
@@ -55,7 +66,51 @@
       },
       "data": {
         "hitDie": 6,
-        "savingThrows": ["int", "wis"]
+        "savingThrows": ["int", "wis"],
+        "spellcastingAbility": "int",
+        "weaponProficiencies": ["simple"]
+      },
+      "progression": {
+        "track": "level",
+        "max": 20,
+        "steps": [
+          {
+            "at": 1,
+            "choices": [
+              {
+                "id": "skills",
+                "type": "pick",
+                "count": 2,
+                "grantAs": "proficiency",
+                "from": {
+                  "types": ["skill"],
+                  "ids": [
+                    "dnd-2024:skill:arcana",
+                    "dnd-2024:skill:history",
+                    "dnd-2024:skill:insight",
+                    "dnd-2024:skill:investigation",
+                    "dnd-2024:skill:medicine",
+                    "dnd-2024:skill:nature",
+                    "dnd-2024:skill:religion"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "at": 4,
+            "choices": [
+              {
+                "id": "feat-4",
+                "type": "pick",
+                "count": 1,
+                "from": {
+                  "types": ["feat"]
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -107,6 +162,39 @@
       }
     },
     {
+      "id": "dnd-2024:skill:acrobatics",
+      "type": "skill",
+      "name": {
+        "en": "Acrobatics",
+        "de": "Akrobatik"
+      },
+      "data": {
+        "ability": "dex"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:animal-handling",
+      "type": "skill",
+      "name": {
+        "en": "Animal Handling",
+        "de": "Mit Tieren umgehen"
+      },
+      "data": {
+        "ability": "wis"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:arcana",
+      "type": "skill",
+      "name": {
+        "en": "Arcana",
+        "de": "Arkane Kunde"
+      },
+      "data": {
+        "ability": "int"
+      }
+    },
+    {
       "id": "dnd-2024:skill:athletics",
       "type": "skill",
       "name": {
@@ -115,6 +203,28 @@
       },
       "data": {
         "ability": "str"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:deception",
+      "type": "skill",
+      "name": {
+        "en": "Deception",
+        "de": "Täuschen"
+      },
+      "data": {
+        "ability": "cha"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:history",
+      "type": "skill",
+      "name": {
+        "en": "History",
+        "de": "Geschichte"
+      },
+      "data": {
+        "ability": "int"
       }
     },
     {
@@ -129,6 +239,50 @@
       }
     },
     {
+      "id": "dnd-2024:skill:intimidation",
+      "type": "skill",
+      "name": {
+        "en": "Intimidation",
+        "de": "Einschüchtern"
+      },
+      "data": {
+        "ability": "cha"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:investigation",
+      "type": "skill",
+      "name": {
+        "en": "Investigation",
+        "de": "Nachforschungen"
+      },
+      "data": {
+        "ability": "int"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:medicine",
+      "type": "skill",
+      "name": {
+        "en": "Medicine",
+        "de": "Heilkunde"
+      },
+      "data": {
+        "ability": "wis"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:nature",
+      "type": "skill",
+      "name": {
+        "en": "Nature",
+        "de": "Naturkunde"
+      },
+      "data": {
+        "ability": "int"
+      }
+    },
+    {
       "id": "dnd-2024:skill:perception",
       "type": "skill",
       "name": {
@@ -137,6 +291,28 @@
       },
       "data": {
         "ability": "wis"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:performance",
+      "type": "skill",
+      "name": {
+        "en": "Performance",
+        "de": "Auftreten"
+      },
+      "data": {
+        "ability": "cha"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:persuasion",
+      "type": "skill",
+      "name": {
+        "en": "Persuasion",
+        "de": "Überzeugen"
+      },
+      "data": {
+        "ability": "cha"
       }
     },
     {
@@ -151,6 +327,39 @@
       }
     },
     {
+      "id": "dnd-2024:skill:sleight-of-hand",
+      "type": "skill",
+      "name": {
+        "en": "Sleight of Hand",
+        "de": "Fingerfertigkeit"
+      },
+      "data": {
+        "ability": "dex"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:stealth",
+      "type": "skill",
+      "name": {
+        "en": "Stealth",
+        "de": "Heimlichkeit"
+      },
+      "data": {
+        "ability": "dex"
+      }
+    },
+    {
+      "id": "dnd-2024:skill:survival",
+      "type": "skill",
+      "name": {
+        "en": "Survival",
+        "de": "Überlebenskunst"
+      },
+      "data": {
+        "ability": "wis"
+      }
+    },
+    {
       "id": "dnd-2024:feat:magic-initiate-cleric",
       "type": "feat",
       "name": {
@@ -158,6 +367,37 @@
         "de": "Magieeingeweihter (Kleriker)"
       },
       "tags": ["origin"]
+    },
+    {
+      "id": "dnd-2024:feat:savage-attacker",
+      "type": "feat",
+      "name": {
+        "en": "Savage Attacker",
+        "de": "Wilder Angreifer"
+      },
+      "tags": ["origin"]
+    },
+    {
+      "id": "dnd-2024:feat:ability-score-improvement",
+      "type": "feat",
+      "name": {
+        "en": "Ability Score Improvement",
+        "de": "Attributswerterhöhung"
+      },
+      "tags": ["general"],
+      "choices": [
+        {
+          "id": "abilities",
+          "type": "assign",
+          "label": {
+            "en": "Ability Scores",
+            "de": "Attributswerte"
+          },
+          "targets": ["str", "dex", "con", "int", "wis", "cha"],
+          "patterns": [[2], [1, 1]],
+          "mode": "add"
+        }
+      ]
     },
     {
       "id": "dnd-2024:tool:calligraphers-supplies",
@@ -305,6 +545,46 @@
       ]
     },
     {
+      "id": "dnd-2024:background:soldier",
+      "type": "background",
+      "name": {
+        "en": "Soldier",
+        "de": "Soldat"
+      },
+      "choices": [
+        {
+          "id": "ability-scores",
+          "type": "assign",
+          "label": {
+            "en": "Ability Scores",
+            "de": "Attributswerte"
+          },
+          "targets": ["str", "dex", "con"],
+          "patterns": [
+            [2, 1],
+            [1, 1, 1]
+          ],
+          "mode": "add"
+        }
+      ],
+      "grants": [
+        {
+          "type": "entry",
+          "entry": "dnd-2024:feat:savage-attacker"
+        },
+        {
+          "type": "entry",
+          "entry": "dnd-2024:skill:athletics",
+          "as": "proficiency"
+        },
+        {
+          "type": "entry",
+          "entry": "dnd-2024:skill:intimidation",
+          "as": "proficiency"
+        }
+      ]
+    },
+    {
       "id": "dnd-2024:weapon:longsword",
       "type": "weapon",
       "name": {
@@ -316,7 +596,6 @@
           "id": "attack",
           "type": "attack",
           "stat": "str",
-          "proficient": true,
           "damage": [
             {
               "id": "damage",
@@ -325,7 +604,83 @@
               "stat": "str",
               "damageType": "slashing"
             }
+          ],
+          "data": {
+            "weapon": "dnd-2024:weapon:longsword",
+            "category": "martial"
+          }
+        }
+      ],
+      "data": {
+        "category": "martial",
+        "properties": ["versatile"]
+      }
+    },
+    {
+      "id": "dnd-2024:weapon:dagger",
+      "type": "weapon",
+      "name": {
+        "en": "Dagger",
+        "de": "Dolch"
+      },
+      "data": {
+        "category": "simple",
+        "properties": ["finesse", "light", "thrown"]
+      },
+      "rolls": [
+        {
+          "id": "attack",
+          "type": "attack",
+          "stat": "str",
+          "data": {
+            "finesse": true,
+            "weapon": "dnd-2024:weapon:dagger",
+            "category": "simple"
+          },
+          "damage": [
+            {
+              "id": "damage",
+              "type": "damage",
+              "dice": "1d4",
+              "stat": "str",
+              "damageType": "piercing",
+              "data": {
+                "finesse": true
+              }
+            }
           ]
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:weapon:longbow",
+      "type": "weapon",
+      "name": {
+        "en": "Longbow",
+        "de": "Langbogen"
+      },
+      "data": {
+        "category": "martial",
+        "properties": ["ammunition", "heavy", "two-handed"]
+      },
+      "rolls": [
+        {
+          "id": "attack",
+          "type": "attack",
+          "stat": "dex",
+          "damage": [
+            {
+              "id": "damage",
+              "type": "damage",
+              "dice": "1d8",
+              "stat": "dex",
+              "damageType": "piercing"
+            }
+          ],
+          "data": {
+            "weapon": "dnd-2024:weapon:longbow",
+            "category": "martial"
+          }
         }
       ]
     }

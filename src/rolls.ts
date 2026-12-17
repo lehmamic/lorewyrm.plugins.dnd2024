@@ -1,0 +1,38 @@
+import type { HostApiV1, RollRequest, RollResult } from '@dm-tool/system-api';
+
+import { d20Dice, d20Expression, damageExpression, rollContext } from './expressions';
+
+export function resolveRoll(request: RollRequest, host: HostApiV1): RollResult {
+  const roll = request.roll;
+  const context = rollContext(request.character, request.options, host);
+
+  if (roll.type === 'damage') {
+    const expression = damageExpression(roll, context);
+    const result = host.dice.roll({ count: expression.count, sides: expression.sides, bonus: expression.modifier });
+    return {
+      type: 'damage',
+      total: Math.max(0, result.total),
+      dice: result.dice,
+      outcome: null,
+      ...(context.options.critical === true ? { details: { critical: true } } : {}),
+    };
+  }
+
+  const expression = d20Expression(roll, context);
+  const result = host.dice.roll(d20Dice(context.options));
+  const natural = result.kept[0]!;
+  const total = natural + expression.modifier;
+  const difficulty =
+    roll.type === 'attack' ? request.target?.armorClass : (expression.difficulty ?? request.target?.difficulty);
+  let outcome: RollResult['outcome'] = difficulty === undefined ? null : total >= difficulty ? 'success' : 'failure';
+  if (roll.type === 'attack' && natural === 20) {
+    outcome = 'critical-success';
+  } else if (roll.type === 'attack' && natural === 1) {
+    outcome = 'critical-failure';
+  }
+  const details: Record<string, string | number | boolean> = { natural };
+  if (roll.type === 'save' && roll.onSuccess === 'half') {
+    details.onSuccess = 'half';
+  }
+  return { type: roll.type, total, dice: result.dice, outcome, details };
+}

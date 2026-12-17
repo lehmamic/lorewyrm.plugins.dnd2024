@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+
+import type { Entry } from '@dm-tool/system-api';
+
+import { difficulty } from './difficulty';
+import { testHost } from './test/characters';
+
+const party = [{ level: 1 }, { level: 1 }, { level: 1 }, { level: 1 }];
+
+describe('difficulty', () => {
+  it.each([
+    [200, 'low'],
+    [201, 'moderate'],
+    [300, 'moderate'],
+    [301, 'high'],
+    [400, 'high'],
+    [401, 'extreme'],
+  ])('rates %i XP against a budget of 200/300/400 as %s', (xp, rating) => {
+    expect(difficulty({ party, opponents: [{ data: { xp } }] }, testHost()).rating).toBe(rating);
+  });
+
+  it('reads the data of an opponent entry when the host passes none', () => {
+    const toad: Entry = { id: 'dnd-2024:monster:toad', type: 'monster', name: { en: 'Toad' }, data: { cr: '1/8' } };
+
+    const result = difficulty({ party, opponents: [{ entry: toad.id, quantity: 2 }] }, testHost({ extra: [toad] }));
+
+    expect(result.value).toBe(50);
+  });
+
+  it('prefers the XP of the stat block over the challenge rating', () => {
+    expect(difficulty({ party, opponents: [{ data: { cr: 12, xp: 8000 } }] }, testHost()).value).toBe(8000);
+  });
+});
