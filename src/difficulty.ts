@@ -1,19 +1,11 @@
 import type { DifficultyRequest, DifficultyResult, Entry, HostApiV1 } from '@dm-tool/system-api';
 
+import { challengeRatingKey } from './challenge-rating';
 import { xpBudgetByLevel, xpByChallengeRating } from './tables';
 
 type MonsterData = { xp?: unknown; cr?: unknown };
 
-const fractions: Record<string, string> = { '0.125': '1/8', '0.25': '1/4', '0.5': '1/2' };
-
-function challengeRatingKey(cr: unknown) {
-  if (typeof cr === 'number') {
-    return fractions[String(cr)] ?? String(cr);
-  }
-  return typeof cr === 'string' ? cr.trim() : undefined;
-}
-
-function experienceOf(opponent: DifficultyRequest['opponents'][number], host: HostApiV1) {
+function experienceOf(opponent: DifficultyRequest['opponents'][number], position: number, host: HostApiV1) {
   const data = (opponent.data ??
     (opponent.entry ? host.entries.get<Entry>(opponent.entry)?.data : undefined) ??
     {}) as MonsterData;
@@ -23,7 +15,8 @@ function experienceOf(opponent: DifficultyRequest['opponents'][number], host: Ho
   const key = challengeRatingKey(data.cr);
   const xp = key === undefined ? undefined : xpByChallengeRating[key];
   if (xp === undefined) {
-    throw new Error(`The opponent ${opponent.entry ?? '(no entry)'} has no XP and no known challenge rating.`);
+    const subject = opponent.entry ? `The opponent ${opponent.entry}` : `Opponent ${position}`;
+    throw new Error(`${subject} has no XP and no known challenge rating.`);
   }
   return xp;
 }
@@ -39,9 +32,9 @@ export function difficulty(request: DifficultyRequest, host: HostApiV1): Difficu
 
   let value = 0;
   let opponents = 0;
-  for (const opponent of request.opponents) {
+  for (const [index, opponent] of request.opponents.entries()) {
     const quantity = opponent.quantity ?? 1;
-    value += experienceOf(opponent, host) * quantity;
+    value += experienceOf(opponent, index + 1, host) * quantity;
     opponents += quantity;
   }
 

@@ -1286,5 +1286,223 @@
         "de": "TP"
       }
     }
+  },
+  "statblock": {
+    "entryTypes": ["monster"],
+    "fields": [
+      {
+        "id": "size",
+        "label": { "en": "Size", "de": "Größe" },
+        "widget": "select",
+        "default": "medium",
+        "options": [
+          { "id": "tiny", "label": { "en": "Tiny", "de": "Winzig" } },
+          { "id": "small", "label": { "en": "Small", "de": "Klein" } },
+          { "id": "small-or-medium", "label": { "en": "Small or Medium", "de": "Klein oder mittelgroß" } },
+          { "id": "medium", "label": { "en": "Medium", "de": "Mittelgroß" } },
+          { "id": "large", "label": { "en": "Large", "de": "Groß" } },
+          { "id": "huge", "label": { "en": "Huge", "de": "Riesig" } },
+          { "id": "gargantuan", "label": { "en": "Gargantuan", "de": "Gigantisch" } }
+        ]
+      },
+      {
+        "id": "type",
+        "label": { "en": "Creature type", "de": "Kreaturentyp" },
+        "widget": "text",
+        "placeholder": { "en": "Humanoid (Elf)", "de": "Humanoide (Elf)" }
+      },
+      {
+        "id": "alignment",
+        "label": { "en": "Alignment", "de": "Gesinnung" },
+        "widget": "text",
+        "placeholder": { "en": "Neutral Evil", "de": "Neutral böse" }
+      },
+      {
+        "id": "cr",
+        "label": { "en": "Challenge rating", "de": "Herausforderungsgrad" },
+        "widget": "select",
+        "default": "0",
+        "options": [
+          { "id": "0", "label": { "en": "0 (10 XP)", "de": "0 (10 EP)" } },
+          { "id": "1/8", "label": { "en": "1/8 (25 XP)", "de": "1/8 (25 EP)" } },
+          { "id": "1/4", "label": { "en": "1/4 (50 XP)", "de": "1/4 (50 EP)" } },
+          { "id": "1/2", "label": { "en": "1/2 (100 XP)", "de": "1/2 (100 EP)" } },
+          { "id": "1", "label": { "en": "1 (200 XP)", "de": "1 (200 EP)" } },
+          { "id": "2", "label": { "en": "2 (450 XP)", "de": "2 (450 EP)" } },
+          { "id": "3", "label": { "en": "3 (700 XP)", "de": "3 (700 EP)" } },
+          { "id": "4", "label": { "en": "4 (1,100 XP)", "de": "4 (1.100 EP)" } },
+          { "id": "5", "label": { "en": "5 (1,800 XP)", "de": "5 (1.800 EP)" } },
+          { "id": "6", "label": { "en": "6 (2,300 XP)", "de": "6 (2.300 EP)" } },
+          { "id": "7", "label": { "en": "7 (2,900 XP)", "de": "7 (2.900 EP)" } },
+          { "id": "8", "label": { "en": "8 (3,900 XP)", "de": "8 (3.900 EP)" } },
+          { "id": "9", "label": { "en": "9 (5,000 XP)", "de": "9 (5.000 EP)" } },
+          { "id": "10", "label": { "en": "10 (5,900 XP)", "de": "10 (5.900 EP)" } },
+          { "id": "11", "label": { "en": "11 (7,200 XP)", "de": "11 (7.200 EP)" } },
+          { "id": "12", "label": { "en": "12 (8,400 XP)", "de": "12 (8.400 EP)" } },
+          { "id": "13", "label": { "en": "13 (10,000 XP)", "de": "13 (10.000 EP)" } },
+          { "id": "14", "label": { "en": "14 (11,500 XP)", "de": "14 (11.500 EP)" } },
+          { "id": "15", "label": { "en": "15 (13,000 XP)", "de": "15 (13.000 EP)" } },
+          { "id": "16", "label": { "en": "16 (15,000 XP)", "de": "16 (15.000 EP)" } },
+          { "id": "17", "label": { "en": "17 (18,000 XP)", "de": "17 (18.000 EP)" } },
+          { "id": "18", "label": { "en": "18 (20,000 XP)", "de": "18 (20.000 EP)" } },
+          { "id": "19", "label": { "en": "19 (22,000 XP)", "de": "19 (22.000 EP)" } },
+          { "id": "20", "label": { "en": "20 (25,000 XP)", "de": "20 (25.000 EP)" } },
+          { "id": "21", "label": { "en": "21 (33,000 XP)", "de": "21 (33.000 EP)" } },
+          { "id": "22", "label": { "en": "22 (41,000 XP)", "de": "22 (41.000 EP)" } },
+          { "id": "23", "label": { "en": "23 (50,000 XP)", "de": "23 (50.000 EP)" } },
+          { "id": "24", "label": { "en": "24 (62,000 XP)", "de": "24 (62.000 EP)" } },
+          { "id": "25", "label": { "en": "25 (75,000 XP)", "de": "25 (75.000 EP)" } },
+          { "id": "26", "label": { "en": "26 (90,000 XP)", "de": "26 (90.000 EP)" } },
+          { "id": "27", "label": { "en": "27 (105,000 XP)", "de": "27 (105.000 EP)" } },
+          { "id": "28", "label": { "en": "28 (120,000 XP)", "de": "28 (120.000 EP)" } },
+          { "id": "29", "label": { "en": "29 (135,000 XP)", "de": "29 (135.000 EP)" } },
+          { "id": "30", "label": { "en": "30 (155,000 XP)", "de": "30 (155.000 EP)" } }
+        ]
+      },
+      {
+        "id": "ac",
+        "label": { "en": "Armor class", "de": "Rüstungsklasse" },
+        "widget": "number",
+        "min": 0,
+        "max": 50,
+        "default": 10
+      },
+      {
+        "id": "initiative",
+        "label": { "en": "Initiative", "de": "Initiative" },
+        "widget": "number",
+        "min": -10,
+        "max": 40,
+        "placeholder": { "en": "Dexterity modifier", "de": "Geschicklichkeitsmodifikator" }
+      },
+      {
+        "id": "hp",
+        "label": { "en": "Hit points", "de": "Trefferpunkte" },
+        "widget": "number",
+        "min": 0,
+        "max": 9999,
+        "default": 9
+      },
+      {
+        "id": "hpDice",
+        "label": { "en": "Hit point dice", "de": "Trefferwürfel" },
+        "widget": "text",
+        "placeholder": { "en": "4d8+4", "de": "4W8+4" }
+      },
+      {
+        "id": "speed",
+        "label": { "en": "Speed", "de": "Bewegungsrate" },
+        "widget": "text",
+        "placeholder": { "en": "30 ft., Fly 60 ft.", "de": "9 m, Fliegen 18 m" }
+      },
+      {
+        "id": "abilities",
+        "label": { "en": "Ability scores", "de": "Attributswerte" },
+        "widget": "scores",
+        "min": 1,
+        "max": 30,
+        "default": 10,
+        "options": [
+          { "id": "str", "label": { "en": "Strength", "de": "Stärke" } },
+          { "id": "dex", "label": { "en": "Dexterity", "de": "Geschicklichkeit" } },
+          { "id": "con", "label": { "en": "Constitution", "de": "Konstitution" } },
+          { "id": "int", "label": { "en": "Intelligence", "de": "Intelligenz" } },
+          { "id": "wis", "label": { "en": "Wisdom", "de": "Weisheit" } },
+          { "id": "cha", "label": { "en": "Charisma", "de": "Charisma" } }
+        ],
+        "marks": { "id": "saves", "label": { "en": "Save proficiency", "de": "Rettungswurf geübt" } }
+      },
+      {
+        "id": "skills",
+        "label": { "en": "Skills", "de": "Fertigkeiten" },
+        "widget": "rows",
+        "min": -10,
+        "max": 40,
+        "options": [
+          { "id": "acrobatics", "label": { "en": "Acrobatics", "de": "Akrobatik" } },
+          { "id": "animal-handling", "label": { "en": "Animal Handling", "de": "Mit Tieren umgehen" } },
+          { "id": "arcana", "label": { "en": "Arcana", "de": "Arkane Kunde" } },
+          { "id": "athletics", "label": { "en": "Athletics", "de": "Athletik" } },
+          { "id": "deception", "label": { "en": "Deception", "de": "Täuschen" } },
+          { "id": "history", "label": { "en": "History", "de": "Geschichte" } },
+          { "id": "insight", "label": { "en": "Insight", "de": "Motiv erkennen" } },
+          { "id": "intimidation", "label": { "en": "Intimidation", "de": "Einschüchtern" } },
+          { "id": "investigation", "label": { "en": "Investigation", "de": "Nachforschungen" } },
+          { "id": "medicine", "label": { "en": "Medicine", "de": "Heilkunde" } },
+          { "id": "nature", "label": { "en": "Nature", "de": "Naturkunde" } },
+          { "id": "perception", "label": { "en": "Perception", "de": "Wahrnehmung" } },
+          { "id": "performance", "label": { "en": "Performance", "de": "Auftreten" } },
+          { "id": "persuasion", "label": { "en": "Persuasion", "de": "Überzeugen" } },
+          { "id": "religion", "label": { "en": "Religion", "de": "Religion" } },
+          { "id": "sleight-of-hand", "label": { "en": "Sleight of Hand", "de": "Fingerfertigkeit" } },
+          { "id": "stealth", "label": { "en": "Stealth", "de": "Heimlichkeit" } },
+          { "id": "survival", "label": { "en": "Survival", "de": "Überlebenskunst" } }
+        ]
+      },
+      {
+        "id": "vulnerabilities",
+        "label": { "en": "Vulnerabilities", "de": "Anfälligkeiten" },
+        "widget": "text",
+        "placeholder": { "en": "Fire", "de": "Feuer" }
+      },
+      {
+        "id": "resistances",
+        "label": { "en": "Resistances", "de": "Resistenzen" },
+        "widget": "text",
+        "placeholder": { "en": "Cold, Lightning", "de": "Kälte, Blitz" }
+      },
+      {
+        "id": "immunities",
+        "label": { "en": "Immunities", "de": "Immunitäten" },
+        "widget": "text",
+        "placeholder": { "en": "Poison; Poisoned", "de": "Gift; Vergiftet" }
+      },
+      {
+        "id": "gear",
+        "label": { "en": "Gear", "de": "Ausrüstung" },
+        "widget": "text",
+        "placeholder": { "en": "Longsword, Chain Mail", "de": "Langschwert, Kettenhemd" }
+      },
+      {
+        "id": "senses",
+        "label": { "en": "Senses", "de": "Sinne" },
+        "widget": "text",
+        "placeholder": {
+          "en": "Darkvision 60 ft.; Passive Perception 14",
+          "de": "Dunkelsicht 18 m; Passive Wahrnehmung 14"
+        }
+      },
+      {
+        "id": "languages",
+        "label": { "en": "Languages", "de": "Sprachen" },
+        "widget": "text",
+        "placeholder": { "en": "Common, Elvish", "de": "Gemeinsprache, Elfisch" }
+      },
+      {
+        "id": "traits",
+        "label": { "en": "Traits", "de": "Merkmale" },
+        "widget": "markdown",
+        "placeholder": {
+          "en": "***Magic Resistance.*** The guard has Advantage on saving throws against spells.",
+          "de": "***Magieresistenz.*** Der Wächter ist bei Rettungswürfen gegen Zauber im Vorteil."
+        }
+      },
+      {
+        "id": "actions",
+        "label": { "en": "Actions", "de": "Aktionen" },
+        "widget": "markdown",
+        "placeholder": {
+          "en": "***Longsword.*** *Melee Attack Roll:* +5, reach 5 ft. *Hit:* 7 (1d8 + 3) Slashing damage.",
+          "de": "***Langschwert.*** *Nahkampfangriffswurf:* +5, Reichweite 1,5 m. *Treffer:* 7 (1W8 + 3) Hiebschaden."
+        }
+      },
+      { "id": "bonusActions", "label": { "en": "Bonus actions", "de": "Bonusaktionen" }, "widget": "markdown" },
+      { "id": "reactions", "label": { "en": "Reactions", "de": "Reaktionen" }, "widget": "markdown" },
+      {
+        "id": "legendaryActions",
+        "label": { "en": "Legendary actions", "de": "Legendäre Aktionen" },
+        "widget": "markdown"
+      }
+    ]
   }
 }

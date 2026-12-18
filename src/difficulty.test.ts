@@ -30,4 +30,12 @@ describe('difficulty', () => {
   it('prefers the XP of the stat block over the challenge rating', () => {
     expect(difficulty({ party, opponents: [{ data: { cr: 12, xp: 8000 } }] }, testHost()).value).toBe(8000);
   });
+
+  it('names the position of an opponent without an entry that cannot be rated', () => {
+    const opponents = [{ data: { cr: '1' } }, { data: { ac: 12 } }];
+
+    expect(() => difficulty({ party, opponents }, testHost())).toThrow(
+      'Opponent 2 has no XP and no known challenge rating.',
+    );
+  });
 });

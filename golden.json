@@ -4138,5 +4138,510 @@
       }
     },
     "expected": []
+  },
+  {
+    "name": "describes a stat block",
+    "operation": "describeStatblock",
+    "seed": 1,
+    "input": {
+      "data": {
+        "size": "medium",
+        "type": "Humanoid",
+        "alignment": "Neutral Evil",
+        "ac": 15,
+        "hp": 27,
+        "hpDice": "5d8+5",
+        "speed": "30 ft.",
+        "abilities": {
+          "str": {
+            "score": 14
+          },
+          "dex": {
+            "score": 16
+          },
+          "con": {
+            "score": 12
+          },
+          "int": {
+            "score": 10
+          },
+          "wis": {
+            "score": 9
+          },
+          "cha": {
+            "score": 8
+          }
+        },
+        "saves": ["dex"],
+        "skills": [
+          {
+            "id": "stealth",
+            "bonus": 7
+          }
+        ],
+        "languages": "Common",
+        "cr": "2",
+        "actions": "***Knife.*** *Melee Attack Roll:* +5."
+      }
+    },
+    "expected": {
+      "subtitle": "Medium Humanoid, Neutral Evil",
+      "summary": "CR 2 · 450 XP",
+      "facts": [
+        {
+          "label": "AC",
+          "value": "15"
+        },
+        {
+          "label": "Initiative",
+          "value": "+3 (13)"
+        },
+        {
+          "label": "HP",
+          "value": "27 (5d8+5)"
+        },
+        {
+          "label": "Speed",
+          "value": "30 ft."
+        },
+        {
+          "label": "Skills",
+          "value": "Stealth +7"
+        },
+        {
+          "label": "Languages",
+          "value": "Common"
+        },
+        {
+          "label": "CR",
+          "value": "2 (450 XP; PB +2)"
+        }
+      ],
+      "scores": [
+        {
+          "id": "str",
+          "label": "STR",
+          "score": 14,
+          "modifier": 2,
+          "save": 2
+        },
+        {
+          "id": "dex",
+          "label": "DEX",
+          "score": 16,
+          "modifier": 3,
+          "save": 5
+        },
+        {
+          "id": "con",
+          "label": "CON",
+          "score": 12,
+          "modifier": 1,
+          "save": 1
+        },
+        {
+          "id": "int",
+          "label": "INT",
+          "score": 10,
+          "modifier": 0,
+          "save": 0
+        },
+        {
+          "id": "wis",
+          "label": "WIS",
+          "score": 9,
+          "modifier": -1,
+          "save": -1
+        },
+        {
+          "id": "cha",
+          "label": "CHA",
+          "score": 8,
+          "modifier": -1,
+          "save": -1
+        }
+      ],
+      "sections": [
+        {
+          "id": "actions",
+          "label": "Actions",
+          "text": "***Knife.*** *Melee Attack Roll:* +5."
+        }
+      ],
+      "values": {
+        "initiative": 3,
+        "proficiencyBonus": 2,
+        "xp": 450
+      },
+      "suggestions": {
+        "skills": {
+          "acrobatics": {
+            "proficient": 5,
+            "expert": 7
+          },
+          "animal-handling": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "arcana": {
+            "proficient": 2,
+            "expert": 4
+          },
+          "athletics": {
+            "proficient": 4,
+            "expert": 6
+          },
+          "deception": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "history": {
+            "proficient": 2,
+            "expert": 4
+          },
+          "insight": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "intimidation": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "investigation": {
+            "proficient": 2,
+            "expert": 4
+          },
+          "medicine": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "nature": {
+            "proficient": 2,
+            "expert": 4
+          },
+          "perception": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "performance": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "persuasion": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "religion": {
+            "proficient": 2,
+            "expert": 4
+          },
+          "sleight-of-hand": {
+            "proficient": 5,
+            "expert": 7
+          },
+          "stealth": {
+            "proficient": 5,
+            "expert": 7
+          },
+          "survival": {
+            "proficient": 1,
+            "expert": 3
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "describes a stat block in German",
+    "operation": "describeStatblock",
+    "seed": 1,
+    "locale": "de",
+    "input": {
+      "data": {
+        "size": "medium",
+        "type": "Humanoid",
+        "alignment": "Neutral Evil",
+        "ac": 15,
+        "hp": 27,
+        "hpDice": "5d8+5",
+        "speed": "30 ft.",
+        "abilities": {
+          "str": {
+            "score": 14
+          },
+          "dex": {
+            "score": 16
+          },
+          "con": {
+            "score": 12
+          },
+          "int": {
+            "score": 10
+          },
+          "wis": {
+            "score": 9
+          },
+          "cha": {
+            "score": 8
+          }
+        },
+        "saves": ["dex"],
+        "skills": [
+          {
+            "id": "stealth",
+            "bonus": 7
+          }
+        ],
+        "languages": "Common",
+        "cr": "2",
+        "actions": "***Knife.*** *Melee Attack Roll:* +5."
+      }
+    },
+    "expected": {
+      "subtitle": "Mittelgroß, Humanoid, Neutral Evil",
+      "summary": "HG 2 · 450 EP",
+      "facts": [
+        {
+          "label": "RK",
+          "value": "15"
+        },
+        {
+          "label": "Initiative",
+          "value": "+3 (13)"
+        },
+        {
+          "label": "TP",
+          "value": "27 (5W8+5)"
+        },
+        {
+          "label": "Bewegungsrate",
+          "value": "30 ft."
+        },
+        {
+          "label": "Fertigkeiten",
+          "value": "Heimlichkeit +7"
+        },
+        {
+          "label": "Sprachen",
+          "value": "Common"
+        },
+        {
+          "label": "HG",
+          "value": "2 (450 EP; ÜB +2)"
+        }
+      ],
+      "scores": [
+        {
+          "id": "str",
+          "label": "STÄ",
+          "score": 14,
+          "modifier": 2,
+          "save": 2
+        },
+        {
+          "id": "dex",
+          "label": "GES",
+          "score": 16,
+          "modifier": 3,
+          "save": 5
+        },
+        {
+          "id": "con",
+          "label": "KON",
+          "score": 12,
+          "modifier": 1,
+          "save": 1
+        },
+        {
+          "id": "int",
+          "label": "INT",
+          "score": 10,
+          "modifier": 0,
+          "save": 0
+        },
+        {
+          "id": "wis",
+          "label": "WEI",
+          "score": 9,
+          "modifier": -1,
+          "save": -1
+        },
+        {
+          "id": "cha",
+          "label": "CHA",
+          "score": 8,
+          "modifier": -1,
+          "save": -1
+        }
+      ],
+      "sections": [
+        {
+          "id": "actions",
+          "label": "Aktionen",
+          "text": "***Knife.*** *Melee Attack Roll:* +5."
+        }
+      ],
+      "values": {
+        "initiative": 3,
+        "proficiencyBonus": 2,
+        "xp": 450
+      },
+      "suggestions": {
+        "skills": {
+          "acrobatics": {
+            "proficient": 5,
+            "expert": 7
+          },
+          "animal-handling": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "arcana": {
+            "proficient": 2,
+            "expert": 4
+          },
+          "athletics": {
+            "proficient": 4,
+            "expert": 6
+          },
+          "deception": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "history": {
+            "proficient": 2,
+            "expert": 4
+          },
+          "insight": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "intimidation": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "investigation": {
+            "proficient": 2,
+            "expert": 4
+          },
+          "medicine": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "nature": {
+            "proficient": 2,
+            "expert": 4
+          },
+          "perception": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "performance": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "persuasion": {
+            "proficient": 1,
+            "expert": 3
+          },
+          "religion": {
+            "proficient": 2,
+            "expert": 4
+          },
+          "sleight-of-hand": {
+            "proficient": 5,
+            "expert": 7
+          },
+          "stealth": {
+            "proficient": 5,
+            "expert": 7
+          },
+          "survival": {
+            "proficient": 1,
+            "expert": 3
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "reads a monster entry",
+    "operation": "readStatblock",
+    "seed": 1,
+    "input": {
+      "name": "Lamp Thief",
+      "description": "Medium or Small Humanoid, Neutral Evil\n\n**AC** 15 **Initiative** +5 (15)\n\n**Speed** 30 ft.\n\n**Senses** Passive Perception 9\n\n### Actions\n\n***Knife.*** *Melee Attack Roll:* +5.",
+      "data": {
+        "size": ["medium", "small"],
+        "ac": 15,
+        "initiative": 5,
+        "hp": 27,
+        "hpDice": "5d8+5",
+        "abilities": {
+          "dex": {
+            "score": 16,
+            "mod": 3,
+            "save": 5
+          },
+          "con": {
+            "score": 12,
+            "mod": 1,
+            "save": 1
+          }
+        },
+        "skills": {
+          "stealth": 7
+        },
+        "cr": 0.5
+      }
+    },
+    "expected": {
+      "size": "small-or-medium",
+      "type": "Humanoid",
+      "alignment": "Neutral Evil",
+      "ac": 15,
+      "initiative": 5,
+      "hp": 27,
+      "hpDice": "5d8+5",
+      "abilities": {
+        "dex": {
+          "score": 16
+        },
+        "con": {
+          "score": 12
+        }
+      },
+      "saves": ["dex"],
+      "skills": [
+        {
+          "id": "stealth",
+          "bonus": 7
+        }
+      ],
+      "speed": "30 ft.",
+      "senses": "Passive Perception 9",
+      "cr": "1/2",
+      "actions": "***Knife.*** *Melee Attack Roll:* +5."
+    }
+  },
+  {
+    "name": "reads a bare monster entry",
+    "operation": "readStatblock",
+    "seed": 1,
+    "input": {
+      "name": "Cave Toad",
+      "description": "A pale toad of the deep caves.",
+      "data": {
+        "ac": 11,
+        "hp": 9,
+        "cr": "1/4"
+      }
+    },
+    "expected": {
+      "ac": 11,
+      "hp": 9,
+      "cr": "1/4",
+      "traits": "A pale toad of the deep caves."
+    }
   }
 ]
