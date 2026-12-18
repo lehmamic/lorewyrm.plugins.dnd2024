@@ -1287,6 +1287,9 @@
       }
     }
   },
+  "loot": {
+    "entryTypes": ["magic-item", "item", "weapon", "armor", "tool"]
+  },
   "statblock": {
     "entryTypes": ["monster"],
     "fields": [
