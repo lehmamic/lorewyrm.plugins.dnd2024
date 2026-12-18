@@ -3705,6 +3705,131 @@
     }
   },
   {
+    "name": "eight opponents count without a multiplier (low)",
+    "operation": "difficulty",
+    "seed": 0,
+    "input": {
+      "party": [
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        }
+      ],
+      "opponents": [
+        {
+          "data": {
+            "cr": "1/8"
+          },
+          "quantity": 8
+        }
+      ]
+    },
+    "expected": {
+      "rating": "low",
+      "value": 200,
+      "thresholds": {
+        "low": 200,
+        "moderate": 300,
+        "high": 400
+      },
+      "details": {
+        "partySize": 4,
+        "opponents": 8
+      }
+    }
+  },
+  {
+    "name": "exactly the high budget is high",
+    "operation": "difficulty",
+    "seed": 0,
+    "input": {
+      "party": [
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        },
+        {
+          "level": 1
+        }
+      ],
+      "opponents": [
+        {
+          "data": {
+            "cr": "1"
+          },
+          "quantity": 2
+        }
+      ]
+    },
+    "expected": {
+      "rating": "high",
+      "value": 400,
+      "thresholds": {
+        "low": 200,
+        "moderate": 300,
+        "high": 400
+      },
+      "details": {
+        "partySize": 4,
+        "opponents": 2
+      }
+    }
+  },
+  {
+    "name": "four level 20 characters against 62000 XP (high)",
+    "operation": "difficulty",
+    "seed": 0,
+    "input": {
+      "party": [
+        {
+          "level": 20
+        },
+        {
+          "level": 20
+        },
+        {
+          "level": 20
+        },
+        {
+          "level": 20
+        }
+      ],
+      "opponents": [
+        {
+          "data": {
+            "xp": 62000
+          }
+        }
+      ]
+    },
+    "expected": {
+      "rating": "high",
+      "value": 62000,
+      "thresholds": {
+        "low": 25600,
+        "moderate": 52800,
+        "high": 88000
+      },
+      "details": {
+        "partySize": 4,
+        "opponents": 1
+      }
+    }
+  },
+  {
     "name": "above the high budget is extreme",
     "operation": "difficulty",
     "seed": 0,

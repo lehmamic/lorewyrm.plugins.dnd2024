@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Entry } from '@dm-tool/system-api';
 
 import { difficulty } from './difficulty';
+import { xpBudgetByLevel } from './tables';
 import { testHost } from './test/characters';
 
 const party = [{ level: 1 }, { level: 1 }, { level: 1 }, { level: 1 }];
@@ -37,5 +38,33 @@ describe('difficulty', () => {
     expect(() => difficulty({ party, opponents }, testHost())).toThrow(
       'Opponent 2 has no XP and no known challenge rating.',
     );
+  });
+
+  it('adds up the XP of many opponents without a multiplier', () => {
+    const result = difficulty({ party, opponents: [{ data: { cr: '1/8' }, quantity: 8 }] }, testHost());
+
+    expect(result).toMatchObject({ rating: 'low', value: 200, details: { opponents: 8 } });
+  });
+
+  it('adds up the budget of mixed levels', () => {
+    const mixed = [{ level: 1 }, { level: 5 }, { level: 20 }];
+
+    expect(difficulty({ party: mixed, opponents: [] }, testHost()).thresholds).toEqual({
+      low: 50 + 500 + 6400,
+      moderate: 75 + 750 + 13200,
+      high: 100 + 1100 + 22000,
+    });
+  });
+
+  it('has a growing budget for each of the 20 levels', () => {
+    expect(xpBudgetByLevel).toHaveLength(20);
+    xpBudgetByLevel.forEach(([low, moderate, high], index) => {
+      const [previousLow, previousModerate, previousHigh] = xpBudgetByLevel[index - 1] ?? [0, 0, 0];
+      expect(low).toBeLessThan(moderate);
+      expect(moderate).toBeLessThan(high);
+      expect(low).toBeGreaterThan(previousLow);
+      expect(moderate).toBeGreaterThan(previousModerate);
+      expect(high).toBeGreaterThan(previousHigh);
+    });
   });
 });
