@@ -8,6 +8,7 @@ import { options, validateStep } from './workflow';
 type PickChoice = Extract<Choice, { type: 'pick' }>;
 
 const skills = 'dnd-2024:class:fighter#skills';
+const languages = 'create#languages';
 const soldierScores = 'dnd-2024:background:soldier#ability-scores';
 
 function soldier(picked: string[] = []) {
@@ -26,28 +27,32 @@ function request(step: string, character = soldier()) {
 
 describe('options', () => {
   it('leaves out class skills the background already grants', () => {
-    const offered = options(request('choices'), testHost()).choices!;
+    const offered = options(request('skills'), testHost()).choices!;
 
-    const ids = (offered.find(({ key }) => key === skills)!.choice as PickChoice).from!.ids!;
-    expect(offered.map(({ key }) => key)).toEqual([skills, soldierScores]);
+    const ids = (offered[0]!.choice as PickChoice).from!.ids!;
+    expect(offered.map(({ key }) => key)).toEqual([skills, languages]);
     expect(ids).not.toContain('dnd-2024:skill:athletics');
     expect(ids).not.toContain('dnd-2024:skill:intimidation');
     expect(ids).toContain('dnd-2024:skill:perception');
   });
 
   it('keeps the skills picked in the same choice', () => {
-    const offered = options(request('choices', soldier(['perception'])), testHost()).choices!;
+    const offered = options(request('skills', soldier(['perception'])), testHost()).choices!;
 
     expect((offered[0]!.choice as PickChoice).from!.ids).toContain('dnd-2024:skill:perception');
   });
 
-  it('adds nothing to the other steps', () => {
-    expect(options(request('class'), testHost())).toEqual({});
+  it('shows each choice in its step', () => {
+    const keysOf = (step: string) => options(request(step), testHost()).choices!.map(({ key }) => key);
+
+    expect(keysOf('class')).toEqual([]);
+    expect(keysOf('background')).toEqual([soldierScores]);
+    expect(options(request('details'), testHost())).toEqual({});
   });
 });
 
 describe('validateStep', () => {
-  it('asks for a class and a background in the language of the host', () => {
+  it('asks for a class, a background and a species in the language of the host', () => {
     const empty = fighter({ entries: [] });
 
     expect(validateStep(request('class', empty), testHost())).toEqual([
@@ -56,28 +61,33 @@ describe('validateStep', () => {
     expect(validateStep(request('background', empty), testHost({ locale: 'de' }))).toEqual([
       { code: 'missing-background', message: 'Wähle einen Hintergrund.' },
     ]);
-  });
-
-  it('names the ability that is out of range or missing', () => {
-    const issues = validateStep(
-      request('abilities', fighter({ values: { str: 21, dex: 3, con: 20, int: 2, wis: 10 } })),
-      testHost(),
-    );
-
-    expect(issues.map(({ value }) => value)).toEqual(['str', 'int', 'cha']);
+    expect(validateStep(request('species', empty), testHost())).toEqual([
+      { code: 'missing-species', message: 'Choose a species.' },
+    ]);
   });
 
   it('refuses a skill the background grants after a change of background', () => {
-    expect(validateStep(request('choices', soldier(['athletics', 'perception'])), testHost())).toEqual([
-      { code: 'not-allowed', choice: skills, message: 'Skills: one of the picks is not available.' },
+    const issues = validateStep(request('skills', soldier(['athletics', 'perception'])), testHost());
+
+    expect(issues.filter(({ choice }) => choice === skills)).toEqual([
+      {
+        code: 'not-allowed',
+        choice: skills,
+        message: 'Skills: one of the picks is not available or you already have it.',
+      },
     ]);
   });
 
   it('accepts a complete character', () => {
     const complete = soldier(['history', 'perception']);
+    complete.entries.push({ id: 'dnd-2024:species:orc' });
+    complete.choices[languages] = { entries: ['dnd-2024:language:elvish', 'dnd-2024:language:giant'] };
+    complete.choices['create#ability-method'] = { options: ['standard-array'] };
+    complete.choices['create#standard-array'] = { assign: { str: 15, dex: 14, con: 13, int: 8, wis: 10, cha: 12 } };
 
-    for (const step of ['class', 'background', 'abilities', 'choices', 'equipment', 'review']) {
-      expect(validateStep(request(step, complete), testHost())).toEqual([]);
+    const steps = ['class', 'background', 'species', 'abilities', 'skills', 'equipment', 'spells', 'details', 'review'];
+    for (const step of steps) {
+      expect(validateStep(request(step, complete), testHost()), step).toEqual([]);
     }
   });
 });

@@ -22,6 +22,8 @@ type RollData = {
   category?: string;
 };
 
+type WeaponData = { properties?: string[] };
+
 const dicePattern = /^(\d+)d(\d+)(?:(?:kh|kl)\d+)?([+-]\d+)?$/;
 
 export function rollContext(character: CharacterDraft | undefined, options: RollOptions | undefined, host: HostApiV1) {
@@ -58,7 +60,18 @@ function isProficient(roll: AttackRoll, data: RollData, sheet: CharacterSheet) {
   if (data.category && sheet.weaponProficiencies.includes(data.category)) {
     return true;
   }
-  return data.weapon !== undefined && proficiencyFactor(sheet.grants.roles.get(data.weapon)) > 0;
+  if (data.weapon === undefined) {
+    return false;
+  }
+  const weapon = sheet.entries.find(({ entry }) => entry.id === data.weapon)?.entry.data as WeaponData | undefined;
+  return (
+    proficiencyFactor(sheet.entries, data.weapon) > 0 ||
+    (weapon?.properties ?? []).some(
+      (property) =>
+        (property === 'light' && sheet.weaponProficiencies.includes('martial-light')) ||
+        (['light', 'finesse'].includes(property) && sheet.weaponProficiencies.includes('martial-finesse-or-light')),
+    )
+  );
 }
 
 function requireValue(sheet: CharacterSheet, key: string, purpose: string) {
@@ -100,7 +113,7 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
   if (roll.type === 'save') {
     return { modifier: (sheet.values[`save.${stat}`] ?? abilityModifier(sheet, stat)) + bonus, ability, difficulty };
   }
-  const factor = roll.skill ? proficiencyFactor(sheet.grants.roles.get(roll.skill)) : 0;
+  const factor = roll.skill ? proficiencyFactor(sheet.entries, roll.skill) : 0;
   return { modifier: abilityModifier(sheet, stat) + bonusOf * factor + bonus, ability, difficulty };
 }
 

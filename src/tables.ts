@@ -25,6 +25,26 @@ export const skills: Record<string, Ability> = {
   survival: 'wis',
 };
 
+export const languages = [
+  'common-sign-language',
+  'draconic',
+  'dwarvish',
+  'elvish',
+  'giant',
+  'gnomish',
+  'goblin',
+  'halfling',
+  'orc',
+] as const;
+
+export const ruleEntryIds = {
+  barbarianUnarmoredDefense: `${systemId}:feature:barbarian-unarmored-defense`,
+  monkUnarmoredDefense: `${systemId}:feature:monk-unarmored-defense`,
+  draconicResilience: `${systemId}:feature:draconic-sorcery-draconic-resilience`,
+  defense: `${systemId}:feat:defense`,
+  alert: `${systemId}:feat:alert`,
+} as const;
+
 export const xpBudgetByLevel: readonly (readonly [low: number, moderate: number, high: number])[] = [
   [50, 75, 100],
   [100, 150, 200],

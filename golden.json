@@ -1023,9 +1023,10 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 2,
-        "passive.perception": 12,
         "spellSaveDc": 13,
-        "spellAttack": 5
+        "spellAttack": 5,
+        "gold": 50,
+        "passive.perception": 12
       },
       "resources": {
         "hitPoints": {
@@ -1389,9 +1390,10 @@
         "skill.sleightOfHand": 1,
         "skill.stealth": 1,
         "skill.survival": 2,
-        "passive.perception": 12,
         "spellSaveDc": 13,
-        "spellAttack": 5
+        "spellAttack": 5,
+        "gold": 50,
+        "passive.perception": 12
       },
       "resources": {
         "hitPoints": {
@@ -3799,12 +3801,12 @@
     "error": "The opponent dnd-2024:monster:mystery has no XP and no known challenge rating."
   },
   {
-    "name": "offers the open choices without the skills of the soldier",
+    "name": "offers the open skills without those of the soldier, and languages",
     "operation": "options",
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "choices",
+      "step": "skills",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
@@ -3862,20 +3864,29 @@
           }
         },
         {
-          "key": "dnd-2024:background:soldier#ability-scores",
+          "key": "create#languages",
           "choice": {
-            "id": "ability-scores",
-            "type": "assign",
+            "id": "languages",
+            "type": "pick",
             "label": {
-              "en": "Ability Scores",
-              "de": "Attributswerte"
+              "en": "Languages besides Common",
+              "de": "Sprachen neben der Gemeinsprache"
             },
-            "targets": ["str", "dex", "con"],
-            "patterns": [
-              [2, 1],
-              [1, 1, 1]
-            ],
-            "mode": "add"
+            "count": 2,
+            "from": {
+              "types": ["language"],
+              "ids": [
+                "dnd-2024:language:common-sign-language",
+                "dnd-2024:language:draconic",
+                "dnd-2024:language:dwarvish",
+                "dnd-2024:language:elvish",
+                "dnd-2024:language:giant",
+                "dnd-2024:language:gnomish",
+                "dnd-2024:language:goblin",
+                "dnd-2024:language:halfling",
+                "dnd-2024:language:orc"
+              ]
+            }
           }
         }
       ]
@@ -3910,7 +3921,9 @@
         ]
       }
     },
-    "expected": {}
+    "expected": {
+      "choices": []
+    }
   },
   {
     "name": "asks for a class",
@@ -3976,7 +3989,7 @@
     ]
   },
   {
-    "name": "reports an ability score out of range in German",
+    "name": "asks for the method of the ability scores in German",
     "operation": "validateStep",
     "seed": 0,
     "input": {
@@ -4007,19 +4020,19 @@
     "locale": "de",
     "expected": [
       {
-        "code": "out-of-range",
-        "value": "str",
-        "message": "Stärke muss zwischen 3 und 20 liegen."
+        "code": "missing",
+        "choice": "create#ability-method",
+        "message": "Methode: Triff deine Wahl."
       }
     ]
   },
   {
-    "name": "reports open choices of the creation",
+    "name": "reports open skills and languages",
     "operation": "validateStep",
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "choices",
+      "step": "skills",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
@@ -4050,18 +4063,18 @@
       },
       {
         "code": "missing",
-        "choice": "dnd-2024:background:soldier#ability-scores",
-        "message": "Ability Scores: make your choice."
+        "choice": "create#languages",
+        "message": "Languages besides Common: make your choice."
       }
     ]
   },
   {
-    "name": "reports open choices of the creation in German",
+    "name": "reports the open ability bonus in German",
     "operation": "validateStep",
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "choices",
+      "step": "background",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
@@ -4088,11 +4101,6 @@
     "expected": [
       {
         "code": "missing",
-        "choice": "dnd-2024:class:fighter#skills",
-        "message": "Fertigkeiten: Triff deine Wahl."
-      },
-      {
-        "code": "missing",
         "choice": "dnd-2024:background:soldier#ability-scores",
         "message": "Attributswerte: Triff deine Wahl."
       }
@@ -4104,7 +4112,7 @@
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "choices",
+      "step": "background",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
@@ -4643,5 +4651,1398 @@
       "cr": "1/4",
       "traits": "A pale toad of the deep caves."
     }
+  },
+  {
+    "name": "scores of the standard array count instead of the plain values",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 8,
+        "dex": 8,
+        "con": 8,
+        "int": 8,
+        "wis": 8,
+        "cha": 8
+      },
+      "choices": {
+        "dnd-2024:background:soldier#ability-scores": {
+          "assign": {
+            "str": 2,
+            "con": 1
+          }
+        },
+        "dnd-2024:class:fighter#skills": {
+          "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+        },
+        "create#ability-method": {
+          "options": ["standard-array"]
+        },
+        "create#standard-array": {
+          "assign": {
+            "str": 15,
+            "dex": 13,
+            "con": 14,
+            "int": 8,
+            "wis": 12,
+            "cha": 10
+          }
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 17,
+        "strModifier": 3,
+        "dex": 13,
+        "dexModifier": 1,
+        "con": 15,
+        "conModifier": 2,
+        "int": 8,
+        "intModifier": -1,
+        "wis": 12,
+        "wisModifier": 1,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 2,
+        "armorClass": 11,
+        "initiative": 1,
+        "save.str": 5,
+        "save.dex": 1,
+        "save.con": 4,
+        "save.int": -1,
+        "save.wis": 1,
+        "save.cha": 0,
+        "skill.acrobatics": 1,
+        "skill.animalHandling": 1,
+        "skill.arcana": -1,
+        "skill.athletics": 5,
+        "skill.deception": 0,
+        "skill.history": 1,
+        "skill.insight": 1,
+        "skill.intimidation": 2,
+        "skill.investigation": -1,
+        "skill.medicine": 1,
+        "skill.nature": -1,
+        "skill.perception": 3,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": -1,
+        "skill.sleightOfHand": 1,
+        "skill.stealth": 1,
+        "skill.survival": 1,
+        "passive.perception": 13
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 12
+        }
+      }
+    }
+  },
+  {
+    "name": "scores of the point buy are the bought values",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 15,
+        "dex": 15,
+        "con": 15,
+        "int": 8,
+        "wis": 8,
+        "cha": 8
+      },
+      "choices": {
+        "dnd-2024:background:soldier#ability-scores": {
+          "assign": {
+            "str": 2,
+            "con": 1
+          }
+        },
+        "dnd-2024:class:fighter#skills": {
+          "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+        },
+        "create#ability-method": {
+          "options": ["point-buy"]
+        },
+        "create#point-buy": {
+          "spend": {
+            "str": 9,
+            "con": 9,
+            "dex": 9
+          }
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 17,
+        "strModifier": 3,
+        "dex": 15,
+        "dexModifier": 2,
+        "con": 16,
+        "conModifier": 3,
+        "int": 8,
+        "intModifier": -1,
+        "wis": 8,
+        "wisModifier": -1,
+        "cha": 8,
+        "chaModifier": -1,
+        "proficiencyBonus": 2,
+        "armorClass": 12,
+        "initiative": 2,
+        "save.str": 5,
+        "save.dex": 2,
+        "save.con": 5,
+        "save.int": -1,
+        "save.wis": -1,
+        "save.cha": -1,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": -1,
+        "skill.arcana": -1,
+        "skill.athletics": 5,
+        "skill.deception": -1,
+        "skill.history": 1,
+        "skill.insight": -1,
+        "skill.intimidation": 1,
+        "skill.investigation": -1,
+        "skill.medicine": -1,
+        "skill.nature": -1,
+        "skill.perception": 1,
+        "skill.performance": -1,
+        "skill.persuasion": -1,
+        "skill.religion": -1,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": -1,
+        "passive.perception": 11
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 13
+        }
+      }
+    }
+  },
+  {
+    "name": "rolled scores count as assigned",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 16,
+        "dex": 14,
+        "con": 13,
+        "int": 7,
+        "wis": 12,
+        "cha": 10
+      },
+      "choices": {
+        "dnd-2024:background:soldier#ability-scores": {
+          "assign": {
+            "str": 2,
+            "con": 1
+          }
+        },
+        "dnd-2024:class:fighter#skills": {
+          "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+        },
+        "create#ability-method": {
+          "options": ["roll"]
+        },
+        "create#rolled-scores": {
+          "rolls": [16, 14, 13, 12, 10, 7],
+          "assign": {
+            "str": 16,
+            "dex": 14,
+            "con": 13,
+            "int": 7,
+            "wis": 12,
+            "cha": 10
+          }
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 18,
+        "strModifier": 4,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 14,
+        "conModifier": 2,
+        "int": 7,
+        "intModifier": -2,
+        "wis": 12,
+        "wisModifier": 1,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 2,
+        "armorClass": 12,
+        "initiative": 2,
+        "save.str": 6,
+        "save.dex": 2,
+        "save.con": 4,
+        "save.int": -2,
+        "save.wis": 1,
+        "save.cha": 0,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 1,
+        "skill.arcana": -2,
+        "skill.athletics": 6,
+        "skill.deception": 0,
+        "skill.history": 0,
+        "skill.insight": 1,
+        "skill.intimidation": 2,
+        "skill.investigation": -2,
+        "skill.medicine": 1,
+        "skill.nature": -2,
+        "skill.perception": 3,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": -2,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": 1,
+        "passive.perception": 13
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 12
+        }
+      }
+    }
+  },
+  {
+    "name": "the species sets the speed",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 8,
+        "dex": 8,
+        "con": 8,
+        "int": 8,
+        "wis": 8,
+        "cha": 8
+      },
+      "choices": {
+        "dnd-2024:background:soldier#ability-scores": {
+          "assign": {
+            "str": 2,
+            "con": 1
+          }
+        },
+        "dnd-2024:class:fighter#skills": {
+          "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+        },
+        "create#ability-method": {
+          "options": ["standard-array"]
+        },
+        "create#standard-array": {
+          "assign": {
+            "str": 15,
+            "dex": 13,
+            "con": 14,
+            "int": 8,
+            "wis": 12,
+            "cha": 10
+          }
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:species:orc"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 17,
+        "strModifier": 3,
+        "dex": 13,
+        "dexModifier": 1,
+        "con": 15,
+        "conModifier": 2,
+        "int": 8,
+        "intModifier": -1,
+        "wis": 12,
+        "wisModifier": 1,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 2,
+        "armorClass": 11,
+        "initiative": 1,
+        "save.str": 5,
+        "save.dex": 1,
+        "save.con": 4,
+        "save.int": -1,
+        "save.wis": 1,
+        "save.cha": 0,
+        "skill.acrobatics": 1,
+        "skill.animalHandling": 1,
+        "skill.arcana": -1,
+        "skill.athletics": 5,
+        "skill.deception": 0,
+        "skill.history": 1,
+        "skill.insight": 1,
+        "skill.intimidation": 2,
+        "skill.investigation": -1,
+        "skill.medicine": 1,
+        "skill.nature": -1,
+        "skill.perception": 3,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": -1,
+        "skill.sleightOfHand": 1,
+        "skill.stealth": 1,
+        "skill.survival": 1,
+        "speed.walk": 30,
+        "senses.darkvision": 120,
+        "passive.perception": 13
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 12
+        }
+      }
+    }
+  },
+  {
+    "name": "offers the three methods for the ability scores",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "abilities",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 8,
+          "con": 8,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "create#ability-method",
+          "choice": {
+            "id": "ability-method",
+            "type": "pick",
+            "label": {
+              "en": "Method",
+              "de": "Methode"
+            },
+            "count": 1,
+            "options": [
+              {
+                "id": "standard-array",
+                "label": {
+                  "en": "Standard array",
+                  "de": "Standardwerte"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "standard-array",
+                      "type": "assign",
+                      "label": {
+                        "en": "Standard array",
+                        "de": "Standardwerte"
+                      },
+                      "targets": ["str", "dex", "con", "int", "wis", "cha"],
+                      "patterns": [[15, 14, 13, 12, 10, 8]],
+                      "mode": "set"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "point-buy",
+                "label": {
+                  "en": "Point buy",
+                  "de": "Punktekauf"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "point-buy",
+                      "type": "budget",
+                      "label": {
+                        "en": "Point buy",
+                        "de": "Punktekauf"
+                      },
+                      "budget": 27,
+                      "mustSpendAll": true,
+                      "items": [
+                        {
+                          "target": "str",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "dex",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "con",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "int",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "wis",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "cha",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "roll",
+                "label": {
+                  "en": "Roll",
+                  "de": "Würfeln"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "rolled-scores",
+                      "type": "roll",
+                      "label": {
+                        "en": "Rolled scores",
+                        "de": "Gewürfelte Werte"
+                      },
+                      "dice": "4d6kh3",
+                      "targets": ["str", "dex", "con", "int", "wis", "cha"],
+                      "arrange": "free"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "offers the point buy once it is the method",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "abilities",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 8,
+          "con": 8,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          },
+          "create#ability-method": {
+            "options": ["point-buy"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "create#ability-method",
+          "choice": {
+            "id": "ability-method",
+            "type": "pick",
+            "label": {
+              "en": "Method",
+              "de": "Methode"
+            },
+            "count": 1,
+            "options": [
+              {
+                "id": "standard-array",
+                "label": {
+                  "en": "Standard array",
+                  "de": "Standardwerte"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "standard-array",
+                      "type": "assign",
+                      "label": {
+                        "en": "Standard array",
+                        "de": "Standardwerte"
+                      },
+                      "targets": ["str", "dex", "con", "int", "wis", "cha"],
+                      "patterns": [[15, 14, 13, 12, 10, 8]],
+                      "mode": "set"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "point-buy",
+                "label": {
+                  "en": "Point buy",
+                  "de": "Punktekauf"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "point-buy",
+                      "type": "budget",
+                      "label": {
+                        "en": "Point buy",
+                        "de": "Punktekauf"
+                      },
+                      "budget": 27,
+                      "mustSpendAll": true,
+                      "items": [
+                        {
+                          "target": "str",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "dex",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "con",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "int",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "wis",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "cha",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "roll",
+                "label": {
+                  "en": "Roll",
+                  "de": "Würfeln"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "rolled-scores",
+                      "type": "roll",
+                      "label": {
+                        "en": "Rolled scores",
+                        "de": "Gewürfelte Werte"
+                      },
+                      "dice": "4d6kh3",
+                      "targets": ["str", "dex", "con", "int", "wis", "cha"],
+                      "arrange": "free"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "create#point-buy",
+          "choice": {
+            "id": "point-buy",
+            "type": "budget",
+            "label": {
+              "en": "Point buy",
+              "de": "Punktekauf"
+            },
+            "budget": 27,
+            "mustSpendAll": true,
+            "items": [
+              {
+                "target": "str",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              },
+              {
+                "target": "dex",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              },
+              {
+                "target": "con",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              },
+              {
+                "target": "int",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              },
+              {
+                "target": "wis",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              },
+              {
+                "target": "cha",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "accepts the standard array",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "abilities",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 8,
+          "con": 8,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          },
+          "create#ability-method": {
+            "options": ["standard-array"]
+          },
+          "create#standard-array": {
+            "assign": {
+              "str": 15,
+              "dex": 13,
+              "con": 14,
+              "int": 8,
+              "wis": 12,
+              "cha": 10
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "refuses a number of the standard array used twice",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "abilities",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 8,
+          "con": 8,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          },
+          "create#ability-method": {
+            "options": ["standard-array"]
+          },
+          "create#standard-array": {
+            "assign": {
+              "str": 15,
+              "dex": 13,
+              "con": 14,
+              "int": 8,
+              "wis": 12,
+              "cha": 15
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "scores-unassigned",
+        "choice": "create#standard-array",
+        "message": "Standard array: assign every number to one ability."
+      }
+    ]
+  },
+  {
+    "name": "accepts 27 points",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "abilities",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 15,
+          "con": 15,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          },
+          "create#ability-method": {
+            "options": ["point-buy"]
+          },
+          "create#point-buy": {
+            "spend": {
+              "str": 9,
+              "con": 9,
+              "dex": 9
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "refuses points left over in German",
+    "operation": "validateStep",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "workflow": "create",
+      "step": "abilities",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 15,
+          "con": 14,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          },
+          "create#ability-method": {
+            "options": ["point-buy"]
+          },
+          "create#point-buy": {
+            "spend": {
+              "str": 9,
+              "con": 9,
+              "dex": 9
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "points-mismatch",
+        "choice": "create#point-buy",
+        "message": "Punktekauf: Gib genau 27 Punkte für Werte von 8 bis 15 aus."
+      }
+    ]
+  },
+  {
+    "name": "accepts the assigned rolls",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "abilities",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 16,
+          "dex": 14,
+          "con": 13,
+          "int": 7,
+          "wis": 12,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          },
+          "create#ability-method": {
+            "options": ["roll"]
+          },
+          "create#rolled-scores": {
+            "rolls": [16, 14, 13, 12, 10, 7],
+            "assign": {
+              "str": 16,
+              "dex": 14,
+              "con": 13,
+              "int": 7,
+              "wis": 12,
+              "cha": 10
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "refuses a roll above 18",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "abilities",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 16,
+          "dex": 14,
+          "con": 13,
+          "int": 7,
+          "wis": 12,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          },
+          "create#ability-method": {
+            "options": ["roll"]
+          },
+          "create#rolled-scores": {
+            "rolls": [19, 14, 13, 12, 10, 7],
+            "assign": {
+              "str": 16,
+              "dex": 14,
+              "con": 13,
+              "int": 7,
+              "wis": 12,
+              "cha": 10
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "missing",
+        "choice": "create#rolled-scores",
+        "message": "Rolled scores: make your choice."
+      }
+    ]
+  },
+  {
+    "name": "asks for a species",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "species",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 8,
+          "con": 8,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "missing-species",
+        "message": "Choose a species."
+      }
+    ]
+  },
+  {
+    "name": "accepts an orc",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "species",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 8,
+          "con": 8,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          },
+          {
+            "id": "dnd-2024:species:orc"
+          }
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "accepts skills and two languages",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "skills",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 8,
+          "con": 8,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          },
+          "create#languages": {
+            "entries": ["dnd-2024:language:elvish", "dnd-2024:language:giant"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "refuses a skill the background already grants",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "skills",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 8,
+          "con": 8,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "dnd-2024:background:soldier#ability-scores": {
+            "assign": {
+              "str": 2,
+              "con": 1
+            }
+          },
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:athletics", "dnd-2024:skill:history"]
+          },
+          "create#languages": {
+            "entries": ["dnd-2024:language:elvish", "dnd-2024:language:giant"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "not-allowed",
+        "choice": "dnd-2024:class:fighter#skills",
+        "message": "Skills: one of the picks is not available or you already have it."
+      }
+    ]
+  },
+  {
+    "name": "a skill the background grants cannot be picked again",
+    "operation": "validateChoices",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 8,
+        "dex": 8,
+        "con": 8,
+        "int": 8,
+        "wis": 8,
+        "cha": 8
+      },
+      "choices": {
+        "dnd-2024:background:soldier#ability-scores": {
+          "assign": {
+            "str": 2,
+            "con": 1
+          }
+        },
+        "dnd-2024:class:fighter#skills": {
+          "entries": ["dnd-2024:skill:athletics", "dnd-2024:skill:history"]
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "choice": "dnd-2024:class:fighter#skills",
+        "code": "not-allowed",
+        "params": {
+          "entries": "dnd-2024:skill:athletics"
+        }
+      }
+    ]
+  },
+  {
+    "name": "says that every offered skill is already taken",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "skills",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 8,
+          "con": 8,
+          "int": 8,
+          "wis": 8,
+          "cha": 8
+        },
+        "choices": {
+          "create#languages": {
+            "entries": ["dnd-2024:language:elvish", "dnd-2024:language:giant"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          },
+          {
+            "id": "dnd-2024:skill:arcana",
+            "as": "proficiency"
+          },
+          {
+            "id": "dnd-2024:skill:history",
+            "as": "proficiency"
+          },
+          {
+            "id": "dnd-2024:skill:insight",
+            "as": "proficiency"
+          },
+          {
+            "id": "dnd-2024:skill:investigation",
+            "as": "proficiency"
+          },
+          {
+            "id": "dnd-2024:skill:medicine",
+            "as": "proficiency"
+          },
+          {
+            "id": "dnd-2024:skill:nature",
+            "as": "proficiency"
+          },
+          {
+            "id": "dnd-2024:skill:religion",
+            "as": "proficiency"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "blocked",
+        "choice": "dnd-2024:class:wizard#skills",
+        "message": "Skills: no option is left, because you already have all of them or an earlier pick is missing. Change another pick."
+      }
+    ]
   }
 ]

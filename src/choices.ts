@@ -1,46 +1,222 @@
-import { type CharacterDraft, type ChoiceIssue, choiceKey, countRange, type HostApiV1 } from '@dm-tool/system-api';
+import {
+  type CharacterDraft,
+  type Choice,
+  type ChoiceIssue,
+  type ChoiceSelection,
+  countRange,
+  type Entry,
+  type EntryFilter,
+  type HostApiV1,
+  matchesFilter,
+  meetsPrerequisite,
+  type Prerequisite,
+} from '@dm-tool/system-api';
 
-import { characterEntries, characterLevel, entryChoices } from './character';
+import { type ActiveCharacter, activeCharacter, type ActiveEntry, idsWithRole, progressionValues } from './character';
+import { choiceLabel } from './choice-labels';
+import { type ChoiceStep, stepOfChoice } from './choice-steps';
+import { prerequisiteValues, weaponTags } from './stats';
 
-export function validateChoices(draft: CharacterDraft, host: HostApiV1): ChoiceIssue[] {
+type PickChoice = Extract<Choice, { type: 'pick' }>;
+
+type ChoiceRule = {
+  choice: string;
+  fromRole?: string;
+  requiresRole?: string;
+  lacksRole?: string;
+  requiresRoll?: string;
+  ifAlready?: string;
+  onlyIf?: Prerequisite;
+};
+
+export type OfferedChoice = { key: string; choice: Choice; step: ChoiceStep; isBlocked: boolean };
+
+const exclusiveRoles: Record<string, string[]> = {
+  proficiency: ['proficiency'],
+  expertise: ['expertise'],
+  mastery: ['mastery'],
+  cantrip: ['cantrip'],
+  spellbook: ['spellbook'],
+  prepared: ['prepared', 'always-prepared'],
+  'always-prepared': ['prepared', 'always-prepared'],
+};
+
+const exclusiveTypes = ['feat', 'feature', 'language', 'subclass'];
+
+function rulesOf(entry: Entry, choiceId: string): ChoiceRule[] {
+  const rules = (entry.data as { choiceRules?: ChoiceRule[] } | undefined)?.choiceRules ?? [];
+  return rules.filter(({ choice }) => choice === choiceId);
+}
+
+function asOwned(active: ActiveCharacter): CharacterDraft {
+  return {
+    ...active.character,
+    level: active.level,
+    values: prerequisiteValues(active),
+    entries: active.entries.map(({ entry }) => ({ id: entry.id })),
+  };
+}
+
+function takenElsewhere(active: ActiveCharacter, key: string, choice: PickChoice): string[] {
+  if (choice.grantAs) {
+    return idsWithRole(active.entries, exclusiveRoles[choice.grantAs] ?? [], key);
+  }
+  const types = choice.from?.types ?? [];
+  return active.entries
+    .filter(({ entry, sources }) => exclusiveTypes.includes(entry.type) && sources.some(({ from }) => from !== key))
+    .filter(({ entry }) => types.includes(entry.type))
+    .map(({ entry }) => entry.id);
+}
+
+function requiredIds(active: ActiveCharacter, rules: ChoiceRule[]): string[] | undefined {
+  const roles = rules.flatMap(({ fromRole, requiresRole }) => fromRole ?? requiresRole ?? []);
+  if (roles.length === 0) {
+    return undefined;
+  }
+  const rolls = rules.flatMap(({ requiresRoll }) => requiresRoll ?? []);
+  const withRole = idsWithRole(active.entries, roles);
+  return active.entries
+    .filter(({ entry }) => withRole.includes(entry.id))
+    .filter(({ entry }) => rolls.every((type) => entry.rolls?.some((roll) => roll.type === type)))
+    .map(({ entry }) => entry.id);
+}
+
+function spellLevelTags(active: ActiveCharacter, owner: Entry): string[] | undefined {
+  const highest =
+    progressionValues(owner, active.level).maxSpellLevel ??
+    Math.max(0, ...active.entries.map(({ entry }) => progressionValues(entry, active.level).maxSpellLevel ?? 0));
+  return highest > 0 ? Array.from({ length: highest }, (_, index) => `level-${index + 1}`) : undefined;
+}
+
+function narrowedFilter(
+  active: ActiveCharacter,
+  owner: Entry,
+  key: string,
+  choice: PickChoice,
+): { from: EntryFilter; isBlocked: boolean } {
+  const from = choice.from ?? {};
+  const types = from.types ?? [];
+  const rules = rulesOf(owner, choice.id);
+  const taken = takenElsewhere(active, key, choice).filter(
+    (id) => !rules.some(({ ifAlready }) => ifAlready) || choice.grantAs !== 'proficiency' || !id.includes(':skill:'),
+  );
+  const isWeapon = types.length === 1 && types[0] === 'weapon';
+  const required = isWeapon ? undefined : requiredIds(active, rules);
+  const fixed = [from.ids, required].filter((ids) => ids !== undefined);
+  const ids = fixed.length > 0 ? fixed.reduce((left, right) => left.filter((id) => right.includes(id))) : undefined;
+  const left = ids?.filter((id) => !taken.includes(id));
+  const levels = from.tags?.includes('leveled') ? spellLevelTags(active, owner) : undefined;
+  const proficient = isWeapon && rules.some(({ requiresRole }) => requiresRole) ? weaponTags(active) : undefined;
+  const anyTags = levels ?? proficient ?? from.anyTags;
+
+  const { ids: _, anyTags: __, ...rest } = from;
+  return {
+    from: {
+      ...rest,
+      ...(anyTags ? { anyTags } : {}),
+      ...(left && left.length > 0 ? { ids: left } : {}),
+      ...(!left && taken.length > 0 ? { exceptIds: taken } : {}),
+    },
+    isBlocked: left?.length === 0,
+  };
+}
+
+function offerOf(active: ActiveCharacter, { entry, sources }: ActiveEntry, key: string, choice: Choice): OfferedChoice {
+  const rootType = active.find(sources[0]!.root)?.type;
+  const step = stepOfChoice(choice, entry.type, rootType);
+  const labelled = { ...choice, label: choiceLabel(choice) };
+  if (labelled.type !== 'pick' || !labelled.from) {
+    return { key, choice: labelled, step, isBlocked: false };
+  }
+  const { from, isBlocked } = narrowedFilter(active, entry, key, labelled);
+  return { key, choice: { ...labelled, from }, step, isBlocked };
+}
+
+export function offeredChoices(active: ActiveCharacter): OfferedChoice[] {
+  let owned: CharacterDraft | undefined;
+  return active.entries.flatMap((found) =>
+    found.choices
+      .filter(({ key }) => !active.linkedKeys.has(key))
+      .filter(({ choice }) =>
+        rulesOf(found.entry, choice.id).every(
+          ({ onlyIf }) => !onlyIf || meetsPrerequisite(onlyIf, (owned ??= asOwned(active))),
+        ),
+      )
+      .map(({ key, choice }) => offerOf(active, found, key, choice)),
+  );
+}
+
+function assignIssues(key: string, choice: Extract<Choice, { type: 'assign' }>, selection: ChoiceSelection) {
+  const assigned = Object.entries(selection.assign ?? {});
+  const amounts = assigned.map(([, amount]) => amount).sort((a, b) => b - a);
+  const fits = choice.patterns.some((pattern) => [...pattern].sort((a, b) => b - a).join() === amounts.join());
+  return fits && assigned.every(([target]) => choice.targets.includes(target))
+    ? []
+    : [{ choice: key, code: 'pattern-mismatch' }];
+}
+
+function pickIssues(
+  active: ActiveCharacter,
+  { key, choice }: OfferedChoice & { choice: PickChoice },
+  selection: ChoiceSelection,
+  owned: () => CharacterDraft,
+): ChoiceIssue[] {
   const issues: ChoiceIssue[] = [];
-  const level = characterLevel(draft);
-  for (const { entry } of characterEntries(draft, host)) {
-    for (const choice of entryChoices(entry, level)) {
-      const key = choiceKey(entry.id, choice.id);
-      const selection = draft.choices[key];
-      if (!selection) {
-        if (!('optional' in choice && choice.optional)) {
-          issues.push({ choice: key, code: 'missing' });
-        }
-        continue;
-      }
-      if (choice.type === 'assign') {
-        const assigned = Object.entries(selection.assign ?? {});
-        const outside = assigned.filter(([target]) => !choice.targets.includes(target));
-        const amounts = assigned.map(([, amount]) => amount).sort((a, b) => b - a);
-        const fits = choice.patterns.some(
-          (pattern) =>
-            pattern.length === amounts.length &&
-            [...pattern].sort((a, b) => b - a).every((amount, index) => amount === amounts[index]),
-        );
-        if (outside.length > 0 || !fits) {
-          issues.push({ choice: key, code: 'pattern-mismatch' });
-        }
-      }
-      if (choice.type === 'pick') {
-        const picked = (selection.options ?? []).length + (selection.entries ?? []).length;
-        const range = countRange(choice.count);
-        if (picked < range.min || picked > range.max) {
-          issues.push({ choice: key, code: 'count-mismatch', params: { min: range.min, max: range.max } });
-        }
-        const allowed = choice.from?.ids;
-        const outside = allowed ? (selection.entries ?? []).filter((id) => !allowed.includes(id)) : [];
-        if (outside.length > 0) {
-          issues.push({ choice: key, code: 'not-allowed', params: { entries: outside.join(',') } });
-        }
-      }
-    }
+  const entries = selection.entries ?? [];
+  const options = selection.options ?? [];
+  const { min, max } = countRange(choice.count);
+  const picked = entries.length + options.length;
+  if (picked < min || picked > max) {
+    issues.push({ choice: key, code: 'count-mismatch', params: { min, max } });
+  }
+  const outside = [
+    ...entries.filter((id, index) => {
+      const entry = active.find(id);
+      return !choice.from || !entry || !matchesFilter(entry, choice.from) || entries.indexOf(id) !== index;
+    }),
+    ...options.filter(
+      (id, index) => !choice.options?.some((option) => option.id === id) || options.indexOf(id) !== index,
+    ),
+  ];
+  if (outside.length > 0) {
+    issues.push({ choice: key, code: 'not-allowed', params: { entries: outside.join(',') } });
+  }
+  const unmet = entries.filter((id) => {
+    const prerequisites = active.find(id)?.prerequisites;
+    return prerequisites && !outside.includes(id) && !meetsPrerequisite(prerequisites, owned());
+  });
+  if (unmet.length > 0) {
+    issues.push({ choice: key, code: 'prerequisite-unmet', params: { entries: unmet.join(',') } });
   }
   return issues;
+}
+
+export function choiceIssues(active: ActiveCharacter, offered: readonly OfferedChoice[]): ChoiceIssue[] {
+  let owned: CharacterDraft | undefined;
+  return offered.flatMap((offer) => {
+    const { key, choice } = offer;
+    const selection = active.character.choices[key];
+    const isOptional =
+      ('optional' in choice && choice.optional) || (choice.type === 'pick' && countRange(choice.count).min === 0);
+    if (!selection && isOptional) {
+      return [];
+    }
+    if (offer.isBlocked) {
+      return [{ choice: key, code: 'blocked' }];
+    }
+    if (!selection) {
+      return [{ choice: key, code: 'missing' }];
+    }
+    if (choice.type === 'assign') {
+      return assignIssues(key, choice, selection);
+    }
+    return choice.type === 'pick'
+      ? pickIssues(active, { ...offer, choice }, selection, () => (owned ??= asOwned(active)))
+      : [];
+  });
+}
+
+export function validateChoices(draft: CharacterDraft, host: HostApiV1): ChoiceIssue[] {
+  const active = activeCharacter(draft, host);
+  return choiceIssues(active, offeredChoices(active));
 }

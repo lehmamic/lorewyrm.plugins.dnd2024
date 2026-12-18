@@ -1,8 +1,8 @@
 import type { DamageRoll, Entry, HostApiV1, Roll, RollDescription, RollDescriptionRequest } from '@dm-tool/system-api';
 
+import { isCarried } from './character';
 import { d20Dice, d20Expression, damageExpression, formatModifier, type RollContext, rollContext } from './expressions';
-import type { CharacterSheet } from './stats';
-import { camelCase, skillId } from './stats';
+import { camelCase, type CharacterSheet, sheetForSpell, skillId } from './stats';
 import { type Ability, abilityKeys, skills, textsFor } from './tables';
 
 type Describer = { host: HostApiV1; context: RollContext; texts: ReturnType<typeof textsFor> };
@@ -120,13 +120,19 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     const label = skillName(describer, skillId(slug));
     rolls.push(ownRoll(describer, `skill-${slug}`, 'check', label, ability, values[`skill.${camelCase(slug)}`]!));
   }
-  for (const { owned, entry } of sheet.entries) {
-    if (!entry.rolls || (entry.type === 'weapon' && owned.as !== 'equipped')) {
+  for (const active of sheet.entries) {
+    const { entry } = active;
+    if (!entry.rolls || (entry.type === 'weapon' && !isCarried(active))) {
       continue;
     }
+    const ownSheet = entry.type === 'spell' ? sheetForSpell(sheet, active) : sheet;
+    if (!ownSheet) {
+      continue;
+    }
+    const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };
     const slug = entry.id.split(':').pop()!;
     for (const roll of entry.rolls) {
-      const described = describeRoll(roll, describer);
+      const described = describeRoll(roll, entryDescriber);
       rolls.push({ ...described, id: `${slug}-${roll.id}`, label: described.label ?? host.localize(entry.name) });
     }
   }

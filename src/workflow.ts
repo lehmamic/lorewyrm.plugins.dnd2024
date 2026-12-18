@@ -1,135 +1,120 @@
 import {
-  type CharacterDraft,
   type Choice,
   type ChoiceIssue,
-  type Entry,
+  choiceKey,
   type HostApiV1,
-  openChoices,
   type StepIssue,
   type StepOptions,
   type StepRequest,
 } from '@dm-tool/system-api';
 
-import { characterEntries, collectGrants } from './character';
-import { validateChoices } from './choices';
-import { abilityKeys, textsFor } from './tables';
-
-type PickChoice = Extract<Choice, { type: 'pick' }>;
+import { abilityChoices, abilityIssues, createWorkflow } from './ability-methods';
+import { type ActiveCharacter, activeCharacter } from './character';
+import { choiceLabel } from './choice-labels';
+import { choiceSteps } from './choice-steps';
+import { choiceIssues, offeredChoices } from './choices';
+import { languages, systemId } from './tables';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
-
-const lowestScore = 3;
-const highestScore = 20;
 
 const messages = {
   en: {
     class: 'Choose a class.',
     background: 'Choose a background.',
-    ability: (name: string) => `${name} must be between ${lowestScore} and ${highestScore}.`,
+    species: 'Choose a species.',
     missing: (label: string) => `${label}: make your choice.`,
+    blocked: (label: string) =>
+      `${label}: no option is left, because you already have all of them or an earlier pick is missing. Change another pick.`,
     'count-mismatch': (label: string) => `${label}: the number of picks does not fit.`,
     'pattern-mismatch': (label: string) => `${label}: assign every bonus of one pattern.`,
-    'not-allowed': (label: string) => `${label}: one of the picks is not available.`,
+    'not-allowed': (label: string) => `${label}: one of the picks is not available or you already have it.`,
+    'prerequisite-unmet': (label: string) => `${label}: you do not meet the prerequisites of one of the picks.`,
+    'points-mismatch': (label: string) => `${label}: spend exactly 27 points on scores from 8 to 15.`,
+    'scores-unassigned': (label: string) => `${label}: assign every number to one ability.`,
   },
   de: {
     class: 'Wähle eine Klasse.',
     background: 'Wähle einen Hintergrund.',
-    ability: (name: string) => `${name} muss zwischen ${lowestScore} und ${highestScore} liegen.`,
+    species: 'Wähle eine Spezies.',
     missing: (label: string) => `${label}: Triff deine Wahl.`,
+    blocked: (label: string) =>
+      `${label}: Keine Option ist mehr frei, weil du schon alle hast oder eine frühere Auswahl fehlt. Ändere eine andere Auswahl.`,
     'count-mismatch': (label: string) => `${label}: Die Anzahl der Auswahlen passt nicht.`,
     'pattern-mismatch': (label: string) => `${label}: Verteile alle Boni eines Musters.`,
-    'not-allowed': (label: string) => `${label}: Eine der Auswahlen ist nicht verfügbar.`,
+    'not-allowed': (label: string) => `${label}: Eine der Auswahlen ist nicht verfügbar oder du hast sie schon.`,
+    'prerequisite-unmet': (label: string) => `${label}: Du erfüllst die Voraussetzungen einer der Auswahlen nicht.`,
+    'points-mismatch': (label: string) => `${label}: Gib genau 27 Punkte für Werte von 8 bis 15 aus.`,
+    'scores-unassigned': (label: string) => `${label}: Verteile jede Zahl auf ein Attribut.`,
   },
 };
+
+type RequiredType = 'class' | 'background' | 'species';
+
+const requiredTypes: readonly string[] = ['class', 'background', 'species'] satisfies RequiredType[];
+
+const languagesChoice: Choice = {
+  id: 'languages',
+  type: 'pick',
+  label: { en: 'Languages besides Common', de: 'Sprachen neben der Gemeinsprache' },
+  count: 2,
+  from: { types: ['language'], ids: languages.map((slug) => `${systemId}:language:${slug}`) },
+};
+const languagesKey = choiceKey(createWorkflow, languagesChoice.id);
 
 function messagesFor(locale: string) {
   return locale.split('-')[0] === 'de' ? messages.de : messages.en;
 }
 
-function grantedElsewhere(character: CharacterDraft, key: string, host: HostApiV1): (id: string) => boolean {
-  const { [key]: _, ...choices } = character.choices;
-  const others = { ...character, choices };
-  const { roles } = collectGrants(others, characterEntries(others, host));
-  return (id) => roles.has(id);
+function languageChoice(active: ActiveCharacter): StepChoice {
+  const taken = active.entries.flatMap(({ entry, sources }) =>
+    sources.some(({ from }) => from !== languagesKey) ? [entry.id] : [],
+  );
+  const from = languagesChoice.type === 'pick' ? languagesChoice.from : undefined;
+  const ids = from?.ids?.filter((id) => !taken.includes(id));
+  return { key: languagesKey, choice: { ...languagesChoice, from: { ...from, ids } } as Choice };
 }
 
-function withoutGranted(choice: PickChoice, key: string, character: CharacterDraft, host: HostApiV1): PickChoice {
-  const ids = choice.from?.ids;
-  if (!ids || choice.grantAs !== 'proficiency') {
-    return choice;
-  }
-  const isGranted = grantedElsewhere(character, key, host);
-  const left = ids.filter((id) => !isGranted(id));
-  return left.length > 0 ? { ...choice, from: { ...choice.from, ids: left } } : choice;
-}
-
-function offeredChoices(character: CharacterDraft, host: HostApiV1): StepChoice[] {
-  return openChoices(character, (id) => host.entries.get<Entry>(id)).map(({ key, choice }) => ({
-    key,
-    choice: choice.type === 'pick' ? withoutGranted(choice, key, character, host) : choice,
-  }));
+function offersOf(step: string, active: ActiveCharacter) {
+  const offers = offeredChoices(active).filter((offer) => offer.step === step);
+  return step === 'skills' ? [...offers, { ...languageChoice(active), step, isBlocked: false }] : offers;
 }
 
 export function options({ step, character }: StepRequest, host: HostApiV1): StepOptions {
-  return step === 'choices' ? { choices: offeredChoices(character, host) } : {};
+  if (step === 'abilities') {
+    return { choices: abilityChoices(character) };
+  }
+  if (!(choiceSteps as readonly string[]).includes(step)) {
+    return {};
+  }
+  const offers = offersOf(step, activeCharacter(character, host)).filter(({ isBlocked }) => !isBlocked);
+  return { choices: offers.map(({ key, choice }) => ({ key, choice })) };
 }
 
-function choiceLabel(key: string, host: HostApiV1, choices: StepChoice[]): string {
-  const choice: Choice | undefined = choices.find((offered) => offered.key === key)?.choice;
-  return choice?.label ? host.localize(choice.label) : key.split('#').pop()!;
-}
-
-function unavailablePicks(character: CharacterDraft, choices: StepChoice[]): ChoiceIssue[] {
-  return choices.flatMap(({ key, choice }) => {
-    const offered = choice.type === 'pick' ? choice.from?.ids : undefined;
-    const picked = character.choices[key]?.entries ?? [];
-    return offered && picked.some((id) => !offered.includes(id)) ? [{ choice: key, code: 'not-allowed' }] : [];
+function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {
+  const texts = messagesFor(host.locale);
+  return issues.map(({ choice: key, code }) => {
+    const { choice } = choices.find((offered) => offered.key === key)!;
+    return { code, choice: key, message: texts[code as 'missing'](host.localize(choiceLabel(choice))) };
   });
 }
 
-function choiceIssues(character: CharacterDraft, host: HostApiV1): StepIssue[] {
-  const choices = offeredChoices(character, host);
-  const issues = validateChoices(character, host);
-  const unavailable = unavailablePicks(character, choices).filter(
-    (found) => !issues.some((issue) => issue.choice === found.choice && issue.code === found.code),
-  );
-  const texts = messagesFor(host.locale);
-  return [...issues, ...unavailable].map(({ choice, code }) => ({
-    code,
-    choice,
-    message: texts[code as 'missing'](choiceLabel(choice, host, choices)),
-  }));
-}
-
-function abilityIssues(character: CharacterDraft, host: HostApiV1): StepIssue[] {
-  return abilityKeys
-    .filter((key) => {
-      const score = character.values[key];
-      return score === undefined || score < lowestScore || score > highestScore;
-    })
-    .map((key) => ({
-      code: 'out-of-range',
-      value: key,
-      message: messagesFor(host.locale).ability(textsFor(host.locale).abilities[key].name),
-    }));
-}
-
-function requiredEntry(type: 'class' | 'background', character: CharacterDraft, host: HostApiV1): StepIssue[] {
-  return characterEntries(character, host).some(({ entry }) => entry.type === type)
+function requiredEntry(type: RequiredType, active: ActiveCharacter, host: HostApiV1): StepIssue[] {
+  return active.entries.some(({ entry }) => entry.type === type)
     ? []
     : [{ code: `missing-${type}`, message: messagesFor(host.locale)[type] }];
 }
 
 export function validateStep({ step, character }: StepRequest, host: HostApiV1): StepIssue[] {
-  switch (step) {
-    case 'class':
-    case 'background':
-      return requiredEntry(step, character, host);
-    case 'abilities':
-      return abilityIssues(character, host);
-    case 'choices':
-      return choiceIssues(character, host);
-    default:
-      return [];
+  if (step === 'abilities') {
+    return toStepIssues(abilityIssues(character), abilityChoices(character), host);
   }
+  if (!(choiceSteps as readonly string[]).includes(step)) {
+    return [];
+  }
+  const active = activeCharacter(character, host);
+  const offers = offersOf(step, active) as Parameters<typeof choiceIssues>[1];
+  return [
+    ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
+    ...toStepIssues(choiceIssues(active, offers), offers, host),
+  ];
 }
