@@ -4792,7 +4792,8 @@
       "values": {
         "initiative": 3,
         "proficiencyBonus": 2,
-        "xp": 450
+        "xp": 450,
+        "hitPoints": 27
       },
       "suggestions": {
         "skills": {
@@ -5005,7 +5006,8 @@
       "values": {
         "initiative": 3,
         "proficiencyBonus": 2,
-        "xp": 450
+        "xp": 450,
+        "hitPoints": 27
       },
       "suggestions": {
         "skills": {

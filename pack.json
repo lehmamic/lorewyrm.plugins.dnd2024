@@ -2727,6 +2727,7 @@
       }
     }
   },
+  "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints" },
   "loot": {
     "entryTypes": ["magic-item", "item", "weapon", "armor", "tool"]
   },

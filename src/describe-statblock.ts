@@ -102,7 +102,12 @@ export function describeStatblock({ data }: StatblockDescribeRequest, host: Host
       const text = textOf(data, id);
       return text ? [{ id, label: texts.sections[id], text }] : [];
     }),
-    values: { initiative, proficiencyBonus, ...(xp === undefined ? {} : { xp }) },
+    values: {
+      initiative,
+      proficiencyBonus,
+      ...(hp === undefined ? {} : { hitPoints: hp }),
+      ...(xp === undefined ? {} : { xp }),
+    },
     suggestions: {
       skills: Object.fromEntries(
         Object.entries(skills).map(([id, ability]) => [
