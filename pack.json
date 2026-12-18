@@ -37,6 +37,10 @@
                     "dnd-2024:skill:persuasion",
                     "dnd-2024:skill:survival"
                   ]
+                },
+                "label": {
+                  "en": "Skills",
+                  "de": "Fertigkeiten"
                 }
               }
             ]
@@ -50,6 +54,10 @@
                 "count": 1,
                 "from": {
                   "types": ["feat"]
+                },
+                "label": {
+                  "en": "Feat",
+                  "de": "Talent"
                 }
               }
             ]
@@ -93,6 +101,10 @@
                     "dnd-2024:skill:nature",
                     "dnd-2024:skill:religion"
                   ]
+                },
+                "label": {
+                  "en": "Skills",
+                  "de": "Fertigkeiten"
                 }
               }
             ]
@@ -106,6 +118,10 @@
                 "count": 1,
                 "from": {
                   "types": ["feat"]
+                },
+                "label": {
+                  "en": "Feat",
+                  "de": "Talent"
                 }
               }
             ]
@@ -686,12 +702,73 @@
     }
   ],
   "sheet": {
-    "sections": [
+    "tabs": [
       {
         "id": "abilities",
         "label": {
           "en": "Abilities",
           "de": "Attribute"
+        }
+      },
+      {
+        "id": "skills",
+        "label": {
+          "en": "Skills",
+          "de": "Fertigkeiten"
+        }
+      },
+      {
+        "id": "features",
+        "label": {
+          "en": "Features",
+          "de": "Merkmale"
+        }
+      },
+      {
+        "id": "equipment",
+        "label": {
+          "en": "Equipment",
+          "de": "Ausrüstung"
+        }
+      }
+    ],
+    "sections": [
+      {
+        "id": "overview",
+        "label": {
+          "en": "Overview",
+          "de": "Übersicht"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "armor-class",
+            "widget": "number",
+            "bind": "values.armorClass"
+          },
+          {
+            "id": "hit-points",
+            "widget": "resource",
+            "bind": "resources.hitPoints"
+          },
+          {
+            "id": "initiative",
+            "widget": "number",
+            "bind": "values.initiative"
+          },
+          {
+            "id": "proficiency-bonus",
+            "widget": "number",
+            "bind": "values.proficiencyBonus"
+          }
+        ]
+      },
+      {
+        "id": "ability-scores",
+        "tab": "abilities",
+        "label": {
+          "en": "Ability Scores",
+          "de": "Attributswerte"
         },
         "layout": "grid",
         "fields": [
@@ -728,25 +805,264 @@
         ]
       },
       {
-        "id": "defense",
+        "id": "saving-throws",
+        "tab": "abilities",
         "label": {
-          "en": "Defense",
-          "de": "Verteidigung"
+          "en": "Saving Throws",
+          "de": "Rettungswürfe"
         },
+        "layout": "columns",
         "fields": [
           {
-            "id": "armor-class",
-            "widget": "number",
-            "bind": "values.armorClass",
+            "id": "save-str",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "save-str"
+          },
+          {
+            "id": "save-dex",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "save-dex"
+          },
+          {
+            "id": "save-con",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "save-con"
+          },
+          {
+            "id": "save-int",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "save-int"
+          },
+          {
+            "id": "save-wis",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "save-wis"
+          },
+          {
+            "id": "save-cha",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "save-cha"
+          }
+        ]
+      },
+      {
+        "id": "skill-checks",
+        "tab": "skills",
+        "label": {
+          "en": "Skill Checks",
+          "de": "Fertigkeitswürfe"
+        },
+        "layout": "columns",
+        "fields": [
+          {
+            "id": "skill-acrobatics",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-acrobatics"
+          },
+          {
+            "id": "skill-animal-handling",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-animal-handling"
+          },
+          {
+            "id": "skill-arcana",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-arcana"
+          },
+          {
+            "id": "skill-athletics",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-athletics"
+          },
+          {
+            "id": "skill-deception",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-deception"
+          },
+          {
+            "id": "skill-history",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-history"
+          },
+          {
+            "id": "skill-insight",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-insight"
+          },
+          {
+            "id": "skill-intimidation",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-intimidation"
+          },
+          {
+            "id": "skill-investigation",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-investigation"
+          },
+          {
+            "id": "skill-medicine",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-medicine"
+          },
+          {
+            "id": "skill-nature",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-nature"
+          },
+          {
+            "id": "skill-perception",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-perception"
+          },
+          {
+            "id": "skill-performance",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-performance"
+          },
+          {
+            "id": "skill-persuasion",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-persuasion"
+          },
+          {
+            "id": "skill-religion",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-religion"
+          },
+          {
+            "id": "skill-sleight-of-hand",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-sleight-of-hand"
+          },
+          {
+            "id": "skill-stealth",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-stealth"
+          },
+          {
+            "id": "skill-survival",
+            "widget": "roll",
+            "bind": "rolls",
+            "roll": "skill-survival"
+          }
+        ]
+      },
+      {
+        "id": "origin",
+        "tab": "features",
+        "label": {
+          "en": "Class and Background",
+          "de": "Klasse und Hintergrund"
+        },
+        "layout": "columns",
+        "fields": [
+          {
+            "id": "class",
+            "widget": "entries",
+            "bind": "entries:class",
             "label": {
-              "en": "Armor Class",
-              "de": "Rüstungsklasse"
+              "en": "Class",
+              "de": "Klasse"
             }
           },
           {
-            "id": "hit-points",
-            "widget": "resource",
-            "bind": "resources.hitPoints"
+            "id": "background",
+            "widget": "entries",
+            "bind": "entries:background",
+            "label": {
+              "en": "Background",
+              "de": "Hintergrund"
+            }
+          }
+        ]
+      },
+      {
+        "id": "feats",
+        "tab": "features",
+        "label": {
+          "en": "Feats",
+          "de": "Talente"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "feats",
+            "widget": "entries",
+            "bind": "entries:feat",
+            "label": {
+              "en": "Feats",
+              "de": "Talente"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gear",
+        "tab": "equipment",
+        "label": {
+          "en": "Equipment",
+          "de": "Ausrüstung"
+        },
+        "layout": "columns",
+        "fields": [
+          {
+            "id": "weapon",
+            "widget": "entries",
+            "bind": "entries:weapon",
+            "label": {
+              "en": "Weapons",
+              "de": "Waffen"
+            }
+          },
+          {
+            "id": "armor",
+            "widget": "entries",
+            "bind": "entries:armor",
+            "label": {
+              "en": "Armor",
+              "de": "Rüstung"
+            }
+          },
+          {
+            "id": "item",
+            "widget": "entries",
+            "bind": "entries:item",
+            "label": {
+              "en": "Items",
+              "de": "Gegenstände"
+            }
+          },
+          {
+            "id": "tool",
+            "widget": "entries",
+            "bind": "entries:tool",
+            "label": {
+              "en": "Tools",
+              "de": "Werkzeuge"
+            }
           }
         ]
       }
@@ -770,6 +1086,10 @@
           "kind": "select-entry",
           "entries": {
             "types": ["class"]
+          },
+          "description": {
+            "en": "The class sets the hit die, the saving throws and the skills to choose from.",
+            "de": "Die Klasse bestimmt den Trefferwürfel, die Rettungswürfe und die wählbaren Fertigkeiten."
           }
         },
         {
@@ -781,6 +1101,10 @@
           "kind": "select-entry",
           "entries": {
             "types": ["background"]
+          },
+          "description": {
+            "en": "The background raises ability scores and brings a feat and proficiencies.",
+            "de": "Der Hintergrund erhöht Attributswerte und bringt ein Talent und Übungen mit."
           }
         },
         {
@@ -790,7 +1114,11 @@
             "de": "Attributswerte"
           },
           "kind": "values",
-          "values": ["str", "dex", "con", "int", "wis", "cha"]
+          "values": ["str", "dex", "con", "int", "wis", "cha"],
+          "description": {
+            "en": "Enter the scores before the background is added. Each is between 3 and 20.",
+            "de": "Gib die Werte ein, bevor der Hintergrund dazukommt. Jeder liegt zwischen 3 und 20."
+          }
         },
         {
           "id": "choices",
@@ -798,7 +1126,26 @@
             "en": "Choices",
             "de": "Auswahl"
           },
-          "kind": "choices"
+          "kind": "choices",
+          "description": {
+            "en": "What your class and background let you choose.",
+            "de": "Was dich deine Klasse und dein Hintergrund wählen lassen."
+          }
+        },
+        {
+          "id": "equipment",
+          "label": {
+            "en": "Equipment",
+            "de": "Ausrüstung"
+          },
+          "description": {
+            "en": "Equipped armor counts towards the Armor Class.",
+            "de": "Angelegte Rüstung zählt zur Rüstungsklasse."
+          },
+          "kind": "equipment",
+          "entries": {
+            "types": ["armor", "weapon"]
+          }
         },
         {
           "id": "review",
@@ -814,8 +1161,129 @@
   "theme": {
     "tokens": {
       "accent": {
-        "dark": "#e5484d",
-        "light": "#ce2c31"
+        "dark": "#d13438",
+        "light": "#b3261e"
+      },
+      "accent-text": {
+        "dark": "#ff9592",
+        "light": "#a31f18"
+      },
+      "surface-tint": {
+        "dark": "#3a0f0f",
+        "light": "#efe0c2"
+      }
+    },
+    "headingFont": "serif"
+  },
+  "values": {
+    "str": {
+      "label": {
+        "en": "Strength",
+        "de": "Stärke"
+      },
+      "abbreviation": {
+        "en": "STR",
+        "de": "STÄ"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 10
+    },
+    "dex": {
+      "label": {
+        "en": "Dexterity",
+        "de": "Geschicklichkeit"
+      },
+      "abbreviation": {
+        "en": "DEX",
+        "de": "GES"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 10
+    },
+    "con": {
+      "label": {
+        "en": "Constitution",
+        "de": "Konstitution"
+      },
+      "abbreviation": {
+        "en": "CON",
+        "de": "KON"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 10
+    },
+    "int": {
+      "label": {
+        "en": "Intelligence",
+        "de": "Intelligenz"
+      },
+      "abbreviation": {
+        "en": "INT",
+        "de": "INT"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 10
+    },
+    "wis": {
+      "label": {
+        "en": "Wisdom",
+        "de": "Weisheit"
+      },
+      "abbreviation": {
+        "en": "WIS",
+        "de": "WEI"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 10
+    },
+    "cha": {
+      "label": {
+        "en": "Charisma",
+        "de": "Charisma"
+      },
+      "abbreviation": {
+        "en": "CHA",
+        "de": "CHA"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 10
+    },
+    "armorClass": {
+      "label": {
+        "en": "Armor Class",
+        "de": "Rüstungsklasse"
+      },
+      "abbreviation": {
+        "en": "AC",
+        "de": "RK"
+      }
+    },
+    "initiative": {
+      "label": {
+        "en": "Initiative",
+        "de": "Initiative"
+      }
+    },
+    "proficiencyBonus": {
+      "label": {
+        "en": "Proficiency Bonus",
+        "de": "Übungsbonus"
+      }
+    },
+    "hitPoints": {
+      "label": {
+        "en": "Hit Points",
+        "de": "Trefferpunkte"
+      },
+      "abbreviation": {
+        "en": "HP",
+        "de": "TP"
       }
     }
   }
