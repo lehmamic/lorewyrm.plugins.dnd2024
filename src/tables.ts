@@ -45,6 +45,11 @@ export const ruleEntryIds = {
   alert: `${systemId}:feat:alert`,
 } as const;
 
+export const experienceByLevel: readonly number[] = [
+  0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000,
+  265000, 305000, 355000,
+];
+
 export const xpBudgetByLevel: readonly (readonly [low: number, moderate: number, high: number])[] = [
   [50, 75, 100],
   [100, 150, 200],

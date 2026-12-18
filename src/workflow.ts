@@ -13,6 +13,8 @@ import { type ActiveCharacter, activeCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { choiceSteps } from './choice-steps';
 import { choiceIssues, offeredChoices } from './choices';
+import { levelUpWorkflow } from './hit-points';
+import { hitPointChoices, hitPointIssues, isLevelUpStep, levelUpOptions, LevelUpStep, newChoices } from './level-up';
 import { languages, systemId } from './tables';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
@@ -31,6 +33,8 @@ const messages = {
     'prerequisite-unmet': (label: string) => `${label}: you do not meet the prerequisites of one of the picks.`,
     'points-mismatch': (label: string) => `${label}: spend exactly 27 points on scores from 8 to 15.`,
     'scores-unassigned': (label: string) => `${label}: assign every number to one ability.`,
+    'score-too-high': (label: string) => `${label}: this would raise a score above its maximum.`,
+    unavailable: 'One of the chosen items is not available. Remove it.',
   },
   de: {
     class: 'Wähle eine Klasse.',
@@ -45,6 +49,8 @@ const messages = {
     'prerequisite-unmet': (label: string) => `${label}: Du erfüllst die Voraussetzungen einer der Auswahlen nicht.`,
     'points-mismatch': (label: string) => `${label}: Gib genau 27 Punkte für Werte von 8 bis 15 aus.`,
     'scores-unassigned': (label: string) => `${label}: Verteile jede Zahl auf ein Attribut.`,
+    'score-too-high': (label: string) => `${label}: Damit läge ein Wert über seinem Höchstwert.`,
+    unavailable: 'Einer der gewählten Gegenstände ist nicht verfügbar. Entferne ihn.',
   },
 };
 
@@ -79,14 +85,20 @@ function offersOf(step: string, active: ActiveCharacter) {
   return step === 'skills' ? [...offers, { ...languageChoice(active), step, isBlocked: false }] : offers;
 }
 
-export function options({ step, character }: StepRequest, host: HostApiV1): StepOptions {
+export function options(request: StepRequest, host: HostApiV1): StepOptions {
+  const { workflow, step, character } = request;
+  if (workflow === levelUpWorkflow) {
+    return levelUpOptions(request, activeCharacter(character, host, { isTolerant: true }), host);
+  }
   if (step === 'abilities') {
     return { choices: abilityChoices(character) };
   }
   if (!(choiceSteps as readonly string[]).includes(step)) {
     return {};
   }
-  const offers = offersOf(step, activeCharacter(character, host)).filter(({ isBlocked }) => !isBlocked);
+  const offers = offersOf(step, activeCharacter(character, host, { isTolerant: true })).filter(
+    ({ isBlocked }) => !isBlocked,
+  );
   return { choices: offers.map(({ key, choice }) => ({ key, choice })) };
 }
 
@@ -104,17 +116,39 @@ function requiredEntry(type: RequiredType, active: ActiveCharacter, host: HostAp
     : [{ code: `missing-${type}`, message: messagesFor(host.locale)[type] }];
 }
 
-export function validateStep({ step, character }: StepRequest, host: HostApiV1): StepIssue[] {
+function unavailableItems(active: ActiveCharacter, host: HostApiV1): StepIssue[] {
+  return active.unknownIds.some((id) => !requiredTypes.includes(id.split(':')[1]!))
+    ? [{ code: 'unavailable', message: messagesFor(host.locale).unavailable }]
+    : [];
+}
+
+function levelUpIssues(step: string, active: ActiveCharacter, host: HostApiV1): StepIssue[] {
+  if (step === LevelUpStep.HitPoints) {
+    const missing = requiredEntry('class', active, host);
+    return missing.length > 0 ? missing : toStepIssues(hitPointIssues(active), hitPointChoices(active), host);
+  }
+  if (!isLevelUpStep(step)) {
+    return [];
+  }
+  const offers = newChoices(active, step, host);
+  return toStepIssues(choiceIssues(active, offers), offers, host);
+}
+
+export function validateStep({ workflow, step, character }: StepRequest, host: HostApiV1): StepIssue[] {
+  if (workflow === levelUpWorkflow) {
+    return levelUpIssues(step, activeCharacter(character, host, { isTolerant: true }), host);
+  }
   if (step === 'abilities') {
     return toStepIssues(abilityIssues(character), abilityChoices(character), host);
   }
   if (!(choiceSteps as readonly string[]).includes(step)) {
     return [];
   }
-  const active = activeCharacter(character, host);
+  const active = activeCharacter(character, host, { isTolerant: true });
   const offers = offersOf(step, active) as Parameters<typeof choiceIssues>[1];
   return [
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
+    ...(step === 'equipment' ? unavailableItems(active, host) : []),
     ...toStepIssues(choiceIssues(active, offers), offers, host),
   ];
 }

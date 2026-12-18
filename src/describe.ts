@@ -1,6 +1,5 @@
 import type { DamageRoll, Entry, HostApiV1, Roll, RollDescription, RollDescriptionRequest } from '@dm-tool/system-api';
 
-import { isCarried } from './character';
 import { d20Dice, d20Expression, damageExpression, formatModifier, type RollContext, rollContext } from './expressions';
 import { camelCase, type CharacterSheet, sheetForSpell, skillId } from './stats';
 import { type Ability, abilityKeys, skills, textsFor } from './tables';
@@ -122,7 +121,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   }
   for (const active of sheet.entries) {
     const { entry } = active;
-    if (!entry.rolls || (entry.type === 'weapon' && !isCarried(active))) {
+    if (!entry.rolls || (entry.type === 'weapon' && !active.equipped)) {
       continue;
     }
     const ownSheet = entry.type === 'spell' ? sheetForSpell(sheet, active) : sheet;
@@ -133,7 +132,12 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     const slug = entry.id.split(':').pop()!;
     for (const roll of entry.rolls) {
       const described = describeRoll(roll, entryDescriber);
-      rolls.push({ ...described, id: `${slug}-${roll.id}`, label: described.label ?? host.localize(entry.name) });
+      rolls.push({
+        ...described,
+        id: `${slug}-${roll.id}`,
+        entry: entry.id,
+        label: described.label ?? host.localize(entry.name),
+      });
     }
   }
   return rolls;

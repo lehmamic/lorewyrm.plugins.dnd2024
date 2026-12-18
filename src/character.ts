@@ -13,6 +13,8 @@ import {
   type ValueGrant,
 } from '@dm-tool/system-api';
 
+import { choicesPerPick } from './repeated-feats';
+
 export type ActiveEntry = {
   entry: Entry;
   sources: EntryOrigin[];
@@ -35,6 +37,7 @@ export type ActiveCharacter = {
   level: number;
   entries: ActiveEntry[];
   linkedKeys: Set<string>;
+  unknownIds: string[];
   find: FindEntry;
 };
 
@@ -61,7 +64,7 @@ function cachedFind(host: HostApiV1): FindEntry {
   };
 }
 
-function ownedEntries(entries: readonly CharacterEntry[]): CharacterEntry[] {
+export function ownedEntries(entries: readonly CharacterEntry[]): CharacterEntry[] {
   return entries.flatMap((entry) => [entry, ...ownedEntries(entry.children ?? [])]);
 }
 
@@ -69,7 +72,11 @@ function linkedChoices(entry: Entry): LinkedChoice[] {
   return (entry.data as { linkedChoices?: LinkedChoice[] } | undefined)?.linkedChoices ?? [];
 }
 
-export function activeCharacter(draft: CharacterDraft, host: HostApiV1): ActiveCharacter {
+export function activeCharacter(
+  draft: CharacterDraft,
+  host: HostApiV1,
+  { isTolerant = false }: { isTolerant?: boolean } = {},
+): ActiveCharacter {
   const find = cachedFind(host);
   const linkedKeys = new Set<string>();
   let character = draft;
@@ -101,9 +108,11 @@ export function activeCharacter(draft: CharacterDraft, host: HostApiV1): ActiveC
   }
 
   const owned = ownedEntries(draft.entries);
-  const unknown = traced.find(({ entry, sources }) => !entry && sources.some(({ from }) => from === ownedSource));
-  if (unknown) {
-    throw new Error(`Unknown entry ${unknown.id}`);
+  const unknownIds = traced
+    .filter(({ entry, sources }) => !entry && sources.some(({ from }) => from === ownedSource))
+    .map(({ id }) => id);
+  if (unknownIds.length > 0 && !isTolerant) {
+    throw new Error(`Unknown entry ${unknownIds[0]}`);
   }
   return {
     character,
@@ -115,13 +124,14 @@ export function activeCharacter(draft: CharacterDraft, host: HostApiV1): ActiveC
               entry,
               sources,
               grants,
-              choices,
+              choices: choicesPerPick({ entry, sources, choices }, character.choices),
               equipped: owned.some(({ id, as }) => id === entry.id && as === 'equipped'),
             },
           ]
         : [],
     ),
     linkedKeys,
+    unknownIds,
     find,
   };
 }
@@ -151,10 +161,6 @@ export function idsWithRole(entries: readonly ActiveEntry[], roles: readonly str
 
 export function hasRole(entries: readonly ActiveEntry[], id: string, role: string): boolean {
   return entries.some(({ entry, sources }) => entry.id === id && sources.some((source) => source.role === role));
-}
-
-export function isCarried({ sources, equipped }: ActiveEntry): boolean {
-  return equipped || sources.some(({ from, role }) => from !== ownedSource && role === undefined);
 }
 
 export function valueGrants(entries: readonly ActiveEntry[]): ValueGrant[] {

@@ -15,7 +15,8 @@ import {
 import { type ActiveCharacter, activeCharacter, type ActiveEntry, idsWithRole, progressionValues } from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, stepOfChoice } from './choice-steps';
-import { prerequisiteValues, weaponTags } from './stats';
+import { isRepeatable } from './repeated-feats';
+import { abilityScores, prerequisiteValues, weaponTags } from './stats';
 
 type PickChoice = Extract<Choice, { type: 'pick' }>;
 
@@ -29,7 +30,7 @@ type ChoiceRule = {
   onlyIf?: Prerequisite;
 };
 
-export type OfferedChoice = { key: string; choice: Choice; step: ChoiceStep; isBlocked: boolean };
+export type OfferedChoice = { key: string; choice: Choice; step: ChoiceStep; isBlocked: boolean; maxScore?: number };
 
 const exclusiveRoles: Record<string, string[]> = {
   proficiency: ['proficiency'],
@@ -64,7 +65,7 @@ function takenElsewhere(active: ActiveCharacter, key: string, choice: PickChoice
   const types = choice.from?.types ?? [];
   return active.entries
     .filter(({ entry, sources }) => exclusiveTypes.includes(entry.type) && sources.some(({ from }) => from !== key))
-    .filter(({ entry }) => types.includes(entry.type))
+    .filter(({ entry }) => types.includes(entry.type) && !isRepeatable(entry))
     .map(({ entry }) => entry.id);
 }
 
@@ -125,8 +126,9 @@ function offerOf(active: ActiveCharacter, { entry, sources }: ActiveEntry, key: 
   const rootType = active.find(sources[0]!.root)?.type;
   const step = stepOfChoice(choice, entry.type, rootType);
   const labelled = { ...choice, label: choiceLabel(choice) };
+  const maxScore = (entry.data as { maxScore?: number } | undefined)?.maxScore;
   if (labelled.type !== 'pick' || !labelled.from) {
-    return { key, choice: labelled, step, isBlocked: false };
+    return { key, choice: labelled, step, isBlocked: false, ...(maxScore === undefined ? {} : { maxScore }) };
   }
   const { from, isBlocked } = narrowedFilter(active, entry, key, labelled);
   return { key, choice: { ...labelled, from }, step, isBlocked };
@@ -146,13 +148,22 @@ export function offeredChoices(active: ActiveCharacter): OfferedChoice[] {
   );
 }
 
-function assignIssues(key: string, choice: Extract<Choice, { type: 'assign' }>, selection: ChoiceSelection) {
+function assignIssues(
+  active: ActiveCharacter,
+  { key, maxScore }: OfferedChoice,
+  choice: Extract<Choice, { type: 'assign' }>,
+  selection: ChoiceSelection,
+): ChoiceIssue[] {
   const assigned = Object.entries(selection.assign ?? {});
   const amounts = assigned.map(([, amount]) => amount).sort((a, b) => b - a);
   const fits = choice.patterns.some((pattern) => [...pattern].sort((a, b) => b - a).join() === amounts.join());
-  return fits && assigned.every(([target]) => choice.targets.includes(target))
-    ? []
-    : [{ choice: key, code: 'pattern-mismatch' }];
+  if (!fits || !assigned.every(([target]) => choice.targets.includes(target))) {
+    return [{ choice: key, code: 'pattern-mismatch' }];
+  }
+  const scores = maxScore === undefined ? {} : abilityScores(active);
+  return maxScore !== undefined && assigned.some(([target]) => (scores[target] ?? 0) > maxScore)
+    ? [{ choice: key, code: 'score-too-high', params: { max: maxScore } }]
+    : [];
 }
 
 function pickIssues(
@@ -208,7 +219,7 @@ export function choiceIssues(active: ActiveCharacter, offered: readonly OfferedC
       return [{ choice: key, code: 'missing' }];
     }
     if (choice.type === 'assign') {
-      return assignIssues(key, choice, selection);
+      return assignIssues(active, offer, choice, selection);
     }
     return choice.type === 'pick'
       ? pickIssues(active, { ...offer, choice }, selection, () => (owned ??= asOwned(active)))

@@ -27,7 +27,10 @@ describe('dnd-2024', () => {
     const stats = plugin.deriveStats(fighter, host);
 
     expect(stats.values).toMatchObject({ armorClass: 16, proficiencyBonus: 2, strModifier: 2 });
-    expect(stats.resources).toEqual({ hitPoints: { max: 25 } });
+    expect(stats.resources).toEqual({
+      hitPoints: { max: 25, recharge: 'long-rest' },
+      hitDice: { max: 3, recharge: 'long-rest' },
+    });
   });
 
   it('describes the acolyte choices as data, not as text', () => {

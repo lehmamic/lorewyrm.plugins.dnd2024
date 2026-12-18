@@ -1,4 +1,4 @@
-import { type CharacterDraft, type DerivedStats, type HostApiV1, sum } from '@dm-tool/system-api';
+import { type CharacterDraft, type DerivedStats, type HostApiV1, type Inventory, sum } from '@dm-tool/system-api';
 
 import { baseScore } from './ability-methods';
 import {
@@ -10,14 +10,16 @@ import {
   classData,
   hasRole,
   idsWithRole,
-  isCarried,
   proficiencyBonus,
   proficiencyFactor,
   progressionValues,
   scoreAssignments,
   valueGrants,
 } from './character';
-import { type Ability, abilityKeys, isAbility, ruleEntryIds, skills, systemId } from './tables';
+import { hitPointMaximum } from './hit-points';
+import { carryInventory, isItem } from './inventory';
+import { resourcesOf } from './resources';
+import { type Ability, abilityKeys, experienceByLevel, isAbility, ruleEntryIds, skills, systemId } from './tables';
 
 type ArmorData = {
   category: 'light' | 'medium' | 'heavy' | 'shield';
@@ -31,12 +33,14 @@ export type CharacterSheet = {
   hitPoints: number;
   active: ActiveCharacter;
   entries: ActiveEntry[];
+  inventory: Inventory;
   spellcastingAbility?: Ability;
   weaponProficiencies: string[];
 };
 
-const hitPointMaximum = 'hitPoints.max';
-const passivePerception = 'passive.perception';
+const hitPointTarget = 'hitPoints.max';
+const passiveSkills = ['perception', 'investigation', 'insight'];
+const passivePrefix = 'passive.';
 const gold = 'gp';
 
 export function modifier(score: number) {
@@ -51,7 +55,19 @@ export function camelCase(slug: string) {
   return slug.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
 }
 
-function abilityScores(active: ActiveCharacter) {
+function overridesOf(character: CharacterDraft): Record<string, number> {
+  return character.play?.overrides ?? {};
+}
+
+function applyOverrides(values: Record<string, number>, character: CharacterDraft) {
+  for (const [key, value] of Object.entries(overridesOf(character))) {
+    if (!key.endsWith('.max')) {
+      values[key] = value;
+    }
+  }
+}
+
+export function abilityScores(active: ActiveCharacter) {
   const scores: Record<string, number> = {};
   for (const key of abilityKeys) {
     scores[key] = baseScore(active.character, key);
@@ -67,8 +83,13 @@ function abilityScores(active: ActiveCharacter) {
   return scores;
 }
 
+function overriddenScores(active: ActiveCharacter) {
+  const overrides = Object.entries(overridesOf(active.character)).filter(([key]) => isAbility(key));
+  return { ...abilityScores(active), ...Object.fromEntries(overrides) };
+}
+
 export function prerequisiteValues(active: ActiveCharacter): Record<string, number> {
-  return { ...active.character.values, ...abilityScores(active), level: active.level };
+  return { ...active.character.values, ...overriddenScores(active), level: active.level };
 }
 
 function weaponProficiencies(active: ActiveCharacter): string[] {
@@ -89,22 +110,11 @@ export function weaponTags(active: ActiveCharacter): string[] {
   return [...new Set(weaponProficiencies(active).flatMap((category) => weaponTagsOf[category] ?? [category]))];
 }
 
-function hitPoints(level: number, data: ClassData, conModifier: number) {
-  let total = Math.max(1, data.hitDie + conModifier);
-  for (let current = 2; current <= level; current++) {
-    total += Math.max(1, data.hitDie / 2 + 1 + conModifier);
-  }
-  return total;
-}
-
 function wornArmor(entries: readonly ActiveEntry[], isShield: boolean): ArmorData | undefined {
-  const carried = entries.filter(
-    (active) =>
-      active.entry.type === 'armor' &&
-      isCarried(active) &&
-      ((active.entry.data as ArmorData).category === 'shield') === isShield,
-  );
-  return (carried.find(({ equipped }) => equipped) ?? carried[0])?.entry.data as ArmorData | undefined;
+  return entries
+    .filter(({ entry, equipped }) => entry.type === 'armor' && equipped)
+    .map(({ entry }) => entry.data as ArmorData)
+    .find(({ category }) => (category === 'shield') === isShield);
 }
 
 function armorClass(entries: readonly ActiveEntry[], values: Record<string, number>) {
@@ -156,9 +166,10 @@ export function sheetForSpell(sheet: CharacterSheet, { sources }: ActiveEntry): 
 
 export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
   const active = activeCharacter(character, host);
-  const { entries, level } = active;
+  const { level } = active;
+  const { entries, inventory } = carryInventory(active);
   const data = classData(entries);
-  const scores = abilityScores(active);
+  const scores = overriddenScores(active);
   const bonus = proficiencyBonus(level);
 
   const values: Record<string, number> = {};
@@ -194,30 +205,62 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   }
 
   const grants = valueGrants(entries).filter((value) => !isAbility(value.target));
-  const total = { [hitPointMaximum]: hitPoints(level, data, values.conModifier!) };
-  for (const grant of grants.filter(({ target }) => target === hitPointMaximum)) {
+  const total = { [hitPointTarget]: hitPointMaximum(active.character, data, values.conModifier!) };
+  for (const grant of grants.filter(({ target }) => target === hitPointTarget)) {
     applyValue(total, grant);
   }
-  for (const grant of grants.filter(({ target }) => target !== hitPointMaximum && target !== passivePerception)) {
+  for (const grant of grants.filter(({ target }) => target !== hitPointTarget && !target.startsWith(passivePrefix))) {
     applyValue(values, grant);
   }
-  values[passivePerception] = 10 + values['skill.perception']!;
-  for (const grant of grants.filter(({ target }) => target === passivePerception)) {
+  applyOverrides(values, character);
+  for (const skill of passiveSkills) {
+    values[`${passivePrefix}${skill}`] = 10 + values[`skill.${skill}`]!;
+  }
+  for (const grant of grants.filter(({ target }) => target.startsWith(passivePrefix))) {
     applyValue(values, grant);
   }
+  values['hitDie.sides'] = data.hitDie;
+  values['experience.current'] = experienceByLevel[level - 1] ?? 0;
+  if (level < experienceByLevel.length) {
+    values['experience.next'] = experienceByLevel[level]!;
+  }
+  applyOverrides(values, character);
 
   return {
     level,
     values,
-    hitPoints: total[hitPointMaximum]!,
+    hitPoints: overridesOf(character)[hitPointTarget] ?? total[hitPointTarget]!,
     active,
     entries,
+    inventory,
     spellcastingAbility,
     weaponProficiencies: weaponProficiencies(active),
   };
 }
 
+const ownedRole = 'owned';
+
+function listedEntries(entries: readonly ActiveEntry[]): DerivedStats['entries'] {
+  return entries.flatMap(({ entry, sources }) => {
+    const roles = [...new Set(sources.map(({ role }) => role ?? ownedRole))].filter(
+      (role) => !isItem(entry) || (role !== ownedRole && role !== 'equipped'),
+    );
+    if (roles.length === 0) {
+      return [];
+    }
+    const level = entry.type === 'spell' ? (entry.data as { level?: number } | undefined)?.level : undefined;
+    return [
+      { id: entry.id, ...(roles.join() === ownedRole ? {} : { roles }), ...(level === undefined ? {} : { level }) },
+    ];
+  });
+}
+
 export function deriveStats(character: CharacterDraft, host: HostApiV1): DerivedStats {
   const sheet = buildSheet(character, host);
-  return { values: sheet.values, resources: { hitPoints: { max: sheet.hitPoints } } };
+  return {
+    values: sheet.values,
+    resources: resourcesOf(sheet),
+    entries: listedEntries(sheet.entries),
+    inventory: sheet.inventory,
+  };
 }
