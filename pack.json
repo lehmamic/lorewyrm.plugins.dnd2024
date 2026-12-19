@@ -2481,10 +2481,6 @@
       "accent-text": {
         "dark": "#ff9592",
         "light": "#a31f18"
-      },
-      "surface-tint": {
-        "dark": "#3a0f0f",
-        "light": "#efe0c2"
       }
     },
     "headingFont": "serif"
