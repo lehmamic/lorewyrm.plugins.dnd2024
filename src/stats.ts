@@ -41,7 +41,7 @@ export type CharacterSheet = {
 const hitPointTarget = 'hitPoints.max';
 const passiveSkills = ['perception', 'investigation', 'insight'];
 const passivePrefix = 'passive.';
-const gold = 'gp';
+const coins = { platinum: 'pp', gold: 'gp', electrum: 'ep', silver: 'sp', copper: 'cp' };
 
 export function modifier(score: number) {
   return Math.floor((score - 10) / 2);
@@ -67,16 +67,21 @@ function applyOverrides(values: Record<string, number>, character: CharacterDraf
   }
 }
 
-export function abilityScores(active: ActiveCharacter) {
+export function assignedScores(active: ActiveCharacter, highestCap = Number.POSITIVE_INFINITY) {
   const scores: Record<string, number> = {};
   for (const key of abilityKeys) {
     scores[key] = baseScore(active.character, key);
   }
-  for (const { values, mode } of scoreAssignments(active)) {
+  for (const { values, mode } of scoreAssignments(active).filter(({ maxScore = 0 }) => maxScore <= highestCap)) {
     for (const [target, amount] of Object.entries(values)) {
       scores[target] = mode === 'set' ? amount : (scores[target] ?? 10) + amount;
     }
   }
+  return scores;
+}
+
+export function abilityScores(active: ActiveCharacter) {
+  const scores = assignedScores(active);
   for (const grant of valueGrants(active.entries).filter((value) => isAbility(value.target))) {
     applyValue(scores, grant, 10);
   }
@@ -137,6 +142,13 @@ function armorClass(entries: readonly ActiveEntry[], values: Record<string, numb
   );
 }
 
+export function isSaveProficient(entries: readonly ActiveEntry[], ability: Ability) {
+  return (
+    classData(entries).savingThrows.includes(ability) ||
+    hasRole(entries, `${systemId}:proficiency:save-${ability}`, 'proficiency')
+  );
+}
+
 function pickedSpellcastingAbility({ character, entries }: ActiveCharacter, ownerId?: string): Ability | undefined {
   return entries
     .filter(({ entry }) => ownerId === undefined || entry.id === ownerId)
@@ -151,9 +163,16 @@ function spellcastingValues(values: Record<string, number>, ability: Ability) {
 }
 
 export function sheetForSpell(sheet: CharacterSheet, { sources }: ActiveEntry): CharacterSheet | undefined {
-  const ability = sources
-    .map(({ from }) => pickedSpellcastingAbility(sheet.active, from.split('#')[0]))
-    .find((found) => found !== undefined);
+  const ofClass = classData(sheet.entries).spellcastingAbility;
+  const picked = sources.map(({ from }) => pickedSpellcastingAbility(sheet.active, from.split('#')[0]));
+  const ability = picked
+    .map((found) => found ?? ofClass)
+    .filter((found) => found !== undefined)
+    .filter(isAbility)
+    .reduce<Ability | undefined>((best, found) => {
+      const isBetter = !best || sheet.values[`${found}Modifier`]! > sheet.values[`${best}Modifier`]!;
+      return isBetter ? found : best;
+    }, undefined);
   if (ability && sheet.spellcastingAbility !== ability) {
     return {
       ...sheet,
@@ -181,9 +200,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   values.armorClass = armorClass(entries, values);
   values.initiative = values.dexModifier! + (entries.some(({ entry }) => entry.id === ruleEntryIds.alert) ? bonus : 0);
   for (const key of abilityKeys) {
-    const isProficient =
-      data.savingThrows.includes(key) || hasRole(entries, `${systemId}:proficiency:save-${key}`, 'proficiency');
-    values[`save.${key}`] = values[`${key}Modifier`]! + (isProficient ? bonus : 0);
+    values[`save.${key}`] = values[`${key}Modifier`]! + (isSaveProficient(entries, key) ? bonus : 0);
   }
   for (const [slug, ability] of Object.entries(skills)) {
     values[`skill.${camelCase(slug)}`] =
@@ -201,7 +218,9 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   }
   const currencies = entries.flatMap(({ grants }) => grants.filter((grant) => grant.type === 'currency'));
   if (currencies.length > 0) {
-    values.gold = sum(currencies.filter(({ currency }) => currency === gold).map(({ amount }) => amount));
+    for (const [key, coin] of Object.entries(coins)) {
+      values[key] = sum(currencies.filter(({ currency }) => currency === coin).map(({ amount }) => amount));
+    }
   }
 
   const grants = valueGrants(entries).filter((value) => !isAbility(value.target));

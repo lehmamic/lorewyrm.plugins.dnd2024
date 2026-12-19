@@ -2,6 +2,7 @@ import { definePlugin } from '@dm-tool/system-api';
 
 import { validateChoices } from './choices';
 import { describeRolls } from './describe';
+import { describeOptions } from './describe-options';
 import { describeStatblock } from './describe-statblock';
 import { difficulty } from './difficulty';
 import { readStatblock } from './read-statblock';
@@ -19,4 +20,5 @@ export default definePlugin({
   validateStep,
   readStatblock,
   describeStatblock,
+  describeOptions,
 });

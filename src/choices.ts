@@ -2,6 +2,7 @@ import {
   type CharacterDraft,
   type Choice,
   type ChoiceIssue,
+  choiceKey,
   type ChoiceSelection,
   countRange,
   type Entry,
@@ -12,11 +13,19 @@ import {
   type Prerequisite,
 } from '@dm-tool/system-api';
 
-import { type ActiveCharacter, activeCharacter, type ActiveEntry, idsWithRole, progressionValues } from './character';
+import {
+  type ActiveCharacter,
+  activeCharacter,
+  type ActiveEntry,
+  idsWithRole,
+  maxScoreOf,
+  progressionValues,
+} from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, stepOfChoice } from './choice-steps';
 import { isRepeatable } from './repeated-feats';
-import { abilityScores, prerequisiteValues, weaponTags } from './stats';
+import { assignedScores, prerequisiteValues, weaponTags } from './stats';
+import { cantripInvocations, skills } from './tables';
 
 type PickChoice = Extract<Choice, { type: 'pick' }>;
 
@@ -33,10 +42,8 @@ type ChoiceRule = {
 export type OfferedChoice = { key: string; choice: Choice; step: ChoiceStep; isBlocked: boolean; maxScore?: number };
 
 const exclusiveRoles: Record<string, string[]> = {
-  proficiency: ['proficiency'],
   expertise: ['expertise'],
   mastery: ['mastery'],
-  cantrip: ['cantrip'],
   spellbook: ['spellbook'],
   prepared: ['prepared', 'always-prepared'],
   'always-prepared': ['prepared', 'always-prepared'],
@@ -49,7 +56,7 @@ function rulesOf(entry: Entry, choiceId: string): ChoiceRule[] {
   return rules.filter(({ choice }) => choice === choiceId);
 }
 
-function asOwned(active: ActiveCharacter): CharacterDraft {
+export function asOwned(active: ActiveCharacter): CharacterDraft {
   return {
     ...active.character,
     level: active.level,
@@ -58,9 +65,43 @@ function asOwned(active: ActiveCharacter): CharacterDraft {
   };
 }
 
-function takenElsewhere(active: ActiveCharacter, key: string, choice: PickChoice): string[] {
+function sourcesOfEverySkill(active: ActiveCharacter): string[] {
+  const proficiencies = active.entries
+    .filter(({ entry }) => entry.type === 'skill')
+    .flatMap(({ sources }) => sources.filter(({ role }) => role === 'proficiency').map(({ from }) => from));
+  return [...new Set(proficiencies)].filter(
+    (from) => proficiencies.filter((other) => other === from).length === Object.keys(skills).length,
+  );
+}
+
+function isFromFeat(from: string): boolean {
+  return from.split(':')[1] === 'feat';
+}
+
+function takenElsewhere(active: ActiveCharacter, key: string, choice: PickChoice, rules: ChoiceRule[]): string[] {
+  if (choice.grantAs === 'cantrip') {
+    // Why: a class and a feat may teach the same cantrip. The SRD has too few cleric cantrips to forbid it.
+    return active.entries
+      .filter(({ sources }) =>
+        sources.some(({ from, role }) => from !== key && role === 'cantrip' && isFromFeat(from) === isFromFeat(key)),
+      )
+      .map(({ entry }) => entry.id);
+  }
+  if (choice.grantAs === 'proficiency') {
+    const everySkill = sourcesOfEverySkill(active);
+    return active.entries
+      .filter(({ sources }) =>
+        sources.some(({ from, role }) => from !== key && role === 'proficiency' && !everySkill.includes(from)),
+      )
+      .map(({ entry }) => entry.id);
+  }
   if (choice.grantAs) {
-    return idsWithRole(active.entries, exclusiveRoles[choice.grantAs] ?? [], key);
+    const isFromSpellbook = rules.some(({ requiresRole }) => requiresRole === 'spellbook');
+    return idsWithRole(
+      active.entries,
+      isFromSpellbook ? [choice.grantAs] : (exclusiveRoles[choice.grantAs] ?? []),
+      key,
+    );
   }
   const types = choice.from?.types ?? [];
   return active.entries
@@ -89,6 +130,20 @@ function spellLevelTags(active: ActiveCharacter, owner: Entry): string[] | undef
   return highest > 0 ? Array.from({ length: highest }, (_, index) => `level-${index + 1}`) : undefined;
 }
 
+function hopelessPicks(active: ActiveCharacter, key: string, from: EntryFilter): string[] {
+  if (!from.types?.includes('feature') || !from.tags?.includes('eldritch-invocation')) {
+    return [];
+  }
+  const picked = active.character.choices[key]?.entries ?? [];
+  return cantripInvocations.filter((id) => {
+    const entry = picked.includes(id) ? null : active.find(id);
+    return entry?.choices?.some(
+      (choice) =>
+        choice.type === 'pick' && narrowedFilter(active, entry, choiceKey(entry.id, choice.id), choice).isBlocked,
+    );
+  });
+}
+
 function narrowedFilter(
   active: ActiveCharacter,
   owner: Entry,
@@ -98,7 +153,7 @@ function narrowedFilter(
   const from = choice.from ?? {};
   const types = from.types ?? [];
   const rules = rulesOf(owner, choice.id);
-  const taken = takenElsewhere(active, key, choice).filter(
+  const taken = takenElsewhere(active, key, choice, rules).filter(
     (id) => !rules.some(({ ifAlready }) => ifAlready) || choice.grantAs !== 'proficiency' || !id.includes(':skill:'),
   );
   const isWeapon = types.length === 1 && types[0] === 'weapon';
@@ -106,6 +161,7 @@ function narrowedFilter(
   const fixed = [from.ids, required].filter((ids) => ids !== undefined);
   const ids = fixed.length > 0 ? fixed.reduce((left, right) => left.filter((id) => right.includes(id))) : undefined;
   const left = ids?.filter((id) => !taken.includes(id));
+  const hidden = [...taken, ...hopelessPicks(active, key, from)];
   const levels = from.tags?.includes('leveled') ? spellLevelTags(active, owner) : undefined;
   const proficient = isWeapon && rules.some(({ requiresRole }) => requiresRole) ? weaponTags(active) : undefined;
   const anyTags = levels ?? proficient ?? from.anyTags;
@@ -116,7 +172,7 @@ function narrowedFilter(
       ...rest,
       ...(anyTags ? { anyTags } : {}),
       ...(left && left.length > 0 ? { ids: left } : {}),
-      ...(!left && taken.length > 0 ? { exceptIds: taken } : {}),
+      ...(!left && hidden.length > 0 ? { exceptIds: hidden } : {}),
     },
     isBlocked: left?.length === 0,
   };
@@ -126,7 +182,7 @@ function offerOf(active: ActiveCharacter, { entry, sources }: ActiveEntry, key: 
   const rootType = active.find(sources[0]!.root)?.type;
   const step = stepOfChoice(choice, entry.type, rootType);
   const labelled = { ...choice, label: choiceLabel(choice) };
-  const maxScore = (entry.data as { maxScore?: number } | undefined)?.maxScore;
+  const maxScore = maxScoreOf(entry);
   if (labelled.type !== 'pick' || !labelled.from) {
     return { key, choice: labelled, step, isBlocked: false, ...(maxScore === undefined ? {} : { maxScore }) };
   }
@@ -160,7 +216,7 @@ function assignIssues(
   if (!fits || !assigned.every(([target]) => choice.targets.includes(target))) {
     return [{ choice: key, code: 'pattern-mismatch' }];
   }
-  const scores = maxScore === undefined ? {} : abilityScores(active);
+  const scores = maxScore === undefined ? {} : assignedScores(active, maxScore);
   return maxScore !== undefined && assigned.some(([target]) => (scores[target] ?? 0) > maxScore)
     ? [{ choice: key, code: 'score-too-high', params: { max: maxScore } }]
     : [];

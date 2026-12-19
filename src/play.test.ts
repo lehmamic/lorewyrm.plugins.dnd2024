@@ -63,6 +63,8 @@ describe('resources', () => {
     expect(at(1)).toEqual({
       hitPoints: { max: 9, recharge: 'long-rest' },
       hitDice: { max: 1, recharge: 'long-rest' },
+      'deathSaves.successes': { max: 3, recharge: 'short-rest' },
+      'deathSaves.failures': { max: 3, recharge: 'short-rest' },
       pactSlots: { max: 1, recharge: 'short-rest' },
     });
     expect(at(5)).toMatchObject({

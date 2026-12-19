@@ -167,11 +167,17 @@ export function valueGrants(entries: readonly ActiveEntry[]): ValueGrant[] {
   return entries.flatMap(({ grants }) => grants.filter((grant) => grant.type === 'value'));
 }
 
+export function maxScoreOf(entry: Entry): number | undefined {
+  return (entry.data as { maxScore?: number } | undefined)?.maxScore;
+}
+
 export function scoreAssignments({ character, entries }: ActiveCharacter) {
-  return entries.flatMap(({ choices }) =>
+  return entries.flatMap(({ entry, choices }) =>
     choices.flatMap(({ key, choice }) => {
       const values = character.choices[key]?.assign;
-      return choice.type === 'assign' && values ? [{ values, mode: choice.mode ?? 'add' }] : [];
+      return choice.type === 'assign' && values
+        ? [{ values, mode: choice.mode ?? 'add', maxScore: maxScoreOf(entry) }]
+        : [];
     }),
   );
 }

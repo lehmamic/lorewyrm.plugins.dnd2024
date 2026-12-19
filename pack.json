@@ -1,814 +1,6 @@
 {
   "entries": [
     {
-      "id": "dnd-2024:class:fighter",
-      "type": "class",
-      "name": {
-        "en": "Fighter",
-        "de": "Kämpfer"
-      },
-      "data": {
-        "hitDie": 10,
-        "savingThrows": ["str", "con"],
-        "weaponProficiencies": ["simple", "martial"]
-      },
-      "progression": {
-        "track": "level",
-        "max": 20,
-        "steps": [
-          {
-            "at": 1,
-            "choices": [
-              {
-                "id": "skills",
-                "type": "pick",
-                "count": 2,
-                "grantAs": "proficiency",
-                "from": {
-                  "types": ["skill"],
-                  "ids": [
-                    "dnd-2024:skill:acrobatics",
-                    "dnd-2024:skill:animal-handling",
-                    "dnd-2024:skill:athletics",
-                    "dnd-2024:skill:history",
-                    "dnd-2024:skill:insight",
-                    "dnd-2024:skill:intimidation",
-                    "dnd-2024:skill:perception",
-                    "dnd-2024:skill:persuasion",
-                    "dnd-2024:skill:survival"
-                  ]
-                },
-                "label": {
-                  "en": "Skills",
-                  "de": "Fertigkeiten"
-                }
-              }
-            ]
-          },
-          {
-            "at": 4,
-            "choices": [
-              {
-                "id": "feat-4",
-                "type": "pick",
-                "count": 1,
-                "from": {
-                  "types": ["feat"]
-                },
-                "label": {
-                  "en": "Feat",
-                  "de": "Talent"
-                }
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "dnd-2024:class:wizard",
-      "type": "class",
-      "name": {
-        "en": "Wizard",
-        "de": "Magier"
-      },
-      "data": {
-        "hitDie": 6,
-        "savingThrows": ["int", "wis"],
-        "spellcastingAbility": "int",
-        "weaponProficiencies": ["simple"]
-      },
-      "progression": {
-        "track": "level",
-        "max": 20,
-        "steps": [
-          {
-            "at": 1,
-            "choices": [
-              {
-                "id": "skills",
-                "type": "pick",
-                "count": 2,
-                "grantAs": "proficiency",
-                "from": {
-                  "types": ["skill"],
-                  "ids": [
-                    "dnd-2024:skill:arcana",
-                    "dnd-2024:skill:history",
-                    "dnd-2024:skill:insight",
-                    "dnd-2024:skill:investigation",
-                    "dnd-2024:skill:medicine",
-                    "dnd-2024:skill:nature",
-                    "dnd-2024:skill:religion"
-                  ]
-                },
-                "label": {
-                  "en": "Skills",
-                  "de": "Fertigkeiten"
-                }
-              }
-            ]
-          },
-          {
-            "at": 4,
-            "choices": [
-              {
-                "id": "feat-4",
-                "type": "pick",
-                "count": 1,
-                "from": {
-                  "types": ["feat"]
-                },
-                "label": {
-                  "en": "Feat",
-                  "de": "Talent"
-                }
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "dnd-2024:armor:leather",
-      "type": "armor",
-      "name": {
-        "en": "Leather Armor",
-        "de": "Lederrüstung"
-      },
-      "data": {
-        "category": "light",
-        "baseArmorClass": 11
-      }
-    },
-    {
-      "id": "dnd-2024:armor:scale-mail",
-      "type": "armor",
-      "name": {
-        "en": "Scale Mail",
-        "de": "Schuppenpanzer"
-      },
-      "data": {
-        "category": "medium",
-        "baseArmorClass": 14
-      }
-    },
-    {
-      "id": "dnd-2024:armor:chain-mail",
-      "type": "armor",
-      "name": {
-        "en": "Chain Mail",
-        "de": "Kettenpanzer"
-      },
-      "data": {
-        "category": "heavy",
-        "baseArmorClass": 16
-      }
-    },
-    {
-      "id": "dnd-2024:armor:shield",
-      "type": "armor",
-      "name": {
-        "en": "Shield",
-        "de": "Schild"
-      },
-      "data": {
-        "category": "shield",
-        "armorClassBonus": 2
-      }
-    },
-    {
-      "id": "dnd-2024:skill:acrobatics",
-      "type": "skill",
-      "name": {
-        "en": "Acrobatics",
-        "de": "Akrobatik"
-      },
-      "data": {
-        "ability": "dex"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:animal-handling",
-      "type": "skill",
-      "name": {
-        "en": "Animal Handling",
-        "de": "Mit Tieren umgehen"
-      },
-      "data": {
-        "ability": "wis"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:arcana",
-      "type": "skill",
-      "name": {
-        "en": "Arcana",
-        "de": "Arkane Kunde"
-      },
-      "data": {
-        "ability": "int"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:athletics",
-      "type": "skill",
-      "name": {
-        "en": "Athletics",
-        "de": "Athletik"
-      },
-      "data": {
-        "ability": "str"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:deception",
-      "type": "skill",
-      "name": {
-        "en": "Deception",
-        "de": "Täuschen"
-      },
-      "data": {
-        "ability": "cha"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:history",
-      "type": "skill",
-      "name": {
-        "en": "History",
-        "de": "Geschichte"
-      },
-      "data": {
-        "ability": "int"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:insight",
-      "type": "skill",
-      "name": {
-        "en": "Insight",
-        "de": "Motiv erkennen"
-      },
-      "data": {
-        "ability": "wis"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:intimidation",
-      "type": "skill",
-      "name": {
-        "en": "Intimidation",
-        "de": "Einschüchtern"
-      },
-      "data": {
-        "ability": "cha"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:investigation",
-      "type": "skill",
-      "name": {
-        "en": "Investigation",
-        "de": "Nachforschungen"
-      },
-      "data": {
-        "ability": "int"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:medicine",
-      "type": "skill",
-      "name": {
-        "en": "Medicine",
-        "de": "Heilkunde"
-      },
-      "data": {
-        "ability": "wis"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:nature",
-      "type": "skill",
-      "name": {
-        "en": "Nature",
-        "de": "Naturkunde"
-      },
-      "data": {
-        "ability": "int"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:perception",
-      "type": "skill",
-      "name": {
-        "en": "Perception",
-        "de": "Wahrnehmung"
-      },
-      "data": {
-        "ability": "wis"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:performance",
-      "type": "skill",
-      "name": {
-        "en": "Performance",
-        "de": "Auftreten"
-      },
-      "data": {
-        "ability": "cha"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:persuasion",
-      "type": "skill",
-      "name": {
-        "en": "Persuasion",
-        "de": "Überzeugen"
-      },
-      "data": {
-        "ability": "cha"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:religion",
-      "type": "skill",
-      "name": {
-        "en": "Religion",
-        "de": "Religion"
-      },
-      "data": {
-        "ability": "int"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:sleight-of-hand",
-      "type": "skill",
-      "name": {
-        "en": "Sleight of Hand",
-        "de": "Fingerfertigkeit"
-      },
-      "data": {
-        "ability": "dex"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:stealth",
-      "type": "skill",
-      "name": {
-        "en": "Stealth",
-        "de": "Heimlichkeit"
-      },
-      "data": {
-        "ability": "dex"
-      }
-    },
-    {
-      "id": "dnd-2024:skill:survival",
-      "type": "skill",
-      "name": {
-        "en": "Survival",
-        "de": "Überlebenskunst"
-      },
-      "data": {
-        "ability": "wis"
-      }
-    },
-    {
-      "id": "dnd-2024:feat:magic-initiate-cleric",
-      "type": "feat",
-      "name": {
-        "en": "Magic Initiate (Cleric)",
-        "de": "Magieeingeweihter (Kleriker)"
-      },
-      "tags": ["origin"]
-    },
-    {
-      "id": "dnd-2024:feat:savage-attacker",
-      "type": "feat",
-      "name": {
-        "en": "Savage Attacker",
-        "de": "Wilder Angreifer"
-      },
-      "tags": ["origin"]
-    },
-    {
-      "id": "dnd-2024:feat:ability-score-improvement",
-      "type": "feat",
-      "name": {
-        "en": "Ability Score Improvement",
-        "de": "Attributswerterhöhung"
-      },
-      "tags": ["general"],
-      "choices": [
-        {
-          "id": "abilities",
-          "type": "assign",
-          "label": {
-            "en": "Ability Scores",
-            "de": "Attributswerte"
-          },
-          "targets": ["str", "dex", "con", "int", "wis", "cha"],
-          "patterns": [[2], [1, 1]],
-          "mode": "add"
-        }
-      ],
-      "data": {
-        "category": "general",
-        "repeatable": true,
-        "maxScore": 20
-      }
-    },
-    {
-      "id": "dnd-2024:tool:calligraphers-supplies",
-      "type": "tool",
-      "name": {
-        "en": "Calligrapher's Supplies",
-        "de": "Kalligrafiewerkzeug"
-      }
-    },
-    {
-      "id": "dnd-2024:item:book-prayers",
-      "type": "item",
-      "name": {
-        "en": "Book (Prayers)",
-        "de": "Buch (Gebete)"
-      }
-    },
-    {
-      "id": "dnd-2024:item:holy-symbol",
-      "type": "item",
-      "name": {
-        "en": "Holy Symbol",
-        "de": "Heiliges Symbol"
-      }
-    },
-    {
-      "id": "dnd-2024:item:parchment",
-      "type": "item",
-      "name": {
-        "en": "Parchment",
-        "de": "Pergament"
-      }
-    },
-    {
-      "id": "dnd-2024:item:robe",
-      "type": "item",
-      "name": {
-        "en": "Robe",
-        "de": "Robe"
-      }
-    },
-    {
-      "id": "dnd-2024:background:acolyte",
-      "type": "background",
-      "name": {
-        "en": "Acolyte",
-        "de": "Tempeldiener"
-      },
-      "choices": [
-        {
-          "id": "ability-scores",
-          "type": "assign",
-          "label": {
-            "en": "Ability Scores",
-            "de": "Attributswerte"
-          },
-          "targets": ["int", "wis", "cha"],
-          "patterns": [
-            [2, 1],
-            [1, 1, 1]
-          ],
-          "mode": "add"
-        },
-        {
-          "id": "equipment",
-          "type": "pick",
-          "label": {
-            "en": "Equipment",
-            "de": "Ausrüstung"
-          },
-          "count": 1,
-          "options": [
-            {
-              "id": "a",
-              "label": {
-                "en": "Package A",
-                "de": "Paket A"
-              },
-              "grants": [
-                {
-                  "type": "entry",
-                  "entry": "dnd-2024:tool:calligraphers-supplies"
-                },
-                {
-                  "type": "entry",
-                  "entry": "dnd-2024:item:book-prayers"
-                },
-                {
-                  "type": "entry",
-                  "entry": "dnd-2024:item:holy-symbol"
-                },
-                {
-                  "type": "entry",
-                  "entry": "dnd-2024:item:parchment",
-                  "quantity": 10
-                },
-                {
-                  "type": "entry",
-                  "entry": "dnd-2024:item:robe"
-                },
-                {
-                  "type": "currency",
-                  "currency": "gp",
-                  "amount": 8
-                }
-              ]
-            },
-            {
-              "id": "b",
-              "label": {
-                "en": "50 GP",
-                "de": "50 GM"
-              },
-              "grants": [
-                {
-                  "type": "currency",
-                  "currency": "gp",
-                  "amount": 50
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "grants": [
-        {
-          "type": "entry",
-          "entry": "dnd-2024:feat:magic-initiate-cleric"
-        },
-        {
-          "type": "entry",
-          "entry": "dnd-2024:skill:insight",
-          "as": "proficiency"
-        },
-        {
-          "type": "entry",
-          "entry": "dnd-2024:skill:religion",
-          "as": "proficiency"
-        },
-        {
-          "type": "entry",
-          "entry": "dnd-2024:tool:calligraphers-supplies",
-          "as": "proficiency"
-        }
-      ]
-    },
-    {
-      "id": "dnd-2024:background:soldier",
-      "type": "background",
-      "name": {
-        "en": "Soldier",
-        "de": "Soldat"
-      },
-      "choices": [
-        {
-          "id": "ability-scores",
-          "type": "assign",
-          "label": {
-            "en": "Ability Scores",
-            "de": "Attributswerte"
-          },
-          "targets": ["str", "dex", "con"],
-          "patterns": [
-            [2, 1],
-            [1, 1, 1]
-          ],
-          "mode": "add"
-        }
-      ],
-      "grants": [
-        {
-          "type": "entry",
-          "entry": "dnd-2024:feat:savage-attacker"
-        },
-        {
-          "type": "entry",
-          "entry": "dnd-2024:skill:athletics",
-          "as": "proficiency"
-        },
-        {
-          "type": "entry",
-          "entry": "dnd-2024:skill:intimidation",
-          "as": "proficiency"
-        }
-      ]
-    },
-    {
-      "id": "dnd-2024:species:orc",
-      "type": "species",
-      "name": {
-        "en": "Orc",
-        "de": "Ork"
-      },
-      "grants": [
-        {
-          "type": "value",
-          "target": "speed.walk",
-          "amount": 30,
-          "mode": "set"
-        },
-        {
-          "type": "value",
-          "target": "senses.darkvision",
-          "amount": 120,
-          "mode": "set"
-        }
-      ]
-    },
-    {
-      "id": "dnd-2024:language:common-sign-language",
-      "type": "language",
-      "name": {
-        "en": "Common Sign Language",
-        "de": "Gemeinsame Gebärdensprache"
-      },
-      "tags": ["standard"]
-    },
-    {
-      "id": "dnd-2024:language:draconic",
-      "type": "language",
-      "name": {
-        "en": "Draconic",
-        "de": "Drakonisch"
-      },
-      "tags": ["standard"]
-    },
-    {
-      "id": "dnd-2024:language:dwarvish",
-      "type": "language",
-      "name": {
-        "en": "Dwarvish",
-        "de": "Zwergisch"
-      },
-      "tags": ["standard"]
-    },
-    {
-      "id": "dnd-2024:language:elvish",
-      "type": "language",
-      "name": {
-        "en": "Elvish",
-        "de": "Elfisch"
-      },
-      "tags": ["standard"]
-    },
-    {
-      "id": "dnd-2024:language:giant",
-      "type": "language",
-      "name": {
-        "en": "Giant",
-        "de": "Riesisch"
-      },
-      "tags": ["standard"]
-    },
-    {
-      "id": "dnd-2024:language:gnomish",
-      "type": "language",
-      "name": {
-        "en": "Gnomish",
-        "de": "Gnomisch"
-      },
-      "tags": ["standard"]
-    },
-    {
-      "id": "dnd-2024:language:goblin",
-      "type": "language",
-      "name": {
-        "en": "Goblin",
-        "de": "Goblinisch"
-      },
-      "tags": ["standard"]
-    },
-    {
-      "id": "dnd-2024:language:halfling",
-      "type": "language",
-      "name": {
-        "en": "Halfling",
-        "de": "Halblingisch"
-      },
-      "tags": ["standard"]
-    },
-    {
-      "id": "dnd-2024:language:orc",
-      "type": "language",
-      "name": {
-        "en": "Orc",
-        "de": "Orkisch"
-      },
-      "tags": ["standard"]
-    },
-    {
-      "id": "dnd-2024:weapon:longsword",
-      "type": "weapon",
-      "name": {
-        "en": "Longsword",
-        "de": "Langschwert"
-      },
-      "rolls": [
-        {
-          "id": "attack",
-          "type": "attack",
-          "stat": "str",
-          "damage": [
-            {
-              "id": "damage",
-              "type": "damage",
-              "dice": "1d8",
-              "stat": "str",
-              "damageType": "slashing"
-            }
-          ],
-          "data": {
-            "weapon": "dnd-2024:weapon:longsword",
-            "category": "martial"
-          }
-        }
-      ],
-      "data": {
-        "category": "martial",
-        "properties": ["versatile"]
-      }
-    },
-    {
-      "id": "dnd-2024:weapon:dagger",
-      "type": "weapon",
-      "name": {
-        "en": "Dagger",
-        "de": "Dolch"
-      },
-      "data": {
-        "category": "simple",
-        "properties": ["finesse", "light", "thrown"]
-      },
-      "rolls": [
-        {
-          "id": "attack",
-          "type": "attack",
-          "stat": "str",
-          "data": {
-            "finesse": true,
-            "weapon": "dnd-2024:weapon:dagger",
-            "category": "simple"
-          },
-          "damage": [
-            {
-              "id": "damage",
-              "type": "damage",
-              "dice": "1d4",
-              "stat": "str",
-              "damageType": "piercing",
-              "data": {
-                "finesse": true
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "dnd-2024:weapon:longbow",
-      "type": "weapon",
-      "name": {
-        "en": "Longbow",
-        "de": "Langbogen"
-      },
-      "data": {
-        "category": "martial",
-        "properties": ["ammunition", "heavy", "two-handed"]
-      },
-      "rolls": [
-        {
-          "id": "attack",
-          "type": "attack",
-          "stat": "dex",
-          "damage": [
-            {
-              "id": "damage",
-              "type": "damage",
-              "dice": "1d8",
-              "stat": "dex",
-              "damageType": "piercing"
-            }
-          ],
-          "data": {
-            "weapon": "dnd-2024:weapon:longbow",
-            "category": "martial"
-          }
-        }
-      ]
-    },
-    {
       "id": "dnd-2024:rule:blinded",
       "type": "rule",
       "name": {
@@ -999,13 +191,6 @@
         }
       },
       {
-        "id": "skills",
-        "label": {
-          "en": "Skills and Saves",
-          "de": "Fertigkeiten und Rettungswürfe"
-        }
-      },
-      {
         "id": "spells",
         "label": {
           "en": "Spells",
@@ -1056,28 +241,26 @@
             "widget": "hit-points",
             "bind": "resources.hitPoints",
             "edit": "override"
-          }
-        ]
-      },
-      {
-        "id": "progress",
-        "area": "header",
-        "label": {
-          "en": "Progress",
-          "de": "Fortschritt"
-        },
-        "layout": "list",
-        "fields": [
-          {
-            "id": "experience",
-            "widget": "experience",
-            "bind": "values.experience",
-            "max": "values.experience.next"
           },
           {
-            "id": "heroic-inspiration",
-            "widget": "toggle",
-            "bind": "values.heroicInspiration"
+            "id": "hit-dice",
+            "widget": "resource-list",
+            "bind": "resources.hitDice",
+            "label": {
+              "en": "Hit Dice",
+              "de": "Trefferwürfel"
+            }
+          },
+          {
+            "id": "death-saves",
+            "widget": "resource-list",
+            "bind": "resources.deathSaves",
+            "marks": true,
+            "hideEmpty": true,
+            "label": {
+              "en": "Death Saving Throws",
+              "de": "Todesrettungswürfe"
+            }
           }
         ]
       },
@@ -1113,59 +296,18 @@
             "widget": "number",
             "bind": "values.speed.walk",
             "edit": "override"
+          },
+          {
+            "id": "passive-perception",
+            "widget": "number",
+            "bind": "values.passive.perception",
+            "edit": "override"
           }
         ]
       },
       {
-        "id": "ability-scores",
-        "label": {
-          "en": "Ability Scores",
-          "de": "Attributswerte"
-        },
-        "layout": "grid",
-        "fields": [
-          {
-            "id": "str",
-            "widget": "stat",
-            "bind": "values.str",
-            "edit": "override"
-          },
-          {
-            "id": "dex",
-            "widget": "stat",
-            "bind": "values.dex",
-            "edit": "override"
-          },
-          {
-            "id": "con",
-            "widget": "stat",
-            "bind": "values.con",
-            "edit": "override"
-          },
-          {
-            "id": "int",
-            "widget": "stat",
-            "bind": "values.int",
-            "edit": "override"
-          },
-          {
-            "id": "wis",
-            "widget": "stat",
-            "bind": "values.wis",
-            "edit": "override"
-          },
-          {
-            "id": "cha",
-            "widget": "stat",
-            "bind": "values.cha",
-            "edit": "override"
-          }
-        ],
-        "area": "header"
-      },
-      {
         "id": "conditions",
-        "area": "side",
+        "area": "header",
         "label": {
           "en": "Conditions",
           "de": "Zustände"
@@ -1191,65 +333,93 @@
         ]
       },
       {
-        "id": "passive",
-        "area": "side",
+        "id": "progress",
+        "area": "header",
         "label": {
-          "en": "Passive Values",
-          "de": "Passive Werte"
+          "en": "Progress",
+          "de": "Fortschritt"
         },
         "layout": "list",
         "fields": [
           {
-            "id": "passive",
-            "widget": "value-list",
-            "bind": "values.passive",
-            "label": {
-              "en": "Passive Values",
-              "de": "Passive Werte"
-            }
+            "id": "experience",
+            "widget": "experience",
+            "bind": "values.experience",
+            "max": "values.experience.next"
+          },
+          {
+            "id": "heroic-inspiration",
+            "widget": "toggle",
+            "bind": "values.heroicInspiration"
           }
         ]
       },
       {
-        "id": "senses",
-        "area": "side",
+        "id": "ability-scores",
         "label": {
-          "en": "Senses",
-          "de": "Sinne"
+          "en": "Abilities and Skills",
+          "de": "Attribute und Fertigkeiten"
         },
-        "layout": "list",
+        "layout": "columns",
         "fields": [
           {
-            "id": "senses",
-            "widget": "value-list",
-            "bind": "values.senses",
-            "label": {
-              "en": "Senses",
-              "de": "Sinne"
-            }
-          }
-        ]
-      },
-      {
-        "id": "defenses",
-        "area": "side",
-        "label": {
-          "en": "Defenses",
-          "de": "Verteidigungen"
-        },
-        "layout": "list",
-        "fields": [
+            "id": "str",
+            "widget": "ability",
+            "bind": "values.str",
+            "rolls": ["save-str", "skill-athletics"],
+            "edit": "override"
+          },
           {
-            "id": "resistances",
-            "widget": "value-list",
-            "bind": "values.resistance",
-            "label": {
-              "en": "Resistances",
-              "de": "Resistenzen"
-            },
-            "flags": true
+            "id": "dex",
+            "widget": "ability",
+            "bind": "values.dex",
+            "rolls": ["save-dex", "skill-acrobatics", "skill-sleight-of-hand", "skill-stealth"],
+            "edit": "override"
+          },
+          {
+            "id": "con",
+            "widget": "ability",
+            "bind": "values.con",
+            "rolls": ["save-con"],
+            "edit": "override"
+          },
+          {
+            "id": "int",
+            "widget": "ability",
+            "bind": "values.int",
+            "rolls": [
+              "save-int",
+              "skill-arcana",
+              "skill-history",
+              "skill-investigation",
+              "skill-nature",
+              "skill-religion"
+            ],
+            "edit": "override"
+          },
+          {
+            "id": "wis",
+            "widget": "ability",
+            "bind": "values.wis",
+            "rolls": [
+              "save-wis",
+              "skill-animal-handling",
+              "skill-insight",
+              "skill-medicine",
+              "skill-perception",
+              "skill-survival"
+            ],
+            "edit": "override"
+          },
+          {
+            "id": "cha",
+            "widget": "ability",
+            "bind": "values.cha",
+            "rolls": ["save-cha", "skill-deception", "skill-intimidation", "skill-performance", "skill-persuasion"],
+            "edit": "override"
           }
-        ]
+        ],
+        "area": "start"
       },
       {
         "id": "proficiencies",
@@ -1293,6 +463,68 @@
         ]
       },
       {
+        "id": "senses",
+        "area": "side",
+        "label": {
+          "en": "Senses",
+          "de": "Sinne"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "senses",
+            "widget": "value-list",
+            "bind": "values.senses",
+            "label": {
+              "en": "Senses",
+              "de": "Sinne"
+            }
+          }
+        ]
+      },
+      {
+        "id": "passive",
+        "area": "side",
+        "label": {
+          "en": "Passive Values",
+          "de": "Passive Werte"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "passive",
+            "widget": "value-list",
+            "bind": "values.passive",
+            "label": {
+              "en": "Passive Values",
+              "de": "Passive Werte"
+            },
+            "except": ["passive.perception"]
+          }
+        ]
+      },
+      {
+        "id": "defenses",
+        "area": "side",
+        "label": {
+          "en": "Defenses",
+          "de": "Verteidigungen"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "resistances",
+            "widget": "value-list",
+            "bind": "values.resistance",
+            "label": {
+              "en": "Resistances",
+              "de": "Resistenzen"
+            },
+            "flags": true
+          }
+        ]
+      },
+      {
         "id": "attacks",
         "tab": "actions",
         "label": {
@@ -1329,173 +561,7 @@
               "en": "Resources",
               "de": "Ressourcen"
             },
-            "except": ["hitPoints", "spellSlots", "pactSlots"]
-          }
-        ]
-      },
-      {
-        "id": "saving-throws",
-        "tab": "skills",
-        "label": {
-          "en": "Saving Throws",
-          "de": "Rettungswürfe"
-        },
-        "layout": "columns",
-        "fields": [
-          {
-            "id": "save-str",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "save-str"
-          },
-          {
-            "id": "save-dex",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "save-dex"
-          },
-          {
-            "id": "save-con",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "save-con"
-          },
-          {
-            "id": "save-int",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "save-int"
-          },
-          {
-            "id": "save-wis",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "save-wis"
-          },
-          {
-            "id": "save-cha",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "save-cha"
-          }
-        ]
-      },
-      {
-        "id": "skill-checks",
-        "tab": "skills",
-        "label": {
-          "en": "Skill Checks",
-          "de": "Fertigkeitswürfe"
-        },
-        "layout": "columns",
-        "fields": [
-          {
-            "id": "skill-acrobatics",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-acrobatics"
-          },
-          {
-            "id": "skill-animal-handling",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-animal-handling"
-          },
-          {
-            "id": "skill-arcana",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-arcana"
-          },
-          {
-            "id": "skill-athletics",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-athletics"
-          },
-          {
-            "id": "skill-deception",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-deception"
-          },
-          {
-            "id": "skill-history",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-history"
-          },
-          {
-            "id": "skill-insight",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-insight"
-          },
-          {
-            "id": "skill-intimidation",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-intimidation"
-          },
-          {
-            "id": "skill-investigation",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-investigation"
-          },
-          {
-            "id": "skill-medicine",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-medicine"
-          },
-          {
-            "id": "skill-nature",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-nature"
-          },
-          {
-            "id": "skill-perception",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-perception"
-          },
-          {
-            "id": "skill-performance",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-performance"
-          },
-          {
-            "id": "skill-persuasion",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-persuasion"
-          },
-          {
-            "id": "skill-religion",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-religion"
-          },
-          {
-            "id": "skill-sleight-of-hand",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-sleight-of-hand"
-          },
-          {
-            "id": "skill-stealth",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-stealth"
-          },
-          {
-            "id": "skill-survival",
-            "widget": "roll",
-            "bind": "rolls",
-            "roll": "skill-survival"
+            "except": ["hitPoints", "spellSlots", "pactSlots", "hitDice", "deathSaves"]
           }
         ]
       },
@@ -1625,7 +691,8 @@
                 "en": "Level 9",
                 "de": "9. Grad"
               }
-            }
+            },
+            "facts": 3
           },
           {
             "id": "spellbook",
@@ -1637,6 +704,47 @@
             },
             "roles": ["spellbook"],
             "hideEmpty": true
+          }
+        ]
+      },
+      {
+        "id": "coins",
+        "tab": "inventory",
+        "label": {
+          "en": "Coins",
+          "de": "Münzen"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "platinum",
+            "widget": "number",
+            "bind": "values.platinum",
+            "edit": "play"
+          },
+          {
+            "id": "gold",
+            "widget": "number",
+            "bind": "values.gold",
+            "edit": "play"
+          },
+          {
+            "id": "electrum",
+            "widget": "number",
+            "bind": "values.electrum",
+            "edit": "play"
+          },
+          {
+            "id": "silver",
+            "widget": "number",
+            "bind": "values.silver",
+            "edit": "play"
+          },
+          {
+            "id": "copper",
+            "widget": "number",
+            "bind": "values.copper",
+            "edit": "play"
           }
         ]
       },
@@ -1660,12 +768,6 @@
             "from": {
               "types": ["weapon", "armor", "item", "tool", "magic-item"]
             }
-          },
-          {
-            "id": "gold",
-            "widget": "number",
-            "bind": "values.gold",
-            "edit": "play"
           }
         ]
       },
@@ -1967,7 +1069,8 @@
           "description": {
             "en": "Cantrips and spells of your class, your species and your feats.",
             "de": "Zaubertricks und Zauber deiner Klasse, deiner Spezies und deiner Talente."
-          }
+          },
+          "hideEmpty": true
         },
         {
           "id": "details",
@@ -2091,7 +1194,7 @@
           "kind": "review"
         }
       ],
-      "preview": ["vitals", "overview", "spellcasting", "saving-throws", "skill-checks"]
+      "preview": ["vitals", "overview", "spellcasting", "ability-scores"]
     },
     {
       "id": "level-up",
@@ -2141,7 +1244,8 @@
           "description": {
             "en": "New cantrips and spells of this level.",
             "de": "Neue Zaubertricks und Zauber dieser Stufe."
-          }
+          },
+          "hideEmpty": true
         },
         {
           "id": "review",
@@ -2256,7 +1360,8 @@
           "description": {
             "en": "Cantrips and spells of your class, your species and your feats.",
             "de": "Zaubertricks und Zauber deiner Klasse, deiner Spezies und deiner Talente."
-          }
+          },
+          "hideEmpty": true
         },
         {
           "id": "review",
@@ -2414,6 +1519,17 @@
         "de": "Zauberangriff"
       }
     },
+    "platinum": {
+      "label": {
+        "en": "Platinum Pieces",
+        "de": "Platinmünzen"
+      },
+      "abbreviation": {
+        "en": "PP",
+        "de": "PM"
+      },
+      "min": 0
+    },
     "gold": {
       "label": {
         "en": "Gold Pieces",
@@ -2422,7 +1538,41 @@
       "abbreviation": {
         "en": "GP",
         "de": "GM"
-      }
+      },
+      "min": 0
+    },
+    "electrum": {
+      "label": {
+        "en": "Electrum Pieces",
+        "de": "Elektrummünzen"
+      },
+      "abbreviation": {
+        "en": "EP",
+        "de": "EM"
+      },
+      "min": 0
+    },
+    "silver": {
+      "label": {
+        "en": "Silver Pieces",
+        "de": "Silbermünzen"
+      },
+      "abbreviation": {
+        "en": "SP",
+        "de": "SM"
+      },
+      "min": 0
+    },
+    "copper": {
+      "label": {
+        "en": "Copper Pieces",
+        "de": "Kupfermünzen"
+      },
+      "abbreviation": {
+        "en": "CP",
+        "de": "KM"
+      },
+      "min": 0
     },
     "speed.walk": {
       "label": {
@@ -2724,6 +1874,18 @@
       "label": {
         "en": "Favored Enemy",
         "de": "Erzfeind"
+      }
+    },
+    "deathSaves.successes": {
+      "label": {
+        "en": "Successes",
+        "de": "Erfolge"
+      }
+    },
+    "deathSaves.failures": {
+      "label": {
+        "en": "Failures",
+        "de": "Fehlschläge"
       }
     }
   },
@@ -3448,5 +2610,9 @@
         "widget": "markdown"
       }
     ]
+  },
+  "attribution": {
+    "en": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at [dndbeyond.com/srd](https://www.dndbeyond.com/srd). The SRD 5.2.1 is licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode).",
+    "de": "Dieses Werk enthält Material aus dem System Reference Document 5.2.1 («SRD 5.2.1») von Wizards of the Coast LLC, verfügbar unter [dndbeyond.com/srd](https://www.dndbeyond.com/srd). Das SRD 5.2.1 steht unter der [Creative-Commons-Lizenz Namensnennung 4.0 International](https://creativecommons.org/licenses/by/4.0/legalcode)."
   }
 }

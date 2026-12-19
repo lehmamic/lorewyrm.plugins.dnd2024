@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
+import type { CharacterDraft } from '@dm-tool/system-api';
+
 import { validateChoices } from './choices';
 import { fighter, testHost } from './test/characters';
 
 const skills = 'dnd-2024:class:fighter#skills';
+const feat = 'dnd-2024:class:fighter#feat-4';
+
+function issuesOf(draft: CharacterDraft, key: string) {
+  return validateChoices(draft, testHost()).filter(({ choice }) => choice === key);
+}
 
 describe('validateChoices', () => {
   it('reports a missing skill pick of the class at level 1', () => {
-    expect(validateChoices(fighter(), testHost())).toEqual([{ choice: skills, code: 'missing' }]);
+    expect(issuesOf(fighter(), skills)).toEqual([{ choice: skills, code: 'missing' }]);
   });
 
   it('accepts two skills from the class list', () => {
@@ -15,7 +22,7 @@ describe('validateChoices', () => {
       choices: { [skills]: { entries: ['dnd-2024:skill:athletics', 'dnd-2024:skill:perception'] } },
     });
 
-    expect(validateChoices(draft, testHost())).toEqual([]);
+    expect(issuesOf(draft, skills)).toEqual([]);
   });
 
   it('reports too many skills', () => {
@@ -27,9 +34,7 @@ describe('validateChoices', () => {
       },
     });
 
-    expect(validateChoices(draft, testHost())).toEqual([
-      { choice: skills, code: 'count-mismatch', params: { min: 2, max: 2 } },
-    ]);
+    expect(issuesOf(draft, skills)).toEqual([{ choice: skills, code: 'count-mismatch', params: { min: 2, max: 2 } }]);
   });
 
   it('reports a skill outside the class list', () => {
@@ -37,7 +42,7 @@ describe('validateChoices', () => {
       choices: { [skills]: { entries: ['dnd-2024:skill:athletics', 'dnd-2024:skill:arcana'] } },
     });
 
-    expect(validateChoices(draft, testHost())).toEqual([
+    expect(issuesOf(draft, skills)).toEqual([
       { choice: skills, code: 'not-allowed', params: { entries: 'dnd-2024:skill:arcana' } },
     ]);
   });
@@ -48,6 +53,7 @@ describe('validateChoices', () => {
       choices: { [skills]: { entries: ['dnd-2024:skill:athletics', 'dnd-2024:skill:perception'] } },
     });
 
-    expect(validateChoices(draft, testHost())).toEqual([{ choice: 'dnd-2024:class:fighter#feat-4', code: 'missing' }]);
+    expect(issuesOf({ ...draft, level: 3 }, feat)).toEqual([]);
+    expect(issuesOf(draft, feat)).toEqual([{ choice: feat, code: 'missing' }]);
   });
 });

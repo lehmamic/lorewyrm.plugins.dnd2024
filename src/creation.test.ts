@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, Choice, ChoiceSelection } from '@dm-tool/system-api';
+import type { CharacterDraft, Choice, ChoiceSelection, Entry } from '@dm-tool/system-api';
 
 import { describeRolls } from './describe';
 import { deriveStats } from './stats';
+import { skills } from './tables';
 import { testHost } from './test/characters';
 import { compendium } from './test/compendium';
 import { options, validateStep } from './workflow';
@@ -195,7 +196,6 @@ describe('narrowed picks', () => {
     const draft = character(['class:scribe-mage', 'background:scholar', 'species:versatile-folk'], {
       'class:scribe-mage#cantrips-1': { entries: [id('spell:glow')] },
     });
-    expect(filterOf('spells', draft, 'feat:magic-initiate-wizard#cantrips').exceptIds).toEqual([id('spell:glow')]);
     expect(filterOf('species', draft, 'species:versatile-folk#versatile').exceptIds).toEqual([
       id('feat:magic-initiate-wizard'),
     ]);
@@ -204,6 +204,64 @@ describe('narrowed picks', () => {
       'class:guard#skills': { entries: [id('skill:perception'), id('skill:stealth')] },
     });
     expect(codes('skills', watcher)).toContainEqual([id('class:guard#skills'), 'not-allowed']);
+  });
+
+  it('leaves out a cantrip of the same class, but lets a feat teach it again', () => {
+    const draft = character(['class:cleric', 'background:acolyte'], {
+      'class:cleric#cantrips-1': { entries: [id('spell:light'), id('spell:guidance'), id('spell:mending')] },
+    });
+    const later = { ...draft, level: 4 };
+
+    expect(filterOf('spells', later, 'class:cleric#cantrips-4').exceptIds).toEqual([
+      id('spell:light'),
+      id('spell:guidance'),
+      id('spell:mending'),
+    ]);
+    expect(filterOf('spells', later, 'feat:magic-initiate-cleric#cantrips').exceptIds).toBeUndefined();
+  });
+
+  it('keeps the skill picks of a character whose boon brings every skill', () => {
+    const draft = character(['class:fighter'], {
+      'class:fighter#skills': { entries: [id('skill:history'), id('skill:perception')] },
+    });
+    const boon: Entry = {
+      id: id('feat:every-skill'),
+      type: 'feat',
+      name: { en: 'Every Skill' },
+      grants: Object.keys(skills).map((slug) => ({ type: 'entry', entry: id(`skill:${slug}`), as: 'proficiency' })),
+    };
+    const withBoon = { ...draft, level: 20, entries: [...draft.entries, { id: boon.id }] };
+    const issues = validateStep(
+      { workflow: 'create', step: 'skills', character: withBoon },
+      testHost({ extra: [...compendium, boon] }),
+    );
+
+    expect(issues.map(({ choice }) => choice)).not.toContain(id('class:fighter#skills'));
+  });
+
+  it('counts only the scores up to the own cap, not those of a boon with a higher one', () => {
+    const draft = character(['class:fighter', 'feat:grappler', 'feat:boon-of-fate'], {
+      'feat:grappler#ability-score': { assign: { str: 1 } },
+      'feat:boon-of-fate#ability-score': { assign: { str: 1 } },
+    });
+    const capped = { ...draft, level: 20, values: { ...draft.values, str: 19 } };
+
+    expect(codes('class', capped)).not.toContainEqual([id('feat:grappler#ability-score'), 'score-too-high']);
+    expect(codes('class', { ...capped, values: { ...capped.values, str: 20 } })).toContainEqual([
+      id('feat:grappler#ability-score'),
+      'score-too-high',
+    ]);
+  });
+
+  it('lets a wizard master a spell that is prepared now', () => {
+    const draft = character(['class:wizard'], {
+      'class:wizard#spellbook-1': { entries: [id('spell:shield'), id('spell:sleep')] },
+      'class:wizard#prepared-spells-1': { entries: [id('spell:shield'), id('spell:sleep')] },
+    });
+
+    expect(
+      filterOf('spells', { ...draft, level: 18 }, 'feature:wizard-spell-mastery#level-1-spell').ids?.sort(),
+    ).toEqual([id('spell:shield'), id('spell:sleep')]);
   });
 
   it('offers expertise only for proficient skills and keeps the skill picks valid', () => {

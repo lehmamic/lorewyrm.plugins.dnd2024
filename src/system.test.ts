@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, PluginPack } from '@dm-tool/system-api';
+import type { CharacterDraft } from '@dm-tool/system-api';
 import { createTestHostApi, readPluginDirectory, verifyPluginContract } from '@dm-tool/system-api/testing';
 
-import pack from '../pack.json';
 import plugin from './system';
+import { packEntries } from './test/pack';
 
 const { bundle, golden } = readPluginDirectory(`${import.meta.dirname}/..`);
 
@@ -22,7 +22,7 @@ describe('dnd-2024', () => {
   });
 
   it('derives the stats from the source module', () => {
-    const host = createTestHostApi({ entries: (pack as PluginPack).entries });
+    const host = createTestHostApi({ entries: packEntries });
 
     const stats = plugin.deriveStats(fighter, host);
 
@@ -30,11 +30,15 @@ describe('dnd-2024', () => {
     expect(stats.resources).toEqual({
       hitPoints: { max: 25, recharge: 'long-rest' },
       hitDice: { max: 3, recharge: 'long-rest' },
+      'deathSaves.successes': { max: 3, recharge: 'short-rest' },
+      'deathSaves.failures': { max: 3, recharge: 'short-rest' },
+      secondWind: { max: 2, recharge: 'long-rest' },
+      actionSurge: { max: 1, recharge: 'short-rest' },
     });
   });
 
   it('describes the acolyte choices as data, not as text', () => {
-    const acolyte = (pack as PluginPack).entries.find((entry) => entry.id === 'dnd-2024:background:acolyte')!;
+    const acolyte = packEntries.find((entry) => entry.id === 'dnd-2024:background:acolyte')!;
 
     expect(acolyte.choices?.map((choice) => choice.type)).toEqual(['assign', 'pick']);
     expect(acolyte.choices?.[0]).toMatchObject({

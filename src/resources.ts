@@ -32,6 +32,8 @@ export function resourcesOf(sheet: CharacterSheet): Resources {
   return {
     hitPoints: { max: sheet.hitPoints, recharge: longRest },
     hitDice: { max: sheet.level, recharge: longRest },
+    'deathSaves.successes': { max: 3, recharge: shortRest },
+    'deathSaves.failures': { max: 3, recharge: shortRest },
     ...slots(sheet.values),
     ...granted(sheet),
   };

@@ -175,3 +175,7 @@ export function textsFor(locale: string): Texts {
 export function isAbility(key: string): key is Ability {
   return (abilityKeys as readonly string[]).includes(key);
 }
+
+export const cantripInvocations = ['agonizing-blast', 'eldritch-spear', 'repelling-blast'].map(
+  (slug) => `${systemId}:feature:warlock-${slug}`,
+);

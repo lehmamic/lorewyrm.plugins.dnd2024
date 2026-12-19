@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PluginPack, StatblockData } from '@dm-tool/system-api';
+import type { StatblockData } from '@dm-tool/system-api';
 import { createTestHostApi } from '@dm-tool/system-api/testing';
 
-import pack from '../pack.json';
 import { describeStatblock } from './describe-statblock';
 import { readStatblock } from './read-statblock';
+import { packEntries } from './test/pack';
 
-const entries = (pack as PluginPack).entries;
+const entries = packEntries;
 
 const describeIn = (data: StatblockData, locale = 'en') =>
   describeStatblock({ data }, createTestHostApi({ entries, locale }));

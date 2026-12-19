@@ -1,8 +1,10 @@
 import type { DamageRoll, Entry, HostApiV1, Roll, RollDescription, RollDescriptionRequest } from '@dm-tool/system-api';
 
+import { proficiencyFactor } from './character';
 import { d20Dice, d20Expression, damageExpression, formatModifier, type RollContext, rollContext } from './expressions';
-import { camelCase, type CharacterSheet, sheetForSpell, skillId } from './stats';
+import { camelCase, type CharacterSheet, isSaveProficient, sheetForSpell, skillId } from './stats';
 import { type Ability, abilityKeys, skills, textsFor } from './tables';
+import { weaponNotes } from './weapon-notes';
 
 type Describer = { host: HostApiV1; context: RollContext; texts: ReturnType<typeof textsFor> };
 
@@ -90,9 +92,31 @@ function ownRoll(
   label: string,
   ability: Ability,
   modifier: number,
+  proficiency?: RollDescription['proficiency'],
+  entry?: string,
 ): RollDescription {
   const dice = d20Text(describer, modifier);
-  return { id, type, label, stat: abbreviation(describer, ability)!, dice, modifier, text: dice };
+  return {
+    id,
+    type,
+    ...(entry ? { entry } : {}),
+    label,
+    stat: abbreviation(describer, ability)!,
+    dice,
+    modifier,
+    ...(proficiency ? { proficiency } : {}),
+    text: dice,
+  };
+}
+
+function savingThrowProficiency({ entries }: CharacterSheet, ability: Ability) {
+  return isSaveProficient(entries, ability) ? 'proficient' : 'none';
+}
+
+const proficiencies = ['none', 'proficient', 'expertise'] as const;
+
+function skillProficiency({ entries }: CharacterSheet, slug: string) {
+  return proficiencies[proficiencyFactor(entries, skillId(slug))];
 }
 
 function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescription[] {
@@ -113,11 +137,32 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   }
   for (const ability of abilityKeys) {
     const label = texts.saveLabel(texts.abilities[ability].name);
-    rolls.push(ownRoll(describer, `save-${ability}`, 'save', label, ability, values[`save.${ability}`]!));
+    rolls.push(
+      ownRoll(
+        describer,
+        `save-${ability}`,
+        'save',
+        label,
+        ability,
+        values[`save.${ability}`]!,
+        savingThrowProficiency(sheet, ability),
+      ),
+    );
   }
   for (const [slug, ability] of Object.entries(skills)) {
     const label = skillName(describer, skillId(slug));
-    rolls.push(ownRoll(describer, `skill-${slug}`, 'check', label, ability, values[`skill.${camelCase(slug)}`]!));
+    rolls.push(
+      ownRoll(
+        describer,
+        `skill-${slug}`,
+        'check',
+        label,
+        ability,
+        values[`skill.${camelCase(slug)}`]!,
+        skillProficiency(sheet, slug),
+        skillId(slug),
+      ),
+    );
   }
   for (const active of sheet.entries) {
     const { entry } = active;
@@ -130,6 +175,8 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     }
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };
     const slug = entry.id.split(':').pop()!;
+    const hasMastery = active.sources.some(({ role }) => role === 'mastery');
+    const notes = entry.type === 'weapon' ? weaponNotes(entry, hasMastery, host) : '';
     for (const roll of entry.rolls) {
       const described = describeRoll(roll, entryDescriber);
       rolls.push({
@@ -137,6 +184,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
         id: `${slug}-${roll.id}`,
         entry: entry.id,
         label: described.label ?? host.localize(entry.name),
+        ...(notes && roll.type === 'attack' ? { notes } : {}),
       });
     }
   }

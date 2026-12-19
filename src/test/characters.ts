@@ -1,11 +1,11 @@
-import type { CharacterDraft, Entry, PluginPack } from '@dm-tool/system-api';
+import type { CharacterDraft, Entry } from '@dm-tool/system-api';
 import { createTestHostApi } from '@dm-tool/system-api/testing';
 
-import pack from '../../pack.json';
+import { packEntries } from './pack';
 
 export function testHost(options: { extra?: Entry[]; seed?: number; locale?: string } = {}) {
   return createTestHostApi({
-    entries: [...(pack as PluginPack).entries, ...(options.extra ?? [])],
+    entries: [...packEntries, ...(options.extra ?? [])],
     seed: options.seed,
     locale: options.locale,
   });
