@@ -74,6 +74,7 @@
         "experience.current": 0,
         "experience.next": 300
       },
+      "texts": { "hitDice": { "en": "1d10", "de": "1W10" } },
       "resources": {
         "hitPoints": {
           "max": 12,
@@ -234,6 +235,7 @@
         "experience.current": 6500,
         "experience.next": 14000
       },
+      "texts": { "hitDice": { "en": "5d10", "de": "5W10" } },
       "resources": {
         "hitPoints": {
           "max": 44,
@@ -411,6 +413,7 @@
         "hitDie.sides": 10,
         "experience.current": 355000
       },
+      "texts": { "hitDice": { "en": "20d10", "de": "20W10" } },
       "resources": {
         "hitPoints": {
           "max": 164,
@@ -590,6 +593,7 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 1,
+        "spellcastingModifier": 3,
         "spellSaveDc": 13,
         "spellAttack": 5,
         "cantripsKnown": 3,
@@ -610,6 +614,10 @@
         "hitDie.sides": 6,
         "experience.current": 0,
         "experience.next": 300
+      },
+      "texts": {
+        "hitDice": { "en": "1d6", "de": "1W6" },
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
       },
       "resources": {
         "hitPoints": {
@@ -732,6 +740,7 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 1,
+        "spellcastingModifier": 3,
         "spellSaveDc": 15,
         "spellAttack": 7,
         "cantripsKnown": 4,
@@ -752,6 +761,10 @@
         "hitDie.sides": 6,
         "experience.current": 48000,
         "experience.next": 64000
+      },
+      "texts": {
+        "hitDice": { "en": "9d6", "de": "9W6" },
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
       },
       "resources": {
         "hitPoints": {
@@ -899,6 +912,7 @@
         "skill.sleightOfHand": -4,
         "skill.stealth": -4,
         "skill.survival": -1,
+        "spellcastingModifier": -1,
         "spellSaveDc": 9,
         "spellAttack": 1,
         "cantripsKnown": 4,
@@ -919,6 +933,10 @@
         "hitDie.sides": 6,
         "experience.current": 2700,
         "experience.next": 6500
+      },
+      "texts": {
+        "hitDice": { "en": "4d6", "de": "4W6" },
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
       },
       "resources": {
         "hitPoints": {
@@ -1547,6 +1565,7 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 2,
+        "spellcastingModifier": 3,
         "spellSaveDc": 13,
         "spellAttack": 5,
         "cantripsKnown": 3,
@@ -1572,6 +1591,10 @@
         "hitDie.sides": 6,
         "experience.current": 0,
         "experience.next": 300
+      },
+      "texts": {
+        "hitDice": { "en": "1d6", "de": "1W6" },
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
       },
       "resources": {
         "hitPoints": {
@@ -1961,6 +1984,7 @@
         "experience.current": 0,
         "experience.next": 300
       },
+      "texts": { "hitDice": { "en": "1d10", "de": "1W10" } },
       "resources": {
         "hitPoints": {
           "max": 12,
@@ -2158,6 +2182,7 @@
         "skill.sleightOfHand": 1,
         "skill.stealth": 1,
         "skill.survival": 2,
+        "spellcastingModifier": 3,
         "spellSaveDc": 13,
         "spellAttack": 5,
         "cantripsKnown": 3,
@@ -2183,6 +2208,10 @@
         "hitDie.sides": 6,
         "experience.current": 0,
         "experience.next": 300
+      },
+      "texts": {
+        "hitDice": { "en": "1d6", "de": "1W6" },
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
       },
       "resources": {
         "hitPoints": {
@@ -2377,6 +2406,7 @@
         "experience.current": 34000,
         "experience.next": 48000
       },
+      "texts": { "hitDice": { "en": "8d10", "de": "8W10" } },
       "resources": {
         "hitPoints": {
           "max": 76,
@@ -2610,6 +2640,7 @@
         "experience.current": 0,
         "experience.next": 300
       },
+      "texts": { "hitDice": { "en": "1d10", "de": "1W10" } },
       "resources": {
         "hitPoints": {
           "max": 12,
@@ -6149,6 +6180,7 @@
         "experience.current": 0,
         "experience.next": 300
       },
+      "texts": { "hitDice": { "en": "1d10", "de": "1W10" } },
       "resources": {
         "hitPoints": {
           "max": 12,
@@ -6339,6 +6371,7 @@
         "experience.current": 0,
         "experience.next": 300
       },
+      "texts": { "hitDice": { "en": "1d10", "de": "1W10" } },
       "resources": {
         "hitPoints": {
           "max": 13,
@@ -6533,6 +6566,7 @@
         "experience.current": 0,
         "experience.next": 300
       },
+      "texts": { "hitDice": { "en": "1d10", "de": "1W10" } },
       "resources": {
         "hitPoints": {
           "max": 12,
@@ -6730,6 +6764,11 @@
         "hitDie.sides": 10,
         "experience.current": 0,
         "experience.next": 300
+      },
+      "texts": {
+        "size": { "en": "Medium", "de": "Mittelgroß" },
+        "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "hitDice": { "en": "1d10", "de": "1W10" }
       },
       "resources": {
         "hitPoints": {
@@ -7950,6 +7989,7 @@
         "experience.current": 0,
         "experience.next": 300
       },
+      "texts": { "hitDice": { "en": "1d10", "de": "1W10" } },
       "resources": {
         "hitPoints": {
           "max": 30,
@@ -8122,6 +8162,7 @@
         "experience.current": 900,
         "experience.next": 2700
       },
+      "texts": { "hitDice": { "en": "3d10", "de": "3W10" } },
       "resources": {
         "hitPoints": {
           "max": 22,
@@ -9198,5 +9239,204 @@
       "entries": ["dnd-2024:item:acid", "dnd-2024:class:unknown"]
     },
     "expected": {}
+  },
+  {
+    "name": "a human chooses the size, a fighter has no spellcasting ability",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 3,
+      "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
+      "choices": { "dnd-2024:species:human#size": { "options": ["small"] } },
+      "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:species:human" }]
+    },
+    "expected": {
+      "values": {
+        "str": 15,
+        "strModifier": 2,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 13,
+        "conModifier": 1,
+        "int": 8,
+        "intModifier": -1,
+        "wis": 10,
+        "wisModifier": 0,
+        "cha": 12,
+        "chaModifier": 1,
+        "proficiencyBonus": 2,
+        "armorClass": 12,
+        "initiative": 2,
+        "save.str": 4,
+        "save.dex": 2,
+        "save.con": 3,
+        "save.int": -1,
+        "save.wis": 0,
+        "save.cha": 1,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 0,
+        "skill.arcana": -1,
+        "skill.athletics": 2,
+        "skill.deception": 1,
+        "skill.history": -1,
+        "skill.insight": 0,
+        "skill.intimidation": 1,
+        "skill.investigation": -1,
+        "skill.medicine": 0,
+        "skill.nature": -1,
+        "skill.perception": 0,
+        "skill.performance": 1,
+        "skill.persuasion": 1,
+        "skill.religion": -1,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": 0,
+        "weaponMasteries": 3,
+        "speed.walk": 30,
+        "passive.perception": 10,
+        "passive.investigation": 9,
+        "passive.insight": 10,
+        "hitDie.sides": 10,
+        "experience.current": 900,
+        "experience.next": 2700
+      },
+      "texts": {
+        "size": { "en": "Small", "de": "Klein" },
+        "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "hitDice": { "en": "3d10", "de": "3W10" }
+      },
+      "resources": {
+        "hitPoints": { "max": 25, "recharge": "long-rest" },
+        "hitDice": { "max": 3, "recharge": "long-rest" },
+        "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
+        "deathSaves.failures": { "max": 3, "recharge": "short-rest" },
+        "secondWind": { "max": 2, "recharge": "long-rest" },
+        "actionSurge": { "max": 1, "recharge": "short-rest" }
+      },
+      "entries": [
+        { "id": "dnd-2024:class:fighter" },
+        { "id": "dnd-2024:species:human" },
+        { "id": "dnd-2024:proficiency:save-str", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:save-con", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:simple-weapons", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:martial-weapons", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:light-armor", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:medium-armor", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:heavy-armor", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:shields", "roles": ["proficiency"] },
+        { "id": "dnd-2024:feature:fighter-fighting-style" },
+        { "id": "dnd-2024:feature:fighting-style" },
+        { "id": "dnd-2024:feature:fighter-second-wind" },
+        { "id": "dnd-2024:feature:fighter-weapon-mastery" },
+        { "id": "dnd-2024:feature:fighter-action-surge" },
+        { "id": "dnd-2024:feature:fighter-tactical-mind" }
+      ],
+      "inventory": {}
+    }
+  },
+  {
+    "name": "the species gives the size, the class the spellcasting ability",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
+      "choices": {},
+      "entries": [{ "id": "dnd-2024:class:cleric" }, { "id": "dnd-2024:species:halfling" }]
+    },
+    "expected": {
+      "values": {
+        "str": 15,
+        "strModifier": 2,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 13,
+        "conModifier": 1,
+        "int": 8,
+        "intModifier": -1,
+        "wis": 10,
+        "wisModifier": 0,
+        "cha": 12,
+        "chaModifier": 1,
+        "proficiencyBonus": 2,
+        "armorClass": 12,
+        "initiative": 2,
+        "save.str": 2,
+        "save.dex": 2,
+        "save.con": 1,
+        "save.int": -1,
+        "save.wis": 2,
+        "save.cha": 3,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 0,
+        "skill.arcana": -1,
+        "skill.athletics": 2,
+        "skill.deception": 1,
+        "skill.history": -1,
+        "skill.insight": 0,
+        "skill.intimidation": 1,
+        "skill.investigation": -1,
+        "skill.medicine": 0,
+        "skill.nature": -1,
+        "skill.perception": 0,
+        "skill.performance": 1,
+        "skill.persuasion": 1,
+        "skill.religion": -1,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": 0,
+        "spellcastingModifier": 0,
+        "spellSaveDc": 10,
+        "spellAttack": 2,
+        "cantripsKnown": 3,
+        "preparedSpells": 4,
+        "spellSlots.level1": 2,
+        "spellSlots.level2": 0,
+        "spellSlots.level3": 0,
+        "spellSlots.level4": 0,
+        "spellSlots.level5": 0,
+        "spellSlots.level6": 0,
+        "spellSlots.level7": 0,
+        "spellSlots.level8": 0,
+        "spellSlots.level9": 0,
+        "maxSpellLevel": 1,
+        "speed.walk": 30,
+        "passive.perception": 10,
+        "passive.investigation": 9,
+        "passive.insight": 10,
+        "hitDie.sides": 8,
+        "experience.current": 0,
+        "experience.next": 300
+      },
+      "texts": {
+        "size": { "en": "Small", "de": "Klein" },
+        "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "hitDice": { "en": "1d8", "de": "1W8" },
+        "spellcastingAbility": { "en": "Wisdom", "de": "Weisheit" }
+      },
+      "resources": {
+        "hitPoints": { "max": 9, "recharge": "long-rest" },
+        "hitDice": { "max": 1, "recharge": "long-rest" },
+        "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
+        "deathSaves.failures": { "max": 3, "recharge": "short-rest" },
+        "spellSlots.level1": { "max": 2, "recharge": "long-rest" }
+      },
+      "entries": [
+        { "id": "dnd-2024:class:cleric" },
+        { "id": "dnd-2024:species:halfling" },
+        { "id": "dnd-2024:proficiency:save-wis", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:save-cha", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:simple-weapons", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:light-armor", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:medium-armor", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:shields", "roles": ["proficiency"] },
+        { "id": "dnd-2024:feature:cleric-spellcasting" },
+        { "id": "dnd-2024:feature:spellcasting" },
+        { "id": "dnd-2024:feature:cleric-divine-order" }
+      ],
+      "inventory": {}
+    }
   }
 ]

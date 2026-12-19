@@ -2,6 +2,10 @@ export const sizes = ['tiny', 'small', 'small-or-medium', 'medium', 'large', 'hu
 
 export type Size = (typeof sizes)[number];
 
+export function isSize(value: string): value is Size {
+  return (sizes as readonly string[]).includes(value);
+}
+
 export const sectionIds = ['traits', 'actions', 'bonusActions', 'reactions', 'legendaryActions'] as const;
 
 export type SectionId = (typeof sectionIds)[number];

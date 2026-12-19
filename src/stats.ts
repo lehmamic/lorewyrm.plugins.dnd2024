@@ -19,6 +19,7 @@ import {
 import { hitPointMaximum } from './hit-points';
 import { carryInventory, isItem } from './inventory';
 import { resourcesOf } from './resources';
+import { derivedTexts } from './stat-texts';
 import { type Ability, abilityKeys, experienceByLevel, isAbility, ruleEntryIds, skills, systemId } from './tables';
 
 type ArmorData = {
@@ -158,8 +159,9 @@ function pickedSpellcastingAbility({ character, entries }: ActiveCharacter, owne
 }
 
 function spellcastingValues(values: Record<string, number>, ability: Ability) {
-  const attack = values.proficiencyBonus! + values[`${ability}Modifier`]!;
-  return { spellSaveDc: 8 + attack, spellAttack: attack };
+  const spellcastingModifier = values[`${ability}Modifier`]!;
+  const attack = values.proficiencyBonus! + spellcastingModifier;
+  return { spellcastingModifier, spellSaveDc: 8 + attack, spellAttack: attack };
 }
 
 export function sheetForSpell(sheet: CharacterSheet, { sources }: ActiveEntry): CharacterSheet | undefined {
@@ -278,6 +280,7 @@ export function deriveStats(character: CharacterDraft, host: HostApiV1): Derived
   const sheet = buildSheet(character, host);
   return {
     values: sheet.values,
+    texts: derivedTexts(sheet),
     resources: resourcesOf(sheet),
     entries: listedEntries(sheet.entries),
     inventory: sheet.inventory,
