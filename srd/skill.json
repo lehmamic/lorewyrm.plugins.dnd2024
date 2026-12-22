@@ -1,0 +1,20 @@
+[
+{"id":"dnd-2024:skill:acrobatics","type":"skill","name":{"en":"Acrobatics","de":"Akrobatik"},"tags":["dex"],"data":{"ability":"dex"}},
+{"id":"dnd-2024:skill:animal-handling","type":"skill","name":{"en":"Animal Handling","de":"Mit Tieren umgehen"},"tags":["wis"],"data":{"ability":"wis"}},
+{"id":"dnd-2024:skill:arcana","type":"skill","name":{"en":"Arcana","de":"Arkane Kunde"},"tags":["int"],"data":{"ability":"int"}},
+{"id":"dnd-2024:skill:athletics","type":"skill","name":{"en":"Athletics","de":"Athletik"},"tags":["str"],"data":{"ability":"str"}},
+{"id":"dnd-2024:skill:deception","type":"skill","name":{"en":"Deception","de":"Täuschen"},"tags":["cha"],"data":{"ability":"cha"}},
+{"id":"dnd-2024:skill:history","type":"skill","name":{"en":"History","de":"Geschichte"},"tags":["int"],"data":{"ability":"int"}},
+{"id":"dnd-2024:skill:insight","type":"skill","name":{"en":"Insight","de":"Motiv erkennen"},"tags":["wis"],"data":{"ability":"wis"}},
+{"id":"dnd-2024:skill:intimidation","type":"skill","name":{"en":"Intimidation","de":"Einschüchtern"},"tags":["cha"],"data":{"ability":"cha"}},
+{"id":"dnd-2024:skill:investigation","type":"skill","name":{"en":"Investigation","de":"Nachforschungen"},"tags":["int"],"data":{"ability":"int"}},
+{"id":"dnd-2024:skill:medicine","type":"skill","name":{"en":"Medicine","de":"Heilkunde"},"tags":["wis"],"data":{"ability":"wis"}},
+{"id":"dnd-2024:skill:nature","type":"skill","name":{"en":"Nature","de":"Naturkunde"},"tags":["int"],"data":{"ability":"int"}},
+{"id":"dnd-2024:skill:perception","type":"skill","name":{"en":"Perception","de":"Wahrnehmung"},"tags":["wis"],"data":{"ability":"wis"}},
+{"id":"dnd-2024:skill:performance","type":"skill","name":{"en":"Performance","de":"Auftreten"},"tags":["cha"],"data":{"ability":"cha"}},
+{"id":"dnd-2024:skill:persuasion","type":"skill","name":{"en":"Persuasion","de":"Überzeugen"},"tags":["cha"],"data":{"ability":"cha"}},
+{"id":"dnd-2024:skill:religion","type":"skill","name":{"en":"Religion","de":"Religion"},"tags":["int"],"data":{"ability":"int"}},
+{"id":"dnd-2024:skill:sleight-of-hand","type":"skill","name":{"en":"Sleight of Hand","de":"Fingerfertigkeit"},"tags":["dex"],"data":{"ability":"dex"}},
+{"id":"dnd-2024:skill:stealth","type":"skill","name":{"en":"Stealth","de":"Heimlichkeit"},"tags":["dex"],"data":{"ability":"dex"}},
+{"id":"dnd-2024:skill:survival","type":"skill","name":{"en":"Survival","de":"Überlebenskunst"},"tags":["wis"],"data":{"ability":"wis"}}
+]

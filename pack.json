@@ -1,0 +1,3711 @@
+{
+  "entries": [
+    {
+      "id": "dnd-2024:rule:blinded",
+      "type": "rule",
+      "name": {
+        "en": "Blinded",
+        "de": "Blind"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:charmed",
+      "type": "rule",
+      "name": {
+        "en": "Charmed",
+        "de": "Bezaubert"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:deafened",
+      "type": "rule",
+      "name": {
+        "en": "Deafened",
+        "de": "Taub"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:exhaustion",
+      "type": "rule",
+      "name": {
+        "en": "Exhaustion",
+        "de": "Erschöpfung"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:frightened",
+      "type": "rule",
+      "name": {
+        "en": "Frightened",
+        "de": "Verängstigt"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:grappled",
+      "type": "rule",
+      "name": {
+        "en": "Grappled",
+        "de": "Gepackt"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:incapacitated",
+      "type": "rule",
+      "name": {
+        "en": "Incapacitated",
+        "de": "Kampfunfähig"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:invisible",
+      "type": "rule",
+      "name": {
+        "en": "Invisible",
+        "de": "Unsichtbar"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:paralyzed",
+      "type": "rule",
+      "name": {
+        "en": "Paralyzed",
+        "de": "Gelähmt"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:petrified",
+      "type": "rule",
+      "name": {
+        "en": "Petrified",
+        "de": "Versteinert"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:poisoned",
+      "type": "rule",
+      "name": {
+        "en": "Poisoned",
+        "de": "Vergiftet"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:prone",
+      "type": "rule",
+      "name": {
+        "en": "Prone",
+        "de": "Liegend"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:restrained",
+      "type": "rule",
+      "name": {
+        "en": "Restrained",
+        "de": "Festgesetzt"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:stunned",
+      "type": "rule",
+      "name": {
+        "en": "Stunned",
+        "de": "Betäubt"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    },
+    {
+      "id": "dnd-2024:rule:unconscious",
+      "type": "rule",
+      "name": {
+        "en": "Unconscious",
+        "de": "Bewusstlos"
+      },
+      "tags": ["condition"],
+      "data": {
+        "category": "condition"
+      }
+    }
+  ],
+  "sheet": {
+    "tabs": [
+      {
+        "id": "actions",
+        "label": {
+          "en": "Actions",
+          "de": "Aktionen"
+        }
+      },
+      {
+        "id": "spells",
+        "label": {
+          "en": "Spells",
+          "de": "Zauber"
+        }
+      },
+      {
+        "id": "inventory",
+        "label": {
+          "en": "Inventory",
+          "de": "Inventar"
+        }
+      },
+      {
+        "id": "features",
+        "label": {
+          "en": "Features",
+          "de": "Merkmale"
+        }
+      },
+      {
+        "id": "background",
+        "label": {
+          "en": "Background",
+          "de": "Hintergrund"
+        }
+      },
+      {
+        "id": "notes",
+        "label": {
+          "en": "Notes",
+          "de": "Notizen"
+        }
+      }
+    ],
+    "sections": [
+      {
+        "id": "vitals",
+        "area": "header",
+        "label": {
+          "en": "Hit Points",
+          "de": "Trefferpunkte"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "hit-points",
+            "widget": "hit-points",
+            "bind": "resources.hitPoints",
+            "edit": "override"
+          },
+          {
+            "id": "hit-dice",
+            "widget": "resource-list",
+            "bind": "resources.hitDice",
+            "label": {
+              "en": "Hit Dice",
+              "de": "Trefferwürfel"
+            }
+          },
+          {
+            "id": "death-saves",
+            "widget": "resource-list",
+            "bind": "resources.deathSaves",
+            "marks": true,
+            "hideEmpty": true,
+            "label": {
+              "en": "Death Saving Throws",
+              "de": "Todesrettungswürfe"
+            }
+          }
+        ]
+      },
+      {
+        "id": "overview",
+        "area": "header",
+        "label": {
+          "en": "Overview",
+          "de": "Übersicht"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "armor-class",
+            "widget": "number",
+            "bind": "values.armorClass",
+            "edit": "override"
+          },
+          {
+            "id": "initiative",
+            "widget": "number",
+            "bind": "values.initiative",
+            "edit": "override"
+          },
+          {
+            "id": "proficiency-bonus",
+            "widget": "number",
+            "bind": "values.proficiencyBonus",
+            "edit": "override"
+          },
+          {
+            "id": "speed",
+            "widget": "number",
+            "bind": "values.speed.walk",
+            "edit": "override"
+          },
+          {
+            "id": "passive-perception",
+            "widget": "number",
+            "bind": "values.passive.perception",
+            "edit": "override"
+          }
+        ]
+      },
+      {
+        "id": "conditions",
+        "area": "header",
+        "label": {
+          "en": "Conditions",
+          "de": "Zustände"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "conditions",
+            "widget": "conditions",
+            "bind": "conditions",
+            "label": {
+              "en": "Conditions",
+              "de": "Zustände"
+            },
+            "from": {
+              "types": ["rule"],
+              "tags": ["condition"]
+            },
+            "levels": {
+              "dnd-2024:rule:exhaustion": 6
+            }
+          }
+        ]
+      },
+      {
+        "id": "progress",
+        "area": "header",
+        "label": {
+          "en": "Progress",
+          "de": "Fortschritt"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "experience",
+            "widget": "experience",
+            "bind": "values.experience",
+            "max": "values.experience.next"
+          },
+          {
+            "id": "heroic-inspiration",
+            "widget": "toggle",
+            "bind": "values.heroicInspiration"
+          }
+        ]
+      },
+      {
+        "id": "ability-scores",
+        "label": {
+          "en": "Abilities and Skills",
+          "de": "Attribute und Fertigkeiten"
+        },
+        "layout": "columns",
+        "fields": [
+          {
+            "id": "str",
+            "widget": "ability",
+            "bind": "values.str",
+            "rolls": ["save-str", "skill-athletics"],
+            "edit": "override"
+          },
+          {
+            "id": "dex",
+            "widget": "ability",
+            "bind": "values.dex",
+            "rolls": ["save-dex", "skill-acrobatics", "skill-sleight-of-hand", "skill-stealth"],
+            "edit": "override"
+          },
+          {
+            "id": "con",
+            "widget": "ability",
+            "bind": "values.con",
+            "rolls": ["save-con"],
+            "edit": "override"
+          },
+          {
+            "id": "int",
+            "widget": "ability",
+            "bind": "values.int",
+            "rolls": [
+              "save-int",
+              "skill-arcana",
+              "skill-history",
+              "skill-investigation",
+              "skill-nature",
+              "skill-religion"
+            ],
+            "edit": "override"
+          },
+          {
+            "id": "wis",
+            "widget": "ability",
+            "bind": "values.wis",
+            "rolls": [
+              "save-wis",
+              "skill-animal-handling",
+              "skill-insight",
+              "skill-medicine",
+              "skill-perception",
+              "skill-survival"
+            ],
+            "edit": "override"
+          },
+          {
+            "id": "cha",
+            "widget": "ability",
+            "bind": "values.cha",
+            "rolls": ["save-cha", "skill-deception", "skill-intimidation", "skill-performance", "skill-persuasion"],
+            "edit": "override"
+          }
+        ],
+        "area": "start"
+      },
+      {
+        "id": "proficiencies",
+        "area": "side",
+        "label": {
+          "en": "Proficiencies",
+          "de": "Übungen"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "proficiency",
+            "widget": "entries",
+            "bind": "entries:proficiency",
+            "label": {
+              "en": "Weapons, armor and saves",
+              "de": "Waffen, Rüstungen und Rettungswürfe"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "tool",
+            "widget": "entries",
+            "bind": "entries:tool",
+            "label": {
+              "en": "Tools",
+              "de": "Werkzeuge"
+            },
+            "roles": ["proficiency", "expertise"],
+            "hideEmpty": true
+          },
+          {
+            "id": "language",
+            "widget": "entries",
+            "bind": "entries:language",
+            "label": {
+              "en": "Languages besides Common",
+              "de": "Sprachen neben der Gemeinsprache"
+            }
+          }
+        ]
+      },
+      {
+        "id": "senses",
+        "area": "side",
+        "label": {
+          "en": "Senses",
+          "de": "Sinne"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "senses",
+            "widget": "value-list",
+            "bind": "values.senses",
+            "label": {
+              "en": "Senses",
+              "de": "Sinne"
+            }
+          }
+        ]
+      },
+      {
+        "id": "passive",
+        "area": "side",
+        "label": {
+          "en": "Passive Values",
+          "de": "Passive Werte"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "passive",
+            "widget": "value-list",
+            "bind": "values.passive",
+            "label": {
+              "en": "Passive Values",
+              "de": "Passive Werte"
+            },
+            "except": ["passive.perception"]
+          }
+        ]
+      },
+      {
+        "id": "defenses",
+        "area": "side",
+        "label": {
+          "en": "Defenses",
+          "de": "Verteidigungen"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "resistances",
+            "widget": "value-list",
+            "bind": "values.resistance",
+            "label": {
+              "en": "Resistances",
+              "de": "Resistenzen"
+            },
+            "flags": true
+          }
+        ]
+      },
+      {
+        "id": "attacks",
+        "tab": "actions",
+        "label": {
+          "en": "Attacks",
+          "de": "Angriffe"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "attacks",
+            "widget": "attacks",
+            "bind": "rolls",
+            "label": {
+              "en": "Attacks",
+              "de": "Angriffe"
+            }
+          }
+        ]
+      },
+      {
+        "id": "resources",
+        "tab": "actions",
+        "label": {
+          "en": "Resources",
+          "de": "Ressourcen"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "resources",
+            "widget": "resource-list",
+            "bind": "resources",
+            "label": {
+              "en": "Resources",
+              "de": "Ressourcen"
+            },
+            "except": ["hitPoints", "spellSlots", "pactSlots", "hitDice", "deathSaves"]
+          }
+        ]
+      },
+      {
+        "id": "spellcasting",
+        "tab": "spells",
+        "label": {
+          "en": "Spellcasting",
+          "de": "Zauberwirken"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "spell-save-dc",
+            "widget": "number",
+            "bind": "values.spellSaveDc",
+            "hideEmpty": true,
+            "edit": "override"
+          },
+          {
+            "id": "spell-attack",
+            "widget": "number",
+            "bind": "values.spellAttack",
+            "hideEmpty": true,
+            "edit": "override"
+          }
+        ]
+      },
+      {
+        "id": "spell-slots",
+        "tab": "spells",
+        "label": {
+          "en": "Spell Slots",
+          "de": "Zauberplätze"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "spell-slots",
+            "widget": "resource-list",
+            "bind": "resources.spellSlots",
+            "label": {
+              "en": "Spell Slots",
+              "de": "Zauberplätze"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "pact-slots",
+            "widget": "resource-list",
+            "bind": "resources.pactSlots",
+            "label": {
+              "en": "Pact Magic",
+              "de": "Paktmagie"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "pact-slot-level",
+            "widget": "value-list",
+            "bind": "values.pactSlotLevel",
+            "label": {
+              "en": "Pact Magic",
+              "de": "Paktmagie"
+            },
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
+        "id": "spells",
+        "tab": "spells",
+        "label": {
+          "en": "Spells",
+          "de": "Zauber"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "spell",
+            "widget": "entries",
+            "bind": "entries:spell",
+            "label": {
+              "en": "Spells",
+              "de": "Zauber"
+            },
+            "exceptRoles": ["spellbook"],
+            "hideEmpty": true,
+            "groupLabels": {
+              "0": {
+                "en": "Cantrips",
+                "de": "Zaubertricks"
+              },
+              "1": {
+                "en": "Level 1",
+                "de": "1. Grad"
+              },
+              "2": {
+                "en": "Level 2",
+                "de": "2. Grad"
+              },
+              "3": {
+                "en": "Level 3",
+                "de": "3. Grad"
+              },
+              "4": {
+                "en": "Level 4",
+                "de": "4. Grad"
+              },
+              "5": {
+                "en": "Level 5",
+                "de": "5. Grad"
+              },
+              "6": {
+                "en": "Level 6",
+                "de": "6. Grad"
+              },
+              "7": {
+                "en": "Level 7",
+                "de": "7. Grad"
+              },
+              "8": {
+                "en": "Level 8",
+                "de": "8. Grad"
+              },
+              "9": {
+                "en": "Level 9",
+                "de": "9. Grad"
+              }
+            },
+            "facts": 3
+          },
+          {
+            "id": "spellbook",
+            "widget": "entries",
+            "bind": "entries:spell",
+            "label": {
+              "en": "Spellbook",
+              "de": "Zauberbuch"
+            },
+            "roles": ["spellbook"],
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
+        "id": "coins",
+        "tab": "inventory",
+        "label": {
+          "en": "Coins",
+          "de": "Münzen"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "platinum",
+            "widget": "number",
+            "bind": "values.platinum",
+            "edit": "play"
+          },
+          {
+            "id": "gold",
+            "widget": "number",
+            "bind": "values.gold",
+            "edit": "play"
+          },
+          {
+            "id": "electrum",
+            "widget": "number",
+            "bind": "values.electrum",
+            "edit": "play"
+          },
+          {
+            "id": "silver",
+            "widget": "number",
+            "bind": "values.silver",
+            "edit": "play"
+          },
+          {
+            "id": "copper",
+            "widget": "number",
+            "bind": "values.copper",
+            "edit": "play"
+          }
+        ]
+      },
+      {
+        "id": "gear",
+        "tab": "inventory",
+        "label": {
+          "en": "Inventory",
+          "de": "Inventar"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "items",
+            "widget": "inventory",
+            "bind": "inventory",
+            "label": {
+              "en": "Items",
+              "de": "Gegenstände"
+            },
+            "from": {
+              "types": ["weapon", "armor", "item", "tool", "magic-item"]
+            }
+          }
+        ]
+      },
+      {
+        "id": "origin",
+        "tab": "features",
+        "label": {
+          "en": "Class and Species",
+          "de": "Klasse und Spezies"
+        },
+        "layout": "columns",
+        "fields": [
+          {
+            "id": "class",
+            "widget": "entries",
+            "bind": "entries:class",
+            "label": {
+              "en": "Class",
+              "de": "Klasse"
+            }
+          },
+          {
+            "id": "subclass",
+            "widget": "entries",
+            "bind": "entries:subclass",
+            "label": {
+              "en": "Subclass",
+              "de": "Unterklasse"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "species",
+            "widget": "entries",
+            "bind": "entries:species",
+            "label": {
+              "en": "Species",
+              "de": "Spezies"
+            }
+          }
+        ]
+      },
+      {
+        "id": "feats",
+        "tab": "features",
+        "label": {
+          "en": "Features and Feats",
+          "de": "Merkmale und Talente"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "feature",
+            "widget": "entries",
+            "bind": "entries:feature",
+            "label": {
+              "en": "Features",
+              "de": "Merkmale"
+            }
+          },
+          {
+            "id": "feats",
+            "widget": "entries",
+            "bind": "entries:feat",
+            "label": {
+              "en": "Feats",
+              "de": "Talente"
+            }
+          }
+        ]
+      },
+      {
+        "id": "background",
+        "tab": "background",
+        "label": {
+          "en": "Background",
+          "de": "Hintergrund"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "background",
+            "widget": "entries",
+            "bind": "entries:background",
+            "label": {
+              "en": "Background",
+              "de": "Hintergrund"
+            }
+          }
+        ]
+      },
+      {
+        "id": "details",
+        "tab": "background",
+        "label": {
+          "en": "Details",
+          "de": "Details"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "alignment",
+            "widget": "text",
+            "bind": "data.details.alignment",
+            "label": {
+              "en": "Alignment",
+              "de": "Gesinnung"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "appearance",
+            "widget": "text",
+            "bind": "data.details.appearance",
+            "label": {
+              "en": "Appearance",
+              "de": "Aussehen"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "personality",
+            "widget": "text",
+            "bind": "data.details.personality",
+            "label": {
+              "en": "Personality",
+              "de": "Persönlichkeit"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "backstory",
+            "widget": "text",
+            "bind": "data.details.backstory",
+            "label": {
+              "en": "Backstory",
+              "de": "Hintergrundgeschichte"
+            },
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
+        "id": "notes",
+        "tab": "notes",
+        "label": {
+          "en": "Notes",
+          "de": "Notizen"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "notes",
+            "widget": "notes",
+            "bind": "notes",
+            "label": {
+              "en": "Notes",
+              "de": "Notizen"
+            }
+          }
+        ]
+      }
+    ],
+    "print": {
+      "pages": [
+        {
+          "width": 603,
+          "height": 774,
+          "blocks": [
+            {
+              "id": "identity",
+              "x": 11,
+              "y": 11,
+              "width": 249,
+              "height": 73,
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "name",
+                      "label": {
+                        "en": "Character Name",
+                        "de": "Charaktername"
+                      },
+                      "bind": "name",
+                      "x": 14,
+                      "y": 5,
+                      "width": 220
+                    },
+                    {
+                      "id": "background",
+                      "label": {
+                        "en": "Background",
+                        "de": "Hintergrund"
+                      },
+                      "bind": "entries:background",
+                      "x": 14,
+                      "y": 27,
+                      "width": 118
+                    },
+                    {
+                      "id": "class",
+                      "label": {
+                        "en": "Class",
+                        "de": "Klasse"
+                      },
+                      "bind": "entries:class",
+                      "x": 138,
+                      "y": 27,
+                      "width": 94
+                    },
+                    {
+                      "id": "species",
+                      "label": {
+                        "en": "Species",
+                        "de": "Spezies"
+                      },
+                      "bind": "entries:species",
+                      "x": 14,
+                      "y": 49,
+                      "width": 118
+                    },
+                    {
+                      "id": "subclass",
+                      "label": {
+                        "en": "Subclass",
+                        "de": "Unterklasse"
+                      },
+                      "bind": "entries:subclass",
+                      "x": 138,
+                      "y": 49,
+                      "width": 94
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "level",
+              "x": 246,
+              "y": 12,
+              "width": 60,
+              "height": 71,
+              "frame": "oval",
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "level",
+                      "label": {
+                        "en": "Level",
+                        "de": "Stufe"
+                      },
+                      "bind": "values.level",
+                      "x": 12,
+                      "y": 13,
+                      "width": 36,
+                      "size": "large"
+                    },
+                    {
+                      "id": "experience",
+                      "label": {
+                        "en": "XP",
+                        "de": "EP"
+                      },
+                      "bind": "values.experience",
+                      "x": 10,
+                      "y": 43,
+                      "width": 40,
+                      "size": "small"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "armor-class",
+              "x": 312,
+              "y": 12,
+              "width": 54,
+              "height": 71,
+              "label": {
+                "en": "Armor Class",
+                "de": "Rüstungs\u00adklasse"
+              },
+              "frame": "shield",
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "armor-class",
+                      "bind": "values.armorClass",
+                      "x": 7,
+                      "y": 9,
+                      "width": 40,
+                      "size": "large"
+                    },
+                    {
+                      "id": "shield",
+                      "label": {
+                        "en": "Shield",
+                        "de": "Schild"
+                      },
+                      "x": 7,
+                      "y": 30,
+                      "width": 40,
+                      "labelAt": "above",
+                      "marks": 1,
+                      "slot": "shield"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "hit-points",
+              "x": 374,
+              "y": 11,
+              "width": 112,
+              "height": 73,
+              "label": {
+                "en": "Hit Points",
+                "de": "Trefferpunkte"
+              },
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "current-hit-points",
+                      "label": {
+                        "en": "Current",
+                        "de": "Aktuell"
+                      },
+                      "x": 5,
+                      "y": 33,
+                      "width": 48
+                    },
+                    {
+                      "id": "temporary-hit-points",
+                      "label": {
+                        "en": "Temp",
+                        "de": "Temporär"
+                      },
+                      "x": 59,
+                      "y": 11,
+                      "width": 48
+                    },
+                    {
+                      "id": "maximum-hit-points",
+                      "label": {
+                        "en": "Max",
+                        "de": "Maximum"
+                      },
+                      "bind": "resources.hitPoints",
+                      "x": 59,
+                      "y": 33,
+                      "width": 48
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "hit-dice",
+              "x": 486,
+              "y": 11,
+              "width": 49,
+              "height": 73,
+              "label": {
+                "en": "Hit Dice",
+                "de": "Treffer\u00adwürfel"
+              },
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "spent-hit-dice",
+                      "label": {
+                        "en": "Spent",
+                        "de": "Verbraucht"
+                      },
+                      "x": 4,
+                      "y": 11,
+                      "width": 41
+                    },
+                    {
+                      "id": "maximum-hit-dice",
+                      "label": {
+                        "en": "Max",
+                        "de": "Maximum"
+                      },
+                      "bind": "texts.hitDice",
+                      "x": 4,
+                      "y": 33,
+                      "width": 41
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "death-saves",
+              "x": 535,
+              "y": 11,
+              "width": 57,
+              "height": 73,
+              "label": {
+                "en": "Death Saves",
+                "de": "Todes\u00adrettung"
+              },
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "death-save-successes",
+                      "label": {
+                        "en": "Successes",
+                        "de": "Erfolge"
+                      },
+                      "x": 4,
+                      "y": 11,
+                      "width": 49,
+                      "marks": 3
+                    },
+                    {
+                      "id": "death-save-failures",
+                      "label": {
+                        "en": "Failures",
+                        "de": "Fehlschläge"
+                      },
+                      "x": 4,
+                      "y": 33,
+                      "width": 49,
+                      "marks": 3
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "proficiency-bonus",
+              "x": 11,
+              "y": 111,
+              "width": 93,
+              "height": 67,
+              "label": {
+                "en": "Proficiency Bonus",
+                "de": "Übungsbonus"
+              },
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "proficiency-bonus",
+                      "bind": "values.proficiencyBonus",
+                      "size": "large",
+                      "signed": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "strength",
+              "x": 11,
+              "y": 189,
+              "width": 93,
+              "height": 108,
+              "label": {
+                "en": "Strength",
+                "de": "Stärke"
+              },
+              "parts": [
+                {
+                  "kind": "ability",
+                  "bind": "values.str",
+                  "rolls": ["save-str", "skill-athletics"]
+                }
+              ]
+            },
+            {
+              "id": "dexterity",
+              "x": 11,
+              "y": 306,
+              "width": 93,
+              "height": 136,
+              "label": {
+                "en": "Dexterity",
+                "de": "Geschicklichkeit"
+              },
+              "parts": [
+                {
+                  "kind": "ability",
+                  "bind": "values.dex",
+                  "rolls": ["save-dex", "skill-acrobatics", "skill-sleight-of-hand", "skill-stealth"]
+                }
+              ]
+            },
+            {
+              "id": "constitution",
+              "x": 11,
+              "y": 452,
+              "width": 93,
+              "height": 89,
+              "label": {
+                "en": "Constitution",
+                "de": "Konstitution"
+              },
+              "parts": [
+                {
+                  "kind": "ability",
+                  "bind": "values.con",
+                  "rolls": ["save-con"]
+                }
+              ]
+            },
+            {
+              "id": "heroic-inspiration",
+              "x": 11,
+              "y": 550,
+              "width": 93,
+              "height": 59,
+              "label": {
+                "en": "Heroic Inspiration",
+                "de": "Heldenhafte Inspiration"
+              },
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "heroic-inspiration",
+                      "bind": "values.heroicInspiration",
+                      "marks": 1,
+                      "size": "large"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "intelligence",
+              "x": 117,
+              "y": 111,
+              "width": 94,
+              "height": 164,
+              "label": {
+                "en": "Intelligence",
+                "de": "Intelligenz"
+              },
+              "parts": [
+                {
+                  "kind": "ability",
+                  "bind": "values.int",
+                  "rolls": [
+                    "save-int",
+                    "skill-arcana",
+                    "skill-history",
+                    "skill-investigation",
+                    "skill-nature",
+                    "skill-religion"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "wisdom",
+              "x": 117,
+              "y": 285,
+              "width": 94,
+              "height": 164,
+              "label": {
+                "en": "Wisdom",
+                "de": "Weisheit"
+              },
+              "parts": [
+                {
+                  "kind": "ability",
+                  "bind": "values.wis",
+                  "rolls": [
+                    "save-wis",
+                    "skill-animal-handling",
+                    "skill-insight",
+                    "skill-medicine",
+                    "skill-perception",
+                    "skill-survival"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "charisma",
+              "x": 117,
+              "y": 458,
+              "width": 94,
+              "height": 150,
+              "label": {
+                "en": "Charisma",
+                "de": "Charisma"
+              },
+              "parts": [
+                {
+                  "kind": "ability",
+                  "bind": "values.cha",
+                  "rolls": [
+                    "save-cha",
+                    "skill-deception",
+                    "skill-intimidation",
+                    "skill-performance",
+                    "skill-persuasion"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "training",
+              "x": 11,
+              "y": 618,
+              "width": 202,
+              "height": 145,
+              "label": {
+                "en": "Equipment Training & Proficiencies",
+                "de": "Ausrüstung und Übung"
+              },
+              "parts": [
+                {
+                  "kind": "checks",
+                  "label": {
+                    "en": "Armor Training",
+                    "de": "Rüstungsübung"
+                  },
+                  "height": 22,
+                  "fields": [
+                    {
+                      "id": "light-armor",
+                      "label": {
+                        "en": "Light",
+                        "de": "Leicht"
+                      },
+                      "entry": "dnd-2024:proficiency:light-armor"
+                    },
+                    {
+                      "id": "medium-armor",
+                      "label": {
+                        "en": "Medium",
+                        "de": "Mittel"
+                      },
+                      "entry": "dnd-2024:proficiency:medium-armor"
+                    },
+                    {
+                      "id": "heavy-armor",
+                      "label": {
+                        "en": "Heavy",
+                        "de": "Schwer"
+                      },
+                      "entry": "dnd-2024:proficiency:heavy-armor"
+                    },
+                    {
+                      "id": "shields",
+                      "label": {
+                        "en": "Shields",
+                        "de": "Schilde"
+                      },
+                      "entry": "dnd-2024:proficiency:shields"
+                    }
+                  ]
+                },
+                {
+                  "kind": "entries",
+                  "label": {
+                    "en": "Weapons",
+                    "de": "Waffen"
+                  },
+                  "bind": "entries:proficiency",
+                  "tags": ["weapon"]
+                },
+                {
+                  "kind": "entries",
+                  "label": {
+                    "en": "Tools",
+                    "de": "Werkzeuge"
+                  },
+                  "bind": "entries:tool",
+                  "roles": ["proficiency", "expertise"]
+                }
+              ]
+            },
+            {
+              "id": "initiative",
+              "x": 222,
+              "y": 111,
+              "width": 82,
+              "height": 42,
+              "label": {
+                "en": "Initiative",
+                "de": "Initiative"
+              },
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "initiative",
+                      "bind": "values.initiative",
+                      "size": "large",
+                      "signed": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "speed",
+              "x": 313,
+              "y": 111,
+              "width": 88,
+              "height": 42,
+              "label": {
+                "en": "Speed",
+                "de": "Bewegungsrate"
+              },
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "speed",
+                      "bind": "texts.speed",
+                      "size": "large"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "size",
+              "x": 410,
+              "y": 111,
+              "width": 82,
+              "height": 42,
+              "label": {
+                "en": "Size",
+                "de": "Größe"
+              },
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "size",
+                      "bind": "texts.size",
+                      "size": "large"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "passive-perception",
+              "x": 502,
+              "y": 111,
+              "width": 90,
+              "height": 42,
+              "label": {
+                "en": "Passive Perception",
+                "de": "Passive Wahrnehmung"
+              },
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "passive-perception",
+                      "bind": "values.passive.perception",
+                      "size": "large"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "attacks",
+              "x": 222,
+              "y": 163,
+              "width": 370,
+              "height": 155,
+              "label": {
+                "en": "Weapons & Damage Cantrips",
+                "de": "Waffen und Schadenszaubertricks"
+              },
+              "parts": [
+                {
+                  "kind": "attacks",
+                  "rows": 6
+                }
+              ]
+            },
+            {
+              "id": "class-features",
+              "x": 222,
+              "y": 328,
+              "width": 370,
+              "height": 230,
+              "label": {
+                "en": "Class Features",
+                "de": "Klassenmerkmale"
+              },
+              "parts": [
+                {
+                  "kind": "entries",
+                  "bind": "entries:feature",
+                  "columns": 2
+                }
+              ]
+            },
+            {
+              "id": "species-traits",
+              "x": 222,
+              "y": 569,
+              "width": 175,
+              "height": 194,
+              "label": {
+                "en": "Species Traits",
+                "de": "Speziesmerkmale"
+              },
+              "parts": [
+                {
+                  "kind": "entries",
+                  "bind": "entries:species",
+                  "traits": true
+                }
+              ]
+            },
+            {
+              "id": "feats",
+              "x": 406,
+              "y": 569,
+              "width": 186,
+              "height": 194,
+              "label": {
+                "en": "Feats",
+                "de": "Talente"
+              },
+              "parts": [
+                {
+                  "kind": "entries",
+                  "bind": "entries:feat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "width": 603,
+          "height": 774,
+          "blocks": [
+            {
+              "id": "spellcasting",
+              "x": 11,
+              "y": 11,
+              "width": 127,
+              "height": 118,
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "spellcasting-ability",
+                      "label": {
+                        "en": "Spellcasting Ability",
+                        "de": "Attribut zum Zauberwirken"
+                      },
+                      "bind": "texts.spellcastingAbility",
+                      "x": 8,
+                      "y": 7,
+                      "width": 111
+                    },
+                    {
+                      "id": "spellcasting-modifier",
+                      "label": {
+                        "en": "Spellcasting Modifier",
+                        "de": "Zaubermodifikator"
+                      },
+                      "bind": "values.spellcastingModifier",
+                      "x": 6,
+                      "y": 35,
+                      "width": 30,
+                      "labelAt": "right",
+                      "signed": true
+                    },
+                    {
+                      "id": "spell-save-dc",
+                      "label": {
+                        "en": "Spell Save DC",
+                        "de": "Zauberrettungswurf-SG"
+                      },
+                      "bind": "values.spellSaveDc",
+                      "x": 6,
+                      "y": 62,
+                      "width": 30,
+                      "labelAt": "right"
+                    },
+                    {
+                      "id": "spell-attack",
+                      "label": {
+                        "en": "Spell Attack Bonus",
+                        "de": "Zauberangriffsbonus"
+                      },
+                      "bind": "values.spellAttack",
+                      "x": 6,
+                      "y": 89,
+                      "width": 30,
+                      "labelAt": "right",
+                      "signed": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "spell-slots",
+              "x": 149,
+              "y": 54,
+              "width": 249,
+              "height": 75,
+              "label": {
+                "en": "Spell Slots",
+                "de": "Zauberplätze"
+              },
+              "parts": [
+                {
+                  "kind": "slots",
+                  "pool": {
+                    "bind": "resources.pactSlots",
+                    "position": "values.pactSlotLevel"
+                  },
+                  "fields": [
+                    {
+                      "id": "level-1",
+                      "label": {
+                        "en": "Level 1",
+                        "de": "1. Grad"
+                      },
+                      "bind": "resources.spellSlots.level1",
+                      "marks": 4
+                    },
+                    {
+                      "id": "level-2",
+                      "label": {
+                        "en": "Level 2",
+                        "de": "2. Grad"
+                      },
+                      "bind": "resources.spellSlots.level2",
+                      "marks": 3
+                    },
+                    {
+                      "id": "level-3",
+                      "label": {
+                        "en": "Level 3",
+                        "de": "3. Grad"
+                      },
+                      "bind": "resources.spellSlots.level3",
+                      "marks": 3
+                    },
+                    {
+                      "id": "level-4",
+                      "label": {
+                        "en": "Level 4",
+                        "de": "4. Grad"
+                      },
+                      "bind": "resources.spellSlots.level4",
+                      "marks": 3
+                    },
+                    {
+                      "id": "level-5",
+                      "label": {
+                        "en": "Level 5",
+                        "de": "5. Grad"
+                      },
+                      "bind": "resources.spellSlots.level5",
+                      "marks": 3
+                    },
+                    {
+                      "id": "level-6",
+                      "label": {
+                        "en": "Level 6",
+                        "de": "6. Grad"
+                      },
+                      "bind": "resources.spellSlots.level6",
+                      "marks": 2
+                    },
+                    {
+                      "id": "level-7",
+                      "label": {
+                        "en": "Level 7",
+                        "de": "7. Grad"
+                      },
+                      "bind": "resources.spellSlots.level7",
+                      "marks": 2
+                    },
+                    {
+                      "id": "level-8",
+                      "label": {
+                        "en": "Level 8",
+                        "de": "8. Grad"
+                      },
+                      "bind": "resources.spellSlots.level8",
+                      "marks": 1
+                    },
+                    {
+                      "id": "level-9",
+                      "label": {
+                        "en": "Level 9",
+                        "de": "9. Grad"
+                      },
+                      "bind": "resources.spellSlots.level9",
+                      "marks": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "spells",
+              "x": 11,
+              "y": 138,
+              "width": 386,
+              "height": 627,
+              "label": {
+                "en": "Cantrips & Prepared Spells",
+                "de": "Zaubertricks und vorbereitete Zauber"
+              },
+              "parts": [
+                {
+                  "kind": "spells",
+                  "bind": "entries:spell",
+                  "exceptRoles": ["spellbook"],
+                  "rows": 30
+                }
+              ]
+            },
+            {
+              "id": "appearance",
+              "x": 406,
+              "y": 11,
+              "width": 186,
+              "height": 95,
+              "label": {
+                "en": "Appearance",
+                "de": "Aussehen"
+              },
+              "parts": [
+                {
+                  "kind": "text",
+                  "fields": [
+                    {
+                      "id": "appearance",
+                      "bind": "data.details.appearance"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "backstory",
+              "x": 406,
+              "y": 118,
+              "width": 186,
+              "height": 193,
+              "label": {
+                "en": "Backstory & Personality",
+                "de": "Hintergrundgeschichte und Persönlichkeit"
+              },
+              "parts": [
+                {
+                  "kind": "text",
+                  "fields": [
+                    {
+                      "id": "personality",
+                      "bind": "data.details.personality"
+                    },
+                    {
+                      "id": "backstory",
+                      "bind": "data.details.backstory"
+                    }
+                  ]
+                },
+                {
+                  "kind": "text",
+                  "height": 32,
+                  "label": {
+                    "en": "Alignment",
+                    "de": "Gesinnung"
+                  },
+                  "fields": [
+                    {
+                      "id": "alignment",
+                      "bind": "data.details.alignment"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "languages",
+              "x": 406,
+              "y": 320,
+              "width": 186,
+              "height": 58,
+              "label": {
+                "en": "Languages",
+                "de": "Sprachen"
+              },
+              "parts": [
+                {
+                  "kind": "entries",
+                  "bind": "entries:language",
+                  "prefix": {
+                    "en": "Common",
+                    "de": "Gemeinsprache"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "equipment",
+              "x": 406,
+              "y": 389,
+              "width": 186,
+              "height": 270,
+              "label": {
+                "en": "Equipment",
+                "de": "Ausrüstung"
+              },
+              "parts": [
+                {
+                  "kind": "inventory"
+                },
+                {
+                  "kind": "fields",
+                  "height": 74,
+                  "label": {
+                    "en": "Magic Item Attunement",
+                    "de": "Einstimmung auf magische Gegenstände"
+                  },
+                  "fields": [
+                    {
+                      "id": "attunement-1",
+                      "marks": 1,
+                      "x": 8,
+                      "y": 0,
+                      "width": 170
+                    },
+                    {
+                      "id": "attunement-2",
+                      "marks": 1,
+                      "x": 8,
+                      "y": 20,
+                      "width": 170
+                    },
+                    {
+                      "id": "attunement-3",
+                      "marks": 1,
+                      "x": 8,
+                      "y": 40,
+                      "width": 170
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "coins",
+              "x": 406,
+              "y": 669,
+              "width": 186,
+              "height": 79,
+              "label": {
+                "en": "Coins",
+                "de": "Münzen"
+              },
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "copper",
+                      "label": {
+                        "en": "CP",
+                        "de": "KM"
+                      },
+                      "bind": "values.copper",
+                      "x": 5,
+                      "y": 10,
+                      "width": 32,
+                      "labelAt": "above"
+                    },
+                    {
+                      "id": "silver",
+                      "label": {
+                        "en": "SP",
+                        "de": "SM"
+                      },
+                      "bind": "values.silver",
+                      "x": 41,
+                      "y": 10,
+                      "width": 32,
+                      "labelAt": "above"
+                    },
+                    {
+                      "id": "electrum",
+                      "label": {
+                        "en": "EP",
+                        "de": "EM"
+                      },
+                      "bind": "values.electrum",
+                      "x": 77,
+                      "y": 10,
+                      "width": 32,
+                      "labelAt": "above"
+                    },
+                    {
+                      "id": "gold",
+                      "label": {
+                        "en": "GP",
+                        "de": "GM"
+                      },
+                      "bind": "values.gold",
+                      "x": 113,
+                      "y": 10,
+                      "width": 32,
+                      "labelAt": "above"
+                    },
+                    {
+                      "id": "platinum",
+                      "label": {
+                        "en": "PP",
+                        "de": "PM"
+                      },
+                      "bind": "values.platinum",
+                      "x": 149,
+                      "y": 10,
+                      "width": 32,
+                      "labelAt": "above"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "rests": [
+      {
+        "id": "short-rest",
+        "label": {
+          "en": "Short rest",
+          "de": "Kurze Rast"
+        },
+        "description": {
+          "en": "At least an hour. Spend hit dice to regain hit points.",
+          "de": "Mindestens eine Stunde. Mit Trefferwürfeln bekommst du Trefferpunkte zurück."
+        },
+        "recharge": ["short-rest"],
+        "spend": {
+          "resource": "hitDice",
+          "restores": "hitPoints",
+          "sides": "hitDie.sides",
+          "bonus": "conModifier"
+        }
+      },
+      {
+        "id": "long-rest",
+        "label": {
+          "en": "Long rest",
+          "de": "Lange Rast"
+        },
+        "description": {
+          "en": "At least eight hours. Hit points, hit dice and spell slots come back.",
+          "de": "Mindestens acht Stunden. Trefferpunkte, Trefferwürfel und Zauberplätze kommen zurück."
+        },
+        "recharge": ["short-rest", "long-rest"],
+        "clears": ["hitPoints.temp"],
+        "lowersConditions": ["dnd-2024:rule:exhaustion"]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "label": {
+        "en": "Create a character",
+        "de": "Charakter erstellen"
+      },
+      "kind": "create",
+      "steps": [
+        {
+          "id": "class",
+          "label": {
+            "en": "Class",
+            "de": "Klasse"
+          },
+          "kind": "select-entry",
+          "entries": {
+            "types": ["class"]
+          },
+          "description": {
+            "en": "The class sets the hit die, the saving throws and the skills to choose from.",
+            "de": "Die Klasse bestimmt den Trefferwürfel, die Rettungswürfe und die wählbaren Fertigkeiten."
+          }
+        },
+        {
+          "id": "background",
+          "label": {
+            "en": "Origin: Background",
+            "de": "Herkunft: Hintergrund"
+          },
+          "kind": "select-entry",
+          "entries": {
+            "types": ["background"]
+          },
+          "description": {
+            "en": "The background raises ability scores and brings an origin feat and proficiencies.",
+            "de": "Der Hintergrund erhöht Attributswerte und bringt ein Herkunftstalent und Übungen mit."
+          }
+        },
+        {
+          "id": "species",
+          "label": {
+            "en": "Origin: Species",
+            "de": "Herkunft: Spezies"
+          },
+          "kind": "select-entry",
+          "entries": {
+            "types": ["species"]
+          },
+          "description": {
+            "en": "The species brings speed, senses and special traits.",
+            "de": "Die Spezies bringt Bewegungsrate, Sinne und besondere Merkmale mit."
+          }
+        },
+        {
+          "id": "abilities",
+          "label": {
+            "en": "Ability Scores",
+            "de": "Attributswerte"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "Choose how you get your six scores. The bonus of the background is added on top.",
+            "de": "Wähle, wie du deine sechs Werte bekommst. Der Bonus des Hintergrunds kommt noch dazu."
+          }
+        },
+        {
+          "id": "skills",
+          "label": {
+            "en": "Skills",
+            "de": "Fertigkeiten"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "Skills, tools and languages your character has learned. Everyone also knows Common.",
+            "de": "Fertigkeiten, Werkzeuge und Sprachen, die dein Charakter gelernt hat. Die Gemeinsprache kennen alle."
+          }
+        },
+        {
+          "id": "equipment",
+          "label": {
+            "en": "Equipment",
+            "de": "Ausrüstung"
+          },
+          "description": {
+            "en": "Choose the starting packages. Armor from a package counts as worn unless you equip something else.",
+            "de": "Wähle die Startpakete. Rüstung aus einem Paket gilt als getragen, solange du nichts anderes anlegst."
+          },
+          "kind": "equipment",
+          "entries": {
+            "types": ["armor", "weapon"]
+          }
+        },
+        {
+          "id": "spells",
+          "label": {
+            "en": "Spells",
+            "de": "Zauber"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "Cantrips and spells of your class, your species and your feats.",
+            "de": "Zaubertricks und Zauber deiner Klasse, deiner Spezies und deiner Talente."
+          },
+          "hideEmpty": true
+        },
+        {
+          "id": "details",
+          "label": {
+            "en": "Details",
+            "de": "Details"
+          },
+          "kind": "text",
+          "description": {
+            "en": "Who your character is. Everything except the name is optional.",
+            "de": "Wer dein Charakter ist. Alles außer dem Namen ist freiwillig."
+          },
+          "fields": [
+            {
+              "id": "alignment",
+              "label": {
+                "en": "Alignment",
+                "de": "Gesinnung"
+              },
+              "options": [
+                {
+                  "id": "lawful-good",
+                  "label": {
+                    "en": "Lawful Good",
+                    "de": "Rechtschaffen gut"
+                  }
+                },
+                {
+                  "id": "neutral-good",
+                  "label": {
+                    "en": "Neutral Good",
+                    "de": "Neutral gut"
+                  }
+                },
+                {
+                  "id": "chaotic-good",
+                  "label": {
+                    "en": "Chaotic Good",
+                    "de": "Chaotisch gut"
+                  }
+                },
+                {
+                  "id": "lawful-neutral",
+                  "label": {
+                    "en": "Lawful Neutral",
+                    "de": "Rechtschaffen neutral"
+                  }
+                },
+                {
+                  "id": "neutral",
+                  "label": {
+                    "en": "Neutral",
+                    "de": "Neutral"
+                  }
+                },
+                {
+                  "id": "chaotic-neutral",
+                  "label": {
+                    "en": "Chaotic Neutral",
+                    "de": "Chaotisch neutral"
+                  }
+                },
+                {
+                  "id": "lawful-evil",
+                  "label": {
+                    "en": "Lawful Evil",
+                    "de": "Rechtschaffen böse"
+                  }
+                },
+                {
+                  "id": "neutral-evil",
+                  "label": {
+                    "en": "Neutral Evil",
+                    "de": "Neutral böse"
+                  }
+                },
+                {
+                  "id": "chaotic-evil",
+                  "label": {
+                    "en": "Chaotic Evil",
+                    "de": "Chaotisch böse"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "appearance",
+              "label": {
+                "en": "Appearance",
+                "de": "Aussehen"
+              },
+              "multiline": true,
+              "maxLength": 2000
+            },
+            {
+              "id": "personality",
+              "label": {
+                "en": "Personality",
+                "de": "Persönlichkeit"
+              },
+              "multiline": true,
+              "maxLength": 2000
+            },
+            {
+              "id": "backstory",
+              "label": {
+                "en": "Backstory",
+                "de": "Hintergrundgeschichte"
+              },
+              "multiline": true,
+              "maxLength": 10000
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "kind": "review"
+        }
+      ],
+      "preview": ["vitals", "overview", "spellcasting", "ability-scores"]
+    },
+    {
+      "id": "level-up",
+      "label": {
+        "en": "Level up",
+        "de": "Stufenaufstieg"
+      },
+      "kind": "advance",
+      "when": {
+        "not": {
+          "value": "level",
+          "min": 20
+        }
+      },
+      "steps": [
+        {
+          "id": "hit-points",
+          "label": {
+            "en": "Hit Points",
+            "de": "Trefferpunkte"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "Take the average or roll your hit die. The Constitution modifier is added on top.",
+            "de": "Nimm den Durchschnitt oder würfle deinen Trefferwürfel. Der Konstitutionsmodifikator kommt noch dazu."
+          }
+        },
+        {
+          "id": "features",
+          "label": {
+            "en": "Features",
+            "de": "Merkmale"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "What you gain on the new level, and what you can choose.",
+            "de": "Was du auf der neuen Stufe bekommst und was du wählen kannst."
+          }
+        },
+        {
+          "id": "spells",
+          "label": {
+            "en": "Spells",
+            "de": "Zauber"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "New cantrips and spells of this level.",
+            "de": "Neue Zaubertricks und Zauber dieser Stufe."
+          },
+          "hideEmpty": true
+        },
+        {
+          "id": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "kind": "review"
+        }
+      ],
+      "preview": ["vitals", "overview", "spellcasting"]
+    },
+    {
+      "id": "change-choices",
+      "label": {
+        "en": "Change choices",
+        "de": "Auswahl ändern"
+      },
+      "kind": "custom",
+      "steps": [
+        {
+          "id": "class",
+          "label": {
+            "en": "Class",
+            "de": "Klasse"
+          },
+          "kind": "select-entry",
+          "entries": {
+            "types": ["class"]
+          },
+          "description": {
+            "en": "The class sets the hit die, the saving throws and the skills to choose from.",
+            "de": "Die Klasse bestimmt den Trefferwürfel, die Rettungswürfe und die wählbaren Fertigkeiten."
+          }
+        },
+        {
+          "id": "background",
+          "label": {
+            "en": "Origin: Background",
+            "de": "Herkunft: Hintergrund"
+          },
+          "kind": "select-entry",
+          "entries": {
+            "types": ["background"]
+          },
+          "description": {
+            "en": "The background raises ability scores and brings an origin feat and proficiencies.",
+            "de": "Der Hintergrund erhöht Attributswerte und bringt ein Herkunftstalent und Übungen mit."
+          }
+        },
+        {
+          "id": "species",
+          "label": {
+            "en": "Origin: Species",
+            "de": "Herkunft: Spezies"
+          },
+          "kind": "select-entry",
+          "entries": {
+            "types": ["species"]
+          },
+          "description": {
+            "en": "The species brings speed, senses and special traits.",
+            "de": "Die Spezies bringt Bewegungsrate, Sinne und besondere Merkmale mit."
+          }
+        },
+        {
+          "id": "abilities",
+          "label": {
+            "en": "Ability Scores",
+            "de": "Attributswerte"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "Choose how you get your six scores. The bonus of the background is added on top.",
+            "de": "Wähle, wie du deine sechs Werte bekommst. Der Bonus des Hintergrunds kommt noch dazu."
+          }
+        },
+        {
+          "id": "skills",
+          "label": {
+            "en": "Skills",
+            "de": "Fertigkeiten"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "Skills, tools and languages your character has learned. Everyone also knows Common.",
+            "de": "Fertigkeiten, Werkzeuge und Sprachen, die dein Charakter gelernt hat. Die Gemeinsprache kennen alle."
+          }
+        },
+        {
+          "id": "equipment",
+          "label": {
+            "en": "Equipment",
+            "de": "Ausrüstung"
+          },
+          "description": {
+            "en": "Choose the starting packages. Armor from a package counts as worn unless you equip something else.",
+            "de": "Wähle die Startpakete. Rüstung aus einem Paket gilt als getragen, solange du nichts anderes anlegst."
+          },
+          "kind": "equipment",
+          "entries": {
+            "types": ["armor", "weapon"]
+          }
+        },
+        {
+          "id": "spells",
+          "label": {
+            "en": "Spells",
+            "de": "Zauber"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "Cantrips and spells of your class, your species and your feats.",
+            "de": "Zaubertricks und Zauber deiner Klasse, deiner Spezies und deiner Talente."
+          },
+          "hideEmpty": true
+        },
+        {
+          "id": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "kind": "review"
+        }
+      ],
+      "preview": ["vitals", "overview", "spellcasting"]
+    }
+  ],
+  "theme": {
+    "tokens": {
+      "accent": {
+        "dark": "#d13438",
+        "light": "#b3261e"
+      },
+      "accent-text": {
+        "dark": "#ff9592",
+        "light": "#a31f18"
+      }
+    },
+    "headingFont": "serif"
+  },
+  "values": {
+    "str": {
+      "label": {
+        "en": "Strength",
+        "de": "Stärke"
+      },
+      "abbreviation": {
+        "en": "STR",
+        "de": "STÄ"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 8
+    },
+    "dex": {
+      "label": {
+        "en": "Dexterity",
+        "de": "Geschicklichkeit"
+      },
+      "abbreviation": {
+        "en": "DEX",
+        "de": "GES"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 8
+    },
+    "con": {
+      "label": {
+        "en": "Constitution",
+        "de": "Konstitution"
+      },
+      "abbreviation": {
+        "en": "CON",
+        "de": "KON"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 8
+    },
+    "int": {
+      "label": {
+        "en": "Intelligence",
+        "de": "Intelligenz"
+      },
+      "abbreviation": {
+        "en": "INT",
+        "de": "INT"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 8
+    },
+    "wis": {
+      "label": {
+        "en": "Wisdom",
+        "de": "Weisheit"
+      },
+      "abbreviation": {
+        "en": "WIS",
+        "de": "WEI"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 8
+    },
+    "cha": {
+      "label": {
+        "en": "Charisma",
+        "de": "Charisma"
+      },
+      "abbreviation": {
+        "en": "CHA",
+        "de": "CHA"
+      },
+      "min": 3,
+      "max": 20,
+      "default": 8
+    },
+    "armorClass": {
+      "label": {
+        "en": "Armor Class",
+        "de": "Rüstungsklasse"
+      },
+      "abbreviation": {
+        "en": "AC",
+        "de": "RK"
+      }
+    },
+    "initiative": {
+      "label": {
+        "en": "Initiative",
+        "de": "Initiative"
+      }
+    },
+    "proficiencyBonus": {
+      "label": {
+        "en": "Proficiency Bonus",
+        "de": "Übungsbonus"
+      }
+    },
+    "hitPoints": {
+      "label": {
+        "en": "Hit Points",
+        "de": "Trefferpunkte"
+      },
+      "abbreviation": {
+        "en": "HP",
+        "de": "TP"
+      }
+    },
+    "spellSaveDc": {
+      "label": {
+        "en": "Spell Save DC",
+        "de": "Zauberrettungswurf-SG"
+      },
+      "abbreviation": {
+        "en": "DC",
+        "de": "SG"
+      }
+    },
+    "spellAttack": {
+      "label": {
+        "en": "Spell Attack",
+        "de": "Zauberangriff"
+      }
+    },
+    "platinum": {
+      "label": {
+        "en": "Platinum Pieces",
+        "de": "Platinmünzen"
+      },
+      "abbreviation": {
+        "en": "PP",
+        "de": "PM"
+      },
+      "min": 0
+    },
+    "gold": {
+      "label": {
+        "en": "Gold Pieces",
+        "de": "Goldmünzen"
+      },
+      "abbreviation": {
+        "en": "GP",
+        "de": "GM"
+      },
+      "min": 0
+    },
+    "electrum": {
+      "label": {
+        "en": "Electrum Pieces",
+        "de": "Elektrummünzen"
+      },
+      "abbreviation": {
+        "en": "EP",
+        "de": "EM"
+      },
+      "min": 0
+    },
+    "silver": {
+      "label": {
+        "en": "Silver Pieces",
+        "de": "Silbermünzen"
+      },
+      "abbreviation": {
+        "en": "SP",
+        "de": "SM"
+      },
+      "min": 0
+    },
+    "copper": {
+      "label": {
+        "en": "Copper Pieces",
+        "de": "Kupfermünzen"
+      },
+      "abbreviation": {
+        "en": "CP",
+        "de": "KM"
+      },
+      "min": 0
+    },
+    "speed.walk": {
+      "label": {
+        "en": "Speed (ft.)",
+        "de": "Bewegungsrate (Fuß)"
+      }
+    },
+    "hitPoints.temp": {
+      "label": {
+        "en": "Temporary Hit Points",
+        "de": "Temporäre Trefferpunkte"
+      },
+      "min": 0
+    },
+    "hitDice": {
+      "label": {
+        "en": "Hit Dice",
+        "de": "Trefferwürfel"
+      }
+    },
+    "hitDie.sides": {
+      "label": {
+        "en": "Hit Die",
+        "de": "Trefferwürfel"
+      }
+    },
+    "hitPointRoll": {
+      "label": {
+        "en": "Hit Die Roll",
+        "de": "Trefferwürfelwurf"
+      }
+    },
+    "conModifier": {
+      "label": {
+        "en": "Constitution Modifier",
+        "de": "Konstitutionsmodifikator"
+      }
+    },
+    "experience": {
+      "label": {
+        "en": "Experience Points",
+        "de": "Erfahrungspunkte"
+      },
+      "min": 0,
+      "abbreviation": {
+        "en": "XP",
+        "de": "EP"
+      }
+    },
+    "experience.next": {
+      "label": {
+        "en": "Next Level",
+        "de": "Nächste Stufe"
+      }
+    },
+    "heroicInspiration": {
+      "label": {
+        "en": "Heroic Inspiration",
+        "de": "Heldenhafte Inspiration"
+      },
+      "min": 0,
+      "max": 1
+    },
+    "pactSlots": {
+      "label": {
+        "en": "Pact Magic Slots",
+        "de": "Paktmagie-Zauberplätze"
+      }
+    },
+    "pactSlotLevel": {
+      "label": {
+        "en": "Pact Magic Slot Level",
+        "de": "Grad der Paktmagie-Plätze"
+      }
+    },
+    "spellSlots.level1": {
+      "label": {
+        "en": "Level 1",
+        "de": "1. Grad"
+      }
+    },
+    "spellSlots.level2": {
+      "label": {
+        "en": "Level 2",
+        "de": "2. Grad"
+      }
+    },
+    "spellSlots.level3": {
+      "label": {
+        "en": "Level 3",
+        "de": "3. Grad"
+      }
+    },
+    "spellSlots.level4": {
+      "label": {
+        "en": "Level 4",
+        "de": "4. Grad"
+      }
+    },
+    "spellSlots.level5": {
+      "label": {
+        "en": "Level 5",
+        "de": "5. Grad"
+      }
+    },
+    "spellSlots.level6": {
+      "label": {
+        "en": "Level 6",
+        "de": "6. Grad"
+      }
+    },
+    "spellSlots.level7": {
+      "label": {
+        "en": "Level 7",
+        "de": "7. Grad"
+      }
+    },
+    "spellSlots.level8": {
+      "label": {
+        "en": "Level 8",
+        "de": "8. Grad"
+      }
+    },
+    "spellSlots.level9": {
+      "label": {
+        "en": "Level 9",
+        "de": "9. Grad"
+      }
+    },
+    "passive.perception": {
+      "label": {
+        "en": "Passive Perception",
+        "de": "Passive Wahrnehmung"
+      }
+    },
+    "passive.investigation": {
+      "label": {
+        "en": "Passive Investigation",
+        "de": "Passive Nachforschungen"
+      }
+    },
+    "passive.insight": {
+      "label": {
+        "en": "Passive Insight",
+        "de": "Passives Motiv erkennen"
+      }
+    },
+    "senses.darkvision": {
+      "label": {
+        "en": "Darkvision (ft.)",
+        "de": "Dunkelsicht (Fuß)"
+      }
+    },
+    "senses.blindsight": {
+      "label": {
+        "en": "Blindsight (ft.)",
+        "de": "Blindsicht (Fuß)"
+      }
+    },
+    "senses.truesight": {
+      "label": {
+        "en": "Truesight (ft.)",
+        "de": "Wahrer Blick (Fuß)"
+      }
+    },
+    "senses.tremorsense": {
+      "label": {
+        "en": "Tremorsense (ft.)",
+        "de": "Erschütterungssinn (Fuß)"
+      }
+    },
+    "resistance.acid": {
+      "label": {
+        "en": "Resistance to Acid",
+        "de": "Resistenz gegen Säure"
+      }
+    },
+    "resistance.bludgeoning": {
+      "label": {
+        "en": "Resistance to Bludgeoning",
+        "de": "Resistenz gegen Wucht"
+      }
+    },
+    "resistance.cold": {
+      "label": {
+        "en": "Resistance to Cold",
+        "de": "Resistenz gegen Kälte"
+      }
+    },
+    "resistance.fire": {
+      "label": {
+        "en": "Resistance to Fire",
+        "de": "Resistenz gegen Feuer"
+      }
+    },
+    "resistance.force": {
+      "label": {
+        "en": "Resistance to Force",
+        "de": "Resistenz gegen Energie"
+      }
+    },
+    "resistance.lightning": {
+      "label": {
+        "en": "Resistance to Lightning",
+        "de": "Resistenz gegen Blitz"
+      }
+    },
+    "resistance.necrotic": {
+      "label": {
+        "en": "Resistance to Necrotic",
+        "de": "Resistenz gegen Nekrotisch"
+      }
+    },
+    "resistance.piercing": {
+      "label": {
+        "en": "Resistance to Piercing",
+        "de": "Resistenz gegen Stich"
+      }
+    },
+    "resistance.poison": {
+      "label": {
+        "en": "Resistance to Poison",
+        "de": "Resistenz gegen Gift"
+      }
+    },
+    "resistance.psychic": {
+      "label": {
+        "en": "Resistance to Psychic",
+        "de": "Resistenz gegen Psychisch"
+      }
+    },
+    "resistance.radiant": {
+      "label": {
+        "en": "Resistance to Radiant",
+        "de": "Resistenz gegen Gleißend"
+      }
+    },
+    "resistance.slashing": {
+      "label": {
+        "en": "Resistance to Slashing",
+        "de": "Resistenz gegen Hieb"
+      }
+    },
+    "resistance.thunder": {
+      "label": {
+        "en": "Resistance to Thunder",
+        "de": "Resistenz gegen Schall"
+      }
+    },
+    "rage": {
+      "label": {
+        "en": "Rage",
+        "de": "Kampfrausch"
+      }
+    },
+    "secondWind": {
+      "label": {
+        "en": "Second Wind",
+        "de": "Durchschnaufen"
+      }
+    },
+    "actionSurge": {
+      "label": {
+        "en": "Action Surge",
+        "de": "Tatendrang"
+      }
+    },
+    "channelDivinity": {
+      "label": {
+        "en": "Channel Divinity",
+        "de": "Göttliche Macht fokussieren"
+      }
+    },
+    "focusPoints": {
+      "label": {
+        "en": "Focus Points",
+        "de": "Fokuspunkte"
+      }
+    },
+    "indomitable": {
+      "label": {
+        "en": "Indomitable",
+        "de": "Unbeugsam"
+      }
+    },
+    "sorceryPoints": {
+      "label": {
+        "en": "Sorcery Points",
+        "de": "Zaubereipunkte"
+      }
+    },
+    "wildShape": {
+      "label": {
+        "en": "Wild Shape",
+        "de": "Tiergestalt"
+      }
+    },
+    "favoredEnemy": {
+      "label": {
+        "en": "Favored Enemy",
+        "de": "Erzfeind"
+      }
+    },
+    "deathSaves.successes": {
+      "label": {
+        "en": "Successes",
+        "de": "Erfolge"
+      }
+    },
+    "deathSaves.failures": {
+      "label": {
+        "en": "Failures",
+        "de": "Fehlschläge"
+      }
+    }
+  },
+  "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints" },
+  "loot": {
+    "entryTypes": ["magic-item", "item", "weapon", "armor", "tool"]
+  },
+  "statblock": {
+    "entryTypes": ["monster"],
+    "fields": [
+      {
+        "id": "size",
+        "label": {
+          "en": "Size",
+          "de": "Größe"
+        },
+        "widget": "select",
+        "default": "medium",
+        "options": [
+          {
+            "id": "tiny",
+            "label": {
+              "en": "Tiny",
+              "de": "Winzig"
+            }
+          },
+          {
+            "id": "small",
+            "label": {
+              "en": "Small",
+              "de": "Klein"
+            }
+          },
+          {
+            "id": "small-or-medium",
+            "label": {
+              "en": "Small or Medium",
+              "de": "Klein oder mittelgroß"
+            }
+          },
+          {
+            "id": "medium",
+            "label": {
+              "en": "Medium",
+              "de": "Mittelgroß"
+            }
+          },
+          {
+            "id": "large",
+            "label": {
+              "en": "Large",
+              "de": "Groß"
+            }
+          },
+          {
+            "id": "huge",
+            "label": {
+              "en": "Huge",
+              "de": "Riesig"
+            }
+          },
+          {
+            "id": "gargantuan",
+            "label": {
+              "en": "Gargantuan",
+              "de": "Gigantisch"
+            }
+          }
+        ]
+      },
+      {
+        "id": "type",
+        "label": {
+          "en": "Creature type",
+          "de": "Kreaturentyp"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "Humanoid (Elf)",
+          "de": "Humanoide (Elf)"
+        }
+      },
+      {
+        "id": "alignment",
+        "label": {
+          "en": "Alignment",
+          "de": "Gesinnung"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "Neutral Evil",
+          "de": "Neutral böse"
+        }
+      },
+      {
+        "id": "cr",
+        "label": {
+          "en": "Challenge rating",
+          "de": "Herausforderungsgrad"
+        },
+        "widget": "select",
+        "default": "0",
+        "options": [
+          {
+            "id": "0",
+            "label": {
+              "en": "0 (10 XP)",
+              "de": "0 (10 EP)"
+            }
+          },
+          {
+            "id": "1/8",
+            "label": {
+              "en": "1/8 (25 XP)",
+              "de": "1/8 (25 EP)"
+            }
+          },
+          {
+            "id": "1/4",
+            "label": {
+              "en": "1/4 (50 XP)",
+              "de": "1/4 (50 EP)"
+            }
+          },
+          {
+            "id": "1/2",
+            "label": {
+              "en": "1/2 (100 XP)",
+              "de": "1/2 (100 EP)"
+            }
+          },
+          {
+            "id": "1",
+            "label": {
+              "en": "1 (200 XP)",
+              "de": "1 (200 EP)"
+            }
+          },
+          {
+            "id": "2",
+            "label": {
+              "en": "2 (450 XP)",
+              "de": "2 (450 EP)"
+            }
+          },
+          {
+            "id": "3",
+            "label": {
+              "en": "3 (700 XP)",
+              "de": "3 (700 EP)"
+            }
+          },
+          {
+            "id": "4",
+            "label": {
+              "en": "4 (1,100 XP)",
+              "de": "4 (1.100 EP)"
+            }
+          },
+          {
+            "id": "5",
+            "label": {
+              "en": "5 (1,800 XP)",
+              "de": "5 (1.800 EP)"
+            }
+          },
+          {
+            "id": "6",
+            "label": {
+              "en": "6 (2,300 XP)",
+              "de": "6 (2.300 EP)"
+            }
+          },
+          {
+            "id": "7",
+            "label": {
+              "en": "7 (2,900 XP)",
+              "de": "7 (2.900 EP)"
+            }
+          },
+          {
+            "id": "8",
+            "label": {
+              "en": "8 (3,900 XP)",
+              "de": "8 (3.900 EP)"
+            }
+          },
+          {
+            "id": "9",
+            "label": {
+              "en": "9 (5,000 XP)",
+              "de": "9 (5.000 EP)"
+            }
+          },
+          {
+            "id": "10",
+            "label": {
+              "en": "10 (5,900 XP)",
+              "de": "10 (5.900 EP)"
+            }
+          },
+          {
+            "id": "11",
+            "label": {
+              "en": "11 (7,200 XP)",
+              "de": "11 (7.200 EP)"
+            }
+          },
+          {
+            "id": "12",
+            "label": {
+              "en": "12 (8,400 XP)",
+              "de": "12 (8.400 EP)"
+            }
+          },
+          {
+            "id": "13",
+            "label": {
+              "en": "13 (10,000 XP)",
+              "de": "13 (10.000 EP)"
+            }
+          },
+          {
+            "id": "14",
+            "label": {
+              "en": "14 (11,500 XP)",
+              "de": "14 (11.500 EP)"
+            }
+          },
+          {
+            "id": "15",
+            "label": {
+              "en": "15 (13,000 XP)",
+              "de": "15 (13.000 EP)"
+            }
+          },
+          {
+            "id": "16",
+            "label": {
+              "en": "16 (15,000 XP)",
+              "de": "16 (15.000 EP)"
+            }
+          },
+          {
+            "id": "17",
+            "label": {
+              "en": "17 (18,000 XP)",
+              "de": "17 (18.000 EP)"
+            }
+          },
+          {
+            "id": "18",
+            "label": {
+              "en": "18 (20,000 XP)",
+              "de": "18 (20.000 EP)"
+            }
+          },
+          {
+            "id": "19",
+            "label": {
+              "en": "19 (22,000 XP)",
+              "de": "19 (22.000 EP)"
+            }
+          },
+          {
+            "id": "20",
+            "label": {
+              "en": "20 (25,000 XP)",
+              "de": "20 (25.000 EP)"
+            }
+          },
+          {
+            "id": "21",
+            "label": {
+              "en": "21 (33,000 XP)",
+              "de": "21 (33.000 EP)"
+            }
+          },
+          {
+            "id": "22",
+            "label": {
+              "en": "22 (41,000 XP)",
+              "de": "22 (41.000 EP)"
+            }
+          },
+          {
+            "id": "23",
+            "label": {
+              "en": "23 (50,000 XP)",
+              "de": "23 (50.000 EP)"
+            }
+          },
+          {
+            "id": "24",
+            "label": {
+              "en": "24 (62,000 XP)",
+              "de": "24 (62.000 EP)"
+            }
+          },
+          {
+            "id": "25",
+            "label": {
+              "en": "25 (75,000 XP)",
+              "de": "25 (75.000 EP)"
+            }
+          },
+          {
+            "id": "26",
+            "label": {
+              "en": "26 (90,000 XP)",
+              "de": "26 (90.000 EP)"
+            }
+          },
+          {
+            "id": "27",
+            "label": {
+              "en": "27 (105,000 XP)",
+              "de": "27 (105.000 EP)"
+            }
+          },
+          {
+            "id": "28",
+            "label": {
+              "en": "28 (120,000 XP)",
+              "de": "28 (120.000 EP)"
+            }
+          },
+          {
+            "id": "29",
+            "label": {
+              "en": "29 (135,000 XP)",
+              "de": "29 (135.000 EP)"
+            }
+          },
+          {
+            "id": "30",
+            "label": {
+              "en": "30 (155,000 XP)",
+              "de": "30 (155.000 EP)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ac",
+        "label": {
+          "en": "Armor class",
+          "de": "Rüstungsklasse"
+        },
+        "widget": "number",
+        "min": 0,
+        "max": 50,
+        "default": 10
+      },
+      {
+        "id": "initiative",
+        "label": {
+          "en": "Initiative",
+          "de": "Initiative"
+        },
+        "widget": "number",
+        "min": -10,
+        "max": 40,
+        "placeholder": {
+          "en": "Dexterity modifier",
+          "de": "Geschicklichkeitsmodifikator"
+        }
+      },
+      {
+        "id": "hp",
+        "label": {
+          "en": "Hit points",
+          "de": "Trefferpunkte"
+        },
+        "widget": "number",
+        "min": 0,
+        "max": 9999,
+        "default": 9
+      },
+      {
+        "id": "hpDice",
+        "label": {
+          "en": "Hit point dice",
+          "de": "Trefferwürfel"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "4d8+4",
+          "de": "4W8+4"
+        }
+      },
+      {
+        "id": "speed",
+        "label": {
+          "en": "Speed",
+          "de": "Bewegungsrate"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "30 ft., Fly 60 ft.",
+          "de": "9 m, Fliegen 18 m"
+        }
+      },
+      {
+        "id": "abilities",
+        "label": {
+          "en": "Ability scores",
+          "de": "Attributswerte"
+        },
+        "widget": "scores",
+        "min": 1,
+        "max": 30,
+        "default": 10,
+        "options": [
+          {
+            "id": "str",
+            "label": {
+              "en": "Strength",
+              "de": "Stärke"
+            }
+          },
+          {
+            "id": "dex",
+            "label": {
+              "en": "Dexterity",
+              "de": "Geschicklichkeit"
+            }
+          },
+          {
+            "id": "con",
+            "label": {
+              "en": "Constitution",
+              "de": "Konstitution"
+            }
+          },
+          {
+            "id": "int",
+            "label": {
+              "en": "Intelligence",
+              "de": "Intelligenz"
+            }
+          },
+          {
+            "id": "wis",
+            "label": {
+              "en": "Wisdom",
+              "de": "Weisheit"
+            }
+          },
+          {
+            "id": "cha",
+            "label": {
+              "en": "Charisma",
+              "de": "Charisma"
+            }
+          }
+        ],
+        "marks": {
+          "id": "saves",
+          "label": {
+            "en": "Save proficiency",
+            "de": "Rettungswurf geübt"
+          }
+        }
+      },
+      {
+        "id": "skills",
+        "label": {
+          "en": "Skills",
+          "de": "Fertigkeiten"
+        },
+        "widget": "rows",
+        "min": -10,
+        "max": 40,
+        "options": [
+          {
+            "id": "acrobatics",
+            "label": {
+              "en": "Acrobatics",
+              "de": "Akrobatik"
+            }
+          },
+          {
+            "id": "animal-handling",
+            "label": {
+              "en": "Animal Handling",
+              "de": "Mit Tieren umgehen"
+            }
+          },
+          {
+            "id": "arcana",
+            "label": {
+              "en": "Arcana",
+              "de": "Arkane Kunde"
+            }
+          },
+          {
+            "id": "athletics",
+            "label": {
+              "en": "Athletics",
+              "de": "Athletik"
+            }
+          },
+          {
+            "id": "deception",
+            "label": {
+              "en": "Deception",
+              "de": "Täuschen"
+            }
+          },
+          {
+            "id": "history",
+            "label": {
+              "en": "History",
+              "de": "Geschichte"
+            }
+          },
+          {
+            "id": "insight",
+            "label": {
+              "en": "Insight",
+              "de": "Motiv erkennen"
+            }
+          },
+          {
+            "id": "intimidation",
+            "label": {
+              "en": "Intimidation",
+              "de": "Einschüchtern"
+            }
+          },
+          {
+            "id": "investigation",
+            "label": {
+              "en": "Investigation",
+              "de": "Nachforschungen"
+            }
+          },
+          {
+            "id": "medicine",
+            "label": {
+              "en": "Medicine",
+              "de": "Heilkunde"
+            }
+          },
+          {
+            "id": "nature",
+            "label": {
+              "en": "Nature",
+              "de": "Naturkunde"
+            }
+          },
+          {
+            "id": "perception",
+            "label": {
+              "en": "Perception",
+              "de": "Wahrnehmung"
+            }
+          },
+          {
+            "id": "performance",
+            "label": {
+              "en": "Performance",
+              "de": "Auftreten"
+            }
+          },
+          {
+            "id": "persuasion",
+            "label": {
+              "en": "Persuasion",
+              "de": "Überzeugen"
+            }
+          },
+          {
+            "id": "religion",
+            "label": {
+              "en": "Religion",
+              "de": "Religion"
+            }
+          },
+          {
+            "id": "sleight-of-hand",
+            "label": {
+              "en": "Sleight of Hand",
+              "de": "Fingerfertigkeit"
+            }
+          },
+          {
+            "id": "stealth",
+            "label": {
+              "en": "Stealth",
+              "de": "Heimlichkeit"
+            }
+          },
+          {
+            "id": "survival",
+            "label": {
+              "en": "Survival",
+              "de": "Überlebenskunst"
+            }
+          }
+        ]
+      },
+      {
+        "id": "vulnerabilities",
+        "label": {
+          "en": "Vulnerabilities",
+          "de": "Anfälligkeiten"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "Fire",
+          "de": "Feuer"
+        }
+      },
+      {
+        "id": "resistances",
+        "label": {
+          "en": "Resistances",
+          "de": "Resistenzen"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "Cold, Lightning",
+          "de": "Kälte, Blitz"
+        }
+      },
+      {
+        "id": "immunities",
+        "label": {
+          "en": "Immunities",
+          "de": "Immunitäten"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "Poison; Poisoned",
+          "de": "Gift; Vergiftet"
+        }
+      },
+      {
+        "id": "gear",
+        "label": {
+          "en": "Gear",
+          "de": "Ausrüstung"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "Longsword, Chain Mail",
+          "de": "Langschwert, Kettenhemd"
+        }
+      },
+      {
+        "id": "senses",
+        "label": {
+          "en": "Senses",
+          "de": "Sinne"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "Darkvision 60 ft.; Passive Perception 14",
+          "de": "Dunkelsicht 18 m; Passive Wahrnehmung 14"
+        }
+      },
+      {
+        "id": "languages",
+        "label": {
+          "en": "Languages",
+          "de": "Sprachen"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "Common, Elvish",
+          "de": "Gemeinsprache, Elfisch"
+        }
+      },
+      {
+        "id": "traits",
+        "label": {
+          "en": "Traits",
+          "de": "Merkmale"
+        },
+        "widget": "markdown",
+        "placeholder": {
+          "en": "***Magic Resistance.*** The guard has Advantage on saving throws against spells.",
+          "de": "***Magieresistenz.*** Der Wächter ist bei Rettungswürfen gegen Zauber im Vorteil."
+        }
+      },
+      {
+        "id": "actions",
+        "label": {
+          "en": "Actions",
+          "de": "Aktionen"
+        },
+        "widget": "markdown",
+        "placeholder": {
+          "en": "***Longsword.*** *Melee Attack Roll:* +5, reach 5 ft. *Hit:* 7 (1d8 + 3) Slashing damage.",
+          "de": "***Langschwert.*** *Nahkampfangriffswurf:* +5, Reichweite 1,5 m. *Treffer:* 7 (1W8 + 3) Hiebschaden."
+        }
+      },
+      {
+        "id": "bonusActions",
+        "label": {
+          "en": "Bonus actions",
+          "de": "Bonusaktionen"
+        },
+        "widget": "markdown"
+      },
+      {
+        "id": "reactions",
+        "label": {
+          "en": "Reactions",
+          "de": "Reaktionen"
+        },
+        "widget": "markdown"
+      },
+      {
+        "id": "legendaryActions",
+        "label": {
+          "en": "Legendary actions",
+          "de": "Legendäre Aktionen"
+        },
+        "widget": "markdown"
+      }
+    ]
+  },
+  "attribution": {
+    "en": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at [dndbeyond.com/srd](https://www.dndbeyond.com/srd). The SRD 5.2.1 is licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode).",
+    "de": "Dieses Werk enthält Material aus dem System Reference Document 5.2.1 («SRD 5.2.1») von Wizards of the Coast LLC, verfügbar unter [dndbeyond.com/srd](https://www.dndbeyond.com/srd). Das SRD 5.2.1 steht unter der [Creative-Commons-Lizenz Namensnennung 4.0 International](https://creativecommons.org/licenses/by/4.0/legalcode)."
+  }
+}

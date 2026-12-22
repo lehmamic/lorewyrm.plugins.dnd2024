@@ -1,0 +1,182 @@
+import {
+  type CharacterDraft,
+  type Choice,
+  type ChoiceSelection,
+  countRange,
+  type Entry,
+  type HostApiV1,
+  matchesFilter,
+  meetsPrerequisite,
+  type StepOptions,
+} from '@dm-tool/system-api';
+
+import { createWorkflow } from '../ability-methods';
+import { activeCharacter } from '../character';
+import { choiceSteps } from '../choice-steps';
+import { asOwned } from '../choices';
+import { levelUpWorkflow } from '../hit-points';
+import { LevelUpStep } from '../level-up';
+import { options, validateStep } from '../workflow';
+
+type StepChoice = NonNullable<StepOptions['choices']>[number];
+
+export type AutoPlay = {
+  classId: string;
+  subclassId: string;
+  backgroundId: string;
+  speciesId: string;
+  turn?: number;
+};
+
+export type AutoPlayResult = { draft: CharacterDraft; issues: string[] };
+
+const creationSteps = ['class', 'background', 'species', 'abilities', 'skills', 'equipment', 'spells'];
+const levelUpSteps = Object.values(LevelUpStep);
+const highestLevel = 20;
+const maxPicksPerStep = 60;
+
+function rotated<T>(items: readonly T[], turn: number): T[] {
+  const start = items.length === 0 ? 0 : turn % items.length;
+  return [...items.slice(start), ...items.slice(0, start)];
+}
+
+export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
+  function select(draft: CharacterDraft, key: string, selection: ChoiceSelection): CharacterDraft {
+    return { ...draft, choices: { ...draft.choices, [key]: selection } };
+  }
+
+  function pickEntries(
+    draft: CharacterDraft,
+    choice: Extract<Choice, { type: 'pick' }>,
+    preferred: string,
+    turn: number,
+  ): string[] {
+    const owned = asOwned(activeCharacter(draft, host));
+    const offered = entries.filter((entry) => matchesFilter(entry, choice.from));
+    if (offered.some(({ id }) => id === preferred)) {
+      return [preferred];
+    }
+    const allowed = offered.filter(({ prerequisites }) => !prerequisites || meetsPrerequisite(prerequisites, owned));
+    return rotated(allowed, turn)
+      .slice(0, countRange(choice.count).max)
+      .map(({ id }) => id);
+  }
+
+  function assignments(choice: Extract<Choice, { type: 'assign' }>, turn: number): ChoiceSelection[] {
+    return rotated(choice.patterns, turn).flatMap((pattern) =>
+      choice.targets.map((_, start) => ({
+        assign: Object.fromEntries(
+          pattern.map((amount, index) => [choice.targets[(start + index) % choice.targets.length]!, amount]),
+        ),
+      })),
+    );
+  }
+
+  function selectionFor(
+    draft: CharacterDraft,
+    { key, choice }: StepChoice,
+    issuesOf: (candidate: CharacterDraft) => (string | undefined)[],
+    { subclassId, turn = 0 }: AutoPlay,
+  ): ChoiceSelection {
+    switch (choice.type) {
+      case 'pick': {
+        const picked = choice.from ? pickEntries(draft, choice, subclassId, turn) : [];
+        return picked.length > 0 || !choice.options
+          ? { entries: picked }
+          : {
+              options: rotated(choice.options, turn)
+                .slice(0, countRange(choice.count).max)
+                .map(({ id }) => id),
+            };
+      }
+      case 'assign': {
+        const candidates = assignments(choice, turn);
+        return candidates.find((candidate) => !issuesOf(select(draft, key, candidate)).includes(key)) ?? candidates[0]!;
+      }
+      case 'roll':
+        return { rolls: [1 + (turn % 6)] };
+      case 'table':
+        return { options: [choice.rows[turn % choice.rows.length]!.result.id] };
+      case 'budget':
+        return { spend: {} };
+    }
+  }
+
+  function playStep(start: CharacterDraft, workflow: string, step: string, plan: AutoPlay): CharacterDraft {
+    let draft = start;
+    const issuesOf = (character: CharacterDraft) =>
+      validateStep({ workflow, step, character }, host).map(({ choice }) => choice);
+    for (let round = 0; round < maxPicksPerStep; round++) {
+      const open = options({ workflow, step, character: draft }, host).choices?.find(({ key }) => !draft.choices[key]);
+      if (!open) {
+        return draft;
+      }
+      draft = select(draft, open.key, selectionFor(draft, open, issuesOf, plan));
+    }
+    return draft;
+  }
+
+  function problems(character: CharacterDraft, workflow: string, steps: readonly string[]): string[] {
+    return steps.flatMap((step) =>
+      validateStep({ workflow, step, character }, host).map(
+        ({ code, choice, message }) => `level ${character.level} ${step}: ${choice ?? ''} ${code} (${message})`,
+      ),
+    );
+  }
+
+  function replaceRefused(draft: CharacterDraft, workflow: string, steps: readonly string[], plan: AutoPlay) {
+    return steps.reduce((current, step) => {
+      const refused = validateStep({ workflow, step, character: current }, host)
+        .filter(({ code }) => code === 'not-allowed')
+        .map(({ choice }) => choice);
+      const choices = Object.fromEntries(Object.entries(current.choices).filter(([key]) => !refused.includes(key)));
+      return refused.length === 0 ? current : playStep({ ...current, choices }, workflow, step, plan);
+    }, draft);
+  }
+
+  function finishLevel(draft: CharacterDraft): CharacterDraft {
+    const choices = Object.fromEntries(
+      Object.entries(draft.choices).map(([key, selection]) => [
+        key.replace(/^level-up#/, `${levelUpWorkflow}@${draft.level}#`),
+        selection,
+      ]),
+    );
+    return { ...draft, choices };
+  }
+
+  function playToLevel20(plan: AutoPlay): AutoPlayResult {
+    let draft: CharacterDraft = {
+      systemId: 'dnd-2024',
+      level: 1,
+      values: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      choices: {
+        [`${createWorkflow}#ability-method`]: { options: ['standard-array'] },
+        [`${createWorkflow}#standard-array`]: {
+          assign: { str: 13, dex: 14, con: 12, int: 10, wis: 15, cha: 8 },
+        },
+      },
+      entries: [{ id: plan.classId }, { id: plan.backgroundId }, { id: plan.speciesId }],
+    };
+    const turn = plan.turn ?? 0;
+    for (const step of creationSteps) {
+      draft = playStep(draft, createWorkflow, step, plan);
+    }
+    draft = replaceRefused(draft, createWorkflow, creationSteps, plan);
+    const issues = problems(draft, createWorkflow, creationSteps);
+
+    for (let level = 2; level <= highestLevel; level++) {
+      draft = { ...draft, level };
+      for (const step of levelUpSteps) {
+        draft = playStep(draft, levelUpWorkflow, step, { ...plan, turn: turn + level });
+      }
+      draft = replaceRefused(draft, levelUpWorkflow, levelUpSteps, plan);
+      issues.push(...problems(draft, levelUpWorkflow, levelUpSteps));
+      draft = finishLevel(draft);
+    }
+    draft = replaceRefused(draft, createWorkflow, choiceSteps, plan);
+    issues.push(...problems(draft, createWorkflow, choiceSteps));
+    return { draft, issues };
+  }
+
+  return { playToLevel20 };
+}

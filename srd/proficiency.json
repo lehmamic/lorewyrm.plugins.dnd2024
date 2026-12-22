@@ -1,0 +1,17 @@
+[
+{"id":"dnd-2024:proficiency:heavy-armor","type":"proficiency","name":{"en":"Heavy Armor","de":"Schwere Rüstung"},"tags":["armor"]},
+{"id":"dnd-2024:proficiency:improvised-weapons","type":"proficiency","name":{"en":"Improvised Weapons","de":"Improvisierte Waffen"},"tags":["weapon"]},
+{"id":"dnd-2024:proficiency:light-armor","type":"proficiency","name":{"en":"Light Armor","de":"Leichte Rüstung"},"tags":["armor"]},
+{"id":"dnd-2024:proficiency:martial-weapons","type":"proficiency","name":{"en":"Martial Weapons","de":"Kriegswaffen"},"tags":["weapon"]},
+{"id":"dnd-2024:proficiency:martial-weapons-finesse-or-light","type":"proficiency","name":{"en":"Martial Weapons with the Finesse or Light Property","de":"Kriegswaffen mit der Eigenschaft Finesse oder Leicht"},"tags":["weapon"]},
+{"id":"dnd-2024:proficiency:martial-weapons-light","type":"proficiency","name":{"en":"Martial Weapons with the Light Property","de":"Kriegswaffen mit der Eigenschaft Leicht"},"tags":["weapon"]},
+{"id":"dnd-2024:proficiency:medium-armor","type":"proficiency","name":{"en":"Medium Armor","de":"Mittelschwere Rüstung"},"tags":["armor"]},
+{"id":"dnd-2024:proficiency:save-cha","type":"proficiency","name":{"en":"Charisma Saving Throws","de":"Charismarettungswürfe"},"tags":["saving-throw"],"data":{"ability":"cha"}},
+{"id":"dnd-2024:proficiency:save-con","type":"proficiency","name":{"en":"Constitution Saving Throws","de":"Konstitutionsrettungswürfe"},"tags":["saving-throw"],"data":{"ability":"con"}},
+{"id":"dnd-2024:proficiency:save-dex","type":"proficiency","name":{"en":"Dexterity Saving Throws","de":"Geschicklichkeitsrettungswürfe"},"tags":["saving-throw"],"data":{"ability":"dex"}},
+{"id":"dnd-2024:proficiency:save-int","type":"proficiency","name":{"en":"Intelligence Saving Throws","de":"Intelligenzrettungswürfe"},"tags":["saving-throw"],"data":{"ability":"int"}},
+{"id":"dnd-2024:proficiency:save-str","type":"proficiency","name":{"en":"Strength Saving Throws","de":"Stärkerettungswürfe"},"tags":["saving-throw"],"data":{"ability":"str"}},
+{"id":"dnd-2024:proficiency:save-wis","type":"proficiency","name":{"en":"Wisdom Saving Throws","de":"Weisheitsrettungswürfe"},"tags":["saving-throw"],"data":{"ability":"wis"}},
+{"id":"dnd-2024:proficiency:shields","type":"proficiency","name":{"en":"Shields","de":"Schilde"},"tags":["armor"]},
+{"id":"dnd-2024:proficiency:simple-weapons","type":"proficiency","name":{"en":"Simple Weapons","de":"Einfache Waffen"},"tags":["weapon"]}
+]

@@ -1,0 +1,15 @@
+[
+{"id":"dnd-2024:armor:breastplate","type":"armor","name":{"en":"Breastplate","de":"Brustplatte"},"tags":["medium"],"data":{"category":"medium","baseArmorClass":14,"cost":{"amount":400,"currency":"gp"}}},
+{"id":"dnd-2024:armor:chain-mail","type":"armor","name":{"en":"Chain Mail","de":"Kettenpanzer"},"tags":["heavy"],"data":{"category":"heavy","baseArmorClass":16,"strength":13,"stealthDisadvantage":true,"cost":{"amount":75,"currency":"gp"}}},
+{"id":"dnd-2024:armor:chain-shirt","type":"armor","name":{"en":"Chain Shirt","de":"Kettenhemd"},"tags":["medium"],"data":{"category":"medium","baseArmorClass":13,"cost":{"amount":50,"currency":"gp"}}},
+{"id":"dnd-2024:armor:half-plate","type":"armor","name":{"en":"Half Plate Armor","de":"Plattenpanzer"},"tags":["medium"],"data":{"category":"medium","baseArmorClass":15,"stealthDisadvantage":true,"cost":{"amount":750,"currency":"gp"}}},
+{"id":"dnd-2024:armor:hide","type":"armor","name":{"en":"Hide Armor","de":"Fellrüstung"},"tags":["medium"],"data":{"category":"medium","baseArmorClass":12,"cost":{"amount":10,"currency":"gp"}}},
+{"id":"dnd-2024:armor:leather","type":"armor","name":{"en":"Leather Armor","de":"Lederrüstung"},"tags":["light"],"data":{"category":"light","baseArmorClass":11,"cost":{"amount":10,"currency":"gp"}}},
+{"id":"dnd-2024:armor:padded","type":"armor","name":{"en":"Padded Armor","de":"Gepolsterte Rüstung"},"tags":["light"],"data":{"category":"light","baseArmorClass":11,"stealthDisadvantage":true,"cost":{"amount":5,"currency":"gp"}}},
+{"id":"dnd-2024:armor:plate","type":"armor","name":{"en":"Plate Armor","de":"Ritterrüstung"},"tags":["heavy"],"data":{"category":"heavy","baseArmorClass":18,"strength":15,"stealthDisadvantage":true,"cost":{"amount":1500,"currency":"gp"}}},
+{"id":"dnd-2024:armor:ring-mail","type":"armor","name":{"en":"Ring Mail","de":"Ringpanzer"},"tags":["heavy"],"data":{"category":"heavy","baseArmorClass":14,"stealthDisadvantage":true,"cost":{"amount":30,"currency":"gp"}}},
+{"id":"dnd-2024:armor:scale-mail","type":"armor","name":{"en":"Scale Mail","de":"Schuppenpanzer"},"tags":["medium"],"data":{"category":"medium","baseArmorClass":14,"stealthDisadvantage":true,"cost":{"amount":50,"currency":"gp"}}},
+{"id":"dnd-2024:armor:shield","type":"armor","name":{"en":"Shield","de":"Schild"},"tags":["shield"],"data":{"category":"shield","armorClassBonus":2,"cost":{"amount":10,"currency":"gp"}}},
+{"id":"dnd-2024:armor:splint","type":"armor","name":{"en":"Splint Armor","de":"Schienenpanzer"},"tags":["heavy"],"data":{"category":"heavy","baseArmorClass":17,"strength":15,"stealthDisadvantage":true,"cost":{"amount":200,"currency":"gp"}}},
+{"id":"dnd-2024:armor:studded-leather","type":"armor","name":{"en":"Studded Leather Armor","de":"Beschlagene Lederrüstung"},"tags":["light"],"data":{"category":"light","baseArmorClass":12,"cost":{"amount":45,"currency":"gp"}}}
+]

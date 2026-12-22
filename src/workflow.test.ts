@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+
+import type { Choice } from '@dm-tool/system-api';
+
+import { fighter, testHost } from './test/characters';
+import { options, validateStep } from './workflow';
+
+type PickChoice = Extract<Choice, { type: 'pick' }>;
+
+const skills = 'dnd-2024:class:fighter#skills';
+const languages = 'create#languages';
+const soldierScores = 'dnd-2024:background:soldier#ability-scores';
+const soldierTool = 'dnd-2024:background:soldier#tool';
+const weaponMastery = 'dnd-2024:class:fighter#weapon-mastery-1';
+const fightingStyle = 'dnd-2024:feature:fighter-fighting-style#fighting-style';
+
+function soldier(picked: string[] = []) {
+  return fighter({
+    entries: [{ id: 'dnd-2024:class:fighter' }, { id: 'dnd-2024:background:soldier' }],
+    choices: {
+      [soldierScores]: { assign: { str: 2, con: 1 } },
+      ...(picked.length > 0 ? { [skills]: { entries: picked.map((slug) => `dnd-2024:skill:${slug}`) } } : {}),
+    },
+  });
+}
+
+function request(step: string, character = soldier()) {
+  return { workflow: 'create', step, character };
+}
+
+describe('options', () => {
+  it('leaves out class skills the background already grants', () => {
+    const offered = options(request('skills'), testHost()).choices!;
+
+    const ids = (offered[0]!.choice as PickChoice).from!.ids!;
+    expect(offered.map(({ key }) => key)).toEqual([skills, soldierTool, languages]);
+    expect(ids).not.toContain('dnd-2024:skill:athletics');
+    expect(ids).not.toContain('dnd-2024:skill:intimidation');
+    expect(ids).toContain('dnd-2024:skill:perception');
+  });
+
+  it('keeps the skills picked in the same choice', () => {
+    const offered = options(request('skills', soldier(['perception'])), testHost()).choices!;
+
+    expect((offered[0]!.choice as PickChoice).from!.ids).toContain('dnd-2024:skill:perception');
+  });
+
+  it('shows each choice in its step', () => {
+    const keysOf = (step: string) => options(request(step), testHost()).choices!.map(({ key }) => key);
+
+    expect(keysOf('class')).toEqual([weaponMastery, fightingStyle]);
+    expect(keysOf('background')).toEqual([soldierScores]);
+    expect(options(request('details'), testHost())).toEqual({});
+  });
+});
+
+describe('validateStep', () => {
+  it('asks for a class, a background and a species in the language of the host', () => {
+    const empty = fighter({ entries: [] });
+
+    expect(validateStep(request('class', empty), testHost())).toEqual([
+      { code: 'missing-class', message: 'Choose a class.' },
+    ]);
+    expect(validateStep(request('background', empty), testHost({ locale: 'de' }))).toEqual([
+      { code: 'missing-background', message: 'Wähle einen Hintergrund.' },
+    ]);
+    expect(validateStep(request('species', empty), testHost())).toEqual([
+      { code: 'missing-species', message: 'Choose a species.' },
+    ]);
+  });
+
+  it('refuses a skill the background grants after a change of background', () => {
+    const issues = validateStep(request('skills', soldier(['athletics', 'perception'])), testHost());
+
+    expect(issues.filter(({ choice }) => choice === skills)).toEqual([
+      {
+        code: 'not-allowed',
+        choice: skills,
+        message: 'Skills: one of the picks is not available or you already have it.',
+      },
+    ]);
+  });
+
+  it('accepts a complete character', () => {
+    const complete = soldier(['history', 'perception']);
+    complete.entries.push({ id: 'dnd-2024:species:orc' });
+    complete.choices[languages] = { entries: ['dnd-2024:language:elvish', 'dnd-2024:language:giant'] };
+    complete.choices['create#ability-method'] = { options: ['standard-array'] };
+    complete.choices['create#standard-array'] = { assign: { str: 15, dex: 14, con: 13, int: 8, wis: 10, cha: 12 } };
+
+    complete.choices[soldierTool] = { entries: ['dnd-2024:tool:dice'] };
+    complete.choices['dnd-2024:background:soldier#equipment'] = { options: ['b'] };
+    complete.choices['dnd-2024:class:fighter#equipment'] = { options: ['a'] };
+    complete.choices[fightingStyle] = { entries: ['dnd-2024:feat:defense'] };
+    complete.choices[weaponMastery] = {
+      entries: ['dnd-2024:weapon:greatsword', 'dnd-2024:weapon:flail', 'dnd-2024:weapon:javelin'],
+    };
+
+    const steps = ['class', 'background', 'species', 'abilities', 'skills', 'equipment', 'spells', 'details', 'review'];
+    for (const step of steps) {
+      expect(validateStep(request(step, complete), testHost()), step).toEqual([]);
+    }
+  });
+});
