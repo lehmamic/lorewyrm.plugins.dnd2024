@@ -2983,6 +2983,53 @@
     }
   },
   "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints" },
+  "rarity": {
+    "key": "rarity",
+    "values": {
+      "common": {
+        "level": 1,
+        "name": {
+          "en": "Common",
+          "de": "Gewöhnlich"
+        }
+      },
+      "uncommon": {
+        "level": 2,
+        "name": {
+          "en": "Uncommon",
+          "de": "Ungewöhnlich"
+        }
+      },
+      "rare": {
+        "level": 3,
+        "name": {
+          "en": "Rare",
+          "de": "Selten"
+        }
+      },
+      "very-rare": {
+        "level": 4,
+        "name": {
+          "en": "Very Rare",
+          "de": "Sehr selten"
+        }
+      },
+      "legendary": {
+        "level": 5,
+        "name": {
+          "en": "Legendary",
+          "de": "Legendär"
+        }
+      },
+      "artifact": {
+        "level": 6,
+        "name": {
+          "en": "Artifact",
+          "de": "Artefakt"
+        }
+      }
+    }
+  },
   "loot": {
     "entryTypes": ["magic-item", "item", "weapon", "armor", "tool"]
   },
