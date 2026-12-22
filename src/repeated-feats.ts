@@ -5,7 +5,7 @@ import {
   type Entry,
   type OpenChoice,
   type TracedEntry,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 export function isRepeatable(entry: Entry): boolean {
   const isMarked = (entry.data as { repeatable?: boolean } | undefined)?.repeatable === true;

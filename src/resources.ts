@@ -1,4 +1,4 @@
-import type { DerivedStats } from '@dm-tool/system-api';
+import type { DerivedStats } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheet } from './stats';
 

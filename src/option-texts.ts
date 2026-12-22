@@ -1,4 +1,4 @@
-import type { LocalizedText } from '@dm-tool/system-api';
+import type { LocalizedText } from '@lorewyrm/plugin-api';
 
 type Named = Record<string, LocalizedText>;
 

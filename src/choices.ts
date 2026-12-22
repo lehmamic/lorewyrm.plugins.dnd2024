@@ -11,7 +11,7 @@ import {
   matchesFilter,
   meetsPrerequisite,
   type Prerequisite,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import {
   type ActiveCharacter,

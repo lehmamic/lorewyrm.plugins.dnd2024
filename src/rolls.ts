@@ -1,4 +1,4 @@
-import type { HostApiV1, RollRequest, RollResult } from '@dm-tool/system-api';
+import type { HostApiV1, RollRequest, RollResult } from '@lorewyrm/plugin-api';
 
 import { d20Dice, d20Expression, damageExpression, rollContext } from './expressions';
 

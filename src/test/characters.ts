@@ -1,5 +1,5 @@
-import type { CharacterDraft, Entry } from '@dm-tool/system-api';
-import { createTestHostApi } from '@dm-tool/system-api/testing';
+import type { CharacterDraft, Entry } from '@lorewyrm/plugin-api';
+import { createTestHostApi } from '@lorewyrm/plugin-api/testing';
 
 import { packEntries } from './pack';
 

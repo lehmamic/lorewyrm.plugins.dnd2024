@@ -1,4 +1,4 @@
-import type { DamageRoll, Entry, HostApiV1, Roll, RollDescription, RollDescriptionRequest } from '@dm-tool/system-api';
+import type { DamageRoll, Entry, HostApiV1, Roll, RollDescription, RollDescriptionRequest } from '@lorewyrm/plugin-api';
 
 import { proficiencyFactor } from './character';
 import { d20Dice, d20Expression, damageExpression, formatModifier, type RollContext, rollContext } from './expressions';

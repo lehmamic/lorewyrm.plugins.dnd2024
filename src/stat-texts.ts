@@ -1,4 +1,4 @@
-import type { LocalizedText } from '@dm-tool/system-api';
+import type { LocalizedText } from '@lorewyrm/plugin-api';
 
 import { isSize, type Size, statblockTexts } from './statblock-texts';
 import type { CharacterSheet } from './stats';

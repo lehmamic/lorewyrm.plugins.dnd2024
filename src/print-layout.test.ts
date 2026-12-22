@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PrintBlock, PrintField, PrintPart } from '@dm-tool/system-api';
-import { readPluginDirectory } from '@dm-tool/system-api/testing';
+import type { PrintBlock, PrintField, PrintPart } from '@lorewyrm/plugin-api';
+import { readPluginDirectory } from '@lorewyrm/plugin-api/testing';
 
 import { deriveStats } from './stats';
 import { testHost, wizard } from './test/characters';

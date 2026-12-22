@@ -1,4 +1,4 @@
-import type { Entry, HostApiV1 } from '@dm-tool/system-api';
+import type { Entry, HostApiV1 } from '@lorewyrm/plugin-api';
 
 import { weaponMasteries, weaponProperties } from './option-texts';
 

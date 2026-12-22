@@ -5,7 +5,7 @@ import {
   type InventoryItem,
   ownedSource,
   sum,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, type ActiveEntry, ownedEntries } from './character';
 

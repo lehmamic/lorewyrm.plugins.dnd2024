@@ -1,4 +1,4 @@
-import type { HostApiV1, StatblockData, StatblockReadRequest } from '@dm-tool/system-api';
+import type { HostApiV1, StatblockData, StatblockReadRequest } from '@lorewyrm/plugin-api';
 
 import { challengeRatingKey } from './challenge-rating';
 import { labelsReadFromData, leadingSize, lineByLabel, lineIds, sectionByHeading, sizes } from './statblock-texts';

@@ -1,4 +1,4 @@
-import type { AttackRoll, CharacterDraft, DamageRoll, HostApiV1, Roll } from '@dm-tool/system-api';
+import type { AttackRoll, CharacterDraft, DamageRoll, HostApiV1, Roll } from '@lorewyrm/plugin-api';
 
 import { proficiencyFactor } from './character';
 import { buildSheet, type CharacterSheet } from './stats';

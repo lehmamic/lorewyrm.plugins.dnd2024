@@ -6,7 +6,7 @@ import {
   type StepIssue,
   type StepOptions,
   type StepRequest,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import { abilityChoices, abilityIssues, createWorkflow } from './ability-methods';
 import { type ActiveCharacter, activeCharacter } from './character';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft } from '@dm-tool/system-api';
+import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { validateChoices } from './choices';
 import { fighter, testHost } from './test/characters';

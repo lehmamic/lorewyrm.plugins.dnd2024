@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { type Entry, type PluginPack, rarityOf } from '@dm-tool/system-api';
+import { type Entry, type PluginPack, rarityOf } from '@lorewyrm/plugin-api';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as unknown;
 const pack = read('../pack.json') as PluginPack;

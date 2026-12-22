@@ -1,4 +1,4 @@
-import type { DifficultyRequest, DifficultyResult, Entry, HostApiV1 } from '@dm-tool/system-api';
+import type { DifficultyRequest, DifficultyResult, Entry, HostApiV1 } from '@lorewyrm/plugin-api';
 
 import { challengeRatingKey } from './challenge-rating';
 import { xpBudgetByLevel, xpByChallengeRating } from './tables';

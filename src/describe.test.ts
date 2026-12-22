@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Entry } from '@dm-tool/system-api';
+import type { Entry } from '@lorewyrm/plugin-api';
 
 import { describeRolls } from './describe';
 import { fighter, testHost, wizard } from './test/characters';

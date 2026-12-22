@@ -1,5 +1,5 @@
 {
-  "name": "@dm-tool/system-dnd-2024",
+  "name": "@lorewyrm/system-dnd-2024",
   "version": "0.10.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "test": "node ../../../tooling/build-system-plugin.ts . && vitest run"
   },
   "devDependencies": {
-    "@dm-tool/system-api": "*",
+    "@lorewyrm/plugin-api": "*",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }

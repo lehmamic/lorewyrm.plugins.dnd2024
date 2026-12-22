@@ -6,7 +6,7 @@ import type {
   OptionDescription,
   OptionDescriptionRequest,
   OptionDescriptions,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import type { ClassData } from './character';
 import { featCategories, optionTexts, schools } from './option-texts';

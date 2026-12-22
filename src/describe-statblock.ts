@@ -5,7 +5,7 @@ import type {
   StatblockDescribeRequest,
   StatblockScores,
   StatblockView,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import { challengeRatingBonus, challengeRatingKey } from './challenge-rating';
 import { formatModifier } from './expressions';

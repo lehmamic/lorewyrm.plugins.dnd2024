@@ -1,4 +1,4 @@
-import { type CharacterDraft, type Choice, type ChoiceIssue, choiceKey, sum } from '@dm-tool/system-api';
+import { type CharacterDraft, type Choice, type ChoiceIssue, choiceKey, sum } from '@lorewyrm/plugin-api';
 
 import { type Ability, abilityKeys } from './tables';
 

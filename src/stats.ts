@@ -1,4 +1,4 @@
-import { type CharacterDraft, type DerivedStats, type HostApiV1, type Inventory, sum } from '@dm-tool/system-api';
+import { type CharacterDraft, type DerivedStats, type HostApiV1, type Inventory, sum } from '@lorewyrm/plugin-api';
 
 import { baseScore } from './ability-methods';
 import {

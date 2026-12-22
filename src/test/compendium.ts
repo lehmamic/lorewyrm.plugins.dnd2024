@@ -1,4 +1,4 @@
-import type { Choice, Entry, EntryFilter, Grant } from '@dm-tool/system-api';
+import type { Choice, Entry, EntryFilter, Grant } from '@lorewyrm/plugin-api';
 
 const id = (local: string) => `dnd-2024:${local}`;
 

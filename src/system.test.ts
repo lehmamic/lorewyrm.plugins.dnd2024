@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft } from '@dm-tool/system-api';
-import { createTestHostApi, readPluginDirectory, verifyPluginContract } from '@dm-tool/system-api/testing';
+import type { CharacterDraft } from '@lorewyrm/plugin-api';
+import { createTestHostApi, readPluginDirectory, verifyPluginContract } from '@lorewyrm/plugin-api/testing';
 
 import plugin from './system';
 import { packEntries } from './test/pack';
