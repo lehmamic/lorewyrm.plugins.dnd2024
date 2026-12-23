@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node ../../../tooling/build-system-plugin.ts .",
+    "build": "node ../../../tooling/build-systems.ts .",
     "typecheck": "node ../../../node_modules/typescript-7/bin/tsc -p .",
-    "test": "node ../../../tooling/build-system-plugin.ts . && vitest run"
+    "test": "node ../../../tooling/build-systems.ts . && vitest run",
+    "check-options": "vitest run content-pack --reporter=verbose"
   },
   "devDependencies": {
     "@lorewyrm/plugin-api": "*",

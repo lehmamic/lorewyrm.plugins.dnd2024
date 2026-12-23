@@ -10,7 +10,7 @@ import { pack } from './test/pack';
 import { ofType, playEverySubclass } from './test/play-every-subclass';
 
 const sample = join(repositoryRoot, 'src/packages/plugin-api/fixtures/character-packs/dnd-2024-classes');
-const folder = process.env.CHARACTER_OPTIONS_PACK ?? sample;
+const folder = process.env.LOREWYRM_CONTENT_PACK ?? sample;
 const { entries } = JSON.parse(readFileSync(join(folder, 'pack.json'), 'utf8')) as ContentPack;
 const all = [...new Map([...pack.entries, ...entries].map((entry) => [entry.id, entry])).values()];
 
