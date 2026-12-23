@@ -4360,7 +4360,7 @@
         ],
         "entry": "dnd-2024:weapon:dagger",
         "label": "Dagger",
-        "notes": "Finesse, Light, Thrown (20/60)"
+        "notes": "Finesse, Light, Thrown (20/60 ft.)"
       }
     ]
   },
@@ -8625,7 +8625,7 @@
         ],
         "entry": "dnd-2024:weapon:longbow",
         "label": "Langbogen",
-        "notes": "Geschosse (150/600), Schwer, Zweihändig"
+        "notes": "Geschosse (150/600 Fuß), Schwer, Zweihändig"
       }
     ]
   },

@@ -49,9 +49,9 @@ describe('describeRolls', () => {
         testHost({ locale: 'de' }),
       ).find((roll) => roll.id === 'dagger-attack')?.notes;
 
-    expect(notesOf([])).toBe('Finesse, Leicht, Wurfwaffe (20/60)');
+    expect(notesOf([])).toBe('Finesse, Leicht, Wurfwaffe (20/60 Fuß)');
     expect(notesOf([{ id: 'dnd-2024:weapon:dagger', as: 'mastery' }])).toBe(
-      'Finesse, Leicht, Wurfwaffe (20/60), Einkerben',
+      'Finesse, Leicht, Wurfwaffe (20/60 Fuß), Einkerben',
     );
   });
 

@@ -1,6 +1,6 @@
 import type { Entry, HostApiV1 } from '@lorewyrm/plugin-api';
 
-import { weaponMasteries, weaponProperties } from './option-texts';
+import { optionTexts, weaponMasteries, weaponProperties } from './option-texts';
 
 type WeaponData = {
   properties?: string[];
@@ -11,9 +11,10 @@ type WeaponData = {
 
 export function weaponNotes(entry: Entry, hasMastery: boolean, host: HostApiV1): string {
   const { properties = [], mastery, versatileDice, range } = (entry.data ?? {}) as WeaponData;
+  const distance = range && optionTexts(host.locale).feet(`${range.normal}/${range.long}`);
   const details: Record<string, string | undefined> = {
-    ammunition: range && `${range.normal}/${range.long}`,
-    thrown: range && `${range.normal}/${range.long}`,
+    ammunition: distance,
+    thrown: distance,
     versatile: versatileDice,
   };
   return [

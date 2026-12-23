@@ -59,7 +59,7 @@ const en = {
   abilityScores: 'Ability Scores',
   originFeat: 'Origin Feat',
   speed: 'Speed',
-  feet: (amount: number) => `${amount} ft.`,
+  feet: (amount: number | string) => `${amount} ft.`,
   size: 'Size',
   darkvision: 'Darkvision',
   cantrips: 'Cantrips',
