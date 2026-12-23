@@ -2992,6 +2992,101 @@
     }
   },
   "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints" },
+  "entryViews": {
+    "spell": {
+      "facts": [
+        { "id": "level", "label": { "en": "Level", "de": "Grad" }, "path": "level", "listOnly": true },
+        { "id": "castingTime", "label": { "en": "Casting time", "de": "Zeitaufwand" }, "path": "castingTime" },
+        { "id": "range", "label": { "en": "Range", "de": "Reichweite" }, "path": "range" },
+        {
+          "id": "components",
+          "label": { "en": "Components", "de": "Komponenten" },
+          "path": "components",
+          "format": "flags",
+          "flags": [
+            { "key": "verbal", "label": { "en": "V", "de": "V" } },
+            { "key": "somatic", "label": { "en": "S", "de": "S" } },
+            { "key": "material", "label": { "en": "M", "de": "M" } }
+          ],
+          "detail": "components.materialText"
+        },
+        { "id": "duration", "label": { "en": "Duration", "de": "Wirkungsdauer" }, "path": "duration" }
+      ],
+      "badges": [
+        { "id": "concentration", "label": { "en": "Concentration", "de": "Konzentration" }, "path": "concentration" },
+        { "id": "ritual", "label": { "en": "Ritual", "de": "Ritual" }, "path": "ritual" },
+        {
+          "id": "material",
+          "label": { "en": "Material component", "de": "Materialkomponente" },
+          "path": "components.material",
+          "listOnly": true
+        }
+      ]
+    },
+    "monster": {
+      "facts": [
+        { "id": "armorClass", "label": { "en": "Armor class", "de": "Rüstungsklasse" }, "path": "ac" },
+        {
+          "id": "initiative",
+          "label": { "en": "Initiative", "de": "Initiative" },
+          "path": "initiative",
+          "format": "signed"
+        },
+        { "id": "hitPoints", "label": { "en": "Hit points", "de": "Trefferpunkte" }, "path": "hp", "detail": "hpDice" },
+        {
+          "id": "challengeRating",
+          "label": { "en": "Challenge rating", "de": "Herausforderungsgrad" },
+          "path": "cr",
+          "format": "fraction"
+        },
+        { "id": "experience", "label": { "en": "Experience points", "de": "Erfahrungspunkte" }, "path": "xp" }
+      ],
+      "scores": [
+        {
+          "id": "str",
+          "label": { "en": "Str", "de": "Stä" },
+          "score": "abilities.str.score",
+          "modifier": "abilities.str.mod",
+          "save": "abilities.str.save"
+        },
+        {
+          "id": "dex",
+          "label": { "en": "Dex", "de": "Ges" },
+          "score": "abilities.dex.score",
+          "modifier": "abilities.dex.mod",
+          "save": "abilities.dex.save"
+        },
+        {
+          "id": "con",
+          "label": { "en": "Con", "de": "Kon" },
+          "score": "abilities.con.score",
+          "modifier": "abilities.con.mod",
+          "save": "abilities.con.save"
+        },
+        {
+          "id": "int",
+          "label": { "en": "Int", "de": "Int" },
+          "score": "abilities.int.score",
+          "modifier": "abilities.int.mod",
+          "save": "abilities.int.save"
+        },
+        {
+          "id": "wis",
+          "label": { "en": "Wis", "de": "Wei" },
+          "score": "abilities.wis.score",
+          "modifier": "abilities.wis.mod",
+          "save": "abilities.wis.save"
+        },
+        {
+          "id": "cha",
+          "label": { "en": "Cha", "de": "Cha" },
+          "score": "abilities.cha.score",
+          "modifier": "abilities.cha.mod",
+          "save": "abilities.cha.save"
+        }
+      ]
+    }
+  },
   "rarity": {
     "key": "rarity",
     "values": {
