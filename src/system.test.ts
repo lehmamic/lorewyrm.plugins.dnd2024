@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
-import { createTestHostApi, readPluginDirectory, verifyPluginContract } from '@lorewyrm/plugin-api/testing';
+import {
+  createTestHostApi,
+  readPluginDirectory,
+  verifyPluginContract,
+  verifyPluginMigrations,
+} from '@lorewyrm/plugin-api/testing';
 
 import plugin from './system';
 import { packEntries } from './test/pack';
 
-const { bundle, golden } = readPluginDirectory(`${import.meta.dirname}/..`);
+const { bundle, golden, snapshots } = readPluginDirectory(`${import.meta.dirname}/..`);
 
 const fighter: CharacterDraft = {
   systemId: 'dnd-2024',
@@ -19,6 +24,34 @@ const fighter: CharacterDraft = {
 describe('dnd-2024', () => {
   it('passes its golden cases as a built bundle', () => {
     expect(verifyPluginContract(bundle, golden)).toEqual([]);
+  });
+
+  it('migrates the characters of every release', () => {
+    expect(verifyPluginMigrations(bundle, snapshots).failures).toEqual([]);
+  });
+
+  it('has snapshots of its current version, with every character of the release before', () => {
+    const { version } = bundle.manifest;
+    const namesOf = (release?: string) =>
+      snapshots.filter((snapshot) => snapshot.version === release).map(({ name }) => name);
+    const current = namesOf(version);
+    const previous = namesOf(snapshots.findLast((snapshot) => snapshot.version !== version)?.version);
+    const hint = 'Run: node tooling/lorewyrm.ts plugin release src/systems/dnd-2024';
+
+    expect(current, hint).not.toEqual([]);
+    expect(
+      previous.filter((name) => !current.includes(name)),
+      hint,
+    ).toEqual([]);
+  });
+
+  it('uses only entries of the SRD in the snapshots', () => {
+    const known = new Set(packEntries.map(({ id }) => id));
+    const current = snapshots.filter(({ version }) => version === bundle.manifest.version);
+    const used = JSON.stringify(current).match(/dnd-2024:[a-z-]+:[a-z0-9-]+/g) ?? [];
+
+    expect(used).not.toEqual([]);
+    expect(used.filter((id) => !known.has(id))).toEqual([]);
   });
 
   it('derives the stats from the source module', () => {

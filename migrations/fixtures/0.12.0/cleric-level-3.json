@@ -1,0 +1,154 @@
+{
+  "systemId": "dnd-2024",
+  "level": 3,
+  "values": {
+    "str": 13,
+    "dex": 8,
+    "con": 14,
+    "int": 10,
+    "wis": 15,
+    "cha": 12
+  },
+  "choices": {
+    "create#ability-method": {
+      "options": [
+        "point-buy"
+      ]
+    },
+    "create#point-buy": {
+      "spend": {
+        "str": 5,
+        "dex": 0,
+        "con": 7,
+        "int": 2,
+        "wis": 9,
+        "cha": 4
+      }
+    },
+    "dnd-2024:feature:cleric-divine-order#divine-order": {
+      "options": [
+        "protector"
+      ]
+    },
+    "dnd-2024:background:acolyte#ability-scores": {
+      "assign": {
+        "int": 2,
+        "wis": 1
+      }
+    },
+    "dnd-2024:class:cleric#skills": {
+      "entries": [
+        "dnd-2024:skill:history",
+        "dnd-2024:skill:medicine"
+      ]
+    },
+    "create#languages": {
+      "entries": [
+        "dnd-2024:language:common-sign-language",
+        "dnd-2024:language:draconic"
+      ]
+    },
+    "dnd-2024:class:cleric#equipment": {
+      "options": [
+        "a"
+      ]
+    },
+    "dnd-2024:background:acolyte#equipment": {
+      "options": [
+        "a"
+      ]
+    },
+    "dnd-2024:class:cleric#cantrips-1": {
+      "entries": [
+        "dnd-2024:spell:guidance",
+        "dnd-2024:spell:light",
+        "dnd-2024:spell:mending"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-cleric#cantrips": {
+      "entries": [
+        "dnd-2024:spell:guidance",
+        "dnd-2024:spell:light"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": {
+      "options": [
+        "int"
+      ]
+    },
+    "level-up@2#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:cleric#prepared-spells-2": {
+      "entries": [
+        "dnd-2024:spell:detect-poison-and-disease"
+      ]
+    },
+    "level-up@3#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@3#hit-points-roll": {
+      "rolls": [
+        4
+      ]
+    },
+    "dnd-2024:class:cleric#subclass": {
+      "entries": [
+        "dnd-2024:subclass:life-domain"
+      ]
+    },
+    "dnd-2024:class:cleric#prepared-spells-3": {
+      "entries": [
+        "dnd-2024:spell:continual-flame"
+      ]
+    },
+    "dnd-2024:class:cleric#prepared-spells-1": {
+      "entries": [
+        "dnd-2024:spell:augury",
+        "dnd-2024:spell:bane",
+        "dnd-2024:spell:blindness-deafness",
+        "dnd-2024:spell:calm-emotions"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
+      "entries": [
+        "dnd-2024:spell:command"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:class:cleric"
+    },
+    {
+      "id": "dnd-2024:background:acolyte"
+    },
+    {
+      "id": "dnd-2024:species:dwarf"
+    }
+  ],
+  "data": {
+    "details": {
+      "alignment": "neutral-good",
+      "appearance": "A broad dwarf with flour on both sleeves.",
+      "personality": "Counts everything twice.",
+      "backstory": "Kept the bakery of a small shrine until the well ran dry."
+    }
+  },
+  "play": {
+    "used": {
+      "hitPoints": 7,
+      "hitDice": 1,
+      "spellSlots.level1": 2,
+      "channelDivinity": 1
+    },
+    "values": {
+      "experience": 1100,
+      "heroicInspiration": 1
+    }
+  }
+}
