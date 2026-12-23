@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { type ContentPack, type Entry, type EntryFilter, matchesFilter } from '@lorewyrm/plugin-api';
-import { repositoryRoot } from '@lorewyrm/plugin-api/testing';
+import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
 
 import { pack } from './test/pack';
 import { ofType, playEverySubclass } from './test/play-every-subclass';
