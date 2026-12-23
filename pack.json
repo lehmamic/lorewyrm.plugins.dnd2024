@@ -3855,6 +3855,122 @@
       }
     ]
   },
+  "facets": [
+    {
+      "type": "spell",
+      "key": "level",
+      "label": {
+        "en": "Level",
+        "de": "Grad"
+      },
+      "values": {
+        "0": {
+          "en": "Cantrip",
+          "de": "Zaubertrick"
+        },
+        "1": {
+          "en": "Level 1",
+          "de": "Grad 1"
+        },
+        "2": {
+          "en": "Level 2",
+          "de": "Grad 2"
+        },
+        "3": {
+          "en": "Level 3",
+          "de": "Grad 3"
+        },
+        "4": {
+          "en": "Level 4",
+          "de": "Grad 4"
+        },
+        "5": {
+          "en": "Level 5",
+          "de": "Grad 5"
+        },
+        "6": {
+          "en": "Level 6",
+          "de": "Grad 6"
+        },
+        "7": {
+          "en": "Level 7",
+          "de": "Grad 7"
+        },
+        "8": {
+          "en": "Level 8",
+          "de": "Grad 8"
+        },
+        "9": {
+          "en": "Level 9",
+          "de": "Grad 9"
+        }
+      }
+    },
+    {
+      "type": "spell",
+      "key": "school",
+      "label": {
+        "en": "School",
+        "de": "Schule"
+      },
+      "values": {
+        "abjuration": {
+          "en": "Abjuration",
+          "de": "Bannzauber"
+        },
+        "conjuration": {
+          "en": "Conjuration",
+          "de": "Beschwörung"
+        },
+        "divination": {
+          "en": "Divination",
+          "de": "Erkenntniszauber"
+        },
+        "enchantment": {
+          "en": "Enchantment",
+          "de": "Verzauberung"
+        },
+        "evocation": {
+          "en": "Evocation",
+          "de": "Hervorrufung"
+        },
+        "illusion": {
+          "en": "Illusion",
+          "de": "Illusion"
+        },
+        "necromancy": {
+          "en": "Necromancy",
+          "de": "Nekromantie"
+        },
+        "transmutation": {
+          "en": "Transmutation",
+          "de": "Verwandlung"
+        }
+      }
+    },
+    {
+      "type": "monster",
+      "key": "cr",
+      "label": {
+        "en": "Challenge rating",
+        "de": "Herausforderungsgrad"
+      },
+      "values": {
+        "0.125": {
+          "en": "1/8",
+          "de": "1/8"
+        },
+        "0.25": {
+          "en": "1/4",
+          "de": "1/4"
+        },
+        "0.5": {
+          "en": "1/2",
+          "de": "1/2"
+        }
+      }
+    }
+  ],
   "attribution": {
     "en": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at [dndbeyond.com/srd](https://www.dndbeyond.com/srd). The SRD 5.2.1 is licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode).",
     "de": "Dieses Werk enthält Material aus dem System Reference Document 5.2.1 («SRD 5.2.1») von Wizards of the Coast LLC, verfügbar unter [dndbeyond.com/srd](https://www.dndbeyond.com/srd). Das SRD 5.2.1 steht unter der [Creative-Commons-Lizenz Namensnennung 4.0 International](https://creativecommons.org/licenses/by/4.0/legalcode)."
