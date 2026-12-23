@@ -2288,7 +2288,8 @@
             "en": "Review",
             "de": "Übersicht"
           },
-          "kind": "review"
+          "kind": "review",
+          "values": ["level", "hitPoints", "hitDice", "armorClass", "str", "dex", "con", "int", "wis", "cha"]
         }
       ],
       "preview": ["vitals", "overview", "spellcasting", "ability-scores"]
@@ -2350,7 +2351,8 @@
             "en": "Review",
             "de": "Übersicht"
           },
-          "kind": "review"
+          "kind": "review",
+          "values": ["level", "hitPoints", "hitDice", "armorClass", "str", "dex", "con", "int", "wis", "cha"]
         }
       ],
       "preview": ["vitals", "overview", "spellcasting"]
@@ -2466,7 +2468,8 @@
             "en": "Review",
             "de": "Übersicht"
           },
-          "kind": "review"
+          "kind": "review",
+          "values": ["level", "hitPoints", "hitDice", "armorClass", "str", "dex", "con", "int", "wis", "cha"]
         }
       ],
       "preview": ["vitals", "overview", "spellcasting"]
@@ -2486,6 +2489,12 @@
     "headingFont": "serif"
   },
   "values": {
+    "level": {
+      "label": {
+        "en": "Level",
+        "de": "Stufe"
+      }
+    },
     "str": {
       "label": {
         "en": "Strength",

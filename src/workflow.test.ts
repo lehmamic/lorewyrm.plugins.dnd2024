@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import type { Choice } from '@lorewyrm/plugin-api';
 
+import { deriveStats } from './stats';
 import { fighter, testHost } from './test/characters';
+import { pack } from './test/pack';
 import { options, validateStep } from './workflow';
 
 type PickChoice = Extract<Choice, { type: 'pick' }>;
@@ -99,6 +101,24 @@ describe('validateStep', () => {
     const steps = ['class', 'background', 'species', 'abilities', 'skills', 'equipment', 'spells', 'details', 'review'];
     for (const step of steps) {
       expect(validateStep(request(step, complete), testHost()), step).toEqual([]);
+    }
+  });
+});
+
+describe('the review steps', () => {
+  const reviews = pack.workflows!.map(({ id, steps }) => ({
+    id,
+    review: steps.find(({ kind }) => kind === 'review')!,
+  }));
+
+  it.each(reviews)('lists only labelled values the character has ($id)', ({ review }) => {
+    const { values, texts, resources } = deriveStats(fighter(), testHost());
+    const known = { level: 1, ...values, ...texts, ...resources };
+
+    expect(review.values).toContain('hitDice');
+    for (const key of review.values!) {
+      expect(known, key).toHaveProperty([key]);
+      expect(pack.values, key).toHaveProperty([key]);
     }
   });
 });
