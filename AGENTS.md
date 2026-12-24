@@ -9,9 +9,10 @@ Rule plugin `dnd-2024` (D&D 2024 with the SRD 5.2.1) for Lorewyrm, built against
 | `npm run typecheck` | The types of `src/` are correct |
 | `npm run build` | Manifest, pack, and golden cases match their schemas, the tabs and preview sections that the sheet and the workflows name exist, and the theme has enough contrast |
 | `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every other reference in `pack.json` resolves, such as values, resources, rolls, entry ids, and data paths, and the other unit tests pass |
+| `npm run check:srd` | The entries in `srd/` match the SRD name lists and both PDFs. It needs `uv` |
 | `npx lorewyrm pack check-options <pack> --plugin .` | The plugin offers every class and option of a content pack |
 
-Run the first three before you open a pull request.
+Run the first four before you open a pull request.
 
 `src/pack-references.test.ts` and `src/print-layout.test.ts` compare the references with what the plugin returns for the characters in `src/test/known.ts`. Entry types are filters that content packs can extend, so a wrong type in the equipment step of a workflow is not found.
 
@@ -24,7 +25,10 @@ The unit tests read `dist/`. After a change, run `npm run build` before you call
 - Never add book text, names, lists, or images, also not in tests, commits, pull requests, and logs. The repository is public. Only SRD 5.2.1 content may be in it.
 - Use invented content for tests.
 - Do not depend on a checkout of the app repository. Everything comes from npm or from this repository.
-- Do not edit `srd/*.json` by hand.
+- `srd/*.json` is the maintained source of the entries. Edit it by hand and run `npm run check:srd`.
+- Keep one entry per line, sorted by id, with English and German text.
+- If an entry and the SRD PDF differ, the PDF wins.
+- Add an exception to `srd/exceptions.yaml` only for a difference that has to stay. `README.md` lists the fields.
 - Do not change entry ids. Stored characters refer to them.
 - Never edit the character snapshots in `migrations/fixtures/` of a released version.
 - `manifest.json` and `package.json` have the same version.

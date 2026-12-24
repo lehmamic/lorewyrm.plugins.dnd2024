@@ -8,6 +8,7 @@
     "build": "lorewyrm plugin build .",
     "typecheck": "tsc -p .",
     "test": "lorewyrm plugin test . && vitest run",
+    "check:srd": "uv run --project tools/srd --locked python -m unittest discover -s tools/srd && uv run --project tools/srd --locked python tools/srd/check.py",
     "check-options": "lorewyrm plugin build . && vitest run content-pack --reporter=verbose"
   },
   "devDependencies": {

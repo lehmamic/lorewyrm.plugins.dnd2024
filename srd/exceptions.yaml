@@ -1,0 +1,27 @@
+# Known differences between the entries, the name lists and the PDFs that stay. `npm run check:srd` reads it.
+#
+# Every exception has a check, a reason and exactly one of
+#   entry:   the id of an entry
+#   name:    '<list>/<name>' of a name list, for a name without entry
+#   pattern: a regular expression that matches the whole of such an id or '<list>/<name>'
+# `lang: en` or `lang: de` is given when the problem is one of one language.
+# The checks text, pairing and data also need `extra` and `missing`, copied from the message of the check, so that
+# any other difference in the same entry still fails. An exception that no problem needs is a problem itself.
+- check: list
+  pattern: 'features/[^/]+/\d+/(.+ Subclass|Ability Score Improvement|Epic Boon)'
+  reason: These rows of the class tables are choices of the class, not features.
+- check: list
+  name: items/Ammunition
+  reason: A heading above the kinds of ammunition, which have their own entries.
+- check: data
+  entry: dnd-2024:monster:balor
+  lang: de
+  reason: The German PDF misprints the Hit Point Dice. The English PDF and the average of 287 give 23d12+138.
+  extra: 'hpDice 23d12+161'
+  missing: 'hpDice 23d12+138'
+- check: data
+  entry: dnd-2024:monster:vampire-familiar
+  lang: de
+  reason: The German PDF misprints the Hit Point Dice. The English PDF and the average of 65 give 10d8+20.
+  extra: 'hpDice 10d8+30'
+  missing: 'hpDice 10d8+20'

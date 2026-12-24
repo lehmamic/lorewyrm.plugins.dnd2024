@@ -1,0 +1,243 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import book
+import check
+import exceptions
+from problem import Problem
+
+
+def entry(kind, slug, en, de=None, text=None, data=None, **more):
+    out = {'id': f'dnd-2024:{kind}:{slug}', 'type': kind, 'name': {'en': en, 'de': de or en}, 'data': data or {}, **more}
+    if text:
+        out['description'] = {'en': text[0], 'de': text[1]}
+    return out
+
+
+def books(*rows, text=('', '')):
+    """rows: (kind, english name, german name, english text, german text, owners, level)"""
+    out = {'en': book.Book({}, book.fold(text[0])), 'de': book.Book({}, book.fold(text[1]))}
+    for kind, en, de, en_text, de_text, *where in rows:
+        owners, level = where or ((None, None), 0)
+        for lang, name, markdown, owner in (('en', en, en_text, owners[0]), ('de', de, de_text, owners[1])):
+            out[lang].entries[book.key(kind, name, owner, level)] = book.PdfEntry(name, markdown, 1)
+    return out
+
+
+def rule(en_text='Roll 1d6.', de_text='Würfle 1W6.'):
+    return entry('rule', 'moss', 'Moss', 'Moos', (en_text, de_text))
+
+
+MOSS = books(('rule', 'Moss [Hazard]', 'Moos (Gefahr)', 'Roll 1d6.', 'Würfle 1W6.'))
+
+
+def block(lang, save='+1', hit_dice=None):
+    ac, hp, cr = check.STAT_LABELS[lang]
+    rows = '\n'.join(f'| {label} | 12 | +1 | {save} |' for label in check.ABILITIES[lang])
+    dice = hit_dice or ('2d8 + 2' if lang == 'en' else '2W8+2')
+    return f'**{ac}** 13 **Initiative** −1 (9)\n\n**{hp}** 11 ({dice})\n\n|  |  | MOD | SAVE |\n|---|---|---|---|\n' \
+           f'{rows}\n\n**{cr}** 1/4 (XP 50)'
+
+
+def monster(**data):
+    stats = {'score': 12, 'mod': 1, 'save': 1}
+    return entry('monster', 'imp', 'Imp', text=(block('en'), block('de')), data={
+        'ac': 13, 'initiative': -1, 'hp': 11, 'hpDice': '2d8+2', 'cr': 0.25,
+        'abilities': {key: dict(stats) for key in check.ABILITY_KEYS}, **data})
+
+
+def subjects(problems):
+    return [p.subject for p in problems]
+
+
+class Lists(unittest.TestCase):
+    names = {'rules': ['Moss [Hazard]'], 'features': ['Wizard/1/Spellcasting'], 'classes': ['Wizard']}
+    wizard = entry('class', 'wizard', 'Wizard', 'Magier')
+    casting = entry('feature', 'wizard-spellcasting', 'Spellcasting', data={'class': 'wizard', 'level': 1})
+
+    def test_every_name_has_an_entry_and_every_entry_a_name(self):
+        shared = entry('feature', 'spellcasting', 'Spellcasting')
+        self.assertEqual(check.check_lists([rule(), self.wizard, self.casting, shared], self.names), [])
+
+    def test_missing_and_unlisted(self):
+        other = entry('rule', 'fern', 'Fern')
+        self.assertEqual(subjects(check.check_lists([self.wizard, self.casting, other], self.names)),
+                         ['dnd-2024:rule:fern', 'rules/Moss [Hazard]'])
+
+    def test_feature_is_keyed_by_owner_and_level(self):
+        late = entry('feature', 'wizard-spellcasting', 'Spellcasting', data={'class': 'wizard', 'level': 2})
+        self.assertEqual(subjects(check.check_lists([rule(), self.wizard, late], self.names)),
+                         ['dnd-2024:feature:wizard-spellcasting', 'features/Wizard/1/Spellcasting'])
+
+    def test_split_feat_needs_all_its_lists(self):
+        feats = [entry('feat', f'magic-initiate-{c}', f'Magic Initiate ({c.title()})') for c in ('cleric', 'druid')]
+        self.assertEqual(subjects(check.check_lists(feats, {'feats': ['Magic Initiate']})), ['feats/Magic Initiate'])
+
+
+class Texts(unittest.TestCase):
+    def test_markdown_and_layout_do_not_count(self):
+        found = books(('rule', 'Moss', 'Moos', '**Roll**  1d6.\n\n| a b | c |\n|---|---|', 'Würfle 1W6.'))
+        self.assertEqual(check.check_texts([rule('Roll 1d6.\n\n| c |\n|---|\n| b a |')], found), [])
+
+    def test_changed_word_and_sign(self):
+        problem = check.check_texts([rule('Roll −1d6.')], MOSS)[0]
+        self.assertEqual((problem.check, problem.lang, problem.extra, problem.missing), ('text', 'en', '', '−'))
+        problem = check.check_texts([rule(de_text='Werfe 1W6.')], MOSS)[0]
+        self.assertEqual((problem.lang, problem.extra, problem.missing), ('de', 'Würfle', 'Werfe'))
+
+    def test_table_cells_are_counted(self):
+        found = books(('rule', 'Moss', 'Moos', '| 2 | 2 |', 'Würfle 1W6.'))
+        problem = check.check_texts([rule('| 2 | 3 |')], found)[0]
+        self.assertEqual((problem.extra, problem.missing), ('[table] 2', '[table] 3'))
+
+    def test_missing_description_broken_word_and_type_without_section(self):
+        self.assertEqual(len(check.check_texts([entry('rule', 'moss', 'Moss', 'Moos')], MOSS)), 2)
+        self.assertIn('U+00AD', check.check_texts([rule(de_text='Wür\u00adfle 1W6.')], MOSS)[0].message)
+        item = entry('item', 'rope', 'Rope', text=('A rope.', 'Ein Seil.'))
+        self.assertIn('no section', check.check_texts([item], MOSS)[0].message)
+
+
+class Names(unittest.TestCase):
+    def test_heading_without_its_category(self):
+        self.assertEqual(check.check_names([rule()], MOSS), [])
+
+    def test_wrong_german_name(self):
+        wrong = entry('rule', 'moss', 'Moss', 'Farn')
+        self.assertEqual([(p.check, p.lang) for p in check.check_names([wrong], MOSS)], [('name', 'de')])
+
+    def test_names_and_roll_labels_occur_in_the_text(self):
+        found = books(text=('a rope and a swing', 'ein Seil und ein Schwung'))
+        rope = entry('item', 'rope', 'Rope', 'Seil', rolls=[{'id': 'hit', 'label': {'en': 'Swing', 'de': 'Schwung'}}])
+        self.assertEqual(check.check_names([rope], found), [])
+        rope = entry('item', 'rope', 'Rope', 'Sei', rolls=[{'id': 'hit', 'label': {'en': 'Swung', 'de': 'Schwung'}}])
+        self.assertEqual([p.lang for p in check.check_names([rope], found)], ['de', 'en'])
+
+    def test_feature_pairs_with_its_owner_and_level(self):
+        wizard = entry('class', 'wizard', 'Wizard', 'Magier')
+        casting = entry('feature', 'wizard-spellcasting', 'Spellcasting', 'Zauberwirken',
+                        data={'class': 'wizard', 'level': 1})
+        found = books(('class', 'Wizard', 'Magier', '', ''),
+                      ('feature', 'Spellcasting', 'Zauberwirken', '', '', ('Wizard', 'Magier'), 1))
+        self.assertEqual(check.check_names([wizard, casting], found), [])
+        casting['data']['level'] = 3
+        self.assertEqual(len(check.check_names([wizard, casting], found)), 2)
+
+
+class SplitFeats(unittest.TestCase):
+    def test_name_is_the_heading_and_the_class(self):
+        cleric = entry('class', 'cleric', 'Cleric', 'Kleriker')
+        feat = entry('feat', 'magic-initiate-cleric', 'Magic Initiate (Cleric)', 'Eingeweiht (Kleriker)')
+        found = books(('class', 'Cleric', 'Kleriker', '', ''), ('feat', 'Magic Initiate', 'Eingeweiht', '', ''))
+        self.assertEqual(check.check_names([cleric, feat], found), [])
+        feat['name']['de'] = 'Eingeweiht (Druide)'
+        self.assertEqual([p.lang for p in check.check_names([cleric, feat], found)], ['de'])
+
+
+class Pairing(unittest.TestCase):
+    def test_same_dice(self):
+        self.assertEqual(check.check_pairing([rule('Roll a d6 and 2d8.', 'Würfle mit 1W6 und 2W8.')]), [])
+
+    def test_other_dice(self):
+        problem = check.check_pairing([rule(de_text='Würfle 1W8.')])[0]
+        self.assertEqual((problem.extra, problem.missing), ('1d6', '1d8'))
+
+    def test_other_head(self):
+        self.assertEqual(check.check_pairing([monster()]), [])
+        other = monster()
+        other['description']['de'] = block('de').replace('**RK** 13', '**RK** 14')
+        self.assertIn('heads differ', check.check_pairing([other])[0].message)
+
+
+class Data(unittest.TestCase):
+    def test_data_agrees_with_the_text(self):
+        self.assertEqual(check.check_data([monster()]), [])
+
+    def test_data_differs(self):
+        found = check.check_data([monster(cr=1)])
+        self.assertEqual([(p.lang, p.extra, p.missing) for p in found],
+                         [('en', 'cr 0.25', 'cr 1'), ('de', 'cr 0.25', 'cr 1')])
+
+    def test_missing_ability_row(self):
+        short = monster()
+        short['description']['de'] = block('de').replace('| Wei |', '| Wie |')
+        self.assertEqual([(p.lang, p.missing) for p in check.check_data([short])], [('de', 'wis row')])
+
+
+class Sources(unittest.TestCase):
+    def test_only_the_srd(self):
+        self.assertEqual(check.check_source([entry('rule', 'moss', 'Moss', sources=[{'source': 'srd-5-2-1'}])]), [])
+        self.assertEqual(len(check.check_source([entry('rule', 'moss', 'Moss', sources=[{'source': 'own-notes'}],
+                                                       variants=[])])), 2)
+
+    def test_references(self):
+        moss = entry('rule', 'moss', 'Moss', grants=[{'entry': 'dnd-2024:rule:moss#part'}])
+        self.assertEqual(check.check_references([moss]), [])
+        moss['grants'].append({'entry': 'dnd-2024:rule:fern'})
+        self.assertIn('dnd-2024:rule:fern', check.check_references([moss])[0].message)
+
+
+class Files(unittest.TestCase):
+    attribution = 'From the “SRD”, available at https://example.org/srd. Under the License, available at https://example.org/by.'
+    linked = 'From the "SRD", available at [example.org](https://example.org/srd). Under the [License](https://example.org/by).'
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        for lang in ('en', 'de'):
+            self.write(f'srd/sources/{lang}/a.pdf', lang)
+            self.write(f'srd/sources/{lang}/source.yaml', f'file: a.pdf\nattribution: >-\n  {self.attribution}\n'
+                                                          f'sha256: {hashlib.sha256(lang.encode()).hexdigest()}\n')
+        self.write('README.md', self.attribution)
+        self.write('srd/LICENSE.md', f'# License\n\n{self.attribution}\n')
+        self.write('pack.json', json.dumps({'attribution': {'en': self.linked}}))
+
+    def write(self, path, text):
+        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / path).write_text(text, encoding='utf-8')
+
+    def test_attribution(self):
+        self.assertEqual(check.check_attribution(self.root), [])
+        self.write('README.md', self.attribution.replace('License', 'Licence'))
+        self.assertEqual(subjects(check.check_attribution(self.root)), ['README.md'])
+
+    def test_checksum(self):
+        self.assertEqual(check.check_checksums(self.root), [])
+        self.write('srd/sources/de/a.pdf', 'other')
+        self.assertEqual(subjects(check.check_checksums(self.root)), ['srd/sources/de/a.pdf'])
+
+
+class Exceptions(unittest.TestCase):
+    problem = Problem('text', 'dnd-2024:rule:moss', 'en', 'differs', 'a', '')
+    pinned = "- {check: text, entry: 'dnd-2024:rule:moss', lang: en, reason: r, extra: a, missing: ''}"
+
+    def apply(self, text, *problems):
+        rules, broken = exceptions.parse(text)
+        return broken + exceptions.apply(list(problems), rules)
+
+    def test_used(self):
+        self.assertEqual(self.apply(self.pinned, self.problem), [])
+        rows = "- {check: list, pattern: 'features/.+/Epic Boon', reason: r}"
+        self.assertEqual(self.apply(rows, Problem('list', 'features/Bard/19/Epic Boon', None, 'm')), [])
+
+    def test_unused(self):
+        self.assertEqual([p.check for p in self.apply(self.pinned)], ['exception'])
+
+    def test_difference_changed(self):
+        changed = Problem('text', 'dnd-2024:rule:moss', 'en', 'differs', 'a b', '')
+        self.assertEqual([p.check for p in self.apply(self.pinned, changed)], ['text', 'exception'])
+
+    def test_malformed(self):
+        for item in ('{check: list, name: a}', '{check: lists, name: a, reason: r}',
+                     '{check: list, name: a, reason: r, note: x}', '{check: list, reason: r}',
+                     '{check: list, name: a, entry: b, reason: r}', '{check: text, entry: a, reason: r}',
+                     '{check: list, name: a, reason: r, extra: x}'):
+            with self.subTest(item):
+                self.assertEqual([p.check for p in self.apply(f'- {item}')], ['exception'])
+
+
+if __name__ == '__main__':
+    unittest.main()
