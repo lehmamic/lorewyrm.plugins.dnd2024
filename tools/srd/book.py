@@ -1,4 +1,3 @@
-"""One SRD PDF as the check needs it: every entry by its key, and the running text."""
 import re
 from dataclasses import dataclass
 
@@ -26,7 +25,6 @@ class Book:
 
 
 def name_key(name):
-    """A name apart from case, quote style and the bracketed category of the rules."""
     return fold(CATEGORY.sub('', name))
 
 

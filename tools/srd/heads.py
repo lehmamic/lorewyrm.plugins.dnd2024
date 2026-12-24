@@ -1,4 +1,3 @@
-"""What the English and the German text of one entry share: their dice, and the head of a spell, monster or item."""
 import re
 
 DICE = {'en': re.compile(r'(?<!\w)(\d*)[dD](\d+)'), 'de': re.compile(r'(?<!\w)(\d*)W(\d+)')}

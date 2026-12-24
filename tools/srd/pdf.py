@@ -145,7 +145,6 @@ def take_wide_tables(lines):
 
 
 def segment(lines, lang):
-    """Entries per kind. Headings that wrap onto a second line are joined."""
     markers = SECTIONS[lang]
     kind, current, out = None, None, []
     lines, tables = take_wide_tables(lines)
@@ -173,7 +172,6 @@ def segment(lines, lang):
     return out
 
 
-# ---------------------------------------------------------------- Markdown
 def styled(spans):
     out, run, style = [], [], None
     for s in spans + [None]:

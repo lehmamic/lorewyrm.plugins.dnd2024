@@ -1,4 +1,3 @@
-"""Known differences from srd/exceptions.yaml. An exception that no problem needs is a problem itself."""
 import re
 from dataclasses import dataclass
 

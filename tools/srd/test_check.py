@@ -18,7 +18,6 @@ def entry(kind, slug, en, de=None, text=None, data=None, **more):
 
 
 def books(*rows, text=('', '')):
-    """rows: (kind, english name, german name, english text, german text, owners, level)"""
     out = {'en': book.Book({}, book.fold(text[0])), 'de': book.Book({}, book.fold(text[1]))}
     for kind, en, de, en_text, de_text, *where in rows:
         owners, level = where or ((None, None), 0)

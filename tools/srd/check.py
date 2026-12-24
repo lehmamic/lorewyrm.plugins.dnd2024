@@ -1,4 +1,3 @@
-"""Proves that srd/*.json matches the name lists and the official PDFs in srd/sources/. Run: npm run check:srd."""
 import difflib
 import hashlib
 import json
@@ -21,9 +20,7 @@ LISTS = {'spells': 'spell', 'monsters': 'monster', 'magicItems': 'magic-item', '
          'features': 'feature', 'subclasses': 'subclass', 'backgrounds': 'background', 'species': 'species',
          'feats': 'feat', 'skills': 'skill', 'tools': 'tool', 'weapons': 'weapon', 'armor': 'armor', 'items': 'item',
          'languages': 'language'}
-# Proficiencies are no SRD entries but our own groupings, so no list and no name check covers them.
 UNLISTED_TYPES = ('proficiency',)
-# Feats that the plugin splits into one entry per spell list: PDF heading -> classes of the lists.
 SPLIT_FEATS = {'Magic Initiate': ('cleric', 'druid', 'wizard')}
 ENTRY_ID = re.compile(r'^dnd-2024:[a-z0-9-]+:[a-z0-9-]+$')
 REFERENCE = re.compile(r'dnd-2024:[a-z0-9-]+:[^\s"\'#:,;)\]]+')
@@ -53,7 +50,6 @@ def slug(entry):
 
 
 def is_shared_feature(entry):
-    """The one entry that the class features of the same name stand for, such as the spellcasting of any class."""
     return entry['type'] == 'feature' and not entry.get('data', {}).get('class') and 'description' not in entry
 
 
@@ -77,7 +73,6 @@ def owner_of(entry, by_id, lang):
 
 
 def pdf_key(entry, lang, by_id):
-    """The key of the PDF entry of the same name (and owner and level for a feature), None without a name."""
     name = text_of(entry, 'name', lang)
     if name is None:
         return None
@@ -299,7 +294,6 @@ def number(text):
 
 
 def stats(markdown, lang):
-    """The numbers of a stat block as the text states them."""
     armor, points, challenge = STAT_LABELS[lang]
 
     def find(pattern):

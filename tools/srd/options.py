@@ -173,7 +173,6 @@ def parse(lines, lang):
 
 
 def listed(lines, kind_of):
-    """12 pt entries below 14 pt sections."""
     out, kind, current = [], None, None
     for line in lines:
         text = squash(line.text)
@@ -269,7 +268,6 @@ def traits_table(lines):
 
 
 def with_headings(lines):
-    """Markdown of the lines; headings inside an entry (in a class or a species) become Markdown headings."""
     blocks, part = [], []
     for line in lines + [None]:
         if line is None or is_head(line, 14) or is_head(line, 12):
