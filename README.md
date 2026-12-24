@@ -1,6 +1,6 @@
 # D&D 2024 for Lorewyrm
 
-This is the rule plugin `dnd-2024` for [Lorewyrm](https://github.com/lehmamic/lorewyrm). It holds the whole SRD 5.2.1 (System Reference Document) in English and German, and the code that creates characters, levels them up, derives their stats, and resolves their rolls.
+This is the rule plugin `dnd-2024` for [Lorewyrm](https://github.com/lehmamic/lorewyrm). It holds the SRD 5.2.1 (System Reference Document) in English and German, with the known gaps in `srd/exceptions.yaml`, and the code that creates characters, levels them up, derives their stats, and resolves their rolls.
 
 The plugin is built and tested with [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) and [`@lorewyrm/cli`](https://www.npmjs.com/package/@lorewyrm/cli) from npm.
 
