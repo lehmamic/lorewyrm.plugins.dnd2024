@@ -72,6 +72,68 @@ const tearsOf = (table: Table): string[] => {
   return [...new Set(tears)].map((tear) => `${table.place}: ${tear} below | ${head.join(' | ')} |`);
 };
 
+const paragraphsOf = (markdown: string) => markdown.split(/\n{2,}/);
+const isProse = (line: string) => !/^([#|>]|- |\d+\. )/.test(line);
+const isEmphasisAlone = (paragraph: string) => /^(\*{1,3})[^*]+\1$/.test(paragraph);
+const isLabelled = (paragraph: string) => /^\*\*[^*]+\*\*/.test(paragraph);
+const isLabelAlone = (paragraph: string) => /^\*{3}[^*]+[:.]\*{3}$/.test(paragraph);
+const isEnded = (paragraph: string) => /[.!?:…][*”“"’)\]]*$/.test(paragraph.replace(link, '$1'));
+const endsInLabel = (paragraph: string) => /\s\*[^*]+:\*$/.test(paragraph);
+const isContinuation = (paragraph: string) => /^[*„“(]*\p{Ll}/u.test(paragraph.replace(link, '$1'));
+
+const tornParagraphsOf = (markdown: string) =>
+  paragraphsOf(markdown).flatMap((paragraph, index, all) => {
+    const next = all[index + 1];
+    if (!next || !isProse(paragraph.split('\n').at(-1) ?? '') || !isProse(next)) return [];
+    const whole = isEnded(paragraph) || isEmphasisAlone(paragraph) || isLabelled(paragraph);
+    const torn = !whole || endsInLabel(paragraph) || isLabelAlone(paragraph) || isContinuation(next);
+    return torn ? [`${paragraph.slice(-40)} || ${next.slice(0, 40)}`] : [];
+  });
+
+const stemOf = {
+  en: (word: string) =>
+    word
+      .replace(/ies$/, 'y')
+      .replace(/(?<=[lr])ves$/, 'f')
+      .replace(/(?<=ss|sh|ch|x)es$/, '')
+      .replace(/(?<!s)s$/, ''),
+  de: (word: string) => word.normalize('NFD').replace(/\u0308/g, '').replace(/(?<=.{3})(?:e[nrsm]?|n|s)$/, ''),
+};
+type Locale = keyof typeof stemOf;
+
+const stemsOf = (locale: Locale, name: string) =>
+  name.toLowerCase().split(/[\s-]+/).map((word) => stemOf[locale](word.replace(/[.,:]$/, ''))).join(' ');
+
+const namesOf = (locale: Locale, types: readonly string[]) =>
+  new Set(srdPack.entries.filter(({ type }) => types.includes(type)).map(({ name }) => stemsOf(locale, name[locale] ?? '')));
+
+const emphasised = [
+  { pattern: /(?<!\*)\*\*(?!\*)([^*]+)\*\*(?!\*)/g, types: ['monster'] },
+  { pattern: /(?<![*\\])\*(?![\s*])([^*]+)\*(?!\*)/g, types: ['spell', 'magic-item'] },
+];
+
+const unlinkedMentionsIn = (locale: Locale, markdown: string) => {
+  const named = emphasised.map(({ pattern, types }) => ({ pattern, names: namesOf(locale, types) }));
+  const open: string[] = [];
+  return markdown.split('\n').flatMap((line) => {
+    const [, marks, heading] = /^(#+) (.+)/.exec(line) ?? [];
+    if (marks && heading) {
+      open.length = marks.length;
+      open[marks.length - 1] = ` ${stemsOf(locale, heading)} `;
+      return [];
+    }
+    return named.flatMap(({ pattern, names }) =>
+      [...line.matchAll(pattern)].flatMap(([, text = '']) => {
+        if (text.includes('](')) return [];
+        const parts = [text, ...text.split(/, | (?:and|or|und|oder) /)].map((part) => stemsOf(locale, part));
+        const mentions = /^\+\d |\s\+\d$/.test(text) || parts.some((part) => names.has(part));
+        const isOwn = parts.some((part) => open.some((heading) => heading?.includes(` ${part} `)));
+        return mentions && !isOwn ? [text] : [];
+      }),
+    );
+  });
+};
+
 const textsWith = (pattern: RegExp) => texts.filter(({ markdown }) => pattern.test(markdown)).map(({ path }) => path);
 
 describe('the book of the built SRD pack', () => {
@@ -190,5 +252,50 @@ describe('the book of the built SRD pack', () => {
     ['a wrapped head', '| Moss | Known |\n|---|---|\n| Level | Forms |\n| 1 | 2 |\n| 2 | 3 |', ['the head goes on in the first row']],
   ])('sees in a table %s', (_, markdown, tears) => {
     expect(tablesOf('here', markdown).flatMap(tearsOf)).toEqual(tears.map((tear) => expect.stringContaining(tear)));
+  });
+
+  it('has every list of the PDF as a Markdown list', () => {
+    expect(textsWith(/•/)).toEqual([]);
+  });
+
+  it('has no line of a table without its head', () => {
+    const headless = texts.flatMap(({ path, markdown }) =>
+      (markdown.match(/(?:^\|.*(?:\n|$))+/gm) ?? [])
+        .filter((table) => !/^\|.*\n\|(?:\s*:?-+:?\s*\|)+(?:\n|$)/.test(table))
+        .map((table) => `${path}: ${table.slice(0, 60)}`),
+    );
+
+    expect(headless).toEqual([]);
+  });
+
+  it('has no paragraph torn in the middle of a phrase', () => {
+    expect(
+      texts.flatMap(({ path, markdown }) => tornParagraphsOf(markdown).map((torn) => `${path}: ${torn}`)),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['two sentences', 'Moss grows.\n\nIt sleeps.', 0],
+    ['a line of stats', '**Size** Small\n\n**Speed** 5 ft.', 0],
+    ['a line in italics', '*Tiny Moss*\n\nIt sleeps.', 0],
+    ['a formula', '**Moss bonus** = 3 + size\n\nIt sleeps.', 0],
+    ['a list', 'Moss eats:\n\n- stones\n\nIt sleeps.', 0],
+    ['a list right below its intro', 'Moss eats:\n- stones\n\nIt sleeps.', 0],
+    ['a phrase in two', 'Moss grows in\n\nCaves.', 1],
+    ['a phrase after a colon', 'It lasts longer:\n\nwith a slot of level 3.', 1],
+    ['a label and its text', '***Bite (moss only):***\n\nIt hurts.', 1],
+    ['a label in the text and its text', 'Moss bites. *Hit:*\n\nIt hurts.', 1],
+  ])('sees in %s the torn paragraphs', (_, markdown, count) => {
+    expect(tornParagraphsOf(markdown)).toHaveLength(count);
+  });
+
+  it('links every emphasised name of a monster, spell, or magic item, also in the plural or inflected', () => {
+    const missing = sections.flatMap(({ path, text }) =>
+      (['en', 'de'] as const).flatMap((locale) =>
+        unlinkedMentionsIn(locale, text[locale] ?? '').map((mention) => `${path} (${locale}): ${mention}`),
+      ),
+    );
+
+    expect(missing).toEqual([]);
   });
 });

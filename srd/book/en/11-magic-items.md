@@ -151,11 +151,15 @@ Magic items often have charges or properties that recharge at the next dawn or s
 
 ## Cursed Items {#cursed-items}
 
-A magic item’s description specifies whether it bears a curse. Most methods of identifying items, including the *Identify* spell, fail to reveal such a curse. Attunement to a cursed item can’t be ended voluntarily unless the curse is broken first, such as with a *Remove Curse* spell.
+A magic item’s description specifies whether it bears a curse. Most methods of identifying items, including the *Identify* spell, fail to reveal such a curse.
+
+Attunement to a cursed item can’t be ended voluntarily unless the curse is broken first, such as with a *Remove Curse* spell.
 
 ## Magic Item Resilience {#magic-item-resilience}
 
-A magic item is at least as durable as a nonmagical item of its kind. Most magic items, other than Potions and Scrolls, have Resistance to all damage. An Artifact can be destroyed only in some special way. Otherwise, it is impervious to damage. Learning how to destroy an Artifact usually requires research or the completion of a quest.
+A magic item is at least as durable as a nonmagical item of its kind. Most magic items, other than Potions and Scrolls, have Resistance to all damage.
+
+An Artifact can be destroyed only in some special way. Otherwise, it is impervious to damage. Learning how to destroy an Artifact usually requires research or the completion of a quest.
 
 ## Crafting Magic Items {#crafting-magic-items}
 

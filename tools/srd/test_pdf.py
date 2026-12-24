@@ -4,8 +4,16 @@ from itertools import accumulate, pairwise
 import pdf
 
 
-def line(y, *spans):
-    return pdf.Line(1, 0, y, [pdf.Span(t, f, 10.0, x, x + 5 * len(t)) for t, f, x in spans])
+LEFT, RIGHT = 63, 313
+
+
+def line(y, *spans, col=0):
+    edge = (LEFT, RIGHT)[col]
+    return pdf.Line(1, col, y, [pdf.Span(t, f, 10.0, edge + x, edge + x + 5 * len(t)) for t, f, x in spans])
+
+
+def text(*rows, col=0):
+    return [line(12 * i, (words, 'Cambria', x), col=col) for i, (x, words) in enumerate(rows)]
 
 
 class Markdown(unittest.TestCase):
@@ -25,6 +33,52 @@ class Markdown(unittest.TestCase):
         lines = [line(10, ('Senses', 'Optima-Bold', 0), ('Mossfeel 30 ft.;', 'Optima-Regular', 35)),
                  line(22, ('Passive Mosswit 11', 'Optima-Regular', 8))]
         self.assertEqual(pdf.lines_to_markdown(lines), '**Senses** Mossfeel 30 ft.; Passive Mosswit 11')
+
+    def test_short_line_does_not_end_a_paragraph(self):
+        lines = text((0, 'The moss sees everything in the wide cave.'), (0, 'It sleeps.'), (0, 'Spores wake it.'))
+        self.assertEqual(pdf.lines_to_markdown(lines),
+                         'The moss sees everything in the wide cave. It sleeps. Spores wake it.')
+
+    def test_indented_line_starts_a_paragraph(self):
+        lines = text((0, 'The moss sleeps in'), (0, 'the cave.'), (8, 'Spores wake it.'), (8, 'It grows.'))
+        self.assertEqual(pdf.lines_to_markdown(lines), 'The moss sleeps in the cave.\n\nSpores wake it.\n\nIt grows.')
+
+    def test_space_in_front_of_a_line_indents_it(self):
+        def spaced(y, words):
+            starts = [LEFT, LEFT + 8, *(LEFT + 8 + 5 * i for i in range(1, len(words)))]
+            return pdf.Line(1, 0, y, [pdf.Span(' ' + words, 'Cambria', 10.0, LEFT, starts[-1] + 5,
+                                               tuple((x, x + 5) for x in starts))])
+        self.assertEqual(pdf.lines_to_markdown([*text((0, 'The moss sleeps.')), spaced(12, 'Spores wake it.')]),
+                         'The moss sleeps.\n\nSpores wake it.')
+
+    def test_hanging_text_of_a_label_is_one_paragraph(self):
+        label = line(0, ('Grey Moss.', 'Cambria-Bold', 0), ('It sleeps.', 'Cambria', 60))
+        hanging = [line(12, ('It wakes.', 'Cambria', 8)), line(24, ('It grows.', 'Cambria', 8))]
+        self.assertEqual(pdf.lines_to_markdown([label, *hanging]), '**Grey Moss.** It sleeps. It wakes. It grows.')
+        after = text((0, 'The cave is'), (0, 'wet.'), col=1)
+        self.assertEqual(pdf.lines_to_markdown([label, *hanging, *after]),
+                         '**Grey Moss.** It sleeps. It wakes. It grows.\n\nThe cave is wet.')
+
+    def test_bold_name_at_the_start_of_a_line_is_no_label(self):
+        lines = [line(0, ('Bite.', 'Optima-BoldItalic', 0), ('The victim rises as a', 'Optima-Regular', 30)),
+                 line(12, ('Moss Shade', 'Optima-Bold', 0), ('at dusk.', 'Optima-Regular', 60))]
+        self.assertEqual(pdf.lines_to_markdown(lines), '***Bite.*** The victim rises as a **Moss Shade** at dusk.')
+
+    def test_bold_name_after_a_colon_is_no_label(self):
+        lines = [line(0, ('Choose a shape:', 'Cambria', 0)),
+                 line(12, ('Moss Shade', 'Cambria-Bold', 0), ('or stone.', 'Cambria', 60)),
+                 line(24, ('Size.', 'Cambria-Bold', 0), ('It is small.', 'Cambria', 60))]
+        self.assertEqual(pdf.lines_to_markdown(lines), 'Choose a shape: **Moss Shade** or stone.\n\n**Size.** It is small.')
+
+    def test_labels_of_stats_start_a_line(self):
+        lines = [line(0, ('HP', 'Optima-Bold', 0), ('7', 'Optima-Regular', 30)),
+                 line(12, ('Speed', 'Optima-Bold', 0), ('5 ft.', 'Optima-Regular', 60))]
+        self.assertEqual(pdf.lines_to_markdown(lines), '**HP** 7\n\n**Speed** 5 ft.')
+
+    def test_each_bullet_is_a_paragraph_with_hanging_text(self):
+        lines = text((0, 'The moss eats:'), (0, '• Stones'), (0, '• Wet leaves.'), (11, 'It likes them.'), (0, 'It sleeps.'))
+        self.assertEqual(pdf.lines_to_markdown(lines),
+                         'The moss eats:\n\n• Stones\n\n• Wet leaves. It likes them.\n\nIt sleeps.')
 
     def test_ability_rows_become_a_table(self):
         lines = [pdf.Line(1, 0, 10, [pdf.Span('S', 'GillSans-SemiBold-SC700', 9.8, 0, 5),

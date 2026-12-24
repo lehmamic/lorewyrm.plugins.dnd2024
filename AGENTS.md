@@ -32,7 +32,7 @@ The unit tests read `dist/`. After a change, run `npm run build` before you call
 - `srd/entries/*.json` is the maintained source of the entries. Edit it by hand and run `npm run check:srd`.
 - `srd/book/<lang>/*.md` is the maintained source of the book. Never write the description of an entry there, use `{{entry <id>}}` or `{{text <id>}}`. `README.md` describes the format.
 - Change the English and the German chapter together. Do not change section ids: links lead to them.
-- `npm run check:srd` compares the table cells of a chapter as a set. Look at the PDF page when you change a table, a list, or a paragraph break of the book.
+- `npm run check:srd` compares the table cells of a chapter as a set, and the paragraphs only in the descriptions of the entries. Look at the PDF page when you change a table, a list, or a paragraph break of the book.
 - Keep one entry per line, sorted by id, with English and German text.
 - If an entry and the SRD PDF differ, the PDF wins.
 - Add an exception to `srd/exceptions.yaml` only for a difference that has to stay. `README.md` lists the fields.

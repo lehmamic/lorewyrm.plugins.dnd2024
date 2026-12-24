@@ -502,9 +502,7 @@ Eine Kreatur, die in die Grube stürzt, landet auf dem Boden und erleidet 3 (1W6
 
 ***Entdecken und entschärfen:*** Eine Kreatur kann als Studieren-Aktion den Bodenabschnitt mit der Abdeckung untersuchen und einen SG-15-Intelligenzwurf (Nachforschungen) ausführen. Bei einem Erfolg entdeckt sie die Fallgrube. Wenn die verborgene Fallgrube entdeckt wurde, kann ein Nagel oder ein ähnliches Objekt zwischen Abdeckung und Boden verkeilt werden, sodass sich die Abdeckung nicht mehr öffnen und daher gefahrlos überquert werden kann. Die Abdeckung kann auch mithilfe des Zaubers *Arkanes Schloss* oder ähnlicher Magie geschlossen gehalten werden.
 
-***Entkommen:*** Eine Kreatur benötigt eine Kletterbewegungsrate, Kletterausrüstung oder Magie wie den Zauber *Spinnenklettern*, um die glatten Wände der Fallgrube zu erklimmen.
-
-Du kannst es einfacher machen, aus der Grube zu entkommen, indem du die Wände mit Rissen versiehst, in denen eine Kreatur Halt mit Händen und Füßen finden kann.
+***Entkommen:*** Eine Kreatur benötigt eine Kletterbewegungsrate, Kletterausrüstung oder Magie wie den Zauber *Spinnenklettern*, um die glatten Wände der Fallgrube zu erklimmen. Du kannst es einfacher machen, aus der Grube zu entkommen, indem du die Wände mit Rissen versiehst, in denen eine Kreatur Halt mit Händen und Füßen finden kann.
 
 ***Auf höheren Stufen:*** Du kannst die Falle für höhere Stufen hochskalieren, indem du die Grube tiefer machst und den Schaden erhöhst wie in der folgenden Tabelle dargestellt:
 
@@ -528,9 +526,7 @@ Eine Kreatur, die in die Grube stürzt, erleidet 3 (1W6) Wuchtschaden durch den
 
 ***Entdecken und entschärfen:*** Eine Kreatur kann als Studieren-Aktion den Bodenabschnitt mit der Abdeckung untersuchen und einen SG-15-Intelligenzwurf (Nachforschungen) ausführen. Bei einem Erfolg entdeckt sie die Fallgrube. Wenn die Grube entdeckt wurde, kann ein Nagel oder ein ähnliches Objekt zwischen Abdeckung und Boden verkeilt werden, sodass sich die Abdeckung nicht mehr öffnen und daher gefahrlos überquert werden kann. Die Abdeckung kann auch mithilfe des Zaubers *Arkanes Schloss* oder ähnlicher Magie geschlossen gehalten werden.
 
-***Entkommen:*** Eine Kreatur benötigt eine Kletterbewegungsrate, Kletterausrüstung oder Magie wie den Zauber *Spinnenklettern*, um die glatten Wände der Fallgrube zu erklimmen.
-
-Du kannst es einfacher machen, aus der Grube zu entkommen, indem du die Wände mit Rissen versiehst, in denen eine Kreatur Halt mit Händen und Füßen finden kann.
+***Entkommen:*** Eine Kreatur benötigt eine Kletterbewegungsrate, Kletterausrüstung oder Magie wie den Zauber *Spinnenklettern*, um die glatten Wände der Fallgrube zu erklimmen. Du kannst es einfacher machen, aus der Grube zu entkommen, indem du die Wände mit Rissen versiehst, in denen eine Kreatur Halt mit Händen und Füßen finden kann.
 
 ***Auf höheren Stufen:*** Du kannst die Falle für höhere Stufen hochskalieren, indem du die Grube tiefer machst und den Schaden erhöhst wie in der folgenden Tabelle dargestellt:
 

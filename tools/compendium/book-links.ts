@@ -310,16 +310,18 @@ export function createLinker({
     });
   }
 
-  function italicCandidates(span: Span): Candidate[] {
-    if (/[.:]$/.test(span.text)) return [];
+  function italicCandidates(span: Span, line: string): Candidate[] {
+    const endsSentence = span.text.endsWith('.') && /\p{L}\s\*$/u.test(line.slice(0, span.start));
+    if (/[.:]$/.test(span.text) && !endsSentence) return [];
     const match = (part: Span): Candidate | undefined => {
-      const short = { start: part.start, text: part.text.replace(trailingParenthesis, '') };
+      const name = part.text.replace(/\.$/, '');
+      const short = { start: part.start, text: name.replace(trailingParenthesis, '') };
       for (const [rule, type] of [
         ['spell', 'spell'],
         ['magic-item', 'magic-item'],
         ['item', 'item'],
       ] as const) {
-        const found = entryCandidate(rule, part, [type]) ?? entryCandidate(rule, short, [type]);
+        const found = namedCandidate(rule, part, name, [type]) ?? entryCandidate(rule, short, [type]);
         if (found) return found;
       }
       return undefined;
@@ -610,7 +612,7 @@ export function createLinker({
 
       const category = line.startsWith('|') && cells(line).filter(({ text }) => text).length === 1;
       candidates.push(
-        ...(category ? [] : italic.flatMap(italicCandidates)),
+        ...(category ? [] : italic.flatMap((span) => italicCandidates(span, line))),
         ...bold.flatMap(boldCandidates),
         ...conditionCandidates(line, running),
         ...announcedSpellCandidates(running),

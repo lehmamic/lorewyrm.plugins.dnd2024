@@ -92,10 +92,10 @@ def sidebar(lines, i):
     while lines[j].font.endswith('Bold-SC700'):
         title += ' ' + lines[j].text
         j += 1
-    edge, paragraphs = lines[i].spans[0].x0, []
+    edge, paragraphs = lines[i].x0, []
     while j < len(lines) and lines[j].font.startswith('GillSans') and lines[j].size < 9.3 \
             and (lines[j].page, lines[j].col) == (lines[i].page, lines[i].col):
-        if not paragraphs or lines[j].spans[0].x0 - edge > 4:
+        if not paragraphs or lines[j].x0 - edge > 4:
             paragraphs.append([])
         paragraphs[-1].append(pdf.styled(lines[j].spans))
         j += 1

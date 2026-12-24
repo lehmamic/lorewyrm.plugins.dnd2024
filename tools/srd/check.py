@@ -187,6 +187,25 @@ def difference(entry_text, pdf_text):
     return ' … '.join(extra), ' … '.join(missing)
 
 
+def paragraphs(markdown):
+    """{number of words before it: (whether it is an item of a list, its first words)} of each paragraph of the running text"""
+    found, prose = {}, tokens(markdown)[0]
+    start = 0
+    for paragraph in re.split(r'\n\s*\n|\n(?=- )', markdown):
+        if words := tokens(paragraph)[0]:
+            found[start] = paragraph.startswith('- '), joined(prose[start:start + 5])
+            start += len(words)
+    return found
+
+
+def paragraph_difference(entry_text, pdf_text):
+    """Like `difference`, for texts with the same words. The PDF prints some lists in columns without bullets."""
+    ours, theirs = paragraphs(entry_text), paragraphs(pdf_text)
+    extra = [words for at, (item, words) in theirs.items() if at not in ours or item and not ours[at][0]]
+    missing = [words for at, (item, words) in ours.items() if at not in theirs and not item]
+    return (' … '.join(extra), ' … '.join(missing)) if extra or missing else None
+
+
 def strings(value):
     if isinstance(value, str):
         yield value
@@ -220,6 +239,9 @@ def check_texts(entries, books):
             if found and (diff := difference(text, found.markdown)):
                 problems.append(Problem('text', entry['id'], lang,
                                         f'the description differs from page {found.page} of the PDF', *diff))
+            elif found and (diff := paragraph_difference(text, found.markdown)):
+                problems.append(Problem('text', entry['id'], lang,
+                                        f'the paragraphs or list items differ from page {found.page} of the PDF', *diff))
     return problems
 
 

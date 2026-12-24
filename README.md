@@ -211,13 +211,15 @@ A link that you write by hand stays as it is. `srd/book/aliases.json` holds the 
 | `plain` | Titles after "see" that stay plain text, each with a reason |
 | `chapters` | Titles that mean the chapter although a rule has the same name, each with a reason |
 
-A title after "see" that leads nowhere stops the build, and so does an alias that nothing uses.
+A title after "see" that leads nowhere stops the build, and so does an alias that nothing uses. `npm test` fails when the name of a monster in bold, or of a spell or magic item in italics, has no link outside its own entry, also in the plural or inflected. Add the form to `names`.
 
 ### Check the book
 
 `npm run check:srd` compares the built book with both PDFs: the chapters, the order of the headings, the words of the text, the cells of the tables, and that every description of an entry is there. It reports the chapter or the section, and the language. An exception in `srd/exceptions.yaml` has the check `book`, and the place from the message as its `name`.
 
-The check does not see everything. It compares the table cells of a chapter as a set, so look at the page when you change a table, a list, or a paragraph break.
+In the descriptions of the entries, the check also compares the paragraphs and the list items with the pages.
+
+The check does not see everything. It compares the table cells of a chapter as a set, and it does not compare the paragraphs of the chapter files, so look at the page when you change a table, a list, or a paragraph break.
 
 ## Rule for contributions: never book text
 

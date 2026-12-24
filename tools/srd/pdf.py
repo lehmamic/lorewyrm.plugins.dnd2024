@@ -15,6 +15,9 @@ SECTIONS = {
 }
 ENTRY_SIZE = {'spell': 12.0, 'rule': 12.0, 'magic-item': 12.0, 'monster': 14.8}
 FOOTER_Y = 750
+# Where the text of the left and the right column starts on every page. A line that starts further right is indented.
+COLUMN_X = (63, 313)
+INDENT = 4
 # A table across both columns lands where the page has room, inside another entry: caption -> its entry.
 WIDE_TABLES = {'Apparatus of the Crab Levers': 'Apparatus of the Crab',
                'Hebel des Apparats der Krabbe': 'Apparat der Krabbe'}
@@ -74,6 +77,15 @@ class Line:
     @property
     def size(self):
         return max(s.size for s in self.spans)
+
+    @property
+    def x0(self):
+        """Where the first word starts: the English PDF indents a paragraph with a space."""
+        return next((x0 for s in self.spans for x0, _, text in s.words() if text.strip()), self.spans[0].x0)
+
+    @property
+    def depth(self):
+        return self.x0 - COLUMN_X[self.col]
 
     @property
     def font(self):
@@ -250,6 +262,15 @@ def is_label_line(line):
         and line.size < 10.5
 
 
+def is_name(line):
+    """Bold text in a sentence, such as the name of a monster. A label ends with a sign."""
+    return line.font == 'Cambria-Bold' and re.match(r'\*\*[^*]*[^*.:]\*\*', styled(line.spans)) is not None
+
+
+def is_stat(text):
+    return re.match(r'\*\*(?!\*)', text) is not None
+
+
 def table_cells(line):
     cells, cur = [], [line.spans[0]]
     for s in line.spans[1:]:
@@ -402,11 +423,7 @@ def footnotes(lines):
 def lines_to_markdown(lines, hanging=False):
     """`hanging`: an indented line after a label line continues the label."""
     blocks, para, abilities, table, notes, prev = [], [], [], [], [], None
-    margin, right = {}, {}
-    for line in lines:
-        key = (line.page, line.col)
-        margin[key] = min(margin.get(key, line.spans[0].x0), line.spans[0].x0)
-        right[key] = max(right.get(key, line.spans[-1].x1), line.spans[-1].x1)
+    text_depth, hangs = 0, False
 
     def flush():
         nonlocal para, abilities, table, notes
@@ -461,17 +478,20 @@ def lines_to_markdown(lines, hanging=False):
         if abilities or table:
             flush()
         gap = (line.y - prev.y) if prev is not None and prev.page == line.page and prev.col == line.col else 0
-        run_in = line.spans[0].bold and bool(para) and (re.search(r'[.:)!?]\W*$', para[-1]) is not None or (
-            line.spans[0].font.startswith('Optima-Bold') and not line.spans[0].italic))
-        ended = bool(para) and re.search(r'[.:!?”][^\w;]*$', para[-1]) is not None
-        short = prev is not None and prev.page == line.page and prev.col == line.col \
-            and right[(prev.page, prev.col)] - prev.spans[-1].x1 > 30
-        indent = ended and (line.spans[0].x0 - margin[(line.page, line.col)] > 4 or short)
+        first = line.spans[0]
+        run_in = first.bold and bool(para) and (
+            re.search(r'[.:)!?]\W*$', para[-1]) is not None and not is_name(line)
+            or first.font.startswith('Optima-Bold') and not first.italic and is_stat(para[0]))
+        bullet = text.startswith('•')
+        if hangs and len(para) == 1:
+            text_depth = line.depth
+        indent = abs(line.depth - text_depth) > INDENT
         new = not para or is_label_line(line) or (prev is not None and is_label_line(prev) and not (
                 hanging and prev.col == line.col and line.spans[0].x0 - prev.spans[0].x0 > 4)) \
-            or gap > 1.55 * line.size or run_in or indent
+            or gap > 1.55 * line.size or run_in or bullet or indent
         if new:
             flush()
+            text_depth, hangs = 0, bullet or line.spans[0].bold and line.depth < INDENT
         para.append(styled(line.spans))
         prev = line
     flush()

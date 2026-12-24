@@ -87,6 +87,15 @@ describe('italic spans', () => {
     );
   });
 
+  it('links a name that ends the sentence inside the italics, but no label', () => {
+    expect(linked('en', 'It ends with *Mist Hop.* Then rest.')).toBe(
+      'It ends with *[Mist Hop.](entry:test:spell:mist-hop)* Then rest.',
+    );
+    for (const label of ['*Mist Hop.* It ends.', '- *Mist Hop.* It ends.', 'It ends. *Mist Hop:* Then rest.']) {
+      expect(linked('en', label)).toBe(label);
+    }
+  });
+
   it('leaves labels, unknown names, and lists with an unknown name', () => {
     const text = '***Mist Hop.*** *Glimmer.* *Ward:* *Glimmer, or else* **Glimmer**';
     expect(linked('en', text)).toBe(text);

@@ -64,7 +64,7 @@ class Floats(unittest.TestCase):
         page = Page().head('Classes', 24).head('Wizard', 18).head('Wizard Class Features', 14) \
             .head('Level 1: Spellcasting', 12).add('You cast.').head('Level 1: Arcane Recovery', 12).add('You recover') \
             .add('Expanding and Replacing a Spellbook', 11, 'GillSans-Bold-SC700', 70) \
-            .add('You may find spells', 9, SMALL, 70).add('and copy them.', 9, SMALL, 70).add('magic quickly.', col=1)
+            .add('You may find spells', 9, SMALL, 70).add('and copy them.', 9, SMALL, 70).add('magic quickly.', x=313, col=1)
         found = parse(page)
         self.assertEqual(found['feature', 'Arcane Recovery'].markdown, 'You recover magic quickly.')
         self.assertTrue(found['feature', 'Spellcasting'].markdown.endswith('You may find spells and copy them.'))
