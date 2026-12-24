@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { StatblockData } from '@dm-tool/system-api';
-import { createTestHostApi } from '@dm-tool/system-api/testing';
+import type { StatblockData } from '@lorewyrm/plugin-api';
+import { createTestHostApi } from '@lorewyrm/plugin-api/testing';
 
 import { describeStatblock } from './describe-statblock';
 import { readStatblock } from './read-statblock';

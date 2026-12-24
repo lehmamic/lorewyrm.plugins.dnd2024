@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterPlay, Entry } from '@dm-tool/system-api';
+import type { CharacterPlay, Entry } from '@lorewyrm/plugin-api';
 
 import { describeRolls } from './describe';
 import { deriveStats } from './stats';
@@ -43,7 +43,7 @@ const host = testHost({ extra: [...compendium, pactmaker, ring, ringBearer] });
 
 function guard(play?: CharacterPlay) {
   return fighter({
-    entries: [{ id: id('class:guard') }],
+    entries: [{ id: id('class:guard') }, { id: id('feature:drill') }],
     choices: { [`${id('class:guard')}#equipment`]: { options: ['a'] } },
     ...(play ? { play } : {}),
   });

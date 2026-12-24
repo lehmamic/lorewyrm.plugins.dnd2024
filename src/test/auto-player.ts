@@ -8,7 +8,7 @@ import {
   matchesFilter,
   meetsPrerequisite,
   type StepOptions,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import { createWorkflow } from '../ability-methods';
 import { activeCharacter } from '../character';

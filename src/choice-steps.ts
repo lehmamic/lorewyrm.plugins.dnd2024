@@ -1,4 +1,4 @@
-import type { Choice } from '@dm-tool/system-api';
+import type { Choice } from '@lorewyrm/plugin-api';
 
 export type ChoiceStep = 'class' | 'background' | 'species' | 'skills' | 'equipment' | 'spells';
 

@@ -5,7 +5,7 @@ import {
   type InventoryItem,
   ownedSource,
   sum,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, type ActiveEntry, ownedEntries } from './character';
 
@@ -18,6 +18,10 @@ const inventorySource = 'inventory';
 
 export function isItem({ type }: Entry): boolean {
   return itemTypes.includes(type);
+}
+
+export function isInUse({ entry, equipped }: Pick<ActiveEntry, 'entry' | 'equipped'>): boolean {
+  return equipped || !equippableTypes.includes(entry.type);
 }
 
 function isPlain(role: string | undefined): boolean {
@@ -102,7 +106,7 @@ function carriedEntries(active: ActiveCharacter, inventory: Inventory): ActiveEn
     !isItem(entry) || items.some((item) => item.entry === entry.id) || sources.some(({ role }) => !isPlain(role));
   const kept = active.entries.filter(isKept).map((found) => {
     const equipped = isEquipped(found.entry.id);
-    return { ...found, equipped, grants: equipped || !equippableTypes.includes(found.entry.type) ? found.grants : [] };
+    return { ...found, equipped, grants: isInUse({ entry: found.entry, equipped }) ? found.grants : [] };
   });
   const added = [...new Set(items.map((item) => item.entry))]
     .filter((id) => !kept.some(({ entry }) => entry.id === id))

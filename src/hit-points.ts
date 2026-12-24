@@ -1,4 +1,4 @@
-import { type CharacterDraft, choiceKey, sum } from '@dm-tool/system-api';
+import { type CharacterDraft, choiceKey, sum } from '@lorewyrm/plugin-api';
 
 import { characterLevel, type ClassData } from './character';
 

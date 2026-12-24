@@ -1,4 +1,4 @@
-import type { Choice, LocalizedText } from '@dm-tool/system-api';
+import type { Choice, LocalizedText } from '@lorewyrm/plugin-api';
 
 const labels: Record<string, LocalizedText> = {
   ability: { en: 'Ability', de: 'Attribut' },

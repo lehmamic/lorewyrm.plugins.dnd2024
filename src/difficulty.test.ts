@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Entry } from '@dm-tool/system-api';
+import type { Entry } from '@lorewyrm/plugin-api';
 
 import { difficulty } from './difficulty';
 import { xpBudgetByLevel } from './tables';

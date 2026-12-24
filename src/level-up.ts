@@ -5,7 +5,7 @@ import {
   type HostApiV1,
   type StepOptions,
   type StepRequest,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, activeCharacter, type ClassData } from './character';
 import { type OfferedChoice, offeredChoices } from './choices';

@@ -1,4 +1,4 @@
-import { definePlugin } from '@dm-tool/system-api';
+import { definePlugin } from '@lorewyrm/plugin-api';
 
 import { validateChoices } from './choices';
 import { describeRolls } from './describe';

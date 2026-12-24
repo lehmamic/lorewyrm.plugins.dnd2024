@@ -1,4 +1,4 @@
-import type { Choice, Entry, EntryFilter, Grant } from '@dm-tool/system-api';
+import type { Choice, Entry, EntryFilter, Grant } from '@lorewyrm/plugin-api';
 
 const id = (local: string) => `dnd-2024:${local}`;
 
@@ -82,6 +82,11 @@ export const compendium: Entry[] = [
       },
       pick('weapon-mastery-1', 1, { types: ['weapon'] }, 'mastery'),
     ],
+  }),
+  entry('feature:drill', {
+    grants: ['light-armor', 'medium-armor', 'heavy-armor', 'shields'].map((slug) =>
+      grant(`proficiency:${slug}`, 'proficiency'),
+    ),
   }),
   entry('feature:barbarian-unarmored-defense'),
   entry('feature:monk-unarmored-defense'),

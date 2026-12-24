@@ -11,7 +11,7 @@ import {
   ownedSource,
   traceEntries,
   type ValueGrant,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import { choicesPerPick } from './repeated-feats';
 
