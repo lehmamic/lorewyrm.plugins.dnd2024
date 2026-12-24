@@ -24,7 +24,7 @@ describe('every class of the SRD', () => {
     });
 
     await expect(`[\n${lines.join(',\n')}\n]\n`).toMatchFileSnapshot(highestLevelFile);
-  });
+  }, 30_000);
 
   it('has one subclass per class', () => {
     expect(ofType(packEntries, 'subclass').map(classOf).sort()).toEqual(

@@ -32,6 +32,13 @@ function recording<T>(value: T, path: readonly string[], note: Note, known = new
   if (found) {
     return found as T;
   }
+  const noted = new Set<string>();
+  const noteOnce = (key: string) => {
+    if (!noted.has(key)) {
+      noted.add(key);
+      note([...path, key]);
+    }
+  };
   const proxy = new Proxy<object>(value, {
     get(target, key, receiver) {
       const read: unknown = Reflect.get(target, key, receiver);
@@ -44,24 +51,24 @@ function recording<T>(value: T, path: readonly string[], note: Note, known = new
       if (!Object.hasOwn(target, key) && key in Object.prototype) {
         return read;
       }
-      note([...path, key]);
+      noteOnce(key);
       return recording(read, [...path, key], note, known);
     },
     has(target, key) {
       if (typeof key === 'string' && !Array.isArray(target)) {
-        note([...path, key]);
+        noteOnce(key);
       }
       return Reflect.has(target, key);
     },
     getOwnPropertyDescriptor(target, key) {
       if (typeof key === 'string' && !Array.isArray(target)) {
-        note([...path, key]);
+        noteOnce(key);
       }
       return Reflect.getOwnPropertyDescriptor(target, key);
     },
     ownKeys(target) {
       if (!Array.isArray(target)) {
-        note([...path, everyKey]);
+        noteOnce(everyKey);
       }
       return Reflect.ownKeys(target);
     },
