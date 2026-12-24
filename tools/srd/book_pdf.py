@@ -1,8 +1,5 @@
 """The whole SRD PDF as the outline that the book has to have: chapters, their headings with the text below each one,
-table captions and sidebars. It reads the PDF only, never srd/book/.
-
-Unlike book.py it keeps every line: pdf.py reads the entries, this module reads everything, and a line that no block
-takes is reported."""
+table captions and sidebars."""
 import re
 from dataclasses import dataclass, field
 from itertools import groupby
@@ -66,7 +63,7 @@ def semibold(line):
 
 
 def heading_size(line):
-    """The size of the heading that the line is, else None. Stat block parts such as «Traits» are not semibold."""
+    """Stat block parts such as «Traits» are not semibold."""
     if not line.spans[0].font.startswith('GillSans') or line.spans[0].font.endswith('-Bold-SC700'):
         return None
     if not all(s.font.startswith('GillSans') for s in line.spans if s.text.strip()):
@@ -81,7 +78,6 @@ def is_caption(line):
 
 
 def continues(first, second):
-    """Whether the second line is the rest of a heading or caption that wraps."""
     return first.page == second.page and first.col == second.col and abs(first.size - second.size) < 0.3 \
         and 0 < second.y - first.y < 1.6 * first.size
 
@@ -100,7 +96,6 @@ def keep_footnote_marks(lines):
 
 
 def sidebar(lines, i):
-    """(title, end, Markdown) of the box that starts at line i, else None."""
     found = options.sidebar(lines, i) if i + 1 < len(lines) else None
     if not found:
         return None
@@ -176,8 +171,7 @@ def read(path):
 
 
 def list_columns(lines):
-    """The items of a list that is set in columns, one column after the other, or None when the lines are no such list.
-    A bold term with its meaning is one item."""
+    """A bold term with its meaning is one item."""
     cuts = pdf.cut_points([[line] for line in lines])
     pieces = [[span for span in line.spans if span.text.strip()] for line in lines]
     if any(span.font.startswith('GillSans-SemiBold') for spans in pieces for span in spans):
@@ -202,8 +196,6 @@ def is_list_line(line):
 
 
 def markdown(parts, down=False):
-    """The lines as pdf.py reads them for the entries. A list set in columns is read across them, with `down` one
-    column after the other."""
     blocks = []
     for part in parts:
         rest = []

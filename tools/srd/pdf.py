@@ -40,14 +40,12 @@ class Span:
     chars: tuple = ()
 
     def words(self):
-        """(x0, x1, text) of each word, or of the whole text when the positions of its characters are not known."""
         if not self.chars:
             return [(self.x0, self.x1, self.text)]
         return [(self.chars[m.start()][0], self.chars[m.end() - 1][1], m.group())
                 for m in re.finditer(r'\S+', self.text)]
 
     def cut(self, x):
-        """The parts of the span before and after x. A word belongs to the side that has its centre."""
         k = next((m.start() for m, (x0, x1, _) in zip(re.finditer(r'\S+', self.text), self.words()) if x0 + x1 > 2 * x),
                  len(self.text))
         return [replace(self, text=self.text[a:b], x0=self.chars[a][0], x1=self.chars[b - 1][1], chars=self.chars[a:b])
@@ -182,7 +180,6 @@ def take_wide_tables(lines):
 
 
 def across(lines):
-    """The lines of a table across both columns of the page, each with its right half."""
     out = []
     for line in sorted(lines, key=lambda x: (x.y, x.col)):
         if out and abs(line.y - out[-1].y) < 2:
@@ -334,7 +331,6 @@ def crosses(row, cuts):
 
 
 def split_line(line, cuts):
-    """The spans of the line in each of the columns that the cuts make."""
     parts = line.spans
     for x in cuts:
         parts = [part for span in parts for part in (span.cut(x) if span.chars and span.x0 < x < span.x1 else [span])]
@@ -357,7 +353,6 @@ def row_cells(row, cuts):
 
 
 def table_rows(lines):
-    """[(is head, cells)] of the table lines. The columns are found in each column of the page on its own."""
     out = []
     for _, group in groupby(lines, lambda line: (line.page, line.col)):
         rows = []
@@ -379,7 +374,7 @@ def table_rows(lines):
 
 
 def tables_to_markdown(lines):
-    """The tables that the lines hold. A table that goes on in the next column has its head there again."""
+    """A table that goes on in the next column has its head there again."""
     tables = []
     for first, is_head, cells in table_rows(lines):
         if is_head and tables and first and cells == tables[-1][0]:

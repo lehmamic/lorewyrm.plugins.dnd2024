@@ -21,7 +21,6 @@ CAPTION = re.compile(r'^\*\*([^*]+)\*\*$')
 SECTION_SIZE = 18
 # The English PDF numbers the steps of a list with «1:», which is no list in Markdown.
 STEP = re.compile(r'^(\*\*)?(\d+):(?= )', re.M)
-# A section that holds a range of initial letters, such as «Spell Descriptions: A–C».
 RANGE = re.compile(r'^(.+): [A-Z](?:–[A-Z])?$')
 
 
@@ -60,8 +59,8 @@ def split_body(markdown):
 
 
 def book_units(chapter, lang, names):
-    """The text of a chapter of the book, cut at its headings and at the titles of its sections. A stat block inside
-    the text of an entry has its name as a bold line: it is a heading here when the PDF has one of that name."""
+    """A stat block inside the text of an entry has its name as a bold line: it is a heading here when the PDF has
+    one of that name."""
     title = chapter['title'][lang]
     units = [Unit(title, chapter['id'])]
     base = None
@@ -90,8 +89,8 @@ def book_units(chapter, lang, names):
 
 
 def pdf_units(chapter):
-    """(title, readings, page, size) per heading. A list set in columns has two readings, across and down. A group of
-    one stat block with its name is one heading in the book."""
+    """A list set in columns has two readings, across and down. A group of one stat block with its name is one heading
+    in the book."""
     out = []
     for heading in chapter.headings:
         if out and not out[-1][1] and book.fold(out[-1][0]) == book.fold(heading.title):
@@ -135,7 +134,6 @@ def words(tokens, markdown):
 
 
 def differences(ours, theirs):
-    """(what only the PDF has, what only the book has) of two lists of words."""
     matcher = difflib.SequenceMatcher(None, theirs, ours, autojunk=False)
     extra, missing = [], []
     for tag, a, b, c, d in matcher.get_opcodes():
@@ -150,7 +148,6 @@ def cells(counter):
 
 
 def check_chapter(ours, theirs, lang, tokens):
-    """`ours` the chapter of the book, `theirs` the chapter of the outline."""
     problems = []
 
     def report(where, message, extra='', missing=''):
@@ -238,7 +235,6 @@ def check_chapter(ours, theirs, lang, tokens):
 
 
 def check_outline(content, outlines, tokens):
-    """The chapters, headings, text and tables of the book against the outline of the PDF of each language."""
     problems = []
     for lang, outline in outlines.items():
         for line in outline.uncovered:
@@ -269,13 +265,11 @@ def texts(content):
 
 
 def normal(markdown):
-    """Without links and heading levels, which the build changes when it puts an entry into the book."""
     text = re.sub(r'^#{1,6}(?=\s)', '#', plain(markdown), flags=re.M)
     return f'\n{text.strip()}\n'
 
 
 def check_form(content):
-    """Both languages everywhere."""
     problems = []
     for chapter in content['chapters']:
         for lang in LANGS:
@@ -291,7 +285,6 @@ def check_form(content):
 
 
 def check_entries(content, entries):
-    """Every description of an entry is in the book, as the entry has it."""
     whole = {lang: ''.join(normal(text) for _, other, text in texts(content) if other == lang) for lang in LANGS}
     problems = []
     for entry in entries:
@@ -328,7 +321,6 @@ def load(root):
 
 
 def check(root, entries, paths, tokens):
-    """`paths` the PDF of each language, `tokens` the split of Markdown into words that the entry texts use."""
     content = load(root)
     if content is None:
         return [Problem('book', PACK, None, 'has not exactly one book; `npm run check:srd` writes the pack first',

@@ -42,7 +42,6 @@ class Markdown(unittest.TestCase):
 
 
 class Tables(unittest.TestCase):
-    """The lines of one row are 12.5 apart, rows 15. A letter is 5 wide, a space 2."""
     HEAD, CELL = ('GillSans-SemiBold', 9.2), ('GillSans', 9.5)
 
     def row(self, y, *cells, style=CELL, col=0):
