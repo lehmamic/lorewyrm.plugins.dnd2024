@@ -1,0 +1,150 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pending:
+    name: Look for the tag of the version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+      pending: ${{ steps.tag.outputs.pending }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Look for the tag
+        id: tag
+        run: |
+          version=$(jq -er .version manifest.json)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "The version of manifest.json is no release version (x.y.z)."
+            exit 1
+          fi
+          status=0
+          git ls-remote --exit-code origin "refs/tags/dnd-2024@$version" || status=$?
+          case "$status" in
+            0) pending=false ;;
+            2) pending=true ;;
+            *) echo "The tags cannot be read."; exit 1 ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Check
+    needs: pending
+    if: needs.pending.outputs.pending == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    name: Package and compare with the server
+    needs: [pending, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ZIP: dnd-2024-${{ needs.pending.outputs.version }}.zip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Write the zip
+        run: node tools/release/package-zip.ts "$ZIP"
+
+      - name: Check the compatibility with the server
+        run: node tools/release/check-host.ts
+
+      - name: Keep the zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
+          overwrite: true
+
+  upload:
+    name: Upload to production
+    needs: [pending, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ZIP: dnd-2024-${{ needs.pending.outputs.version }}.zip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      - name: Get the zip
+        uses: actions/download-artifact@v8
+        with:
+          name: package
+
+      - name: Dry run
+        env:
+          LOREWYRM_PUBLISHER_SECRET: ${{ secrets.LOREWYRM_PUBLISHER_SECRET }}
+        run: node tools/release/upload.ts "$ZIP" --dry-run
+
+      - name: Upload
+        env:
+          LOREWYRM_PUBLISHER_SECRET: ${{ secrets.LOREWYRM_PUBLISHER_SECRET }}
+        run: node tools/release/upload.ts "$ZIP"
+
+      - name: Check that the server lists the version
+        run: node tools/release/check-host.ts --installed
+
+  publish:
+    name: Tag and GitHub release
+    needs: [pending, upload]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: dnd-2024@${{ needs.pending.outputs.version }}
+      ZIP: dnd-2024-${{ needs.pending.outputs.version }}.zip
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Get the zip
+        uses: actions/download-artifact@v8
+        with:
+          name: package
+
+      - name: Create the release
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > /dev/null; then
+            echo "The release $TAG exists already."
+          else
+            gh release create "$TAG" "$ZIP" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
+              --notes "Rule plugin $TAG, as uploaded to production."
+          fi

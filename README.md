@@ -18,12 +18,13 @@ npm run check:srd
 
 | Command | What it does |
 |---|---|
-| `npm run typecheck` | Checks the types of `src/` and `tools/compendium/` |
+| `npm run typecheck` | Checks the types of `src/`, `tools/compendium/`, and `tools/release/` |
 | `npm run build` | Writes the SRD pack to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
 | `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths |
+| `npm run snapshots` | Builds, then writes the characters of the version in `manifest.json` to `migrations/fixtures/` |
 | `npm run check:srd` | Runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs |
 
-GitHub Actions runs `npm ci` and the other four commands on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
+GitHub Actions runs `npm ci`, `typecheck`, `build`, `test`, and `check:srd` on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
 
 To check that the plugin offers every class and option of a content pack, pass the folder of the pack:
 
@@ -44,7 +45,40 @@ The package in `dist/` holds two packs:
 
 The SRD pack is generated, so run `npm run build` before you upload `dist/`. A build with `npx lorewyrm` alone leaves the SRD out in a fresh clone, and it keeps an old pack after you edit an entry.
 
-These commands of the CLI do not work yet: `npx lorewyrm plugin test`, `plugin release`, and `plugin dev` fail with `Unknown entry`, and `inspect` reports the golden cases as failed. The CLI does not give the entries of `compendium/` to the golden cases and the migrations. `npm test` runs both checks instead. A new plugin version needs `plugin release` for its snapshots, so the CLI has to be fixed first.
+These commands of the CLI do not work yet: `npx lorewyrm plugin test`, `plugin release`, and `plugin dev` fail with `Unknown entry`, and `inspect` reports the golden cases as failed. The CLI does not give the entries of `compendium/` to the golden cases and the migrations. `npm test` runs both checks instead, and `npm run snapshots` writes the snapshots of a new version.
+
+## Release
+
+A change of the package reaches the server only with a new version. To release:
+
+1. Raise the version in `manifest.json`, `package.json`, and `package-lock.json`. `npm version <x.y.z> --no-git-tag-version` changes the last two.
+2. Run `npm run snapshots`, and commit the new folder in `migrations/fixtures/`. It writes the characters of the release before, migrated with the built plugin. It never overwrites a file, and it writes nothing when a golden case or a migration fails.
+3. Merge to `main`.
+
+The workflow `release.yml` runs on every push to `main`. It ends without doing anything when the tag `dnd-2024@<version>` exists. Otherwise it does these steps, and a failed step stops all that follow:
+
+1. The checks of the pull request: typecheck, build, tests, and SRD check.
+2. It builds the package, writes it to a zip, and checks that production has the API version of the plugin and no higher version of the plugin.
+3. It uploads the zip as a dry run, which also migrates what the server stores on trial.
+4. It uploads the zip to production and checks that the server lists the version.
+5. It makes the tag and the GitHub release with the same zip.
+
+The upload needs the repository secret `LOREWYRM_PUBLISHER_SECRET`.
+
+### When the run is red
+
+The log is public, so it shows only ids, versions, statuses, and counts. It counts the other lines of the CLI as hidden. To see them, sign in with your own account and run a dry run:
+
+```sh
+npm run build
+npx lorewyrm upload . --target production --dry-run
+```
+
+After a temporary problem, such as a gateway timeout, re-run the failed jobs. A version that is already in production is reported as `unchanged`, so the tag and the release are still made. If the release step left a draft release behind, delete it by hand.
+
+If GitHub refuses the tag because a newer commit on `main` changed a workflow file, re-running the job does not help. The run of the newer commit makes the tag and the release.
+
+If the plugin has to change, merge the fix. After a successful upload, the fix needs a higher version, because the server rejects other content under the same version. There is no way back to an older version: release the old code as a higher version.
 
 ## Structure
 
@@ -58,6 +92,7 @@ These commands of the CLI do not work yet: `npx lorewyrm plugin test`, `plugin r
 | `srd/exceptions.yaml` | Known differences between the entries, the name lists, and the PDFs, each with a reason |
 | `tools/srd/` | The Python check behind `npm run check:srd` and its tests |
 | `tools/compendium/` | The script that writes the SRD pack |
+| `tools/release/` | The scripts of the release and their tests |
 | `compendium/` | The generated SRD pack. It is not in Git |
 | `armor-rules.json` | Armor rules of features and feats. The entries hold the same rules, and a test compares the two |
 | `golden.json` | Cases with an input and the expected result |
