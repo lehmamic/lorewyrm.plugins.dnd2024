@@ -1,18 +1,19 @@
 # D&D 2024 for Lorewyrm
 
-This is the rule plugin `dnd-2024` for [Lorewyrm](https://github.com/lehmamic/lorewyrm). It holds the entries of the System Reference Document 5.2.1 in English and German, and the code that creates characters, levels them up, derives their stats, and resolves their rolls. A few magic items of the SRD and all its monsters that are not beasts are still missing.
+This is the rule plugin `dnd-2024` for [Lorewyrm](https://github.com/lehmamic/lorewyrm). It holds the SRD 5.2.1 (System Reference Document) in English and German, with the known gaps in `srd/exceptions.yaml`, and the code that creates characters, levels them up, derives their stats, and resolves their rolls.
 
 The plugin is built and tested with [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) and [`@lorewyrm/cli`](https://www.npmjs.com/package/@lorewyrm/cli) from npm.
 
 ## Build and check
 
-You need Node 24, the version that CI uses.
+You need Node 24, the version that CI uses. `npm run check:srd` also needs [`uv`](https://docs.astral.sh/uv/).
 
 ```sh
 npm ci
 npm run typecheck
 npm run build
 npm test
+npm run check:srd
 ```
 
 | Command | What it does |
@@ -20,8 +21,9 @@ npm test
 | `npm run typecheck` | Checks the types of `src/` |
 | `npm run build` | Checks the manifest, the entries, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
 | `npm test` | Builds, runs the cases in `golden.json`, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths |
+| `npm run check:srd` | Runs the tests of `tools/srd/`, then compares the entries in `srd/` with the name lists and both SRD PDFs |
 
-GitHub Actions runs `npm ci` and the other three commands on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
+GitHub Actions runs `npm ci` and the other four commands on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
 
 To check that the plugin offers every class and option of a content pack, pass the folder of the pack:
 
@@ -37,12 +39,39 @@ The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with in
 |---|---|
 | `manifest.json` | Id, version, and API version of the plugin |
 | `src/` | The code, with `src/system.ts` as the entry point, and the unit tests |
-| `pack.json` | Rule entries, sheet, workflows, theme, and the other declarations of the pack |
-| `srd/` | The other entries, taken from the SRD 5.2.1. The build adds them to the pack |
+| `pack.json` | Sheet, workflows, theme, and the other declarations of the pack. It holds no entries |
+| `srd/*.json` | The entries, one file per type, such as `srd/rule.json` for the rules. The build adds them to the pack |
+| `srd/sources/` | The English and German SRD PDFs, their `source.yaml` files, and the SRD name lists |
+| `srd/exceptions.yaml` | Known differences between the entries, the name lists, and the PDFs, each with a reason |
+| `tools/srd/` | The Python check behind `npm run check:srd` and its tests |
 | `armor-rules.json` | Armor rules of features and feats. The entries hold the same rules, and a test compares the two |
 | `golden.json` | Cases with an input and the expected result |
 | `migrations/fixtures/<version>/` | Finished characters of earlier releases |
 | `fixtures/` | Test data |
+
+## Edit an SRD entry
+
+The files `srd/*.json` are the maintained source of the entries. You edit them by hand.
+
+1. Edit the entry in the file of its type. Keep one entry per line, and keep the lines sorted by id.
+2. Change the English and the German text together.
+3. Do not change the id of an entry. Stored characters refer to it.
+4. Run `npm run build`, `npm test`, and `npm run check:srd`.
+
+If an entry and the PDF differ, the PDF wins. Correct the entry.
+
+Add an exception to `srd/exceptions.yaml` only when the difference has to stay, for example when the PDF reader puts the table of one item into the text of the next. Each exception has these fields:
+
+| Field | Content |
+|---|---|
+| `check` | The check that reports the difference, such as `list`, `text`, or `name` |
+| `entry`, `name`, or `pattern` | Exactly one of them: the entry id, the name when there is no entry, or a regular expression for the whole id or name. A name is `<list>/<name>` for the name lists and `<type>/<heading>` for a PDF heading. A class feature has its class or subclass and level in between, such as `feature/<class>/<level>/<name>` |
+| `lang` | `en` or `de`, if the difference is in one language |
+| `reason` | Why the difference stays |
+| `extra` | For `text`, `pairing`, and `data`: copied from the message of the check. For `text`, what the PDF has and the entry does not |
+| `missing` | For `text`, `pairing`, and `data`: copied from the message of the check. For `text`, what the entry has and the PDF does not |
+
+The fields `extra` and `missing` pin the exact difference, so another change to the same entry still fails. An exception that is no longer needed also fails.
 
 ## Rule for contributions: never book text
 

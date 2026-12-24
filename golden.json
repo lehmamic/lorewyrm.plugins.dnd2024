@@ -5332,7 +5332,7 @@
             "count": 3,
             "label": {
               "en": "Weapon Mastery",
-              "de": "Waffenmeisterung"
+              "de": "Waffenbeherrschung"
             },
             "from": {
               "types": ["weapon"]
@@ -8882,7 +8882,7 @@
             "count": 3,
             "label": {
               "en": "Weapon Mastery",
-              "de": "Waffenmeisterung"
+              "de": "Waffenbeherrschung"
             },
             "from": {
               "types": ["weapon"]
@@ -8929,7 +8929,7 @@
             "count": 1,
             "label": {
               "en": "Weapon Mastery",
-              "de": "Waffenmeisterung"
+              "de": "Waffenbeherrschung"
             },
             "from": {
               "types": ["weapon"]
@@ -9178,7 +9178,7 @@
           },
           {
             "label": "Werkzeuge",
-            "text": "Kalligrafenwerkzeug"
+            "text": "Kalligrafiewerkzeug"
           }
         ],
         "features": ["dnd-2024:feat:magic-initiate-cleric"]
