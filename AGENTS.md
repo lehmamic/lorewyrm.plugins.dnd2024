@@ -6,7 +6,7 @@ Rule plugin `dnd-2024` (D&D 2024 with the SRD 5.2.1) for Lorewyrm, built against
 
 | Command | What it proves |
 |---|---|
-| `npm run typecheck` | The types of `src/` and `tools/compendium/` are correct |
+| `npm run typecheck` | The types of `src/`, `tools/compendium/`, and `tools/release/` are correct |
 | `npm run build` | The SRD pack is written to `compendium/`, manifest, both packs, and golden cases match their schemas, the tabs and preview sections that the sheet and the workflows name exist, and the theme has enough contrast |
 | `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every other reference in `pack.json` resolves, such as values, resources, rolls, entry ids, and data paths, and the other unit tests pass |
 | `npm run check:srd` | The entries in `srd/entries/` match the SRD name lists and both PDFs. It needs `uv` |
@@ -16,7 +16,7 @@ Run the first four before you open a pull request.
 
 `src/pack-references.test.ts` and `src/print-layout.test.ts` compare the references with what the plugin returns for the characters in `src/test/known.ts`. Entry types are filters that content packs can extend, so a wrong type in the equipment step of a workflow is not found.
 
-`npx lorewyrm plugin test`, `plugin release`, and `plugin dev` fail with `Unknown entry`, and `inspect` reports failed golden cases: the CLI does not give the entries of `compendium/` to these checks. A new plugin version needs a fixed CLI first.
+`npx lorewyrm plugin test`, `plugin release`, and `plugin dev` fail with `Unknown entry`, and `inspect` reports failed golden cases: the CLI does not give the entries of `compendium/` to these checks. `npm run snapshots` writes the snapshots of a new version instead.
 
 Run `npm run build` before you upload `dist/`. The SRD pack is generated, so a build with `npx lorewyrm` alone leaves it out or keeps an old one.
 
@@ -36,6 +36,9 @@ The unit tests read `dist/`. After a change, run `npm run build` before you call
 - Do not change entry ids. Stored characters refer to them.
 - Never edit the character snapshots in `migrations/fixtures/` of a released version.
 - `manifest.json` and `package.json` have the same version.
+- A change of the package in `dist/` needs a new version. Without one it is not released, and nothing reports it.
+- Releases run only in `release.yml`. Do not upload to production or push a release tag by hand.
+- The log of the repository is public. Never print the output of an upload without the filter in `tools/release/`.
 - `api` in `manifest.json` is the API version that the plugin needs from the server. A newer `@lorewyrm/plugin-api` package alone is no reason to raise it.
 - Armor rules are in `armor-rules.json` and in the entries. Change both.
 - No comments in code unless they are needed.

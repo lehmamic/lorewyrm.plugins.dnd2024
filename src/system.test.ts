@@ -1,41 +1,14 @@
-import { Ajv2020 } from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
-import schema from '@lorewyrm/plugin-api/schema/v1.json' with { type: 'json' };
-import {
-  createFakeHost,
-  createTestHostApi,
-  readPluginDirectory,
-  verifyPluginContract,
-  verifyPluginMigrations,
-} from '@lorewyrm/plugin-api/testing';
+import { createTestHostApi, verifyPluginMigrations } from '@lorewyrm/plugin-api/testing';
+
+import { loadPlugin } from '../tools/release/plugin-checks.ts';
 
 import plugin from './system';
 import { packEntries } from './test/pack';
 
-const { bundle, compendium, golden, snapshots } = readPluginDirectory(`${import.meta.dirname}/..`);
-
-const host = createFakeHost({ entries: compendium });
-host.load(bundle);
-
-const ajv = new Ajv2020({
-  allErrors: true,
-  strict: true,
-  strictRequired: false,
-  allowUnionTypes: true,
-  validateFormats: false,
-});
-ajv.addSchema(schema);
-
-const migrationOptions: Parameters<typeof verifyPluginMigrations>[2] = {
-  compendium,
-  call: (operation, input) => host.call(bundle.manifest.id, operation, input),
-  schemaErrors: (definition, data) => {
-    const validate = ajv.getSchema(`${schema.$id}#/$defs/${definition}`)!;
-    return validate(data) ? [] : validate.errors!.map(({ instancePath, message }) => `${instancePath || '/'} ${message}`);
-  },
-};
+const { bundle, snapshots, migrationOptions, goldenFailures } = loadPlugin(`${import.meta.dirname}/..`);
 
 const fighter: CharacterDraft = {
   systemId: 'dnd-2024',
@@ -47,11 +20,7 @@ const fighter: CharacterDraft = {
 
 describe('dnd-2024', () => {
   it('passes its golden cases as a built bundle', () => {
-    const failures = verifyPluginContract(bundle, golden, (_, { operation, input, seed, locale }) =>
-      host.call(bundle.manifest.id, operation, input, { seed, locale }),
-    );
-
-    expect(failures).toEqual([]);
+    expect(goldenFailures()).toEqual([]);
   });
 
   it('migrates the characters of every release', () => {
@@ -73,7 +42,7 @@ describe('dnd-2024', () => {
       snapshots.filter((snapshot) => snapshot.version === release).map(({ name }) => name);
     const current = namesOf(version);
     const previous = namesOf(snapshots.findLast((snapshot) => snapshot.version !== version)?.version);
-    const hint = 'Run: npx lorewyrm plugin release .';
+    const hint = 'Run: npm run snapshots';
 
     expect(current, hint).not.toEqual([]);
     expect(
