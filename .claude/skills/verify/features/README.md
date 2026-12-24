@@ -1,0 +1,44 @@
+# Verification map of dnd-2024
+
+How a player or game master reaches each feature of the plugin, and what proves that it works. Read this index, then the file of the feature.
+
+## Baseline preconditions
+
+- `verify.mjs launch` has printed `Ready` and `verify.mjs doctor` has no `FAIL`.
+- Every journey starts on empty state in English, so they run in any order and need no seed data.
+- Only the entries of the plugin are known, no content pack.
+
+## Driving conventions
+
+- `verify.mjs journey <file name>` runs all `steps` blocks of a file from top to bottom as one drive. The map is what is executed.
+- Names in double quotes are exact and in the current language. Entry ids and choice keys do not change with the language.
+- An expected number comes from the rules, with the sum written next to it. Never copy it from the output of the driver.
+- When a journey fails because the plugin changed on purpose, change the map in the same commit. Never remove or weaken a step to make it pass.
+- Use invented names, and rules content from the SRD 5.2.1 only.
+
+## Proof and skip reporting
+
+- Name the feature, the sub-features you drove and the folder of the evidence.
+- Name the entry points you did not drive, and that the app itself was not driven.
+- A step that cannot be reached is reported with the step and the precondition that is missing.
+
+## Feature entry contract
+
+An H1, a paragraph about what the user gets, then exactly four sections: `Sub-features`, `How to get to it (user POV)`, `Driving it with verify.mjs` and `Gotchas`. No implementation details.
+
+## Features
+
+| Feature | What it covers | Drive it after a change in |
+|---|---|---|
+| [Create a character](create-character.md) | class to sheet, three ways to get ability scores, open points, German | `workflow.ts`, `choices.ts`, `ability-methods.ts`, `stats.ts`, workflows in `pack.json` |
+| [Create a spellcaster](create-spellcaster.md) | spells of class and feat, slots, save DC | `choices.ts`, `stats.ts`, `resources.ts`, `srd/` spells |
+| [Level up](level-up.md) | hit points, features, subclass, feat | `level-up.ts`, `hit-points.ts`, features in `pack.json` and `srd/` |
+| [Wear armor and attack](wear-armor.md) | armor class, attacks, missing training, inactive features | `worn-armor.ts`, `armor-rules.*`, `inventory.ts`, `expressions.ts`, `describe.ts` |
+| [Prepare a fight](prepare-fight.md) | stat blocks, difficulty, dice of an entry | `read-statblock.ts`, `describe-statblock.ts`, `difficulty.ts`, `rolls.ts` |
+
+Not mapped, and what covers it instead:
+
+- Characters of earlier versions: `npm test` migrates `migrations/fixtures/`.
+- Every class and subclass up to level 20: `src/every-class.test.ts`.
+- Options of a content pack: `npx lorewyrm pack check-options <pack> --plugin .`
+- Theme, facets, print layout, rests, and `Change choices` on a finished character.

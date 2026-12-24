@@ -1,0 +1,88 @@
+# Wear armor and attack
+
+A player puts armor and a shield on and off. Armor class, attacks, spells and features on the sheet follow, and a character without training sees what is wrong.
+
+## Sub-features
+
+- `armor-class` follows what is worn.
+- `armor-training` gives disadvantage and names the reason.
+- `armor-spells` rules out spells in armor without training.
+- `armor-features` marks features that do not work in armor.
+- `armor-off` brings everything back.
+
+## How to get to it (user POV)
+
+- Sheet, tab `Inventory`: `Add an item`, then the switch `Equip <item>`.
+- The attacks are in the tab `Actions`, the features in the tab `Features`.
+
+## Driving it with verify.mjs
+
+Preconditions: launched. The first block builds a level 1 monk with Strength 12, Dexterity 16 and Wisdom 16, who has no training with armor.
+
+- **Without armor.** Armor class 16 is 10 + 3 for Dexterity + 3 for Wisdom. The spear hits with 3 + 2 and does 1d6 + 3.
+
+```steps
+create
+goto class
+select "Monk"
+goto background
+select "Acolyte"
+assign "Ability Scores" cha=2 int=1
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Roll"
+dice "Rolled scores" 12 16 12 10 16 10
+assign "Rolled scores" str=12 dex=16 con=12 int=10 wis=16 cha=10
+goto skills
+choose "Skills" "Acrobatics" "Athletics"
+choose "class:monk#tool" "Alchemist’s Supplies"
+choose "Languages besides Common" "Common Sign Language" "Draconic"
+goto equipment
+choose "class:monk#equipment" "Package A"
+choose "background:acolyte#equipment" "50 GP"
+goto spells
+choose "Cantrips" "Guidance" "Light"
+choose "Level 1 Spell" "Guiding Bolt"
+choose "Spellcasting Ability" "Intelligence"
+finish
+value values.armorClass 16
+see /Spear: 1d20\+5, 1d6\+3 piercing/ /Guiding Bolt: 1d20\+2/
+gone "Armor Training" "Inactive Features"
+shot without-armor
+```
+
+- **With leather armor and shield.** Armor class 14 is 11 + 3, the shield does not count. The spear uses Strength: 1 + 2 and 1d6 + 1, with disadvantage.
+
+```steps
+add "Leather Armor"
+add "Shield"
+value values.armorClass 16
+equip "Leather Armor"
+equip "Shield"
+value values.armorClass 14
+see /Spear: 2d20kl1\+3, 1d6\+1 piercing/ "No training with Leather Armor" "No training with Shield: no Armor Class bonus." "no spells can be cast"
+see "Inactive Features" "Martial Arts" "Unarmored Defense"
+see "Guiding Bolt: —, Not possible: No training with Leather Armor"
+gone /Guiding Bolt: 1d20/
+shot with-armor
+locale de
+see "Rüstungsklasse 14"
+locale en
+```
+
+- **Off again.**
+
+```steps
+unequip "Leather Armor"
+unequip "Shield"
+value values.armorClass 16
+see /Spear: 1d20\+5, 1d6\+3 piercing/
+gone "Inactive Features" "No training"
+```
+
+## Gotchas
+
+- `add` does not put an item on. Only `equip` changes the values.
+- From the first `add` on, the inventory is kept with the character and no longer follows the starting package.
+- Not driven: magic items that need attunement, heavy armor below its Strength requirement.
