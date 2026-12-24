@@ -1,0 +1,593 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "D&D 2024 compendium entry",
+  "description": "What the plugin dnd-2024 reads from a compendium entry. It does not repeat the schema of the plugin API, and it does not check what the plugin does not read.",
+  "type": "object",
+  "properties": {
+    "type": { "type": "string" },
+    "data": { "$ref": "#/$defs/SharedData" },
+    "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } },
+    "choices": { "type": "array", "items": { "$ref": "#/$defs/Choice" } },
+    "progression": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } },
+              "choices": { "type": "array", "items": { "$ref": "#/$defs/Choice" } }
+            }
+          }
+        }
+      }
+    },
+    "rolls": { "type": "array", "items": { "$ref": "#/$defs/Roll" } }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "class" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/ClassData" } }, "required": ["data"] }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "armor" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/ArmorData" } }, "required": ["data"] }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "weapon" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/WeaponData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "spell" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/SpellData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "monster" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/MonsterData" } }, "required": ["data"] }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "species" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/SpeciesData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "feat" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/FeatData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "enum": ["skill", "tool"] } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/AbilityData" } } }
+    }
+  ],
+  "$defs": {
+    "Role": {
+      "type": "string",
+      "description": "Why a character has an entry: `as` of a grant and `grantAs` of a choice. Another role is allowed.",
+      "anyOf": [
+        {
+          "const": "proficiency",
+          "description": "Proficient in the skill, saving throw, weapon, armor, or tool. A pick with this role does not offer what another source already gave."
+        },
+        { "const": "expertise", "description": "The proficiency bonus counts twice for the skill." },
+        { "const": "mastery", "description": "The character can use the mastery property of the weapon." },
+        {
+          "const": "cantrip",
+          "description": "A cantrip the character knows. A class and a feat may give the same cantrip."
+        },
+        {
+          "const": "prepared",
+          "description": "A prepared spell. A pick does not offer a spell that is prepared or always prepared."
+        },
+        {
+          "const": "always-prepared",
+          "description": "A spell that is always prepared. A pick does not offer a spell that is prepared or always prepared."
+        },
+        {
+          "const": "spellbook",
+          "description": "A spell in the spellbook. A choice rule with fromRole or requiresRole can limit a pick to these spells."
+        },
+        {
+          "const": "at-will",
+          "description": "A spell that can be cast without a spell slot. The plugin passes the role on."
+        },
+        { "const": "arcanum", "description": "A spell of the Mystic Arcanum. The plugin passes the role on." },
+        {
+          "const": "wild-shape-form",
+          "description": "A creature the character can turn into. The plugin passes the role on."
+        },
+        {
+          "const": "equipped",
+          "description": "An item the character wears or holds. It belongs to the entries of a character, not to compendium entries."
+        },
+        { "type": "string", "description": "Another role, which the plugin only passes on." }
+      ]
+    },
+    "Ability": { "enum": ["str", "dex", "con", "int", "wis", "cha"] },
+    "Size": { "enum": ["tiny", "small", "small-or-medium", "medium", "large", "huge", "gargantuan"] },
+    "Grant": {
+      "type": "object",
+      "properties": {
+        "as": { "description": "The role of the granted entry.", "$ref": "#/$defs/Role" },
+        "choice": { "description": "The choice of a grant of type choice.", "$ref": "#/$defs/Choice" }
+      }
+    },
+    "ChoiceOption": {
+      "type": "object",
+      "properties": { "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } } }
+    },
+    "Choice": {
+      "type": "object",
+      "properties": {
+        "grantAs": { "description": "The role of every picked entry.", "$ref": "#/$defs/Role" },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/ChoiceOption" } },
+        "rows": {
+          "type": "array",
+          "items": { "type": "object", "properties": { "result": { "$ref": "#/$defs/ChoiceOption" } } }
+        }
+      }
+    },
+    "RollData": {
+      "type": "object",
+      "properties": {
+        "finesse": { "description": "The higher of Strength and Dexterity counts.", "type": "boolean" },
+        "addModifier": { "description": "Adds the spellcasting modifier to the damage.", "const": "spellcasting" },
+        "scaling": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "cantrip: more dice at the character levels in levels. slot: more dice for each slot level above baseLevel.",
+              "enum": ["cantrip", "slot"]
+            },
+            "dice": {
+              "description": "The dice of one step, without a bonus. They count only when they have the sides of the damage die.",
+              "type": "string",
+              "pattern": "^\\s*\\d+\\s*d\\s*\\d+\\s*$"
+            },
+            "levels": { "type": "array", "items": { "type": "integer" }, "minItems": 1 },
+            "baseLevel": { "type": "integer" }
+          },
+          "required": ["kind", "dice"],
+          "allOf": [
+            {
+              "if": { "required": ["kind"], "properties": { "kind": { "const": "cantrip" } } },
+              "then": { "required": ["levels"] }
+            },
+            {
+              "if": { "required": ["kind"], "properties": { "kind": { "const": "slot" } } },
+              "then": { "required": ["baseLevel"] }
+            }
+          ]
+        },
+        "weapon": {
+          "description": "The id of the weapon, an entry of any type. Its category and properties are read.",
+          "type": "string"
+        },
+        "category": {
+          "description": "The weapon category, which is compared with the weapon proficiencies.",
+          "type": "string"
+        }
+      }
+    },
+    "Roll": {
+      "type": "object",
+      "properties": {
+        "data": { "$ref": "#/$defs/RollData" },
+        "damage": { "type": "array", "items": { "$ref": "#/$defs/Roll" } }
+      }
+    },
+    "Prerequisite": {
+      "type": "object",
+      "description": "A condition on the character, as `prerequisites` of an entry in the plugin API.",
+      "if": { "required": ["all"] },
+      "then": {
+        "properties": { "all": { "type": "array", "items": { "$ref": "#/$defs/Prerequisite" }, "minItems": 1 } },
+        "additionalProperties": false
+      },
+      "else": {
+        "if": { "required": ["any"] },
+        "then": {
+          "properties": { "any": { "type": "array", "items": { "$ref": "#/$defs/Prerequisite" }, "minItems": 1 } },
+          "additionalProperties": false
+        },
+        "else": {
+          "if": { "required": ["not"] },
+          "then": { "properties": { "not": { "$ref": "#/$defs/Prerequisite" } }, "additionalProperties": false },
+          "else": {
+            "if": { "required": ["value"] },
+            "then": {
+              "properties": { "value": { "type": "string" }, "min": { "type": "integer" } },
+              "required": ["min"],
+              "additionalProperties": false
+            },
+            "else": {
+              "properties": { "has": { "type": "string" } },
+              "required": ["has"],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    "LinkedChoice": {
+      "type": "object",
+      "properties": {
+        "choice": { "description": "The id of the choice of this entry that takes the answer.", "type": "string" },
+        "sameAs": { "description": "The id of the choice of this entry that is answered.", "type": "string" }
+      },
+      "required": ["choice", "sameAs"]
+    },
+    "ChoiceRule": {
+      "type": "object",
+      "properties": {
+        "choice": { "description": "The id of the choice of this entry that the rule is for.", "type": "string" },
+        "fromRole": {
+          "description": "Only entries that the character has with this role can be picked.",
+          "$ref": "#/$defs/Role"
+        },
+        "requiresRole": {
+          "description": "Only entries that the character has with this role can be picked. For weapons, only those the character is proficient with.",
+          "$ref": "#/$defs/Role"
+        },
+        "requiresRoll": {
+          "description": "Only entries with a roll of this type can be picked. It counts together with fromRole or requiresRole.",
+          "enum": ["attack", "save", "check", "damage", "duality", "roll-under", "pool"]
+        },
+        "ifAlready": {
+          "description": "A skill the character is already proficient in can be picked again.",
+          "type": ["string", "boolean"],
+          "minLength": 1,
+          "not": { "const": false }
+        },
+        "onlyIf": {
+          "description": "The choice is offered only when the character meets this condition.",
+          "$ref": "#/$defs/Prerequisite"
+        },
+        "change": {
+          "description": "Not read by the plugin. When the pick may be changed: level (with a new level), long-rest, short-rest (short or long), turn, or new-picks (when the same entry gives further picks)."
+        },
+        "lacksRole": {
+          "description": "Not read by the plugin. Entries that the character has with this role cannot be picked."
+        },
+        "castingTime": { "description": "Not read by the plugin. A filter on the casting time, on top of from." },
+        "minRangeFeet": { "description": "Not read by the plugin. A filter on the range of a spell, on top of from." },
+        "maxSpellLevel": {
+          "description": "Not read by the plugin. true means cantrips and spells up to the current value maxSpellLevel of the class."
+        },
+        "byLevel": {
+          "description": "Not read by the plugin. A map from class level to filters such as maxChallengeRating. The highest level reached counts for all picks."
+        },
+        "from": { "description": "Not read by the plugin. A filter of the entries, as in a choice." },
+        "option": { "description": "Not read by the plugin. The option of the choice that the rule is for." },
+        "replace": { "description": "Not read by the plugin. The entry that the pick replaces." }
+      },
+      "required": ["choice"]
+    },
+    "WornCondition": {
+      "type": "object",
+      "properties": {
+        "armor": { "type": "array", "items": { "enum": ["none", "light", "medium", "heavy"] } },
+        "shield": { "type": "boolean" }
+      },
+      "description": "What the character must wear for the rule to count. An empty object always counts.",
+      "additionalProperties": false
+    },
+    "ArmorRule": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["armor-class", "bonus", "grants", "weapon-style", "feature"] },
+        "while": { "$ref": "#/$defs/WornCondition" }
+      },
+      "required": ["kind", "while"],
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "armor-class" } } },
+          "then": {
+            "properties": {
+              "base": { "type": "integer" },
+              "abilities": { "type": "array", "items": { "$ref": "#/$defs/Ability" } }
+            },
+            "required": ["base", "abilities"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "bonus" } } },
+          "then": {
+            "properties": {
+              "target": {
+                "description": "A derived value, not an ability.",
+                "type": "string",
+                "not": { "$ref": "#/$defs/Ability" }
+              },
+              "amount": {
+                "description": "A number, or the derived value that gives it.",
+                "type": ["integer", "object"],
+                "properties": { "value": { "type": "string" } },
+                "required": ["value"]
+              }
+            },
+            "required": ["target", "amount"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "grants" } } },
+          "then": {
+            "properties": {
+              "targets": {
+                "description": "Values of the grants of this entry that count only while the condition is met.",
+                "type": "array",
+                "items": { "type": "string", "not": { "$ref": "#/$defs/Ability" } }
+              }
+            },
+            "required": ["targets"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "weapon-style" } } },
+          "then": {
+            "properties": {
+              "weapons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "category": { "type": "string" },
+                    "range": { "enum": ["melee", "ranged"] },
+                    "property": { "type": "string" }
+                  },
+                  "required": ["category", "range"]
+                }
+              },
+              "ability": { "$ref": "#/$defs/Ability" },
+              "die": { "description": "The derived value that holds the sides of the damage die.", "type": "string" }
+            },
+            "required": ["weapons", "ability", "die"]
+          }
+        }
+      ]
+    },
+    "SharedData": {
+      "type": "object",
+      "properties": {
+        "linkedChoices": {
+          "description": "Choices that have the same answer as another choice.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/LinkedChoice" }
+        },
+        "choiceRules": {
+          "description": "Rules of the choices that the plugin API has no field for.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ChoiceRule" }
+        },
+        "armorRules": {
+          "description": "Rules that depend on the armor and the shield the character wears.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ArmorRule" }
+        },
+        "repeatable": {
+          "description": "The entry can be taken more than once. It counts for an entry whose choices are all of type assign.",
+          "type": "boolean"
+        },
+        "maxScore": {
+          "description": "The highest score that the assign choices of the entry can reach.",
+          "type": "integer"
+        },
+        "rarity": {
+          "description": "The rarity, or a list of which the lowest counts.",
+          "type": ["string", "array"],
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "category": {
+          "description": "Such as martial. Also read from an entry of any type that a roll names in data.weapon.",
+          "type": "string"
+        },
+        "properties": {
+          "description": "Such as light. Also read from an entry of any type that a roll names in data.weapon.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "class": { "description": "Not read by the plugin. The class a subclass or a feature belongs to." }
+      }
+    },
+    "ClassData": {
+      "type": "object",
+      "properties": {
+        "hitDie": { "description": "The sides of the hit die.", "type": "integer", "minimum": 2, "multipleOf": 2 },
+        "savingThrows": { "type": "array", "items": { "$ref": "#/$defs/Ability" } },
+        "spellcastingAbility": { "$ref": "#/$defs/Ability" },
+        "primaryAbilities": { "type": "array", "items": { "$ref": "#/$defs/Ability" } },
+        "weaponProficiencies": {
+          "description": "Weapon categories, such as simple or martial. martial-light and martial-finesse-or-light cover a part of the martial weapons.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "multiclass": {
+          "type": "object",
+          "properties": {
+            "prerequisites": {
+              "type": "object",
+              "properties": {
+                "any": {
+                  "description": "Only whether it is there is read: the primary abilities are then listed with or."
+                }
+              },
+              "description": "What a second class needs. Only any is looked at."
+            },
+            "grants": {
+              "description": "Not read by the plugin. The grants of the class as a second class. A grant names its role in `as`, see $defs/Role."
+            },
+            "choices": {
+              "description": "Not read by the plugin. The choices of the class as a second class. A choice names its role in `grantAs`, see $defs/Role."
+            }
+          }
+        }
+      },
+      "required": ["hitDie", "savingThrows"]
+    },
+    "ArmorData": {
+      "type": "object",
+      "properties": {
+        "category": { "enum": ["light", "medium", "heavy", "shield"] },
+        "baseArmorClass": { "type": "integer" },
+        "armorClassBonus": { "description": "What a shield adds.", "type": "integer" },
+        "strength": { "description": "The Strength needed to keep the full speed.", "type": "integer" },
+        "stealthDisadvantage": { "type": "boolean" }
+      },
+      "required": ["category"],
+      "if": { "required": ["category"], "properties": { "category": { "const": "shield" } } },
+      "then": { "required": ["armorClassBonus"] },
+      "else": { "required": ["baseArmorClass"] }
+    },
+    "WeaponData": {
+      "type": "object",
+      "properties": {
+        "mastery": { "type": "string" },
+        "versatileDice": { "type": "string" },
+        "range": {
+          "type": "object",
+          "properties": { "normal": { "type": ["number", "string"] }, "long": { "type": ["number", "string"] } },
+          "required": ["normal", "long"]
+        }
+      }
+    },
+    "SpellData": {
+      "type": "object",
+      "properties": {
+        "level": { "type": "integer", "minimum": 0, "maximum": 9 },
+        "school": { "type": "string" },
+        "concentration": { "type": "boolean" },
+        "ritual": { "type": "boolean" },
+        "castingTime": { "description": "Shown as it is.", "type": ["string", "number"] },
+        "range": { "description": "Shown as it is.", "type": ["string", "number"] },
+        "duration": { "description": "Shown as it is.", "type": ["string", "number"] },
+        "components": {
+          "type": "object",
+          "properties": {
+            "verbal": { "type": "boolean" },
+            "somatic": { "type": "boolean" },
+            "material": { "type": "boolean" },
+            "materialText": { "type": "string" }
+          }
+        }
+      }
+    },
+    "MonsterSize": {
+      "type": "string",
+      "pattern": "^\\s*(?:[tT][iI][nN][yY]|[sS][mM][aA][lL][lL]|[sS][mM][aA][lL][lL]-[oO][rR]-[mM][eE][dD][iI][uU][mM]|[mM][eE][dD][iI][uU][mM]|[lL][aA][rR][gG][eE]|[hH][uU][gG][eE]|[gG][aA][rR][gG][aA][nN][tT][uU][aA][nN])\\s*$"
+    },
+    "AbilityValue": {
+      "description": "A score, or the score with its modifier and saving throw.",
+      "type": ["integer", "object"],
+      "properties": { "score": { "type": "integer" }, "save": { "type": "integer" }, "mod": { "type": "integer" } },
+      "required": ["score"]
+    },
+    "MonsterData": {
+      "type": "object",
+      "properties": {
+        "abilities": {
+          "type": "object",
+          "properties": {
+            "str": { "$ref": "#/$defs/AbilityValue" },
+            "dex": { "$ref": "#/$defs/AbilityValue" },
+            "con": { "$ref": "#/$defs/AbilityValue" },
+            "int": { "$ref": "#/$defs/AbilityValue" },
+            "wis": { "$ref": "#/$defs/AbilityValue" },
+            "cha": { "$ref": "#/$defs/AbilityValue" }
+          }
+        },
+        "saves": {
+          "type": "object",
+          "properties": {
+            "str": { "type": "integer" },
+            "dex": { "type": "integer" },
+            "con": { "type": "integer" },
+            "int": { "type": "integer" },
+            "wis": { "type": "integer" },
+            "cha": { "type": "integer" }
+          }
+        },
+        "size": {
+          "type": ["string", "array"],
+          "if": { "type": "string" },
+          "then": { "$ref": "#/$defs/MonsterSize" },
+          "items": { "$ref": "#/$defs/MonsterSize" },
+          "minItems": 1
+        },
+        "subtypes": { "type": "array", "items": { "type": "string" } },
+        "creatureType": { "type": "string" },
+        "alignment": { "type": "string" },
+        "ac": { "type": "integer" },
+        "initiative": { "type": "integer" },
+        "hp": { "type": "integer" },
+        "hpDice": { "type": "string" },
+        "skills": {
+          "type": "object",
+          "properties": {
+            "acrobatics": { "type": "integer" },
+            "animal-handling": { "type": "integer" },
+            "arcana": { "type": "integer" },
+            "athletics": { "type": "integer" },
+            "deception": { "type": "integer" },
+            "history": { "type": "integer" },
+            "insight": { "type": "integer" },
+            "intimidation": { "type": "integer" },
+            "investigation": { "type": "integer" },
+            "medicine": { "type": "integer" },
+            "nature": { "type": "integer" },
+            "perception": { "type": "integer" },
+            "performance": { "type": "integer" },
+            "persuasion": { "type": "integer" },
+            "religion": { "type": "integer" },
+            "sleight-of-hand": { "type": "integer" },
+            "stealth": { "type": "integer" },
+            "survival": { "type": "integer" }
+          }
+        },
+        "speed": {
+          "type": ["string", "object"],
+          "description": "A text, or a distance in feet for each name.",
+          "properties": { "hover": { "type": "boolean" }, "passivePerception": { "type": "integer" } },
+          "additionalProperties": { "type": "integer" }
+        },
+        "senses": {
+          "type": ["string", "object"],
+          "description": "A text, or a distance in feet for each name.",
+          "properties": { "hover": { "type": "boolean" }, "passivePerception": { "type": "integer" } },
+          "additionalProperties": { "type": "integer" }
+        },
+        "vulnerabilities": { "type": "string" },
+        "resistances": { "type": "string" },
+        "immunities": { "type": "string" },
+        "gear": { "type": "string" },
+        "languages": { "type": "string" },
+        "cr": {
+          "type": ["number", "string"],
+          "description": "The challenge rating, such as 3 or 1/8.",
+          "pattern": "^\\s*(0|1/8|1/4|1/2|[1-9]|[12][0-9]|30)\\s*$",
+          "if": { "type": "number" },
+          "then": { "anyOf": [{ "enum": [0, 0.125, 0.25, 0.5] }, { "type": "integer", "minimum": 1, "maximum": 30 }] }
+        },
+        "xp": { "type": "integer" }
+      },
+      "if": { "not": { "required": ["xp"] } },
+      "then": { "required": ["cr"] }
+    },
+    "SpeciesData": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "description": "One size, or the sizes to choose from.",
+          "type": ["string", "array"],
+          "pattern": "^(tiny|small|small-or-medium|medium|large|huge|gargantuan)$",
+          "items": { "$ref": "#/$defs/Size" },
+          "minItems": 1
+        }
+      }
+    },
+    "FeatData": {
+      "type": "object",
+      "properties": { "category": { "enum": ["origin", "general", "fighting-style", "epic-boon"] } }
+    },
+    "AbilityData": { "type": "object", "properties": { "ability": { "$ref": "#/$defs/Ability" } } }
+  }
+}
