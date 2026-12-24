@@ -38,10 +38,6 @@ export const languages = [
 ] as const;
 
 export const ruleEntryIds = {
-  barbarianUnarmoredDefense: `${systemId}:feature:barbarian-unarmored-defense`,
-  monkUnarmoredDefense: `${systemId}:feature:monk-unarmored-defense`,
-  draconicResilience: `${systemId}:feature:draconic-sorcery-draconic-resilience`,
-  defense: `${systemId}:feat:defense`,
   alert: `${systemId}:feat:alert`,
 } as const;
 

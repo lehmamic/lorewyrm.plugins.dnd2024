@@ -21,12 +21,7 @@ import { carryInventory, isItem } from './inventory';
 import { resourcesOf } from './resources';
 import { derivedTexts } from './stat-texts';
 import { type Ability, abilityKeys, experienceByLevel, isAbility, ruleEntryIds, skills, systemId } from './tables';
-
-type ArmorData = {
-  category: 'light' | 'medium' | 'heavy' | 'shield';
-  baseArmorClass?: number;
-  armorClassBonus?: number;
-};
+import { armorClass, grantsWhileWorn, speedPenalty, type WornArmor, wornArmor } from './worn-armor';
 
 export type CharacterSheet = {
   level: number;
@@ -35,6 +30,7 @@ export type CharacterSheet = {
   active: ActiveCharacter;
   entries: ActiveEntry[];
   inventory: Inventory;
+  worn: WornArmor;
   spellcastingAbility?: Ability;
   weaponProficiencies: string[];
 };
@@ -116,33 +112,6 @@ export function weaponTags(active: ActiveCharacter): string[] {
   return [...new Set(weaponProficiencies(active).flatMap((category) => weaponTagsOf[category] ?? [category]))];
 }
 
-function wornArmor(entries: readonly ActiveEntry[], isShield: boolean): ArmorData | undefined {
-  return entries
-    .filter(({ entry, equipped }) => entry.type === 'armor' && equipped)
-    .map(({ entry }) => entry.data as ArmorData)
-    .find(({ category }) => (category === 'shield') === isShield);
-}
-
-function armorClass(entries: readonly ActiveEntry[], values: Record<string, number>) {
-  const armor = wornArmor(entries, false);
-  const shield = wornArmor(entries, true);
-  const dexterity = values.dexModifier!;
-  const has = (id: string) => entries.some(({ entry }) => entry.id === id);
-  const shieldBonus = shield?.armorClassBonus ?? 0;
-
-  if (armor) {
-    const counted = armor.category === 'heavy' ? 0 : armor.category === 'medium' ? Math.min(dexterity, 2) : dexterity;
-    return armor.baseArmorClass! + counted + shieldBonus + (has(ruleEntryIds.defense) ? 1 : 0);
-  }
-  const base = 10 + dexterity;
-  return Math.max(
-    base + shieldBonus,
-    ...(has(ruleEntryIds.barbarianUnarmoredDefense) ? [base + values.conModifier! + shieldBonus] : []),
-    ...(has(ruleEntryIds.draconicResilience) ? [base + values.chaModifier! + shieldBonus] : []),
-    ...(has(ruleEntryIds.monkUnarmoredDefense) && !shield ? [base + values.wisModifier!] : []),
-  );
-}
-
 export function isSaveProficient(entries: readonly ActiveEntry[], ability: Ability) {
   return (
     classData(entries).savingThrows.includes(ability) ||
@@ -199,7 +168,8 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     values[`${key}Modifier`] = modifier(scores[key]!);
   }
   values.proficiencyBonus = bonus;
-  values.armorClass = armorClass(entries, values);
+  const worn = wornArmor(entries);
+  values.armorClass = armorClass(entries, worn, values);
   values.initiative = values.dexModifier! + (entries.some(({ entry }) => entry.id === ruleEntryIds.alert) ? bonus : 0);
   for (const key of abilityKeys) {
     values[`save.${key}`] = values[`${key}Modifier`]! + (isSaveProficient(entries, key) ? bonus : 0);
@@ -225,13 +195,17 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     }
   }
 
-  const grants = valueGrants(entries).filter((value) => !isAbility(value.target));
+  const grants = grantsWhileWorn(entries, worn, values).filter((value) => !isAbility(value.target));
   const total = { [hitPointTarget]: hitPointMaximum(active.character, data, values.conModifier!) };
   for (const grant of grants.filter(({ target }) => target === hitPointTarget)) {
     applyValue(total, grant);
   }
   for (const grant of grants.filter(({ target }) => target !== hitPointTarget && !target.startsWith(passivePrefix))) {
     applyValue(values, grant);
+  }
+  const penalty = speedPenalty(worn, values.str!);
+  if (penalty > 0 && values['speed.walk'] !== undefined) {
+    values['speed.walk'] = Math.max(0, values['speed.walk'] - penalty);
   }
   applyOverrides(values, character);
   for (const skill of passiveSkills) {
@@ -254,6 +228,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     active,
     entries,
     inventory,
+    worn,
     spellcastingAbility,
     weaponProficiencies: weaponProficiencies(active),
   };
@@ -280,7 +255,7 @@ export function deriveStats(character: CharacterDraft, host: HostApiV1): Derived
   const sheet = buildSheet(character, host);
   return {
     values: sheet.values,
-    texts: derivedTexts(sheet),
+    texts: derivedTexts(sheet, host),
     resources: resourcesOf(sheet),
     entries: listedEntries(sheet.entries),
     inventory: sheet.inventory,

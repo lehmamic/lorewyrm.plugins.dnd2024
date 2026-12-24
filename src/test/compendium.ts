@@ -83,6 +83,11 @@ export const compendium: Entry[] = [
       pick('weapon-mastery-1', 1, { types: ['weapon'] }, 'mastery'),
     ],
   }),
+  entry('feature:drill', {
+    grants: ['light-armor', 'medium-armor', 'heavy-armor', 'shields'].map((slug) =>
+      grant(`proficiency:${slug}`, 'proficiency'),
+    ),
+  }),
   entry('feature:barbarian-unarmored-defense'),
   entry('feature:monk-unarmored-defense'),
   entry('feature:draconic-sorcery-draconic-resilience'),

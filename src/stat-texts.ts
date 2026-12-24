@@ -1,8 +1,10 @@
-import type { LocalizedText } from '@lorewyrm/plugin-api';
+import type { HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 
+import { armorTexts, conditionText } from './armor-texts';
 import { isSize, type Size, statblockTexts } from './statblock-texts';
 import type { CharacterSheet } from './stats';
 import { textsFor } from './tables';
+import { inactiveFeatures, speedPenalty, untrainedArmor } from './worn-armor';
 
 const hitDieLetters = { en: 'd', de: 'W' };
 
@@ -21,12 +23,49 @@ function sizeOf({ active, entries }: CharacterSheet): Size | undefined {
     Size | undefined;
 }
 
-export function derivedTexts(sheet: CharacterSheet): Record<string, LocalizedText> {
+function armorHints({ entries, worn, values }: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
+  const armor = untrainedArmor(worn);
+  const shield = worn.shield && !worn.shield.isTrained ? worn.shield : undefined;
+  const tooHeavy = speedPenalty(worn, values.str!) > 0 ? worn.armor : undefined;
+  const inactive = inactiveFeatures(entries, worn);
+  const training = (locale: string) =>
+    [
+      armor && armorTexts(locale).armorTraining(host.localize(armor.entry.name, locale)),
+      shield && armorTexts(locale).shieldTraining(host.localize(shield.entry.name, locale)),
+    ]
+      .filter((sentence) => sentence !== undefined)
+      .join('\n');
+  return {
+    ...(armor || shield ? { armorTraining: inEveryLanguage(training) } : {}),
+    ...(tooHeavy
+      ? {
+          armorStrength: inEveryLanguage((locale) =>
+            armorTexts(locale).armorStrength(host.localize(tooHeavy.entry.name, locale), tooHeavy.data.strength!),
+          ),
+        }
+      : {}),
+    ...(inactive.length > 0
+      ? {
+          inactiveFeatures: inEveryLanguage((locale) =>
+            inactive
+              .map(({ entry, conditions }) => {
+                const shown = [...new Set(conditions.map((condition) => conditionText(condition, locale)))];
+                return `${host.localize(entry.name, locale)} (${shown.join(', ')})`;
+              })
+              .join('\n'),
+          ),
+        }
+      : {}),
+  };
+}
+
+export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
   const { level, spellcastingAbility, values } = sheet;
   const size = sizeOf(sheet);
   const speed = values['speed.walk'];
   const sides = values['hitDie.sides'];
   return {
+    ...armorHints(sheet, host),
     ...(size ? { size: inEveryLanguage((locale) => statblockTexts(locale).sizes[size]) } : {}),
     ...(speed === undefined ? {} : { speed: { en: `${speed} ft.`, de: `${speed} Fuß` } }),
     ...(sides === undefined

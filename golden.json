@@ -714,7 +714,7 @@
         "cha": 10,
         "chaModifier": 0,
         "proficiencyBonus": 4,
-        "armorClass": 14,
+        "armorClass": 12,
         "initiative": 2,
         "save.str": -1,
         "save.dex": 2,
@@ -763,6 +763,10 @@
         "experience.next": 64000
       },
       "texts": {
+        "armorTraining": {
+          "en": "No training with Shield: no Armor Class bonus.",
+          "de": "Keine Vertrautheit mit Schild: kein Bonus auf die Rüstungsklasse."
+        },
         "hitDice": { "en": "9d6", "de": "9W6" },
         "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
       },
@@ -2898,7 +2902,8 @@
           "sides": 20,
           "value": 3,
           "kept": true
-        }
+        },
+        { "sides": 20, "value": 16, "kept": false }
       ],
       "outcome": null,
       "details": {
@@ -4720,10 +4725,16 @@
         "entry": "dnd-2024:skill:stealth",
         "label": "Heimlichkeit",
         "stat": "GES",
-        "dice": "1d20+2",
+        "dice": "2d20kl1+2",
         "modifier": 2,
         "proficiency": "none",
-        "text": "1d20+2"
+        "text": "2d20kl1+2",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Nachteil",
+          "short": "N",
+          "reason": "Kettenpanzer angelegt"
+        }
       },
       {
         "id": "skill-survival",
@@ -9437,6 +9448,1226 @@
         { "id": "dnd-2024:feature:cleric-divine-order" }
       ],
       "inventory": {}
+    }
+  },
+  {
+    "name": "monk in leather armor and shield without training",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 12,
+        "dex": 16,
+        "con": 12,
+        "int": 10,
+        "wis": 16,
+        "cha": 10
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:monk"
+        },
+        {
+          "id": "dnd-2024:weapon:spear",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:armor:leather",
+          "as": "equipped"
+        },
+        {
+          "id": "dnd-2024:armor:shield",
+          "as": "equipped"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 12,
+        "strModifier": 1,
+        "dex": 16,
+        "dexModifier": 3,
+        "con": 12,
+        "conModifier": 1,
+        "int": 10,
+        "intModifier": 0,
+        "wis": 16,
+        "wisModifier": 3,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 2,
+        "armorClass": 14,
+        "initiative": 3,
+        "save.str": 3,
+        "save.dex": 5,
+        "save.con": 1,
+        "save.int": 0,
+        "save.wis": 3,
+        "save.cha": 0,
+        "skill.acrobatics": 3,
+        "skill.animalHandling": 3,
+        "skill.arcana": 0,
+        "skill.athletics": 1,
+        "skill.deception": 0,
+        "skill.history": 0,
+        "skill.insight": 3,
+        "skill.intimidation": 0,
+        "skill.investigation": 0,
+        "skill.medicine": 3,
+        "skill.nature": 0,
+        "skill.perception": 3,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": 0,
+        "skill.sleightOfHand": 3,
+        "skill.stealth": 3,
+        "skill.survival": 3,
+        "martialArtsDie": 6,
+        "unarmoredMovement": 0,
+        "passive.perception": 13,
+        "passive.investigation": 10,
+        "passive.insight": 13,
+        "hitDie.sides": 8,
+        "experience.current": 0,
+        "experience.next": 300
+      },
+      "texts": {
+        "armorTraining": {
+          "en": "No training with Leather Armor: Disadvantage on D20 Tests with Strength or Dexterity, and no spells can be cast.\nNo training with Shield: no Armor Class bonus.",
+          "de": "Keine Vertrautheit mit Lederrüstung: Nachteil bei W20-Prüfungen mit Stärke oder Geschicklichkeit, und du kannst keine Zauber wirken.\nKeine Vertrautheit mit Schild: kein Bonus auf die Rüstungsklasse."
+        },
+        "inactiveFeatures": {
+          "en": "Martial Arts (only without armor and shield)\nUnarmored Defense (only without armor and shield)",
+          "de": "Kampfkünste (nur ohne Rüstung und Schild)\nUngerüstete Verteidigung (nur ohne Rüstung und Schild)"
+        },
+        "hitDice": {
+          "en": "1d8",
+          "de": "1W8"
+        }
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 9,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:monk"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-dex",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons-light",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:monk-martial-arts"
+        },
+        {
+          "id": "dnd-2024:feature:monk-unarmored-defense"
+        }
+      ],
+      "inventory": {
+        "weapon-spear": {
+          "entry": "dnd-2024:weapon:spear",
+          "quantity": 1,
+          "equipped": true
+        },
+        "armor-leather": {
+          "entry": "dnd-2024:armor:leather",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "armor"
+        },
+        "armor-shield": {
+          "entry": "dnd-2024:armor:shield",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "shield"
+        }
+      }
+    }
+  },
+  {
+    "name": "monk without armor and shield",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 12,
+        "dex": 16,
+        "con": 12,
+        "int": 10,
+        "wis": 16,
+        "cha": 10
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:monk"
+        },
+        {
+          "id": "dnd-2024:weapon:spear",
+          "as": "equipped"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 12,
+        "strModifier": 1,
+        "dex": 16,
+        "dexModifier": 3,
+        "con": 12,
+        "conModifier": 1,
+        "int": 10,
+        "intModifier": 0,
+        "wis": 16,
+        "wisModifier": 3,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 2,
+        "armorClass": 16,
+        "initiative": 3,
+        "save.str": 3,
+        "save.dex": 5,
+        "save.con": 1,
+        "save.int": 0,
+        "save.wis": 3,
+        "save.cha": 0,
+        "skill.acrobatics": 3,
+        "skill.animalHandling": 3,
+        "skill.arcana": 0,
+        "skill.athletics": 1,
+        "skill.deception": 0,
+        "skill.history": 0,
+        "skill.insight": 3,
+        "skill.intimidation": 0,
+        "skill.investigation": 0,
+        "skill.medicine": 3,
+        "skill.nature": 0,
+        "skill.perception": 3,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": 0,
+        "skill.sleightOfHand": 3,
+        "skill.stealth": 3,
+        "skill.survival": 3,
+        "martialArtsDie": 6,
+        "unarmoredMovement": 0,
+        "passive.perception": 13,
+        "passive.investigation": 10,
+        "passive.insight": 13,
+        "hitDie.sides": 8,
+        "experience.current": 0,
+        "experience.next": 300
+      },
+      "texts": {
+        "hitDice": {
+          "en": "1d8",
+          "de": "1W8"
+        }
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 9,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:monk"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-dex",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons-light",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:monk-martial-arts"
+        },
+        {
+          "id": "dnd-2024:feature:monk-unarmored-defense"
+        }
+      ],
+      "inventory": {
+        "weapon-spear": {
+          "entry": "dnd-2024:weapon:spear",
+          "quantity": 1,
+          "equipped": true
+        }
+      }
+    }
+  },
+  {
+    "name": "rolls of a monk in leather armor and shield",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 12,
+          "dex": 16,
+          "con": 12,
+          "int": 10,
+          "wis": 16,
+          "cha": 10
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:monk"
+          },
+          {
+            "id": "dnd-2024:weapon:spear",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:leather",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "id": "initiative",
+        "type": "check",
+        "label": "Initiative",
+        "stat": "DEX",
+        "dice": "2d20kl1+3",
+        "modifier": 3,
+        "text": "2d20kl1+3",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "No training with Leather Armor"
+        }
+      },
+      {
+        "id": "check-str",
+        "type": "check",
+        "label": "Strength",
+        "stat": "STR",
+        "dice": "2d20kl1+1",
+        "modifier": 1,
+        "text": "2d20kl1+1",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "No training with Leather Armor"
+        }
+      },
+      {
+        "id": "check-dex",
+        "type": "check",
+        "label": "Dexterity",
+        "stat": "DEX",
+        "dice": "2d20kl1+3",
+        "modifier": 3,
+        "text": "2d20kl1+3",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "No training with Leather Armor"
+        }
+      },
+      {
+        "id": "check-con",
+        "type": "check",
+        "label": "Constitution",
+        "stat": "CON",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "check-int",
+        "type": "check",
+        "label": "Intelligence",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "check-wis",
+        "type": "check",
+        "label": "Wisdom",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      },
+      {
+        "id": "check-cha",
+        "type": "check",
+        "label": "Charisma",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "save-str",
+        "type": "save",
+        "label": "Strength Save",
+        "stat": "STR",
+        "dice": "2d20kl1+3",
+        "modifier": 3,
+        "text": "2d20kl1+3",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "No training with Leather Armor"
+        },
+        "proficiency": "proficient"
+      },
+      {
+        "id": "save-dex",
+        "type": "save",
+        "label": "Dexterity Save",
+        "stat": "DEX",
+        "dice": "2d20kl1+5",
+        "modifier": 5,
+        "text": "2d20kl1+5",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "No training with Leather Armor"
+        },
+        "proficiency": "proficient"
+      },
+      {
+        "id": "save-con",
+        "type": "save",
+        "label": "Constitution Save",
+        "stat": "CON",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1",
+        "proficiency": "none"
+      },
+      {
+        "id": "save-int",
+        "type": "save",
+        "label": "Intelligence Save",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "save-wis",
+        "type": "save",
+        "label": "Wisdom Save",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "save-cha",
+        "type": "save",
+        "label": "Charisma Save",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-acrobatics",
+        "type": "check",
+        "entry": "dnd-2024:skill:acrobatics",
+        "label": "Acrobatics",
+        "stat": "DEX",
+        "dice": "2d20kl1+3",
+        "modifier": 3,
+        "text": "2d20kl1+3",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "No training with Leather Armor"
+        },
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-animal-handling",
+        "type": "check",
+        "entry": "dnd-2024:skill:animal-handling",
+        "label": "Animal Handling",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-arcana",
+        "type": "check",
+        "entry": "dnd-2024:skill:arcana",
+        "label": "Arcana",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-athletics",
+        "type": "check",
+        "entry": "dnd-2024:skill:athletics",
+        "label": "Athletics",
+        "stat": "STR",
+        "dice": "2d20kl1+1",
+        "modifier": 1,
+        "text": "2d20kl1+1",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "No training with Leather Armor"
+        },
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-deception",
+        "type": "check",
+        "entry": "dnd-2024:skill:deception",
+        "label": "Deception",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-history",
+        "type": "check",
+        "entry": "dnd-2024:skill:history",
+        "label": "History",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-insight",
+        "type": "check",
+        "entry": "dnd-2024:skill:insight",
+        "label": "Insight",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-intimidation",
+        "type": "check",
+        "entry": "dnd-2024:skill:intimidation",
+        "label": "Intimidation",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-investigation",
+        "type": "check",
+        "entry": "dnd-2024:skill:investigation",
+        "label": "Investigation",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-medicine",
+        "type": "check",
+        "entry": "dnd-2024:skill:medicine",
+        "label": "Medicine",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-nature",
+        "type": "check",
+        "entry": "dnd-2024:skill:nature",
+        "label": "Nature",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-perception",
+        "type": "check",
+        "entry": "dnd-2024:skill:perception",
+        "label": "Perception",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-performance",
+        "type": "check",
+        "entry": "dnd-2024:skill:performance",
+        "label": "Performance",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-persuasion",
+        "type": "check",
+        "entry": "dnd-2024:skill:persuasion",
+        "label": "Persuasion",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-religion",
+        "type": "check",
+        "entry": "dnd-2024:skill:religion",
+        "label": "Religion",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-sleight-of-hand",
+        "type": "check",
+        "entry": "dnd-2024:skill:sleight-of-hand",
+        "label": "Sleight of Hand",
+        "stat": "DEX",
+        "dice": "2d20kl1+3",
+        "modifier": 3,
+        "text": "2d20kl1+3",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "No training with Leather Armor"
+        },
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-stealth",
+        "type": "check",
+        "entry": "dnd-2024:skill:stealth",
+        "label": "Stealth",
+        "stat": "DEX",
+        "dice": "2d20kl1+3",
+        "modifier": 3,
+        "text": "2d20kl1+3",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "No training with Leather Armor"
+        },
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-survival",
+        "type": "check",
+        "entry": "dnd-2024:skill:survival",
+        "label": "Survival",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "spear-attack",
+        "stat": "STR",
+        "type": "attack",
+        "dice": "2d20kl1+3",
+        "modifier": 3,
+        "text": "2d20kl1+3",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "No training with Leather Armor"
+        },
+        "damage": [
+          {
+            "id": "damage",
+            "type": "damage",
+            "dice": "1d6+1",
+            "modifier": 1,
+            "damageType": "piercing",
+            "text": "1d6+1 piercing"
+          }
+        ],
+        "entry": "dnd-2024:weapon:spear",
+        "label": "Spear",
+        "notes": "Thrown (20/60 ft.), Versatile (1d8)"
+      }
+    ]
+  },
+  {
+    "name": "rolls of a monk without armor and shield",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 12,
+          "dex": 16,
+          "con": 12,
+          "int": 10,
+          "wis": 16,
+          "cha": 10
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:monk"
+          },
+          {
+            "id": "dnd-2024:weapon:spear",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "id": "initiative",
+        "type": "check",
+        "label": "Initiative",
+        "stat": "DEX",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      },
+      {
+        "id": "check-str",
+        "type": "check",
+        "label": "Strength",
+        "stat": "STR",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "check-dex",
+        "type": "check",
+        "label": "Dexterity",
+        "stat": "DEX",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      },
+      {
+        "id": "check-con",
+        "type": "check",
+        "label": "Constitution",
+        "stat": "CON",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "check-int",
+        "type": "check",
+        "label": "Intelligence",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "check-wis",
+        "type": "check",
+        "label": "Wisdom",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      },
+      {
+        "id": "check-cha",
+        "type": "check",
+        "label": "Charisma",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "save-str",
+        "type": "save",
+        "label": "Strength Save",
+        "stat": "STR",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "proficient"
+      },
+      {
+        "id": "save-dex",
+        "type": "save",
+        "label": "Dexterity Save",
+        "stat": "DEX",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5",
+        "proficiency": "proficient"
+      },
+      {
+        "id": "save-con",
+        "type": "save",
+        "label": "Constitution Save",
+        "stat": "CON",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1",
+        "proficiency": "none"
+      },
+      {
+        "id": "save-int",
+        "type": "save",
+        "label": "Intelligence Save",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "save-wis",
+        "type": "save",
+        "label": "Wisdom Save",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "save-cha",
+        "type": "save",
+        "label": "Charisma Save",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-acrobatics",
+        "type": "check",
+        "entry": "dnd-2024:skill:acrobatics",
+        "label": "Acrobatics",
+        "stat": "DEX",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-animal-handling",
+        "type": "check",
+        "entry": "dnd-2024:skill:animal-handling",
+        "label": "Animal Handling",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-arcana",
+        "type": "check",
+        "entry": "dnd-2024:skill:arcana",
+        "label": "Arcana",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-athletics",
+        "type": "check",
+        "entry": "dnd-2024:skill:athletics",
+        "label": "Athletics",
+        "stat": "STR",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-deception",
+        "type": "check",
+        "entry": "dnd-2024:skill:deception",
+        "label": "Deception",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-history",
+        "type": "check",
+        "entry": "dnd-2024:skill:history",
+        "label": "History",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-insight",
+        "type": "check",
+        "entry": "dnd-2024:skill:insight",
+        "label": "Insight",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-intimidation",
+        "type": "check",
+        "entry": "dnd-2024:skill:intimidation",
+        "label": "Intimidation",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-investigation",
+        "type": "check",
+        "entry": "dnd-2024:skill:investigation",
+        "label": "Investigation",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-medicine",
+        "type": "check",
+        "entry": "dnd-2024:skill:medicine",
+        "label": "Medicine",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-nature",
+        "type": "check",
+        "entry": "dnd-2024:skill:nature",
+        "label": "Nature",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-perception",
+        "type": "check",
+        "entry": "dnd-2024:skill:perception",
+        "label": "Perception",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-performance",
+        "type": "check",
+        "entry": "dnd-2024:skill:performance",
+        "label": "Performance",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-persuasion",
+        "type": "check",
+        "entry": "dnd-2024:skill:persuasion",
+        "label": "Persuasion",
+        "stat": "CHA",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-religion",
+        "type": "check",
+        "entry": "dnd-2024:skill:religion",
+        "label": "Religion",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-sleight-of-hand",
+        "type": "check",
+        "entry": "dnd-2024:skill:sleight-of-hand",
+        "label": "Sleight of Hand",
+        "stat": "DEX",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-stealth",
+        "type": "check",
+        "entry": "dnd-2024:skill:stealth",
+        "label": "Stealth",
+        "stat": "DEX",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-survival",
+        "type": "check",
+        "entry": "dnd-2024:skill:survival",
+        "label": "Survival",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "spear-attack",
+        "stat": "DEX",
+        "type": "attack",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5",
+        "damage": [
+          {
+            "id": "damage",
+            "type": "damage",
+            "dice": "1d6+3",
+            "modifier": 3,
+            "damageType": "piercing",
+            "text": "1d6+3 piercing"
+          }
+        ],
+        "entry": "dnd-2024:weapon:spear",
+        "label": "Spear",
+        "notes": "Thrown (20/60 ft.), Versatile (1d8)"
+      }
+    ]
+  },
+  {
+    "name": "spear attack of a monk in untrained armor keeps the lower die",
+    "operation": "resolveRoll",
+    "seed": 3,
+    "input": {
+      "roll": {
+        "id": "spear-attack",
+        "type": "attack",
+        "stat": "str",
+        "data": {
+          "weapon": "dnd-2024:weapon:spear",
+          "category": "simple"
+        }
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 12,
+          "dex": 16,
+          "con": 12,
+          "int": 10,
+          "wis": 16,
+          "cha": 10
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:monk"
+          },
+          {
+            "id": "dnd-2024:weapon:spear",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:leather",
+            "as": "equipped"
+          },
+          {
+            "id": "dnd-2024:armor:shield",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": 6,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 3,
+          "kept": true
+        },
+        {
+          "sides": 20,
+          "value": 16,
+          "kept": false
+        }
+      ],
+      "outcome": null,
+      "details": {
+        "natural": 3
+      }
+    }
+  },
+  {
+    "name": "spell attack in untrained armor has no total",
+    "operation": "resolveRoll",
+    "seed": 3,
+    "input": {
+      "roll": {
+        "id": "bolt",
+        "type": "attack",
+        "stat": "spellAttack"
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 13,
+          "int": 17,
+          "wis": 12,
+          "cha": 10
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          },
+          {
+            "id": "dnd-2024:armor:leather",
+            "as": "equipped"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "type": "attack",
+      "total": null,
+      "dice": [],
+      "outcome": null
     }
   }
 ]

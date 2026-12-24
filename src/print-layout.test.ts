@@ -4,6 +4,7 @@ import type { PrintBlock, PrintField, PrintPart } from '@lorewyrm/plugin-api';
 import { readPluginDirectory } from '@lorewyrm/plugin-api/testing';
 
 import { deriveStats } from './stats';
+import { armored } from './test/armored';
 import { testHost, wizard } from './test/characters';
 
 const { bundle } = readPluginDirectory(`${import.meta.dirname}/..`);
@@ -23,6 +24,8 @@ const stats = deriveStats(
   host,
 );
 
+const armoredStats = deriveStats(armored({ classId: 'monk', abilities: { str: 8 }, wear: ['plate'] }), host);
+
 const playValues = ['level', 'experience', 'heroicInspiration', 'copper', 'silver', 'electrum', 'gold', 'platinum'];
 const pactValues = ['resources.pactSlots', 'values.pactSlotLevel'];
 
@@ -37,7 +40,7 @@ function isKnown(bind: string): boolean {
     case 'values':
       return key in stats.values || playValues.includes(key);
     case 'texts':
-      return key in stats.texts!;
+      return key in stats.texts! || key in armoredStats.texts!;
     case 'resources':
       return /^spellSlots\.level[1-9]$/.test(key) || key in stats.resources!;
     case 'entries':
@@ -67,6 +70,14 @@ describe('the print layout', () => {
     const binds = [...parts, ...fields].flatMap(({ bind }: PrintPart | PrintField) => bind ?? []);
 
     expect(binds.filter((bind) => !isKnown(bind) && !pactValues.includes(bind))).toEqual([]);
+  });
+
+  it('prints every hint that the sheet shows only when it applies', () => {
+    const hints = sheetFields.flatMap(({ bind, hideEmpty }) => (hideEmpty && bind?.startsWith('texts.') ? [bind] : []));
+    const printed = fields.map(({ bind }) => bind);
+
+    expect(hints).toContain('texts.inactiveFeatures');
+    expect(hints.filter((hint) => !printed.includes(hint))).toEqual([]);
   });
 
   it('names only rolls and entries that exist', () => {

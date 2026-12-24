@@ -1,0 +1,121 @@
+{
+  "dnd-2024:feat:defense": [
+    {
+      "kind": "bonus",
+      "target": "armorClass",
+      "amount": 1,
+      "while": {
+        "armor": ["light", "medium", "heavy"]
+      }
+    }
+  ],
+  "dnd-2024:feature:barbarian-fast-movement": [
+    {
+      "kind": "grants",
+      "targets": ["speed.walk"],
+      "while": {
+        "armor": ["none", "light", "medium"]
+      }
+    }
+  ],
+  "dnd-2024:feature:barbarian-persistent-rage": [
+    {
+      "kind": "feature",
+      "while": {
+        "armor": ["none", "light", "medium"]
+      }
+    }
+  ],
+  "dnd-2024:feature:barbarian-rage": [
+    {
+      "kind": "feature",
+      "while": {
+        "armor": ["none", "light", "medium"]
+      }
+    }
+  ],
+  "dnd-2024:feature:barbarian-unarmored-defense": [
+    {
+      "kind": "armor-class",
+      "base": 10,
+      "abilities": ["dex", "con"],
+      "while": {
+        "armor": ["none"]
+      }
+    }
+  ],
+  "dnd-2024:feature:draconic-sorcery-draconic-resilience": [
+    {
+      "kind": "armor-class",
+      "base": 10,
+      "abilities": ["dex", "cha"],
+      "while": {
+        "armor": ["none"]
+      }
+    }
+  ],
+  "dnd-2024:feature:monk-acrobatic-movement": [
+    {
+      "kind": "feature",
+      "while": {
+        "armor": ["none"],
+        "shield": false
+      }
+    }
+  ],
+  "dnd-2024:feature:monk-martial-arts": [
+    {
+      "kind": "weapon-style",
+      "weapons": [
+        {
+          "category": "simple",
+          "range": "melee"
+        },
+        {
+          "category": "martial",
+          "range": "melee",
+          "property": "light"
+        }
+      ],
+      "ability": "dex",
+      "die": "martialArtsDie",
+      "while": {
+        "armor": ["none"],
+        "shield": false
+      }
+    }
+  ],
+  "dnd-2024:feature:monk-unarmored-defense": [
+    {
+      "kind": "armor-class",
+      "base": 10,
+      "abilities": ["dex", "wis"],
+      "while": {
+        "armor": ["none"],
+        "shield": false
+      }
+    }
+  ],
+  "dnd-2024:feature:monk-unarmored-movement": [
+    {
+      "kind": "bonus",
+      "target": "speed.walk",
+      "amount": {
+        "value": "unarmoredMovement"
+      },
+      "while": {
+        "armor": ["none"],
+        "shield": false
+      }
+    }
+  ],
+  "dnd-2024:feature:ranger-roving": [
+    {
+      "kind": "grants",
+      "targets": ["speed.walk"],
+      "while": {
+        "armor": ["none", "light", "medium"]
+      }
+    }
+  ]
+}

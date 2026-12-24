@@ -1,6 +1,6 @@
 import type { HostApiV1, RollRequest, RollResult } from '@lorewyrm/plugin-api';
 
-import { d20Dice, d20Expression, damageExpression, rollContext } from './expressions';
+import { d20Expression, d20State, damageExpression, rollContext } from './expressions';
 
 export function resolveRoll(request: RollRequest, host: HostApiV1): RollResult {
   const roll = request.roll;
@@ -19,7 +19,11 @@ export function resolveRoll(request: RollRequest, host: HostApiV1): RollResult {
   }
 
   const expression = d20Expression(roll, context);
-  const result = host.dice.roll(d20Dice(context.options));
+  const state = d20State(expression, context.sheet, context.options);
+  if (roll.type === 'attack' && state.tone === 'impossible') {
+    return { type: roll.type, total: null, dice: [], outcome: null };
+  }
+  const result = host.dice.roll(state.dice);
   const natural = result.kept[0]!;
   const total = natural + expression.modifier;
   const difficulty =

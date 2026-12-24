@@ -1,14 +1,29 @@
-import type { AttackRoll, CharacterDraft, DamageRoll, HostApiV1, Roll } from '@lorewyrm/plugin-api';
+import type { AttackRoll, CharacterDraft, DamageRoll, Entry, HostApiV1, Roll } from '@lorewyrm/plugin-api';
 
+import { isMet, type WeaponFilter } from './armor-rules';
+import type { HindranceKind } from './armor-texts';
 import { proficiencyFactor } from './character';
 import { buildSheet, type CharacterSheet } from './stats';
-import { type Ability, isAbility } from './tables';
+import { type Ability, isAbility, systemId } from './tables';
+import { rulesInUse, untrainedArmor, type Worn, wornState } from './worn-armor';
 
 export type RollOptions = Record<string, string | number | boolean>;
 
 export type RollContext = { sheet?: CharacterSheet; options: RollOptions };
 
-export type D20Expression = { modifier: number; ability?: Ability; difficulty?: number };
+export type D20Expression = {
+  modifier: number;
+  ability?: Ability;
+  skill?: string;
+  isSpellAttack?: boolean;
+  difficulty?: number;
+};
+
+export type D20State = {
+  dice: string;
+  tone?: 'unfavorable' | 'impossible';
+  hindrances: { kind: HindranceKind; armor: Worn }[];
+};
 
 export type DiceExpression = { count: number; sides: number; modifier: number };
 
@@ -22,7 +37,9 @@ type RollData = {
   category?: string;
 };
 
-type WeaponData = { properties?: string[] };
+type WeaponData = { category?: string; properties?: string[] };
+
+const stealth = `${systemId}:skill:stealth`;
 
 const dicePattern = /^(\d+)d(\d+)(?:(?:kh|kl)\d+)?([+-]\d+)?$/;
 
@@ -74,6 +91,56 @@ function isProficient(roll: AttackRoll, data: RollData, sheet: CharacterSheet) {
   );
 }
 
+function matchesWeapon(entry: Entry, { category, range, property }: WeaponFilter) {
+  const data = (entry.data ?? {}) as WeaponData;
+  return (
+    data.category === category &&
+    (entry.tags?.includes(range) ?? false) &&
+    (property === undefined || (data.properties ?? []).includes(property))
+  );
+}
+
+function weaponStyles(sheet: CharacterSheet, weaponId: string | undefined) {
+  if (weaponId === undefined) {
+    return [];
+  }
+  const weapon = sheet.entries.find(({ entry }) => entry.id === weaponId)?.entry ?? sheet.active.find(weaponId);
+  if (!weapon) {
+    return [];
+  }
+  const state = wornState(sheet.worn);
+  return sheet.entries.flatMap((active) =>
+    rulesInUse(active).flatMap((rule) =>
+      rule.kind === 'weapon-style' &&
+      isMet(rule.while, state) &&
+      rule.weapons.some((filter) => matchesWeapon(weapon, filter))
+        ? [rule]
+        : [],
+    ),
+  );
+}
+
+function attackAbility(stat: string, data: RollData, sheet: CharacterSheet, weaponId: string | undefined) {
+  const own = abilityFor(stat, data, sheet);
+  if (stat !== 'str' && stat !== 'dex') {
+    return own;
+  }
+  return weaponStyles(sheet, weaponId).reduce(
+    (used, { ability }) => (abilityModifier(sheet, ability) > abilityModifier(sheet, used) ? ability : used),
+    own,
+  );
+}
+
+function styledDie(count: number, sides: number, sheet: CharacterSheet, weaponId: string | undefined) {
+  return weaponStyles(sheet, weaponId).reduce(
+    (best, { die }) => {
+      const faces = sheet.values[die] ?? 0;
+      return faces + 1 > best.count * (best.sides + 1) ? { count: 1, sides: faces } : best;
+    },
+    { count, sides },
+  );
+}
+
 function requireValue(sheet: CharacterSheet, key: string, purpose: string) {
   const value = sheet.values[key];
   if (value === undefined) {
@@ -101,10 +168,10 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
       return { modifier: bonus };
     }
     if (stat === 'spellAttack') {
-      return { modifier: requireValue(sheet, 'spellAttack', 'spellcasting') + bonus };
+      return { modifier: requireValue(sheet, 'spellAttack', 'spellcasting') + bonus, isSpellAttack: true };
     }
     const data = dataOf(roll);
-    const used = abilityFor(stat, data, sheet);
+    const used = attackAbility(stat, data, sheet, data.weapon);
     return {
       modifier: abilityModifier(sheet, used) + (isProficient(roll, data, sheet) ? bonusOf : 0) + bonus,
       ability: isAbility(used) ? used : undefined,
@@ -114,7 +181,8 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
     return { modifier: (sheet.values[`save.${stat}`] ?? abilityModifier(sheet, stat)) + bonus, ability, difficulty };
   }
   const factor = roll.skill ? proficiencyFactor(sheet.entries, roll.skill) : 0;
-  return { modifier: abilityModifier(sheet, stat) + bonusOf * factor + bonus, ability, difficulty };
+  const modifier = abilityModifier(sheet, stat) + bonusOf * factor + bonus;
+  return { modifier, ability, difficulty, ...(roll.skill ? { skill: roll.skill } : {}) };
 }
 
 function scalingDice(scaling: ScalingData | undefined, sides: number, context: RollContext) {
@@ -133,28 +201,50 @@ function scalingDice(scaling: ScalingData | undefined, sides: number, context: R
   return Math.max(0, slotLevel - (scaling.baseLevel ?? slotLevel)) * extra.count;
 }
 
-export function damageExpression(roll: DamageRoll, context: RollContext): DiceExpression {
+export function damageExpression(roll: DamageRoll, context: RollContext, attackWeapon?: string): DiceExpression {
   const sheet = context.sheet;
   const data = dataOf(roll);
+  const weapon = data.weapon ?? attackWeapon;
   const base = parseDice(roll.dice);
   let modifier = base.bonus + (roll.bonus ?? 0);
   if (sheet && roll.stat) {
-    modifier += abilityModifier(sheet, abilityFor(roll.stat, data, sheet));
+    modifier += abilityModifier(sheet, attackAbility(roll.stat, data, sheet, weapon));
   }
   if (sheet && data.addModifier === 'spellcasting' && sheet.spellcastingAbility) {
     modifier += abilityModifier(sheet, sheet.spellcastingAbility);
   }
-  let count = base.count + scalingDice(data.scaling, base.sides, context);
+  const die = sheet && roll.stat ? styledDie(base.count, base.sides, sheet, weapon) : base;
+  let count = die.count + scalingDice(data.scaling, die.sides, context);
   if (context.options.critical === true) {
     count *= 2;
   }
-  return { count, sides: base.sides, modifier };
+  return { count, sides: die.sides, modifier };
+}
+
+export function weaponOf(roll: { data?: object }): string | undefined {
+  return dataOf(roll).weapon;
 }
 
 export function formatModifier(modifier: number) {
   return modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
 }
 
-export function d20Dice(options: RollOptions) {
-  return options.advantage === 'advantage' ? '2d20kh1' : options.advantage === 'disadvantage' ? '2d20kl1' : '1d20';
+export function d20State(d20: D20Expression, sheet: CharacterSheet | undefined, options: RollOptions): D20State {
+  const hasAdvantage = options.advantage === 'advantage';
+  const untrained = sheet && untrainedArmor(sheet.worn);
+  const worn = sheet?.worn.armor;
+  const hindrances: D20State['hindrances'] = [];
+  const isImpossible = untrained !== undefined && d20.isSpellAttack === true;
+  if (untrained && (isImpossible || d20.ability === 'str' || d20.ability === 'dex')) {
+    hindrances.push({ kind: 'no-training', armor: untrained });
+  }
+  if (worn?.data.stealthDisadvantage && d20.skill === stealth) {
+    hindrances.push({ kind: 'stealth', armor: worn });
+  }
+  const hasDisadvantage = options.advantage === 'disadvantage' || (!isImpossible && hindrances.length > 0);
+  const dice = hasAdvantage === hasDisadvantage ? '1d20' : hasAdvantage ? '2d20kh1' : '2d20kl1';
+  if (isImpossible) {
+    return { dice, tone: 'impossible', hindrances };
+  }
+  return hindrances.length > 0 && !hasAdvantage ? { dice, tone: 'unfavorable', hindrances } : { dice, hindrances };
 }

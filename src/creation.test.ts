@@ -43,12 +43,14 @@ const codes = (step: string, draft: CharacterDraft) =>
 describe('armor class', () => {
   it('adds Constitution for a barbarian without armor, also with a shield', () => {
     expect(valuesOf(character(['class:barbarian'])).armorClass).toBe(10 + 2 + 3);
-    expect(valuesOf(character(['class:barbarian'], {}, ['armor:shield'])).armorClass).toBe(10 + 2 + 3 + 2);
+    expect(valuesOf(character(['class:barbarian', 'feature:drill'], {}, ['armor:shield'])).armorClass).toBe(
+      10 + 2 + 3 + 2,
+    );
   });
 
   it('adds Wisdom for a monk only without armor and shield', () => {
     expect(valuesOf(character(['class:monk'])).armorClass).toBe(10 + 2 + 1);
-    expect(valuesOf(character(['class:monk'], {}, ['armor:shield'])).armorClass).toBe(10 + 2 + 2);
+    expect(valuesOf(character(['class:monk', 'feature:drill'], {}, ['armor:shield'])).armorClass).toBe(10 + 2 + 2);
   });
 
   it('adds Charisma for Draconic Resilience', () => {
@@ -61,16 +63,20 @@ describe('armor class', () => {
   it('wears the armor and shield of the package until something else is equipped', () => {
     const packageA = { 'class:guard#equipment': { options: ['a'] } };
 
-    expect(valuesOf(character(['class:guard'], packageA)).armorClass).toBe(16 + 2);
-    expect(valuesOf(character(['class:guard'], packageA, ['armor:leather'])).armorClass).toBe(11 + 2 + 2);
-    expect(valuesOf(character(['class:guard'], { 'class:guard#equipment': { options: ['b'] } })).armorClass).toBe(12);
+    expect(valuesOf(character(['class:guard', 'feature:drill'], packageA)).armorClass).toBe(16 + 2);
+    expect(valuesOf(character(['class:guard', 'feature:drill'], packageA, ['armor:leather'])).armorClass).toBe(
+      11 + 2 + 2,
+    );
+    expect(
+      valuesOf(character(['class:guard', 'feature:drill'], { 'class:guard#equipment': { options: ['b'] } })).armorClass,
+    ).toBe(12);
   });
 
   it('adds 1 for the Defense style only in armor', () => {
     const style = { 'feature:guard-style#fighting-style': { entries: [id('feat:defense')] } };
 
-    expect(valuesOf(character(['class:guard'], style, ['armor:chain-mail'])).armorClass).toBe(17);
-    expect(valuesOf(character(['class:guard'], style)).armorClass).toBe(12);
+    expect(valuesOf(character(['class:guard', 'feature:drill'], style, ['armor:chain-mail'])).armorClass).toBe(17);
+    expect(valuesOf(character(['class:guard', 'feature:drill'], style)).armorClass).toBe(12);
   });
 });
 

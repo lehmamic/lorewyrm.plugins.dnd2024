@@ -302,6 +302,26 @@
             "widget": "number",
             "bind": "values.passive.perception",
             "edit": "override"
+          },
+          {
+            "id": "armor-training",
+            "widget": "text",
+            "bind": "texts.armorTraining",
+            "label": {
+              "en": "Armor Training",
+              "de": "Rüstungsvertrautheit"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "armor-strength",
+            "widget": "text",
+            "bind": "texts.armorStrength",
+            "label": {
+              "en": "Strength Requirement",
+              "de": "Stärkevoraussetzung"
+            },
+            "hideEmpty": true
           }
         ]
       },
@@ -575,6 +595,16 @@
         "layout": "grid",
         "fields": [
           {
+            "id": "spell-armor-training",
+            "widget": "text",
+            "bind": "texts.armorTraining",
+            "label": {
+              "en": "Armor Training",
+              "de": "Rüstungsvertrautheit"
+            },
+            "hideEmpty": true
+          },
+          {
             "id": "spell-save-dc",
             "widget": "number",
             "bind": "values.spellSaveDc",
@@ -836,6 +866,16 @@
               "en": "Feats",
               "de": "Talente"
             }
+          },
+          {
+            "id": "inactive-features",
+            "widget": "text",
+            "bind": "texts.inactiveFeatures",
+            "label": {
+              "en": "Inactive Features",
+              "de": "Inaktive Merkmale"
+            },
+            "hideEmpty": true
           }
         ]
       },
@@ -1587,6 +1627,38 @@
                   "kind": "entries",
                   "bind": "entries:feature",
                   "columns": 2
+                },
+                {
+                  "kind": "text",
+                  "label": {
+                    "en": "Worn Armor",
+                    "de": "Getragene Rüstung"
+                  },
+                  "height": 52,
+                  "fields": [
+                    {
+                      "id": "armor-training",
+                      "bind": "texts.armorTraining"
+                    },
+                    {
+                      "id": "armor-strength",
+                      "bind": "texts.armorStrength"
+                    }
+                  ]
+                },
+                {
+                  "kind": "text",
+                  "label": {
+                    "en": "Inactive Features",
+                    "de": "Inaktive Merkmale"
+                  },
+                  "height": 56,
+                  "fields": [
+                    {
+                      "id": "inactive-features",
+                      "bind": "texts.inactiveFeatures"
+                    }
+                  ]
                 }
               ]
             },
@@ -2991,7 +3063,7 @@
       }
     }
   },
-  "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints" },
+  "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints", "roll": "initiative" },
   "entryViews": {
     "spell": {
       "facts": [
