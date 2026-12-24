@@ -16,6 +16,10 @@ class Markdown(unittest.TestCase):
         self.assertEqual(pdf.lines_to_markdown(lines),
                          'The fire burns everything.\n\n***Cantrip Upgrade.*** The damage grows.')
 
+    def test_hyphen_before_a_conjunction_stays(self):
+        lines = [line(10, ('Hieb-, Stich-', 'Cambria', 0)), line(22, ('oder Wuchtschaden.', 'Cambria', 0))]
+        self.assertEqual(pdf.lines_to_markdown(lines), 'Hieb-, Stich- oder Wuchtschaden.')
+
     def test_ability_rows_become_a_table(self):
         lines = [pdf.Line(1, 0, 10, [pdf.Span('S', 'GillSans-SemiBold-SC700', 9.8, 0, 5),
                                      pdf.Span('tr', 'GillSans-SemiBold-SC700', 6.8, 5, 10),
@@ -29,6 +33,24 @@ class Markdown(unittest.TestCase):
     def test_ability_row_without_space_and_sign(self):
         self.assertEqual(pdf.ABILITY_ROW.findall('Str5 −3 −3 Int 6 −2 2'),
                          [('Str', '5', '−3', '−3'), ('Int', '6', '−2', '2')])
+
+
+class Headings(unittest.TestCase):
+    def names(self, *headings):
+        lines = [pdf.Line(1, 0, 10, [pdf.Span('Magic Items A–Z', 'GillSans-SemiBold', 18.0, 40, 90)])]
+        for i, spans in enumerate(headings):
+            lines.append(pdf.Line(1, 0, 20 + 12 * i, [pdf.Span(t, f, 12.0, 40 + 20 * k, 60 + 20 * k)
+                                                      for k, (t, f) in enumerate(spans)]))
+        return [e.name for e in pdf.segment(lines, 'en')]
+
+    def test_blank_span_in_another_font(self):
+        bold = 'GillSans-SemiBold'
+        self.assertEqual(self.names([('Moss', bold), (' ', 'GillSans-BoldItalic'), ('Ring', bold)]), ['Moss Ring'])
+
+    def test_wrap_after_a_hyphen(self):
+        bold = 'GillSans-SemiBold'
+        self.assertEqual(self.names([('Bowl of Moss-', bold)], [('Command', bold)]), ['Bowl of Moss-Command'])
+        self.assertEqual(self.names([('Near-', bold)], [('and Far', bold)]), ['Near- and Far'])
 
 
 class WideTables(unittest.TestCase):

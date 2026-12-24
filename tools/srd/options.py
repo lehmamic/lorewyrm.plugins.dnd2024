@@ -181,7 +181,7 @@ def listed(lines, kind_of):
             kind, current = kind_of(text, kind), None
         elif kind and is_head(line, 12):
             if current is not None and not current.lines:
-                current.name = squash(f'{current.name} {text}')
+                current.name = pdf.join_heading(current.name, text)
             else:
                 current = OptionEntry(kind, text, line.page)
                 out.append(current)
@@ -209,7 +209,7 @@ def classes(lines):
                 out.append(owner)
                 mode = 'features'
             elif previous == 'subclass' and owner.kind == 'subclass':
-                owner.name = squash(f'{owner.name} {text}')
+                owner.name = pdf.join_heading(owner.name, text)
             elif previous == 'section':
                 continue
             elif BECOMING.match(text):
@@ -232,7 +232,7 @@ def classes(lines):
                 current = OptionEntry('feature', m.group(3), line.page, owner.name, int(m.group(1) or m.group(2)))
                 out.append(current)
             elif current is not None and current.kind == 'feature' and not current.lines:
-                current.name = squash(f'{current.name} {text}')
+                current.name = pdf.join_heading(current.name, text)
             elif mode == 'options':
                 current = OptionEntry('feature', text, line.page, owner.name)
                 out.append(current)

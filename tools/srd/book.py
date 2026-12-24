@@ -15,6 +15,8 @@ class PdfEntry:
     name: str
     markdown: str
     page: int
+    owner: str | None = None
+    level: int = 0
 
 
 @dataclass
@@ -46,6 +48,6 @@ def read(path, lang):
     for e in pdf.segment(lines, lang):
         entries.setdefault(key(e.kind, e.name), PdfEntry(e.name, options.clean(e.markdown), e.page))
     for e in options.parse(lines, lang):
-        entries.setdefault(key(e.kind, e.name, e.owner, e.level), PdfEntry(e.name, e.markdown, e.page))
+        entries.setdefault(key(e.kind, e.name, e.owner, e.level), PdfEntry(e.name, e.markdown, e.page, e.owner, e.level))
     text = pdf.dehyphenate('\n'.join(line.text for line in lines)).replace('\n', ' ')
     return Book(entries, fold(options.clean(text)))

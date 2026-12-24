@@ -65,11 +65,11 @@ Add an exception to `srd/exceptions.yaml` only when the difference has to stay, 
 | Field | Content |
 |---|---|
 | `check` | The check that reports the difference, such as `list`, `text`, or `name` |
-| `entry` or `name` | The entry id, or `<list>/<name>` when there is no entry |
+| `entry`, `name`, or `pattern` | Exactly one of them: the entry id, the name when there is no entry, or a regular expression for the whole id or name. A name is `<list>/<name>` for the name lists and `<type>/<heading>` for a PDF heading. A class feature has its class or subclass and level in between, such as `feature/<class>/<level>/<name>` |
 | `lang` | `en` or `de`, if the difference is in one language |
 | `reason` | Why the difference stays |
-| `extra` | For `text`: what the PDF has and the entry does not |
-| `missing` | For `text`: what the entry has and the PDF does not |
+| `extra` | For `text`, `pairing`, and `data`: copied from the message of the check. For `text`, what the PDF has and the entry does not |
+| `missing` | For `text`, `pairing`, and `data`: copied from the message of the check. For `text`, what the entry has and the PDF does not |
 
 The fields `extra` and `missing` pin the exact difference, so another change to the same entry still fails. An exception that is no longer needed also fails.
 

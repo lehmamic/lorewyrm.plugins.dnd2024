@@ -23,7 +23,7 @@ def books(*rows, text=('', '')):
     for kind, en, de, en_text, de_text, *where in rows:
         owners, level = where or ((None, None), 0)
         for lang, name, markdown, owner in (('en', en, en_text, owners[0]), ('de', de, de_text, owners[1])):
-            out[lang].entries[book.key(kind, name, owner, level)] = book.PdfEntry(name, markdown, 1)
+            out[lang].entries[book.key(kind, name, owner, level)] = book.PdfEntry(name, markdown, 1, owner, level)
     return out
 
 
@@ -75,6 +75,15 @@ class Lists(unittest.TestCase):
     def test_split_feat_needs_all_its_lists(self):
         feats = [entry('feat', f'magic-initiate-{c}', f'Magic Initiate ({c.title()})') for c in ('cleric', 'druid')]
         self.assertEqual(subjects(check.check_lists(feats, {'feats': ['Magic Initiate']})), ['feats/Magic Initiate'])
+
+    def test_heading_without_entry(self):
+        self.assertEqual(check.check_headings([rule()], MOSS), [])
+        found = books(('rule', 'Moss [Hazard]', 'Moos (Gefahr)', '', ''), ('rule', 'Fern [Hazard]', 'Farn (Gefahr)', '', ''),
+                      ('feature', 'Moss Lore', 'Mooskunde', '', '', ('Wizard', 'Magier'), 3))
+        problems = check.check_headings([rule()], found)
+        self.assertEqual([(p.check, p.lang, p.subject) for p in problems],
+                         [('list', 'en', 'rule/Fern [Hazard]'), ('list', 'en', 'feature/Wizard/3/Moss Lore'),
+                          ('list', 'de', 'rule/Farn (Gefahr)'), ('list', 'de', 'feature/Magier/3/Mooskunde')])
 
 
 class Texts(unittest.TestCase):

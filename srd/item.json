@@ -18,7 +18,7 @@
 {"id":"dnd-2024:item:bolt","type":"item","name":{"en":"Bolt","de":"Bolzen"},"tags":["ammunition"]},
 {"id":"dnd-2024:item:book","type":"item","name":{"en":"Book","de":"Buch"},"tags":["gear"],"data":{"cost":{"amount":25,"currency":"gp"}}},
 {"id":"dnd-2024:item:book-history","type":"item","name":{"en":"Book (history)","de":"Buch (Geschichte)"},"tags":["gear"],"data":{"base":"dnd-2024:item:book"}},
-{"id":"dnd-2024:item:book-occult-lore","type":"item","name":{"en":"Book (occult lore)","de":"Buch (okkultes Wissen)"},"tags":["gear"],"data":{"base":"dnd-2024:item:book"}},
+{"id":"dnd-2024:item:book-occult-lore","type":"item","name":{"en":"Book (occult lore)","de":"Buch (okkulte Überlieferungen)"},"tags":["gear"],"data":{"base":"dnd-2024:item:book"}},
 {"id":"dnd-2024:item:book-prayers","type":"item","name":{"en":"Book (prayers)","de":"Buch (Gebete)"},"tags":["gear"],"data":{"base":"dnd-2024:item:book"}},
 {"id":"dnd-2024:item:bottle-glass","type":"item","name":{"en":"Bottle, Glass","de":"Flasche (Glas)"},"tags":["gear"],"data":{"cost":{"amount":2,"currency":"gp"}}},
 {"id":"dnd-2024:item:bucket","type":"item","name":{"en":"Bucket","de":"Eimer"},"tags":["gear"],"data":{"cost":{"amount":5,"currency":"cp"}}},

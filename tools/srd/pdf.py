@@ -123,7 +123,13 @@ class SrdEntry:
 
 def is_heading(line, size):
     return line.spans[0].font.startswith('GillSans-SemiBold') and abs(line.size - size) < 0.6 \
-        and all(s.font.startswith('GillSans-SemiBold') for s in line.spans)
+        and all(s.font.startswith('GillSans-SemiBold') for s in line.spans if s.text.strip())
+
+
+def join_heading(first, second):
+    """The two lines of a heading that wraps. A hyphen before a capital joins one word, before «und» it stands alone."""
+    gap = '' if re.search(r'\w-$', first) and second[:1].isupper() else ' '
+    return squash(first + gap + second)
 
 
 def take_wide_tables(lines):
@@ -156,7 +162,7 @@ def segment(lines, lang):
             continue
         if is_heading(line, ENTRY_SIZE[kind]):
             if current is not None and not current.lines and current.page == line.page:
-                current.name = squash(current.name + ' ' + line.text)
+                current.name = join_heading(current.name, line.text)
                 continue
             current = SrdEntry(kind, squash(line.text), line.page, [])
             out.append(current)
@@ -215,6 +221,9 @@ def learn(lines):
         VOCAB.update(w.lower().strip('-') for w in WORD.findall(line.text))
 
 
+CONJUNCTIONS = ('und', 'oder')
+
+
 def dehyphenate(text):
     def join(m):
         left, m1, m2, right = m.group(1), m.group(2), m.group(3), m.group(4)
@@ -222,6 +231,8 @@ def dehyphenate(text):
         rw = re.match(r"[\wäöüÄÖÜß’']*", right).group()
         hyphen = not rw[:1].islower() or (f'{lw}-{rw}'.lower() in VOCAB and f'{lw}{rw}'.lower() not in VOCAB) \
             or (any(c.isdigit() for c in lw) and f'{lw}{rw}'.lower() not in VOCAB)
+        if right in CONJUNCTIONS:
+            return f'{left}-{m1} {m2}{right}'
         marks = '' if m1 == m2 else m1 + m2
         return left + ('-' if hyphen else '') + marks + right
     return re.sub(r"([\wäöüÄÖÜß’'-]+)-(\*{0,3})\n(\*{0,3})(\w+)", join, text)

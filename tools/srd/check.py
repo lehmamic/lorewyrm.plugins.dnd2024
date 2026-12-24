@@ -76,15 +76,19 @@ def owner_of(entry, by_id, lang):
     return text_of(owner, 'name', lang) if owner else None
 
 
-def pdf_entry(entry, lang, books, by_id):
-    """The PDF entry of the same name (and owner and level for a feature), else None."""
+def pdf_key(entry, lang, by_id):
+    """The key of the PDF entry of the same name (and owner and level for a feature), None without a name."""
     name = text_of(entry, 'name', lang)
     if name is None:
         return None
     if split_feat(entry):
         name = name.rsplit(' (', 1)[0]
     owner = owner_of(entry, by_id, lang) if entry['type'] == 'feature' else None
-    return books[lang].entries.get(book.key(entry['type'], name, owner, entry.get('data', {}).get('level', 0)))
+    return book.key(entry['type'], name, owner, entry.get('data', {}).get('level', 0))
+
+
+def pdf_entry(entry, lang, books, by_id):
+    return books[lang].entries.get(pdf_key(entry, lang, by_id))
 
 
 def check_lists(entries, names):
@@ -131,6 +135,19 @@ def check_lists(entries, names):
     for key, subject in expected.items():
         if key not in listed:
             problems.append(Problem('list', subject, None, 'is listed but has no entry'))
+    return problems
+
+
+def check_headings(entries, books):
+    problems = []
+    by_id = {e['id']: e for e in entries}
+    for lang in LANGS:
+        used = {pdf_key(entry, lang, by_id) for entry in entries}
+        for key, found in books[lang].entries.items():
+            if key not in used:
+                where = f'{found.owner}/{found.level}/' if key[0] == 'feature' else ''
+                problems.append(Problem('list', f'{key[0]}/{where}{found.name}', lang,
+                                        f'the heading on page {found.page} of the PDF has no entry'))
     return problems
 
 
@@ -403,8 +420,8 @@ def run(root):
     names = yaml.safe_load((root / 'srd/sources/srd-5.2.1-names.yaml').read_text(encoding='utf-8'))
     books = read_books(root)
     problems = (check_checksums(root) + check_attribution(root) + check_source(entries) + check_references(entries)
-                + check_lists(entries, names) + check_names(entries, books) + check_texts(entries, books)
-                + check_pairing(entries) + check_data(entries))
+                + check_lists(entries, names) + check_headings(entries, books) + check_names(entries, books)
+                + check_texts(entries, books) + check_pairing(entries) + check_data(entries))
     rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     return entries, broken + exceptions.apply(problems, rules), len(rules)
 

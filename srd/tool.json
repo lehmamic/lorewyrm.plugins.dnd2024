@@ -1,8 +1,8 @@
 [
 {"id":"dnd-2024:tool:alchemists-supplies","type":"tool","name":{"en":"Alchemist’s Supplies","de":"Alchemistenausrüstung"},"tags":["artisan-tools"],"data":{"ability":"int","cost":{"amount":50,"currency":"gp"}}},
 {"id":"dnd-2024:tool:bagpipes","type":"tool","name":{"en":"Bagpipes","de":"Dudelsack"},"tags":["musical-instrument"],"data":{"ability":"cha","cost":{"amount":30,"currency":"gp"}}},
-{"id":"dnd-2024:tool:brewers-supplies","type":"tool","name":{"en":"Brewer’s Supplies","de":"Brauerzubehör"},"tags":["artisan-tools"],"data":{"ability":"int","cost":{"amount":20,"currency":"gp"}}},
-{"id":"dnd-2024:tool:calligraphers-supplies","type":"tool","name":{"en":"Calligrapher’s Supplies","de":"Kalligrafenwerkzeug"},"tags":["artisan-tools"],"data":{"ability":"dex","cost":{"amount":10,"currency":"gp"}}},
+{"id":"dnd-2024:tool:brewers-supplies","type":"tool","name":{"en":"Brewer’s Supplies","de":"Brauereizubehör"},"tags":["artisan-tools"],"data":{"ability":"int","cost":{"amount":20,"currency":"gp"}}},
+{"id":"dnd-2024:tool:calligraphers-supplies","type":"tool","name":{"en":"Calligrapher’s Supplies","de":"Kalligrafiewerkzeug"},"tags":["artisan-tools"],"data":{"ability":"dex","cost":{"amount":10,"currency":"gp"}}},
 {"id":"dnd-2024:tool:carpenters-tools","type":"tool","name":{"en":"Carpenter’s Tools","de":"Schreinerwerkzeug"},"tags":["artisan-tools"],"data":{"ability":"str","cost":{"amount":8,"currency":"gp"}}},
 {"id":"dnd-2024:tool:cartographers-tools","type":"tool","name":{"en":"Cartographer’s Tools","de":"Kartografenwerkzeug"},"tags":["artisan-tools"],"data":{"ability":"wis","cost":{"amount":15,"currency":"gp"}}},
 {"id":"dnd-2024:tool:cobblers-tools","type":"tool","name":{"en":"Cobbler’s Tools","de":"Schusterwerkzeug"},"tags":["artisan-tools"],"data":{"ability":"dex","cost":{"amount":5,"currency":"gp"}}},
@@ -35,5 +35,5 @@
 {"id":"dnd-2024:tool:tinkers-tools","type":"tool","name":{"en":"Tinker’s Tools","de":"Tüftlerwerkzeug"},"tags":["artisan-tools"],"data":{"ability":"dex","cost":{"amount":50,"currency":"gp"}}},
 {"id":"dnd-2024:tool:viol","type":"tool","name":{"en":"Viol","de":"Gambe"},"tags":["musical-instrument"],"data":{"ability":"cha","cost":{"amount":30,"currency":"gp"}}},
 {"id":"dnd-2024:tool:weavers-tools","type":"tool","name":{"en":"Weaver’s Tools","de":"Weberwerkzeug"},"tags":["artisan-tools"],"data":{"ability":"dex","cost":{"amount":1,"currency":"gp"}}},
-{"id":"dnd-2024:tool:woodcarvers-tools","type":"tool","name":{"en":"Woodcarver’s Tools","de":"Holzschnitzerwerkzeug"},"tags":["artisan-tools"],"data":{"ability":"dex","cost":{"amount":1,"currency":"gp"}}}
+{"id":"dnd-2024:tool:woodcarvers-tools","type":"tool","name":{"en":"Woodcarver’s Tools","de":"Holzschnitzwerkzeug"},"tags":["artisan-tools"],"data":{"ability":"dex","cost":{"amount":1,"currency":"gp"}}}
 ]
