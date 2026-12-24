@@ -11,7 +11,7 @@ import {
 import plugin from './system';
 import { packEntries } from './test/pack';
 
-const { bundle, golden, snapshots } = readPluginDirectory(`${import.meta.dirname}/..`);
+const { bundle, compendium, golden, snapshots } = readPluginDirectory(`${import.meta.dirname}/..`);
 
 const fighter: CharacterDraft = {
   systemId: 'dnd-2024',
@@ -27,7 +27,7 @@ describe('dnd-2024', () => {
   });
 
   it('migrates the characters of every release', () => {
-    expect(verifyPluginMigrations(bundle, snapshots).failures).toEqual([]);
+    expect(verifyPluginMigrations(bundle, snapshots, { compendium }).failures).toEqual([]);
   });
 
   it('has snapshots of its current version, with every character of the release before', () => {
