@@ -308,7 +308,9 @@ If its bearer refuses to comply with the item’s demands, the item can do any o
 
 ## Magic Items A–Z: A–G {#magic-items-a-z-a-g}
 
-Magic items are presented in alphabetical order. If a magic item description capitalizes a creature’s name and presents it in **bold** type, that’s a visual cue pointing you to the creature’s stat block. Unless the text states otherwise, the stat block is in “Monsters.” How to read and use a stat block is explained in “Monsters.”
+Magic items are presented in alphabetical order.
+
+If a magic item description capitalizes a creature’s name and presents it in **bold** type, that’s a visual cue pointing you to the creature’s stat block. Unless the text states otherwise, the stat block is in “Monsters.” How to read and use a stat block is explained in “Monsters.”
 
 {{entry dnd-2024:magic-item:adamantine-armor}}
 
