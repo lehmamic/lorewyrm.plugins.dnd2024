@@ -292,7 +292,7 @@ def lines_to_markdown(lines, hanging=False):
         gap = (line.y - prev.y) if prev is not None and prev.page == line.page and prev.col == line.col else 0
         run_in = line.spans[0].bold and bool(para) and (re.search(r'[.:)!?]\W*$', para[-1]) is not None or (
             line.spans[0].font.startswith('Optima-Bold') and not line.spans[0].italic))
-        ended = bool(para) and re.search(r'[.:!?”]\W*$', para[-1]) is not None
+        ended = bool(para) and re.search(r'[.:!?”][^\w;]*$', para[-1]) is not None
         short = prev is not None and prev.page == line.page and prev.col == line.col \
             and right[(prev.page, prev.col)] - prev.spans[-1].x1 > 30
         indent = ended and (line.spans[0].x0 - margin[(line.page, line.col)] > 4 or short)

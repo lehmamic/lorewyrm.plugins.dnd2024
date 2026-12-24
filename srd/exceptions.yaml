@@ -66,6 +66,24 @@
   extra: 'hpDice 10d8+30'
   missing: 'hpDice 10d8+20'
 - check: text
+  entry: dnd-2024:rule:damage-types
+  lang: en
+  reason: The table goes on in the next column of the PDF, which repeats its head.
+  extra: '[table] Examples Type'
+  missing: ''
+- check: text
+  entry: dnd-2024:rule:study
+  lang: en
+  reason: A word wraps inside a table cell, and the PDF reader keeps the two parts.
+  extra: '[table] - crea tures'
+  missing: '[table] creatures'
+- check: text
+  entry: dnd-2024:rule:study
+  lang: de
+  reason: A word wraps inside a table cell, and the PDF reader keeps the two parts.
+  extra: '[table] Nachfor schungen'
+  missing: '[table] Nachforschungen'
+- check: text
   entry: dnd-2024:spell:contact-other-plane
   lang: en
   reason: The PDF breaks the line at the hyphen of the word, and the PDF reader takes it for a word break.

@@ -147,6 +147,21 @@ describe('readStatblock', () => {
     expect(read(description, { ...warden, initiative: 1 })).not.toHaveProperty('initiative');
   });
 
+  it('reads a header line with a word in italics', () => {
+    const description = `Medium Humanoid, Neutral
+
+**AC** 12 **Initiative** +1 (11)
+
+**Immunities** Cold (with *Moss Coat*), *Fog*; Prone **Gear** *Fog Lamp*, Rope
+
+**CR** 1 (XP 200; PB +2)`;
+
+    const statblock = read(description, { cr: 1 });
+
+    expect(statblock).toMatchObject({ immunities: 'Cold (with *Moss Coat*), *Fog*; Prone', gear: '*Fog Lamp*, Rope' });
+    expect(statblock).not.toHaveProperty('traits');
+  });
+
   it('keeps the text of a bare entry as traits', () => {
     expect(read('A pale toad of the deep caves.', { ac: 11, hp: 9, cr: '1/4' })).toEqual({
       ac: 11,
@@ -178,6 +193,22 @@ describe('readStatblock', () => {
       type: 'Swarm of Tiny Beasts',
       alignment: 'Unaligned',
     });
+  });
+});
+
+describe('stat blocks of the pack', () => {
+  const monsters = entries.filter((entry) => entry.type === 'monster');
+
+  it.each(['en', 'de'] as const)('leaves no header line in the traits (%s)', (locale) => {
+    const left = monsters.flatMap(({ id, description, data }) => {
+      const text = description?.[locale] ?? '';
+      const header = text.split('\n### ')[0]!.split('\n').filter(Boolean);
+      const traits = String(read(text, data, locale).traits ?? '').split('\n');
+      return header.filter((line) => traits.includes(line)).map((line) => `${id}: ${line}`);
+    });
+
+    expect(monsters.length).toBeGreaterThan(300);
+    expect(left).toEqual([]);
   });
 });
 

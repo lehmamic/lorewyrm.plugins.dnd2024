@@ -20,6 +20,11 @@ class Markdown(unittest.TestCase):
         lines = [line(10, ('Hieb-, Stich-', 'Cambria', 0)), line(22, ('oder Wuchtschaden.', 'Cambria', 0))]
         self.assertEqual(pdf.lines_to_markdown(lines), 'Hieb-, Stich- oder Wuchtschaden.')
 
+    def test_indented_line_after_a_semicolon_continues_the_paragraph(self):
+        lines = [line(10, ('Senses', 'Optima-Bold', 0), ('Mossfeel 30 ft.;', 'Optima-Regular', 35)),
+                 line(22, ('Passive Mosswit 11', 'Optima-Regular', 8))]
+        self.assertEqual(pdf.lines_to_markdown(lines), '**Senses** Mossfeel 30 ft.; Passive Mosswit 11')
+
     def test_ability_rows_become_a_table(self):
         lines = [pdf.Line(1, 0, 10, [pdf.Span('S', 'GillSans-SemiBold-SC700', 9.8, 0, 5),
                                      pdf.Span('tr', 'GillSans-SemiBold-SC700', 6.8, 5, 10),
