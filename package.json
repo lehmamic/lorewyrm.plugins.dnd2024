@@ -2,16 +2,19 @@
   "name": "@lorewyrm/system-dnd-2024",
   "version": "0.15.0",
   "private": true,
+  "license": "MIT AND CC-BY-4.0",
   "type": "module",
   "scripts": {
-    "build": "node ../../../tooling/build-systems.ts .",
-    "typecheck": "node ../../../node_modules/typescript-7/bin/tsc -p .",
-    "test": "node ../../../tooling/build-systems.ts . && vitest run",
-    "check-options": "vitest run content-pack --reporter=verbose"
+    "build": "lorewyrm plugin build .",
+    "typecheck": "tsc -p .",
+    "test": "lorewyrm plugin test . && vitest run",
+    "check-options": "lorewyrm plugin build . && vitest run content-pack --reporter=verbose"
   },
   "devDependencies": {
-    "@lorewyrm/plugin-api": "*",
-    "vite": "^8.4.2",
+    "@lorewyrm/cli": "^0.8.0",
+    "@lorewyrm/plugin-api": "^1.17.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

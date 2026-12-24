@@ -36,7 +36,7 @@ describe('dnd-2024', () => {
       snapshots.filter((snapshot) => snapshot.version === release).map(({ name }) => name);
     const current = namesOf(version);
     const previous = namesOf(snapshots.findLast((snapshot) => snapshot.version !== version)?.version);
-    const hint = 'Run: node tooling/lorewyrm.ts plugin release src/systems/dnd-2024';
+    const hint = 'Run: npx lorewyrm plugin release .';
 
     expect(current, hint).not.toEqual([]);
     expect(

@@ -31,7 +31,7 @@ const lists: [type: string, list: string[]][] = [
 const notAnEntry: Record<string, string[]> = {
   item: ['Ammunition'],
   feat: ['Magic Initiate'],
-  // Why: dnd-books keeps these out of its SRD marking, the reasons are in its srd-exceptions.yaml.
+  // Why: the SRD has these items, but `srd/magic-item.json` has no entries for them yet.
   'magic-item': [
     'Apparatus of the Crab',
     'Armor of Resistance',

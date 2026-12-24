@@ -1,0 +1,3000 @@
+{
+  "manifest": {
+    "id": "dnd-2024-classes",
+    "system": "dnd-2024",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Sample classes",
+      "de": "Beispielklassen"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "sample-classes",
+        "kind": "book",
+        "name": {
+          "en": "Sample Classes",
+          "de": "Beispielklassen"
+        },
+        "license": "MIT"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:spell:tide-spark",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Tide Spark",
+        "de": "Gischtfunke"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 1
+        }
+      ],
+      "tags": ["tidecaller", "cantrip"],
+      "data": {
+        "level": 0,
+        "school": "evocation"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:low-tide",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Low Tide",
+        "de": "Ebbe"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 2
+        }
+      ],
+      "tags": ["tidecaller", "cantrip"],
+      "data": {
+        "level": 0,
+        "school": "evocation"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:salt-light",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Salt Light",
+        "de": "Salzlicht"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 3
+        }
+      ],
+      "tags": ["tidecaller", "cantrip"],
+      "data": {
+        "level": 0,
+        "school": "evocation"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:gull-call",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Gull Call",
+        "de": "Möwenruf"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 4
+        }
+      ],
+      "tags": ["tidecaller", "cantrip"],
+      "data": {
+        "level": 0,
+        "school": "evocation"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-wall-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Wall 1",
+        "de": "Welle-Wand 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 5
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-step-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Step 1",
+        "de": "Welle-Schritt 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 6
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-song-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Song 1",
+        "de": "Welle-Lied 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 7
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-bond-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Bond 1",
+        "de": "Welle-Band 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 8
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-wall-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Wall 1",
+        "de": "Strömung-Wand 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 9
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-step-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Step 1",
+        "de": "Strömung-Schritt 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 10
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-song-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Song 1",
+        "de": "Strömung-Lied 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 11
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-bond-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Bond 1",
+        "de": "Strömung-Band 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 12
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-wall-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Wall 1",
+        "de": "Riff-Wand 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 13
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-step-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Step 1",
+        "de": "Riff-Schritt 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 14
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-song-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Song 1",
+        "de": "Riff-Lied 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 15
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-bond-1",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Bond 1",
+        "de": "Riff-Band 1"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 16
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-1"],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-wall-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Wall 2",
+        "de": "Welle-Wand 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 17
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-step-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Step 2",
+        "de": "Welle-Schritt 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 18
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-song-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Song 2",
+        "de": "Welle-Lied 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 19
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-bond-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Bond 2",
+        "de": "Welle-Band 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 20
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-wall-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Wall 2",
+        "de": "Strömung-Wand 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 21
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-step-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Step 2",
+        "de": "Strömung-Schritt 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 22
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-song-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Song 2",
+        "de": "Strömung-Lied 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 23
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-bond-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Bond 2",
+        "de": "Strömung-Band 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 24
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-wall-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Wall 2",
+        "de": "Riff-Wand 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 25
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-step-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Step 2",
+        "de": "Riff-Schritt 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 26
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-song-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Song 2",
+        "de": "Riff-Lied 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 27
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-bond-2",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Bond 2",
+        "de": "Riff-Band 2"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 28
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-2"],
+      "data": {
+        "level": 2,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-wall-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Wall 3",
+        "de": "Welle-Wand 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 29
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-step-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Step 3",
+        "de": "Welle-Schritt 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 30
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-song-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Song 3",
+        "de": "Welle-Lied 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 31
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-bond-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Bond 3",
+        "de": "Welle-Band 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 32
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-wall-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Wall 3",
+        "de": "Strömung-Wand 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 33
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-step-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Step 3",
+        "de": "Strömung-Schritt 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 34
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-song-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Song 3",
+        "de": "Strömung-Lied 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 35
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-bond-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Bond 3",
+        "de": "Strömung-Band 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 36
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-wall-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Wall 3",
+        "de": "Riff-Wand 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 37
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-step-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Step 3",
+        "de": "Riff-Schritt 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 38
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-song-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Song 3",
+        "de": "Riff-Lied 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 39
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-bond-3",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Bond 3",
+        "de": "Riff-Band 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 40
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-3"],
+      "data": {
+        "level": 3,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-wall-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Wall 4",
+        "de": "Welle-Wand 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 41
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-step-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Step 4",
+        "de": "Welle-Schritt 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 42
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-song-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Song 4",
+        "de": "Welle-Lied 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 43
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-bond-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Bond 4",
+        "de": "Welle-Band 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 44
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-wall-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Wall 4",
+        "de": "Strömung-Wand 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 45
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-step-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Step 4",
+        "de": "Strömung-Schritt 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 46
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-song-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Song 4",
+        "de": "Strömung-Lied 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 47
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-bond-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Bond 4",
+        "de": "Strömung-Band 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 48
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-wall-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Wall 4",
+        "de": "Riff-Wand 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 49
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-step-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Step 4",
+        "de": "Riff-Schritt 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 50
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-song-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Song 4",
+        "de": "Riff-Lied 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 51
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-bond-4",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Bond 4",
+        "de": "Riff-Band 4"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 52
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-4"],
+      "data": {
+        "level": 4,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-wall-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Wall 5",
+        "de": "Welle-Wand 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 53
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-step-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Step 5",
+        "de": "Welle-Schritt 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 54
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-song-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Song 5",
+        "de": "Welle-Lied 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 55
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:wave-bond-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Wave Bond 5",
+        "de": "Welle-Band 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 56
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-wall-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Wall 5",
+        "de": "Strömung-Wand 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 57
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-step-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Step 5",
+        "de": "Strömung-Schritt 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 58
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-song-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Song 5",
+        "de": "Strömung-Lied 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 59
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:current-bond-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Current Bond 5",
+        "de": "Strömung-Band 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 60
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-wall-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Wall 5",
+        "de": "Riff-Wand 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 61
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-step-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Step 5",
+        "de": "Riff-Schritt 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 62
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-song-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Song 5",
+        "de": "Riff-Lied 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 63
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:reef-bond-5",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reef Bond 5",
+        "de": "Riff-Band 5"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 64
+        }
+      ],
+      "tags": ["tidecaller", "leveled", "level-5"],
+      "data": {
+        "level": 5,
+        "school": "abjuration"
+      }
+    },
+    {
+      "id": "dnd-2024:feature:tidecaller-deep-breath",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Deep Breath",
+        "de": "Langer Atem"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 65
+        }
+      ],
+      "tags": ["tide-gift"],
+      "data": {
+        "class": "tidecaller"
+      }
+    },
+    {
+      "id": "dnd-2024:feature:tidecaller-sure-footing",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Sure Footing",
+        "de": "Sicherer Tritt"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 66
+        }
+      ],
+      "tags": ["tide-gift"],
+      "data": {
+        "class": "tidecaller"
+      }
+    },
+    {
+      "id": "dnd-2024:feature:tidecaller-storm-eye",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Storm Eye",
+        "de": "Sturmauge"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 67
+        }
+      ],
+      "tags": ["tide-gift"],
+      "data": {
+        "class": "tidecaller"
+      }
+    },
+    {
+      "id": "dnd-2024:feature:tidecaller-harbor-friend",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Harbor Friend",
+        "de": "Hafenfreund"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 68
+        }
+      ],
+      "tags": ["tide-gift"],
+      "data": {
+        "class": "tidecaller"
+      }
+    },
+    {
+      "id": "dnd-2024:feature:tidecaller-tide-gift",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Tide Gift",
+        "de": "Gabe der Gezeiten"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 69
+        }
+      ],
+      "data": {
+        "class": "tidecaller"
+      },
+      "choices": [
+        {
+          "id": "gift",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Tide Gift",
+            "de": "Gabe der Gezeiten"
+          },
+          "from": {
+            "types": ["feature"],
+            "tags": ["tide-gift"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:feature:tidecaller-expertise",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Harbor Lore",
+        "de": "Hafenwissen"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 70
+        }
+      ],
+      "data": {
+        "class": "tidecaller",
+        "choiceRules": [
+          {
+            "choice": "expertise",
+            "requiresRole": "proficiency",
+            "lacksRole": "expertise"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "expertise",
+          "type": "pick",
+          "count": 2,
+          "label": {
+            "en": "Expertise",
+            "de": "Expertise"
+          },
+          "from": {
+            "types": ["skill"]
+          },
+          "grantAs": "expertise"
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:feature:tidecaller-omen",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Tide Omen",
+        "de": "Omen der Gezeiten"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 71
+        }
+      ],
+      "data": {
+        "class": "tidecaller"
+      },
+      "choices": [
+        {
+          "id": "omen",
+          "type": "table",
+          "label": {
+            "en": "Omen",
+            "de": "Omen"
+          },
+          "dice": ["1d6"],
+          "allowPick": true,
+          "rows": [
+            {
+              "when": [
+                {
+                  "min": 1,
+                  "max": 3
+                }
+              ],
+              "result": {
+                "id": "calm",
+                "label": {
+                  "en": "Calm",
+                  "de": "Flaute"
+                }
+              }
+            },
+            {
+              "when": [
+                {
+                  "min": 4,
+                  "max": 6
+                }
+              ],
+              "result": {
+                "id": "storm",
+                "label": {
+                  "en": "Storm",
+                  "de": "Sturm"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "initiative",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:class:tidecaller",
+      "type": "class",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Tidecaller",
+        "de": "Gezeitenrufer"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 72
+        }
+      ],
+      "data": {
+        "hitDie": 8,
+        "savingThrows": ["wis", "cha"],
+        "primaryAbilities": ["wis"],
+        "weaponProficiencies": ["simple"],
+        "spellcastingAbility": "wis"
+      },
+      "progression": {
+        "track": "level",
+        "max": 20,
+        "steps": [
+          {
+            "at": 1,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:proficiency:save-wis",
+                "as": "proficiency"
+              },
+              {
+                "type": "entry",
+                "entry": "dnd-2024:proficiency:save-cha",
+                "as": "proficiency"
+              },
+              {
+                "type": "entry",
+                "entry": "dnd-2024:proficiency:simple-weapons",
+                "as": "proficiency"
+              },
+              {
+                "type": "entry",
+                "entry": "dnd-2024:proficiency:light-armor",
+                "as": "proficiency"
+              },
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:tidecaller-omen"
+              }
+            ],
+            "choices": [
+              {
+                "id": "skills",
+                "type": "pick",
+                "count": 2,
+                "label": {
+                  "en": "Skills",
+                  "de": "Fertigkeiten"
+                },
+                "from": {
+                  "types": ["skill"]
+                },
+                "grantAs": "proficiency"
+              },
+              {
+                "id": "equipment",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Equipment",
+                  "de": "Ausrüstung"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en": "Package A",
+                      "de": "Paket A"
+                    },
+                    "grants": [
+                      {
+                        "type": "entry",
+                        "entry": "dnd-2024:armor:leather"
+                      },
+                      {
+                        "type": "entry",
+                        "entry": "dnd-2024:weapon:dagger"
+                      },
+                      {
+                        "type": "currency",
+                        "currency": "gp",
+                        "amount": 10
+                      }
+                    ]
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en": "60 GP",
+                      "de": "60 GM"
+                    },
+                    "grants": [
+                      {
+                        "type": "currency",
+                        "currency": "gp",
+                        "amount": 60
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "cantrips-1",
+                "type": "pick",
+                "count": 2,
+                "label": {
+                  "en": "Cantrips",
+                  "de": "Zaubertricks"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "cantrip"]
+                },
+                "grantAs": "cantrip"
+              },
+              {
+                "id": "prepared-spells-1",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 1,
+              "maxSpellLevel": 1,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 0,
+              "spellSlots.level3": 0,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 2,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:tidecaller-tide-gift"
+              },
+              {
+                "type": "resource",
+                "resource": "tides",
+                "max": 2,
+                "recharge": "short-rest"
+              }
+            ],
+            "choices": [
+              {
+                "id": "prepared-spells-2",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 2,
+              "maxSpellLevel": 1,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 0,
+              "spellSlots.level3": 0,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 3,
+            "choices": [
+              {
+                "id": "subclass",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Tidecaller Subclass",
+                  "de": "Gezeitenrufer-Unterklasse"
+                },
+                "from": {
+                  "types": ["subclass"],
+                  "tags": ["tidecaller"]
+                }
+              },
+              {
+                "id": "prepared-spells-3",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 3,
+              "maxSpellLevel": 1,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 0,
+              "spellSlots.level3": 0,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 4,
+            "choices": [
+              {
+                "id": "feat-4",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Feat",
+                  "de": "Talent"
+                },
+                "from": {
+                  "types": ["feat"]
+                }
+              },
+              {
+                "id": "prepared-spells-4",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 4,
+              "maxSpellLevel": 1,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 0,
+              "spellSlots.level3": 0,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 5,
+            "choices": [
+              {
+                "id": "prepared-spells-5",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 5,
+              "maxSpellLevel": 2,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 0,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 6,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:tidecaller-expertise"
+              }
+            ],
+            "choices": [
+              {
+                "id": "prepared-spells-6",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 6,
+              "maxSpellLevel": 2,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 0,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 7,
+            "choices": [
+              {
+                "id": "prepared-spells-7",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 7,
+              "maxSpellLevel": 2,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 0,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 8,
+            "choices": [
+              {
+                "id": "feat-8",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Feat",
+                  "de": "Talent"
+                },
+                "from": {
+                  "types": ["feat"]
+                }
+              },
+              {
+                "id": "prepared-spells-8",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 8,
+              "maxSpellLevel": 2,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 0,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 9,
+            "choices": [
+              {
+                "id": "prepared-spells-9",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 9,
+              "maxSpellLevel": 3,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 10,
+            "choices": [
+              {
+                "id": "cantrips-10",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Cantrips",
+                  "de": "Zaubertricks"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "cantrip"]
+                },
+                "grantAs": "cantrip"
+              },
+              {
+                "id": "prepared-spells-10",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 10,
+              "maxSpellLevel": 3,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 11,
+            "grants": [
+              {
+                "type": "resource",
+                "resource": "tides",
+                "max": 4,
+                "recharge": "short-rest"
+              }
+            ],
+            "choices": [
+              {
+                "id": "prepared-spells-11",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 11,
+              "maxSpellLevel": 3,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 12,
+            "choices": [
+              {
+                "id": "feat-12",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Feat",
+                  "de": "Talent"
+                },
+                "from": {
+                  "types": ["feat"]
+                }
+              },
+              {
+                "id": "prepared-spells-12",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 12,
+              "maxSpellLevel": 3,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 0,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 13,
+            "choices": [
+              {
+                "id": "prepared-spells-13",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 13,
+              "maxSpellLevel": 4,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 2,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 14,
+            "choices": [
+              {
+                "id": "prepared-spells-14",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 14,
+              "maxSpellLevel": 4,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 2,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 15,
+            "choices": [
+              {
+                "id": "prepared-spells-15",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 15,
+              "maxSpellLevel": 4,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 2,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 16,
+            "choices": [
+              {
+                "id": "feat-16",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Feat",
+                  "de": "Talent"
+                },
+                "from": {
+                  "types": ["feat"]
+                }
+              },
+              {
+                "id": "prepared-spells-16",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 16,
+              "maxSpellLevel": 4,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 2,
+              "spellSlots.level5": 0
+            }
+          },
+          {
+            "at": 17,
+            "choices": [
+              {
+                "id": "prepared-spells-17",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 17,
+              "maxSpellLevel": 5,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 2,
+              "spellSlots.level5": 2
+            }
+          },
+          {
+            "at": 18,
+            "choices": [
+              {
+                "id": "prepared-spells-18",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 18,
+              "maxSpellLevel": 5,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 2,
+              "spellSlots.level5": 2
+            }
+          },
+          {
+            "at": 19,
+            "choices": [
+              {
+                "id": "feat-19",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Feat",
+                  "de": "Talent"
+                },
+                "from": {
+                  "types": ["feat"]
+                }
+              },
+              {
+                "id": "prepared-spells-19",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 19,
+              "maxSpellLevel": 5,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 2,
+              "spellSlots.level5": 2
+            }
+          },
+          {
+            "at": 20,
+            "choices": [
+              {
+                "id": "prepared-spells-20",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "Prepared Spells",
+                  "de": "Vorbereitete Zauber"
+                },
+                "from": {
+                  "types": ["spell"],
+                  "tags": ["tidecaller", "leveled"]
+                },
+                "grantAs": "prepared"
+              }
+            ],
+            "values": {
+              "preparedSpells": 20,
+              "maxSpellLevel": 5,
+              "spellSlots.level1": 2,
+              "spellSlots.level2": 2,
+              "spellSlots.level3": 2,
+              "spellSlots.level4": 2,
+              "spellSlots.level5": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dnd-2024:feature:ebb-level-3",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Circle of the Ebb 3",
+        "de": "Zirkel der Ebbe 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 73
+        }
+      ],
+      "data": {
+        "class": "tidecaller"
+      }
+    },
+    {
+      "id": "dnd-2024:feature:ebb-level-6",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Circle of the Ebb 6",
+        "de": "Zirkel der Ebbe 6"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 74
+        }
+      ],
+      "data": {
+        "class": "tidecaller"
+      },
+      "choices": [
+        {
+          "id": "skill",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Skill",
+            "de": "Fertigkeit"
+          },
+          "from": {
+            "types": ["skill"]
+          },
+          "grantAs": "proficiency"
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:feature:ebb-level-10",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Circle of the Ebb 10",
+        "de": "Zirkel der Ebbe 10"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 75
+        }
+      ],
+      "data": {
+        "class": "tidecaller"
+      }
+    },
+    {
+      "id": "dnd-2024:feature:ebb-level-14",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Circle of the Ebb 14",
+        "de": "Zirkel der Ebbe 14"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 76
+        }
+      ],
+      "data": {
+        "class": "tidecaller"
+      },
+      "choices": [
+        {
+          "id": "gift",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Second Gift",
+            "de": "Zweite Gabe"
+          },
+          "from": {
+            "types": ["feature"],
+            "tags": ["tide-gift"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:subclass:ebb",
+      "type": "subclass",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Circle of the Ebb",
+        "de": "Zirkel der Ebbe"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 77
+        }
+      ],
+      "tags": ["tidecaller"],
+      "data": {
+        "class": "dnd-2024:class:tidecaller"
+      },
+      "progression": {
+        "track": "level",
+        "max": 20,
+        "steps": [
+          {
+            "at": 3,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:ebb-level-3"
+              },
+              {
+                "type": "entry",
+                "entry": "dnd-2024:spell:wave-wall-1",
+                "as": "always-prepared"
+              }
+            ]
+          },
+          {
+            "at": 6,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:ebb-level-6"
+              }
+            ]
+          },
+          {
+            "at": 10,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:ebb-level-10"
+              },
+              {
+                "type": "entry",
+                "entry": "dnd-2024:spell:wave-song-3",
+                "as": "always-prepared"
+              }
+            ]
+          },
+          {
+            "at": 14,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:ebb-level-14"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dnd-2024:feature:flood-level-3",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Circle of the Flood 3",
+        "de": "Zirkel der Flut 3"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 78
+        }
+      ],
+      "data": {
+        "class": "tidecaller"
+      }
+    },
+    {
+      "id": "dnd-2024:feature:flood-level-6",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Circle of the Flood 6",
+        "de": "Zirkel der Flut 6"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 79
+        }
+      ],
+      "data": {
+        "class": "tidecaller"
+      },
+      "choices": [
+        {
+          "id": "skill",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Skill",
+            "de": "Fertigkeit"
+          },
+          "from": {
+            "types": ["skill"]
+          },
+          "grantAs": "proficiency"
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:feature:flood-level-10",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Circle of the Flood 10",
+        "de": "Zirkel der Flut 10"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 80
+        }
+      ],
+      "data": {
+        "class": "tidecaller"
+      }
+    },
+    {
+      "id": "dnd-2024:feature:flood-level-14",
+      "type": "feature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Circle of the Flood 14",
+        "de": "Zirkel der Flut 14"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 81
+        }
+      ],
+      "data": {
+        "class": "tidecaller"
+      },
+      "choices": [
+        {
+          "id": "gift",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Second Gift",
+            "de": "Zweite Gabe"
+          },
+          "from": {
+            "types": ["feature"],
+            "tags": ["tide-gift"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:subclass:flood",
+      "type": "subclass",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Circle of the Flood",
+        "de": "Zirkel der Flut"
+      },
+      "description": {
+        "en": "Invented test text.",
+        "de": "Erfundener Testtext."
+      },
+      "sources": [
+        {
+          "source": "sample-classes",
+          "page": 82
+        }
+      ],
+      "tags": ["tidecaller"],
+      "data": {
+        "class": "dnd-2024:class:tidecaller"
+      },
+      "progression": {
+        "track": "level",
+        "max": 20,
+        "steps": [
+          {
+            "at": 3,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:flood-level-3"
+              },
+              {
+                "type": "entry",
+                "entry": "dnd-2024:spell:reef-wall-1",
+                "as": "always-prepared"
+              }
+            ]
+          },
+          {
+            "at": 6,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:flood-level-6"
+              }
+            ]
+          },
+          {
+            "at": 10,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:flood-level-10"
+              },
+              {
+                "type": "entry",
+                "entry": "dnd-2024:spell:reef-song-3",
+                "as": "always-prepared"
+              }
+            ]
+          },
+          {
+            "at": 14,
+            "grants": [
+              {
+                "type": "entry",
+                "entry": "dnd-2024:feature:flood-level-14"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

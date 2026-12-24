@@ -1893,7 +1893,7 @@
     "error": "Unknown entry dnd-2024"
   },
   {
-    "name": "PHB fighter level 1: soldier +2 str +1 con, standard array, chain mail and shield",
+    "name": "fighter level 1: soldier +2 str +1 con, standard array, chain mail and shield",
     "operation": "deriveStats",
     "seed": 0,
     "input": {
@@ -2104,7 +2104,7 @@
     }
   },
   {
-    "name": "PHB wizard level 1: acolyte +2 int +1 wis, standard array, spell save DC 13 and spell attack +5",
+    "name": "wizard level 1: acolyte +2 int +1 wis, standard array, spell save DC 13 and spell attack +5",
     "operation": "deriveStats",
     "seed": 0,
     "input": {
@@ -3553,7 +3553,7 @@
     }
   },
   {
-    "name": "describes the longsword of the PHB fighter",
+    "name": "describes the longsword of the fighter",
     "operation": "describeRolls",
     "seed": 0,
     "input": {
@@ -3981,7 +3981,7 @@
     ]
   },
   {
-    "name": "lists the own rolls of the PHB wizard",
+    "name": "lists the own rolls of the wizard",
     "operation": "describeRolls",
     "seed": 0,
     "input": {
@@ -4370,7 +4370,7 @@
     ]
   },
   {
-    "name": "lists the own rolls of the PHB fighter in German",
+    "name": "lists the own rolls of the fighter in German",
     "operation": "describeRolls",
     "seed": 0,
     "locale": "de",
