@@ -86,10 +86,6 @@ A Versatile weapon can be used with one or two hands. A damage value in parenthe
 
 Each weapon has a mastery property, which is usable only by a character who has a feature, such as Weapon Mastery, that unlocks the property for the character. The properties are defined below.
 
-#### Improvised Weapons
-
-If you use an object—such as a table leg, frying pan, or bottle—as a makeshift weapon, see “Improvised Weapons” in “Rules Glossary.” Also see those rules if you wield a weapon in an unusual way, such as using a Ranged weapon to make a melee attack.
-
 #### Cleave
 
 If you hit a creature with a melee attack roll using this weapon, you can make a melee attack roll with the weapon against a second creature within 5 feet of the first that is also within your reach. On a hit, the second creature takes the weapon’s damage, but don’t add your ability modifier to that damage unless that modifier is negative. You can make this extra attack only once per turn.
@@ -121,6 +117,10 @@ If you hit a creature with this weapon, you can force the creature to make a Con
 #### Vex
 
 If you hit a creature with this weapon and deal damage to the creature, you have Advantage on your next attack roll against that creature before the end of your next turn.
+
+#### Improvised Weapons
+
+If you use an object—such as a table leg, frying pan, or bottle—as a makeshift weapon, see “Improvised Weapons” in “Rules Glossary.” Also see those rules if you wield a weapon in an unusual way, such as using a Ranged weapon to make a melee attack.
 
 **Weapons**
 
@@ -173,9 +173,7 @@ If you hit a creature with this weapon and deal damage to the creature, you have
 
 The Armor table lists the game’s main armor. The table includes the cost and weight of armor, as well as the following details:
 
-**Category.** Every type of armor falls into a category:
-
-Light, Medium, or Heavy. The category determines how long it takes to don or doff the armor (as shown in the table).
+**Category.** Every type of armor falls into a category: Light, Medium, or Heavy. The category determines how long it takes to don or doff the armor (as shown in the table).
 
 **Armor Class (AC).** The table’s Armor Class column tells you what your base AC is when you wear a type of armor. For example, if you wear Leather Armor, your base AC is 11 plus your Dexterity modifier, whereas your AC is 16 in Chain Mail.
 
@@ -227,9 +225,7 @@ A tool helps you make specialized ability checks, craft certain items, or both. 
 
 **Ability.** This entry lists the ability to use when making an ability check with the tool.
 
-**Utilize.** This entry lists things you can do with the tool when you take the Utilize action. You can do one of those things each time you take the action.
-
-This entry also provides the DC for the action.
+**Utilize.** This entry lists things you can do with the tool when you take the Utilize action. You can do one of those things each time you take the action. This entry also provides the DC for the action.
 
 **Craft.** This entry lists what, if anything, you can craft with the tool. For crafting rules, see “Crafting Nonmagical Items,” “Brewing Potions of Healing,” and “Scribing Spell Scrolls” later in “Equipment.”
 
@@ -610,7 +606,7 @@ A Book contains fiction or nonfiction. If you consult an accurate nonfiction Boo
 
 #### Bottle, Glass (2 GP)
 
-A Glass Bottle holds up to 11/2 pints.
+A Glass Bottle holds up to 1½ pints.
 
 #### Bucket (5 CP)
 
@@ -1033,16 +1029,16 @@ The Food, Drink, and Lodging table gives prices for food and a single night’s 
 
 | Item | Cost | Item | Cost |
 |---|---|---|---|
-| Ale (mug) | 4 CP | Comfortable | 8 SP |
-| Bread (loaf) | 2 CP | Wealthy | 2 GP |
-| Cheese (wedge) | 1 SP | Aristocratic | 4 GP |
-| *Inn Stay per Day* |  | *Meal* |  |
-| Squalid | 7 CP | Squalid | 1 CP |
-| Poor | 1 SP | Poor | 2 CP |
-| Modest | 5 SP | Modest | 1 SP |
-| Comfortable | 2 SP | *Wine (bottle)* |  |
-| Wealthy | 3 SP | Common | 2 SP |
-| Aristocratic | 6 SP | Fine | 10 GP |
+| Ale (mug) | 4 CP | *Meal* |  |
+| Bread (loaf) | 2 CP | Squalid | 1 CP |
+| Cheese (wedge) | 1 SP | Poor | 2 CP |
+| *Inn Stay per Day* |  | Modest | 1 SP |
+| Squalid | 7 CP | Comfortable | 2 SP |
+| Poor | 1 SP | Wealthy | 3 SP |
+| Modest | 5 SP | Aristocratic | 6 SP |
+| Comfortable | 8 SP | *Wine (bottle)* |  |
+| Wealthy | 2 GP | Common | 2 SP |
+| Aristocratic | 4 GP | Fine | 10 GP |
 
 ## Hirelings {#hirelings}
 

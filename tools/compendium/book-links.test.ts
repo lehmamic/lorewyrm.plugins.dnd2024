@@ -61,8 +61,13 @@ function linker(locale: BookLocale, aliases: Partial<Aliases[BookLocale]> = {}) 
   return createLinker({ locale, entries, sections: targets(locale), aliases: both });
 }
 
-function linked(locale: BookLocale, markdown: string, entryId?: string, section = 'getting-started') {
-  return linker(locale).link(markdown, { section, ...(entryId ? { entry: entryId } : {}) }).markdown;
+const context = (section = 'getting-started') => ({
+  chapter: targets('en').find(({ id }) => id === section)!.chapter,
+  section,
+});
+
+function linked(locale: BookLocale, markdown: string, entryId?: string, section?: string) {
+  return linker(locale).link(markdown, { ...context(section), ...(entryId ? { entry: entryId } : {}) }).markdown;
 }
 
 describe('italic spans', () => {
@@ -85,6 +90,18 @@ describe('italic spans', () => {
   it('leaves labels, unknown names, and lists with an unknown name', () => {
     const text = '***Mist Hop.*** *Glimmer.* *Ward:* *Glimmer, or else* **Glimmer**';
     expect(linked('en', text)).toBe(text);
+  });
+});
+
+describe('spells named without italics', () => {
+  it.each([
+    ['en', 'You cast Mist Hop now.', 'You cast [Mist Hop](entry:test:spell:mist-hop) now.'],
+    ['en', 'As with the Ward spell.', 'As with the [Ward](entry:test:spell:ward) spell.'],
+    ['de', 'Durch den Zauber Nebelsprung.', 'Durch den Zauber [Nebelsprung](entry:test:spell:mist-hop).'],
+    ['de', 'Du kannst Hort auf dich selbst wirken.', 'Du kannst [Hort](entry:test:spell:ward) auf dich selbst wirken.'],
+    ['en', 'The Ward holds, and the Ward spell slot.', 'The Ward holds, and the Ward spell slot.'],
+  ] as const)('links a name only where a spell is announced (%s: %s)', (locale, from, to) => {
+    expect(linked(locale, from)).toBe(to);
   });
 });
 
@@ -145,6 +162,46 @@ describe('table cells', () => {
   });
 });
 
+describe('other name columns', () => {
+  it.each([
+    ['| d8 | Creature |\n|---|---|\n| 1 | Bog Toad |', '| 1 | [Bog Toad](entry:test:monster:bog-toad) |'],
+    ['| Item | Carrying Capacity |\n|---|---|\n| Bog Toad | 5 |', '| [Bog Toad](entry:test:monster:bog-toad) | 5 |'],
+    [
+      '| Type | Storage |\n|---|---|\n| Stick | Sack of Pegs |',
+      '| Stick | [Sack of Pegs](entry:test:item:sack-of-pegs) |',
+    ],
+    [
+      '| Trait | |\n|---|---|\n| Tool Proficiencies | Stick |',
+      '| Tool Proficiencies | [Stick](entry:test:weapon:stick) |',
+    ],
+  ])('links the names (%s)', (table, row) => {
+    expect(linked('en', table).split('\n')[2]).toBe(row);
+  });
+
+  it('links a focus only by the name that its table caption qualifies', () => {
+    const table = '**Odd Focuses**\n\n| Focus | Weight |\n|---|---|\n| Stick | 1 |\n| Peg | 2 |';
+    const focus = linker('en', { names: { 'Odd Focuses: Peg': 'test:item:sack-of-pegs' } });
+    expect(focus.link(table, context()).markdown).toBe(
+      '**Odd Focuses**\n\n| Focus | Weight |\n|---|---|\n| Stick | 1 |\n| [Peg](entry:test:item:sack-of-pegs) | 2 |',
+    );
+  });
+
+  it('leaves the italic caption of a category row', () => {
+    const table = '| Armor | Weight |\n|---|---|\n| *Ward (to don)* | |';
+    expect(linked('en', table)).toBe(table);
+  });
+
+  it('links the items that a line excepts', () => {
+    expect(linked('en', '**Craft:** Any weapon (except Stick and Ward)')).toBe(
+      '**Craft:** Any weapon (except [Stick](entry:test:weapon:stick) and [Ward](entry:test:armor:ward))',
+    );
+  });
+
+  it('links an item in italics', () => {
+    expect(linked('en', 'Drink a *Sack of Pegs*.')).toBe('Drink a *[Sack of Pegs](entry:test:item:sack-of-pegs)*.');
+  });
+});
+
 describe('equipment lines', () => {
   it.each([
     [
@@ -163,10 +220,32 @@ describe('equipment lines', () => {
       '| Anfangsausrüstung | (A) zwei [Stock](entry:test:weapon:stick) und 4 GM oder (B) [Hort](entry:test:armor:ward) |',
     ],
   ] as const)('links items (%s: %s)', (locale, from, to) => {
-    const result = linker(locale, locale === 'en' ? { names: { Sticks: 'test:weapon:stick' } } : {}).link(from, {
-      section: 'getting-started',
-    });
+    const result = linker(locale, locale === 'en' ? { names: { Sticks: 'test:weapon:stick' } } : {}).link(
+      from,
+      context(),
+    );
     expect(result.markdown).toBe(to);
+  });
+});
+
+describe('sections with the same id', () => {
+  it('tells them apart by their chapter', () => {
+    const introduction = (chapter: string, chapterTitle: string): SectionTarget => ({
+      id: 'introduction',
+      chapter,
+      chapterTitle,
+      title: chapterTitle,
+      headings: [],
+    });
+    const twice = createLinker({
+      locale: 'en',
+      entries,
+      sections: [introduction('basics', 'The Basics'), introduction('tricks', 'Tricks')],
+      aliases: { en: none, de: none },
+    });
+    const result = twice.link('See “Tricks” and “The Basics”.', { chapter: 'basics', section: 'introduction' });
+
+    expect(result.markdown).toBe('See “[Tricks](section:tricks/introduction)” and “The Basics”.');
   });
 });
 
@@ -175,23 +254,71 @@ describe('see references', () => {
     [
       'en',
       '*See also* “The Basics” (“Wading About”).',
-      '*See also* “The Basics” (“[Wading About](section:wading-about)”).',
+      '*See also* “The Basics” (“[Wading About](section:basics/wading-about)”).',
     ],
-    ['en', 'See “Tricks” for more.', 'See “[Tricks](section:trick-list)” for more.'],
-    ['en', '(see “Muddy Ground” later)', '(see “[Muddy Ground](section:wading-about)” later)'],
+    ['en', 'See “Tricks” for more.', 'See “[Tricks](section:tricks/trick-list)” for more.'],
+    ['en', '(see “Muddy Ground” later)', '(see “[Muddy Ground](section:basics/wading-about)” later)'],
     [
       'en',
       'See “Wading” in “Rules Glossary.”',
-      'See “[Wading](entry:test:rule:wading)” in “[Rules Glossary](section:terms).”',
+      'See “[Wading](entry:test:rule:wading)” in “[Rules Glossary](section:rules-glossary/terms).”',
     ],
     [
       'de',
       '*Siehe auch* „Die Grundlagen“ („Herumwaten“).',
-      '*Siehe auch* „Die Grundlagen“ („[Herumwaten](section:wading-about)“).',
+      '*Siehe auch* „Die Grundlagen“ („[Herumwaten](section:basics/wading-about)“).',
     ],
-    ['de', 'Siehe „Kniffe“.', 'Siehe „[Kniffe](section:trick-list)“.'],
+    ['de', 'Siehe „Kniffe“.', 'Siehe „[Kniffe](section:tricks/trick-list)“.'],
   ] as const)('links the quoted titles (%s: %s)', (locale, from, to) => {
     expect(linked(locale, from)).toBe(to);
+  });
+
+  it.each([
+    [
+      'en',
+      'Feet get wet, as described in “Wading About.”',
+      'Feet get wet, as described in “[Wading About](section:basics/wading-about).”',
+    ],
+    ['en', 'See the “Wading About” section.', 'See the “[Wading About](section:basics/wading-about)” section.'],
+    ['en', '“Tricks” has more.', '“[Tricks](section:tricks/trick-list)” has more.'],
+    ['de', 'Mehr dazu unter „Herumwaten“.', 'Mehr dazu unter „[Herumwaten](section:basics/wading-about)“.'],
+    ['de', '„Kniffe“ enthält mehr.', '„[Kniffe](section:tricks/trick-list)“ enthält mehr.'],
+  ] as const)('links a title that is announced without "see" (%s: %s)', (locale, from, to) => {
+    expect(linked(locale, from)).toBe(to);
+  });
+
+  it.each([
+    [
+      'en',
+      'See “Tricks” but not the “Tricks” entry.',
+      'See “[Tricks](section:tricks/trick-list)” but not the “Tricks” entry.',
+    ],
+    ['en', 'In the “Tricks” section of their stat block.', 'In the “Tricks” section of their stat block.'],
+    ['de', 'Außerhalb des Eintrags „Kniffe“.', 'Außerhalb des Eintrags „Kniffe“.'],
+    ['de', 'Der Abschnitt „Kniffe“ des Wertekastens.', 'Der Abschnitt „Kniffe“ des Wertekastens.'],
+  ] as const)('leaves the parts of a stat block (%s: %s)', (locale, from, to) => {
+    expect(linked(locale, from)).toBe(to);
+  });
+
+  it.each([
+    ['en', 'Druid', 'see the Druid class’s section.', 'see the [Druid](section:classes/druid) class’s section.'],
+    ['de', 'Druide', 'im Abschnitt zur Druidenklasse.', 'im Abschnitt zur [Druidenklasse](section:classes/druid).'],
+  ] as const)('links the section of a class (%s)', (locale, title, from, to) => {
+    const druid: SectionTarget = { id: 'druid', chapter: 'classes', chapterTitle: 'Classes', title, headings: [] };
+    const classes = createLinker({
+      locale,
+      entries,
+      sections: [...targets(locale), druid],
+      aliases: { en: none, de: none },
+    });
+    expect(classes.link(from, context()).markdown).toBe(to);
+  });
+
+  it('leaves a quote without an announcement or a target', () => {
+    const text =
+      'She said “Wading About” and wrote it in the “Actions” section of the stat block, as described in “Mud.”';
+    const result = linker('en').link(text, context());
+    expect(result).toEqual({ markdown: text, links: [], unresolved: [] });
   });
 
   it('prefers a rule inside the glossary', () => {
@@ -199,24 +326,24 @@ describe('see references', () => {
   });
 
   it('takes the chapter over a rule of the same name where the aliases say so', () => {
-    const context = { section: 'terms' };
-    expect(linker('de').link('Siehe „Kniffe“.', context).markdown).toBe('Siehe „[Kniffe](entry:test:rule:trick)“.');
+    const terms = context('terms');
+    expect(linker('de').link('Siehe „Kniffe“.', terms).markdown).toBe('Siehe „[Kniffe](entry:test:rule:trick)“.');
     const chosen = linker('de', { chapters: { Kniffe: 'the chapter is meant' } });
-    expect(chosen.link('Siehe „Kniffe“.', context).markdown).toBe('Siehe „[Kniffe](section:trick-list)“.');
+    expect(chosen.link('Siehe „Kniffe“.', terms).markdown).toBe('Siehe „[Kniffe](section:tricks/trick-list)“.');
     expect(chosen.unusedAliases()).toEqual([]);
   });
 
   it('collects what it cannot resolve, unless it stays plain on purpose', () => {
     const plain = linker('en', { plain: { 'Known Shapes': '"below"' } });
-    const result = plain.link('See “Nowhere” and “Known Shapes” below.', { section: 'getting-started' });
+    const result = plain.link('See “Nowhere” and “Known Shapes” below.', context());
     expect(result.unresolved).toEqual(['Nowhere']);
     expect(result.markdown).toBe('See “Nowhere” and “Known Shapes” below.');
     expect(plain.unusedAliases()).toEqual([]);
   });
 
   it('ignores a quote that is no reference', () => {
-    const result = linker('en').link('A thing you can see says “Tricks”.', { section: 'getting-started' });
-    expect(result).toEqual({ markdown: 'A thing you can see says “Tricks”.', links: [], unresolved: [] });
+    const result = linker('en').link('A thing you can see says “Muddy Ground”.', context());
+    expect(result).toEqual({ markdown: 'A thing you can see says “Muddy Ground”.', links: [], unresolved: [] });
   });
 });
 
@@ -240,7 +367,7 @@ describe('aliases', () => {
       names: { 'Seltsamen Lampe': 'test:magic-item:odd-lamp', Stöcke: 'test:weapon:stick' },
       plain: { Unten: 'below' },
     });
-    expect(inflected.link('Die *Seltsamen Lampe*', { section: 'getting-started' }).markdown).toBe(
+    expect(inflected.link('Die *Seltsamen Lampe*', context()).markdown).toBe(
       'Die *[Seltsamen Lampe](entry:test:magic-item:odd-lamp)*',
     );
     expect(inflected.unusedAliases()).toEqual(['Stöcke', 'Unten']);

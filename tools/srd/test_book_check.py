@@ -27,8 +27,8 @@ def printed():
         line('Wet Moss', 160, 14.0, HEAD),
         line('Wet moss holds water.', 180),
         row('Stone', 'Depth', 200, HEAD, 9.2),
-        row('Slate', 'One inch', 212),
-        row('Granite', 'Two inches', 224),
+        row('Slate', 'One inch', 215),
+        row('Granite', 'Two inches', 230),
         line('Dry Moss', 260, 14.0, HEAD),
         line('Dry moss waits for rain.', 280),
     ]
@@ -73,17 +73,89 @@ class OutlineTest(unittest.TestCase):
     def test_links_are_read_as_their_label(self):
         self.assertEqual(self.edited('the shade', '[the shade](entry:dnd-2024:rule:shade)'), [])
 
-    def test_a_footnote_may_stand_in_the_table_or_below_it(self):
+    def test_a_footnote_stands_below_its_table(self):
         note = '*Ask before you pick it.'
         lines = printed()
-        lines.insert(9, row(note, '', 236))
-        lines[9].spans.pop()
-        for old, new in (('Two inches |', f'Two inches |\n| {note} | |'), ('Two inches |', f'Two inches |\n\n{note}')):
+        lines.insert(9, line(note, 247, 8.0, CELL))
+        for mark in ('*', '\\*'):
             content = written()
             text = content['chapters'][0]['sections'][1]['text']
-            text['en'] = text['en'].replace(old, new)
+            text['en'] = text['en'].replace('Two inches |', f'Two inches |\n\n{mark}{note[1:]}')
             self.assertEqual(self.problems(content, lines), [])
+            text['en'] = text['en'].replace('pick it', 'eat it')
+            self.assert_reported(self.problems(content, lines), "the footnotes below 'Wet Moss'", 'pick', 'eat')
         self.assert_reported(self.problems(written(), lines), "'Wet Moss'", 'Ask')
+
+    def test_a_table_with_its_footnote_may_float_in_the_text(self):
+        lines = printed()
+        lines[9:9] = [line('*Ask before you pick it.', 247, 8.0, CELL), line('It dries in the sun.', 270)]
+        content = written()
+        text = content['chapters'][0]['sections'][1]['text']
+        text['en'] = text['en'].replace(f'holds water.\n\n{TABLE}',
+                                        f'holds water.\n\nIt dries in the sun.\n\n{TABLE}\n\n*Ask before you pick it.')
+        self.assertEqual(self.problems(content, lines), [])
+
+    def test_tables_with_the_same_head_below_two_captions(self):
+        lines = printed()
+        lines[9:9] = [line('More Stones', 250, 10.5, HEAD), row('Stone', 'Depth', 265, HEAD, 9.2), row('Marble', 'None', 280)]
+        lines[6:6] = [line('Stones', 190, 10.5, HEAD)]
+        lines[11:] = [pdf.Line(20, 1, x.y - 200, x.spans) for x in lines[11:]]
+        content = written()
+        text = content['chapters'][0]['sections'][1]['text']
+        more = '**More Stones**\n\n| Stone | Depth |\n|---|---|\n| Marble | None |'
+        text['en'] = text['en'].replace(TABLE, f'**Stones**\n\n{TABLE}\n\n{more}')
+        self.assertEqual(self.problems(content, lines), [])
+        text['en'] = text['en'].replace(more, more.replace('| Stone | Depth |', '| | |'))
+        self.assert_reported(self.problems(content, lines), 'table cells', 'Depth Stone')
+
+    def test_a_list_in_columns_is_read_down_or_across(self):
+        lines = printed()
+        lines[6:9] = [row('Peat', 'Fen', 200, size=10.0), row('Bog', 'Marsh', 213, size=10.0)]
+        for items in (('Peat', 'Bog', 'Fen', 'Marsh'), ('Peat', 'Fen', 'Bog', 'Marsh')):
+            content = written()
+            text = content['chapters'][0]['sections'][1]['text']
+            text['en'] = text['en'].replace(TABLE, '\n'.join(f'- {item}' for item in items))
+            self.assertEqual(self.problems(content, lines), [])
+            text['en'] = text['en'].replace('- Fen', '- Fern')
+            self.assert_reported(self.problems(content, lines), "'Wet Moss'", 'Fern')
+        text['en'] = text['en'].replace('- Fern', '').replace('- Marsh', '- Marsh\n- Fen')
+        self.assert_reported(self.problems(content, lines), "'Wet Moss'", 'Fen')
+
+    def test_abbreviations_in_columns(self):
+        def pair(y, *cells):
+            return pdf.Line(20, 0, y, [pdf.Span(t, f, 9.5, x, x + 4 * len(t)) for x, t, f in cells])
+        lines = printed()
+        lines[6:9] = [pair(200, (60, 'MS', HEAD), (90, 'Moss', CELL), (150, 'PT', HEAD), (180, 'Peat\xad', CELL)),
+                      pair(215, (60, 'FN', HEAD), (90, 'Fern', CELL), (180, 'bog', CELL)),
+                      pair(230, (60, 'LC', HEAD), (90, 'Lichen', CELL))]
+        content = written()
+        text = content['chapters'][0]['sections'][1]['text']
+        text['en'] = text['en'].replace(TABLE, '- **MS** Moss\n- **FN** Fern\n- **LC** Lichen\n- **PT** Peatbog')
+        self.assertEqual(self.problems(content, lines), [])
+        text['en'] = text['en'].replace('**FN** Fern', '**FN** Lichen')
+        self.assert_reported(self.problems(content, lines), 'Fern')
+
+    def test_steps_that_the_pdf_numbers_with_a_colon_are_a_list(self):
+        lines = printed()
+        lines[6:9] = [line('1: Look for moss.', 200), line('2: Water it.', 220)]
+        content = written()
+        text = content['chapters'][0]['sections'][1]['text']
+        text['en'] = text['en'].replace(TABLE, '1. Look for moss.\n2. Water it.')
+        self.assertEqual(self.problems(content, lines), [])
+        text['en'] = text['en'].replace('2. Water', '3. Water')
+        self.assert_reported(self.problems(content, lines), "'Wet Moss'", '3')
+
+    def test_a_label_that_goes_on_in_the_next_line(self):
+        lines = printed()
+        lines[6:9] = [pdf.Line(20, 0, 200, [pdf.Span('Trigger: ', 'GillSans-Bold', 9.5, 60, 100),
+                                            pdf.Span('Somebody steps', CELL, 9.5, 100, 200)]),
+                      pdf.Line(20, 0, 211.5, [pdf.Span('on the moss', CELL, 9.5, 68, 120)])]
+        content = written()
+        text = content['chapters'][0]['sections'][1]['text']
+        text['en'] = text['en'].replace(TABLE, '**Trigger:** Somebody steps on the moss')
+        self.assertEqual(self.problems(content, lines), [])
+        text['en'] = text['en'].replace(' on the moss', '\n\n| on the moss |\n|---|')
+        self.assert_reported(self.problems(content, lines), "'Wet Moss'", 'on the moss')
 
     def test_a_removed_section(self):
         content = written()
@@ -130,9 +202,10 @@ class ContentTest(unittest.TestCase):
     def test_links_to_what_does_not_exist(self):
         content = written()
         content['chapters'][0]['sections'][0]['text']['de'] = \
-            '[a](entry:dnd-2024:rule:shade) [b](section:green-moss) [c](entry:dnd-2024:rule:sun) [d](section:red-moss)'
+            '[a](entry:dnd-2024:rule:shade) [b](section:moss-lore/green-moss) ' \
+            '[c](entry:dnd-2024:rule:sun) [d](section:moss-lore/red-moss) [e](section:green-moss)'
         found = book_check.check_links(content, [self.ENTRY])
-        self.assertEqual([p.message.split()[2].rstrip(',') for p in found], ['entry:dnd-2024:rule:sun', 'section:red-moss'])
+        self.assertEqual([p.message.split()[2].rstrip(',') for p in found], ['entry:dnd-2024:rule:sun', 'section:moss-lore/red-moss', 'section:green-moss'])
 
     def test_a_section_without_text_in_one_language(self):
         content = copy.deepcopy(written())

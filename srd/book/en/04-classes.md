@@ -143,7 +143,7 @@ You gain an Epic Boon feat (see “Feats”) or another feat of your choice for 
 
 **Bard Features**
 
-| Level | Proficiency Bonus | Class Features | Bardic Die | Cantrips | Prepared Spells | 1 | 2 | 3 | 4 | 5 | 6 | 7 | ——Spell Slots per Spell Level——8 | 9 |
+| Level | Proficiency Bonus | Class Features | Bardic Die | Cantrips | Prepared Spells | Spell Slots per Spell Level 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Bardic Inspiration, Spellcasting | D6 | 2 | 4 | 2 | — | — | — | — | — | — | — | — |
 | 2 | +2 | Expertise, Jack of All Trades | D6 | 2 | 5 | 3 | — | — | — | — | — | — | — | — |
@@ -429,7 +429,7 @@ This section presents the Bard spell list. The spells are organized by spell lev
 
 **Cleric Features**
 
-| Level | Proficiency Bonus | Class Features | Channel Divinity | Cantrips | Prepared Spells | 1 | 2 | 3 | 4 | 5 | 6 | 7 | ——Spell Slots per Spell Level——8 | 9 |
+| Level | Proficiency Bonus | Class Features | Channel Divinity | Cantrips | Prepared Spells | Spell Slots per Spell Level 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Spellcasting, Divine Order | — | 3 | 4 | 2 | — | — | — | — | — | — | — | — |
 | 2 | +2 | Channel Divinity | 2 | 3 | 5 | 3 | — | — | — | — | — | — | — | — |
@@ -695,7 +695,7 @@ This section presents the Cleric spell list. The spells are organized by spell l
 
 **Druid Features**
 
-| Level | Proficiency Bonus | Class Features | Wild Shape | Cantrips | Prepared Spells | 1 | 2 | 3 | 4 | 5 | 6 | 7 | ——Spell Slots per Spell Level——8 | 9 |
+| Level | Proficiency Bonus | Class Features | Wild Shape | Cantrips | Prepared Spells | Spell Slots per Spell Level 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Spellcasting, Druidic, Primal Order | — | 2 | 4 | 2 | — | — | — | — | — | — | — | — |
 | 2 | +2 | Wild Shape, Wild Companion | 2 | 2 | 5 | 3 | — | — | — | — | — | — | — | — |
@@ -1250,7 +1250,7 @@ You gain an Epic Boon feat (see “Feats”) or another feat of your choice for 
 
 **Paladin Features**
 
-| Level | Proficiency Bonus | Class Features | Channel Divinity | Prepared Spells | 1 | 2 | 3 | —Spell Slots per Spell Level—4 | 5 |
+| Level | Proficiency Bonus | Class Features | Channel Divinity | Prepared Spells | —Spell Slots per Spell Level— 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Lay On Hands, Spellcasting, Weapon Mastery | — | 2 | 2 | — | — | — | — |
 | 2 | +2 | Fighting Style, Paladin’s Smite | — | 3 | 2 | — | — | — | — |
@@ -1452,7 +1452,7 @@ As a Ranger, you gain the following class features when you reach the specified 
 
 **Ranger Features**
 
-| Level | Proficiency Bonus | Class Features | Favored Enemy | Prepared Spells | 1 | 2 | 3 | —Spell Slots per Spell Level—4 | 5 |
+| Level | Proficiency Bonus | Class Features | Favored Enemy | Prepared Spells | —Spell Slots per Spell Level— 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Spellcasting, Favored Enemy, Weapon Mastery | 2 | 2 | 2 | — | — | — | — |
 | 2 | +2 | Deft Explorer, Fighting Style | 2 | 3 | 2 | — | — | — | — |
@@ -1787,7 +1787,7 @@ As a Sorcerer, you gain the following class features when you reach the specifie
 
 **Sorcerer Features**
 
-| Level | Proficiency Bonus | Class Features | Sorcery Points | Cantrips | Prepared Spells | 1 | 2 | 3 | 4 | 5 | 6 | 7 | ——Spell Slots per Spell Level——8 | 9 |
+| Level | Proficiency Bonus | Class Features | Sorcery Points | Cantrips | Prepared Spells | Spell Slots per Spell Level 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Spellcasting, Innate Sorcery | — | 4 | 2 | 2 | — | — | — | — | — | — | — | — |
 | 2 | +2 | Font of Magic, Metamagic | 2 | 4 | 4 | 3 | — | — | — | — | — | — | — | — |
@@ -2375,7 +2375,7 @@ This section presents the Warlock spell list. The spells are organized by spell 
 
 **Wizard Features**
 
-| Level | Proficiency Bonus | Class Features | Cantrips | Prepared Spells | 1 | 2 | 3 | 4 | 5 | 6 | 7 | ——Spell Slots per Spell Level——8 | 9 |
+| Level | Proficiency Bonus | Class Features | Cantrips | Prepared Spells | Spell Slots per Spell Level 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Spellcasting, Ritual Adept, Arcane Recovery | 3 | 4 | 2 | — | — | — | — | — | — | — | — |
 | 2 | +2 | Scholar | 3 | 5 | 3 | — | — | — | — | — | — | — | — |

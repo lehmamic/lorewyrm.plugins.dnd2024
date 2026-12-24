@@ -20,11 +20,9 @@ Characters can push themselves to travel for more than 8 hours per day, at the r
 
 If a party can travel at a high Speed for an extended time, as with a spell such as *Wind Walk* or a magic item such as a *Carpet of Flying*, translate the party’s Speed into travel rates using these rules:
 
-| *Appropriate equipment (such as skis) is necessary to keep up a Fast pace in Arctic terrain. |
-|---|
-| †Characters’ rate of travel while waterborne depends on the vehicle carrying them; see “Vehicles.” |
+**Miles per hour** = Speed ÷ 10
 
-**Miles per hour** = Speed ÷ 10 **Miles per day** (Normal pace) = Miles per hour × number of hours traveled (typically 8)
+**Miles per day** (Normal pace) = Miles per hour × number of hours traveled (typically 8)
 
 **Fast pace** = Miles per day × 1⅓ (round down)
 
@@ -47,6 +45,10 @@ If the characters are flying or their special movement allows them to ignore Dif
 | Underdark | Normal | 2d6 × 10 feet | 20 | 10 | 20 |
 | Urban | Normal | 2d6 × 10 feet | 20 | 15 | 15 |
 | Waterborne | Special† | 6d6 × 10 feet | 15 | 10 | 15 |
+
+\*Appropriate equipment (such as skis) is necessary to keep up a Fast pace in Arctic terrain.
+
+†Characters’ rate of travel while waterborne depends on the vehicle carrying them; see “Vehicles.”
 
 ### Vehicles
 
@@ -210,7 +212,9 @@ Slippery ice is Difficult Terrain. A creature that moves onto slippery ice for t
 
 ### Strong Wind
 
-Strong wind imposes Disadvantage on ranged attack rolls with weapons. It also extinguishes open flames and disperses fog. A flying creature in a strong wind must land at the end of its turn or fall. A strong wind in a desert can create a sandstorm that imposes Disadvantage on Wisdom (Perception) checks.
+Strong wind imposes Disadvantage on ranged attack rolls with weapons. It also extinguishes open flames and disperses fog. A flying creature in a strong wind must land at the end of its turn or fall.
+
+A strong wind in a desert can create a sandstorm that imposes Disadvantage on Wisdom (Perception) checks.
 
 ### Thin Ice
 
@@ -267,7 +271,9 @@ Exposure to mental stress can cause prolonged effects. Consider the following po
 
 ## Poison {#poison}
 
-Given their insidious and deadly nature, poisons are a favorite tool among assassins and evil creatures. Poisons come in the following four types:
+Given their insidious and deadly nature, poisons are a favorite tool among assassins and evil creatures.
+
+Poisons come in the following four types:
 
 **Contact.** Contact poison can be smeared on an object and remains potent until it is touched or washed off. A creature that touches contact poison with exposed skin suffers its effects.
 
@@ -375,15 +381,15 @@ A creature subjected to Wyvern Poison makes a DC 14 Constitution saving throw, t
 
 ## Traps {#traps}
 
-Traps should be used sparingly, lest they lose their charm. A hidden pit can be a fun surprise, but too many traps in an adventure can lead players to become overly cautious, which slows down the game. The best traps are fleeting distractions that skilled characters can overcome in a short amount of time or deadly puzzles that require quick thinking and teamwork to overcome. Traps that are undetectable and inescapable are rarely fun.
+Traps should be used sparingly, lest they lose their charm. A hidden pit can be a fun surprise, but too many traps in an adventure can lead players to become overly cautious, which slows down the game.
+
+The best traps are fleeting distractions that skilled characters can overcome in a short amount of time or deadly puzzles that require quick thinking and teamwork to overcome. Traps that are undetectable and inescapable are rarely fun.
 
 ### Parts of a Trap
 
 The description of a trap includes the following parts after the trap’s name:
 
-**Severity and Levels.** A trap is designated as a nuisance or as deadly for characters of certain levels.
-
-A nuisance trap is unlikely to seriously harm characters of the indicated levels, whereas a deadly trap can grievously damage characters of the indicated levels.
+**Severity and Levels.** A trap is designated as a nuisance or as deadly for characters of certain levels. A nuisance trap is unlikely to seriously harm characters of the indicated levels, whereas a deadly trap can grievously damage characters of the indicated levels.
 
 **Trigger.** Traps are often set to go off when a creature enters an area or touches an object. Examples of triggers include stepping on a pressure plate, crossing a trip wire, turning a doorknob, or using the wrong key in a lock.
 
@@ -399,7 +405,11 @@ Traps are presented in alphabetical order.
 
 *Deadly Trap (Levels 1–4)*
 
-**Trigger:** A creature crosses a trip wire **Duration:** Instantaneous This trap uses a trip wire to collapse an unstable section of ceiling. The trip wire is 3 inches off the ground and stretches between two weak supports that topple when the trip wire is pulled.
+**Trigger:** A creature crosses a trip wire
+
+**Duration:** Instantaneous
+
+This trap uses a trip wire to collapse an unstable section of ceiling. The trip wire is 3 inches off the ground and stretches between two weak supports that topple when the trip wire is pulled.
 
 The first creature that crosses the trip wire causes the supports to topple and the unstable section of ceiling to collapse. Each creature beneath the unstable section of ceiling must succeed on a DC 13 Dexterity saving throw, taking 11 (2d10) Bludgeoning damage on a failed save or half as much damage on a successful one. Rubble from the collapse turns the trapped area into Difficult Terrain.
 
@@ -417,7 +427,11 @@ The first creature that crosses the trip wire causes the supports to topple and 
 
 *Nuisance Trap (Levels 1–4)*
 
-**Trigger:** A creature crosses a trip wire **Duration:** Instantaneous A falling net trap uses a trip wire to release a weighted, 10-foot-square Net suspended from the ceiling. The trip wire is 3 inches off the ground and stretches between two columns or trees.
+**Trigger:** A creature crosses a trip wire
+
+**Duration:** Instantaneous
+
+A falling net trap uses a trip wire to release a weighted, 10-foot-square Net suspended from the ceiling. The trip wire is 3 inches off the ground and stretches between two columns or trees.
 
 The first creature that crosses the trip wire causes the Net to fall on it. The target must succeed on a DC 10 Dexterity saving throw or have the Restrained condition until it escapes. The target succeeds automatically if it’s Huge or larger. A creature can take an action to make a DC 10 Strength (Athletics) check, freeing itself or another creature within its reach from the Net on a successful check.
 
@@ -433,7 +447,11 @@ The first creature that crosses the trip wire causes the Net to fall on it. The 
 
 *Deadly Trap (Levels 1–4)*
 
-**Trigger:** A creature moves onto a pressure plate **Duration:** Instantaneous, and the trap resets at the start of the next turn When a creature moves onto this trap’s pressure plate for the first time on a turn or starts its turn there, a nearby statue exhales a 15-foot Cone of magical flame. The statue can look like anything, such as a dragon or a wizard. Each creature in the Cone must succeed on a DC 15 Dexterity saving throw, taking 11 (2d10) Fire damage on a failed save or half as much damage on a successful one.
+**Trigger:** A creature moves onto a pressure plate
+
+**Duration:** Instantaneous, and the trap resets at the start of the next turn
+
+When a creature moves onto this trap’s pressure plate for the first time on a turn or starts its turn there, a nearby statue exhales a 15-foot Cone of magical flame. The statue can look like anything, such as a dragon or a wizard. Each creature in the Cone must succeed on a DC 15 Dexterity saving throw, taking 11 (2d10) Fire damage on a failed save or half as much damage on a successful one.
 
 ***Detect and Disarm.*** A *Detect Magic* spell reveals an aura of Evocation magic around the statue. As a Search action, a creature within 5 feet of the statue can examine it and make a DC 10 Wisdom (Perception) check, detecting a tiny glyph on the statue on a successful check. Once the glyph is found, a character can take a Study action to examine it and make a DC 15 Intelligence (Arcana) check, ascertaining that the glyph means “fire” on a successful check. As an action, a character can use a sharp tool to deface the glyph, which disarms the trap.
 
@@ -451,7 +469,11 @@ As a Search action, a creature can examine the section of floor that forms the p
 
 *Nuisance Trap (Levels 1–4)*
 
-**Trigger:** A creature moves onto the pit’s lid **Duration:** Instantaneous This 10-foot-deep pit has a hinged lid constructed from material identical to the surrounding floor. When a creature moves onto the lid, it swings open like a trapdoor, causing the creature to fall into the pit. The lid remains open thereafter.
+**Trigger:** A creature moves onto the pit’s lid
+
+**Duration:** Instantaneous
+
+This 10-foot-deep pit has a hinged lid constructed from material identical to the surrounding floor. When a creature moves onto the lid, it swings open like a trapdoor, causing the creature to fall into the pit. The lid remains open thereafter.
 
 A creature that falls into the pit takes 3 (1d6) Bludgeoning damage from the fall.
 
@@ -471,7 +493,11 @@ A creature that falls into the pit takes 3 (1d6) Bludgeoning damage from the fal
 
 *Deadly Trap (Levels 1–4)*
 
-**Trigger:** A creature moves onto a pressure plate **Duration:** Instantaneous, and the trap resets at the start of the next turn if it has activated fewer than three times When a creature moves onto this trap’s pressure plate for the first time on a turn, poisoned darts shoot from tubes embedded in the surrounding walls. The holes that house these tubes are obscured by dust and cobwebs or skillfully hidden amid bas-reliefs, murals, or frescoes.
+**Trigger:** A creature moves onto a pressure plate
+
+**Duration:** Instantaneous, and the trap resets at the start of the next turn if it has activated fewer than three times
+
+When a creature moves onto this trap’s pressure plate for the first time on a turn, poisoned darts shoot from tubes embedded in the surrounding walls. The holes that house these tubes are obscured by dust and cobwebs or skillfully hidden amid bas-reliefs, murals, or frescoes.
 
 Each creature in the darts’ path must succeed on a DC 13 Dexterity saving throw or be struck by 1d3 darts, taking 3 (1d6) Poison damage per dart.
 
@@ -485,7 +511,11 @@ As a Search action, a creature can examine the section of floor that forms the p
 
 *Nuisance Trap (Levels 1–4)*
 
-**Trigger:** A creature opens the trap’s lock improperly or fails to disarm the trap **Duration:** Instantaneous A poisoned needle is hidden in a lock. When a creature opens the lock with any object other than the proper key, the needle springs out and stabs the creature. The creature makes a DC 11 Constitution saving throw. On a failed save, the creature takes 5 (1d10) Poison damage and has the Poisoned condition for 1 hour. On a successful save, the creature takes half as much damage only.
+**Trigger:** A creature opens the trap’s lock improperly or fails to disarm the trap
+
+**Duration:** Instantaneous
+
+A poisoned needle is hidden in a lock. When a creature opens the lock with any object other than the proper key, the needle springs out and stabs the creature. The creature makes a DC 11 Constitution saving throw. On a failed save, the creature takes 5 (1d10) Poison damage and has the Poisoned condition for 1 hour. On a successful save, the creature takes half as much damage only.
 
 ***Avoid.*** The trap doesn’t trigger if the lock is opened using a *Knock* spell or similar magic.
 
@@ -503,9 +533,15 @@ As a Search action, a creature can examine the section of floor that forms the p
 
 *Deadly Trap (Levels 11–16) or Nuisance Trap (Levels 17–20)*
 
-**Trigger:** A creature moves onto a pressure plate **Duration:** Until the stone stops rolling When a creature moves onto a hidden pressure plate, a 5-foot-radius orb of solid stone is released from a secret compartment and begins to roll. The stone and all creatures nearby roll Initiative; the stone gets a +8 bonus on its Initiative roll.
+**Trigger:** A creature moves onto a pressure plate
 
-On its turn, the stone moves 60 feet in one direction, changing course if redirected by an obstacle. The stone can move through creatures’ spaces, and creatures can move through the stone’s space, treating it as Difficult Terrain. Whenever the stone enters a creature’s space for the first time on a turn or a creature enters the stone’s space while the stone is rolling, that creature must succeed on a DC 15 Dexterity saving throw or take 55 (10d10) Bludgeoning damage and have the Prone condition. The stone stops when it hits a wall or similar barrier. It can’t go around corners, but creative dungeon builders incorporate curving turns into nearby passages that allow the stone to keep moving.
+**Duration:** Until the stone stops rolling
+
+When a creature moves onto a hidden pressure plate, a 5-foot-radius orb of solid stone is released from a secret compartment and begins to roll. The stone and all creatures nearby roll Initiative; the stone gets a +8 bonus on its Initiative roll.
+
+On its turn, the stone moves 60 feet in one direction, changing course if redirected by an obstacle. The stone can move through creatures’ spaces, and creatures can move through the stone’s space, treating it as Difficult Terrain. Whenever the stone enters a creature’s space for the first time on a turn or a creature enters the stone’s space while the stone is rolling, that creature must succeed on a DC 15 Dexterity saving throw or take 55 (10d10) Bludgeoning damage and have the Prone condition.
+
+The stone stops when it hits a wall or similar barrier. It can’t go around corners, but creative dungeon builders incorporate curving turns into nearby passages that allow the stone to keep moving.
 
 ***Detect and Disarm.*** As a Study action, a creature can examine the section of floor that forms the pressure plate and make a DC 15 Intelligence (Investigation) check, deducing the pressure plate’s function on a successful check. Wedging an Iron Spike or a similar object under the pressure plate prevents the trap from triggering.
 
@@ -517,7 +553,11 @@ On its turn, the stone moves 60 feet in one direction, changing course if redire
 
 *Deadly Trap (Levels 1–4)*
 
-**Trigger:** A creature moves onto the pit’s lid **Duration:** Instantaneous A 10-foot-deep pit has a hinged lid constructed from material identical to the surrounding floor. When a creature moves onto the lid, it swings open like a trapdoor, causing the creature to fall into the pit, which has sharpened wooden or metal spikes at the bottom. The lid remains open thereafter.
+**Trigger:** A creature moves onto the pit’s lid
+
+**Duration:** Instantaneous
+
+A 10-foot-deep pit has a hinged lid constructed from material identical to the surrounding floor. When a creature moves onto the lid, it swings open like a trapdoor, causing the creature to fall into the pit, which has sharpened wooden or metal spikes at the bottom. The lid remains open thereafter.
 
 A creature that falls into the pit lands at the bottom and takes 3 (1d6) Bludgeoning damage from the fall plus 9 (2d8) Piercing damage from the spikes.
 
@@ -567,7 +607,7 @@ Using the XP Budget per Character table, cross-reference the party’s level wit
 
 **XP Budget per Character**
 
-| Party’s Level | Low | ———Encounter Difficulty ———Moderate | High |
+| Party’s Level | Encounter Difficulty Low | Moderate | High |
 |---|---|---|---|
 | 1 | 50 | 75 | 100 |
 | 2 | 100 | 150 | 200 |
@@ -596,15 +636,18 @@ Every creature has an XP value in its stat block. When you add a creature to you
 
 **Example 1.** A low-difficulty encounter for four level 1 characters has an XP budget of 50 × 4, for a total of 200 XP. With that, you could build any of the following encounters:
 
-**•** 1 **Bugbear Warrior** (200 XP)
-
-**•** 2 **Giant Wasps** (100 XP each), for 200 XP total **•** 6 **Giant Rats** (25 XP each), for 150 XP total
+- 1 **Bugbear Warrior** (200 XP)
+- 2 **Giant Wasps** (100 XP each), for 200 XP total
+- 6 **Giant Rats** (25 XP each), for 150 XP total
 
 **Example 2.** A moderate-difficulty encounter for five level 3 characters has an XP budget of 225 × 5, for a total of 1,125 XP. With that, you could build either of these encounters:
 
-**•** 2 **Druids** (450 XP each) and 9 **Stirges** (25 XP each), for 1,125 XP total **•** 1 **Wight** (700 XP), 1 **Warhorse Skeleton** (100 XP), and 6 **Skeletons** (50 XP each), for 1,100 XP total **Example 3.** A high-difficulty encounter for six level 15 characters has an XP budget of 7,800 × 6, for a total of 46,800 XP. With that, you could build this encounter:
+- 2 **Druids** (450 XP each) and 9 **Stirges** (25 XP each), for 1,125 XP total
+- 1 **Wight** (700 XP), 1 **Warhorse Skeleton** (100 XP), and 6 **Skeletons** (50 XP each), for 1,100 XP total
 
-**•** 2 **Adult Red Dragons** (18,000 XP each) and 2 **Fire Giants** (5,000 XP each), for 46,000 XP total
+**Example 3.** A high-difficulty encounter for six level 15 characters has an XP budget of 7,800 × 6, for a total of 46,800 XP. With that, you could build this encounter:
+
+- 2 **Adult Red Dragons** (18,000 XP each) and 2 **Fire Giants** (5,000 XP each), for 46,000 XP total
 
 ### Troubleshooting
 

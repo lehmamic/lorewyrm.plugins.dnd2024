@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Entry } from '@lorewyrm/plugin-api';
 
 import { srdBook } from './book.ts';
+import type { Aliases } from './book-links.ts';
 import { parseChapter } from './book-source.ts';
 import type { BookLocale } from './book-source.ts';
 
@@ -18,6 +19,9 @@ const entries = [
   entry('axle', 'Axle', 'Achse', { en: 'Holds.', de: 'Hält.' }),
 ];
 
+const none = { names: {}, plain: {}, chapters: {} };
+const aliases: Aliases = { en: none, de: none };
+
 const chapter = (locale: BookLocale, name: string, ...lines: string[]) =>
   parseChapter({
     id: name.slice(3),
@@ -30,6 +34,7 @@ const build = (en: string[], de: string[]) =>
     source: 'test-source',
     chapters: { en: [chapter('en', '01-gadgets', ...en)], de: [chapter('de', '01-gadgets', ...de)] },
     entries,
+    aliases,
   });
 
 const section = (...lines: string[]) => ['## Parts {#parts}', ...lines];
@@ -125,7 +130,7 @@ describe('srdBook', () => {
     };
     const bare: Entry = { id: 'test:gadget:bare', type: 'gadget', name: { en: 'Bare', de: 'Blank' } };
 
-    expect(() => srdBook({ source: 'test-source', chapters, entries: [bare] })).toThrow(
+    expect(() => srdBook({ source: 'test-source', chapters, entries: [bare], aliases })).toThrow(
       'srd/book/en/01-gadgets.md:2: "test:gadget:bare" has no description in en',
     );
   });
@@ -133,9 +138,9 @@ describe('srdBook', () => {
   it('stops at a chapter that is there twice', () => {
     const twice = (locale: BookLocale) => ['01-gadgets', '02-gadgets'].map((name) => chapter(locale, name, 'x'));
 
-    expect(() => srdBook({ source: 'test-source', chapters: { en: twice('en'), de: twice('de') }, entries })).toThrow(
-      'srd/book/en/02-gadgets.md:1: chapter "gadgets" is there twice',
-    );
+    expect(() =>
+      srdBook({ source: 'test-source', chapters: { en: twice('en'), de: twice('de') }, entries, aliases }),
+    ).toThrow('srd/book/en/02-gadgets.md:1: chapter "gadgets" is there twice');
   });
 
   it.each([
@@ -148,8 +153,56 @@ describe('srdBook', () => {
     };
     chapters[has].push(chapter(has, '02-tools', 'y'));
 
-    expect(() => srdBook({ source: 'test-source', chapters, entries })).toThrow(
+    expect(() => srdBook({ source: 'test-source', chapters, entries, aliases })).toThrow(
       `srd/book/${has}/02-tools.md:1: the file is missing in ${lacks}`,
+    );
+  });
+
+  const spell: Entry = {
+    id: 'test:spell:glimmer',
+    type: 'spell',
+    name: { en: 'Glimmer', de: 'Schimmer' },
+    description: { en: 'Cast *Glimmer* again.', de: 'Wirke *Schimmer* erneut.' },
+  };
+
+  const linkedBuild = (en: string[], de: string[], used: Aliases = aliases) =>
+    srdBook({
+      source: 'test-source',
+      chapters: {
+        en: [chapter('en', '01-gadgets', ...en), chapter('en', '02-tools', '## More {#more}', 'x')],
+        de: [chapter('de', '01-gadgets', ...de), chapter('de', '02-tools', '## Mehr {#more}', 'x')],
+      },
+      entries: [spell],
+      aliases: used,
+    });
+
+  it('links chapter text and entry text, but no entry to itself', () => {
+    const lines = (cast: string, see: string) => section(cast, see, '{{entry test:spell:glimmer}}');
+    const { text } = linkedBuild(lines('Cast *Glimmer*.', 'See “More”.'), lines('Wirke *Schimmer*.', 'Siehe „Mehr“.'))
+      .chapters[0]!.sections[0]!;
+
+    expect(text).toEqual({
+      en: 'Cast *[Glimmer](entry:test:spell:glimmer)*.\nSee “[More](section:tools/more)”.\n\n## Glimmer\n\nCast *Glimmer* again.',
+      de: 'Wirke *[Schimmer](entry:test:spell:glimmer)*.\nSiehe „[Mehr](section:tools/more)“.\n\n## Schimmer\n\nWirke *Schimmer* erneut.',
+    });
+  });
+
+  it('stops once with every reference that leads nowhere and every alias that nothing uses', () => {
+    const used: Aliases = {
+      en: { ...none, names: { Glimmers: spell.id } },
+      de: { ...none, plain: { Unten: 'below' } },
+    };
+    const lines = section('See “Nowhere”.', '{{text test:spell:glimmer}}');
+    const german = ['## Teile {#parts}', 'Siehe „Nirgends“.', '{{text test:spell:glimmer}}'];
+
+    expect(() => linkedBuild(lines, german, used)).toThrow(
+      [
+        'book links:',
+        'en gadgets/parts: "see Nowhere" leads nowhere',
+        'de gadgets/parts: "see Nirgends" leads nowhere',
+        'en: the alias "Glimmers" is not used',
+        'de: the alias "Unten" is not used',
+      ].join('\n'),
     );
   });
 });

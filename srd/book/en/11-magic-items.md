@@ -32,7 +32,9 @@ An item in the Potion category might be a magical brew that must be imbibed or a
 
 ***Using a Potion.*** Potions are consumable items. Drinking a potion or administering it to another creature requires a Bonus Action. Applying an oil might take longer as specified in its description. Once used, a potion takes effect immediately, and it is used up.
 
-***Mixing Potions.*** A character might drink one potion while still under the effects of another or pour several potions into a single container. The strange ingredients used in creating potions can result in unpredictable interactions. When a character mixes two potions together, roll on the Potion Miscibility table. If more than two are combined, roll again for each subsequent potion, combining the results. Unless the effects are immediately obvious, reveal them only when they become evident.
+***Mixing Potions.*** A character might drink one potion while still under the effects of another or pour several potions into a single container. The strange ingredients used in creating potions can result in unpredictable interactions.
+
+When a character mixes two potions together, roll on the Potion Miscibility table. If more than two are combined, roll again for each subsequent potion, combining the results. Unless the effects are immediately obvious, reveal them only when they become evident.
 
 **Potion Miscibility**
 
@@ -67,7 +69,9 @@ Any creature that can understand a written language can read a scroll and attemp
 
 ### Staffs
 
-Items in the Staff category vary widely in appearance: some are of nearly equal diameter throughout and smooth, others are gnarled and twisted, some are made of wood, and others are composed of polished metal or crystal. A staff weighs between 2 and 7 pounds and serves well as a walking stick or cane. Unless its description notes otherwise, a staff can be used as a nonmagical Quarterstaff and an Arcane Focus.
+Items in the Staff category vary widely in appearance: some are of nearly equal diameter throughout and smooth, others are gnarled and twisted, some are made of wood, and others are composed of polished metal or crystal. A staff weighs between 2 and 7 pounds and serves well as a walking stick or cane.
+
+Unless its description notes otherwise, a staff can be used as a nonmagical Quarterstaff and an Arcane Focus.
 
 ### Wands
 
@@ -109,11 +113,6 @@ Common magic items can often be bought in a town or city. Uncommon and Rare magi
 
 If a magic item incorporates an item that has a purchase cost in “Equipment” (such as a weapon or a suit of armor), add that item’s cost to the magic item’s value. For example, *+1 Armor* (Plate Armor) has a value of 5,500 GP, which is the sum of a Rare magic item’s value (4,000 GP) and the cost of Plate Armor (1,500 GP).
 
-| *Halve the value for a consumable item other than a Spell Scroll. |
-|---|
-| The value of a Spell Scroll is double what it costs to scribe the scroll |
-| (as specified in the “Scribing Spell Scrolls” section of “Equipment”). |
-
 **Magic Item Rarities and Values**
 
 | Rarity | Value* | Rarity | Value* |
@@ -121,6 +120,8 @@ If a magic item incorporates an item that has a purchase cost in “Equipment”
 | Common | 100 GP | Very Rare | 40,000 GP |
 | Uncommon | 400 GP | Legendary | 200,000 GP |
 | Rare | 4,000 GP | Artifact | Priceless |
+
+\*Halve the value for a consumable item other than a Spell Scroll. The value of a Spell Scroll is double what it costs to scribe the scroll (as specified in the “Scribing Spell Scrolls” section of “Equipment”).
 
 ## Activating a Magic Item {#activating-a-magic-item}
 
@@ -198,10 +199,6 @@ Crafting a magic item takes an amount of time and money based on the item’s ra
 
 If a magic item incorporates an item that has a purchase cost (such as a weapon or a suit of armor), you must also pay that entire cost or craft that item using the rules in “Equipment.” For example, to make *+1 Armor* (Plate Armor), you must pay 3,500 GP or pay 2,000 GP and craft the armor.
 
-| *The time and cost are halved for a consumable item other than |
-|---|
-| a Spell Scroll, whose crafting time and cost are given in “Equipment.” |
-
 **Magic Item Crafting Time and Cost**
 
 | Item Rarity | Time* | Cost* |
@@ -212,11 +209,15 @@ If a magic item incorporates an item that has a purchase cost (such as a weapon 
 | Very Rare | 125 days | 20,000 GP |
 | Legendary | 250 days | 100,000 GP |
 
+\*The time and cost are halved for a consumable item other than a Spell Scroll, whose crafting time and cost are given in “Equipment.”
+
 ## Sentient Magic Items {#sentient-magic-items}
 
 Some magic items have sentience and personality. Such an item might be possessed, haunted by the spirit of a previous owner, or self-aware thanks to the magic used to create it. A sentient item might be a cherished ally to its wielder or a continual thorn in the side.
 
-Most sentient items are weapons, but other kinds of items can manifest sentience. Single-use items such as potions and scrolls are never sentient. The GM controls sentient magic items and their activated properties. A bearer who maintains a good relationship with the item can access those properties. If the relationship is strained, a conflict can ensue (see “Conflict” below).
+Most sentient items are weapons, but other kinds of items can manifest sentience. Single-use items such as potions and scrolls are never sentient.
+
+The GM controls sentient magic items and their activated properties. A bearer who maintains a good relationship with the item can access those properties. If the relationship is strained, a conflict can ensue (see “Conflict” below).
 
 ### Sentient Magic Item Traits
 
@@ -273,16 +274,16 @@ You can give a sentient item an objective it pursues, perhaps to the exclusion o
 
 | 1d10 | Special Purpose |
 |---|---|
-| 1 | Aligned. The item seeks to defeat or destroy those of a diametrically opposed alignment. Such an item is never Neutral. |
-| 2 | Bane. The item seeks to thwart or destroy creatures of a particular type, such as Constructs, Fiends, or Undead. |
-| 3 | Creator Seeker. The item seeks its creator and wants to understand why it was created. |
-| 4 | Destiny Seeker. The item believes it and its bearer have key roles to play in future events. |
-| 5 | Destroyer. The item craves destruction and goads its user to fight arbitrarily. |
-| 6 | Glory Seeker. The item seeks renown as the greatest magic item in the world by winning fame or notoriety for its user. |
-| 7 | Lore Seeker. The item craves knowledge or is determined to solve a mystery, learn a secret, or unravel a cryptic prophecy. |
-| 8 | Protector. The item seeks to defend a particular kind of creature, such as elves or werewolves. |
-| 9 | Soulmate Seeker. The item seeks another sentient magic item, perhaps one that is similar to itself. |
-| 10 | Templar. The item seeks to defend the servants and interests of a particular deity. |
+| 1 | **Aligned.** The item seeks to defeat or destroy those of a diametrically opposed alignment. Such an item is never Neutral. |
+| 2 | **Bane.** The item seeks to thwart or destroy creatures of a particular type, such as Constructs, Fiends, or Undead. |
+| 3 | **Creator Seeker.** The item seeks its creator and wants to understand why it was created. |
+| 4 | **Destiny Seeker.** The item believes it and its bearer have key roles to play in future events. |
+| 5 | **Destroyer.** The item craves destruction and goads its user to fight arbitrarily. |
+| 6 | **Glory Seeker.** The item seeks renown as the greatest magic item in the world by winning fame or notoriety for its user. |
+| 7 | **Lore Seeker.** The item craves knowledge or is determined to solve a mystery, learn a secret, or unravel a cryptic prophecy. |
+| 8 | **Protector.** The item seeks to defend a particular kind of creature, such as elves or werewolves. |
+| 9 | **Soulmate Seeker.** The item seeks another sentient magic item, perhaps one that is similar to itself. |
+| 10 | **Templar.** The item seeks to defend the servants and interests of a particular deity. |
 
 #### Conflict
 
@@ -299,9 +300,7 @@ When the bearer of a sentient item acts in a manner opposed to the item’s alig
 If its bearer refuses to comply with the item’s demands, the item can do any of the following:
 - Make it impossible for its bearer to attune to it.
 - Suppress one or more of its activated properties.
-- Attempt to take control of its bearer, whereupon the bearer makes a Charisma saving throw (DC 12 plus the item’s Charisma modifier). On a failed save, the bearer has the Charmed condition for 1d12 hours. While Charmed in this way, the bearer must try to follow the item’s commands.
-
-If the bearer takes damage, it repeats the save, ending the effect on a success. Whether or not the attempt to control its bearer succeeds, the item can’t use this power again until the next dawn.
+- Attempt to take control of its bearer, whereupon the bearer makes a Charisma saving throw (DC 12 plus the item’s Charisma modifier). On a failed save, the bearer has the Charmed condition for 1d12 hours. While Charmed in this way, the bearer must try to follow the item’s commands. If the bearer takes damage, it repeats the save, ending the effect on a success. Whether or not the attempt to control its bearer succeeds, the item can’t use this power again until the next dawn.
 
 ## Magic Items A–Z: A–G {#magic-items-a-z-a-g}
 

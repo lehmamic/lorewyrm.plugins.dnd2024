@@ -8,7 +8,6 @@ import re
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
-from itertools import groupby
 
 import book
 import book_pdf
@@ -20,7 +19,8 @@ TARGET = re.compile(r'\]\((entry|section):([^)\s]*)\)')
 HEADING = re.compile(r'^#{1,6}\s+(.*?)\s*$')
 CAPTION = re.compile(r'^\*\*([^*]+)\*\*$')
 SECTION_SIZE = 18
-NOTE = re.compile(r'\|\s*(?:[†‡]|\*(?=[A-ZÄÖÜ]))')
+# The English PDF numbers the steps of a list with «1:», which is no list in Markdown.
+STEP = re.compile(r'^(\*\*)?(\d+):(?= )', re.M)
 # A section that holds a range of initial letters, such as «Spell Descriptions: A–C».
 RANGE = re.compile(r'^(.+): [A-Z](?:–[A-Z])?$')
 
@@ -36,41 +36,27 @@ def plain(text):
     return LINK.sub(r'\1', text).replace('\u2011', '-')
 
 
-def is_note(row):
-    """A table row with text in its first cell only."""
-    first, *rest = row.strip().removeprefix('|').removesuffix('|').split('|')
-    return bool(first.strip()) and not any(cell.strip() for cell in rest)
-
-
-def unwrap_notes(lines):
-    """The footnotes at the end of a table are running text. The reader keeps them in the table, the book may set
-    them below it."""
-    out = []
-    for is_table, group in groupby(lines, lambda line: line.startswith('|')):
-        rows = list(group)
-        if is_table and len(rows) > 1:
-            data = [rows[0], *rows[2:]]
-            start = len(data)
-            while start and is_note(data[start - 1]):
-                start -= 1
-            start = next((i for i in range(start, len(data)) if NOTE.match(data[i])), len(data))
-            if start < len(data):
-                rows = (rows[:start + 1] if start else []) + [row.strip('| ') for row in data[start:]]
-        out += rows
-    return out
+def is_note(line):
+    """A footnote starts with its mark. A lone asterisk is one, a pair of them is emphasis."""
+    return line.startswith(('†', '‡', '\\*')) or bool(re.match(r'\*[^*\s]', line)) and line.count('*') % 2 == 1
 
 
 def split_body(markdown):
-    """(running text and tables as Markdown, captions)"""
-    lines = unwrap_notes([line.strip().removeprefix('>').strip() for line in markdown.split('\n')])
-    body, captions = [], Counter()
+    """(running text and tables as Markdown, captions, footnotes). The PDF places a table and its footnotes where the
+    page has room, so a footnote belongs to the table above it and not to the running text around it."""
+    lines = [line.strip().removeprefix('>').strip() for line in markdown.split('\n')]
+    body, captions, notes = [], Counter(), []
+    below_table = False
     for i, line in enumerate(lines):
         caption = CAPTION.match(line)
-        if caption and next((x for x in lines[i + 1:] if x), '').startswith('|'):
+        if below_table and is_note(line):
+            notes.append(line)
+        elif caption and next((x for x in lines[i + 1:] if x), '').startswith('|'):
             captions[book.fold(caption.group(1))] += 1
         else:
             body.append(line)
-    return '\n'.join(body), captions
+            below_table = line.startswith('|') or below_table and not line
+    return '\n'.join(body), captions, notes
 
 
 def book_units(chapter, lang, names):
@@ -104,17 +90,15 @@ def book_units(chapter, lang, names):
 
 
 def pdf_units(chapter):
-    """(title, readings, page, size) per heading. The readings are the ways to take the tables below it
-    (book_pdf.markdown): the first is the best, the others are how the entry texts have them. A group of one stat
-    block with its name is one heading in the book."""
+    """(title, readings, page, size) per heading. A list set in columns has two readings, across and down. A group of one stat block with its name is one heading in the book."""
     out = []
     for heading in chapter.headings:
         if out and not out[-1][1] and book.fold(out[-1][0]) == book.fold(heading.title):
             out.pop()
-        readings = [book_pdf.markdown(heading.lines, cells, tidy).replace('\u2011', '-')
-                    for tidy in (True, False) for cells in (False, True)]
-        out.append((book_pdf.options.clean(heading.title), readings if heading.lines else [], heading.page,
-                    round(heading.size)))
+        readings = [STEP.sub(r'\2. \1', book_pdf.markdown(heading.parts, down).replace('\u2011', '-'))
+                    for down in (False, True)] if heading.lines else []
+        out.append((book_pdf.options.clean(heading.title), readings,
+                    heading.page, round(heading.size)))
     return out
 
 
@@ -130,6 +114,10 @@ def in_order_of(headings, chapter, lang):
             (groups[-1] if groups else head).append(row)
     groups.sort(key=lambda g: order.index(book.fold(g[0][0])) if book.fold(g[0][0]) in order else len(order))
     return head + [row for group in groups for row in group]
+
+
+def note_words(tokens, notes):
+    return Counter(' '.join(words(tokens, note)[0]) for note in notes)
 
 
 def words(tokens, markdown):
@@ -214,17 +202,21 @@ def check_chapter(ours, theirs, lang, tokens):
     captions, wanted = Counter(), Counter(book.fold(c.title) for c in theirs.captions)
     tables = []
     for unit, (title, readings, page, _) in pairs:
-        body, found = split_body('\n'.join(unit.lines))
+        body, found, notes = split_body('\n'.join(unit.lines))
         captions += found
-        mine = words(tokens, body)
-        found = [split_body(reading) for reading in readings or ['']]
-        others = [(words(tokens, other), other_captions) for other, other_captions in found]
-        yours, other_captions = next((o for o in others if o[0] == mine),
-                                     next((o for o in others if o[0][0] == mine[0]), others[0]))
+        mine, my_notes = words(tokens, body), note_words(tokens, notes)
+        others = [split_body(reading) for reading in readings or ['']]
+        prints = [(words(tokens, other), other_captions, note_words(tokens, other_notes))
+                  for other, other_captions, other_notes in others]
+        yours, other_captions, your_notes = next((p for p in prints if p[0] == mine),
+                                                 next((p for p in prints if p[0][0] == mine[0]), prints[0]))
         wanted += other_captions
         if mine[0] != yours[0]:
             report(unit.where, f'the text below {unit.title!r} differs from page {page} of the PDF',
                    *differences(mine[0], yours[0]))
+        if my_notes != your_notes:
+            report(unit.where, f'the footnotes below {unit.title!r} differ from page {page} of the PDF',
+                   cells(your_notes - my_notes), cells(my_notes - your_notes))
         tables.append((unit, page, mine[1], yours[1]))
     matched = {id(unit) for unit, _ in pairs}
     for unit in flow:
@@ -312,8 +304,7 @@ def check_entries(content, entries):
 
 def check_links(content, entries):
     ids = {e['id'] for e in entries}
-    sections = {s['id'] for c in content['chapters'] for s in c['sections']} \
-        | {f'{c["id"]}/{s["id"]}' for c in content['chapters'] for s in c['sections']}
+    sections = {f'{c["id"]}/{s["id"]}' for c in content['chapters'] for s in c['sections']}
     problems = []
     for where, lang, text in texts(content):
         for kind, target in TARGET.findall(text):

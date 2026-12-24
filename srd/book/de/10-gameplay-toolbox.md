@@ -16,10 +16,6 @@ Die Gruppe muss mit langsamer Geschwindigkeit reisen, wenn die Bewegungsrate min
 
 Die Charaktere können mehr als acht Stunden täglich reisen, riskieren dabei jedoch Erschöpfung. Am Ende jeder zusätzlichen Reisestunde über acht Stunden hinaus muss jeder Charakter einen Konstitutionsrettungswurf bestehen, oder er erhält eine Erschöpfungsstufe. Der SG beträgt 10 + 1 für jede Stunde über die achte hinaus.
 
-| *Es ist angemessene Ausrüstung (wie Skier) erforderlich, um in arktischem Gelände mit schneller Geschwindigkeit zu reisen. |
-|---|
-| †Die Reisegeschwindigkeit der Charaktere auf Gewässern hängt vom jeweiligen Fahrzeug ab (siehe „Fahrzeuge“). |
-
 **Reisegelände**
 
 | Gelände | Max. Geschwindigkeit | Sichtungsdistanz | Nahrungssuche-SG | Navigations-SG | Suche-SG |
@@ -36,11 +32,17 @@ Die Charaktere können mehr als acht Stunden täglich reisen, riskieren dabei je
 | Stadt | Normal | 2W6 × 3 m | 20 | 15 | 15 |
 | Gewässer | Speziell† | 6W6 × 3 m | 15 | 10 | 15 |
 
+\*Es ist angemessene Ausrüstung (wie Skier) erforderlich, um in arktischem Gelände mit schneller Geschwindigkeit zu reisen.
+
+†Die Reisegeschwindigkeit der Charaktere auf Gewässern hängt vom jeweiligen Fahrzeug ab (siehe „Fahrzeuge“).
+
 ### Besondere Bewegungsarten
 
 Wenn eine Abenteurergruppe über längere Zeit mit erhöhter Bewegungsrate reisen kann, etwa mit dem Zauber *Windwandeln* oder einem magischen Gegenstand wie *Fliegender Teppich*, übertrage die Bewegungsrate der Gruppe anhand folgender Regeln in Reiseraten:
 
-**Kilometer pro Stunde** = Bewegungsrate ÷ 10 **Kilometer pro Tag** (normale Geschwindigkeit) = Kilometer pro Stunde × Anzahl gereister Stunden (üblicherweise 8)
+**Kilometer pro Stunde** = Bewegungsrate ÷ 10
+
+**Kilometer pro Tag** (normale Geschwindigkeit) = Kilometer pro Stunde × Anzahl gereister Stunden (üblicherweise 8)
 
 **Hohe Geschwindigkeit** = Kilometer pro Tag × 1⅓ (abgerundet)
 
@@ -146,9 +148,7 @@ Die folgenden Beispiele zeigen, wie magische Krankheiten funktionieren können. 
 
 Alle Humanoiden und Tiere, die mit Augenfäule verseuchtes Wasser trinken, müssen einen SG-15-Konstitutionsrettungswurf bestehen, oder sie sind blind, bis die Krankheit endet.
 
-***Die Krankheit bekämpfen:*** Magie wie die Zauber *Heilung* oder *Schwache Genesung* beenden die Krankheit sofort. Ein Charakter, der Übung im Umgang mit Kräuterkundeausrüstung hat, kann diese verwenden, um eine Dosis nichtmagischer Salbe herzustellen. Dies dauert eine Stunde.
-
-Wenn die Salbe auf die Augen einer Kreatur mit Augenfäule aufgetragen wird, wird die Krankheit bei dieser Kreatur 24 Stunden lang unterdrückt. Wird die Krankheit insgesamt 72 Stunden lang auf diese Art unterdrückt (wozu drei Dosen und Anwendungen der Salbe erforderlich sind), so endet die Krankheit bei der Kreatur.
+***Die Krankheit bekämpfen:*** Magie wie die Zauber *Heilung* oder *Schwache Genesung* beenden die Krankheit sofort. Ein Charakter, der Übung im Umgang mit Kräuterkundeausrüstung hat, kann diese verwenden, um eine Dosis nichtmagischer Salbe herzustellen. Dies dauert eine Stunde. Wenn die Salbe auf die Augen einer Kreatur mit Augenfäule aufgetragen wird, wird die Krankheit bei dieser Kreatur 24 Stunden lang unterdrückt. Wird die Krankheit insgesamt 72 Stunden lang auf diese Art unterdrückt (wozu drei Dosen und Anwendungen der Salbe erforderlich sind), so endet die Krankheit bei der Kreatur.
 
 ***Die Krankheit verbreiten:*** Jeder Humanoide, der Hautkontakt mit einer Kreatur hat, die mit Augenfäule infiziert ist, muss einen SG-15-Konstitutionsrettungswurf bestehen, oder er wird ebenfalls von der Krankheit infiziert. Bei einem erfolgreichen Rettungswurf kann der Humanoide sich in den nächsten 24 Stunden nicht bei dieser infizierten Kreatur anstecken.
 
@@ -160,9 +160,7 @@ Nachlässig hergestellte Tränke und Elixiere sind manchmal mit Gackerfieber ver
 
 **Fieber:** Die Kreatur erhält eine Erschöpfungsstufe, die bestehen bleibt, bis die Krankheit bei der Kreatur endet.
 
-**Unkontrollierbares Gelächter:** Solange die Kreatur den Zustand Erschöpft hat, führt sie einen SG-13-Konstitutionsrettungswurf aus, wann immer sie Schaden erleidet, der kein psychischer Schaden ist. Misslingt der Wurf, so erleidet die Kreatur 5 (1W10) psychischen Schaden und ist kampfunfähig, da sie unkontrollierbar lacht.
-
-Die Kreatur wiederholt den Rettungswurf am Ende jedes ihrer Züge. Bei einem Erfolg endet der Effekt bei ihr. Nach einer Minute besteht sie den Rettungswurf automatisch.
+**Unkontrollierbares Gelächter:** Solange die Kreatur den Zustand Erschöpft hat, führt sie einen SG-13-Konstitutionsrettungswurf aus, wann immer sie Schaden erleidet, der kein psychischer Schaden ist. Misslingt der Wurf, so erleidet die Kreatur 5 (1W10) psychischen Schaden und ist kampfunfähig, da sie unkontrollierbar lacht. Die Kreatur wiederholt den Rettungswurf am Ende jedes ihrer Züge. Bei einem Erfolg endet der Effekt bei ihr. Nach einer Minute besteht sie den Rettungswurf automatisch.
 
 ***Die Krankheit bekämpfen:*** Nach jeder langen Rast führt eine infizierte Kreatur einen SG-13-Konstitutionsrettungswurf aus. Bei drei Erfolgen endet die Krankheit, und die Kreatur ist ein Jahr lang gegen Gackerfieber immun.
 
@@ -208,9 +206,7 @@ Kreaturen können sich an große Höhe gewöhnen, indem sie mindestens 30 Tage 
 
 ### Rutschiges Eis
 
-Rutschiges Eis ist schwieriges Gelände.
-
-Eine Kreatur, die rutschiges Eis in einem Zug erstmals betritt oder den Zug darauf beginnt, muss einen SG-10-Geschicklichkeitsrettungswurf bestehen, oder sie rutscht aus und hat den Zustand Liegend.
+Rutschiges Eis ist schwieriges Gelände. Eine Kreatur, die rutschiges Eis in einem Zug erstmals betritt oder den Zug darauf beginnt, muss einen SG-10-Geschicklichkeitsrettungswurf bestehen, oder sie rutscht aus und hat den Zustand Liegend.
 
 ### Starker Niederschlag
 
@@ -239,6 +235,7 @@ Wann immer die Charaktere auf etwas stoßen, das übernatürlich furchterregend
 Normalerweise wiederholt eine verängstigte Kreatur den Rettungswurf am Ende jedes ihrer Züge. Bei einem Erfolg endet der Effekt bei ihr.
 
 Nach deinem Ermessen könnte eine verängstigte Kreatur noch weiteren Effekten ausgesetzt sein, solange der Zustand Verängstigt bestehen bleibt. Erwäge die folgenden Beispiele:
+
 - Die verängstigte Kreatur muss in jedem ihrer Züge die Spurt-Aktion ausführen und ihre Bewegung verwenden, um sich von der Ursache ihrer Furcht zu entfernen.
 - Angriffswürfe gegen die verängstigte Kreatur sind im Vorteil.
 - Die verängstigte Kreatur kann in jedem ihrer Züge nur eine der folgenden Handlungen ausführen: sich bewegen, eine Aktion ausführen oder eine Bonusaktion ausführen.
@@ -283,23 +280,15 @@ Sie wirken auf die folgenden vier Arten:
 
 **Einatmung:** Giftige Pulver und Gase wirken, wenn sie eingeatmet werden. Wird das Pulver zerstäubt oder das Gas freigesetzt, so erleiden alle Kreaturen in einem Würfel mit 1,5 Metern Kantenlänge den Effekt. Die entstandene Giftwolke löst sich kurz danach auf. Den Atem anzuhalten hilft nicht gegen diese Gifte, da sie auch über die Nasenschleimhaut, die Tränenkanäle und andere Bereiche des Körpers wirken.
 
-**Einnahme:** Eine Kreatur muss die gesamte Giftdosis zu sich nehmen, um die Effekte zu erleiden.
-
-Die Dosis kann über Nahrung oder Flüssigkeit aufgenommen werden. Du kannst entscheiden, ob eine geringere Dosis einen verringerten Effekt hat, sodass die Kreatur beim Rettungswurf im Vorteil ist oder das Gift bei einem misslungenen Rettungswurf nur halb so viel Schaden bewirkt.
+**Einnahme:** Eine Kreatur muss die gesamte Giftdosis zu sich nehmen, um die Effekte zu erleiden. Die Dosis kann über Nahrung oder Flüssigkeit aufgenommen werden. Du kannst entscheiden, ob eine geringere Dosis einen verringerten Effekt hat, sodass die Kreatur beim Rettungswurf im Vorteil ist oder das Gift bei einem misslungenen Rettungswurf nur halb so viel Schaden bewirkt.
 
 **Kontakt:** Kontaktgift kann auf Gegenstände aufgetragen werden und behält seine Wirksamkeit, bis es berührt oder abgewaschen wird. Eine Kreatur, die Kontaktgift mit bloßer Haut berührt, erleidet seine Effekte.
 
-**Verletzung:** Gift, das bei Verletzungen wirkt, kann als Bonusaktion auf eine Waffe, ein Geschoss oder einen ähnlichen Gegenstand aufgetragen werden.
-
-Es behält seine Wirksamkeit, bis es entweder über eine Wunde aufgenommen oder abgewaschen wird. Wenn eine Kreatur Hieb- oder Stichschaden durch einen Gegenstand erleidet, der mit diesem Gift versehen ist, so erleidet sie auch den Effekt des Gifts.
+**Verletzung:** Gift, das bei Verletzungen wirkt, kann als Bonusaktion auf eine Waffe, ein Geschoss oder einen ähnlichen Gegenstand aufgetragen werden. Es behält seine Wirksamkeit, bis es entweder über eine Wunde aufgenommen oder abgewaschen wird. Wenn eine Kreatur Hieb- oder Stichschaden durch einen Gegenstand erleidet, der mit diesem Gift versehen ist, so erleidet sie auch den Effekt des Gifts.
 
 ### Gift kaufen
 
-In einigen Kampagnenwelten sind Besitz und Verwendung von Giften gesetzlich verboten.
-
-Allerdings könnten illegale Händler oder skrupellose Apotheker über heimliche Vorräte verfügen.
-
-Charaktere mit kriminellen Kontakten können vermutlich problemlos Gifte beschaffen. Andere Charaktere müssen vielleicht umfangreiche Nachforschungen anstellen und Schmiergelder zahlen, ehe sie an das gesuchte Gift kommen.
+In einigen Kampagnenwelten sind Besitz und Verwendung von Giften gesetzlich verboten. Allerdings könnten illegale Händler oder skrupellose Apotheker über heimliche Vorräte verfügen. Charaktere mit kriminellen Kontakten können vermutlich problemlos Gifte beschaffen. Andere Charaktere müssen vielleicht umfangreiche Nachforschungen anstellen und Schmiergelder zahlen, ehe sie an das gesuchte Gift kommen.
 
 ### Gift ernten
 
@@ -419,7 +408,11 @@ Die Fallen sind in alphabetischer Reihenfolge aufgeführt.
 
 *Tödliche Falle (Stufen 1–4)*
 
-**Auslöser:** Eine Kreatur löst einen Stolperdraht aus **Wirkungsdauer:** Unmittelbar Diese Falle funktioniert mit einem Stolperdraht und lässt einen instabilen Deckenabschnitt einstürzen. Der Stolperdraht verläuft 7,5 Zentimeter über dem Boden und verbindet zwei schwache Stützen, die umkippen, wenn am Draht gezogen wird.
+**Auslöser:** Eine Kreatur löst einen Stolperdraht aus
+
+**Wirkungsdauer:** Unmittelbar
+
+Diese Falle funktioniert mit einem Stolperdraht und lässt einen instabilen Deckenabschnitt einstürzen. Der Stolperdraht verläuft 7,5 Zentimeter über dem Boden und verbindet zwei schwache Stützen, die umkippen, wenn am Draht gezogen wird.
 
 Die erste Kreatur, die in den Stolperdraht läuft, lässt die Stützen umkippen, woraufhin der instabile Deckenabschnitt einstürzt. Jede Kreatur unter dem Deckenabschnitt muss einen SG-13-Geschicklichkeitsrettungswurf bestehen. Misslingt der Wurf, so erleidet sie 11 (2W10) Wuchtschaden, anderenfalls die Hälfte. Die Trümmer des Einsturzes machen den Bereich der Falle zu schwierigem Gelände.
 
@@ -437,11 +430,13 @@ Die erste Kreatur, die in den Stolperdraht läuft, lässt die Stützen umkippen
 
 *Lästige Falle (Stufen 1–4)*
 
-**Auslöser:** Eine Kreatur löst einen Stolperdraht aus **Wirkungsdauer:** Unmittelbar Ein fallendes Netz funktioniert mit einem Stolperdraht. Ein an der Decke befestigtes, mit Gewichten versehenes, neun Quadratmeter großes Netz fällt herab. Der Stolperdraht verläuft 7,5 Zentimeter über dem Boden und verbindet zwei Säulen oder Bäume.
+**Auslöser:** Eine Kreatur löst einen Stolperdraht aus
 
-Die erste Kreatur, die in den Stolperdraht läuft, lässt das Netz herabfallen. Das Ziel muss einen SG-10-Geschicklichkeitsrettungswurf bestehen, oder es ist festgesetzt, bis es entkommt. Der Rettungswurf gelingt automatisch, wenn das Ziel von mindestens riesiger Größe ist.
+**Wirkungsdauer:** Unmittelbar
 
-Eine Kreatur kann ihre Aktion verwenden, um einen SG-10-Stärkewurf (Athletik) auszuführen. Bei einem Erfolg befreit sie sich selbst oder eine andere Kreatur in Reichweite aus dem Netz.
+Ein fallendes Netz funktioniert mit einem Stolperdraht. Ein an der Decke befestigtes, mit Gewichten versehenes, neun Quadratmeter großes Netz fällt herab. Der Stolperdraht verläuft 7,5 Zentimeter über dem Boden und verbindet zwei Säulen oder Bäume.
+
+Die erste Kreatur, die in den Stolperdraht läuft, lässt das Netz herabfallen. Das Ziel muss einen SG-10-Geschicklichkeitsrettungswurf bestehen, oder es ist festgesetzt, bis es entkommt. Der Rettungswurf gelingt automatisch, wenn das Ziel von mindestens riesiger Größe ist. Eine Kreatur kann ihre Aktion verwenden, um einen SG-10-Stärkewurf (Athletik) auszuführen. Bei einem Erfolg befreit sie sich selbst oder eine andere Kreatur in Reichweite aus dem Netz.
 
 ***Entdecken und entschärfen:*** Eine Kreatur kann mit der Suchen-Aktion den Bereich der Falle untersuchen und einen SG-11-Weisheitswurf (Wahrnehmung) ausführen. Bei einem Erfolg entdeckt sie den Stolperdraht und das aufgehängte Netz. Ein entdeckter Stolperdraht kann problemlos zerschnitten oder umgangen werden (kein Attributswurf erforderlich).
 
@@ -455,20 +450,15 @@ Eine Kreatur kann ihre Aktion verwenden, um einen SG-10-Stärkewurf (Athletik) a
 
 *Tödliche Falle (Stufen 1–4)*
 
-**Auslöser:** Eine Kreatur betritt eine Druckplatte **Wirkungsdauer:** Unmittelbar, und die Falle wird
+**Auslöser:** Eine Kreatur betritt eine Druckplatte
 
-| zu Beginn des nächsten Zugs zurückgesetzt |
-|---|
+**Wirkungsdauer:** Unmittelbar, und die Falle wird zu Beginn des nächsten Zugs zurückgesetzt
 
-Wenn eine Kreatur die Druckplatte dieser Falle in einem Zug erstmals betritt oder den Zug darauf beginnt, atmet eine Statue in der Nähe magische Flammen in einem Kegel von 4,5 Metern aus.
-
-Die Statue kann ein beliebiges Erscheinungsbild haben, beispielsweise das eines Drachen oder eines Magiers. Jede Kreatur im Kegel muss einen SG-15-Geschicklichkeitsrettungswurf ausführen. Misslingt der Wurf, so erleidet sie 11 (2W10) Feuerschaden, anderenfalls die Hälfte.
+Wenn eine Kreatur die Druckplatte dieser Falle in einem Zug erstmals betritt oder den Zug darauf beginnt, atmet eine Statue in der Nähe magische Flammen in einem Kegel von 4,5 Metern aus. Die Statue kann ein beliebiges Erscheinungsbild haben, beispielsweise das eines Drachen oder eines Magiers. Jede Kreatur im Kegel muss einen SG-15-Geschicklichkeitsrettungswurf ausführen. Misslingt der Wurf, so erleidet sie 11 (2W10) Feuerschaden, anderenfalls die Hälfte.
 
 ***Entdecken und entschärfen:*** Der Zauber *Magie entdecken* offenbart eine Aura von Hervorrufungsmagie um die Statue. Eine Kreatur im Abstand von bis zu 1,5 Metern von der Statue kann diese mit der Suchen-Aktion untersuchen und einen SG-10-Weisheitswurf (Wahrnehmung) ausführen. Bei einem Erfolg entdeckt sie eine winzige Glyphe an der Statue. Wenn die Glyphe gefunden wurde, kann ein Charakter sie mit der Studieren-Aktion untersuchen und einen SG-15-Intelligenzwurf (Arkane Kunde) ausführen. Bei einem Erfolg erkennt er, dass die Glyphe „Feuer“ bedeutet. Ein Charakter kann als Aktion ein scharfes Werkzeug verwenden, um die Glyphe zu entfernen und damit die Falle zu entschärfen.
 
-Eine Kreatur kann mit der Suchen-Aktion den Bodenabschnitt untersuchen, in dem sich die Druckplatte befindet, und einen SG-15-Weisheitswurf (Wahrnehmung) ausführen.
-
-Bei einem Erfolg entdeckt sie die Druckplatte. Wird ein Eisennagel oder ein ähnliches Objekt unter der Druckplatte platziert, so kann sie nicht ausgelöst werden.
+Eine Kreatur kann mit der Suchen-Aktion den Bodenabschnitt untersuchen, in dem sich die Druckplatte befindet, und einen SG-15-Weisheitswurf (Wahrnehmung) ausführen. Bei einem Erfolg entdeckt sie die Druckplatte. Wird ein Eisennagel oder ein ähnliches Objekt unter der Druckplatte platziert, so kann sie nicht ausgelöst werden.
 
 ***Auf höheren Stufen:*** Du kannst die Falle für höhere Stufen hochskalieren, indem du den Schaden erhöhst und den Wirkungsbereich vergrößerst, wie in der folgenden Tabelle dargestellt:
 
@@ -482,7 +472,11 @@ Bei einem Erfolg entdeckt sie die Druckplatte. Wird ein Eisennagel oder ein ä
 
 *Tödliche Falle (Stufen 11–16) oder lästige Falle (Stufen 17–20)*
 
-**Auslöser:** Eine Kreatur betritt eine Druckplatte **Wirkungsdauer:** Bis der Stein nicht mehr rollt Wenn eine Kreatur eine verborgene Druckplatte betritt, wird eine massive Steinkugel mit einem Radius von 1,5 Metern aus einem Geheimfach entlassen und beginnt zu rollen. Der Stein und alle Kreaturen in der Nähe würfeln Initiative aus. Dabei hat der Stein einen Bonus von +8 auf seinen Initiativewurf.
+**Auslöser:** Eine Kreatur betritt eine Druckplatte
+
+**Wirkungsdauer:** Bis der Stein nicht mehr rollt
+
+Wenn eine Kreatur eine verborgene Druckplatte betritt, wird eine massive Steinkugel mit einem Radius von 1,5 Metern aus einem Geheimfach entlassen und beginnt zu rollen. Der Stein und alle Kreaturen in der Nähe würfeln Initiative aus. Dabei hat der Stein einen Bonus von +8 auf seinen Initiativewurf.
 
 Der Stein bewegt sich in seinem Zug 18 Meter weit in eine Richtung und ändert den Kurs, wenn er von einem Hindernis umgelenkt wird. Er kann sich durch den Bereich von Kreaturen bewegen und umgekehrt. Der Bereich des Steins gilt als schwieriges Gelände. Wann immer der Stein sich in einem Zug erstmals durch den Bereich einer Kreatur bewegt oder eine Kreatur den Bereich des Steins betritt, während dieser rollt, muss die Kreatur einen SG-15-Geschicklichkeitsrettungswurf bestehen, oder sie erleidet 55 (10W10) Wuchtschaden, wird umgestoßen und hat den Zustand Liegend.
 
@@ -498,10 +492,7 @@ Der Stein stoppt, wenn er auf eine Wand oder eine ähnliche Barriere trifft. Er
 
 *Tödliche Falle (Stufen 1–4)*
 
-**Auslöser:** Eine Kreatur betritt die Abdeckung
-
-| der Fallgrube |
-|---|
+**Auslöser:** Eine Kreatur betritt die Abdeckung der Fallgrube
 
 **Wirkungsdauer:** Unmittelbar
 
@@ -509,9 +500,7 @@ Diese Grube ist drei Meter tief und hat eine mit Scharnieren versehene Abdeckung
 
 Eine Kreatur, die in die Grube stürzt, landet auf dem Boden und erleidet 3 (1W6) Wuchtschaden durch den Sturz plus 9 (2W8) Stichschaden durch die Stacheln.
 
-***Entdecken und entschärfen:*** Eine Kreatur kann als Studieren-Aktion den Bodenabschnitt mit der Abdeckung untersuchen und einen SG-15-Intelligenzwurf (Nachforschungen) ausführen. Bei einem Erfolg entdeckt sie die Fallgrube.
-
-Wenn die verborgene Fallgrube entdeckt wurde, kann ein Nagel oder ein ähnliches Objekt zwischen Abdeckung und Boden verkeilt werden, sodass sich die Abdeckung nicht mehr öffnen und daher gefahrlos überquert werden kann. Die Abdeckung kann auch mithilfe des Zaubers *Arkanes Schloss* oder ähnlicher Magie geschlossen gehalten werden.
+***Entdecken und entschärfen:*** Eine Kreatur kann als Studieren-Aktion den Bodenabschnitt mit der Abdeckung untersuchen und einen SG-15-Intelligenzwurf (Nachforschungen) ausführen. Bei einem Erfolg entdeckt sie die Fallgrube. Wenn die verborgene Fallgrube entdeckt wurde, kann ein Nagel oder ein ähnliches Objekt zwischen Abdeckung und Boden verkeilt werden, sodass sich die Abdeckung nicht mehr öffnen und daher gefahrlos überquert werden kann. Die Abdeckung kann auch mithilfe des Zaubers *Arkanes Schloss* oder ähnlicher Magie geschlossen gehalten werden.
 
 ***Entkommen:*** Eine Kreatur benötigt eine Kletterbewegungsrate, Kletterausrüstung oder Magie wie den Zauber *Spinnenklettern*, um die glatten Wände der Fallgrube zu erklimmen.
 
@@ -529,10 +518,7 @@ Du kannst es einfacher machen, aus der Grube zu entkommen, indem du die Wände 
 
 *Lästige Falle (Stufen 1–4)*
 
-**Auslöser:** Eine Kreatur betritt die Abdeckung
-
-| der Fallgrube |
-|---|
+**Auslöser:** Eine Kreatur betritt die Abdeckung der Fallgrube
 
 **Wirkungsdauer:** Unmittelbar
 
@@ -558,11 +544,7 @@ Du kannst es einfacher machen, aus der Grube zu entkommen, indem du die Wände 
 
 *Lästige Falle (Stufen 1–4)*
 
-**Auslöser:** Eine Kreatur öffnet das Schloss der Falle
-
-| anders als auf die vorgesehene Art oder kann die Falle |
-|---|
-| nicht entschärfen |
+**Auslöser:** Eine Kreatur öffnet das Schloss der Falle anders als auf die vorgesehene Art oder kann die Falle nicht entschärfen
 
 **Wirkungsdauer:** Unmittelbar
 
@@ -584,11 +566,9 @@ In einem Schloss ist eine vergiftete Nadel verborgen. Wenn eine Kreatur das Schl
 
 *Tödliche Falle (Stufen 1–4)*
 
-**Auslöser:** Eine Kreatur betritt eine Druckplatte **Wirkungsdauer:** Unmittelbar, und die Falle wird zu
+**Auslöser:** Eine Kreatur betritt eine Druckplatte
 
-| Beginn des nächsten Zugs zurückgesetzt, sofern sie |
-|---|
-| höchstens zweimal aktiviert wurde |
+**Wirkungsdauer:** Unmittelbar, und die Falle wird zu Beginn des nächsten Zugs zurückgesetzt, sofern sie höchstens zweimal aktiviert wurde
 
 Wenn eine Kreatur die Druckplatte dieser Falle in einem Zug erstmals betritt, werden vergiftete Wurfpfeile aus Röhrchen verschossen, die in die umgebenden Wände eingelassen sind. Die Löcher mit diesen Röhrchen sind von Staub oder Spinnweben bedeckt oder geschickt in Reliefs, Wandbildern oder Fresken versteckt.
 
@@ -620,13 +600,9 @@ Verwende die folgenden Richtlinien, um eine Kampfbegegnung der gewünschten Schw
 
 Die Schwierigkeitsbandbreite von Begegnungen lässt sich in drei Kategorien unterteilen:
 
-**Niedrige Schwierigkeit:** Eine Begegnung von niedriger Schwierigkeit hält vermutlich einen oder zwei gruselige Momente für die Spieler bereit, doch ihre Charaktere sollten den Kampf für sich entscheiden können, ohne Todesfälle zu erleiden. Es kann allerdings sein, dass mindestens einer von ihnen zu Heilressourcen greifen muss.
+**Niedrige Schwierigkeit:** Eine Begegnung von niedriger Schwierigkeit hält vermutlich einen oder zwei gruselige Momente für die Spieler bereit, doch ihre Charaktere sollten den Kampf für sich entscheiden können, ohne Todesfälle zu erleiden. Es kann allerdings sein, dass mindestens einer von ihnen zu Heilressourcen greifen muss. Als grobe Richtlinie kann gelten: Ein einzelnes Monster stellt für eine Abenteurergruppe mit vier Charakteren, deren Stufe dem Herausforderungsgrad des Monsters entspricht, normalerweise eine Herausforderung von niedriger Schwierigkeit dar.
 
-Als grobe Richtlinie kann gelten: Ein einzelnes Monster stellt für eine Abenteurergruppe mit vier Charakteren, deren Stufe dem Herausforderungsgrad des Monsters entspricht, normalerweise eine Herausforderung von niedriger Schwierigkeit dar.
-
-**Mittlere Schwierigkeit:** Eine Begegnung von mittlerer Schwierigkeit kann für Abenteurer ohne Heil- und andere Ressourcen übel ausgehen.
-
-Schwächere Charaktere könnten aus dem Kampf ausscheiden, und es besteht ein gewisses Risiko, dass mindestens ein Charakter stirbt.
+**Mittlere Schwierigkeit:** Eine Begegnung von mittlerer Schwierigkeit kann für Abenteurer ohne Heil- und andere Ressourcen übel ausgehen. Schwächere Charaktere könnten aus dem Kampf ausscheiden, und es besteht ein gewisses Risiko, dass mindestens ein Charakter stirbt.
 
 **Hohe Schwierigkeit:** Eine Begegnung von hoher Schwierigkeit kann für mindestens einen Charakter tödlich enden. Die Charaktere brauchen clevere Taktiken, Geistesgegenwart und vielleicht sogar etwas Glück, um die Begegnung zu überstehen.
 
@@ -636,7 +612,7 @@ Verwende die Tabelle „EP-Budget pro Charakter“ und suche den Eintrag für di
 
 **EP-Budget pro Charakter**
 
-| Stufe der Gruppe | Niedrig | Mittel | ——— Begegnungsschwierigkeit ——— Hoch |
+| Stufe der Gruppe | Begegnungsschwierigkeit Niedrig | Mittel | Hoch |
 |---|---|---|---|
 | 1 | 50 | 75 | 100 |
 | 2 | 100 | 150 | 200 |
@@ -663,14 +639,12 @@ Verwende die Tabelle „EP-Budget pro Charakter“ und suche den Eintrag für di
 
 Jede Kreatur hat einen EP-Wert im Wertekasten. Wenn du deiner Kampfbegegnung eine Kreatur hinzufügst, ziehe deren EP von deinem EP-Budget ab, um zu ermitteln, wie viele EP du noch ausgeben kannst. Gib so viel von deinem EP-Budget wie möglich aus, ohne es zu überziehen. Es ist in Ordnung, wenn ein paar EP übrig bleiben. Es folgen einige Beispiele:
 
-**Beispiel 1:** Eine Begegnung von niedriger Schwierigkeit für vier Charaktere der Stufe 1 hat ein EP-Budget von 50 × 4, also insgesamt 200 EP.
-
-Damit könntest du jede der folgenden Begegnungen gestalten:
+**Beispiel 1:** Eine Begegnung von niedriger Schwierigkeit für vier Charaktere der Stufe 1 hat ein EP-Budget von 50 × 4, also insgesamt 200 EP. Damit könntest du jede der folgenden Begegnungen gestalten:
 - 1 **Grottenschratkrieger** (200 EP)
 - 2 **Riesenwespen** (jeweils 100 EP) insgesamt 200 EP
-- 6 **Riesenratten** (jeweils 25 EP) insgesamt 150 EP **Beispiel 2:** Eine Begegnung von mittlerer Schwierigkeit für fünf Charaktere der Stufe 3 hat ein EP-Budget von 225 × 5, also insgesamt 1.125 EP.
+- 6 **Riesenratten** (jeweils 25 EP) insgesamt 150 EP
 
-Damit könntest du eine der folgenden Begegnungen gestalten:
+**Beispiel 2:** Eine Begegnung von mittlerer Schwierigkeit für fünf Charaktere der Stufe 3 hat ein EP-Budget von 225 × 5, also insgesamt 1.125 EP. Damit könntest du eine der folgenden Begegnungen gestalten:
 - 2 **Druide** (jeweils 450 EP) und 9 **Blutmücken** (jeweils 25 EP), insgesamt 1.125 EP
 - 1 **Gruftschrecken** (700 EP), 1 **Streitross-Skelett** (100 EP) und 6 **Skelette** (jeweils 50 EP), insgesamt 1.100 EP
 

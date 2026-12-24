@@ -52,9 +52,7 @@ The game includes the following creature types, which have no rules of their own
 
 **Giants** are towering beings with humanlike shapes, like fire giants and trolls.
 
-**Humanoids** are people defined by their roles and professions, such as mages, pirates, and warriors.
-
-They include members of varied species.
+**Humanoids** are people defined by their roles and professions, such as mages, pirates, and warriors. They include members of varied species.
 
 **Monstrosities** are unnatural creatures with strange origins, such as mimics and owlbears.
 
@@ -82,7 +80,7 @@ A monster’s Armor Class (AC) includes its natural armor, Dexterity, gear, and 
 
 The Initiative entry specifies the monster’s Initiative modifier followed by the monster’s Initiative score in parentheses. Use the modifier when you roll to determine a monster’s Initiative. A monster’s Initiative modifier is typically equal to its Dexterity modifier, but some monsters have additional modifiers, such as Proficiency Bonus, applied to that number.
 
-If you don’t want to roll a monster’s Initiative, use the Initiative score as the monster’s Initiative in combat. Initiative is further detailed in “Playing the Game *.”*
+If you don’t want to roll a monster’s Initiative, use the Initiative score as the monster’s Initiative in combat. Initiative is further detailed in “Playing the Game.”
 
 ### Hit Points
 
@@ -92,7 +90,7 @@ A monster’s size typically determines the die used to calculate its Hit Points
 
 A monster’s Constitution modifier is multiplied by the number of Hit Dice it possesses, and the result is added to its Hit Points. For example, if a monster has a Constitution of 12 (+1 modifier) and 2d8 Hit Dice, it has 2d8 + 2 Hit Points (average 11).
 
-For more on Hit Points, see “Playing the Game *.”*
+For more on Hit Points, see “Playing the Game.”
 
 **Hit Dice by Size**
 
@@ -107,11 +105,11 @@ For more on Hit Points, see “Playing the Game *.”*
 
 ### Speed
 
-The Speed entry specifies a monster’s Speed. Some monsters have one or more of the following speeds: Burrow, Climb, Fly, Swim. Rules for Speed and these specials speeds appear in “Rules Glossary *.”*
+The Speed entry specifies a monster’s Speed. Some monsters have one or more of the following speeds: Burrow, Climb, Fly, Swim. Rules for Speed and these specials speeds appear in “Rules Glossary.”
 
 ### Ability Scores
 
-Every monster has six ability scores along with corresponding ability score modifiers and saving throw modifiers. For more information on ability scores and saving throws, see “Playing the Game *.”*
+Every monster has six ability scores along with corresponding ability score modifiers and saving throw modifiers. For more information on ability scores and saving throws, see “Playing the Game.”
 
 ### Skills
 
@@ -149,11 +147,13 @@ A monster that requires ammunition to make ranged attacks carries the necessary 
 
 #### Equipping a Monster with Other Items
 
-You may equip monsters with additional gear however you like, using the items in “Equipment” for inspiration. You decide how much of a monster’s equipment is recoverable after the creature is slain and whether any of that equipment is still usable. Beware of giving a monster combat-oriented magic items, since those might alter the monster’s Challenge Rating. If you do give a monster a magic item, the monster can have Attunement with magic items as noted in “Equipment.” A monster with a class tag after its creature type is considered a member of that class for Attunement purposes.
+You may equip monsters with additional gear however you like, using the items in “Equipment” for inspiration. You decide how much of a monster’s equipment is recoverable after the creature is slain and whether any of that equipment is still usable.
+
+Beware of giving a monster combat-oriented magic items, since those might alter the monster’s Challenge Rating. If you do give a monster a magic item, the monster can have Attunement with magic items as noted in “Equipment.” A monster with a class tag after its creature type is considered a member of that class for Attunement purposes.
 
 ### Senses
 
-The Senses entry specifies a monster’s Passive Perception score, as well as any special senses the monster possesses. Passive Perception and special senses are described in “Rules Glossary *.”*
+The Senses entry specifies a monster’s Passive Perception score, as well as any special senses the monster possesses. Passive Perception and special senses are described in “Rules Glossary.”
 
 ### Languages
 
@@ -220,11 +220,11 @@ A monster can take the actions in this section or take one of the actions availa
 
 The entry for a monster’s attack identifies whether the attack is a melee or a ranged attack and then provides the attack roll’s bonus, its reach or range, and what happens on a hit. An attack is against one target unless its entry says otherwise. For details on different kinds of attacks, see “Playing the Game” and “Spells.”
 
-***Hit.*** Any damage dealt or other effects that occur as a result of an attack hitting a target are described after the “ *Hit:* ” notation.
+***Hit.*** Any damage dealt or other effects that occur as a result of an attack hitting a target are described after the “*Hit:*” notation.
 
-***Miss.*** If an attack has an effect that occurs on a miss, that information follows the “ *Miss:* ” notation.
+***Miss.*** If an attack has an effect that occurs on a miss, that information follows the “*Miss:*” notation.
 
-***Hit or Miss.*** If an attack has an effect that occurs regardless of whether it hits or misses its target, that information follows the “ *Hit or Miss:* ” notation.
+***Hit or Miss.*** If an attack has an effect that occurs regardless of whether it hits or misses its target, that information follows the “*Hit or Miss:*” notation.
 
 #### Saving Throw Effect Notation
 

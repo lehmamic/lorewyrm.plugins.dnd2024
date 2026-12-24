@@ -220,11 +220,11 @@ Ein Monster kann entweder die Aktionen in diesem Abschnitt oder solche Aktionen 
 
 Der Eintrag zu einem Monsterangriff gibt an, ob es sich um einen Nah- oder einen Fernkampfangriff handelt, sowie den Bonus des Angriffswurfs, die Reichweiten und den Effekt eines Treffers. Ein Angriff wird jeweils gegen ein Ziel ausgeführt, sofern es in seinem Eintrag nicht anders vermerkt ist. Details zu den verschiedenen Angriffsarten findest du in „Die Spielregeln“ und „Zauber“.
 
-***Treffer:*** Der Schaden und die sonstigen Effekte, wenn ein Angriff das Ziel trifft, sind nach dem Stichwort „ *Treffer:* “ beschrieben.
+***Treffer:*** Der Schaden und die sonstigen Effekte, wenn ein Angriff das Ziel trifft, sind nach dem Stichwort „*Treffer:*“ beschrieben.
 
-***Fehlschlag:*** Wenn ein Angriff einen Effekt hat, der bei einem Fehlschlag auftritt, ist dieser Effekt nach dem Stichwort „ *Fehlschlag:* “ beschrieben.
+***Fehlschlag:*** Wenn ein Angriff einen Effekt hat, der bei einem Fehlschlag auftritt, ist dieser Effekt nach dem Stichwort „*Fehlschlag:*“ beschrieben.
 
-***Treffer oder Fehlschlag:*** Wenn ein Angriff einen Effekt hat, der unabhängig davon auftritt, ob der Angriff erfolgreich ist oder nicht, ist dieser Effekt nach dem Stichwort „ *Treffer oder Fehlschlag:* “ beschrieben.
+***Treffer oder Fehlschlag:*** Wenn ein Angriff einen Effekt hat, der unabhängig davon auftritt, ob der Angriff erfolgreich ist oder nicht, ist dieser Effekt nach dem Stichwort „*Treffer oder Fehlschlag:*“ beschrieben.
 
 #### Rettungswurf-Effektnotation
 
@@ -270,10 +270,6 @@ Manche Teile eines Wertekastens haben Einschränkungen hinsichtlich der Anzahl i
 
 **X-mal täglich:** Diese Notation bedeutet, dass der Teil des Wertekastens eine bestimmte Anzahl von Malen (durch X dargestellt) eingesetzt werden kann und dass ein Monster eine lange Rast beenden muss, um verbrauchte Einsätze zurückzuerhalten. Beispiel: die Anmerkung „1-mal täglich“ bei einer Reaktion bedeutet, dass die Reaktion nur einmal ausgeführt werden kann und das Monster sie erst nach einer langen Rast erneut ausführen kann.
 
-**Aufladung X–Y:** Diese Notation bedeutet, dass ein Monster diesen Teil des Wertekastens einmal ausführen kann. Würfle zu Beginn jedes Zugs des Monsters mit 1W6. Wenn sich das Ergebnis innerhalb der angegebenen Spanne (durch X–Y dargestellt) befindet, erhält das Monster den Einsatz des Teils zurück. Der Teil wird auch durch eine kurze oder lange Rast wieder aufgeladen.
+**Aufladung X–Y:** Diese Notation bedeutet, dass ein Monster diesen Teil des Wertekastens einmal ausführen kann. Würfle zu Beginn jedes Zugs des Monsters mit 1W6. Wenn sich das Ergebnis innerhalb der angegebenen Spanne (durch X–Y dargestellt) befindet, erhält das Monster den Einsatz des Teils zurück. Der Teil wird auch durch eine kurze oder lange Rast wieder aufgeladen. Beispiel: „Aufladung 5–6“ bei einer Aktion bedeutet, dass das Monster die Aktion einmal ausführen kann. Dann erhält das Monster zu Beginn jedes seiner Züge den Einsatz der Aktion zurück, wenn der Wurf mit 1W6 ein Ergebnis von 5 oder 6 hat.
 
-Beispiel: „Aufladung 5–6“ bei einer Aktion bedeutet, dass das Monster die Aktion einmal ausführen kann. Dann erhält das Monster zu Beginn jedes seiner Züge den Einsatz der Aktion zurück, wenn der Wurf mit 1W6 ein Ergebnis von 5 oder 6 hat.
-
-**Aufladung nach einer kurzen oder langen Rast:**
-
-Diese Notation bedeutet, dass das Monster den Teil des Wertekastens einmal einsetzen kann und dann eine kurze oder lange Rast beenden muss, um ihn erneut einzusetzen.
+**Aufladung nach einer kurzen oder langen Rast:** Diese Notation bedeutet, dass das Monster den Teil des Wertekastens einmal einsetzen kann und dann eine kurze oder lange Rast beenden muss, um ihn erneut einzusetzen.

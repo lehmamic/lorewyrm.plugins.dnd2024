@@ -2,7 +2,13 @@ import type { BookContent, Entry, EntryId, Slug } from '@lorewyrm/plugin-api';
 
 import type { BookLocale } from './book-source.ts';
 
-export type SectionTarget = { id: Slug; chapter: Slug; chapterTitle: string; title: string; headings: readonly string[] };
+export type SectionTarget = {
+  id: Slug;
+  chapter: Slug;
+  chapterTitle: string;
+  title: string;
+  headings: readonly string[];
+};
 
 type LocaleAliases = {
   names: Readonly<Record<string, EntryId>>;
@@ -11,9 +17,19 @@ type LocaleAliases = {
 };
 export type Aliases = Readonly<Record<BookLocale, LocaleAliases>>;
 
-export type LinkRule = 'spell' | 'magic-item' | 'monster' | 'condition' | 'spell-cell' | 'item-cell' | 'item-line' | 'see';
+export type LinkRule =
+  | 'spell'
+  | 'magic-item'
+  | 'monster'
+  | 'condition'
+  | 'spell-cell'
+  | 'monster-cell'
+  | 'item'
+  | 'item-cell'
+  | 'item-line'
+  | 'see';
 export type Link = { rule: LinkRule; label: string; target: string };
-export type LinkContext = { section: Slug; entry?: EntryId };
+export type LinkContext = { chapter: Slug; section: Slug; entry?: EntryId };
 export type Linked = { markdown: string; links: readonly Link[]; unresolved: readonly string[] };
 
 export type Linker = {
@@ -25,9 +41,16 @@ type Candidate = { start: number; end: number; rule: LinkRule; target: string };
 type Span = { start: number; text: string };
 type Scanned = { labels: Span[]; bold: Span[]; italic: Span[]; running: string };
 type Reference = Span & { parts: Reference[]; within?: Reference };
-type TableColumns = { spells: ReadonlySet<number>; items: boolean };
+type TableColumns = {
+  spells: ReadonlySet<number>;
+  monsters: ReadonlySet<number>;
+  items: ReadonlySet<number>;
+  caption: string;
+  qualified: boolean;
+};
 
 const glossary = 'rules-glossary';
+const classChapter = 'classes';
 const itemTypes = ['weapon', 'armor', 'item', 'tool'];
 const entryIdPattern = /^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*){2}$/;
 
@@ -35,13 +58,25 @@ const phrases = {
   en: {
     quote: { open: '“', close: '”' },
     trigger: /\b[Ss]ee\b[*]*(?:\s+also\b)?[*]*\s+(?:the\s+(?:\p{L}+\s+rules\s+(?:in|on)\s+)?)?(?=“)/gu,
+    mentionBefore:
+      /\b(?:explained|described|defined|detailed|listed|noted|covered|given|specified|appears?)\b[^“”.;]{0,40}?\bin\s+(?:the\s*)?$/,
+    mentionAfter: /^\s*(?:(?:(?:and|or)\s+“[^”]*”\s+)?sections\b|section\b|(?:later|earlier)\s+in\b)/,
+    statBlockBefore: /^(?!)/,
+    statBlockAfter: /^\s*(?:entry\b|section\s+of\s+(?:their|its|a|the)\s+stat\b)/,
+    classSection: /\b(\p{Lu}\p{L}+)(?= class’s section\b)/gu,
     within: /^\s*(?:section\s+)?(?:(?:later|earlier)\s+)?(?:in|of)\s+(?=“)/,
     and: /^(?:,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)(?=“)/,
     spellHeader: /(?:^|[\s(])Spells?(?:$|[\s)(])/,
     lineageHeader: /^(?:Lineage|Legacy)$/,
+    announcedSpell: (before: string, after: string) =>
+      /\bcasts?\s+$/.test(before) || (/\bthe\s+$/.test(before) && /^\s+spell\b(?!\s+(?:slot|list))/.test(after)),
     weightHeader: /^Weight$/,
-    equipmentLine: /^\*\*(?:Gear|Equipment):?\*\*/,
-    equipmentRow: /^Starting Equipment$/,
+    focusHeader: /^Focus$/,
+    itemHeader: /^(?:Storage|Required Tool)$/,
+    monsterHeader: /^(?:Creature|Golem|Illusion\*?|Summoned Elemental)$/,
+    capacityHeader: /^Carrying Capacity$/,
+    equipmentLine: /^\*\*(?:Gear|Equipment|Craft|Tool Proficiency):?\*\*/,
+    equipmentRow: /^(?:Starting Equipment|Tool Proficiencies)$/,
     immunityLine: /^\*\*Immunities\*\*/,
     or: /\s+or\s+/,
     andOr: /\s+(?:and|or)\s+/,
@@ -50,13 +85,24 @@ const phrases = {
   de: {
     quote: { open: '„', close: '“' },
     trigger: /\b[Ss]iehe\b[*]*(?:\s+auch\b)?[*]*\s+(?:(?:weiter\s+hinten\s+|Wertekästen\s+)?unter\s+)?(?=„)/gu,
+    mentionBefore: /(?:\b[Uu]nter|\bAbschnitt(?:en)?)\s+$/,
+    mentionAfter: /^(?!)/,
+    statBlockBefore: /\bEintrags?\s+$/,
+    statBlockAfter: /^\s*(?:des|seines|ihres|eines)\s+Wertekasten/,
+    classSection: /(?<=\bAbschnitt\s+zur\s+)(\p{Lu}\p{L}+)klasse(?!\p{L})/gu,
     within: /^\s*(?:(?:weiter\s+hinten|weiter\s+vorn)\s+)?(?:unter|im Abschnitt|im|in)\s+(?=„)/,
     and: /^(?:,\s*(?:(?:und|oder|sowie)\s+)?|\s+(?:und|oder|sowie)\s+)(?=„)/,
     spellHeader: /(?:^|[\s(])Zauber(?:$|[\s)(])/,
     lineageHeader: /^(?:Abstammung|Erbe:?)$/,
+    announcedSpell: (before: string, after: string) =>
+      /\bZaubers?\s+$/.test(before) || /^(?:\s+auf\s+dich(?:\s+selbst)?)?\s+wirken\b/.test(after),
     weightHeader: /^Gewicht$/,
-    equipmentLine: /^\*\*Ausrüstung:?\*\*/,
-    equipmentRow: /^Anfangsausrüstung$/,
+    focusHeader: /^Fokus$/,
+    itemHeader: /^(?:Aufbewahrung|Erforderliches Werkzeug)$/,
+    monsterHeader: /^(?:Kreatur|Golem|Illusion\*?|Beschworener Elementar)$/,
+    capacityHeader: /^Traglast$/,
+    equipmentLine: /^\*\*(?:Ausrüstung|Herstellen|Übung im Umgang mit Werkzeug):?\*\*/,
+    equipmentRow: /^(?:Anfangsausrüstung|Übung im Umgang mit Werkzeug)$/,
     immunityLine: /^\*\*Immunitäten\*\*/,
     or: /\s+oder\s+/,
     andOr: /\s+(?:und|oder)\s+/,
@@ -122,7 +168,12 @@ export function sectionTargets(book: BookContent, locale: BookLocale): SectionTa
   );
 }
 
-const blank = (text: string, pattern: RegExp): string => text.replace(pattern, (found) => '\u0000'.repeat(found.length));
+const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const sectionLink = ({ chapter, id }: SectionTarget): string => `section:${chapter}/${id}`;
+
+const blank = (text: string, pattern: RegExp): string =>
+  text.replace(pattern, (found) => '\u0000'.repeat(found.length));
 
 function scan(line: string): Scanned {
   let running = blank(line, /!?\[[^\]]*\]\([^)]*\)|`[^`]*`|https?:\/\/\S+|\\\*/g);
@@ -221,8 +272,16 @@ export function createLinker({
     ? new RegExp(`(?<![\\p{L}\\p{N}-])(?:${conditionNames.join('|')})(?![\\p{L}\\p{N}-])`, 'gu')
     : undefined;
 
-  const entryCandidate = (rule: LinkRule, span: Span, types: readonly string[]): Candidate | undefined => {
-    const id = lookup(span.text, types);
+  const entryCandidate = (rule: LinkRule, span: Span, types: readonly string[]): Candidate | undefined =>
+    namedCandidate(rule, span, span.text, types);
+
+  const namedCandidate = (
+    rule: LinkRule,
+    span: Span,
+    name: string,
+    types: readonly string[],
+  ): Candidate | undefined => {
+    const id = lookup(name, types);
     return id ? { start: span.start, end: span.start + span.text.length, rule, target: `entry:${id}` } : undefined;
   };
 
@@ -233,6 +292,24 @@ export function createLinker({
     return found.every((candidate) => candidate !== undefined) ? found : [];
   };
 
+  const spellNames = [...(byType.get('spell') ?? [])].sort(([a], [b]) => b.length - a.length);
+  const spellPattern = spellNames.length
+    ? new RegExp(
+        `(?<![\\p{L}\\p{N}-])(?:${spellNames.map(([name]) => escaped(name)).join('|')})(?![\\p{L}\\p{N}-])`,
+        'gu',
+      )
+    : undefined;
+
+  function announcedSpellCandidates(running: string): Candidate[] {
+    if (!spellPattern) return [];
+    return [...running.matchAll(spellPattern)].flatMap((match) => {
+      const span = { start: match.index, text: match[0] };
+      const after = running.slice(span.start + span.text.length);
+      if (!phrase.announcedSpell(running.slice(0, span.start), after)) return [];
+      return entryCandidate('spell', span, ['spell']) ?? [];
+    });
+  }
+
   function italicCandidates(span: Span): Candidate[] {
     if (/[.:]$/.test(span.text)) return [];
     const match = (part: Span): Candidate | undefined => {
@@ -240,6 +317,7 @@ export function createLinker({
       for (const [rule, type] of [
         ['spell', 'spell'],
         ['magic-item', 'magic-item'],
+        ['item', 'item'],
       ] as const) {
         const found = entryCandidate(rule, part, [type]) ?? entryCandidate(rule, short, [type]);
         if (found) return found;
@@ -278,6 +356,12 @@ export function createLinker({
     });
   }
 
+  function itemCellCandidates(cell: Span, { caption, qualified }: TableColumns): Candidate[] {
+    const named = namedCandidate('item-cell', cell, `${caption}: ${cell.text}`, itemTypes);
+    if (named) return [named];
+    return qualified ? [] : itemCandidates('item-cell', cell);
+  }
+
   function itemCandidates(rule: 'item-cell' | 'item-line', span: Span): Candidate[] {
     const match = (part: Span): Candidate | undefined =>
       entryCandidate(rule, part, itemTypes) ??
@@ -288,7 +372,12 @@ export function createLinker({
     return pieces(span, phrase.andOr).flatMap((part) => match(part) ?? []);
   }
 
-  function equipmentCandidates(span: Span): Candidate[] {
+  function equipmentCandidates(written: Span): Candidate[] {
+    const opened = written.text.replace(
+      /\((?:except|außer)\s([^()]*)\)/g,
+      (found, inner: string) => `,${' '.repeat(found.length - inner.length - 2)}${inner},`,
+    );
+    const span = { start: written.start, text: opened };
     const separator = new RegExp(`${commaOutsideParentheses.source}|;|:|(?:\\s(?:or|oder))?\\s*\\([A-C]\\)`);
     return pieces(span, separator).flatMap((piece) => {
       let { start, text } = piece;
@@ -315,15 +404,25 @@ export function createLinker({
     });
   }
 
-  function tableColumns(header: Span[]): TableColumns {
+  function monsterCellCandidates(cell: Span): Candidate[] {
+    const short = { start: cell.start, text: cell.text.replace(trailingParenthesis, '') };
+    const found =
+      entryCandidate('monster-cell', cell, ['monster']) ?? entryCandidate('monster-cell', short, ['monster']);
+    return found ? [found] : [];
+  }
+
+  function tableColumns(header: Span[], caption: string): TableColumns {
     const lineage = phrase.lineageHeader.test(header[0]?.text ?? '');
+    const columns = (matches: (text: string, column: number) => boolean) =>
+      new Set(header.flatMap(({ text }, column) => (matches(text, column) ? [column] : [])));
+    const weighed = header.some(({ text }) => phrase.weightHeader.test(text));
+    const carries = header.some(({ text }) => phrase.capacityHeader.test(text));
     return {
-      spells: new Set(
-        header.flatMap(({ text }, column) =>
-          (lineage && column > 0) || phrase.spellHeader.test(text) ? [column] : [],
-        ),
-      ),
-      items: header.some(({ text }) => phrase.weightHeader.test(text)),
+      spells: columns((text, column) => (lineage && column > 0) || phrase.spellHeader.test(text)),
+      monsters: columns((text, column) => (carries && column === 0) || phrase.monsterHeader.test(text)),
+      items: columns((text, column) => (weighed && column === 0) || phrase.itemHeader.test(text)),
+      caption,
+      qualified: phrase.focusHeader.test(header[0]?.text ?? ''),
     };
   }
 
@@ -362,7 +461,7 @@ export function createLinker({
       (scope && sectionsTitled(title, scope, current)) ??
       chapterTitled(title) ??
       sectionsTitled(title, undefined, current);
-    return section && `section:${section.id}`;
+    return section && sectionLink(section);
   }
 
   function quoted(line: string, at: number): Span | undefined {
@@ -391,7 +490,8 @@ export function createLinker({
           reference.parts.push(child);
           all.push(child);
           at = part.start + part.text.length + 1;
-          const next = phrase.and.exec(line.slice(at)) ?? (part.text.endsWith(',') ? /^\s+/.exec(line.slice(at)) : null);
+          const next =
+            phrase.and.exec(line.slice(at)) ?? (part.text.endsWith(',') ? /^\s+/.exec(line.slice(at)) : null);
           part = next ? quoted(line, at + next[0].length) : undefined;
         }
         if (line[at] === ')') at += 1;
@@ -412,7 +512,8 @@ export function createLinker({
         }
       }
 
-      const next = phrase.and.exec(line.slice(at)) ?? (/,$/.test(line.slice(0, at - 1)) ? /^\s+/.exec(line.slice(at)) : null);
+      const next =
+        phrase.and.exec(line.slice(at)) ?? (/,$/.test(line.slice(0, at - 1)) ? /^\s+/.exec(line.slice(at)) : null);
       span = next ? quoted(line, at + next[0].length) : undefined;
     }
     return all;
@@ -420,50 +521,83 @@ export function createLinker({
 
   const titleOf = (reference: Span): string => fold(reference.text.replace(/[.,]+$/, ''));
 
-  function seeCandidates(line: string, current: SectionTarget, inGlossary: boolean, unresolved: string[]) {
+  function referenceCandidate(reference: Reference, target: string): Candidate {
+    const { start, text } = reference;
+    return { start, end: start + text.replace(/[.,]+$/, '').length, rule: 'see', target };
+  }
+
+  function referenceCandidates(line: string, current: SectionTarget, inGlossary: boolean, unresolved: string[]) {
     const running = blank(line, /!?\[[^\]]*\]\([^)]*\)/g);
-    return [...running.matchAll(phrase.trigger)].flatMap((trigger) =>
+    const required = [...running.matchAll(phrase.trigger)].flatMap((trigger) =>
       references(running, trigger.index + trigger[0].length).flatMap((reference): Candidate[] => {
         const target = resolve(reference, current, inGlossary);
-        if (!target) {
-          const written = plainTitles.get(titleOf(reference));
-          if (written) used.add(written);
-          else unresolved.push(reference.text.replace(/[.,]+$/, ''));
-          return [];
-        }
-        const length = reference.text.replace(/[.,]+$/, '').length;
-        return [{ start: reference.start, end: reference.start + length, rule: 'see', target }];
+        if (target) return [referenceCandidate(reference, target)];
+        const written = plainTitles.get(titleOf(reference));
+        if (written) used.add(written);
+        else unresolved.push(reference.text.replace(/[.,]+$/, ''));
+        return [];
       }),
     );
+
+    const mentioned = [...running.matchAll(new RegExp(phrase.quote.open, 'g'))].flatMap(({ index }) => {
+      const span = quoted(running, index);
+      if (!span) return [];
+      const before = running.slice(0, index);
+      const after = running.slice(span.start + span.text.length + 1);
+      if (phrase.statBlockBefore.test(before) || phrase.statBlockAfter.test(after)) return [];
+      const announced =
+        chapterTitled(titleOf(span)) !== undefined ||
+        phrase.mentionBefore.test(before) ||
+        phrase.mentionAfter.test(after);
+      if (!announced) return [];
+      return references(running, index).flatMap((reference): Candidate[] => {
+        const target = resolve(reference, current, inGlossary);
+        return target ? [referenceCandidate(reference, target)] : [];
+      });
+    });
+
+    const classes = [...running.matchAll(phrase.classSection)].flatMap((match): Candidate[] => {
+      const written = fold(match[1]!);
+      const section = sections.find(
+        ({ chapter, title }) => chapter === classChapter && written.startsWith(fold(title)),
+      );
+      const end = match.index + match[0].length;
+      return section ? [{ start: match.index, end, rule: 'see', target: sectionLink(section) }] : [];
+    });
+
+    return [...required, ...mentioned, ...classes];
   }
 
   function link(markdown: string, context: LinkContext): Linked {
-    const current = sections.find((section) => section.id === context.section);
-    if (!current) throw new Error(`book links: there is no section "${context.section}"`);
+    const current = sections.find(({ chapter, id }) => chapter === context.chapter && id === context.section);
+    if (!current) throw new Error(`book links: there is no section "${context.chapter}/${context.section}"`);
     const own = context.entry === undefined ? undefined : byId.get(context.entry);
     if (context.entry !== undefined && !own) throw new Error(`book links: there is no entry "${context.entry}"`);
     const inGlossary = current.chapter === glossary || own?.type === 'rule';
-    const self = new Set([`section:${current.id}`, ...(own ? [`entry:${own.id}`] : [])]);
+    const self = new Set([sectionLink(current), ...(own ? [`entry:${own.id}`] : [])]);
 
     const links: Link[] = [];
     const unresolved: string[] = [];
     let table: TableColumns | undefined;
+    let caption = '';
 
     const lines = markdown.split('\n').map((line, index, all) => {
       if (!line.startsWith('|')) table = undefined;
+      caption = /^\*\*([^*]+)\*\*$/.exec(line)?.[1] ?? caption;
       if (/^\s*#{1,6}(\s|$)/.test(line)) return line;
 
       const { bold, italic, running } = scan(line);
-      const candidates: Candidate[] = seeCandidates(line, current, inGlossary, unresolved);
+      const candidates: Candidate[] = referenceCandidates(line, current, inGlossary, unresolved);
 
       if (line.startsWith('|')) {
         const row = cells(line);
-        if (!table && /^\|[\s:|-]+\|$/.test(all[index + 1] ?? '')) table = tableColumns(row);
+        if (!table && /^\|[\s:|-]+\|$/.test(all[index + 1] ?? '')) table = tableColumns(row, caption);
         else if (table) {
           for (const [column, cell] of row.entries()) {
             if (table.spells.has(column)) candidates.push(...spellCellCandidates(cell));
+            if (table.monsters.has(column)) candidates.push(...monsterCellCandidates(cell));
+            if (table.items.has(column)) candidates.push(...itemCellCandidates(cell, table));
           }
-          if (table.items && row[0]) candidates.push(...itemCandidates('item-cell', row[0]));
         }
         if (row[1] && phrase.equipmentRow.test(row[0]?.text ?? '')) candidates.push(...equipmentCandidates(row[1]));
       }
@@ -474,10 +608,12 @@ export function createLinker({
         candidates.push(...equipmentCandidates({ start: label.length, text: rest }));
       }
 
+      const category = line.startsWith('|') && cells(line).filter(({ text }) => text).length === 1;
       candidates.push(
-        ...italic.flatMap(italicCandidates),
+        ...(category ? [] : italic.flatMap(italicCandidates)),
         ...bold.flatMap(boldCandidates),
         ...conditionCandidates(line, running),
+        ...announcedSpellCandidates(running),
       );
 
       let out = '';

@@ -151,7 +151,7 @@ Als Barde erhältst du auf den angegebenen Bardenstufen folgende Klassenmerkmale
 
 **Bardenmerkmale**
 
-| Stufe | Übungsbonus | Klassenmerkmale | Bardenwürfel | Zaubertricks | Vorbereitete Zauber | 1 | 2 | 3 | 4 | 5 | 6 | 7 | – Zauberplätze pro Zaubergrad – 8 | 9 |
+| Stufe | Übungsbonus | Klassenmerkmale | Bardenwürfel | Zaubertricks | Vorbereitete Zauber | – Zauberplätze pro Zaubergrad – 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Bardische Inspiration, Zauberwirken | W6 | 2 | 4 | 2 | − | − | − | − | − | − | − | − |
 | 2 | +2 | Alleskönner, Expertise | W6 | 2 | 5 | 3 | − | − | − | − | − | − | − | − |
@@ -285,7 +285,7 @@ In diesem Abschnitt wird die Zauberliste des Barden vorgestellt. Die Zauber sind
 | *Spiegelbilder* | Illusionsmagie | − |
 | *Stille* | Illusionsmagie | K, R |
 | *Tierbote* | Verzauberungsmagie | R |
-| *Tiere oder Pflanzen* *aufspüren* | Erkenntnismagie | R |
+| *Tiere oder Pflanzen aufspüren* | Erkenntnismagie | R |
 | *Unsichtbares sehen* | Erkenntnismagie | − |
 | *Unsichtbarkeit* | Illusionsmagie | K |
 | *Vergrößern/Verkleinern* | Verwandlungsmagie | K |
@@ -389,17 +389,17 @@ In diesem Abschnitt wird die Zauberliste des Barden vorgestellt. Die Zauber sind
 | *Monster beherrschen* | Verzauberungsmagie | K |
 | *Redegewandtheit* | Verzauberungsmagie | − |
 | *Wirrnis* | Verzauberungsmagie | − |
-| *Wort der Macht:* *Betäubung* | Verzauberungsmagie | − |
+| *Wort der Macht: Betäubung* | Verzauberungsmagie | − |
 
 **Bardenzauber des 9. Grades**
 
-| Zauber Schule | Besonderheit |
-|---|---|
-| *Regenbogenwand* Bannmagie | − |
-| *Voraussicht* Erkenntnismagie | − |
-| *Wahre Verwandlung* Verwandlungsmagie | K |
-| *Wort der Macht: Heilung* Verzauberungsmagie | − |
-| *Wort der Macht: Tod* Verzauberungsmagie | − |
+| Zauber | Schule | Besonderheit |
+|---|---|---|
+| *Regenbogenwand* | Bannmagie | − |
+| *Voraussicht* | Erkenntnismagie | − |
+| *Wahre Verwandlung* | Verwandlungsmagie | K |
+| *Wort der Macht: Heilung* | Verzauberungsmagie | − |
+| *Wort der Macht: Tod* | Verzauberungsmagie | − |
 
 ### Barden-Unterklasse: Schule des Wissens
 
@@ -429,7 +429,7 @@ In diesem Abschnitt wird die Zauberliste des Barden vorgestellt. Die Zauber sind
 
 **Klerikermerkmale**
 
-| Stufe | Übungsbonus | Klassenmerkmale | Göttliche Macht fokussieren | Zaubertricks | Vorbereitete Zauber | 1 | 2 | 3 | 4 | 5 | 6 | 7 | – Zauberplätze pro Zaubergrad – 8 | 9 |
+| Stufe | Übungsbonus | Klassenmerkmale | Göttliche Macht fokussieren | Zaubertricks | Vorbereitete Zauber | – Zauberplätze pro Zaubergrad – 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Zauberwirken, Göttliche Ordnung | − | 3 | 4 | 2 | − | − | − | − | − | − | − | − |
 | 2 | +2 | Göttliche Macht fokussieren | 2 | 3 | 5 | 3 | − | − | − | − | − | − | − | − |
@@ -513,7 +513,7 @@ In diesem Abschnitt wird die Zauberliste des Klerikers vorgestellt. Die Zauber s
 | *Heilige Flamme* | Hervorrufungsmagie | − |
 | *Licht* | Hervorrufungsmagie | − |
 | *Thaumaturgie* | Verwandlungsmagie | − |
-| *Verschonung der* *Sterbenden* | Nekromantie | − |
+| *Verschonung der Sterbenden* | Nekromantie | − |
 | *Widerstand* | Bannmagie | K |
 
 **Klerikerzauber des 1. Grades**
@@ -521,18 +521,18 @@ In diesem Abschnitt wird die Zauberliste des Klerikers vorgestellt. Die Zauber s
 | Zauber | Schule | Besonderheit |
 |---|---|---|
 | *Befehl* | Verzauberungsmagie | − |
-| *Gift und Krankheit* *entdecken* | Erkenntnismagie | K, R |
-| *Gutes und Böses* *entdecken* | Erkenntnismagie | K |
+| *Gift und Krankheit entdecken* | Erkenntnismagie | K, R |
+| *Gutes und Böses entdecken* | Erkenntnismagie | K |
 | *Heilendes Wort* | Bannmagie | − |
 | *Heiligtum* | Bannmagie | − |
 | *Lenkendes Geschoss* | Hervorrufungsmagie | − |
 | *Magie entdecken* | Erkenntnismagie | K, R |
-| *Nahrung und Wasser* *reinigen* | Verwandlungsmagie | R |
+| *Nahrung und Wasser reinigen* | Verwandlungsmagie | R |
 | *Schild des Glaubens* | Bannmagie | K |
 | *Schutz vor Gut und Böse* | Bannmagie | K, M |
 | *Segnen* | Verzauberungsmagie | K, M |
 | *Verderben* | Verzauberungsmagie | K |
-| *Wasser erschaffen oder* *zerstören* | Verwandlungsmagie | − |
+| *Wasser erschaffen oder zerstören* | Verwandlungsmagie | − |
 | *Wunden heilen* | Bannmagie | − |
 | *Wunden verursachen* | Nekromantie | − |
 
@@ -566,12 +566,12 @@ In diesem Abschnitt wird die Zauberliste des Klerikers vorgestellt. Die Zauber s
 | *Fluch* | Nekromantie | K |
 | *Glyphe des Schutzes* | Bannmagie | M |
 | *Hellsehen* | Erkenntnismagie | K, M |
-| *Leuchtfeuer der* *Hoffnung* | Bannmagie | K |
+| *Leuchtfeuer der Hoffnung* | Bannmagie | K |
 | *Magie bannen* | Bannmagie | − |
 | *Massen-Heilendes Wort* | Bannmagie | − |
 | *Mit Stein verschmelzen* | Verwandlungsmagie | R |
 | *Mit Toten sprechen* | Nekromantie | − |
-| *Nahrung und Wasser* *erschaffen* | Beschwörungsmagie | − |
+| *Nahrung und Wasser erschaffen* | Beschwörungsmagie | − |
 | *Schutz vor Energie* | Bannmagie | K |
 | *Schutzgeister* | Beschwörungsmagie | K |
 | *Schutzkreis* | Bannmagie | M |
@@ -624,7 +624,7 @@ In diesem Abschnitt wird die Zauberliste des Klerikers vorgestellt. Die Zauber s
 | *Leid* | Nekromantie | − |
 | *Sonnenstrahl* | Hervorrufungsmagie | K |
 | *Untote erschaffen* | Nekromantie | M |
-| *Verbündeter aus den* *Ebenen* | Beschwörungsmagie | − |
+| *Verbündeter aus den Ebenen* | Beschwörungsmagie | − |
 | *Wahrer Blick* | Erkenntnismagie | M |
 | *Weg finden* | Erkenntnismagie | K, M |
 | *Wort des Rückrufs* | Beschwörungsmagie | − |
@@ -636,7 +636,7 @@ In diesem Abschnitt wird die Zauberliste des Klerikers vorgestellt. Die Zauber s
 |---|---|---|
 | *Ätherische Gestalten* | Beschwörungsmagie | − |
 | *Auferstehung* | Nekromantie | M |
-| *Celestisches Wesen* *beschwören* | Beschwörungsmagie | K |
+| *Celestisches Wesen beschwören* | Beschwörungsmagie | K |
 | *Ebenenwechsel* | Beschwörungsmagie | M |
 | *Feuersturm* | Hervorrufungsmagie | − |
 | *Göttliches Wort* | Hervorrufungsmagie | − |
@@ -655,13 +655,13 @@ In diesem Abschnitt wird die Zauberliste des Klerikers vorgestellt. Die Zauber s
 
 **Klerikerzauber des 9. Grades**
 
-| Zauber Schule | Besonderheit |
-|---|---|
-| *Astrale Projektion* Nekromantie | M |
-| *Massen-Heilung* Bannmagie | − |
-| *Tor* Beschwörungsmagie | K, M |
-| *Wahre Auferstehung* Nekromantie | M |
-| *Wort der Macht: Heilung* Verzauberungsmagie | − |
+| Zauber | Schule | Besonderheit |
+|---|---|---|
+| *Astrale Projektion* | Nekromantie | M |
+| *Massen-Heilung* | Bannmagie | − |
+| *Tor* | Beschwörungsmagie | K, M |
+| *Wahre Auferstehung* | Nekromantie | M |
+| *Wort der Macht: Heilung* | Verzauberungsmagie | − |
 
 ### Kleriker-Unterklasse: Domäne des Lebens
 
@@ -699,7 +699,7 @@ Als Druide erhältst du auf den angegebenen Druidenstufen folgende Klassenmerkma
 
 **Druidenmerkmale**
 
-| Stufe | Übungsbonus | Klassenmerkmale | Tiergestalt | Zaubertricks | Vorbereitete Zauber | 1 | 2 | 3 | 4 | 5 | 6 | 7 | – Zauberplätze pro Zaubergrad – 8 | 9 |
+| Stufe | Übungsbonus | Klassenmerkmale | Tiergestalt | Zaubertricks | Vorbereitete Zauber | – Zauberplätze pro Zaubergrad – 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Zauberwirken, Druidisch, Urtümliche Ordnung | − | 2 | 4 | 2 | − | − | − | − | − | − | − | − |
 | 2 | +2 | Tiergestalt, Wilder Gefährte | 2 | 2 | 5 | 3 | − | − | − | − | − | − | − | − |
@@ -791,7 +791,7 @@ In diesem Abschnitt wird die Zauberliste des Druiden vorgestellt. Die Zauber si
 | *Göttliche Führung* | Erkenntnismagie | K |
 | *Shillelagh* | Verwandlungsmagie | − |
 | *Sternenfunke* | Hervorrufungsmagie | − |
-| *Verschonung der* *Sterbenden* | Nekromantie | − |
+| *Verschonung der Sterbenden* | Nekromantie | − |
 | *Widerstand* | Bannmagie | K |
 
 **Druidenzauber des 1. Grades**
@@ -801,20 +801,20 @@ In diesem Abschnitt wird die Zauberliste des Druiden vorgestellt. Die Zauber si
 | *Donnerwoge* | Hervorrufungsmagie | − |
 | *Eismesser* | Beschwörungsmagie | − |
 | *Feenfeuer* | Hervorrufungsmagie | K |
-| *Gift und Krankheit* *entdecken* | Erkenntnismagie | K, R |
+| *Gift und Krankheit entdecken* | Erkenntnismagie | K, R |
 | *Gute Beeren* | Beschwörungsmagie | − |
 | *Heilendes Wort* | Bannmagie | − |
 | *Lange Schritte* | Verwandlungsmagie | − |
 | *Magie entdecken* | Erkenntnismagie | K, R |
 | *Mit Tieren sprechen* | Erkenntnismagie | R |
-| *Nahrung und Wasser* *reinigen* | Verwandlungsmagie | R |
+| *Nahrung und Wasser reinigen* | Verwandlungsmagie | R |
 | *Nebelwolke* | Beschwörungsmagie | K |
 | *Person bezaubern* | Verzauberungsmagie | − |
 | *Schutz vor Gut und Böse* | Bannmagie | K, M |
 | *Springen* | Verwandlungsmagie | − |
 | *Tierfreundschaft* | Verzauberungsmagie | − |
 | *Verstricken* | Beschwörungsmagie | K |
-| *Wasser erschaffen oder* *zerstören* | Verwandlungsmagie | − |
+| *Wasser erschaffen oder zerstören* | Verwandlungsmagie | − |
 | *Wunden heilen* | Bannmagie | − |
 
 **Druidenzauber des 2. Grades**
@@ -838,7 +838,7 @@ In diesem Abschnitt wird die Zauberliste des Druiden vorgestellt. Die Zauber si
 | *Schwache Genesung* | Bannmagie | − |
 | *Spurloses Gehen* | Bannmagie | K |
 | *Tierbote* | Verzauberungsmagie | R |
-| *Tiere oder Pflanzen* *aufspüren* | Erkenntnismagie | R |
+| *Tiere oder Pflanzen aufspüren* | Erkenntnismagie | R |
 | *Vergrößern/Verkleinern* | Verwandlungsmagie | K |
 | *Vorahnung* | Erkenntnismagie | R, M |
 | *Windstoß* | Hervorrufungsmagie | K |
@@ -874,7 +874,7 @@ In diesem Abschnitt wird die Zauberliste des Druiden vorgestellt. Die Zauber si
 | *Monster bezaubern* | Verzauberungsmagie | − |
 | *Rieseninsekt* | Beschwörungsmagie | K |
 | *Scheingelände* | Illusionsmagie | − |
-| *Schwache Elementare* *beschwören* | Beschwörungsmagie | K |
+| *Schwache Elementare beschwören* | Beschwörungsmagie | K |
 | *Stein formen* | Verwandlungsmagie | − |
 | *Steinhaut* | Verwandlungsmagie | K, M |
 | *Tier beherrschen* | Verzauberungsmagie | K |
@@ -882,7 +882,7 @@ In diesem Abschnitt wird die Zauberliste des Druiden vorgestellt. Die Zauber si
 | *Verwirrung* | Verzauberungsmagie | K |
 | *Wasser kontrollieren* | Verwandlungsmagie | K |
 | *Weissagung* | Erkenntnismagie | R, M |
-| *Wesen des Waldes* *beschwören* | Beschwörungsmagie | K |
+| *Wesen des Waldes beschwören* | Beschwörungsmagie | K |
 
 **Druidenzauber des 5. Grades**
 
@@ -892,14 +892,14 @@ In diesem Abschnitt wird die Zauberliste des Druiden vorgestellt. Die Zauber si
 | *Ausspähung* | Erkenntnismagie | K, M |
 | *Baumwandeln* | Beschwörungsmagie | K |
 | *Bindung der Ebenen* | Bannmagie | M |
-| *Einswerden mit der* *Natur* | Erkenntnismagie | R |
+| *Einswerden mit der Natur* | Erkenntnismagie | R |
 | *Elementar beschwören* | Beschwörungsmagie | K |
 | *Erwecken* | Verwandlungsmagie | M |
 | *Geas* | Verzauberungsmagie | − |
 | *Insektenplage* | Beschwörungsmagie | K |
 | *Kältekegel* | Hervorrufungsmagie | − |
 | *Massen-Wunden heilen* | Bannmagie | − |
-| *Schutzhülle gegen* *Lebendes* | Bannmagie | K |
+| *Schutzhülle gegen Lebendes* | Bannmagie | K |
 | *Steinwand* | Hervorrufungsmagie | K |
 | *Vollständige Genesung* | Bannmagie | M |
 | *Wiedergeburt* | Nekromantie | M |
@@ -1258,7 +1258,7 @@ Als Paladin erhältst du auf den angegebenen Paladinstufen folgende Klassenmerkm
 
 **Paladinmerkmale**
 
-| Stufe | Übungsbonus | Klassenmerkmale | Göttliche Macht fokussieren | Vorbereitete Zauber | 1 | 2 | 3 | 4 | – Zauberplätze pro Zaubergrad – 5 |
+| Stufe | Übungsbonus | Klassenmerkmale | Göttliche Macht fokussieren | Vorbereitete Zauber | – Zauberplätze pro Zaubergrad – 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Handauflegen, Waffenbeherrschung, Zauberwirken | − | 2 | 2 | − | − | − | − |
 | 2 | +2 | Kampfstil, Paladin-Niederstrecken | − | 3 | 2 | − | − | − | − |
@@ -1354,17 +1354,17 @@ In diesem Abschnitt wird die Zauberliste des Paladins vorgestellt. Die Zauber si
 | Zauber | Schule | Besonderheit |
 |---|---|---|
 | *Befehl* | Verzauberungsmagie | − |
-| *Gift und Krankheit* *entdecken* | Erkenntnismagie | K, R |
+| *Gift und Krankheit entdecken* | Erkenntnismagie | K, R |
 | *Göttliche Gunst* | Verwandlungsmagie | − |
-| *Göttliches* *Niederstrecken* | Hervorrufungsmagie | − |
-| *Gutes und Böses* *entdecken* | Erkenntnismagie | K |
+| *Göttliches Niederstrecken* | Hervorrufungsmagie | − |
+| *Gutes und Böses entdecken* | Erkenntnismagie | K |
 | *Heldenmut* | Verzauberungsmagie | K |
 | *Magie entdecken* | Erkenntnismagie | K, R |
-| *Nahrung und Wasser* *reinigen* | Verwandlungsmagie | R |
+| *Nahrung und Wasser reinigen* | Verwandlungsmagie | R |
 | *Schild des Glaubens* | Bannmagie | K |
 | *Schutz vor Gut und Böse* | Bannmagie | K, M |
 | *Segnen* | Verzauberungsmagie | K, M |
-| *Sengendes* *Niederstrecken* | Hervorrufungsmagie | − |
+| *Sengendes Niederstrecken* | Hervorrufungsmagie | − |
 | *Wunden heilen* | Bannmagie | − |
 
 **Paladinzauber des 2. Grades**
@@ -1380,7 +1380,7 @@ In diesem Abschnitt wird die Zauberliste des Paladins vorgestellt. Die Zauber si
 | *Schutz vor Gift* | Bannmagie | − |
 | *Schützendes Band* | Bannmagie | M |
 | *Schwache Genesung* | Bannmagie | − |
-| *Strahlendes* *Niederstrecken* | Verwandlungsmagie | K |
+| *Strahlendes Niederstrecken* | Verwandlungsmagie | K |
 | *Zone der Wahrheit* | Verzauberungsmagie | − |
 
 **Paladinzauber des 3. Grades**
@@ -1389,7 +1389,7 @@ In diesem Abschnitt wird die Zauberliste des Paladins vorgestellt. Die Zauber si
 |---|---|---|
 | *Fluch brechen* | Bannmagie | − |
 | *Magie bannen* | Bannmagie | − |
-| *Nahrung und Wasser* *erschaffen* | Beschwörungsmagie | − |
+| *Nahrung und Wasser erschaffen* | Beschwörungsmagie | − |
 | *Schutzkreis* | Bannmagie | M |
 | *Tageslicht* | Hervorrufungsmagie | − |
 | *Wiederbeleben* | Nekromantie | M |
@@ -1444,7 +1444,7 @@ In diesem Abschnitt wird die Zauberliste des Paladins vorgestellt. Die Zauber si
 
 **Waldläufermerkmale**
 
-| Stufe | Übungsbonus | Klassenmerkmale | Erzfeind | Vorbereitete Zauber | 1 | 2 | 3 | 4 | – Zauberplätze pro Zaubergrad – 5 |
+| Stufe | Übungsbonus | Klassenmerkmale | Erzfeind | Vorbereitete Zauber | – Zauberplätze pro Zaubergrad – 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Erzfeind, Waffenbeherrschung, Zauberwirken | 2 | 2 | 2 | − | − | − | − |
 | 2 | +2 | Geschickte Erkundung, Kampfstil | 2 | 3 | 2 | − | − | − | − |
@@ -1549,7 +1549,7 @@ In diesem Abschnitt wird die Zauberliste des Waldläufers vorgestellt. Die Zaube
 |---|---|---|
 | *Alarm* | Bannmagie | R |
 | *Fesselnder Schlag* | Beschwörungsmagie | K |
-| *Gift und Krankheit* *entdecken* | Erkenntnismagie | K, R |
+| *Gift und Krankheit entdecken* | Erkenntnismagie | K, R |
 | *Gute Beeren* | Beschwörungsmagie | − |
 | *Lange Schritte* | Verwandlungsmagie | − |
 | *Magie entdecken* | Erkenntnismagie | K, R |
@@ -1578,7 +1578,7 @@ In diesem Abschnitt wird die Zauberliste des Waldläufers vorgestellt. Die Zaube
 | *Spurloses Gehen* | Bannmagie | K |
 | *Stille* | Illusionsmagie | K, R |
 | *Tierbote* | Verzauberungsmagie | R |
-| *Tiere oder Pflanzen* *aufspüren* | Erkenntnismagie | R |
+| *Tiere oder Pflanzen aufspüren* | Erkenntnismagie | R |
 | *Windstoß* | Hervorrufungsmagie | K |
 
 **Waldläuferzauber des 3. Grades**
@@ -1606,14 +1606,14 @@ In diesem Abschnitt wird die Zauberliste des Waldläufers vorgestellt. Die Zaube
 | *Kreatur aufspüren* | Erkenntnismagie | K |
 | *Steinhaut* | Verwandlungsmagie | K, M |
 | *Tier beherrschen* | Verzauberungsmagie | K |
-| *Wesen des Waldes* *beschwören* | Beschwörungsmagie | K |
+| *Wesen des Waldes beschwören* | Beschwörungsmagie | K |
 
 **Waldläuferzauber des 5. Grades**
 
 | Zauber | Schule | Besonderheit |
 |---|---|---|
 | *Baumwandeln* | Beschwörungsmagie | K |
-| *Einswerden mit der* *Natur* | Erkenntnismagie | R |
+| *Einswerden mit der Natur* | Erkenntnismagie | R |
 | *Vollständige Genesung* | Bannmagie | M |
 
 ### Waldläufer-Unterklasse: Jäger
@@ -1779,7 +1779,7 @@ Du erhältst ein Epische-Gabe-Talent (siehe „Talente“) oder ein anderes Tale
 
 **Zauberermerkmale**
 
-| Stufe | Übungsbonus | Klassenmerkmale | Zaubereipunkte | Zaubertricks | Vorbereitete Zauber | 1 | 2 | 3 | 4 | 5 | 6 | 7 | – Zauberplätze pro Zaubergrad – 8 | 9 |
+| Stufe | Übungsbonus | Klassenmerkmale | Zaubereipunkte | Zaubertricks | Vorbereitete Zauber | – Zauberplätze pro Zaubergrad – 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Zauberwirken, Intuitive Zauberei | − | 4 | 2 | 2 | − | − | − | − | − | − | − | − |
 | 2 | +2 | Metamagie, Quelle der Magie | 2 | 4 | 4 | 3 | − | − | − | − | − | − | − | − |
@@ -2022,7 +2022,7 @@ In diesem Abschnitt wird die Zauberliste des Zauberers vorgestellt. Die Zauber s
 | *Fleisch zu Stein* | Verwandlungsmagie | K |
 | *Frostsphäre* | Hervorrufungsmagie | − |
 | *Kettenblitz* | Hervorrufungsmagie | − |
-| *Kugel der* *Unverwundbarkeit* | Bannmagie | K |
+| *Kugel der Unverwundbarkeit* | Bannmagie | K |
 | *Massen-Einflüsterung* | Verzauberungsmagie | − |
 | *Sonnenstrahl* | Hervorrufungsmagie | K |
 | *Todeskreis* | Nekromantie | M |
@@ -2050,7 +2050,7 @@ In diesem Abschnitt wird die Zauberliste des Zauberers vorgestellt. Die Zauber s
 | *Halbebene* | Beschwörungsmagie | − |
 | *Monster beherrschen* | Verzauberungsmagie | K |
 | *Sonnenfeuer* | Hervorrufungsmagie | − |
-| *Wort der Macht:* *Betäubung* | Verzauberungsmagie | − |
+| *Wort der Macht: Betäubung* | Verzauberungsmagie | − |
 
 **Zaubererzauber des 9. Grades**
 
@@ -2298,7 +2298,7 @@ In diesem Abschnitt wird die Zauberliste des Hexenmeisters vorgestellt. Die Zaub
 | *Ablenkung* | Illusionsmagie | K |
 | *Ausspähung* | Erkenntnismagie | K, M |
 | *Bindung der Ebenen* | Bannmagie | M |
-| *Kontakt zu anderen* *Ebenen* | Erkenntnismagie | R |
+| *Kontakt zu anderen Ebenen* | Erkenntnismagie | R |
 | *Kreis der Teleportation* | Beschwörungsmagie | M |
 | *Monster festhalten* | Verzauberungsmagie | K |
 | *Traum* | Illusionsmagie | − |
@@ -2329,7 +2329,7 @@ In diesem Abschnitt wird die Zauberliste des Hexenmeisters vorgestellt. Die Zaub
 | *Monster beherrschen* | Verzauberungsmagie | K |
 | *Redegewandtheit* | Verzauberungsmagie | − |
 | *Wirrnis* | Verzauberungsmagie | − |
-| *Wort der Macht:* *Betäubung* | Verzauberungsmagie | − |
+| *Wort der Macht: Betäubung* | Verzauberungsmagie | − |
 
 **Hexenmeisterzauber des 9. Grades**
 
@@ -2383,7 +2383,7 @@ Als Magier erhältst du auf den angegebenen Magierstufen folgende Klassenmerkmal
 
 **Magiermerkmale**
 
-| Stufe | Übungsbonus | Klassenmerkmale | Zaubertricks | Vorbereitete Zauber | 1 | 2 | 3 | 4 | 5 | 6 | 7 | – Zauberplätze pro Zaubergrad – 8 | 9 |
+| Stufe | Übungsbonus | Klassenmerkmale | Zaubertricks | Vorbereitete Zauber | – Zauberplätze pro Zaubergrad – 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | Zauberwirken, Ritual-Adept, Arkane Erholung | 3 | 4 | 2 | − | − | − | − | − | − | − | − |
 | 2 | +2 | Gelehrter | 3 | 5 | 3 | − | − | − | − | − | − | − | − |
@@ -2519,7 +2519,7 @@ In diesem Abschnitt wird die Zauberliste des Magiers vorgestellt. Die Zauber sin
 | *Gegenstand aufspüren* | Erkenntnismagie | K |
 | *Gestalt verändern* | Verwandlungsmagie | K |
 | *Klopfen* | Verwandlungsmagie | − |
-| *Magische Aura des* *Arkanisten* | Illusionsmagie | − |
+| *Magische Aura des Arkanisten* | Illusionsmagie | − |
 | *Magische Waffe* | Verwandlungsmagie | − |
 | *Magischer Mund* | Illusionsmagie | R, M |
 | *Nebelschritt* | Beschwörungsmagie | − |
@@ -2592,7 +2592,7 @@ In diesem Abschnitt wird die Zauberliste des Magiers vorgestellt. Die Zauber sin
 | *Monster bezaubern* | Verzauberungsmagie | − |
 | *Privates Heiligtum* | Bannmagie | − |
 | *Scheingelände* | Illusionsmagie | − |
-| *Schwache Elementare* *beschwören* | Beschwörungsmagie | K |
+| *Schwache Elementare beschwören* | Beschwörungsmagie | K |
 | *Schwarze Tentakel* | Beschwörungsmagie | K |
 | *Stein formen* | Verwandlungsmagie | − |
 | *Steinhaut* | Verwandlungsmagie | K, M |
@@ -2623,7 +2623,7 @@ In diesem Abschnitt wird die Zauberliste des Magiers vorgestellt. Die Zauber sin
 | *Geas* | Verzauberungsmagie | − |
 | *Gegenstände beleben* | Verwandlungsmagie | K |
 | *Kältekegel* | Hervorrufungsmagie | − |
-| *Kontakt zu anderen* *Ebenen* | Erkenntnismagie | R |
+| *Kontakt zu anderen Ebenen* | Erkenntnismagie | R |
 | *Kreis der Teleportation* | Beschwörungsmagie | M |
 | *Monster festhalten* | Verzauberungsmagie | K |
 | *Person beherrschen* | Verzauberungsmagie | K |
@@ -2646,7 +2646,7 @@ In diesem Abschnitt wird die Zauberliste des Magiers vorgestellt. Die Zauber sin
 | *Fleisch zu Stein* | Verwandlungsmagie | K |
 | *Frostsphäre* | Hervorrufungsmagie | − |
 | *Kettenblitz* | Hervorrufungsmagie | − |
-| *Kugel der* *Unverwundbarkeit* | Bannmagie | K |
+| *Kugel der Unverwundbarkeit* | Bannmagie | K |
 | *Magisches Gefäß* | Nekromantie | M |
 | *Massen-Einflüsterung* | Verzauberungsmagie | − |
 | *Notfall* | Bannmagie | M |
@@ -2694,7 +2694,7 @@ In diesem Abschnitt wird die Zauberliste des Magiers vorgestellt. Die Zauber sin
 | *Sonnenfeuer* | Hervorrufungsmagie | − |
 | *Wetterkontrolle* | Verwandlungsmagie | K |
 | *Wirrnis* | Verzauberungsmagie | − |
-| *Wort der Macht:* *Betäubung* | Verzauberungsmagie | − |
+| *Wort der Macht: Betäubung* | Verzauberungsmagie | − |
 
 **Magierzauber des 9. Grades**
 

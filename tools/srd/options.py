@@ -253,8 +253,7 @@ def traits_table(lines):
     rows, previous = [], None
     for line in lines:
         edge = left[(line.page, line.col)] + VALUE_COLUMN
-        label = pdf.join_spans([s for s in line.spans if s.x0 < edge and s.text.strip()])
-        value = pdf.join_spans([s for s in line.spans if s.x0 >= edge and s.text.strip()])
+        label, value = pdf.row_cells([line], [edge])
         near = previous is not None and (previous.page, previous.col) == (line.page, line.col) \
             and line.y - previous.y < ROW_GAP
         if label and not (rows and near):

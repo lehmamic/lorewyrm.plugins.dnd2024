@@ -12,16 +12,16 @@ Die meisten zauberwirkenden Monster ändern ihre Liste vorbereiteter Zauber nich
 
 **Vorbereiten von Zaubern nach Klasse**
 
-| Klasse Ändern beim ... | Anzahl der Zauber |
-|---|---|
-| Barde Stufenaufstieg | Einer |
-| Druide Beenden einer langen Rast | Alle |
-| Hexenmeister Stufenaufstieg | Einer |
-| Kleriker Beenden einer langen Rast | Alle |
-| Magier Beenden einer langen Rast | Alle |
-| Paladin Beenden einer langen Rast | Einer |
-| Waldläufer Beenden einer langen Rast | Einer |
-| Zauberer Stufenaufstieg | Einer |
+| Klasse | Ändern beim ... | Anzahl der Zauber |
+|---|---|---|
+| Barde | Stufenaufstieg | Einer |
+| Druide | Beenden einer langen Rast | Alle |
+| Hexenmeister | Stufenaufstieg | Einer |
+| Kleriker | Beenden einer langen Rast | Alle |
+| Magier | Beenden einer langen Rast | Alle |
+| Paladin | Beenden einer langen Rast | Einer |
+| Waldläufer | Beenden einer langen Rast | Einer |
+| Zauberer | Stufenaufstieg | Einer |
 
 ### Stets vorbereitete Zauber
 
@@ -41,9 +41,7 @@ Jeder Zauber hat einen Grad von 0 bis 9, der in der Zauberbeschreibung verzeic
 
 #### Zauberplätze
 
-Zauberei ist anstrengend, weshalb ein Zauberwirker nur eine bestimmte Anzahl von Zaubern ab dem 1. Grad wirken kann, bevor er rasten muss.
-
-Das magische Potenzial eines Zauberwirkers wird durch seine Zauberplätze repräsentiert. Jede zauberwirkende Klasse hat eine begrenzte Anzahl von Zauberplätzen mit bestimmten Zaubergraden. Beispiel: Ein Magier der 3. Stufe hat vier Zauberplätze des 1. Grades und zwei Zauberplätze des 2. Grades.
+Zauberei ist anstrengend, weshalb ein Zauberwirker nur eine bestimmte Anzahl von Zaubern ab dem 1. Grad wirken kann, bevor er rasten muss. Das magische Potenzial eines Zauberwirkers wird durch seine Zauberplätze repräsentiert. Jede zauberwirkende Klasse hat eine begrenzte Anzahl von Zauberplätzen mit bestimmten Zaubergraden. Beispiel: Ein Magier der 3. Stufe hat vier Zauberplätze des 1. Grades und zwei Zauberplätze des 2. Grades.
 
 Wenn du einen Zauber wirkst, verbrauchst du einen Zauberplatz, dessen Grad mindestens dem des Zaubers entspricht. Du „füllst“ den Platz sozusagen mit dem Zauber. Stell dir einen Zauberplatz als einen Aktenordner einer bestimmten Dicke vor – Zauber des 1. Grades brauchen nicht so einen dicken Aktenordner wie Zauber höherer Grade. Dabei passen Zauber des 1. Grades natürlich auch in einen dickeren Ordner. Zauber des 2. Grades passen hingegen nur in Aktenordner ab dem 2. Grad. Wenn ein Magier der 3. Stufe also *Magisches Geschoss* wirkt – einen Zauber des 1. Grades –, dann verbraucht er einen seiner vier Zauberplätze des 1. Grades, sodass ihm noch drei verbleiben.
 
@@ -55,9 +53,7 @@ Es gibt mehrere Möglichkeiten, einen Zauber zu wirken, ohne einen Zauberplatz z
 
 **Zaubertricks:** Ein Zaubertrick wird gewirkt, ohne einen Zauberplatz zu verbrauchen.
 
-**Rituale:** Bestimmte Zauber sind beim Eintrag Zeitaufwand als Rituale gekennzeichnet. Diese Zauber können entweder nach den üblichen Regeln zum Zauberwirken oder als Rituale gewirkt werden. Das Wirken der Ritualversion eines Zaubers dauert zwar zehn Minuten länger als üblich, verbraucht aber keinen Zauberplatz.
-
-Um einen Zauber als Ritual zu wirken, muss der Zauberwirker ihn vorbereitet haben.
+**Rituale:** Bestimmte Zauber sind beim Eintrag Zeitaufwand als Rituale gekennzeichnet. Diese Zauber können entweder nach den üblichen Regeln zum Zauberwirken oder als Rituale gewirkt werden. Das Wirken der Ritualversion eines Zaubers dauert zwar zehn Minuten länger als üblich, verbraucht aber keinen Zauberplatz. Um einen Zauber als Ritual zu wirken, muss der Zauberwirker ihn vorbereitet haben.
 
 **Spezialfähigkeiten:** Manche Charaktere und Monster haben Spezialfähigkeiten, die es ihnen erlauben, bestimmte Zauber zu wirken, ohne Zauberplätze verbrauchen zu müssen. Dieses Zauberwirken wird stattdessen anderweitig eingeschränkt, weil du den Zauber zum Beispiel nur begrenzt oft am Tag wirken kannst.
 
@@ -146,9 +142,7 @@ Die Wirkungsdauer eines Zaubers gibt an, wie lange dessen Effekt nach dem Wirken
 
 **Unmittelbar:** Eine unmittelbare Wirkungsdauer bedeutet, dass die Magie des Zaubers für einen Moment auftritt und dann verschwindet.
 
-**Zeitspanne:** Eine Wirkungsdauer in Form einer Zeitspanne gibt an, wie lange der Zauber in Runden, Minuten, Stunden oder ähnlich anhält.
-
-Beispielsweise könnte der Eintrag für die Wirkungsdauer „1 Minute“ lauten. In diesem Fall endet der Zauber, sobald eine Minute vergangen ist. Während ein Zauber mit Zeitspanne andauert, nachdem du ihn gewirkt hast, kannst du ihn verwerfen (keine Aktion erforderlich), sofern du nicht kampfunfähig bist.
+**Zeitspanne:** Eine Wirkungsdauer in Form einer Zeitspanne gibt an, wie lange der Zauber in Runden, Minuten, Stunden oder ähnlich anhält. Beispielsweise könnte der Eintrag für die Wirkungsdauer „1 Minute“ lauten. In diesem Fall endet der Zauber, sobald eine Minute vergangen ist. Während ein Zauber mit Zeitspanne andauert, nachdem du ihn gewirkt hast, kannst du ihn verwerfen (keine Aktion erforderlich), sofern du nicht kampfunfähig bist.
 
 ### Effekte
 
@@ -182,13 +176,13 @@ Bei manchen Zaubersprüchen muss der Wirker einen Angriffswurf ausführen, um fe
 
 **Zauberangriff-Modifikator** = dein Übungsbonus + dein Zauberwirken-Attributsmodifikator
 
-#### Einen wirkenden Zauber identifizieren
-
-Du kannst versuchen, einen nicht unmittelbar wirkenden Zauber während seiner Wirkungsdauer anhand seiner beobachtbaren Effekte zu identifizieren. Dazu musst du die Studieren-Aktion ausführen und einen SG-15-Intelligenzwurf (Arkane Kunde) bestehen.
-
 #### Zaubereffekte kombinieren
 
 Die Effekte verschiedener Zauber addieren sich, wenn sich die Wirkungsdauern der Zauber überschneiden. Die Effekte des gleichen Zaubers, der mehrmals gewirkt wird, addieren sich hingegen nicht. Stattdessen wird der stärkste Effekt – beispielsweise der höchste Bonus – der Zauber angewendet, solange sich deren Wirkungsdauern überschneiden. Oder es gilt der neueste Effekt, falls die Effekte gleich stark sind und sich die Wirkungsdauern überschneiden. Wirken beispielsweise zwei Kleriker *Segnen* auf dasselbe Ziel, so erhält dieses den Vorzug des Zaubers nur einmal. Es erhält keine zwei Bonuswürfel. Der Effekt bleibt jedoch bestehen, bis die Wirkungsdauer des zweiten Zaubers *Segnen* endet.
+
+#### Einen wirkenden Zauber identifizieren
+
+Du kannst versuchen, einen nicht unmittelbar wirkenden Zauber während seiner Wirkungsdauer anhand seiner beobachtbaren Effekte zu identifizieren. Dazu musst du die Studieren-Aktion ausführen und einen SG-15-Intelligenzwurf (Arkane Kunde) bestehen.
 
 ## Beschreibungen der Zauber: A–C {#spell-descriptions-a-c}
 

@@ -65,7 +65,7 @@ Wenn ein Charakter zwei Tränke mischt, würfle anhand der Tabelle „Mischbarke
 | 26–35 | Beide Tränke wirken, aber ihre numerischen Effekte und ihre Wirkungsdauern sind halbiert. Wenn ein Trank weder einen numerischen Effekt noch eine Wirkungsdauer hat, verliert er stattdessen seinen Effekt. |
 | 36–90 | Beide Tränke wirken normal. |
 | 91–99 | Beide Tränke wirken, aber die numerischen Effekte und die Wirkungsdauer eines der Tränke ist verdoppelt. Wenn kein Trank auf diese Art verdoppelt werden kann, wirken beide normal. |
-| 100 | Nur ein Trank wirkt, doch sein Effekt ist dauerhaft. Wähle dazu den einfachsten oder den spannendsten Effekt aus. Beispiel: Ein *Heiltrank* könnte das Trefferpunktemaximum um 2W4+2 erhöhen, oder ein *Trank der* *Unsichtbarkeit* könnte dauerhaft unsichtbar machen. Nach deinem Ermessen könnte der Zauber *Magie bannen* oder ähnlicher Magie den dauerhaften Effekt beenden. |
+| 100 | Nur ein Trank wirkt, doch sein Effekt ist dauerhaft. Wähle dazu den einfachsten oder den spannendsten Effekt aus. Beispiel: Ein *Heiltrank* könnte das Trefferpunktemaximum um 2W4+2 erhöhen, oder ein *Trank der Unsichtbarkeit* könnte dauerhaft unsichtbar machen. Nach deinem Ermessen könnte der Zauber *Magie bannen* oder ähnlicher Magie den dauerhaften Effekt beenden. |
 
 ### Waffen
 
@@ -113,12 +113,6 @@ Gewöhnliche magische Gegenstände können meist in Dörfern oder Städten gekau
 
 Wenn zu einem magischen Gegenstand ein Gegenstand gehört, der laut „Ausrüstung“ einen Kaufpreis hat (beispielsweise eine Waffe oder eine Rüstung), füge dem Wert des magischen Gegenstands diese Kosten hinzu. Beispiel: *Rüstung +1* (Ritterrüstung) hat einen Wert von 5.500 GM. Dies ist die Summe des Werts eines selten magischen Gegenstands (4.000 GM) und der Kosten für eine Ritterrüstung (1.500 GM).
 
-| *Halbiere den Wert für alle Verbrauchsgegenstände außer |
-|---|
-| Zauberschriftrollen. Der Wert einer Zauberschriftrolle ist das Doppelte |
-| der Kosten zum Erstellen der Schriftrolle (wie unter „Ausrüstung“ |
-| im Abschnitt „Zauberschriftrollen verfassen“ angegeben). |
-
 **Seltenheit und Wert magischer Gegenstände**
 
 | Seltenheit | Wert* | Seltenheit | Wert* |
@@ -126,6 +120,8 @@ Wenn zu einem magischen Gegenstand ein Gegenstand gehört, der laut „Ausrüstu
 | Gewöhnlich | 100 GM | Sehr selten | 40.000 GM |
 | Ungewöhnlich | 400 GM | Legendär | 200.000 GM |
 | Selten | 4.000 GM | Artefakt | Unbezahlbar |
+
+\*Halbiere den Wert für alle Verbrauchsgegenstände außer *Zauberschriftrollen*. Der Wert einer *Zauberschriftrolle* ist das Doppelte der Kosten zum Erstellen der Schriftrolle (wie unter „Ausrüstung“ im Abschnitt „Zauberschriftrollen verfassen“ angegeben).
 
 ## Einen magischen Gegenstand aktivieren {#activating-a-magic-item}
 
@@ -207,14 +203,6 @@ Das Herstellen eines magischen Gegenstands kostet je nach Seltenheit des Gegenst
 
 Wenn zu einem magischen Gegenstand ein Gegenstand gehört, der einen Kaufpreis hat (beispielsweise eine Waffe oder eine Rüstung), musst du die gesamten Kosten zahlen – oder diesen Gegenstand entsprechend den Regeln unter „Ausrüstung“ herstellen. Beispiel: Um eine *Rüstung +1* (Ritterrüstung) herzustellen, musst du entweder 3.500 GM zahlen oder aber 2.000 GM zahlen und die Rüstung herstellen.
 
-| *Dauer und Kosten sind bei Verbrauchsgegenständen halbiert. |
-|---|
-
-Ausnahme: *Zauberschriftrollen*. Bei diesen sind Dauer und Kosten
-
-| unter „Ausrüstung“ angegeben. |
-|---|
-
 **Herstellen magischer Gegenstände: Dauer und Kosten**
 
 | Seltenheit des Gegenstands | Dauer* | Kosten* |
@@ -224,6 +212,8 @@ Ausnahme: *Zauberschriftrollen*. Bei diesen sind Dauer und Kosten
 | Selten | 50 Tage | 2.000 GM |
 | Sehr selten | 125 Tage | 20.000 GM |
 | Legendär | 250 Tage | 100.000 GM |
+
+\*Dauer und Kosten sind bei Verbrauchsgegenständen halbiert. Ausnahme: *Zauberschriftrollen*. Bei diesen sind Dauer und Kosten unter „Ausrüstung“ angegeben.
 
 ## Intelligente magische Gegenstände {#sentient-magic-items}
 
@@ -239,9 +229,7 @@ Wenn du einen intelligenten magischen Gegenstand erstellst, erschaffst du dessen
 
 #### Fähigkeiten
 
-Ein intelligenter magischer Gegenstand hat Intelligenz-, Weisheits- und Charismawerte.
-
-Wähle die Attributswerte des Gegenstands aus oder ermittle sie zufällig wie folgt: Würfle für jedes Attribut mit 4W6, ignoriere den Würfel mit dem niedrigsten Ergebnis und addiere die übrigen drei.
+Ein intelligenter magischer Gegenstand hat Intelligenz-, Weisheits- und Charismawerte. Wähle die Attributswerte des Gegenstands aus oder ermittle sie zufällig wie folgt: Würfle für jedes Attribut mit 4W6, ignoriere den Würfel mit dem niedrigsten Ergebnis und addiere die übrigen drei.
 
 #### Gesinnung
 
@@ -261,13 +249,13 @@ Du kannst einem intelligenten Gegenstand ein Ziel geben, das er verfolgt – ge
 
 **Gesinnung intelligenter magischer Gegenstände**
 
-| 1W100 Gesinnung | 1W100 Gesinnung |
-|---|---|
-| 1–15 Rechtschaffen gut | 74–85 Chaotisch neutral |
-| 16–35 Neutral gut | 86–89 Rechtschaffen böse |
-| 36–50 Chaotisch gut | 90–96 Neutral böse |
-| 51–63 Rechtschaffen neutral | 97–100 Chaotisch böse |
-| 64–73 Neutral |  |
+| 1W100 | Gesinnung | 1W100 | Gesinnung |
+|---|---|---|---|
+| 1–15 | Rechtschaffen gut | 74–85 | Chaotisch neutral |
+| 16–35 | Neutral gut | 86–89 | Rechtschaffen böse |
+| 36–50 | Chaotisch gut | 90–96 | Neutral böse |
+| 51–63 | Rechtschaffen neutral | 97–100 | Chaotisch böse |
+| 64–73 | Neutral |  |  |
 
 **Kommunikation intelligenter magischer Gegenstände**
 
@@ -290,16 +278,16 @@ Du kannst einem intelligenten Gegenstand ein Ziel geben, das er verfolgt – ge
 
 | 1W10 | Besonderes Ziel |
 |---|---|
-| 1 | Gesinnung: Der Gegenstand will alle mit entgegengesetzter Gesinnung besiegen oder zerstören. Ein solcher Gegenstand ist niemals neutral. |
-| 2 | Verderben: Der Gegenstand will Kreaturen eines bestimmten Typs schaden oder sie zerstören, beispielsweise Konstrukte, Unholde oder Untote. |
-| 3 | Schöpfersucher: Der Gegenstand sucht seinen Schöpfer und will begreifen, warum er erschaffen wurde. |
-| 4 | Schicksalssucher: Der Gegenstand glaubt, dass sein Träger und er bei künftigen Ereignissen eine Schlüsselrolle spielen. |
-| 5 | Zerstörer: Der Gegenstand giert nach Zerstörung und stachelt seinen Träger zu mutwilligen Kämpfen an. |
-| 6 | Ruhmsucher: Der Gegenstand will als großartigster magischer Gegenstand der Welt anerkannt werden, damit sein Träger berühmt oder berüchtigt wird. |
-| 7 | Wissenssucher: Der Gegenstand giert nach Wissen oder ist entschlossen, ein Rätsel zu lösen, ein Geheimnis zu erfahren oder eine kryptische Prophezeiung zu entschleiern. |
-| 8 | Beschützer: Der Gegenstand will eine bestimmte Art von Kreaturen verteidigen, zum Beispiel Elfen oder Werwölfe. |
-| 9 | Seelenverwandten-Sucher: Der Gegenstand sucht nach einem anderen intelligenten magischen Gegenstand, vielleicht nach einem, der wie er ist. |
-| 10 | Tempelritter: Der Gegenstand will die Diener und Interessen einer bestimmten Gottheit verteidigen. |
+| 1 | **Gesinnung:** Der Gegenstand will alle mit entgegengesetzter Gesinnung besiegen oder zerstören. Ein solcher Gegenstand ist niemals neutral. |
+| 2 | **Verderben:** Der Gegenstand will Kreaturen eines bestimmten Typs schaden oder sie zerstören, beispielsweise Konstrukte, Unholde oder Untote. |
+| 3 | **Schöpfersucher:** Der Gegenstand sucht seinen Schöpfer und will begreifen, warum er erschaffen wurde. |
+| 4 | **Schicksalssucher:** Der Gegenstand glaubt, dass sein Träger und er bei künftigen Ereignissen eine Schlüsselrolle spielen. |
+| 5 | **Zerstörer:** Der Gegenstand giert nach Zerstörung und stachelt seinen Träger zu mutwilligen Kämpfen an. |
+| 6 | **Ruhmsucher:** Der Gegenstand will als großartigster magischer Gegenstand der Welt anerkannt werden, damit sein Träger berühmt oder berüchtigt wird. |
+| 7 | **Wissenssucher:** Der Gegenstand giert nach Wissen oder ist entschlossen, ein Rätsel zu lösen, ein Geheimnis zu erfahren oder eine kryptische Prophezeiung zu entschleiern. |
+| 8 | **Beschützer:** Der Gegenstand will eine bestimmte Art von Kreaturen verteidigen, zum Beispiel Elfen oder Werwölfe. |
+| 9 | **Seelenverwandten-Sucher:** Der Gegenstand sucht nach einem anderen intelligenten magischen Gegenstand, vielleicht nach einem, der wie er ist. |
+| 10 | **Tempelritter:** Der Gegenstand will die Diener und Interessen einer bestimmten Gottheit verteidigen. |
 
 #### Konflikt
 
@@ -313,12 +301,11 @@ Wenn die Handlungen des Trägers der Gesinnung oder dem Ziel des intelligenten G
 
 **Zeit für Veränderung:** Der Gegenstand verlangt, an jemand anderen weitergegeben zu werden.
 
-Weigert sich der Träger, die Forderungen des Gegenstands zu erfüllen, so hat der Gegenstand die folgenden Möglichkeiten:
+Weigert sich der Träger, die Forderungen des Gegenstands zu erfüllen, so hat der Gegenstand die folgenden Möglichkeiten:
+
 - Er macht es seinem Träger unmöglich, sich auf ihn einzustimmen.
 - Er unterdrückt mindestens eine seiner aktivierten Eigenschaften.
-- Er versucht, die Kontrolle über seinen Träger zu übernehmen, woraufhin dieser einen Charismarettungswurf (SG 12 plus Charismamodifikator des Gegenstands) ausführt. Misslingt der Wurf, so ist der Träger 1W12 Stunden lang bezaubert.
-
-Wenn er auf diese Art bezaubert ist, muss er versuchen, die Befehle des Gegenstands auszuführen. Wenn der Träger Schaden erleidet, wiederholt er den Rettungswurf. Bei einem Erfolg endet der Effekt bei ihm. Unabhängig davon, ob der Gegenstand seinen Träger kontrollieren kann oder nicht, kann er diese Kraft erst ab dem nächsten Morgengrauen erneut verwenden.
+- Er versucht, die Kontrolle über seinen Träger zu übernehmen, woraufhin dieser einen Charismarettungswurf (SG 12 plus Charismamodifikator des Gegenstands) ausführt. Misslingt der Wurf, so ist der Träger 1W12 Stunden lang bezaubert. Wenn er auf diese Art bezaubert ist, muss er versuchen, die Befehle des Gegenstands auszuführen. Wenn der Träger Schaden erleidet, wiederholt er den Rettungswurf. Bei einem Erfolg endet der Effekt bei ihm. Unabhängig davon, ob der Gegenstand seinen Träger kontrollieren kann oder nicht, kann er diese Kraft erst ab dem nächsten Morgengrauen erneut verwenden.
 
 ## Magische Gegenstände A–Z: A–G {#magic-items-a-z-a-g}
 

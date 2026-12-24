@@ -26,6 +26,8 @@ SPLIT_FEATS = {'Magic Initiate': ('cleric', 'druid', 'wizard')}
 ENTRY_ID = re.compile(r'^dnd-2024:[a-z0-9-]+:[a-z0-9-]+$')
 REFERENCE = re.compile(r'dnd-2024:[a-z0-9-]+:[^\s"\'#:,;)\]]+')
 BROKEN_WORD = re.compile('[\u00ad\u2011]')
+# The rules drawn left and right of a table head that spans columns. A single dash is an empty cell.
+DRAWN_RULE = re.compile('—{2,}')
 TOKEN = re.compile(r'\d+(?:[.,]\d+)*|[^\W\d_]+|\S')
 ABILITIES = {'en': ('Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha'), 'de': ('Stä', 'Ges', 'Kon', 'Int', 'Wei', 'Cha')}
 ABILITY_KEYS = ('str', 'dex', 'con', 'int', 'wis', 'cha')
@@ -155,10 +157,10 @@ def tokens(markdown):
     """(words and signs of the running text in order, those of all table cells as a bag), without Markdown."""
     prose, table = [], Counter()
     for line in unicodedata.normalize('NFC', markdown).split('\n'):
-        line = line.strip().replace('*', '')
+        line = re.sub(r'\\?\*', '', line.strip())
         if line.startswith('|'):
             if not re.fullmatch(r'[|:\s-]+', line):
-                table.update(TOKEN.findall(line.replace('|', ' ')))
+                table.update(TOKEN.findall(DRAWN_RULE.sub(' ', line.replace('|', ' '))))
         else:
             prose += TOKEN.findall(re.sub(r'^(?:#{1,6}|-)\s+', '', line).replace('•', ' '))
     return prose, table

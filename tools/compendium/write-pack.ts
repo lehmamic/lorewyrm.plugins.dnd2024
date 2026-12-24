@@ -11,6 +11,7 @@ import type {
 } from '@lorewyrm/plugin-api';
 
 import { srdBook } from './book.ts';
+import { parseAliases } from './book-links.ts';
 import { parseChapter } from './book-source.ts';
 import type { BookLocale, SourceChapter } from './book-source.ts';
 
@@ -68,7 +69,14 @@ const pack = compendiumPack({
   version: read<PluginManifest>('manifest.json').version,
   attribution: read<PluginPack>('pack.json').attribution!.en,
   entries,
-  books: [srdBook({ source: srd, chapters: { en: chapters('en'), de: chapters('de') }, entries })],
+  books: [
+    srdBook({
+      source: srd,
+      chapters: { en: chapters('en'), de: chapters('de') },
+      entries,
+      aliases: parseAliases(read('srd/book/aliases.json')),
+    }),
+  ],
 });
 
 const folder = join(root, 'compendium', pack.manifest.id);

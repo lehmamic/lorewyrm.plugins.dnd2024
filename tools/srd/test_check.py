@@ -225,6 +225,24 @@ class Files(unittest.TestCase):
         self.assertEqual(subjects(check.check_checksums(self.root)), ['srd/sources/de/a.pdf'])
 
 
+class Words(unittest.TestCase):
+    def test_an_escaped_footnote_mark_is_the_mark(self):
+        self.assertEqual(check.tokens('\\*Ask first.'), check.tokens('*Ask first.'))
+
+    def test_the_rules_drawn_beside_a_spanning_head_are_no_words(self):
+        plain = check.tokens('| Moss per Level | — |')
+        self.assertEqual(check.tokens('| ——Moss per Level—— | — |'), plain)
+        self.assertEqual(check.tokens('| ———Moss per Level ——— | — |'), plain)
+
+    def test_a_single_dash_is_an_empty_cell(self):
+        self.assertIsNotNone(check.difference('| Moss | |', '| Moss | — |'))
+
+    def test_a_word_in_a_table_cell(self):
+        for changed in ('| Moss | Dry |', '| Moss | |', '| Moss | Wet wet |'):
+            with self.subTest(changed):
+                self.assertIsNotNone(check.difference(changed, '| Moss | Wet |'))
+
+
 class Exceptions(unittest.TestCase):
     problem = Problem('text', 'dnd-2024:rule:moss', 'en', 'differs', 'a', '')
     pinned = "- {check: text, entry: 'dnd-2024:rule:moss', lang: en, reason: r, extra: a, missing: ''}"

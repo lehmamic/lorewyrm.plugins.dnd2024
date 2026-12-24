@@ -8,15 +8,11 @@ Die wichtigsten Details zu deinem Charakter hältst du auf einem Charakterbogen 
 
 Dies sind die Schritte zum Erstellen eines Charakters – sie werden weiter unten jeweils ausführlich beschrieben:
 
-**1. Klasse auswählen:** Jeder Abenteurer gehört einer bestimmten Klasse an. Diese Klasse beschreibt allgemein den Beruf, die besonderen Talente und die bevorzugten Taktiken eines Charakters.
-
-**2. Herkunft bestimmen:** Die Herkunft eines Charakters umfasst zwei Elemente: Hintergrund und Spezies. Wie hat der Charakter die Jahre bis zu seinem Abenteurerleben verbracht? Wer sind die Vorfahren des Charakters? Du kannst auch die Sprachen deines Charakters auswählen.
-
-**3. Attributswerte festlegen:** Vieles von dem, was dein Charakter im Spiel tut, hängt von seinen sechs Attributen ab.
-
-**4. Gesinnung auswählen:** Die Gesinnung ist Ausdruck des moralischen Kompasses deines Charakters.
-
-**5. Details ausarbeiten:** Trage auf Basis deiner Entscheidungen die verbleibenden Details ein.
+1. **Klasse auswählen:** Jeder Abenteurer gehört einer bestimmten Klasse an. Diese Klasse beschreibt allgemein den Beruf, die besonderen Talente und die bevorzugten Taktiken eines Charakters.
+2. **Herkunft bestimmen:** Die Herkunft eines Charakters umfasst zwei Elemente: Hintergrund und Spezies. Wie hat der Charakter die Jahre bis zu seinem Abenteurerleben verbracht? Wer sind die Vorfahren des Charakters? Du kannst auch die Sprachen deines Charakters auswählen.
+3. **Attributswerte festlegen:** Vieles von dem, was dein Charakter im Spiel tut, hängt von seinen sechs Attributen ab.
+4. **Gesinnung auswählen:** Die Gesinnung ist Ausdruck des moralischen Kompasses deines Charakters.
+5. **Details ausarbeiten:** Trage auf Basis deiner Entscheidungen die verbleibenden Details ein.
 
 ### Schritt 1: Klasse auswählen
 
@@ -97,13 +93,12 @@ Größe und Bewegungsrate deines Charakters werden von seiner Spezies bestimmt. 
 #### Vergangenheit und Gegenwart erfinden
 
 Lass dich von Hintergrund und Spezies deines Charakters inspirieren, um dir eine Vergangenheit für ihn auszudenken. Diese Vergangenheit des Charakters beeinflusst auch seine Gegenwart. Überlege dir dementsprechend Antworten auf folgende Fragen an deinen Charakter:
+
 - Wer hat dich aufgezogen?
 - Wer war dein liebster Kindheitsfreund?
 - Bist du mit einem Haustier aufgewachsen?
 - Hast du dich je verliebt? Wenn ja, in wen?
-- Bist du je einer Organisation wie einer Gilde oder einer religiösen Gemeinschaft beigetreten?
-
-Wenn ja, bist du dort noch Mitglied?
+- Bist du je einer Organisation wie einer Gilde oder einer religiösen Gemeinschaft beigetreten? Wenn ja, bist du dort noch Mitglied?
 - Welche Elemente deiner Vergangenheit inspirieren dich, jetzt auf Abenteuersuche zu gehen?
 
 #### Sprachen auswählen
@@ -113,11 +108,6 @@ Dein Charakter kennt mindestens drei Sprachen: Die Gemeinsprache plus zwei Sprac
 In der Tabelle „Standardsprachen“ sind Sprachen aufgeführt, die in der Kampagnenwelt weit verbreitet sind. Jeder Spielercharakter kennt die Gemeinsprache. Die anderen Standardsprachen stammen von den ersten Mitgliedern der bekanntesten Spezies in der Kampagnenwelt. Sie haben sich seither weit verbreitet.
 
 In der Tabelle „Seltene Sprachen“ sind Sprachen aufgeführt, die entweder geheim sind oder von anderen Existenzebenen stammen und daher in den Welten der materiellen Ebene weniger bekannt sind. Manche Merkmale lassen einen Charakter eine seltene Sprache erlernen.
-
-| *Urtümlich umfasst die Dialekte Aqual, Aural, Ignal und Terral. |
-|---|
-| Kreaturen, die einen dieser Dialekte sprechen, können mit |
-| Kreaturen kommunizieren, die einen anderen sprechen. |
 
 **Standardsprachen**
 
@@ -143,6 +133,8 @@ In der Tabelle „Seltene Sprachen“ sind Sprachen aufgeführt, die entweder ge
 | Diebessprache | Tiefensprache |
 | Druidisch | Urtümlich* |
 | Gemeinsprache der Unterreiche |  |
+
+\*Urtümlich umfasst die Dialekte Aqual, Aural, Ignal und Terral. Kreaturen, die einen dieser Dialekte sprechen, können mit Kreaturen kommunizieren, die einen anderen sprechen.
 
 ### Schritt 3: Attributswerte
 
@@ -270,6 +262,15 @@ Schließe alle Modifikatoren ein, die für deine Weisheitswürfe (Wahrnehmung) g
 
 ***Trefferpunkte:*** Deine Klasse und dein Konstitutionsmodifikator bestimmen dein Trefferpunktemaximum auf der 1. Stufe, wie in der Tabelle „Trefferpunkte auf der 1. Stufe nach Klasse“ dargestellt.
 
+**Trefferpunkte auf der 1. Stufe nach Klasse**
+
+| Klasse | Trefferpunktemaximum |
+|---|---|
+| Barbar | 12 + KON-Modifikator |
+| Kämpfer, Paladin oder Waldläufer | 10 + GES-Modifikator |
+| Barde, Druide, Hexenmeister, Kleriker, Mönch oder Schurke | 8 + KON-Modifikator |
+| Magier, Zauberer | 6 + KON-Modifikator |
+
 Auf dem Charakterbogen ist Platz zum Notieren deiner aktuellen Trefferpunkte, wenn du Schaden erleidest, sowie für alle temporären Trefferpunkte, die du vielleicht erhältst. Auch deine Todesrettungswürfe kannst du notieren.
 
 ***Trefferpunktewürfel:*** In der Beschreibung deiner Klasse erfährst du die Art der Trefferpunktewürfel deines Charakters (kurz „Trefferwürfel“). Notiere die Art auf deinem Charakterbogen. Auf der 1. Stufe hat dein Charakter einen Trefferwürfel. Du kannst während einer kurzen Rast Trefferwürfel verbrauchen, um Trefferpunkte zurückzuerhalten. Auf deinem Charakterbogen ist auch Platz, um zu notieren, wie viele Trefferwürfel du verbraucht hast.
@@ -280,22 +281,21 @@ Auf dem Charakterbogen ist Platz zum Notieren deiner aktuellen Trefferpunkte, we
 
 ***Angriffe:*** Notiere deine Startwaffen im Abschnitt des Charakterbogens für Waffen und Zaubertricks, die Schaden bewirken. Der Angriffswurf-Bonus einer Waffe, mit der du Übung hast, ist einer der folgenden, sofern bei den Waffeneigenschaften nicht anders angegeben:
 
-**Nahkampfangriffsbonus** = Stärkemodifikator + Übungsbonus **Fernkampfangriffsbonus** = Geschicklichkeitsmodifikator + Übungsbonus Sieh den Schaden und die Eigenschaften deiner Waffen unter „Ausrüstung“ nach. Du fügst denselben Attributsmodifikator hinzu, den du bei Angriffen mit einer Waffe deinen Schadenswürfen mit dieser Waffe hinzufügst.
+**Nahkampfangriffsbonus** = Stärkemodifikator + Übungsbonus
+
+**Fernkampfangriffsbonus** = Geschicklichkeitsmodifikator + Übungsbonus
+
+Sieh den Schaden und die Eigenschaften deiner Waffen unter „Ausrüstung“ nach. Du fügst denselben Attributsmodifikator hinzu, den du bei Angriffen mit einer Waffe deinen Schadenswürfen mit dieser Waffe hinzufügst.
 
 ***Zauberwirken:*** Notiere sowohl den Rettungswurf-SG für deine Zauber als auch den Angriffsbonus für Angriffe, die du mit ihnen ausführst. Nutze dazu diese Formeln:
 
-**Zauberrettungswurf-SG** = 8 + Zauberwirken-Attributsmodifikator + Übungsbonus **Zauberangriffsbonus** = Zauberwirken-Attributsmodifikator + Übungsbonus Dein Zauberwirken-Attributsmodifikator für einen Zauber wird durch das Merkmal bestimmt, das dir das Wirken des Zaubers ermöglicht.
+**Zauberrettungswurf-SG** = 8 + Zauberwirken-Attributsmodifikator + Übungsbonus
+
+**Zauberangriffsbonus** = Zauberwirken-Attributsmodifikator + Übungsbonus
+
+Dein Zauberwirken-Attributsmodifikator für einen Zauber wird durch das Merkmal bestimmt, das dir das Wirken des Zaubers ermöglicht.
 
 ***Zauberplätze, Zaubertricks und vorbereitete Zauber:*** Wenn deine Klasse dir das Zauberwirken- oder Paktmagie-Merkmal gibt, zeigt dir die Tabelle „Klassenmerkmale“ für deine Klasse die Anzahl von Zauberplätzen, die du verfügbar hast, die Anzahl von Zaubertricks, die du kennst, und die Anzahl von Zaubern, die du vorbereiten kannst. Wähle deine Zaubertricks und vorbereiteten Zauber aus und notiere sie – mit deiner Anzahl von Zauberplätzen – auf deinem Charakterbogen.
-
-**Trefferpunkte auf der 1. Stufe nach Klasse**
-
-| Klasse | Trefferpunktemaximum |
-|---|---|
-| Barbar | 12 + KON-Modifikator |
-| Kämpfer, Paladin oder Waldläufer | 10 + GES-Modifikator |
-| Barde, Druide, Hexenmeister, Kleriker, Mönch oder Schurke | 8 + KON-Modifikator |
-| Magier, Zauberer | 6 + KON-Modifikator |
 
 ## Stufenaufstiege {#level-advancement}
 
@@ -332,21 +332,11 @@ In der Charakteraufstiegstabelle ist aufgeführt, wie viele EP für Stufenaufsti
 
 Wenn du die nächste Stufe erreichst, führe diese Schritte aus:
 
-**1. Klasse auswählen:** Die meisten Charaktere steigen in derselben Klasse um eine Stufe auf.
-
-Du kannst aber auch beschließen, in einer anderen Klasse um eine Stufe aufzusteigen.
-
-Verwende dazu die Regeln im Abschnitt „Klassenkombinationen“.
-
-**2. Trefferpunkte und Trefferpunktewürfel anpassen:** Bei jedem Stufenaufstieg erhältst du einen zusätzlichen Trefferwürfel. Würfle mit diesem Würfel, füge dem Ergebnis deinen Konstitutionsmodifikator hinzu und addiere die Summe (mindestens 1) zu deinem Trefferpunktemaximum. Anstatt zu würfeln, kannst du auch den fixen Wert verwenden, den du in der Tabelle „Fixe Trefferpunkte nach Klassen“ findest.
-
-**3. Neue Klassenmerkmale notieren:** Sieh dir die Tabelle mit deinen Klassenmerkmalen unter „Klassen“ an und notiere die Merkmale, die du in dieser Klasse auf der neuen Stufe erhältst.
-
-Triff alle Entscheidungen, die dir von neuen Merkmalen eröffnet werden.
-
-**4. Übungsbonus anpassen:** Der Übungsbonus eines Charakters erhöht sich auf bestimmten Stufen, wie in der Charakteraufstiegstabelle und der Tabelle mit deinen Klassenmerkmalen unter „Klassen“ dargestellt. Wenn sich dein Übungsbonus erhöht, erhöhe alle Zahlen auf deinem Charakterbogen, die deinen Übungsbonus enthalten.
-
-**5. Attributsmodifikatoren anpassen:** Wenn du ein Talent auswählst, das mindestens einen deiner Attributswerte erhöht, ändert sich auch dein Attributsmodifikator, sofern der neue Wert eine gerade Zahl ist. Passe in diesem Fall alle Zahlen auf deinem Charakterbogen an, die diesen Attributsmodifikator verwenden. Wenn sich dein Konstitutionsmodifikator um 1 erhöht, so erhöht sich dein Trefferpunktemaximum für jede erreichte Stufe um 1. Beispiel: Wenn ein Charakter die 8. Stufe erreicht und sein Konstitutionswert sich von 17 auf 18 erhöht, dann erhöht sich der Konstitutionsmodifikator auf +4. Das Trefferpunktemaximum des Charakters erhöht sich dann um 8 zuzüglich der Trefferpunkte, die er beim Erreichen der 8. Stufe erhält.
+1. **Klasse auswählen:** Die meisten Charaktere steigen in derselben Klasse um eine Stufe auf. Du kannst aber auch beschließen, in einer anderen Klasse um eine Stufe aufzusteigen. Verwende dazu die Regeln im Abschnitt „Klassenkombinationen“.
+2. **Trefferpunkte und Trefferpunktewürfel anpassen:** Bei jedem Stufenaufstieg erhältst du einen zusätzlichen Trefferwürfel. Würfle mit diesem Würfel, füge dem Ergebnis deinen Konstitutionsmodifikator hinzu und addiere die Summe (mindestens 1) zu deinem Trefferpunktemaximum. Anstatt zu würfeln, kannst du auch den fixen Wert verwenden, den du in der Tabelle „Fixe Trefferpunkte nach Klassen“ findest.
+3. **Neue Klassenmerkmale notieren:** Sieh dir die Tabelle mit deinen Klassenmerkmalen unter „Klassen“ an und notiere die Merkmale, die du in dieser Klasse auf der neuen Stufe erhältst. Triff alle Entscheidungen, die dir von neuen Merkmalen eröffnet werden.
+4. **Übungsbonus anpassen:** Der Übungsbonus eines Charakters erhöht sich auf bestimmten Stufen, wie in der Charakteraufstiegstabelle und der Tabelle mit deinen Klassenmerkmalen unter „Klassen“ dargestellt. Wenn sich dein Übungsbonus erhöht, erhöhe alle Zahlen auf deinem Charakterbogen, die deinen Übungsbonus enthalten.
+5. **Attributsmodifikatoren anpassen:** Wenn du ein Talent auswählst, das mindestens einen deiner Attributswerte erhöht, ändert sich auch dein Attributsmodifikator, sofern der neue Wert eine gerade Zahl ist. Passe in diesem Fall alle Zahlen auf deinem Charakterbogen an, die diesen Attributsmodifikator verwenden. Wenn sich dein Konstitutionsmodifikator um 1 erhöht, so erhöht sich dein Trefferpunktemaximum für jede erreichte Stufe um 1. Beispiel: Wenn ein Charakter die 8. Stufe erreicht und sein Konstitutionswert sich von 17 auf 18 erhöht, dann erhöht sich der Konstitutionsmodifikator auf +4. Das Trefferpunktemaximum des Charakters erhöht sich dann um 8 zuzüglich der Trefferpunkte, die er beim Erreichen der 8. Stufe erhält.
 
 **Fixe Trefferpunkte nach Klassen**
 
@@ -385,6 +375,12 @@ Dein SL könnte die Charaktere deiner Gruppe auf einer höheren Stufe als der er
 
 Wenn du einen Charakter auf höherer Stufe erstellst, nutzt du die Schritte zur Charaktererstellung, die in diesem Kapitel beschrieben sind, und die Regeln für Aufstiege ab der 1. Stufe im Abschnitt „Stufenaufstiege“. Du beginnst mit dem EP-Mindestbetrag, der zum Erreichen deiner Startstufe erforderlich ist. Beispiel: Wenn der SL dich auf der 10. Stufe beginnen lässt, hast du 64.000 EP.
 
+### Anfangsausrüstung
+
+Der SL entscheidet, ob dein Charakter mit mehr als der Standardausrüstung eines Charakters der 1. Stufe beginnt, möglicherweise sogar mit mindestens einem magischen Gegenstand. Die Tabelle „Anfangsausrüstung auf höheren Stufen“ kann dem SL als Orientierung dienen.
+
+Sprich außerdem mit deinem SL darüber, welche Ausrüstung zum Kauf mit deinem Startgeld verfügbar ist. Beispielsweise sind die unter „Ausrüstung“ beschriebenen Feuerwaffen für Charaktere der 1. Stufe zu teuer, könnten aber zum Kauf verfügbar sein, wenn dein SL sie gestattet.
+
 **Anfangsausrüstung auf höheren Stufen**
 
 | Anfangsstufe | Ausrüstung und Geld | Magische Gegenstände |
@@ -397,12 +393,6 @@ Wenn du einen Charakter auf höherer Stufe erstellst, nutzt du die Schritte zur 
 #### Bonustalente auf Stufe 20
 
 Der SL kann Talente als Entwicklungsmöglichkeit verwenden, wenn die Charaktere die 20. Stufe erreicht haben. So können die Charaktere mächtiger werden, obwohl sie keine weiteren Stufen erreichen können. Bei diesem Ansatz erhält jeder Charakter je 30.000 EP, die er über 355.000 EP hinaus verdient, ein Talent seiner Wahl. Epische Gaben eignen sich besonders als Bonustalente, doch ein Spieler kann jedes Talent auswählen, für das sein Charakter der 20. Stufe qualifiziert ist.
-
-### Anfangsausrüstung
-
-Der SL entscheidet, ob dein Charakter mit mehr als der Standardausrüstung eines Charakters der 1. Stufe beginnt, möglicherweise sogar mit mindestens einem magischen Gegenstand. Die Tabelle „Anfangsausrüstung auf höheren Stufen“ kann dem SL als Orientierung dienen.
-
-Sprich außerdem mit deinem SL darüber, welche Ausrüstung zum Kauf mit deinem Startgeld verfügbar ist. Beispielsweise sind die unter „Ausrüstung“ beschriebenen Feuerwaffen für Charaktere der 1. Stufe zu teuer, könnten aber zum Kauf verfügbar sein, wenn dein SL sie gestattet.
 
 ## Klassenkombinationen {#multiclassing}
 
@@ -458,7 +448,9 @@ Jeder vorbereitete Zauber ist mit einer deiner Klassen assoziiert, und du verwen
 
 ***Zauberplätze:*** Du bestimmst deine verfügbaren Zauberplätze, indem du Folgendes addierst:
 - All deine Stufen in den Klassen Barde, Druide, Kleriker, Magier und Zauberer,
-- die Hälfte deiner Stufen (aufgerundet) in den Klassen Paladin und Waldläufer. Sieh dann in der Stufenspalte der Tabelle „Klassenkombinationen für Zauberwirker“ nach dieser Stufe. Du verwendest die Zauberplätze dieser Stufe, um Zauber des entsprechenden Grades von jeder Klasse zu wirken, über deren Merkmal Zauberwirken du verfügst.
+- die Hälfte deiner Stufen (aufgerundet) in den Klassen Paladin und Waldläufer.
+
+Sieh dann in der Stufenspalte der Tabelle „Klassenkombinationen für Zauberwirker“ nach dieser Stufe. Du verwendest die Zauberplätze dieser Stufe, um Zauber des entsprechenden Grades von jeder Klasse zu wirken, über deren Merkmal Zauberwirken du verfügst.
 
 Diese Tabelle gibt dir möglicherweise Zauberplätze eines höheren Grades als der Grad der Zauber, die du vorbereitest. Du kannst diese Zauberplätze zwar verwenden, aber nur für Zauber eines entsprechend niedrigeren Grades. Wenn du einen Zauber niedrigeren Grades wirkst, der einen verstärkten Effekt hat, wenn er auf höherem Grad gewirkt wird (beispielsweise *Brennende Hände*), kannst du den verstärkten Effekt als normal verwenden.
 
@@ -497,7 +489,7 @@ Wenn du deinen Charakter erstellst, darfst du einmal anhand der Tabelle „Requi
 
 **Requisiten**
 
-|  | 1W100 Requisite |
+| 1W100 | Requisite |
 |---|---|
 | 1 | Mumifizierte Hand eines Goblins |
 | 2 | Kristall, der im Mondlicht schwach leuchtet |

@@ -4,15 +4,9 @@
 
 Die drei Säulen bei D&D sind soziale Interaktion, Erkundung und Kampf. Was davon auch gerade geschehen mag, das Spiel läuft nach folgendem Grundmuster ab:
 
-**1. Der Spielleiter beschreibt eine Szene:** Der Spielleiter (SL) teilt den Spielern mit, wo sich ihre Abenteurer befinden und was sie umgibt – etwa, wie viele Türen aus einem Raum herausführen, was sich auf einem Tisch befindet und so weiter.
-
-**2. Die Spieler beschreiben, was ihre Charaktere tun:** Üblicherweise halten die Charaktere zusammen, während sie durch Gewölbe oder andere Umgebungen reisen. Manchmal handeln die verschiedenen Abenteurer unterschiedlich:
-
-Ein Abenteurer könnte eine Schatztruhe durchsuchen, während ein zweiter ein geheimnisvolles Symbol an der Wand entziffert und ein dritter Ausschau nach Monstern hält.
-
-Außerhalb von Kämpfen sorgt der SL dafür, dass jeder Charakter die Chance zum Handeln hat, und entscheidet, welche Ergebnisse die Handlungen haben. In Kämpfen handeln die Charaktere rundenbasiert.
-
-**3. Der SL erzählt, zu welchem Ergebnis die Aktionen der Abenteurer führen:** Manche Aufgaben sind einfach zu lösen. Wenn ein Abenteurer durch einen Raum geht und versucht, eine Tür zu öffnen, könnte der SL sagen, dass sich die Tür öffnen lässt, und beschreiben, was dahinter liegt. Die Tür könnte jedoch auch verschlossen sein, im Boden könnte sich eine Falle verbergen, oder ein anderer Umstand könnte es dem Abenteurer erschweren, eine Aufgabe abzuschließen. In diesen Fällen könnte der SL den Spieler auffordern, mithilfe eines Würfelwurfs zu ermitteln, was geschieht.
+1. **Der Spielleiter beschreibt eine Szene:** Der Spielleiter (SL) teilt den Spielern mit, wo sich ihre Abenteurer befinden und was sie umgibt – etwa, wie viele Türen aus einem Raum herausführen, was sich auf einem Tisch befindet und so weiter.
+2. **Die Spieler beschreiben, was ihre Charaktere tun:** Üblicherweise halten die Charaktere zusammen, während sie durch Gewölbe oder andere Umgebungen reisen. Manchmal handeln die verschiedenen Abenteurer unterschiedlich: Ein Abenteurer könnte eine Schatztruhe durchsuchen, während ein zweiter ein geheimnisvolles Symbol an der Wand entziffert und ein dritter Ausschau nach Monstern hält. Außerhalb von Kämpfen sorgt der SL dafür, dass jeder Charakter die Chance zum Handeln hat, und entscheidet, welche Ergebnisse die Handlungen haben. In Kämpfen handeln die Charaktere rundenbasiert.
+3. **Der SL erzählt, zu welchem Ergebnis die Aktionen der Abenteurer führen:** Manche Aufgaben sind einfach zu lösen. Wenn ein Abenteurer durch einen Raum geht und versucht, eine Tür zu öffnen, könnte der SL sagen, dass sich die Tür öffnen lässt, und beschreiben, was dahinter liegt. Die Tür könnte jedoch auch verschlossen sein, im Boden könnte sich eine Falle verbergen, oder ein anderer Umstand könnte es dem Abenteurer erschweren, eine Aufgabe abzuschließen. In diesen Fällen könnte der SL den Spieler auffordern, mithilfe eines Würfelwurfs zu ermitteln, was geschieht.
 
 Die Ergebnisse führen häufig zu einem weiteren Entscheidungspunkt, der das Spiel zu Schritt 1 zurückbringt.
 
@@ -43,10 +37,6 @@ Alle Kreaturen – Charaktere und Monster – haben sechs Attribute, die ihre ph
 
 Jedes Attribut hat einen Wert von 1 bis 20, wobei bei manchen Monstern sogar Werte bis zu 30 möglich sind. Der Wert gibt das Ausmaß eines Attributs an. In der Tabelle „Attributswerte“ ist zusammengefasst, was die Werte bedeuten.
 
-#### Abrunden
-
-Wenn eine Zahl im Spiel multipliziert oder geteilt wird, rundest du das Ergebnis gegebenenfalls ab. Selbst bei Dezimalstellen größer als fünf wird abgerundet. Manche Regeln machen eine Ausnahme und besagen, dass du aufrunden sollst.
-
 **Attributswerte**
 
 | Wert | Bedeutung |
@@ -58,6 +48,10 @@ Wenn eine Zahl im Spiel multipliziert oder geteilt wird, rundest du das Ergebnis
 | 20 | Dies ist der höchste Wert, den ein Abenteurer erreichen kann, es sei denn, ein Merkmal besagt etwas anderes. |
 | 21–29 | Dies stellt eine außergewöhnlich starke Fähigkeit dar. |
 | 30 | Dies ist der höchstmögliche Wert. |
+
+#### Abrunden
+
+Wenn eine Zahl im Spiel multipliziert oder geteilt wird, rundest du das Ergebnis gegebenenfalls ab. Selbst bei Dezimalstellen größer als fünf wird abgerundet. Manche Regeln machen eine Ausnahme und besagen, dass du aufrunden sollst.
 
 ### Attributsmodifikatoren
 
@@ -80,22 +74,12 @@ Jedes Attribut hat einen Modifikator, der zum Einsatz kommt, wann immer eine W20
 
 Ist das Ergebnis einer Aktion ungewiss, so wird mit einem W20 über Erfolg oder Misserfolg entschieden. Solche Würfe heißen W20-Prüfungen. Es gibt drei Arten von ihnen: Attributswürfe, Rettungswürfe und Angriffswürfe. Sie werden in drei Schritten ausgeführt:
 
-**1. Würfle mit 1W20:** Ziel ist stets ein möglichst hohes Ergebnis. Wenn du beim Wurf im Vorteil oder im Nachteil bist (siehe weiter hinten unter „Die Spielregeln“), würfelst du mit zwei W20, verwendest jedoch nur das Ergebnis von einem der Würfel – das höhere, wenn du im Vorteil bist, und das niedrigere, wenn du im Nachteil bist.
-
-**2. Füge Modifikatoren hinzu:** Füge dem Ergebnis des W20 diese Modifikatoren hinzu:
-- **Den relevanten Attributsmodifikator:**
-
-Unter „Die Spielregeln“ und „Regelglossar“ wird erläutert, welche Attributsmodifikatoren bei den verschiedenen W20-Prüfungen zum Einsatz kommen.
-- **Deinen Übungsbonus, sofern relevant:**
-
-Jede Kreatur hat einen Übungsbonus – eine Zahl, die einer W20-Prüfung hinzugefügt wird, wenn diese beispielsweise eine Fertigkeit verwendet, in der die Kreatur Übung hat. Siehe „Übung“ weiter hinten unter „Die Spielregeln“.
-- **Situationsabhängige Boni und Mali:**
-
-Klassenmerkmale, Zauber und andere Regeln können dem Würfelwurf einen Bonus oder einen Malus verleihen.
-
-**3. Vergleiche das Ergebnis mit einem Zielwert:**
-
-Wenn die Summe von W20-Ergebnis und Modifikatoren dem Zielwert entspricht oder ihn überschreitet, war die W20-Prüfung erfolgreich. Wenn nicht, ist sie misslungen.
+1. **Würfle mit 1W20:** Ziel ist stets ein möglichst hohes Ergebnis. Wenn du beim Wurf im Vorteil oder im Nachteil bist (siehe weiter hinten unter „Die Spielregeln“), würfelst du mit zwei W20, verwendest jedoch nur das Ergebnis von einem der Würfel – das höhere, wenn du im Vorteil bist, und das niedrigere, wenn du im Nachteil bist.
+2. **Füge Modifikatoren hinzu:** Füge dem Ergebnis des W20 diese Modifikatoren hinzu:
+    - **Den relevanten Attributsmodifikator:** Unter „Die Spielregeln“ und „Regelglossar“ wird erläutert, welche Attributsmodifikatoren bei den verschiedenen W20-Prüfungen zum Einsatz kommen.
+    - **Deinen Übungsbonus, sofern relevant:** Jede Kreatur hat einen Übungsbonus – eine Zahl, die einer W20-Prüfung hinzugefügt wird, wenn diese beispielsweise eine Fertigkeit verwendet, in der die Kreatur Übung hat. Siehe „Übung“ weiter hinten unter „Die Spielregeln“.
+    - **Situationsabhängige Boni und Mali:** Klassenmerkmale, Zauber und andere Regeln können dem Würfelwurf einen Bonus oder einen Malus verleihen.
+3. **Vergleiche das Ergebnis mit einem Zielwert:** Wenn die Summe von W20-Ergebnis und Modifikatoren dem Zielwert entspricht oder ihn überschreitet, war die W20-Prüfung erfolgreich. Wenn nicht, ist sie misslungen.
 
 Der Spielleiter legt die Zielwerte fest und teilt den Spielern mit, ob ihre Würfe erfolgreich waren. Der Zielwert bei Attributs- und Rettungswürfen wird Schwierigkeitsgrad (SG) genannt. Bei Angriffswürfen fungiert die Rüstungsklasse (RK) als Zielwert. Die RK ist auf den Charakterbögen oder in einem Wertekasten vermerkt (siehe „Regelglossar“).
 
@@ -124,9 +108,7 @@ Füge einem Attributswurf deinen Übungsbonus hinzu, wenn der SL bestimmt, dass 
 
 #### Schwierigkeitsgrad
 
-Der Schwierigkeitsgrad (SG) eines Attributswurfs repräsentiert die Schwierigkeit der Aufgabe.
-
-Je schwieriger die Aufgabe, desto höher der SG. Die Regeln enthalten SG für bestimmte Würfe, doch das letzte Wort hat der SL. In der Tabelle „Typische Schwierigkeitsgrade“ findest du eine Übersicht über die üblichen SG bei Attributswürfen.
+Der Schwierigkeitsgrad (SG) eines Attributswurfs repräsentiert die Schwierigkeit der Aufgabe. Je schwieriger die Aufgabe, desto höher der SG. Die Regeln enthalten SG für bestimmte Würfe, doch das letzte Wort hat der SL. In der Tabelle „Typische Schwierigkeitsgrade“ findest du eine Übersicht über die üblichen SG bei Attributswürfen.
 
 **Typische Schwierigkeitsgrade**
 
@@ -221,6 +203,12 @@ Wenn mehrere Situationen einen Wurf beeinflussen und ihm jeweils einen Vorteil g
 
 Falls die Umstände dazu führen, dass der Wurf sowohl im Vorteil als auch im Nachteil ist, heben Vorteil und Nachteil einander auf, und du würfelst mit nur einem W20. Dies gilt auch dann, wenn mehrere Umstände Nachteil bedeuten und nur einer Vorteil (sowie umgekehrt). In einer solchen Situation bist du weder im Vorteil noch im Nachteil.
 
+#### Interaktionen mit wiederholten Würfen
+
+Wenn du im Vorteil oder im Nachteil bist und irgendetwas im Spiel ein Wiederholen des Wurfs oder ein Ersetzen des W20 zulässt, darfst du nur einen der Würfel erneut werfen beziehungsweise ersetzen. Du entscheidest, welchen.
+
+Beispiel: Wenn du über Heldische Inspiration (siehe Textkasten unten) verfügst und bei einem Attributswurf im Vorteil oder im Nachteil 3 und 18 würfelst, kannst du deine Heldische Inspiration verbrauchen, um mit einem dieser Würfel erneut zu würfeln – nicht mit beiden.
+
 #### Heldische Inspiration
 
 Manchmal gibt der SL oder eine Regel dir Heldische Inspiration. Wenn du Heldische Inspiration hast, kannst du sie verbrauchen, um mit einem Würfel sofort nach dem Wurf erneut zu würfeln. In diesem Fall musst du das neue Ergebnis verwenden.
@@ -230,12 +218,6 @@ Manchmal gibt der SL oder eine Regel dir Heldische Inspiration. Wenn du Heldisch
 ***Heldische Inspiration erhalten:*** Dein SL kann dir aus verschiedensten Gründen Heldische Inspiration geben. Üblicherweise wird diese Inspiration vom SL vergeben, wenn ein Charakter etwas besonders Heldenhaftes, Charaktertypisches oder Unterhaltsames tut. Sie dient als Belohnung dafür, das Spiel für alle Beteiligten unterhaltsamer gemacht zu haben.
 
 Andere Regeln könnten es deinem Charakter gestatten, unabhängig von der Entscheidung des SL Heldische Inspiration zu erhalten. Beispiel: Menschliche Charaktere beginnen jeden Tag mit Heldischer Inspiration.
-
-#### Interaktionen mit wiederholten Würfen
-
-Wenn du im Vorteil oder im Nachteil bist und irgendetwas im Spiel ein Wiederholen des Wurfs oder ein Ersetzen des W20 zulässt, darfst du nur einen der Würfel erneut werfen beziehungsweise ersetzen. Du entscheidest, welchen.
-
-Beispiel: Wenn du über Heldische Inspiration (siehe Textkasten unten) verfügst und bei einem Attributswurf im Vorteil oder im Nachteil 3 und 18 würfelst, kannst du deine Heldische Inspiration verbrauchen, um mit einem dieser Würfel erneut zu würfeln – nicht mit beiden.
 
 ## Übung {#proficiency}
 
@@ -268,18 +250,6 @@ Wenn eine Kreatur in einer Fertigkeit geübt ist, wendet sie ihren Übungsbonus 
 
 In der Tabelle „Fertigkeiten“ sind die Fertigkeiten nebst Beispielanwendungen für jede Fertigkeit, in der du geübt bist, sowie der jeweilige Attributswurf aufgeführt, für den die Fertigkeit üblicherweise gilt.
 
-#### Fertigkeiten bestimmen
-
-Die ersten Fertigkeiten, in denen ein Charakter geübt ist, werden bei der Charaktererstellung festgelegt. Die Fertigkeiten, in denen Monster geübt sind, stehen in ihren Wertekästen.
-
-### Rettungswürfe, in denen du geübt bist
-
-Wenn ein Charakter in einem Rettungswurf geübt ist, kann er Rettungswürfen, die ein bestimmtes Attribut verwenden, seinen Übungsbonus hinzufügen. Beispiel: Wenn du in Weisheitsrettungswürfen geübt bist, kannst du Weisheitsrettungswürfen deinen Übungsbonus hinzufügen. Es gibt auch Monster, die in Rettungswürfen geübt sind.
-
-Dies ist in ihren Wertekästen angegeben.
-
-Jede Klasse ist aufgrund der Ausbildung der Klasse im Vermeiden oder Widerstehen bestimmter Gefahren in mindestens zwei Rettungswürfen geübt. Magier sind beispielsweise in Intelligenz- und in Weisheitsrettungswürfen geübt, da sie darin ausgebildet sind, mentalen Angriffen zu widerstehen.
-
 **Fertigkeiten**
 
 | Fertigkeit | Attribut | Beispielanwendungen |
@@ -303,15 +273,23 @@ Jede Klasse ist aufgrund der Ausbildung der Klasse im Vermeiden oder Widerstehen
 | Überzeugen | Charisma | Jemanden ehrlich und geschickt von etwas überzeugen |
 | Wahrnehmung | Weisheit | Durch Kombinieren von Sinneseindrücken etwas bemerken, was einem eigentlich leicht entgeht |
 
+#### Fertigkeiten bestimmen
+
+Die ersten Fertigkeiten, in denen ein Charakter geübt ist, werden bei der Charaktererstellung festgelegt. Die Fertigkeiten, in denen Monster geübt sind, stehen in ihren Wertekästen.
+
+### Rettungswürfe, in denen du geübt bist
+
+Wenn ein Charakter in einem Rettungswurf geübt ist, kann er Rettungswürfen, die ein bestimmtes Attribut verwenden, seinen Übungsbonus hinzufügen. Beispiel: Wenn du in Weisheitsrettungswürfen geübt bist, kannst du Weisheitsrettungswürfen deinen Übungsbonus hinzufügen. Es gibt auch Monster, die in Rettungswürfen geübt sind. Dies ist in ihren Wertekästen angegeben.
+
+Jede Klasse ist aufgrund der Ausbildung der Klasse im Vermeiden oder Widerstehen bestimmter Gefahren in mindestens zwei Rettungswürfen geübt. Magier sind beispielsweise in Intelligenz- und in Weisheitsrettungswürfen geübt, da sie darin ausgebildet sind, mentalen Angriffen zu widerstehen.
+
 ### Übung im Umgang mit Ausrüstung
 
 Charaktere haben durch ihre Klasse und ihren Hintergrund Übung im Umgang mit verschiedenen Waffen und Werkzeugen. Es gibt zwei Kategorien von Übung im Umgang mit Ausrüstung:
 
 **Waffen:** Jeder kann eine Waffe führen, aber Übung bedeutet einen besseren Umgang damit. Wenn du Übung im Umgang mit einer Waffe hast, fügst du Angriffswürfen, die du mit dieser Waffe ausführst, deinen Übungsbonus hinzu.
 
-**Werkzeug:** Wenn du Übung im Umgang mit einem Werkzeug hast, kannst du jedem Attributswurf, der dieses Werkzeug verwendet, deinen Übungsbonus hinzufügen. Wenn du in der Fertigkeit geübt bist, die ebenfalls bei diesem Wurf verwendet wird, ist der Wurf außerdem noch im Vorteil.
-
-Das bedeutet, dass du im selben Attributswurf sowohl von deiner Übung in der Fertigkeit als auch von deiner Übung im Umgang mit dem Werkzeug profitieren kannst.
+**Werkzeug:** Wenn du Übung im Umgang mit einem Werkzeug hast, kannst du jedem Attributswurf, der dieses Werkzeug verwendet, deinen Übungsbonus hinzufügen. Wenn du in der Fertigkeit geübt bist, die ebenfalls bei diesem Wurf verwendet wird, ist der Wurf außerdem noch im Vorteil. Das bedeutet, dass du im selben Attributswurf sowohl von deiner Übung in der Fertigkeit als auch von deiner Übung im Umgang mit dem Werkzeug profitieren kannst.
 
 ## Aktionen {#actions}
 
@@ -418,7 +396,10 @@ Durch die An- oder Abwesenheit von Licht wird die Beleuchtungskategorie eines Be
 
 Manche Kreaturen verfügen über Spezialsinne, die ihnen in bestimmten Situationen helfen, Dinge wahrzunehmen. Unter „Regelglossar“ sind folgende Spezialsinne definiert:
 
-Blindsicht Erschütterungssinn Dunkelsicht Wahrer Blick
+- Blindsicht
+- Dunkelsicht
+- Erschütterungssinn
+- Wahrer Blick
 
 ### Sich verstecken
 
@@ -431,10 +412,6 @@ Interaktionen mit Gegenständen sind oft einfach zu bewerkstelligen. Der Spieler
 #### Was ist ein Gegenstand?
 
 Im Sinne dieser Regeln sind Gegenstände separate unbelebte Dinge wie Fenster, Türen, Schwerter, Bücher, Tische, Stühle oder Steine. Sie sind keine Dinge wie Gebäude oder Fahrzeuge, die sich aus mehreren verschiedenen Gegenständen zusammensetzen.
-
-#### Marschreihenfolge
-
-Die Abenteurer sollten beim Reisen eine Marschreihenfolge festlegen – unabhängig davon, ob sie sich drinnen oder draußen bewegen. Die Marschreihenfolge macht es einfacher zu bestimmen, wer von Fallen betroffen ist, wer versteckte Gegner entdeckt und wer diesen Gegnern am nächsten ist, wenn es zum Kampf kommt. Ihr könnt die Marschreihenfolge außerhalb von Kämpfen jederzeit ändern und sie auf beliebige Art festhalten: Ihr könnt sie beispielsweise notieren oder Figuren entsprechend arrangieren.
 
 #### Zeitlich begrenzte Interaktionen mit Gegenständen
 
@@ -454,11 +431,19 @@ Du kannst normalerweise deine Ausrüstung und Schätze tragen, ohne dir über da
 
 Du kannst als Aktion empfindliche nichtmagische Gegenstände wie Glasgefäße oder Papierbögen automatisch zerstören. Versuchst du, stabilere Gegenstände zu zerstören, so kann der SL die Regeln zum Zerstören von Gegenständen unter „Regelglossar“ anwenden.
 
+#### Marschreihenfolge
+
+Die Abenteurer sollten beim Reisen eine Marschreihenfolge festlegen – unabhängig davon, ob sie sich drinnen oder draußen bewegen. Die Marschreihenfolge macht es einfacher zu bestimmen, wer von Fallen betroffen ist, wer versteckte Gegner entdeckt und wer diesen Gegnern am nächsten ist, wenn es zum Kampf kommt. Ihr könnt die Marschreihenfolge außerhalb von Kämpfen jederzeit ändern und sie auf beliebige Art festhalten: Ihr könnt sie beispielsweise notieren oder Figuren entsprechend arrangieren.
+
 ### Gefahren
 
 Monster sind die häufigste Bedrohung, mit der Charaktere es zu tun bekommen, aber es gibt noch andere Gefahren. Unter „Regelglossar“ sind folgende Gefahren definiert:
 
-Brand Erstickung Unterernährung Dehydrierung Sturz
+- Brand
+- Dehydrierung
+- Erstickung
+- Sturz
+- Unterernährung
 
 ### Reisen
 
@@ -480,7 +465,7 @@ Jede Reisegeschwindigkeit hat einen Spieleffekt wie nachfolgend beschrieben.
 
 **Reisegeschwindigkeit**
 
-| Geschwindigkeit | Minute | Zurückgelegte Strecke pro ... Stunde | Tag |
+| Geschwindigkeit | Zurückgelegte Strecke pro ... Minute | Stunde | Tag |
 |---|---|---|---|
 | Schnell | 120 m | 6,4 km | 48 km |
 | Normal | 90 m | 4,8 km | 38,4 km |
@@ -502,11 +487,9 @@ Eine typische Kampfbegegnung ist eine Auseinandersetzung zwischen zwei Parteien:
 
 Der Kampf findet in den folgenden Schritten statt:
 
-**1. Standorte festlegen:** Der Spielleiter legt fest, an welchen Positionen die Charaktere und Monster sich jeweils befinden. Abhängig von der Marschreihenfolge der Abenteurer oder den von ihnen angegebenen Positionen im Raum oder an einem anderen Ort legt der SL fest, wo sich die Gegner aufhalten – wie weit sie entfernt sind und in welche Richtung sie blicken.
-
-**2. Initiative auswürfeln:** Alle Beteiligten würfeln die Initiative aus, um die Zugreihenfolge der Kämpfer festzulegen.
-
-**3. Züge ausführen:** Jeder Kampfteilnehmer führt in der Initiativereihenfolge einen Zug aus. Sobald alle am Kampf Beteiligten ihren Zug abgeschlossen haben, endet die Runde. Dieser Schritt wird wiederholt, bis der Kampf vorüber ist.
+1. **Standorte festlegen:** Der Spielleiter legt fest, an welchen Positionen die Charaktere und Monster sich jeweils befinden. Abhängig von der Marschreihenfolge der Abenteurer oder den von ihnen angegebenen Positionen im Raum oder an einem anderen Ort legt der SL fest, wo sich die Gegner aufhalten – wie weit sie entfernt sind und in welche Richtung sie blicken.
+2. **Initiative auswürfeln:** Alle Beteiligten würfeln die Initiative aus, um die Zugreihenfolge der Kämpfer festzulegen.
+3. **Züge ausführen:** Jeder Kampfteilnehmer führt in der Initiativereihenfolge einen Zug aus. Sobald alle am Kampf Beteiligten ihren Zug abgeschlossen haben, endet die Runde. Dieser Schritt wird wiederholt, bis der Kampf vorüber ist.
 
 #### Initiative
 
@@ -536,6 +519,10 @@ Der SL kann verlangen, dass du für eine dieser Aktivitäten eine Aktion verwend
 
 ***In deinem Zug nichts tun:*** Du kannst in deinem Zug auf die Bewegung oder das Ausführen einer Aktion verzichten oder sogar gar nichts tun. Wenn du dich nicht entscheiden kannst, was du tun sollst, erwäge die Ausweich- oder die Vorbereiten-Aktion, um dein Handeln zu verzögern.
 
+#### Den Kampf beenden
+
+Der Kampf endet, wenn eine der Parteien besiegt ist. Dies kann bedeuten, dass die Kreaturen tot oder kampfunfähig sind, sich ergeben haben oder geflohen sind. Ein Kampf kann auch dadurch enden, dass beide Seiten sich darauf einigen.
+
 #### Auf einem Raster spielen
 
 Wenn ihr mit einem Gitterraster und Figuren oder anderen Marken spielt, gelten diese Regeln:
@@ -549,10 +536,6 @@ Wenn ihr mit einem Gitterraster und Figuren oder anderen Marken spielt, gelten d
 ***Ecken:*** Diagonale Bewegung kann nicht um Ecken von Wänden, großen Bäumen oder anderen Geländemerkmalen führen, die ihren Bereich ausfüllen.
 
 ***Reichweite:*** Um den Abstand zwischen zwei Dingen – seien es Kreaturen oder Gegenstände – auf einem Raster zu bestimmen, zählst du die Quadrate dazwischen. Beginne dazu bei einem Quadrat, das an eines der Dinge angrenzt, und zähle die Quadrate bis einschließlich des Bereichs, in welchem sich das andere Ding befindet. Berücksichtige dabei den kürzesten Weg.
-
-#### Den Kampf beenden
-
-Der Kampf endet, wenn eine der Parteien besiegt ist. Dies kann bedeuten, dass die Kreaturen tot oder kampfunfähig sind, sich ergeben haben oder geflohen sind. Ein Kampf kann auch dadurch enden, dass beide Seiten sich darauf einigen.
 
 ### Bewegung und Positionierung
 
@@ -607,11 +590,9 @@ Du kannst deine Bewegung nicht absichtlich in einem Bereich beenden, der von ei
 
 Mit der Angriffsaktion führst du einen Angriff aus. Auch manche anderen Aktionen, Bonusaktionen und Reaktionen lassen dich einen Angriff ausführen. Ob du mit einer Nahkampfwaffe zuschlägst, eine Fernkampfwaffe abfeuerst oder im Rahmen eines Zaubers einen Angriffswurf ausführst – ein Angriff hat die folgende Struktur:
 
-**1. Wähle ein Ziel aus:** Suche dir ein Ziel innerhalb der Reichweite deines Angriffs aus: eine Kreatur, einen Gegenstand oder einen Bereich.
-
-**2. Lege die Modifikatoren fest:** Der SL entscheidet, ob das Ziel von Deckung (siehe nächster Abschnitt) profitiert und ob du beim Angriff im Vorteil oder im Nachteil bist. Außerdem können sich durch Zauber, Spezialfähigkeiten und andere Effekte Boni oder Mali sowie ein Vorteil oder ein Nachteil für deinen Angriffswurf ergeben.
-
-**3. Führe den Angriff aus:** Führe den Angriffswurf aus, wie weiter vorne unter „Die Spielregeln“ beschrieben. Bei einem Treffer würfelst du den Schaden aus, es sei denn, die Art des Angriffs gibt etwas anderes an. Bestimmte Angriffe bewirken zusätzlich zum Schaden oder anstelle des Schadens spezielle Effekte.
+1. **Wähle ein Ziel aus:** Suche dir ein Ziel innerhalb der Reichweite deines Angriffs aus: eine Kreatur, einen Gegenstand oder einen Bereich.
+2. **Lege die Modifikatoren fest:** Der SL entscheidet, ob das Ziel von Deckung (siehe nächster Abschnitt) profitiert und ob du beim Angriff im Vorteil oder im Nachteil bist. Außerdem können sich durch Zauber, Spezialfähigkeiten und andere Effekte Boni oder Mali sowie ein Vorteil oder ein Nachteil für deinen Angriffswurf ergeben.
+3. **Führe den Angriff aus:** Führe den Angriffswurf aus, wie weiter vorne unter „Die Spielregeln“ beschrieben. Bei einem Treffer würfelst du den Schaden aus, es sei denn, die Art des Angriffs gibt etwas anderes an. Bestimmte Angriffe bewirken zusätzlich zum Schaden oder anstelle des Schadens spezielle Effekte.
 
 #### Ungesehene Angreifer und Ziele
 
@@ -625,17 +606,15 @@ Falls du versteckt bist, gibst du mit einem Angriffswurf unabhängig von dessen 
 
 Wände, Bäume, Kreaturen und andere Hindernisse können Deckung bieten und es damit schwieriger machen, ein Ziel zu treffen. Wie in der Tabelle „Deckung“ beschrieben, gibt es drei Deckungsgrade, von denen jeder dem Ziel einen anderen Vorzug verschafft.
 
-Eine Deckung ist nur wirksam, wenn der Angriff oder Effekt von der gegenüberliegenden Seite der Deckung kommt. Befindet sich das Ziel hinter mehreren Deckungen, zählt nur die wirksamste Deckung. Die Deckungen addieren sich nicht.
-
-Beispiel: Steht ein Ziel hinter einer Kreatur, die Teildeckung gibt, sowie gleichzeitig hinter einem Baum, der Dreivierteldeckung gibt, so verfügt das Ziel über Dreivierteldeckung.
+Eine Deckung ist nur wirksam, wenn der Angriff oder Effekt von der gegenüberliegenden Seite der Deckung kommt. Befindet sich das Ziel hinter mehreren Deckungen, zählt nur die wirksamste Deckung. Die Deckungen addieren sich nicht. Beispiel: Steht ein Ziel hinter einer Kreatur, die Teildeckung gibt, sowie gleichzeitig hinter einem Baum, der Dreivierteldeckung gibt, so verfügt das Ziel über Dreivierteldeckung.
 
 **Deckung**
 
-| Grad Vorzug für das Ziel | Erhalten durch ... |
-|---|---|
-| Teil Bonus von +2 auf RK und Geschicklichkeitsrettungswürfe | ... andere Kreatur oder Gegenstand, mindestens die Hälfte des Ziels ist verdeckt |
-| Drei-viertel Bonus von +5 auf RK und Geschicklichkeitsrettungswürfe | ... Gegenstand, mindestens drei Viertel des Ziels sind verdeckt |
-| Vollständig Kann nicht zum direkten Ziel werden | ... Gegenstand, das gesamte Ziel ist verdeckt |
+| Grad | Vorzug für das Ziel | Erhalten durch ... |
+|---|---|---|
+| Teil | Bonus von +2 auf RK und Geschicklichkeitsrettungswürfe | ... andere Kreatur oder Gegenstand, mindestens die Hälfte des Ziels ist verdeckt |
+| Drei-viertel | Bonus von +5 auf RK und Geschicklichkeitsrettungswürfe | ... Gegenstand, mindestens drei Viertel des Ziels sind verdeckt |
+| Vollständig | Kann nicht zum direkten Ziel werden | ... Gegenstand, das gesamte Ziel ist verdeckt |
 
 ### Fernkampfangriffe
 
@@ -645,9 +624,7 @@ Bei einem Fernkampfangriff schießt du mit einem Bogen, wirfst eine Axt oder sch
 
 Du kannst Fernkampfangriffe nur gegen Ziele innerhalb einer bestimmten Reichweite ausführen. Wenn ein Fernkampfangriff, beispielsweise mit einem Zauber, nur eine einfache Reichweite hat, kannst du keine Ziele außerhalb dieser Reichweite angreifen.
 
-Manche Fernkampfangriffe wie die mit Langbogen oder Kurzbogen haben zwei Reichweiten.
-
-Die kleinere Zahl ist die Grundreichweite, die größere die Maximalreichweite. Wenn sich dein Ziel außerhalb der Grundreichweite befindet, bist du beim Angriffswurf im Nachteil. Du kannst keine Ziele außerhalb der Maximalreichweite angreifen.
+Manche Fernkampfangriffe wie die mit Langbogen oder Kurzbogen haben zwei Reichweiten. Die kleinere Zahl ist die Grundreichweite, die größere die Maximalreichweite. Wenn sich dein Ziel außerhalb der Grundreichweite befindet, bist du beim Angriffswurf im Nachteil. Du kannst keine Ziele außerhalb der Maximalreichweite angreifen.
 
 #### Fernkampfangriffe im Nahkampf
 
@@ -787,9 +764,7 @@ Dies sind die häufigsten Gründe, dass eine Kreatur augenblicklich stirbt:
 
 ***Trefferpunktemaximum von 0:*** Eine Kreatur stirbt, wenn ihr Trefferpunktemaximum auf 0 sinkt. Bestimmte Effekte entziehen einer Kreatur Lebensenergie und verringern so ihr Trefferpunktemaximum.
 
-***Massiver Schaden:*** Sinken die Trefferpunkte eines Charakters durch Schaden auf 0, und es ist noch Schaden übrig, so stirbt der Charakter sofort, falls der verbleibende Schaden mindestens seinem Trefferpunktemaximum entspricht. Beispiel:
-
-Wenn dein Charakter aktuell 6 Trefferpunkte bei einem Trefferpunktemaximum von 12 hat und 18 Schadenspunkte erleidet, so sinken seine Trefferpunkte auf 0, aber es verbleiben noch 12 Schadenspunkte. In diesem Fall stirbt der Charakter, da die verbleibenden 12 Schadenspunkte seinem Trefferpunktemaximum entsprechen.
+***Massiver Schaden:*** Sinken die Trefferpunkte eines Charakters durch Schaden auf 0, und es ist noch Schaden übrig, so stirbt der Charakter sofort, falls der verbleibende Schaden mindestens seinem Trefferpunktemaximum entspricht. Beispiel: Wenn dein Charakter aktuell 6 Trefferpunkte bei einem Trefferpunktemaximum von 12 hat und 18 Schadenspunkte erleidet, so sinken seine Trefferpunkte auf 0, aber es verbleiben noch 12 Schadenspunkte. In diesem Fall stirbt der Charakter, da die verbleibenden 12 Schadenspunkte seinem Trefferpunktemaximum entsprechen.
 
 #### Charaktertod
 

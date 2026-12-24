@@ -20,21 +20,62 @@ Eine Münze wiegt acht bis zehn Gramm. Fünfzig Münzen wiegen daher etwa ein ha
 
 In der Tabelle „Waffen“ in diesem Abschnitt sind die wichtigsten Waffen des Spiels aufgeführt. Außerdem sind Kosten und Gewicht der Waffen sowie folgende Details angegeben:
 
-**Kategorie:** Jede Waffe gehört zu einer von zwei Kategorien: Einfache Waffe oder Kriegswaffe.
+**Kategorie:** Jede Waffe gehört zu einer von zwei Kategorien: Einfache Waffe oder Kriegswaffe. Übung im Umgang mit Waffen ist üblicherweise mit einer dieser Kategorien verknüpft. So kannst du beispielsweise Übung im Umgang mit einfachen Waffen haben.
 
-Übung im Umgang mit Waffen ist üblicherweise mit einer dieser Kategorien verknüpft. So kannst du beispielsweise Übung im Umgang mit einfachen Waffen haben.
-
-**Nahkampf oder Fernkampf:** Eine Waffe wird entweder als Nahkampf- oder Fernkampfwaffe eingestuft. Mit Nahkampfwaffen werden Gegner im Abstand von bis zu 1,5 Metern angegriffen.
-
-Fernkampfwaffen dienen zum Angreifen von weiter entfernten Zielen.
+**Nahkampf oder Fernkampf:** Eine Waffe wird entweder als Nahkampf- oder Fernkampfwaffe eingestuft. Mit Nahkampfwaffen werden Gegner im Abstand von bis zu 1,5 Metern angegriffen. Fernkampfwaffen dienen zum Angreifen von weiter entfernten Zielen.
 
 **Schaden:** In der Tabelle wird die Schadensmenge, die eine Waffe bei einem Treffer bewirkt, sowie die Schadensart genannt.
 
-**Eigenschaften:** Alle Eigenschaften einer Waffe sind in der Spalte „Eigenschaften“ aufgeführt.
-
-Die Eigenschaften werden im Abschnitt „Eigenschaften“ beschrieben.
+**Eigenschaften:** Alle Eigenschaften einer Waffe sind in der Spalte „Eigenschaften“ aufgeführt. Die Eigenschaften werden im Abschnitt „Eigenschaften“ beschrieben.
 
 **Beherrschung:** Jede Waffe hat eine Meisterschaftseigenschaft, die im Abschnitt „Meisterschaftseigenschaft“ beschrieben ist. Um diese Eigenschaft zu verwenden, musst du über ein Merkmal verfügen, das die Verwendung zulässt.
+
+**Waffen**
+
+| Name | Schaden | Eigenschaften | Beherrschung | Gewicht | Kosten |
+|---|---|---|---|---|---|
+| *Einfache Nahkampfwaffen* |  |  |  |  |  |
+| Beil | 1W6 Hieb | Leicht, Wurfwaffe (Reichweite 6/18) | Plagen | 1 kg | 5 GM |
+| Dolch | 1W4 Stich | Finesse, Leicht, Wurfwaffe (Reichweite 6/18) | Einkerben | 0,5 kg | 2 GM |
+| Kampfstab | 1W6 Wucht | Vielseitig (1W8) | Umstoßen | 2 kg | 2 SM |
+| Knüppel | 1W4 Wucht | Leicht | Verlangsamen | 1 kg | 1 SM |
+| Leichter Hammer | 1W4 Wucht | Leicht, Wurfwaffe (Reichweite 6/18) | Einkerben | 1 kg | 2 GM |
+| Sichel | 1W4 Hieb | Leicht | Einkerben | 1 kg | 1 GM |
+| Speer | 1W6 Stich | Vielseitig (1W8), Wurfwaffe (Reichweite 6/18) | Auslaugen | 1,5 kg | 1 GM |
+| Streitkolben | 1W6 Wucht | − | Auslaugen | 2 kg | 5 GM |
+| Wurfspeer | 1W6 Stich | Wurfwaffe (Reichweite 9/36) | Verlangsamen | 1 kg | 5 SM |
+| Zweihandknüppel | 1W8 Wucht | Zweihändig | Stoßen | 5 kg | 2 SM |
+| *Einfache Fernkampfwaffen* |  |  |  |  |  |
+| Kurzbogen | 1W6 Stich | Geschosse (Reichweite 24/96, Pfeil), Zweihändig | Plagen | 1 kg | 25 GM |
+| Leichte Armbrust | 1W8 Stich | Geschosse (Reichweite 24/96, Bolzen), Laden, Zweihändig | Verlangsamen | 2,5 kg | 25 GM |
+| Schleuder | 1W4 Wucht | Geschosse (Reichweite 9/36, Kugel) | Verlangsamen | − | 1 SM |
+| Wurfpfeil | 1W4 Stich | Finesse, Wurfwaffe (Reichweite 6/18) | Plagen | 125 g | 5 KM |
+| *Nahkampf-Kriegswaffen* |  |  |  |  |  |
+| Dreizack | 1W8 Stich | Vielseitig (1W10), Wurfwaffe (Reichweite 6/18) | Umstoßen | 2 kg | 5 GM |
+| Flegel | 1W8 Wucht | − | Auslaugen | 1 kg | 10 GM |
+| Glefe | 1W10 Hieb | Schwer, Weitreichend, Zweihändig | Streifen | 3 kg | 20 GM |
+| Hellebarde | 1W10 Hieb | Schwer, Weitreichend, Zweihändig | Spalten | 3 kg | 20 GM |
+| Kriegshammer | 1W8 Wucht | Vielseitig (1W10) | Stoßen | 2,5 kg | 15 GM |
+| Kriegspicke | 1W8 Stich | Vielseitig (1W10) | Auslaugen | 1 kg | 5 GM |
+| Krummsäbel | 1W6 Hieb | Finesse, Leicht | Einkerben | 1,5 kg | 25 GM |
+| Kurzschwert | 1W6 Stich | Finesse, Leicht | Plagen | 1 kg | 10 GM |
+| Langschwert | 1W8 Hieb | Vielseitig (1W10) | Auslaugen | 1,5 kg | 15 GM |
+| Lanze | 1W10 Stich | Schwer, Weitreichend, Zweihändig (sofern nicht beritten) | Umstoßen | 3 kg | 10 GM |
+| Morgenstern | 1W8 Stich | − | Auslaugen | 2 kg | 15 GM |
+| Peitsche | 1W4 Hieb | Finesse, Weitreichend | Verlangsamen | 1,5 kg | 2 GM |
+| Pike | 1W10 Stich | Schwer, Weitreichend, Zweihändig | Stoßen | 9 kg | 5 GM |
+| Rapier | 1W8 Stich | Finesse | Plagen | 1 kg | 25 GM |
+| Streitaxt | 1W8 Hieb | Vielseitig (1W10) | Umstoßen | 2 kg | 10 GM |
+| Zweihandaxt | 1W12 Hieb | Schwer, Zweihändig | Spalten | 3,5 kg | 30 GM |
+| Zweihandhammer | 2W6 Wucht | Schwer, Zweihändig | Umstoßen | 5 kg | 10 GM |
+| Zweihandschwert | 2W6 Hieb | Schwer, Zweihändig | Streifen | 3 kg | 50 GM |
+| *Fernkampf-Kriegswaffen* |  |  |  |  |  |
+| Blasrohr | 1 Stich | Geschosse (Reichweite 7,5/30, Blasrohrpfeil), Laden | Plagen | 0,5 kg | 10 GM |
+| Handarmbrust | 1W6 Stich | Geschosse (Reichweite 9/36, Bolzen), Leicht, Laden | Plagen | 1,5 kg | 75 GM |
+| Langbogen | 1W8 Stich | Geschosse (Reichweite 45/180, Pfeil), Schwer, Zweihändig | Verlangsamen | 1 kg | 50 GM |
+| Muskete | 1W12 Stich | Geschosse (Reichweite 12/36, Kugel), Laden, Zweihändig | Verlangsamen | 5 kg | 500 GM |
+| Pistole | 1W10 Stich | Geschosse (Reichweite 9/27, Kugel), Laden | Plagen | 1,5 kg | 250 GM |
+| Schwere Armbrust | 1W10 Stich | Geschosse (Reichweite 30/120, Bolzen), Laden, Schwer, Zweihändig | Stoßen | 9 kg | 50 GM |
 
 #### Ausrüstung verkaufen
 
@@ -59,57 +100,6 @@ Wenn du mit Finesse-Waffen angreifst, hast du bei Angriffs- und Schadenswürfen 
 #### Geschosse
 
 Du kannst Waffen mit der Eigenschaft Geschosse nur für Fernkampfangriffe verwenden, wenn du über entsprechende Geschosse verfügst. Die Art der erforderlichen Geschosse ist jeweils bei der Reichweite der Waffe angegeben. Jeder Angriff verbraucht ein Geschoss. Es ist Teil des Angriffs, die Waffe mit Geschossen zu laden (bei Einhandwaffen muss dazu eine Hand frei sein). Nach einem Kampf kannst du eine Minute damit verbringen, die Hälfte der Geschosse (abgerundet) zu bergen, die du im Kampf verbraucht hast. Der Rest geht verloren.
-
-#### Improvisierte Waffen
-
-Wenn du einen Gegenstand – ein Tischbein, eine Bratpfanne, eine Flasche – als provisorische Waffe verwendest, lies den Abschnitt „Improvisierte Waffen“ unter „Regelglossar“. Sieh dir diese Regeln auch an, wenn du eine Waffe auf ungewöhnliche Art verwendest, beispielsweise einen Nahkampfangriff mit einer Fernkampfwaffe ausführst.
-
-**Waffen**
-
-| Name Schaden | Eigenschaften | Beherrschung | Gewicht | Kosten |
-|---|---|---|---|---|
-| *Einfache Nahkampfwaffen* |  |  |  |  |
-| Beil 1W6 Hieb | Leicht, Wurfwaffe (Reichweite 6/18) | Plagen | 1 kg | 5 GM |
-| Dolch 1W4 Stich | Finesse, Leicht, Wurfwaffe (Reichweite 6/18) | Einkerben | 0,5 kg | 2 GM |
-| Kampfstab 1W6 Wucht | Vielseitig (1W8) | Umstoßen | 2 kg | 2 SM |
-| Knüppel 1W4 Wucht | Leicht | Verlangsamen | 1 kg | 1 SM |
-| Leichter Hammer 1W4 Wucht | Leicht, Wurfwaffe (Reichweite 6/18) | Einkerben | 1 kg | 2 GM |
-| Sichel 1W4 Hieb | Leicht | Einkerben | 1 kg | 1 GM |
-| Speer 1W6 Stich | Vielseitig (1W8), Wurfwaffe (Reichweite 6/18) | Auslaugen | 1,5 kg | 1 GM |
-| Streitkolben 1W6 Wucht | − | Auslaugen | 2 kg | 5 GM |
-| Wurfspeer 1W6 Stich | Wurfwaffe (Reichweite 9/36) | Verlangsamen | 1 kg | 5 SM |
-| Zweihandknüppel 1W8 Wucht | Zweihändig | Stoßen | 5 kg | 2 SM |
-| *Einfache Fernkampfwaffen* |  |  |  |  |
-| Kurzbogen 1W6 Stich | Geschosse (Reichweite 24/96, Pfeil), Zweihändig | Plagen | 1 kg | 25 GM |
-| Leichte Armbrust 1W8 Stich | Geschosse (Reichweite 24/96, Bolzen), Laden, Zweihändig | Verlangsamen | 2,5 kg | 25 GM |
-| Schleuder 1W4 Wucht | Geschosse (Reichweite 9/36, Kugel) | Verlangsamen | − | 1 SM |
-| Wurfpfeil 1W4 Stich | Finesse, Wurfwaffe (Reichweite 6/18) | Plagen | 125 g | 5 KM |
-| *Nahkampf-Kriegswaffen* |  |  |  |  |
-| Dreizack 1W8 Stich | Vielseitig (1W10), Wurfwaffe (Reichweite 6/18) | Umstoßen | 2 kg | 5 GM |
-| Flegel 1W8 Wucht | − | Auslaugen | 1 kg | 10 GM |
-| Glefe 1W10 Hieb | Schwer, Weitreichend, Zweihändig | Streifen | 3 kg | 20 GM |
-| Hellebarde 1W10 Hieb | Schwer, Weitreichend, Zweihändig | Spalten | 3 kg | 20 GM |
-| Kriegshammer 1W8 Wucht | Vielseitig (1W10) | Stoßen | 2,5 kg | 15 GM |
-| Kriegspicke 1W8 Stich | Vielseitig (1W10) | Auslaugen | 1 kg | 5 GM |
-| Krummsäbel 1W6 Hieb | Finesse, Leicht | Einkerben | 1,5 kg | 25 GM |
-| Kurzschwert 1W6 Stich | Finesse, Leicht | Plagen | 1 kg | 10 GM |
-| Langschwert 1W8 Hieb | Vielseitig (1W10) | Auslaugen | 1,5 kg | 15 GM |
-| Lanze 1W10 Stich | Schwer, Weitreichend, Zweihändig (sofern nicht beritten) | Umstoßen | 3 kg | 10 GM |
-| Morgenstern 1W8 Stich | − | Auslaugen | 2 kg | 15 GM |
-| Peitsche 1W4 Hieb | Finesse, Weitreichend | Verlangsamen | 1,5 kg | 2 GM |
-| Pike 1W10 Stich | Schwer, Weitreichend, Zweihändig | Stoßen | 9 kg | 5 GM |
-| Rapier 1W8 Stich | Finesse | Plagen | 1 kg | 25 GM |
-| Streitaxt 1W8 Hieb | Vielseitig (1W10) | Umstoßen | 2 kg | 10 GM |
-| Zweihandaxt 1W12 Hieb | Schwer, Zweihändig | Spalten | 3,5 kg | 30 GM |
-| Zweihandhammer 2W6 Wucht | Schwer, Zweihändig | Umstoßen | 5 kg | 10 GM |
-| Zweihandschwert 2W6 Hieb | Schwer, Zweihändig | Streifen | 3 kg | 50 GM |
-| *Fernkampf-Kriegswaffen* |  |  |  |  |
-| Blasrohr 1 Stich | Geschosse (Reichweite 7,5/30, Blasrohrpfeil), Laden | Plagen | 0,5 kg | 10 GM |
-| Handarmbrust 1W6 Stich | Geschosse (Reichweite 9/36, Bolzen), Leicht, Laden | Plagen | 1,5 kg | 75 GM |
-| Langbogen 1W8 Stich | Geschosse (Reichweite 45/180, Pfeil), Schwer, Zweihändig | Verlangsamen | 1 kg | 50 GM |
-| Muskete 1W12 Stich | Geschosse (Reichweite 12/36, Kugel), Laden, Zweihändig | Verlangsamen | 5 kg | 500 GM |
-| Pistole 1W10 Stich | Geschosse (Reichweite 9/27, Kugel), Laden | Plagen | 1,5 kg | 250 GM |
-| Schwere Armbrust 1W10 Stich | Geschosse (Reichweite 30/120, Bolzen), Laden, Schwer, Zweihändig | Stoßen | 9 kg | 50 GM |
 
 #### Laden
 
@@ -138,6 +128,10 @@ Waffen mit der Eigenschaft Wurfwaffe können geworfen werden, um Fernkampfangrif
 #### Zweihändig
 
 Waffen mit der Eigenschaft Zweihändig müssen mit zwei Händen geführt werden.
+
+#### Improvisierte Waffen
+
+Wenn du einen Gegenstand – ein Tischbein, eine Bratpfanne, eine Flasche – als provisorische Waffe verwendest, lies den Abschnitt „Improvisierte Waffen“ unter „Regelglossar“. Sieh dir diese Regeln auch an, wenn du eine Waffe auf ungewöhnliche Art verwendest, beispielsweise einen Nahkampfangriff mit einer Fernkampfwaffe ausführst.
 
 ### Meisterschaftseigenschaft
 
@@ -179,13 +173,9 @@ Wenn du eine Kreatur mit dieser Waffe triffst und ihr Schaden zufügst, kannst d
 
 In der Tabelle „Rüstung“ sind die wichtigsten Rüstungen des Spiels aufgeführt. Dazu sind Kosten und Gewicht der Rüstungen sowie folgende Details enthalten:
 
-**Kategorie:** Jede Rüstung gehört zu einer von drei Kategorien: Leicht, Mittelschwer oder Schwer.
+**Kategorie:** Jede Rüstung gehört zu einer von drei Kategorien: Leicht, Mittelschwer oder Schwer. Die Kategorie bestimmt, wie lange es dauert, die Rüstung an- oder abzulegen (wie in der Tabelle gezeigt).
 
-Die Kategorie bestimmt, wie lange es dauert, die Rüstung an- oder abzulegen (wie in der Tabelle gezeigt).
-
-**Rüstungsklasse (RK):** Die Spalte „Rüstungsklasse“ der Tabelle verrät dir deine Basis-RK, wenn du einen bestimmten Rüstungstyp trägst.
-
-Trägst du beispielsweise eine Lederrüstung, so entspricht deine Basis-RK 11 plus deinem Geschicklichkeitsmodifikator. Trägst du hingegen einen Kettenpanzer, so ist deine Basis-RK 16.
+**Rüstungsklasse (RK):** Die Spalte „Rüstungsklasse“ der Tabelle verrät dir deine Basis-RK, wenn du einen bestimmten Rüstungstyp trägst. Trägst du beispielsweise eine Lederrüstung, so entspricht deine Basis-RK 11 plus deinem Geschicklichkeitsmodifikator. Trägst du hingegen einen Kettenpanzer, so ist deine Basis-RK 16.
 
 **Stärke:** Wenn in der Tabelle in der Spalte „Stärke“ ein Stärkewert für eine Rüstung angegeben ist, verringert die Rüstung die Bewegungsrate des Trägers um drei Meter, es sei denn, der Stärkewert des Trägers entspricht mindestens dem aufgeführten.
 
@@ -199,13 +189,13 @@ Trägst du beispielsweise eine Lederrüstung, so entspricht deine Basis-RK 11 p
 | Gepolsterte Rüstung | 11 + GES-Modifikator | − | Nachteil | 4 kg | 5 GM |
 | Lederrüstung | 11 + GES-Modifikator | − | − | 5 kg | 10 GM |
 | Beschlagene Lederrüstung | 12 + GES-Modifikator | − | − | 6,5 kg | 45 GM |
-|  | *Mittelschwere Rüstung (5 Minuten zum An- und 1 Minute zum Ablegen)* |  |  |  |  |
+| *Mittelschwere Rüstung (5 Minuten zum An- und 1 Minute zum Ablegen)* |  |  |  |  |  |
 | Fellrüstung | 12 + GES-Modifikator (max. 2) | − | − | 6 kg | 10 GM |
 | Kettenhemd | 13 + GES-Modifikator (max. 2) | − | − | 10 kg | 50 GM |
 | Schuppenpanzer | 14 + GES-Modifikator (max. 2) | − | Nachteil | 22,5 kg | 50 GM |
 | Brustplatte | 14 + GES-Modifikator (max. 2) | − | − | 10 kg | 400 GM |
 | Plattenpanzer | 15 + GES-Modifikator (max. 2) | − | Nachteil | 20 kg | 750 GM |
-|  | *Schwere Rüstung (10 Minuten zum An- und 5 Minuten zum Ablegen)* |  |  |  |  |
+| *Schwere Rüstung (10 Minuten zum An- und 5 Minuten zum Ablegen)* |  |  |  |  |  |
 | Ringpanzer | 14 | − | Nachteil | 20 kg | 30 GM |
 | Kettenpanzer | 16 | Stä. 13 | Nachteil | 27,5 kg | 75 GM |
 | Schienenpanzer | 17 | Stä. 15 | Nachteil | 30 kg | 200 GM |
@@ -451,12 +441,52 @@ Handwerkszeug ist dazu da, bestimmte Gegenstände im Rahmen eines Handwerks herz
 
 Die Tabelle „Abenteurerausrüstung“ in diesem Abschnitt enthält Ausrüstung, die Abenteurern nützlich sein kann. Die Gegenstände werden im Folgenden in alphabetischer Reihenfolge beschrieben. Der Preis eines Gegenstands ist hinter seinem Namen aufgeführt.
 
-#### Alchemistenfeuer (50 GM)
-
-Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Flasche mit Alchemistenfeuer wirfst. Wähle ein Ziel (Kreatur oder Gegenstand) im Abstand von bis zu sechs Metern von dir aus, das du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es erleidet 1W4 Feuerschaden und beginnt zu brennen (siehe „Regelglossar“).
+**Abenteurerausrüstung**
 
 | Gegenstand | Gewicht | Kosten |
 |---|---|---|
+| Abdeckbare Laterne | 1 kg | 5 GM |
+| Alchemistenfeuer | 0,5 kg | 50 GM |
+| Arkaner Fokus | Variiert | Variiert |
+| Behälter (Armbrustbolzen) | 0,5 kg | 1 GM |
+| Behälter (Karte oder Schriftrolle) | 0,5 kg | 1 GM |
+| Beutel | 0,5 kg | 5 SM |
+| Blendlaterne | 1 kg | 10 GM |
+| Brechstange | 2,5 kg | 2 GM |
+| Buch | 2,5 kg | 25 GM |
+| Decke | 1,5 kg | 5 SM |
+| Diplomatenausrüstung | 19,5 kg | 39 GM |
+| Druidischer Fokus | Variiert | Variiert |
+| Eimer | 1 kg | 5 KM |
+| Einbrecherausrüstung | 21 kg | 16 GM |
+| Entdeckerausrüstung | 27,5 kg | 10 GM |
+| Enterhaken | 2 kg | 2 GM |
+| Fackel | 0,5 kg | 1 KM |
+| Fass | 35 kg | 2 GM |
+| Fernrohr | 0,5 kg | 1.000 GM |
+| Flasche (Glas) | 1 kg | 2 GM |
+| Flaschenzug | 2,5 kg | 1 GM |
+| Flasche | 0,5 kg | 2 KM |
+| Gegengift | − | 50 GM |
+| Gelehrtenausrüstung | 11 kg | 40 GM |
+| Geschosse | Variiert | Variiert |
+| Gewölbeforscherausrüstung | 27,5 kg | 12 GM |
+| Gift (einfach) | − | 100 GM |
+| Glocke | − | 1 GM |
+| Handschellen | 3 kg | 2 GM |
+| Heilerausrüstung | 1,5 kg | 5 GM |
+| Heiliges Symbol | Variiert | Variiert |
+| *Heiltrank* | 0,25 kg | 50 GM |
+| Jagdfalle | 12,5 kg | 5 GM |
+| Karte | − | 1 GM |
+| Kerze | − | 1 KM |
+| Kette | 5 kg | 5 GM |
+| Kleidung, fein | 3 kg | 15 GM |
+| Kleidung, Reise | 2 kg | 2 GM |
+| Kletterausrüstung | 6 kg | 25 GM |
+| Köcher | 0,5 kg | 1 GM |
+| Korb | 1 kg | 4 SM |
+| Kostüm | 2 kg | 5 GM |
 | Krähenfüße | 1 kg | 1 GM |
 | Krug | 2 kg | 2 KM |
 | Lampe | 0,5 kg | 5 SM |
@@ -498,52 +528,9 @@ Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch e
 | Zelt | 10 kg | 2 GM |
 | Zunderkästchen | 0,5 kg | 5 SM |
 
-**Abenteurerausrüstung**
+#### Alchemistenfeuer (50 GM)
 
-| Gegenstand | Gewicht Kosten |
-|---|---|
-| Abdeckbare Laterne | 1 kg 5 GM |
-| Alchemistenfeuer | 0,5 kg 50 GM |
-| Arkaner Fokus | Variiert Variiert |
-| Behälter (Armbrustbolzen) | 0,5 kg 1 GM |
-| Behälter (Karte oder Schriftrolle) | 0,5 kg 1 GM |
-| Beutel | 0,5 kg 5 SM |
-| Blendlaterne | 1 kg 10 GM |
-| Brechstange | 2,5 kg 2 GM |
-| Buch | 2,5 kg 25 GM |
-| Decke | 1,5 kg 5 SM |
-| Diplomatenausrüstung | 19,5 kg 39 GM |
-| Druidischer Fokus | Variiert Variiert |
-| Eimer | 1 kg 5 KM |
-| Einbrecherausrüstung | 21 kg 16 GM |
-| Entdeckerausrüstung | 27,5 kg 10 GM |
-| Enterhaken | 2 kg 2 GM |
-| Fackel | 0,5 kg 1 KM |
-| Fass | 35 kg 2 GM |
-| Fernrohr | 0,5 kg 1.000 GM |
-| Flasche (Glas) | 1 kg 2 GM |
-| Flaschenzug | 2,5 kg 1 GM |
-| Flasche | 0,5 kg 2 KM |
-| Gegengift | − 50 GM |
-| Gelehrtenausrüstung | 11 kg 40 GM |
-| Geschosse | Variiert Variiert |
-| Gewölbeforscherausrüstung | 27,5 kg 12 GM |
-| Gift (einfach) | − 100 GM |
-| Glocke | − 1 GM |
-| Handschellen | 3 kg 2 GM |
-| Heilerausrüstung | 1,5 kg 5 GM |
-| Heiliges Symbol | Variiert Variiert |
-| *Heiltrank* | 0,25 kg 50 GM |
-| Jagdfalle | 12,5 kg 5 GM |
-| Karte | − 1 GM |
-| Kerze | − 1 KM |
-| Kette | 5 kg 5 GM |
-| Kleidung, fein | 3 kg 15 GM |
-| Kleidung, Reise | 2 kg 2 GM |
-| Kletterausrüstung | 6 kg 25 GM |
-| Köcher | 0,5 kg 1 GM |
-| Korb | 1 kg 4 SM |
-| Kostüm | 2 kg 5 GM |
+Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Flasche mit Alchemistenfeuer wirfst. Wähle ein Ziel (Kreatur oder Gegenstand) im Abstand von bis zu sechs Metern von dir aus, das du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es erleidet 1W4 Feuerschaden und beginnt zu brennen (siehe „Regelglossar“).
 
 #### Arkaner Fokus (Preis variiert)
 
@@ -1073,15 +1060,15 @@ In den meisten Siedlungen gibt es Personen, die bereit sind, gegen Bezahlung Zau
 
 **Zauberwirken-Dienstleistungen**
 
-| Zaubergrad Verfügbarkeit | Kosten |
-|---|---|
-| Zaubertrick Dorf, Kleinstadt oder Stadt | 30 GM |
-| 1 Dorf, Kleinstadt oder Stadt | 50 GM |
-| 2 Dorf, Kleinstadt oder Stadt | 200 GM |
-| 3 Nur Kleinstadt oder Stadt | 300 GM |
-| 4–5 Nur Kleinstadt oder Stadt | 2.000 GM |
-| 6–8 Nur Stadt | 20.000 GM |
-| 9 Nur Stadt | 100.000 GM |
+| Zaubergrad | Verfügbarkeit | Kosten |
+|---|---|---|
+| Zaubertrick | Dorf, Kleinstadt oder Stadt | 30 GM |
+| 1 | Dorf, Kleinstadt oder Stadt | 50 GM |
+| 2 | Dorf, Kleinstadt oder Stadt | 200 GM |
+| 3 | Nur Kleinstadt oder Stadt | 300 GM |
+| 4–5 | Nur Kleinstadt oder Stadt | 2.000 GM |
+| 6–8 | Nur Stadt | 20.000 GM |
+| 9 | Nur Stadt | 100.000 GM |
 
 ## Magische Gegenstände {#magic-items}
 

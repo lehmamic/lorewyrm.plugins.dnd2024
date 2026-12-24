@@ -8,41 +8,32 @@ You’ll record the main details of your character on a character sheet. Through
 
 Here are the steps to make a character; each step is explored in detail:
 
-**1: Choose a Class.** Every adventurer is a member of a class. A class broadly describes a character’s vocation, special talents, and favored tactics.
-
-**2: Determine Origin.** A character’s origin includes two elements: background and species. How did the character spend the years leading up to a life of adventure? Who are the character’s ancestors?
-
-You can also choose your character’s languages.
-
-**3: Determine Ability Scores.** Much of what your character does in the game depends on the character’s six abilities.
-
-**4: Choose an Alignment.** Alignment is a shorthand for your character’s moral compass.
-
-**5: Fill in Details.** Using the choices you’ve made, fill in the remaining details on your character sheet.
+1. **Choose a Class.** Every adventurer is a member of a class. A class broadly describes a character’s vocation, special talents, and favored tactics.
+2. **Determine Origin.** A character’s origin includes two elements: background and species. How did the character spend the years leading up to a life of adventure? Who are the character’s ancestors? You can also choose your character’s languages.
+3. **Determine Ability Scores.** Much of what your character does in the game depends on the character’s six abilities.
+4. **Choose an Alignment.** Alignment is a shorthand for your character’s moral compass.
+5. **Fill in Details.** Using the choices you’ve made, fill in the remaining details on your character sheet.
 
 ### Step 1: Choose Class
 
 Choose a class, and write it on your character sheet. The Class Overview table summarizes the classes. See “Classes” for the classes’ details.
 
+**Class Overview**
+
 | Class | Likes ... | Primary Ability | Complexity |
 |---|---|---|---|
+| Barbarian | Battle | Strength | Average |
+| Bard | Performing | Charisma | High |
+| Cleric | Gods | Wisdom | Average |
+| Druid | Nature | Wisdom | High |
+| Fighter | Weapons | Strength or Dexterity | Low |
+| Monk | Unarmed combat | Dexterity and Wisdom | High |
+| Paladin | Defense | Strength and Charisma | Average |
+| Ranger | Survival | Dexterity and Wisdom | Average |
 | Rogue | Stealth | Dexterity | Low |
 | Sorcerer | Power | Charisma | High |
 | Warlock | Occult lore | Charisma | High |
 | Wizard | Spellbooks | Intelligence | Average |
-
-**Class Overview**
-
-| Class Likes ... | Primary Ability | Complexity |
-|---|---|---|
-| Barbarian Battle | Strength | Average |
-| Bard Performing | Charisma | High |
-| Cleric Gods | Wisdom | Average |
-| Druid Nature | Wisdom | High |
-| Fighter Weapons | Strength or Dexterity | Low |
-| Monk Unarmed combat | Dexterity and Wisdom | High |
-| Paladin Defense | Strength and Charisma | Average |
-| Ranger Survival | Dexterity and Wisdom | Average |
 
 #### Write Your Level
 
@@ -58,7 +49,9 @@ Your class might give you training with certain categories of armor. Note your a
 
 ### Step 2: Character Origin
 
-Determining your character’s origin involves choosing a background, a species, and two languages. A character’s background represents the place and occupation that were most formative for the character. The combination of background, species, and languages provides fertile soil for your imagination as you ponder your character’s earliest days.
+Determining your character’s origin involves choosing a background, a species, and two languages.
+
+A character’s background represents the place and occupation that were most formative for the character. The combination of background, species, and languages provides fertile soil for your imagination as you ponder your character’s earliest days.
 
 #### Choose a Background
 
@@ -80,7 +73,7 @@ The features table in your class description shows your Proficiency Bonus (descr
 |---|---|
 | Strength | Soldier |
 | Dexterity | Soldier |
-| Constitution Soldier |  |
+| Constitution | Soldier |
 | Intelligence | Acolyte |
 | Wisdom | Acolyte |
 | Charisma | Acolyte |
@@ -115,11 +108,6 @@ The Standard Languages table lists languages that are widespread in the setting.
 
 The Rare Languages table lists languages that are either secret or derived from other planes of existence and thus less widespread in the worlds of the Material Plane. Some features let a character learn a rare language.
 
-| *Primordial includes the Aquan, Auran, Ignan, and Terran dialects. |
-|---|
-| Creatures that know one of these dialects can communicate with |
-| those that know a different one. |
-
 **Standard Languages**
 
 | 1d12 | Language |
@@ -144,6 +132,8 @@ The Rare Languages table lists languages that are either secret or derived from 
 | Deep Speech | Thieves’ Cant |
 | Druidic | Undercommon |
 | Infernal |  |
+
+\*Primordial includes the Aquan, Auran, Ignan, and Terran dialects. Creatures that know one of these dialects can communicate with those that know a different one.
 
 ### Step 3: Ability Scores
 
@@ -170,7 +160,9 @@ Determine your ability scores by using one of the following three methods. Your 
 
 #### Assign Ability Scores
 
-Once you’ve generated six scores, assign them to Strength, Dexterity, Constitution, Intelligence, Wisdom, and Charisma, keeping in mind your class’s primary ability. Fill in the ability modifiers as well. If you’re using the Standard Array option, consult the Standard Array by Class table for suggestions on where to assign scores for your character’s class. The table puts the highest scores in a class’s main abilities. If you used a different method to generate the scores, you may still use this table to guide where you place your highest and lowest scores.
+Once you’ve generated six scores, assign them to Strength, Dexterity, Constitution, Intelligence, Wisdom, and Charisma, keeping in mind your class’s primary ability. Fill in the ability modifiers as well.
+
+If you’re using the Standard Array option, consult the Standard Array by Class table for suggestions on where to assign scores for your character’s class. The table puts the highest scores in a class’s main abilities. If you used a different method to generate the scores, you may still use this table to guide where you place your highest and lowest scores.
 
 **Standard Array by Class**
 
@@ -263,9 +255,20 @@ Note these numbers on your character sheet.
 
 ***Passive Perception.*** Sometimes your GM will determine whether your character notices something without asking you to make a Wisdom (Perception) check; the GM uses your Passive Perception instead. Passive Perception is a score that reflects a general awareness of your surroundings when you’re not actively looking for something. Use this formula to determine your Passive Perception score:
 
-**Passive Perception** = 10 + Wisdom (Perception) check modifier Include all modifiers that apply to your Wisdom (Perception) checks. For example, if your character has a Wisdom of 15 and proficiency in the Perception skill, you have a Passive Perception of 14 (10 + 2 for your Wisdom modifier + 2 for proficiency).
+**Passive Perception** = 10 + Wisdom (Perception) check modifier
+
+Include all modifiers that apply to your Wisdom (Perception) checks. For example, if your character has a Wisdom of 15 and proficiency in the Perception skill, you have a Passive Perception of 14 (10 + 2 for your Wisdom modifier + 2 for proficiency).
 
 ***Hit Points.*** Your class and Constitution modifier determine your Hit Point maximum at level 1, as shown on the Level 1 Hit Points by Class table.
+
+**Level 1 Hit Points by Class**
+
+| Class | Hit Point Maximum |
+|---|---|
+| Barbarian | 12 + Con. modifier |
+| Fighter, Paladin, or Ranger | 10 + Con. modifier |
+| Bard, Cleric, Druid, Monk, Rogue, or Warlock | 8 + Con. modifier |
+| Sorcerer or Wizard | 6 + Con. modifier |
 
 The character sheet includes room to note your current Hit Points when you take damage, as well as any Temporary Hit Points you might gain. There’s also space to track Death Saving Throws.
 
@@ -277,22 +280,21 @@ The character sheet includes room to note your current Hit Points when you take 
 
 ***Attacks.*** In the Weapons & Damage Cantrips section of the character sheet, write your starting weapons. The attack roll bonus for a weapon with which you have proficiency is one of the following unless a weapon’s property says otherwise:
 
-**Melee attack bonus** = Strength modifier + Proficiency Bonus **Ranged attack bonus** = Dexterity modifier + Proficiency Bonus Look up the damage and properties of your weapons in “Equipment.” You add the same ability modifier you use for attacks with a weapon to your damage rolls with that weapon.
+**Melee attack bonus** = Strength modifier + Proficiency Bonus
+
+**Ranged attack bonus** = Dexterity modifier + Proficiency Bonus
+
+Look up the damage and properties of your weapons in “Equipment.” You add the same ability modifier you use for attacks with a weapon to your damage rolls with that weapon.
 
 ***Spellcasting.*** Note both the saving throw DC for your spells and the attack bonus for attacks you make with them, using these formulas:
 
-**Spell save DC** = 8 + spellcasting ability modifier + Proficiency Bonus **Spell attack bonus** = spellcasting ability modifier + Proficiency Bonus Your spellcasting ability modifier for a spell is determined by whatever feature gives you the ability to cast the spell.
+**Spell save DC** = 8 + spellcasting ability modifier + Proficiency Bonus
+
+**Spell attack bonus** = spellcasting ability modifier + Proficiency Bonus
+
+Your spellcasting ability modifier for a spell is determined by whatever feature gives you the ability to cast the spell.
 
 ***Spell Slots, Cantrips, and Prepared Spells.*** If your class gives you the Spellcasting or Pact Magic feature, your class features table shows the number of spell slots you have available, how many cantrips you know, and how many spells you can prepare. Choose your cantrips and prepared spells, and note them—along with your number of spell slots—on your character sheet.
-
-**Level 1 Hit Points by Class**
-
-| Class | Hit Point Maximum |
-|---|---|
-| Barbarian | 12 + Con. modifier |
-| Fighter, Paladin, or Ranger | 10 + Con. modifier |
-| Bard, Cleric, Druid, Monk, Rogue, or Warlock | 8 + Con. modifier |
-| Sorcerer or Wizard | 6 + Con. modifier |
 
 ## Level Advancement {#level-advancement}
 
@@ -329,19 +331,11 @@ The Character Advancement table lists the XP you need to advance to a level and 
 
 When you gain a level, follow these steps:
 
-**1: Choose a Class.** Most characters advance in the same class. However, you might decide to gain a level in another class using the rules in the “Multiclassing” section.
-
-**2: Adjust Hit Points and Hit Point Dice.** Each time you gain a level, you gain an additional Hit Die.
-
-Roll that die, add your Constitution modifier to the roll, and add the total (minimum of 1) to your Hit Point maximum. Instead of rolling, you can use the fixed value shown in the Fixed Hit Points by Class table.
-
-**3: Record New Class Features.** Look at your class features table in “Classes,” and note the features you gain at your new level in that class. Make any choices offered by a new feature.
-
-**4: Adjust Proficiency Bonus.** A character’s Proficiency Bonus increases at certain levels, as shown in the Character Advancement table and your class features table in “Classes.” When your Proficiency Bonus increases, increase all the numbers on your character sheet that include your Proficiency Bonus.
-
-**5: Adjust Ability Modifiers.** If you choose a feat that increases one or more of your ability scores, your ability modifier also changes if the new score is an even number. When that happens, adjust all the numbers on your character sheet that use that ability modifier. When your Constitution modifier increases by 1, your Hit Point maximum increases by 1 for each level you have attained.
-
-For example, if a character reaches level 8 and increases their Constitution score from 17 to 18, the Constitution modifier increases to +4. The character’s Hit Point maximum then increases by 8, in addition to the Hit Points gained for reaching level 8.
+1. **Choose a Class.** Most characters advance in the same class. However, you might decide to gain a level in another class using the rules in the “Multiclassing” section.
+2. **Adjust Hit Points and Hit Point Dice.** Each time you gain a level, you gain an additional Hit Die. Roll that die, add your Constitution modifier to the roll, and add the total (minimum of 1) to your Hit Point maximum. Instead of rolling, you can use the fixed value shown in the Fixed Hit Points by Class table.
+3. **Record New Class Features.** Look at your class features table in “Classes,” and note the features you gain at your new level in that class. Make any choices offered by a new feature.
+4. **Adjust Proficiency Bonus.** A character’s Proficiency Bonus increases at certain levels, as shown in the Character Advancement table and your class features table in “Classes.” When your Proficiency Bonus increases, increase all the numbers on your character sheet that include your Proficiency Bonus.
+5. **Adjust Ability Modifiers.** If you choose a feat that increases one or more of your ability scores, your ability modifier also changes if the new score is an even number. When that happens, adjust all the numbers on your character sheet that use that ability modifier. When your Constitution modifier increases by 1, your Hit Point maximum increases by 1 for each level you have attained. For example, if a character reaches level 8 and increases their Constitution score from 17 to 18, the Constitution modifier increases to +4. The character’s Hit Point maximum then increases by 8, in addition to the Hit Points gained for reaching level 8.
 
 **Fixed Hit Points by Class**
 
@@ -389,15 +383,15 @@ Creating a higher-level character uses the same character-creation steps outline
 | 11–16 | 5,000 gp plus 1d10 × 250 GP plus normal starting equipment | 2 Common, 3 Uncommon, 1 Rare |
 | 17–20 | 20,000 GP plus 1d10 × 250 GP plus normal starting equipment | 2 Common, 4 Uncommon, 3 Rare, 1 Very Rare |
 
-#### Bonus Feats at Level 20
-
-A GM can use feats as a form of advancement after characters reach level 20 to provide greater power to characters who have no more levels to gain. With this approach, each character gains one feat of their choice for every 30,000 XP the character earns above 355,000 XP. Epic Boon feats are especially appropriate for these bonus feats, but a player can choose any feat for which their level 20 character qualifies.
-
 ### Starting Equipment
 
 The GM decides whether your character starts with more than the standard equipment for a level 1 character, possibly even one or more magic items. The Starting Equipment at Higher Levels table is a guide for the GM.
 
 Also, check with your GM about what equipment is available for you to buy with your starting money. For example, the firearms described in “Equipment” are too expensive for level 1 characters, but they might be available for purchase if your GM allows them.
+
+#### Bonus Feats at Level 20
+
+A GM can use feats as a form of advancement after characters reach level 20 to provide greater power to characters who have no more levels to gain. With this approach, each character gains one feat of their choice for every 30,000 XP the character earns above 355,000 XP. Epic Boon feats are especially appropriate for these bonus feats, but a player can choose any feat for which their level 20 character qualifies.
 
 ## Multiclassing {#multiclassing}
 
@@ -455,7 +449,9 @@ Each spell you prepare is associated with one of your classes, and you use the s
 - All your levels in the Bard, Cleric, Druid, Sorcerer, and Wizard classes
 - Half your levels (round up) in the Paladin and Ranger classes
 
-Then look up this total level in the Level column of the Multiclass Spellcaster table. You use the slots for that level to cast spells of an appropriate level from any class whose Spellcasting feature you have. This table might give you spell slots of a higher level than the spells you prepare. You can use those slots but only to cast your lower-level spells. If a lower-level spell that you cast, like *Burning Hands*, has an enhanced effect when cast at a higher level, you can use the enhanced effect as normal.
+Then look up this total level in the Level column of the Multiclass Spellcaster table. You use the slots for that level to cast spells of an appropriate level from any class whose Spellcasting feature you have.
+
+This table might give you spell slots of a higher level than the spells you prepare. You can use those slots but only to cast your lower-level spells. If a lower-level spell that you cast, like *Burning Hands*, has an enhanced effect when cast at a higher level, you can use the enhanced effect as normal.
 
 For example, if you are a level 4 Ranger / level 3 Sorcerer, you count as a level 5 character when determining your spell slots, counting all your levels as a Sorcerer and half your Ranger levels. As shown in the Multiclass Spellcaster table, you have four level 1 spell slots, three level 2 slots, and two level 3 slots. However, you can’t prepare any level 3 spells, nor can you prepare any level 2 Ranger spells. You can use the spell slots of those levels to cast the spells you do prepare—and potentially enhance their effects.
 

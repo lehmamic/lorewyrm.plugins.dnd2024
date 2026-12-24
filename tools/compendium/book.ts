@@ -2,6 +2,8 @@ import { basename } from 'node:path';
 
 import type { BookContent, BookSection, Entry, EntryId, Slug } from '@lorewyrm/plugin-api';
 
+import { createLinker, sectionTargets } from './book-links.ts';
+import type { Aliases } from './book-links.ts';
 import { failAt } from './book-source.ts';
 import type { Block, BookLocale, SourceChapter, SourceSection } from './book-source.ts';
 
@@ -9,7 +11,12 @@ type BookInput = {
   source: Slug;
   chapters: Record<BookLocale, readonly SourceChapter[]>;
   entries: readonly Entry[];
+  aliases: Aliases;
 };
+
+type Chunk = { markdown: string; entry?: EntryId };
+type DraftSection = { id: Slug; title: Record<BookLocale, string>; chunks: Record<BookLocale, Chunk[]> };
+type DraftChapter = { id: Slug; title: Record<BookLocale, string>; sections: DraftSection[] };
 
 type Place = { file: string; line: number };
 
@@ -52,8 +59,11 @@ function blockText(block: Block, file: string, { locale, entries, listed }: Edit
   return `${'#'.repeat(level)} ${name}\n\n${moveBelow(description, level + 1, { file, line })}`;
 }
 
-function sectionText(section: SourceSection, file: string, edition: Edition): string {
-  return section.blocks.map((block) => blockText(block, file, edition)).join('\n\n');
+function sectionChunks(section: SourceSection, file: string, edition: Edition): Chunk[] {
+  return section.blocks.map((block) => ({
+    markdown: blockText(block, file, edition),
+    ...(block.kind !== 'markdown' && { entry: block.id }),
+  }));
 }
 
 function pairSections(en: SourceChapter, de: SourceChapter): [SourceSection, SourceSection][] {
@@ -89,25 +99,78 @@ function pairChapters(en: readonly SourceChapter[], de: readonly SourceChapter[]
   });
 }
 
-export function srdBook({ source, chapters, entries }: BookInput): BookContent {
+function assemble(
+  source: Slug,
+  chapters: readonly DraftChapter[],
+  text: (chapter: DraftChapter, section: DraftSection, locale: BookLocale) => string,
+): BookContent {
+  return {
+    source,
+    chapters: chapters.map((chapter) => ({
+      id: chapter.id,
+      title: chapter.title,
+      sections: chapter.sections.map((section): BookSection => ({
+        id: section.id,
+        title: section.title,
+        text: { en: text(chapter, section, 'en'), de: text(chapter, section, 'de') },
+      })),
+    })),
+  };
+}
+
+function join(chunks: readonly Chunk[]): string {
+  return chunks.map(({ markdown }) => markdown).join('\n\n');
+}
+
+function linkBook(
+  source: Slug,
+  drafts: readonly DraftChapter[],
+  entries: readonly Entry[],
+  aliases: Aliases,
+): BookContent {
+  const unlinked = assemble(source, drafts, (_, section, locale) => join(section.chunks[locale]));
+  const problems: string[] = [];
+  const linkers = {
+    en: createLinker({ locale: 'en', entries, aliases, sections: sectionTargets(unlinked, 'en') }),
+    de: createLinker({ locale: 'de', entries, aliases, sections: sectionTargets(unlinked, 'de') }),
+  };
+
+  const book = assemble(source, drafts, (chapter, section, locale) =>
+    join(
+      section.chunks[locale].map(({ markdown, entry }) => {
+        const linked = linkers[locale].link(markdown, { chapter: chapter.id, section: section.id, entry });
+        const place = `${locale} ${chapter.id}/${section.id}${entry ? ` ${entry}` : ''}`;
+        problems.push(...linked.unresolved.map((title) => `${place}: "see ${title}" leads nowhere`));
+        return { markdown: linked.markdown };
+      }),
+    ),
+  );
+
+  for (const locale of ['en', 'de'] as const) {
+    problems.push(...linkers[locale].unusedAliases().map((written) => `${locale}: the alias "${written}" is not used`));
+  }
+  if (problems.length) throw new Error(`book links:\n${problems.join('\n')}`);
+
+  return book;
+}
+
+export function srdBook({ source, chapters, entries, aliases }: BookInput): BookContent {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const english: Edition = { locale: 'en', entries: byId, listed: new Map() };
   const german: Edition = { locale: 'de', entries: byId, listed: new Map() };
 
-  const book: BookContent = {
-    source,
-    chapters: pairChapters(chapters.en, chapters.de).map(([en, de]) => ({
-      id: en.id,
-      title: { en: en.title, de: de.title },
-      sections: pairSections(en, de).map(
-        ([section, translated]): BookSection => ({
-          id: section.id,
-          title: { en: section.title, de: translated.title },
-          text: { en: sectionText(section, en.file, english), de: sectionText(translated, de.file, german) },
-        }),
-      ),
+  const drafts = pairChapters(chapters.en, chapters.de).map(([en, de]): DraftChapter => ({
+    id: en.id,
+    title: { en: en.title, de: de.title },
+    sections: pairSections(en, de).map(([section, translated]): DraftSection => ({
+      id: section.id,
+      title: { en: section.title, de: translated.title },
+      chunks: {
+        en: sectionChunks(section, en.file, english),
+        de: sectionChunks(translated, de.file, german),
+      },
     })),
-  };
+  }));
 
   for (const [from, other] of [
     [english, german],
@@ -118,5 +181,5 @@ export function srdBook({ source, chapters, entries }: BookInput): BookContent {
     }
   }
 
-  return book;
+  return linkBook(source, drafts, entries, aliases);
 }
