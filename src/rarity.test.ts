@@ -6,7 +6,7 @@ import { type Entry, type PluginPack, rarityOf } from '@lorewyrm/plugin-api';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as unknown;
 const pack = read('../pack.json') as PluginPack;
-const magicItems = read('../srd/magic-item.json') as Entry[];
+const magicItems = read('../srd/entries/magic-item.json') as Entry[];
 
 const levelOf = (rarity: string | string[]) => rarityOf(pack, { data: { rarity } })?.level ?? null;
 

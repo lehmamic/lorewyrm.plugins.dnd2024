@@ -13,5 +13,5 @@
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "tools/compendium", "vitest.config.ts"]
 }
