@@ -72,14 +72,19 @@ jobs:
       - name: Write the zip
         run: node tools/release/package-zip.ts "$ZIP"
 
+      - name: Write the data schema
+        run: node tools/release/write-data-schema.ts data.schema.json
+
       - name: Check the compatibility with the server
         run: node tools/release/check-host.ts
 
-      - name: Keep the zip
+      - name: Keep the release files
         uses: actions/upload-artifact@v7
         with:
           name: package
-          path: ${{ env.ZIP }}
+          path: |
+            ${{ env.ZIP }}
+            data.schema.json
           if-no-files-found: error
           overwrite: true
 
@@ -135,7 +140,7 @@ jobs:
       ZIP: dnd-2024-${{ needs.pending.outputs.version }}.zip
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Get the zip
+      - name: Get the release files
         uses: actions/download-artifact@v8
         with:
           name: package
@@ -145,6 +150,6 @@ jobs:
           if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > /dev/null; then
             echo "The release $TAG exists already."
           else
-            gh release create "$TAG" "$ZIP" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
+            gh release create "$TAG" "$ZIP" data.schema.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
               --notes "Rule plugin $TAG, as uploaded to production."
           fi

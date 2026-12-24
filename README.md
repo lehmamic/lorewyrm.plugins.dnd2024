@@ -20,7 +20,7 @@ npm run check:srd
 |---|---|
 | `npm run typecheck` | Checks the types of `src/`, `tools/compendium/`, and `tools/release/` |
 | `npm run build` | Writes the SRD pack to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
-| `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths |
+| `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths, and the `data` of the SRD entries against `schema/data.schema.json` |
 | `npm run snapshots` | Builds, then writes the characters of the version in `manifest.json` to `migrations/fixtures/` |
 | `npm run check:srd` | Runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs |
 
@@ -47,6 +47,41 @@ The SRD pack is generated, so run `npm run build` before you upload `dist/`. A b
 
 These commands of the CLI do not work yet: `npx lorewyrm plugin test`, `plugin release`, and `plugin dev` fail with `Unknown entry`, and `inspect` reports the golden cases as failed. The CLI does not give the entries of `compendium/` to the golden cases and the migrations. `npm test` runs both checks instead, and `npm run snapshots` writes the snapshots of a new version.
 
+## The data of entries
+
+The plugin reads rules from the `data` of compendium entries. The JSON Schema `schema/data.schema.json` describes them for each entry type, together with the roles in `as` and `grantAs`. It validates one entry. Each release attaches it as `data.schema.json` to the GitHub release, and its `$id` is the download address of that file.
+
+`npm test` checks every entry in `srd/entries/` against the schema, and it fails when the plugin reads a field that the schema does not describe. When you change what the code reads from `data`, change the schema too.
+
+The schema does not check these things:
+
+- Fields that the plugin does not read have any value, so a misspelled field name passes. A property whose description starts with "Not read by the plugin" records a convention and is not checked.
+- The fields that the plugin API requires, and its id patterns. Use the schema of [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) for them.
+- References, such as whether `choice` in `choiceRules` or `linkedChoices` names a choice of the entry, or whether a derived value in `armorRules` exists.
+- The `data` of characters and of stat blocks that users write.
+
+The plugin also knows some things by name:
+
+| Name | Meaning |
+|---|---|
+| A choice with the id `equipment`, or one that starts with `equipment-` | It belongs to the equipment step |
+| The choice `spellcasting-ability` | Its option is the spellcasting ability |
+| The choice `skills` in the first progression step of a class | The description of the class shows it |
+| The choice `size` of a species | It is the size of the character |
+| The proficiencies `dnd-2024:proficiency:<category>-weapons`, `<category>-armor`, `shields`, and `save-<ability>` | Training in weapons, armor, shields, and saving throws |
+| The skills `dnd-2024:skill:<name>` of the SRD | The skills of the sheet |
+| The feat `dnd-2024:feat:alert` | It adds the proficiency bonus to initiative |
+| The tags `melee` and `ranged` of a weapon | The range that an armor rule of the kind `weapon-style` asks for |
+| The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
+| Feature picks with the tag `eldritch-invocation` | The SRD invocations that need a cantrip the character does not have are not offered |
+
+A content pack also follows these conventions:
+
+- A spell pick with the tag `leveled` is limited by the value `maxSpellLevel` of the progression.
+- A progression step of a column choice holds only the increase.
+- `level` in `progression` and `prerequisites` is the level in the class in an entry of the type `class` and in every entry with `data.class`, and the character level everywhere else.
+- An entry without `data.armorRules` takes the rules of `armor-rules.json` for its id.
+
 ## Release
 
 A change of the package reaches the server only with a new version. To release:
@@ -61,7 +96,9 @@ The workflow `release.yml` runs on every push to `main`. It ends without doing a
 2. It builds the package, writes it to a zip, and checks that production has the API version of the plugin and no higher version of the plugin.
 3. It uploads the zip as a dry run, which also migrates what the server stores on trial.
 4. It uploads the zip to production and checks that the server lists the version.
-5. It makes the tag and the GitHub release with the same zip.
+5. It makes the tag and the GitHub release with the same zip and `data.schema.json`.
+
+A change of only the schema also needs a new version. Without one it is not published.
 
 The upload needs the repository secret `LOREWYRM_PUBLISHER_SECRET`.
 
@@ -87,6 +124,7 @@ If the plugin has to change, merge the fix. After a successful upload, the fix n
 | `manifest.json` | Id, version, and API version of the plugin |
 | `src/` | The code, with `src/system.ts` as the entry point, and the unit tests |
 | `pack.json` | Sheet, workflows, theme, and the other declarations of the pack. It holds no entries |
+| `schema/data.schema.json` | The JSON Schema of the `data` of entries |
 | `srd/entries/` | The entries, one file per type, such as `srd/entries/rule.json` for the rules |
 | `srd/sources/` | The English and German SRD PDFs, their `source.yaml` files, and the SRD name lists |
 | `srd/exceptions.yaml` | Known differences between the entries, the name lists, and the PDFs, each with a reason |

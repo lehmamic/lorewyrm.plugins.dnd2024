@@ -8,7 +8,7 @@ Rule plugin `dnd-2024` (D&D 2024 with the SRD 5.2.1) for Lorewyrm, built against
 |---|---|
 | `npm run typecheck` | The types of `src/`, `tools/compendium/`, and `tools/release/` are correct |
 | `npm run build` | The SRD pack is written to `compendium/`, manifest, both packs, and golden cases match their schemas, the tabs and preview sections that the sheet and the workflows name exist, and the theme has enough contrast |
-| `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every other reference in `pack.json` resolves, such as values, resources, rolls, entry ids, and data paths, and the other unit tests pass |
+| `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every other reference in `pack.json` resolves, such as values, resources, rolls, entry ids, and data paths, the SRD entries match `schema/data.schema.json`, the schema describes every `data` field that the plugin reads, and the other unit tests pass |
 | `npm run check:srd` | The entries in `srd/entries/` match the SRD name lists and both PDFs. It needs `uv` |
 | `npx lorewyrm pack check-options <pack> --plugin .` | The plugin offers every class and option of a content pack |
 
@@ -37,6 +37,7 @@ The unit tests read `dist/`. After a change, run `npm run build` before you call
 - Never edit the character snapshots in `migrations/fixtures/` of a released version.
 - `manifest.json` and `package.json` have the same version.
 - A change of the package in `dist/` needs a new version. Without one it is not released, and nothing reports it.
+- `schema/data.schema.json` describes what the plugin reads from the `data` of entries, and `README.md` says what it does not check. A change of what the code reads needs a change of the schema. A change of only the schema also needs a new version, or it is not published.
 - Releases run only in `release.yml`. Do not upload to production or push a release tag by hand.
 - The log of the repository is public. Never print the output of an upload without the filter in `tools/release/`.
 - `api` in `manifest.json` is the API version that the plugin needs from the server. A newer `@lorewyrm/plugin-api` package alone is no reason to raise it.
