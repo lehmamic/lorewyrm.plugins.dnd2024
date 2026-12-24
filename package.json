@@ -8,7 +8,7 @@
     "build": "node tools/compendium/write-pack.ts && lorewyrm plugin build .",
     "typecheck": "tsc -p .",
     "test": "npm run build && vitest run",
-    "check:srd": "uv run --project tools/srd --locked python -m unittest discover -s tools/srd && uv run --project tools/srd --locked python tools/srd/check.py",
+    "check:srd": "node tools/compendium/write-pack.ts && uv run --project tools/srd --locked python -m unittest discover -s tools/srd && uv run --project tools/srd --locked python tools/srd/check.py",
     "check-options": "npm run build && vitest run content-pack --reporter=verbose",
     "snapshots": "npm run build && node tools/release/write-snapshots.ts"
   },

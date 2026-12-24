@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 import book
+import book_check
 import exceptions
 import heads
 from problem import LANGS, Problem
@@ -419,7 +420,8 @@ def run(root):
     books = read_books(root)
     problems = (check_found(entries) + check_checksums(root) + check_attribution(root) + check_source(entries)
                 + check_references(entries) + check_lists(entries, names) + check_headings(entries, books)
-                + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries))
+                + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
+                + book_check.check(root, entries, {lang: path for lang, (path, _) in sources(root).items()}, tokens))
     rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     return entries, broken + exceptions.apply(problems, rules), len(rules)
 
@@ -432,7 +434,8 @@ def main():
         counts = ', '.join(f'{check} {n}' for check, n in sorted(Counter(p.check for p in problems).items()))
         print(f'check:srd: {len(problems)} problems ({counts})')
         return 1
-    print(f'check:srd: {len(entries)} entries match the name lists and the SRD 5.2.1 PDFs ({rules} exceptions)')
+    print(f'check:srd: {len(entries)} entries and the book match the name lists and the SRD 5.2.1 PDFs '
+          f'({rules} exceptions)')
     return 0
 
 
