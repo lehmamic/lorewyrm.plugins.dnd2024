@@ -6,7 +6,7 @@
 #            A class feature is '<list or type>/<class or subclass>/<level>/<name>'
 #   pattern: a regular expression that matches the whole of such an id or name
 # `lang: en` or `lang: de` is given when the problem is one of one language.
-# The checks text, pairing and data also need `extra` and `missing`, copied from the message of the check, so that
+# The checks text, pairing, data and book also need `extra` and `missing`, copied from the message of the check, so that
 # any other difference in the same entry still fails. An exception that no problem needs is a problem itself.
 - check: list
   pattern: 'features/[^/]+/\d+/(.+ Subclass|Ability Score Improvement|Epic Boon)'

@@ -1,7 +1,7 @@
 """The whole SRD PDF as the outline that the book has to have: chapters, their headings with the text below each one,
 table captions and sidebars."""
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import groupby
 
 import options
@@ -16,6 +16,9 @@ LABELS = re.compile(r'^(?:(?:MOD|SAVE|RW)\s*)+$')
 FRONT_LIMIT = 10
 CELL_SIZE = 9.5
 BOX_FONT = 'ScalaSans'
+HEAD_ROW_SIZE = 9.4
+CELL_GAP = 6
+COLUMN_SHIFT = 3
 
 
 @dataclass
@@ -24,6 +27,7 @@ class Heading:
     size: float
     page: int
     parts: list = field(default_factory=lambda: [[]])
+    in_stat_block: bool = False
 
     @property
     def lines(self):
@@ -41,6 +45,7 @@ class Sidebar:
     title: str
     markdown: str
     page: int
+    lines: list
 
 
 @dataclass
@@ -135,7 +140,7 @@ def outline(lines):
             continue
         elif box := sidebar(lines, i):
             title, end, markdown = box
-            chapters[-1].sidebars.append(Sidebar(title, options.clean(markdown), line.page))
+            chapters[-1].sidebars.append(Sidebar(title, options.clean(markdown), line.page, lines[i:end]))
             taken.update(range(i, end))
             previous = None
             i = end
@@ -144,7 +149,7 @@ def outline(lines):
             if previous and previous[0] == 'heading' and continues(previous[1], line):
                 heading.title = pdf.join_heading(heading.title, line.text)
             else:
-                heading = Heading(squash(line.text), size, line.page)
+                heading = Heading(squash(line.text), size, line.page, in_stat_block=not semibold(line))
                 chapters[-1].headings.append(heading)
             previous = 'heading', line
         elif is_caption(line):
@@ -162,6 +167,50 @@ def outline(lines):
     uncovered = [line for k, line in enumerate(lines)
                  if k not in taken or line.size < LABEL_SIZE and not LABELS.match(line.text.strip())]
     return Outline(chapters, uncovered)
+
+
+def cells_of(line):
+    cells = [[line.spans[0]]]
+    for span in line.spans[1:]:
+        if pdf.is_table_line(line) and span.x0 - cells[-1][-1].x1 > CELL_GAP:
+            cells.append([])
+        cells[-1].append(span)
+    return cells
+
+
+def emphasised(lines):
+    """[(text, whether it is bold, page)] of the words in bold or in italics, but not of the labels, which are both, and
+    of the heads of tables. A name goes on in the next line, in a table below the start of its cell."""
+    found, opened, previous = [], {}, None
+    for line in lines:
+        if pdf.is_head_row(line) and line.size < HEAD_ROW_SIZE:
+            continue
+        carried, opened = opened if previous and pdf.follows(previous, line, pdf.ROW_GAP) else {}, {}
+        for cell in cells_of(line):
+            start = cell[0].x0
+            run = next((run for x, run in carried.items()
+                        if abs(x - start) < COLUMN_SHIFT or not pdf.is_table_line(line)), None)
+            if run:
+                run[1].append([])
+            for span in cell:
+                style = span.bold, span.italic
+                if run and (style == run[0] or not span.text.strip()):
+                    run[1][-1].append(span)
+                elif style[0] != style[1] and span.text.strip():
+                    run = style, [[span]], line.page
+                    found.append(run)
+                elif run:
+                    # The last letters of a word can be set in the font of the text.
+                    end = re.match(r'[^\W\d_]*', span.text).group()
+                    last = run[1][-1][-1] if run[1][-1] else None
+                    if end and last and last.text[-1:].isalpha() and span.x0 - last.x1 < 0.18 * span.size:
+                        run[1][-1].append(replace(span, text=end))
+                    run = None
+            if run:
+                opened[start] = run
+        previous = line
+    return [(options.clean(pdf.join_wrapped([pdf.join_spans(part) for part in parts if part])), bold, page)
+            for (bold, _), parts, page in found]
 
 
 def read(path):

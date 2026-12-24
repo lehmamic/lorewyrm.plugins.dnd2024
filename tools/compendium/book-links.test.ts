@@ -112,6 +112,61 @@ describe('spells named without italics', () => {
   ] as const)('links a name only where a spell is announced (%s: %s)', (locale, from, to) => {
     expect(linked(locale, from)).toBe(to);
   });
+
+  it.each([
+    ['en', 'You know the Mist Hop cantrip.', 'You know the [Mist Hop](entry:test:spell:mist-hop) cantrip.'],
+    ['de', 'Du kennst den Zaubertrick Hort.', 'Du kennst den Zaubertrick [Hort](entry:test:spell:ward).'],
+    [
+      'en',
+      'It ends with the Glimmer and Ward spells.',
+      'It ends with the [Glimmer](entry:test:spell:glimmer) and [Ward](entry:test:spell:ward) spells.',
+    ],
+    [
+      'de',
+      'Durch die Zauber Schimmer, Nebelsprung und Hort.',
+      'Durch die Zauber [Schimmer](entry:test:spell:glimmer), [Nebelsprung](entry:test:spell:mist-hop) und [Hort](entry:test:spell:ward).',
+    ],
+    [
+      'en',
+      'Roll 1d4 for the spell: on a 1–3, Glimmer (dim); on a 4, Ward.',
+      'Roll 1d4 for the spell: on a 1–3, [Glimmer](entry:test:spell:glimmer) (dim); on a 4, [Ward](entry:test:spell:ward).',
+    ],
+    [
+      'de',
+      'Würfle 1W4 für den Zauber. 1–3: Schimmer (matt), 4: Hort.',
+      'Würfle 1W4 für den Zauber. 1–3: [Schimmer](entry:test:spell:glimmer) (matt), 4: [Hort](entry:test:spell:ward).',
+    ],
+  ] as const)('links a cantrip and each name of an announced list (%s: %s)', (locale, from, to) => {
+    expect(linked(locale, from)).toBe(to);
+  });
+
+  it.each([
+    ['en', 'The Ward spells of old, and Glimmer and Ward hold.'],
+    ['en', 'Roll 1d4 for the weather: on a 1, Glimmer; on a 2, Mist Hop.'],
+    ['de', 'Ein Zaubertrick des Schimmer, Hort und Nebelsprung.'],
+    ['de', 'Würfle 1W4 für das Wetter. 1: Schimmer, 2: Nebelsprung.'],
+  ] as const)('leaves a name that no spell announces (%s: %s)', (locale, text) => {
+    expect(linked(locale, text)).toBe(text);
+  });
+
+  it.each([
+    [
+      'en',
+      '**At Will:** *Glimmer* (dim, or bright), Mist Hop',
+      '**At Will:** *[Glimmer](entry:test:spell:glimmer)* (dim, or bright), [Mist Hop](entry:test:spell:mist-hop)',
+    ],
+    ['en', '**2/Day Each:** Ward', '**2/Day Each:** [Ward](entry:test:spell:ward)'],
+    [
+      'de',
+      '**Beliebig oft:** *Schimmer*, Nebelsprung',
+      '**Beliebig oft:** *[Schimmer](entry:test:spell:glimmer)*, [Nebelsprung](entry:test:spell:mist-hop)',
+    ],
+    ['de', '**Je 1-mal täglich:** Hort', '**Je 1-mal täglich:** [Hort](entry:test:spell:ward)'],
+    ['de', '**Beliebig oft:** Der Hort hält, Nebelsprung hilft', '**Beliebig oft:** Der Hort hält, Nebelsprung hilft'],
+    ['de', '**Selten:** Hort', '**Selten:** Hort'],
+  ] as const)('links the whole items of a spell line in a stat block (%s: %s)', (locale, from, to) => {
+    expect(linked(locale, from)).toBe(to);
+  });
 });
 
 describe('bold monster names', () => {
@@ -340,6 +395,17 @@ describe('see references', () => {
     const chosen = linker('de', { chapters: { Kniffe: 'the chapter is meant' } });
     expect(chosen.link('Siehe „Kniffe“.', terms).markdown).toBe('Siehe „[Kniffe](section:tricks/trick-list)“.');
     expect(chosen.unusedAliases()).toEqual([]);
+  });
+
+  it('takes the chapter over a rule of the same name, unless "see" or the glossary announces it', () => {
+    const text = 'Unter „Kniffe“ steht mehr. *Siehe auch* „Kniffe“. Unter „Kniffe“ im „Regelglossar“ steht es kurz.';
+    expect(linked('de', text, 'test:rule:dizzy', 'trick-list')).toBe(
+      'Unter „Kniffe“ steht mehr. *Siehe auch* „[Kniffe](entry:test:rule:trick)“. ' +
+        'Unter „[Kniffe](entry:test:rule:trick)“ im „[Regelglossar](section:rules-glossary/terms)“ steht es kurz.',
+    );
+    expect(linked('de', 'Unter „Kniffe“ steht mehr.', undefined, 'terms')).toBe(
+      'Unter „[Kniffe](section:tricks/trick-list)“ steht mehr.',
+    );
   });
 
   it('collects what it cannot resolve, unless it stays plain on purpose', () => {

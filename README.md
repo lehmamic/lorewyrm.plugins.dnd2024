@@ -157,8 +157,8 @@ Add an exception to `srd/exceptions.yaml` only when the difference has to stay, 
 | `entry`, `name`, or `pattern` | Exactly one of them: the entry id, the name when there is no entry, or a regular expression for the whole id or name. A name is `<list>/<name>` for the name lists and `<type>/<heading>` for a PDF heading. A class feature has its class or subclass and level in between, such as `feature/<class>/<level>/<name>` |
 | `lang` | `en` or `de`, if the difference is in one language |
 | `reason` | Why the difference stays |
-| `extra` | For `text`, `pairing`, and `data`: copied from the message of the check. For `text`, what the PDF has and the entry does not |
-| `missing` | For `text`, `pairing`, and `data`: copied from the message of the check. For `text`, what the entry has and the PDF does not |
+| `extra` | For `text`, `pairing`, `data`, and `book`: copied from the message of the check. For `text`, what the PDF has and the entry does not |
+| `missing` | For `text`, `pairing`, `data`, and `book`: copied from the message of the check. For `text`, what the entry has and the PDF does not |
 
 The fields `extra` and `missing` pin the exact difference, so another change to the same entry still fails. An exception that is no longer needed also fails.
 
@@ -190,6 +190,8 @@ A cog turns.
 | `{{entry <id>}}` | The name of the entry as a heading, and its description |
 | `{{text <id>}}` | Only the description of the entry, for places where the heading of the PDF is not the name of the entry |
 
+An `{{entry}}` stands one level below the heading above it. If a `{{text}}` stands directly below that heading, the heading belongs to that entry, and the next `{{entry}}` stands beside it, on the same level.
+
 A directive stands alone on its line. The build stops at an error and names the file and the line.
 
 Never write the description of an entry into these files. Edit the entry, and the book follows. Only the text that no entry has is written here, such as class tables, spell lists, and equipment tables.
@@ -215,9 +217,11 @@ A title after "see" that leads nowhere stops the build, and so does an alias tha
 
 ### Check the book
 
-`npm run check:srd` compares the built book with both PDFs: the chapters, the order of the headings, the words of the text, the cells of the tables, and that every description of an entry is there. It reports the chapter or the section, and the language. An exception in `srd/exceptions.yaml` has the check `book`, and the place from the message as its `name`.
+`npm run check:srd` compares the built book with both PDFs: the chapters, the order and the levels of the headings, the words of the text, the cells of the tables, and that every description of an entry is there. It reports the chapter or the section, and the language. An exception in `srd/exceptions.yaml` has the check `book`, the place from the message as its `name`, and the fields `extra` and `missing`.
 
 In the descriptions of the entries, the check also compares the paragraphs and the list items with the pages.
+
+It also reports a name of a spell, a magic item, or a monster that the PDF sets in italics or in bold and that has no `entry:` link at the same heading of the book, in the plural and in inflected forms too. To repair it, set the name in `*…*` or `**…**` as on the page, and add an inflected form that then has no link to `names` in `srd/book/aliases.json`.
 
 The check does not see everything. It compares the table cells of a chapter as a set, and it does not compare the paragraphs of the chapter files, so look at the page when you change a table, a list, or a paragraph break.
 

@@ -22,6 +22,8 @@ export function parseChapter({ id, file, markdown }: { id: Slug; file: string; m
 
   let title: string | undefined;
   let level = sectionLevel;
+  let entryLevel = sectionLevel;
+  let belowHeading = false;
   let pending: string[] = [];
   const sections: SourceSection[] = [];
 
@@ -47,12 +49,15 @@ export function parseChapter({ id, file, markdown }: { id: Slug; file: string; m
         failAt(file, line, 'a directive is "{{entry <id>}}" or "{{text <id>}}", alone on its line');
       }
       flush();
-      sections.at(-1)!.blocks.push({ kind, id: target, line, level });
+      sections.at(-1)!.blocks.push({ kind, id: target, line, level: kind === 'text' ? level : entryLevel });
+      if (kind === 'text' && belowHeading) entryLevel = level - 1;
+      belowHeading = false;
       continue;
     }
 
     const heading = /^( {0,3})(#{1,6})(?:\s|$)/.exec(source);
     if (!heading) {
+      if (source.trim()) belowHeading = false;
       pending.push(source);
       continue;
     }
@@ -70,11 +75,15 @@ export function parseChapter({ id, file, markdown }: { id: Slug; file: string; m
       if (sections.some((other) => other.id === section)) failAt(file, line, `section "${section}" is there twice`);
       sections.push({ id: section, title: name!, line, blocks: [] });
       level = sectionLevel;
+      entryLevel = sectionLevel;
+      belowHeading = false;
       continue;
     }
 
     if (source.includes('{#')) failAt(file, line, 'only a "##" section has an id');
     level = marks.length;
+    entryLevel = level;
+    belowHeading = true;
     pending.push(source);
   }
 

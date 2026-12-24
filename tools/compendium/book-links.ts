@@ -68,8 +68,12 @@ const phrases = {
     and: /^(?:,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)(?=“)/,
     spellHeader: /(?:^|[\s(])Spells?(?:$|[\s)(])/,
     lineageHeader: /^(?:Lineage|Legacy)$/,
-    announcedSpell: (before: string, after: string) =>
-      /\bcasts?\s+$/.test(before) || (/\bthe\s+$/.test(before) && /^\s+spell\b(?!\s+(?:slot|list))/.test(after)),
+    announcedSpell: (before: string, after: string, several: boolean) =>
+      /\bcasts?\s+$/.test(before) ||
+      (/\bthe\s+$/.test(before) &&
+        (several ? /^\s+(?:spell|cantrip)s\b/ : /^\s+(?:spell\b(?!\s+(?:slot|list))|cantrip\b)/).test(after)),
+    rolledSpell: /\bspell\b[^.|]*\bon\s+an?\s+\d+(?:–\d+)?,\s+$/,
+    spellLine: /^\*\*(?:At Will|\d+\/Day(?: Each)?):\*\*/,
     weightHeader: /^Weight$/,
     focusHeader: /^Focus$/,
     itemHeader: /^(?:Storage|Required Tool)$/,
@@ -95,7 +99,9 @@ const phrases = {
     spellHeader: /(?:^|[\s(])Zauber(?:$|[\s)(])/,
     lineageHeader: /^(?:Abstammung|Erbe:?)$/,
     announcedSpell: (before: string, after: string) =>
-      /\bZaubers?\s+$/.test(before) || /^(?:\s+auf\s+dich(?:\s+selbst)?)?\s+wirken\b/.test(after),
+      /\bZauber(?:s|tricks?)?\s+$/.test(before) || /^(?:\s+auf\s+dich(?:\s+selbst)?)?\s+wirken\b/.test(after),
+    rolledSpell: /\bZauber\b[^.|]*\.(?:[^.|]*\s)?\d+(?:–\d+)?:\s+$/,
+    spellLine: /^\*\*(?:Beliebig oft|Je \d+-mal täglich):\*\*/,
     weightHeader: /^Gewicht$/,
     focusHeader: /^Fokus$/,
     itemHeader: /^(?:Aufbewahrung|Erforderliches Werkzeug)$/,
@@ -112,6 +118,7 @@ const phrases = {
 
 const germanConditionIntro = /\bZust(?:and(?:s|es)?|änden?)\s+(?:„)?$/u;
 const conditionSeparator = /^(?:,\s*|\s+(?:und|oder|sowie)\s+)$/;
+const spellSeparator = /^(?:,\s*(?:(?:and|or)\s+)?|\s+(?:and|or|und|oder|sowie)\s+)$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -302,12 +309,29 @@ export function createLinker({
 
   function announcedSpellCandidates(running: string): Candidate[] {
     if (!spellPattern) return [];
-    return [...running.matchAll(spellPattern)].flatMap((match) => {
+    const lists: Span[][] = [];
+    let end = 0;
+    for (const match of running.matchAll(spellPattern)) {
       const span = { start: match.index, text: match[0] };
-      const after = running.slice(span.start + span.text.length);
-      if (!phrase.announcedSpell(running.slice(0, span.start), after)) return [];
-      return entryCandidate('spell', span, ['spell']) ?? [];
+      const list = lists.at(-1);
+      if (list && spellSeparator.test(running.slice(end, span.start))) list.push(span);
+      else lists.push([span]);
+      end = span.start + span.text.length;
+    }
+    return lists.flatMap((list) => {
+      const last = list.at(-1)!;
+      const before = running.slice(0, list[0]!.start);
+      const after = running.slice(last.start + last.text.length);
+      if (!phrase.rolledSpell.test(before) && !phrase.announcedSpell(before, after, list.length > 1)) return [];
+      return list.flatMap((span) => entryCandidate('spell', span, ['spell']) ?? []);
     });
+  }
+
+  function spellLineCandidates(line: string, running: string): Candidate[] {
+    const label = phrase.spellLine.exec(line)?.[0];
+    if (!label) return [];
+    const items = pieces({ start: label.length, text: running.slice(label.length) }, commaOutsideParentheses);
+    return items.flatMap((item) => entryCandidate('spell', item, ['spell']) ?? []);
   }
 
   function italicCandidates(span: Span, line: string): Candidate[] {
@@ -452,11 +476,12 @@ export function createLinker({
     return lookup(title, ['rule']);
   }
 
-  function resolve(reference: Reference, current: SectionTarget, inGlossary: boolean) {
+  function resolve(reference: Reference, current: SectionTarget, inGlossary: boolean, afterSee: boolean) {
     const title = titleOf(reference);
     const within = reference.within && titleOf(reference.within);
     const scope = within === undefined ? undefined : chapterTitled(within)?.chapter;
-    const inRules = scope === glossary || (scope === undefined && inGlossary);
+    const meansChapter = !afterSee && chapterTitled(title) !== undefined;
+    const inRules = scope === glossary || (scope === undefined && inGlossary && !meansChapter);
     const rule = inRules ? ruleNamed(title, reference.parts.length > 0) : undefined;
     if (rule) return `entry:${rule}`;
     const section =
@@ -532,7 +557,7 @@ export function createLinker({
     const running = blank(line, /!?\[[^\]]*\]\([^)]*\)/g);
     const required = [...running.matchAll(phrase.trigger)].flatMap((trigger) =>
       references(running, trigger.index + trigger[0].length).flatMap((reference): Candidate[] => {
-        const target = resolve(reference, current, inGlossary);
+        const target = resolve(reference, current, inGlossary, true);
         if (target) return [referenceCandidate(reference, target)];
         const written = plainTitles.get(titleOf(reference));
         if (written) used.add(written);
@@ -553,7 +578,7 @@ export function createLinker({
         phrase.mentionAfter.test(after);
       if (!announced) return [];
       return references(running, index).flatMap((reference): Candidate[] => {
-        const target = resolve(reference, current, inGlossary);
+        const target = resolve(reference, current, inGlossary, false);
         return target ? [referenceCandidate(reference, target)] : [];
       });
     });
@@ -616,6 +641,7 @@ export function createLinker({
         ...bold.flatMap(boldCandidates),
         ...conditionCandidates(line, running),
         ...announcedSpellCandidates(running),
+        ...spellLineCandidates(line, running),
       );
 
       let out = '';

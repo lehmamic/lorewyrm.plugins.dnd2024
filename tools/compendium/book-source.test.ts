@@ -43,6 +43,34 @@ describe('parseChapter', () => {
     ]);
   });
 
+  it('puts an entry beside the written heading whose text is an entry, and below any other heading', () => {
+    const chapter = parse(
+      '# Gadgets',
+      '## Cogs {#cogs}',
+      '{{text test:gadget:wheel}}',
+      '{{entry test:gadget:cog}}',
+      '#### Small Cogs',
+      '',
+      '{{text test:gadget:pin}}',
+      '{{text test:gadget:tack}}',
+      '{{entry test:gadget:nail}}',
+      '#### Large Cogs',
+      'They creak.',
+      '{{text test:gadget:gear}}',
+      '{{entry test:gadget:axle}}',
+    );
+
+    expect(chapter.sections[0]!.blocks.flatMap((block) => (block.kind === 'markdown' ? [] : [[block.id, block.level]]))).toEqual([
+      ['test:gadget:wheel', 2],
+      ['test:gadget:cog', 2],
+      ['test:gadget:pin', 4],
+      ['test:gadget:tack', 4],
+      ['test:gadget:nail', 3],
+      ['test:gadget:gear', 4],
+      ['test:gadget:axle', 4],
+    ]);
+  });
+
   it.each([
     ['text before the title', ['Loose.'], 1, 'starts with "# Title"'],
     ['an empty file', [''], 1, 'starts with "# Title"'],

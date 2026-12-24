@@ -783,7 +783,9 @@ The ooze can eat through 2-inch-thick, nonmagical metal or wood in 1 round.
 
 {{text dnd-2024:monster:troll}}
 
-{{entry dnd-2024:monster:troll-limb}}
+#### Troll Limb
+
+{{text dnd-2024:monster:troll-limb}}
 
 ### Unicorn
 

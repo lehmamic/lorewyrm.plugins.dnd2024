@@ -61,6 +61,12 @@ class OutlineTest(unittest.TestCase):
         text['en'] = text['en'].replace(old, new)
         return self.problems(content)
 
+    def problems_with_level(self, marks, lines):
+        content = written()
+        text = content['chapters'][0]['sections'][1]['text']
+        text['en'] = text['en'].replace('### Dry', f'{marks} Dry')
+        return self.problems(content, lines)
+
     def assert_reported(self, problems, *words):
         report = '\n'.join(map(str, problems))
         self.assertTrue(problems)
@@ -171,6 +177,46 @@ class OutlineTest(unittest.TestCase):
         text['en'] = text['en'].replace('### Wet', '### Swap').replace('### Dry', '### Wet').replace('### Swap', '### Dry')
         self.assert_reported(self.problems(content), 'out of order')
 
+    def test_a_heading_on_another_level_than_its_neighbour_of_the_same_size(self):
+        self.assert_reported(self.edited('### Dry', '#### Dry'), 'green-moss', "level of the heading 'Dry Moss'",
+                             "extra: 'Dry Moss: same'", "missing: 'Dry Moss: deeper'")
+
+    def test_a_smaller_heading_that_is_not_deeper(self):
+        lines = printed()
+        lines[9].spans[0].size = 12.0
+        self.assertEqual(self.problems_with_level('####', lines), [])
+        self.assert_reported(self.problems_with_level('###', lines), "extra: 'Dry Moss: deeper'",
+                             "missing: 'Dry Moss: same'")
+
+    def test_a_larger_heading_that_is_deeper(self):
+        lines = printed()
+        lines[9].spans[0].size = 15.0
+        self.assertEqual(self.problems_with_level('###', lines), [])
+        self.assert_reported(self.problems_with_level('####', lines), "extra: 'Dry Moss: higher'")
+
+    def test_the_parts_of_a_stat_block_stand_below_a_heading_of_the_same_size(self):
+        lines = printed()
+        lines[9] = line('Traits', 260, 14.0, CELL)
+        content = written()
+        text = content['chapters'][0]['sections'][1]['text']
+        text['en'] = text['en'].replace('### Dry Moss', '#### Traits')
+        self.assertEqual(self.problems(content, lines), [])
+        text['en'] = text['en'].replace('#### Traits', '### Traits')
+        self.assert_reported(self.problems(content, lines), "extra: 'Traits: deeper'")
+
+    def test_a_second_stat_block_stands_below_the_group_of_the_first(self):
+        lines = [*printed(), line('Moss Imp', 300, 16.0, HEAD), line('Moss Imp', 330, 14.8, HEAD),
+                 line('It hides in moss.', 350), line('Traits', 370, 12.0, CELL), line('It is damp.', 390),
+                 line('Elder Imp', 420, 14.8, HEAD), line('It hides in old moss.', 440)]
+        content = written()
+        text = content['chapters'][0]['sections'][1]['text']
+        text['en'] += '\n\n### Moss Imp\n\nIt hides in moss.\n\n#### Traits\n\nIt is damp.\n\n' \
+                      '#### Elder Imp\n\nIt hides in old moss.'
+        self.assertEqual(self.problems(content, lines), [])
+        text['en'] = text['en'].replace('#### Elder Imp', '### Elder Imp')
+        self.assert_reported(self.problems(content, lines), "'Elder Imp'", "'Moss Imp'", "extra: 'Elder Imp: deeper'",
+                             "missing: 'Elder Imp: same'")
+
     def test_a_removed_table_row(self):
         self.assert_reported(self.edited('\n| Slate | One inch |', ''), 'table cells', 'Slate')
 
@@ -183,6 +229,100 @@ class OutlineTest(unittest.TestCase):
     def test_a_line_of_the_pdf_that_no_block_takes(self):
         stray = line('A line before the first chapter.', 20)
         self.assert_reported(self.problems(written(), [stray, *printed()]), 'no block takes a line', 'before the first')
+
+
+class EmphasisTest(unittest.TestCase):
+    ENTRIES = [{'id': 'dnd-2024:spell:mist-hop', 'type': 'spell', 'name': {'en': 'Mist Hop', 'de': 'Nebelsprung'}},
+               {'id': 'dnd-2024:monster:bog-toad', 'type': 'monster', 'name': {'en': 'Bog Toad', 'de': 'Moorkröte'}},
+               {'id': 'dnd-2024:monster:wet-moss', 'type': 'monster', 'name': {'en': 'Wet Moss', 'de': 'Nassmoos'}},
+               {'id': 'dnd-2024:rule:shade', 'type': 'rule', 'name': {'en': 'Shade', 'de': 'Schatten'}}]
+    ALIASES = {'en': {'names': {'Toads of the Bog': 'dnd-2024:monster:bog-toad'}}, 'de': {'names': {}}}
+    TOAD, HOP = 'entry:dnd-2024:monster:bog-toad', 'entry:dnd-2024:spell:mist-hop'
+
+    def reported(self, lines, *changes):
+        content = written()
+        text = content['chapters'][0]['sections'][1]['text']
+        for old, new in changes:
+            self.assertIn(old, text['en'])
+            text['en'] = text['en'].replace(old, new)
+        names = book_check.emphasised_names(self.ENTRIES, self.ALIASES)
+        problems = book_check.check_outline(content, {'en': book_pdf.outline(lines)}, check.tokens, names)
+        self.assertEqual([p.subject for p in problems], ['moss-lore/green-moss'] * len(problems))
+        return [p.extra for p in problems]
+
+    def prose(self, *spans):
+        """The printed page with the text below «Wet Moss» in several fonts."""
+        lines, x = printed(), 60.0
+        lines[5] = pdf.Line(20, 0, 180, [])
+        for text, font in spans:
+            lines[5].spans.append(pdf.Span(text, font, 10.0, x, x + 4 * len(text)))
+            x += 4 * len(text)
+        return lines
+
+    def test_an_emphasised_name_needs_a_link_at_its_heading(self):
+        for font, name, target in (('Cambria-Italic', 'Mist Hop', self.HOP), ('Cambria-Bold', 'Bog Toad', self.TOAD)):
+            lines = self.prose(('Cast ', 'Cambria'), (name, font), (' now.', 'Cambria'))
+            text = 'Wet moss holds water.', f'Cast {name} now.'
+            self.assertEqual(self.reported(lines, text), [name])
+            self.assertEqual(self.reported(lines, text, (name, f'[{name}]({target})')), [])
+
+    def test_each_mention_needs_its_link(self):
+        lines = self.prose(('Mist Hop', 'Cambria-Italic'), (' or ', 'Cambria'), ('Mist Hop', 'Cambria-Italic'))
+        self.assertEqual(self.reported(lines, ('Wet moss holds water.', f'[Mist Hop]({self.HOP}) or Mist Hop')),
+                         ['Mist Hop'])
+
+    def test_the_names_of_a_list_in_one_style(self):
+        lines = self.prose(('Mist Hop, Shade, and Mist Hops', 'Cambria-Italic'), ('.', 'Cambria'))
+        self.assertEqual(self.reported(lines, ('Wet moss holds water.', 'Mist Hop, Shade, and Mist Hops.')),
+                         ['Mist Hop', 'Mist Hops'])
+
+    def test_plurals_and_aliases(self):
+        for name in ('Bog Toads', 'Toads of the Bog'):
+            lines = self.prose((name, 'Cambria-Bold'), (' croak.', 'Cambria'))
+            self.assertEqual(self.reported(lines, ('Wet moss holds water.', f'{name} croak.')), [name])
+
+    def test_a_word_with_its_end_in_another_font(self):
+        lines = printed()
+        lines[8].spans[1:] = [pdf.Span('Bog Toad', HEAD, 9.5, 200.0, 232.0), pdf.Span('s, wet', CELL, 9.5, 232.0, 256.0)]
+        text = 'Two inches', 'Bog Toads, wet'
+        self.assertEqual(self.reported(lines, text), ['Bog Toads'])
+        self.assertEqual(self.reported(lines, text, ('Bog Toads', f'[Bog Toads]({self.TOAD})')), [])
+
+    def test_a_name_that_wraps_in_a_table_cell(self):
+        lines = printed()
+        lines[8:9] = [pdf.Line(20, 0, y, [pdf.Span(left, CELL, 9.5, 60.0, 100.0), pdf.Span(right, HEAD, 9.5, 200.0, 240.0)])
+                      for y, left, right in ((230, 'Granite', 'Bog'), (241, 'block', 'Toad'))]
+        self.assertEqual(self.reported(lines, ('| Granite | Two inches |', '| Granite block | Bog Toad |')), ['Bog Toad'])
+
+    def test_a_table_that_floats_to_another_heading(self):
+        lines = printed()
+        lines[8].spans[1] = pdf.Span('Bog Toad', HEAD, 9.5, 200.0, 240.0)
+        moved = TABLE.replace('Two inches', f'[Bog Toad]({self.TOAD})')
+        self.assertEqual(self.reported(lines, (f'\n\n{TABLE}', ''), ('for rain.', f'for rain.\n\n{moved}')), [])
+
+    def test_a_link_at_another_heading_does_not_stand_in_for_one_at_this_heading(self):
+        lines = self.prose(('Bog Toad', 'Cambria-Bold'), (' croaks.', 'Cambria'))
+        lines[10].spans[0].text = 'The Bog Toad waits.'
+        self.assertEqual(self.reported(lines, ('Wet moss holds water.', 'Bog Toad croaks.'),
+                                       ('Dry moss waits for rain.', f'The [Bog Toad]({self.TOAD}) waits.')), ['Bog Toad'])
+
+    def test_the_head_of_a_table_is_no_mention(self):
+        lines = printed()
+        lines[6].spans[1].text = 'Bog Toad'
+        self.assertEqual(self.reported(lines, ('| Depth |', '| Bog Toad |')), [])
+
+    def test_labels_own_names_and_other_words(self):
+        lines = self.prose(('Bog Toad. ', 'Cambria-BoldItalic'), ('Wet Moss', 'Cambria-Bold'), (' in ', 'Cambria'),
+                           ('Shade', 'Cambria-Italic'), (' by ', 'Cambria'), ('Bog Toad', 'Cambria-Italic'))
+        self.assertEqual(self.reported(lines, ('Wet moss holds water.', 'Bog Toad. Wet Moss in Shade by Bog Toad')), [])
+
+    def test_a_name_in_a_sidebar(self):
+        lines = [*printed(), line('Old Moss', 310, 11.0, 'ScalaSans-Bold-SC700'),
+                 pdf.Line(20, 0, 325, [pdf.Span('It fears the ', CELL, 9.0, 60.0, 110.0),
+                                       pdf.Span('Bog Toad', 'GillSans-Bold', 9.0, 110.0, 150.0)])]
+        text = 'waits for rain.', 'waits for rain.\n\n#### Old Moss\n\nIt fears the Bog Toad'
+        self.assertEqual(self.reported(lines, text), ['Bog Toad'])
+        self.assertEqual(self.reported(lines, text, ('Bog Toad', f'[Bog Toad]({self.TOAD})')), [])
 
 
 class ContentTest(unittest.TestCase):

@@ -473,7 +473,9 @@ Der Schlick kann sich in einer Runde durch fünf Zentimeter starkes nichtmagisch
 
 {{text dnd-2024:monster:mage}}
 
-{{entry dnd-2024:monster:archmage}}
+#### Erzmagier
+
+{{text dnd-2024:monster:archmage}}
 
 ### Magmin
 
@@ -777,7 +779,9 @@ Der Schlick kann sich in einer Runde durch fünf Zentimeter starkes nichtmagisch
 
 {{text dnd-2024:monster:troll}}
 
-{{entry dnd-2024:monster:troll-limb}}
+#### Trollgliedmaße
+
+{{text dnd-2024:monster:troll-limb}}
 
 ### Unsichtbarer Pirscher
 

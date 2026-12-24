@@ -60,7 +60,7 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:vulnerability}}
 
-#### Angriff (Aktion)
+### Angriff (Aktion)
 
 {{text dnd-2024:rule:attack}}
 
@@ -70,15 +70,15 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:ability-check}}
 
-#### Ausströmung (Wirkungsbereich)
+### Ausströmung (Wirkungsbereich)
 
 {{text dnd-2024:rule:emanation}}
 
-#### Ausweichen (Aktion)
+### Ausweichen (Aktion)
 
 {{text dnd-2024:rule:dodge}}
 
-#### Beeinflussen (Aktion)
+### Beeinflussen (Aktion)
 
 {{text dnd-2024:rule:influence}}
 
@@ -88,21 +88,21 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:occupied-space}}
 
-#### Betäubt (Zustand)
+### Betäubt (Zustand)
 
 {{text dnd-2024:rule:stunned}}
 
 {{entry dnd-2024:rule:speed}}
 
-#### Bewusstlos (Zustand)
+### Bewusstlos (Zustand)
 
 {{text dnd-2024:rule:unconscious}}
 
-#### Bezaubert (Zustand)
+### Bezaubert (Zustand)
 
 {{text dnd-2024:rule:charmed}}
 
-#### Blind (Zustand)
+### Blind (Zustand)
 
 {{text dnd-2024:rule:blinded}}
 
@@ -112,7 +112,7 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:bonus-action}}
 
-#### Brand (Gefahr)
+### Brand (Gefahr)
 
 {{text dnd-2024:rule:burning}}
 
@@ -122,7 +122,7 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:cover}}
 
-#### Dehydrierung (Gefahr)
+### Dehydrierung (Gefahr)
 
 {{text dnd-2024:rule:dehydration}}
 
@@ -134,25 +134,25 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:experience-points}}
 
-#### Erschöpfung (Zustand)
+### Erschöpfung (Zustand)
 
 {{text dnd-2024:rule:exhaustion}}
 
 {{entry dnd-2024:rule:tremorsense}}
 
-#### Erstickung (Gefahr)
+### Erstickung (Gefahr)
 
 {{text dnd-2024:rule:suffocation}}
 
 {{entry dnd-2024:rule:expertise}}
 
-#### Feindlich gesinnt (Haltung)
+### Feindlich gesinnt (Haltung)
 
 {{text dnd-2024:rule:hostile}}
 
 {{entry dnd-2024:rule:skill}}
 
-#### Festgesetzt (Zustand)
+### Festgesetzt (Zustand)
 
 {{text dnd-2024:rule:restrained}}
 
@@ -164,7 +164,7 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:unoccupied-space}}
 
-#### Freundlich gesinnt (Haltung)
+### Freundlich gesinnt (Haltung)
 
 {{text dnd-2024:rule:friendly}}
 
@@ -176,13 +176,13 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:enemy}}
 
-#### Gelähmt (Zustand)
+### Gelähmt (Zustand)
 
 {{text dnd-2024:rule:paralyzed}}
 
 {{entry dnd-2024:rule:opportunity-attacks}}
 
-#### Gepackt (Zustand)
+### Gepackt (Zustand)
 
 {{text dnd-2024:rule:grappled}}
 
@@ -192,7 +192,7 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:shape-shifting}}
 
-#### Gleichgültig (Haltung)
+### Gleichgültig (Haltung)
 
 {{text dnd-2024:rule:indifferent}}
 
@@ -208,7 +208,7 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:heroic-inspiration}}
 
-#### Helfen (Aktion)
+### Helfen (Aktion)
 
 {{text dnd-2024:rule:help}}
 
@@ -228,11 +228,11 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:campaign}}
 
-#### Kampfunfähig (Zustand)
+### Kampfunfähig (Zustand)
 
 {{text dnd-2024:rule:incapacitated}}
 
-#### Kegel (Wirkungsbereich)
+### Kegel (Wirkungsbereich)
 
 {{text dnd-2024:rule:cone}}
 
@@ -254,7 +254,7 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:critical-hit}}
 
-#### Kugel (Wirkungsbereich)
+### Kugel (Wirkungsbereich)
 
 {{text dnd-2024:rule:sphere}}
 
@@ -264,15 +264,15 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:lightly-obscured}}
 
-#### Liegend (Zustand)
+### Liegend (Zustand)
 
 {{text dnd-2024:rule:prone}}
 
-#### Linie (Wirkungsbereich)
+### Linie (Wirkungsbereich)
 
 {{text dnd-2024:rule:line}}
 
-#### Magie (Aktion)
+### Magie (Aktion)
 
 {{text dnd-2024:rule:magic}}
 
@@ -298,7 +298,7 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:ritual}}
 
-#### Rückzug (Aktion)
+### Rückzug (Aktion)
 
 {{text dnd-2024:rule:disengage}}
 
@@ -330,25 +330,25 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:jumping}}
 
-#### Spurt (Aktion)
+### Spurt (Aktion)
 
 {{text dnd-2024:rule:dash}}
 
 {{entry dnd-2024:rule:stable}}
 
-#### Studieren (Aktion)
+### Studieren (Aktion)
 
 {{text dnd-2024:rule:study}}
 
-#### Sturz (Gefahr)
+### Sturz (Gefahr)
 
 {{text dnd-2024:rule:falling}}
 
-#### Suchen (Aktion)
+### Suchen (Aktion)
 
 {{text dnd-2024:rule:search}}
 
-#### Taub (Zustand)
+### Taub (Zustand)
 
 {{text dnd-2024:rule:deafened}}
 
@@ -372,37 +372,37 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:proficiency}}
 
-#### Unsichtbar (Zustand)
+### Unsichtbar (Zustand)
 
 {{text dnd-2024:rule:invisible}}
 
-#### Unterernährung (Gefahr)
+### Unterernährung (Gefahr)
 
 {{text dnd-2024:rule:malnutrition}}
 
-#### Verängstigt (Zustand)
+### Verängstigt (Zustand)
 
 {{text dnd-2024:rule:frightened}}
 
 {{entry dnd-2024:rule:ally}}
 
-#### Vergiftet (Zustand)
+### Vergiftet (Zustand)
 
 {{text dnd-2024:rule:poisoned}}
 
-#### Verstecken (Aktion)
+### Verstecken (Aktion)
 
 {{text dnd-2024:rule:hide}}
 
-#### Versteinert (Zustand)
+### Versteinert (Zustand)
 
 {{text dnd-2024:rule:petrified}}
 
-#### Verwenden (Aktion)
+### Verwenden (Aktion)
 
 {{text dnd-2024:rule:utilize}}
 
-#### Vorbereiten (Aktion)
+### Vorbereiten (Aktion)
 
 {{text dnd-2024:rule:ready}}
 
@@ -424,7 +424,7 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:area-of-effect}}
 
-#### Würfel (Wirkungsbereich)
+### Würfel (Wirkungsbereich)
 
 {{text dnd-2024:rule:cube}}
 
@@ -440,6 +440,6 @@ Es folgen Definitionen verschiedener Regeln.
 
 {{entry dnd-2024:rule:condition}}
 
-#### Zylinder (Wirkungsbereich)
+### Zylinder (Wirkungsbereich)
 
 {{text dnd-2024:rule:cylinder}}

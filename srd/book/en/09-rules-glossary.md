@@ -72,7 +72,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:armor-training}}
 
-#### Attack [Action]
+### Attack [Action]
 
 {{text dnd-2024:rule:attack}}
 
@@ -82,7 +82,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:attunement}}
 
-#### Blinded [Condition]
+### Blinded [Condition]
 
 {{text dnd-2024:rule:blinded}}
 
@@ -96,7 +96,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:bright-light}}
 
-#### Burning [Hazard]
+### Burning [Hazard]
 
 {{text dnd-2024:rule:burning}}
 
@@ -112,7 +112,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:character-sheet}}
 
-#### Charmed [Condition]
+### Charmed [Condition]
 
 {{text dnd-2024:rule:charmed}}
 
@@ -124,7 +124,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:condition}}
 
-#### Cone [Area of Effect]
+### Cone [Area of Effect]
 
 {{text dnd-2024:rule:cone}}
 
@@ -138,13 +138,13 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:critical-hit}}
 
-#### Cube [Area of Effect]
+### Cube [Area of Effect]
 
 {{text dnd-2024:rule:cube}}
 
 {{entry dnd-2024:rule:curses}}
 
-#### Cylinder [Area of Effect]
+### Cylinder [Area of Effect]
 
 {{text dnd-2024:rule:cylinder}}
 
@@ -162,19 +162,19 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:darkvision}}
 
-#### Dash [Action]
+### Dash [Action]
 
 {{text dnd-2024:rule:dash}}
 
 {{entry dnd-2024:rule:dead}}
 
-#### Deafened [Condition]
+### Deafened [Condition]
 
 {{text dnd-2024:rule:deafened}}
 
 {{entry dnd-2024:rule:death-saving-throw}}
 
-#### Dehydration [Hazard]
+### Dehydration [Hazard]
 
 {{text dnd-2024:rule:dehydration}}
 
@@ -186,15 +186,15 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:disadvantage}}
 
-#### Disengage [Action]
+### Disengage [Action]
 
 {{text dnd-2024:rule:disengage}}
 
-#### Dodge [Action]
+### Dodge [Action]
 
 {{text dnd-2024:rule:dodge}}
 
-#### Emanation [Area of Effect]
+### Emanation [Area of Effect]
 
 {{text dnd-2024:rule:emanation}}
 
@@ -202,7 +202,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:enemy}}
 
-#### Exhaustion [Condition]
+### Exhaustion [Condition]
 
 {{text dnd-2024:rule:exhaustion}}
 
@@ -210,7 +210,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:expertise}}
 
-#### Falling [Hazard]
+### Falling [Hazard]
 
 {{text dnd-2024:rule:falling}}
 
@@ -218,15 +218,15 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:fly-speed}}
 
-#### Friendly [Attitude]
+### Friendly [Attitude]
 
 {{text dnd-2024:rule:friendly}}
 
-#### Frightened [Condition]
+### Frightened [Condition]
 
 {{text dnd-2024:rule:frightened}}
 
-#### Grappled [Condition]
+### Grappled [Condition]
 
 {{text dnd-2024:rule:grappled}}
 
@@ -238,13 +238,13 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:heavily-obscured}}
 
-#### Help [Action]
+### Help [Action]
 
 {{text dnd-2024:rule:help}}
 
 {{entry dnd-2024:rule:heroic-inspiration}}
 
-#### Hide [Action]
+### Hide [Action]
 
 {{text dnd-2024:rule:hide}}
 
@@ -254,7 +254,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:hit-points}}
 
-#### Hostile [Attitude]
+### Hostile [Attitude]
 
 {{text dnd-2024:rule:hostile}}
 
@@ -266,21 +266,21 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:improvised-weapons}}
 
-#### Incapacitated [Condition]
+### Incapacitated [Condition]
 
 {{text dnd-2024:rule:incapacitated}}
 
-#### Indifferent [Attitude]
+### Indifferent [Attitude]
 
 {{text dnd-2024:rule:indifferent}}
 
-#### Influence [Action]
+### Influence [Action]
 
 {{text dnd-2024:rule:influence}}
 
 {{entry dnd-2024:rule:initiative}}
 
-#### Invisible [Condition]
+### Invisible [Condition]
 
 {{text dnd-2024:rule:invisible}}
 
@@ -290,7 +290,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:lightly-obscured}}
 
-#### Line [Area of Effect]
+### Line [Area of Effect]
 
 {{text dnd-2024:rule:line}}
 
@@ -298,13 +298,13 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:long-rest}}
 
-#### Magic [Action]
+### Magic [Action]
 
 {{text dnd-2024:rule:magic}}
 
 {{entry dnd-2024:rule:magical-effect}}
 
-#### Malnutrition [Hazard]
+### Malnutrition [Hazard]
 
 {{text dnd-2024:rule:malnutrition}}
 
@@ -318,7 +318,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:opportunity-attacks}}
 
-#### Paralyzed [Condition]
+### Paralyzed [Condition]
 
 {{text dnd-2024:rule:paralyzed}}
 
@@ -326,13 +326,13 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:per-day}}
 
-#### Petrified [Condition]
+### Petrified [Condition]
 
 {{text dnd-2024:rule:petrified}}
 
 {{entry dnd-2024:rule:player-character}}
 
-#### Poisoned [Condition]
+### Poisoned [Condition]
 
 {{text dnd-2024:rule:poisoned}}
 
@@ -340,7 +340,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:proficiency}}
 
-#### Prone [Condition]
+### Prone [Condition]
 
 {{text dnd-2024:rule:prone}}
 
@@ -348,13 +348,13 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:reaction}}
 
-#### Ready [Action]
+### Ready [Action]
 
 {{text dnd-2024:rule:ready}}
 
 {{entry dnd-2024:rule:resistance}}
 
-#### Restrained [Condition]
+### Restrained [Condition]
 
 {{text dnd-2024:rule:restrained}}
 
@@ -366,7 +366,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:saving-throw}}
 
-#### Search [Action]
+### Search [Action]
 
 {{text dnd-2024:rule:search}}
 
@@ -388,7 +388,7 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:spellcasting-focus}}
 
-#### Sphere [Area of Effect]
+### Sphere [Area of Effect]
 
 {{text dnd-2024:rule:sphere}}
 
@@ -396,15 +396,15 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:stat-block}}
 
-#### Study [Action]
+### Study [Action]
 
 {{text dnd-2024:rule:study}}
 
-#### Stunned [Condition]
+### Stunned [Condition]
 
 {{text dnd-2024:rule:stunned}}
 
-#### Suffocation [Hazard]
+### Suffocation [Hazard]
 
 {{text dnd-2024:rule:suffocation}}
 
@@ -428,13 +428,13 @@ Here are definitions of various rules.
 
 {{entry dnd-2024:rule:unarmed-strike}}
 
-#### Unconscious [Condition]
+### Unconscious [Condition]
 
 {{text dnd-2024:rule:unconscious}}
 
 {{entry dnd-2024:rule:unoccupied-space}}
 
-#### Utilize [Action]
+### Utilize [Action]
 
 {{text dnd-2024:rule:utilize}}
 

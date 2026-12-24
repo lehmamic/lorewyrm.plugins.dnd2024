@@ -1,10 +1,12 @@
 """The finished book of the SRD pack against the outline of both PDFs (book_pdf.py). It never reads srd/book/.
 
-Per chapter the headings are compared in order and the words below each heading. Table cells and captions are
-compared as bags, because the PDF places wide tables where the page has room, and so are sidebars by their title."""
+Per chapter the headings are compared in order, with their levels, and the words below each heading. Table cells and
+captions are compared as bags, because the PDF places wide tables where the page has room, and so are sidebars by
+their title."""
 import difflib
 import json
 import re
+import unicodedata
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
@@ -16,11 +18,14 @@ from problem import LANGS, Problem
 PACK = 'compendium/dnd-2024-srd/pack.json'
 LINK = re.compile(r'\[([^\]]*)\]\((?:[^()\s]|\([^()\s]*\))*\)')
 TARGET = re.compile(r'\]\((entry|section):([^)\s]*)\)')
-HEADING = re.compile(r'^#{1,6}\s+(.*?)\s*$')
+ENTRY_LABEL = re.compile(r'\[([^\]]*)\]\(entry:')
+HEADING = re.compile(r'^(#{1,6})\s+(.*?)\s*$')
 CAPTION = re.compile(r'^\*\*([^*]+)\*\*$')
 SECTION_SIZE = 18
 # The English PDF numbers the steps of a list with «1:», which is no list in Markdown.
 STEP = re.compile(r'^(\*\*)?(\d+):(?= )', re.M)
+PUNCTUATION = ' .,;:'
+LIST = re.compile(r',\s*(?:(?:and|or|und|oder|sowie)\s+)?|\s+(?:and|or|und|oder|sowie)\s+')
 RANGE = re.compile(r'^(.+): [A-Z](?:–[A-Z])?$')
 
 
@@ -28,7 +33,10 @@ RANGE = re.compile(r'^(.+): [A-Z](?:–[A-Z])?$')
 class Unit:
     title: str
     where: str
+    level: int | None
     lines: list = field(default_factory=list)
+    titles: tuple = ()
+    links: Counter = field(default_factory=Counter)
 
 
 def plain(text):
@@ -60,9 +68,9 @@ def split_body(markdown):
 
 def book_units(chapter, lang, names):
     """A stat block inside the text of an entry has its name as a bold line: it is a heading here when the PDF has
-    one of that name."""
+    one of that name. It has no level."""
     title = chapter['title'][lang]
-    units = [Unit(title, chapter['id'])]
+    units = [Unit(title, chapter['id'], 0)]
     base = None
     for section in chapter['sections']:
         where = f'{chapter["id"]}/{section["id"]}'
@@ -74,31 +82,39 @@ def book_units(chapter, lang, names):
         elif heading == title:
             heading = None
         if heading:
-            units.append(Unit(heading, where))
+            units.append(Unit(heading, where, 1))
         elif not units[-1].lines:
             units[-1].where = where
-        for line in plain(section['text'].get(lang, '')).split('\n'):
-            found = HEADING.match(line)
-            if not found and (bold := CAPTION.match(line)) and book.fold(bold.group(1)) in names:
-                found = bold
-            if found:
-                units.append(Unit(found.group(1), where))
+        for source in section['text'].get(lang, '').split('\n'):
+            line = plain(source)
+            if found := HEADING.match(line):
+                units.append(Unit(found.group(2), where, len(found.group(1))))
+            elif (bold := CAPTION.match(line)) and book.fold(bold.group(1)) in names:
+                units.append(Unit(bold.group(1), where, None))
             else:
                 units[-1].lines.append(line)
+                units[-1].links.update(book.fold(label.strip(PUNCTUATION)) for label in ENTRY_LABEL.findall(source))
+    opened = []
+    for unit in units:
+        if unit.level is not None:
+            opened = [other for other in opened if other.level < unit.level] + [unit]
+        unit.titles = (*(other.title for other in opened), unit.title)
     return units
 
 
 def pdf_units(chapter):
     """A list set in columns has two readings, across and down. A group of one stat block with its name is one heading
-    in the book."""
+    in the book. The size of a heading comes with a flag, because «Traits» and the other parts of a stat block stand
+    below a heading of the same size."""
     out = []
     for heading in chapter.headings:
+        size = round(heading.size), not heading.in_stat_block
         if out and not out[-1][1] and book.fold(out[-1][0]) == book.fold(heading.title):
-            out.pop()
+            size = max(size, out.pop()[3])
         readings = [STEP.sub(r'\2. \1', book_pdf.markdown(heading.parts, down).replace('\u2011', '-'))
                     for down in (False, True)] if heading.lines else []
         out.append((book_pdf.options.clean(heading.title), readings,
-                    heading.page, round(heading.size)))
+                    heading.page, size, heading.lines))
     return out
 
 
@@ -108,7 +124,7 @@ def in_order_of(headings, chapter, lang):
     order = [book.fold(section['title'][lang]) for section in chapter['sections']]
     head, groups = [], []
     for row in headings:
-        if row[3] == SECTION_SIZE:
+        if row[3][0] == SECTION_SIZE:
             groups.append([row])
         else:
             (groups[-1] if groups else head).append(row)
@@ -147,7 +163,92 @@ def cells(counter):
     return ' '.join(sorted(counter.elements()))
 
 
-def check_chapter(ours, theirs, lang, tokens):
+def step(change):
+    return 'deeper' if change > 0 else 'higher' if change < 0 else 'same'
+
+
+def wrong_levels(pairs):
+    """Each heading against the open headings above it: on the level of the last one of its size, else deeper than the
+    nearest larger one. A smaller one before it below the same parent must not be higher."""
+    opened = []
+    for unit, (title, _, page, size, _) in pairs:
+        if unit.level is None:
+            continue
+        smaller = None
+        while opened and opened[-1][1] < size:
+            smaller = opened.pop()[0]
+        if opened:
+            above, size_above = opened[-1]
+            wanted, mine = 'same' if size == size_above else 'deeper', step(unit.level - above.level)
+            if mine != wanted:
+                yield unit, above, title, page, wanted, mine
+            elif smaller and unit.level > smaller.level:
+                yield unit, smaller, title, page, 'higher', 'deeper'
+            if size == size_above:
+                opened.pop()
+        opened.append((unit, size))
+
+
+def stem(text, lang):
+    """Roughly the same for the singular, the plural and the inflected forms of a name."""
+    def of(word):
+        if lang == 'en':
+            for end, singular in ((r'ies$', 'y'), (r'(?<=[lr])ves$', 'f'), (r'(?<=ss|sh|ch)es$', ''), (r'(?<=x)es$', ''),
+                                  (r'(?<!s)s$', '')):
+                word = re.sub(end, singular, word)
+            return word
+        word = unicodedata.normalize('NFD', word).replace('\u0308', '')
+        return re.sub(r'(?<=...)(?:e[nrsm]?|n|s)$', '', word)
+    return ' '.join(of(word.strip(PUNCTUATION)) for word in re.split(r'[\s-]+', book.fold(text)))
+
+
+def emphasised_names(entries, aliases):
+    """{lang: {stem of the name: {(entry id, whether the PDF sets it in bold)}}}"""
+    bold = {'spell': False, 'magic-item': False, 'monster': True}
+    known = {entry['id']: bold[entry['type']] for entry in entries if entry['type'] in bold}
+    names = {}
+    for lang in LANGS:
+        names[lang] = {}
+        written = [(entry['name'][lang], entry['id']) for entry in entries] + [*aliases[lang]['names'].items()]
+        for name, entry in written:
+            if entry in known:
+                names[lang].setdefault(stem(name, lang), set()).add((entry, known[entry]))
+    return names
+
+
+def mentions(lines, unit, names, lang):
+    """[(name, page)] that the PDF emphasises in these lines, without the names of the entry they belong to."""
+    def ids(name, bold):
+        return {entry for entry, is_bold in names.get(stem(name, lang), ()) if is_bold == bold}
+
+    own = {entry for title in unit.titles for entry, _ in names.get(stem(book.CATEGORY.sub('', title), lang), ())}
+    found = []
+    for text, bold, page in book_pdf.emphasised(lines):
+        text = text.strip(PUNCTUATION)
+        found += [(name, page) for name in ([text] if ids(text, bold) else LIST.split(text))
+                  if ids(name, bold) and not ids(name, bold) & own]
+    return found
+
+
+def without_link(places, units, names, lang):
+    """(unit, name, page) of each mention without a link of that label. A table can stand at another heading of the
+    chapter than in the PDF, so for a name that the book does not have here, a link that is left over there counts."""
+    found = [(unit, mentions(lines, unit, names, lang)) for unit, lines in places]
+    left_over = sum((unit.links for unit in units), Counter())
+    left_over.subtract(book.fold(name) for _, here in found for name, _ in here)
+    for unit, here in found:
+        text, seen = book.fold('\n'.join(unit.lines)), Counter()
+        for name, page in here:
+            key = book.fold(name)
+            seen[key] += 1
+            if seen[key] <= unit.links[key]:
+                continue
+            printed = len(re.findall(rf'(?<!\w){re.escape(key)}(?!\w)', text))
+            if seen[key] <= printed or left_over[key] < 0:
+                yield unit, name, page
+
+
+def check_chapter(ours, theirs, lang, tokens, names):
     problems = []
 
     def report(where, message, extra='', missing=''):
@@ -172,11 +273,13 @@ def check_chapter(ours, theirs, lang, tokens):
             flow[-1].lines += unit.lines[end:]
         unit.lines = unit.lines[:end]
         found_boxes.setdefault(key, []).append(unit)
+    places = []
     for key, box in boxes.items():
         if key not in found_boxes:
             report(ours['id'], f'the sidebar {box.title!r} of page {box.page} of the PDF is missing')
             continue
         unit = found_boxes[key][0]
+        places.append((unit, box.lines))
         mine = words(tokens, split_body('\n'.join(unit.lines))[0])
         yours = words(tokens, box.markdown.replace('\u2011', '-'))
         if len(found_boxes[key]) > 1 or mine != yours:
@@ -190,16 +293,24 @@ def check_chapter(ours, theirs, lang, tokens):
         if tag == 'equal':
             pairs += zip(flow[c:d], headings[a:b])
             continue
-        for title, _, page, _ in headings[a:b]:
+        for title, _, page, *_ in headings[a:b]:
             where = flow[min(c, len(flow) - 1)].where
             report(where, f'the heading {title!r} of page {page} of the PDF is missing here or out of order',
                    title, '')
         for unit in flow[c:d]:
             report(unit.where, f'the heading {unit.title!r} is not at this place in the PDF', '', unit.title)
 
+    for unit, above, title, page, yours, mine in wrong_levels(pairs):
+        report(unit.where, f'the level of the heading {title!r} against {above.title!r} differs from page '
+                           f'{page} of the PDF', f'{title}: {yours}', f'{title}: {mine}')
+
+    places += [(unit, lines) for unit, (*_, lines) in pairs]
+    for unit, name, page in without_link(places, units, names, lang):
+        report(unit.where, f'{name!r} below {unit.title!r} has no link, but page {page} of the PDF emphasises it', name)
+
     captions, wanted = Counter(), Counter(book.fold(c.title) for c in theirs.captions)
     tables = []
-    for unit, (title, readings, page, _) in pairs:
+    for unit, (title, readings, page, *_) in pairs:
         body, found, notes = split_body('\n'.join(unit.lines))
         captions += found
         mine, my_notes = words(tokens, body), note_words(tokens, notes)
@@ -234,7 +345,7 @@ def check_chapter(ours, theirs, lang, tokens):
     return problems
 
 
-def check_outline(content, outlines, tokens):
+def check_outline(content, outlines, tokens, names=None):
     problems = []
     for lang, outline in outlines.items():
         for line in outline.uncovered:
@@ -246,7 +357,7 @@ def check_outline(content, outlines, tokens):
         for tag, a, b, c, d in matcher.get_opcodes():
             if tag == 'equal':
                 for chapter, other in zip(content['chapters'][c:d], outline.chapters[a:b]):
-                    problems += check_chapter(chapter, other, lang, tokens)
+                    problems += check_chapter(chapter, other, lang, tokens, (names or {}).get(lang, {}))
                 continue
             for chapter in outline.chapters[a:b]:
                 problems.append(Problem('book', chapter.title, lang, 'the chapter is missing here or out of order',
@@ -325,5 +436,6 @@ def check(root, entries, paths, tokens):
     if content is None:
         return [Problem('book', PACK, None, 'has not exactly one book; `npm run check:srd` writes the pack first',
                         '', '')]
+    aliases = json.loads((root / 'srd/book/aliases.json').read_text(encoding='utf-8'))
     return (check_form(content) + check_entries(content, entries) + check_links(content, entries)
-            + check_outline(content, read_outlines(paths), tokens))
+            + check_outline(content, read_outlines(paths), tokens, emphasised_names(entries, aliases)))
