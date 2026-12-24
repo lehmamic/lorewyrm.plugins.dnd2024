@@ -18,10 +18,10 @@ npm run check:srd
 
 | Command | What it does |
 |---|---|
-| `npm run typecheck` | Checks the types of `src/` |
-| `npm run build` | Checks the manifest, the entries, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
-| `npm test` | Builds, runs the cases in `golden.json`, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths |
-| `npm run check:srd` | Runs the tests of `tools/srd/`, then compares the entries in `srd/` with the name lists and both SRD PDFs |
+| `npm run typecheck` | Checks the types of `src/` and `tools/compendium/` |
+| `npm run build` | Writes the SRD pack to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
+| `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths |
+| `npm run check:srd` | Runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs |
 
 GitHub Actions runs `npm ci` and the other four commands on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
 
@@ -33,6 +33,19 @@ npx lorewyrm pack check-options <pack> --plugin .
 
 The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it.
 
+## The package
+
+The package in `dist/` holds two packs:
+
+| Path | Content |
+|---|---|
+| `dist/pack.json` | The pack of the plugin. It holds no entries |
+| `dist/compendium/dnd-2024-srd/pack.json` | The content pack with all SRD entries. Its only source is `srd-5-2-1`, and its version is the version of the plugin |
+
+The SRD pack is generated, so run `npm run build` before you upload `dist/`. A build with `npx lorewyrm` alone leaves the SRD out in a fresh clone, and it keeps an old pack after you edit an entry.
+
+These commands of the CLI do not work yet: `npx lorewyrm plugin test`, `plugin release`, and `plugin dev` fail with `Unknown entry`, and `inspect` reports the golden cases as failed. The CLI does not give the entries of `compendium/` to the golden cases and the migrations. `npm test` runs both checks instead. A new plugin version needs `plugin release` for its snapshots, so the CLI has to be fixed first.
+
 ## Structure
 
 | Path | Content |
@@ -40,10 +53,12 @@ The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with in
 | `manifest.json` | Id, version, and API version of the plugin |
 | `src/` | The code, with `src/system.ts` as the entry point, and the unit tests |
 | `pack.json` | Sheet, workflows, theme, and the other declarations of the pack. It holds no entries |
-| `srd/*.json` | The entries, one file per type, such as `srd/rule.json` for the rules. The build adds them to the pack |
+| `srd/entries/` | The entries, one file per type, such as `srd/entries/rule.json` for the rules |
 | `srd/sources/` | The English and German SRD PDFs, their `source.yaml` files, and the SRD name lists |
 | `srd/exceptions.yaml` | Known differences between the entries, the name lists, and the PDFs, each with a reason |
 | `tools/srd/` | The Python check behind `npm run check:srd` and its tests |
+| `tools/compendium/` | The script that writes the SRD pack |
+| `compendium/` | The generated SRD pack. It is not in Git |
 | `armor-rules.json` | Armor rules of features and feats. The entries hold the same rules, and a test compares the two |
 | `golden.json` | Cases with an input and the expected result |
 | `migrations/fixtures/<version>/` | Finished characters of earlier releases |
@@ -51,7 +66,7 @@ The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with in
 
 ## Edit an SRD entry
 
-The files `srd/*.json` are the maintained source of the entries. You edit them by hand.
+The files `srd/entries/*.json` are the maintained source of the entries. You edit them by hand.
 
 1. Edit the entry in the file of its type. Keep one entry per line, and keep the lines sorted by id.
 2. Change the English and the German text together.

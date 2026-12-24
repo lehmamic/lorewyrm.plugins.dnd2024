@@ -5,16 +5,17 @@
   "license": "MIT AND CC-BY-4.0",
   "type": "module",
   "scripts": {
-    "build": "lorewyrm plugin build .",
+    "build": "node tools/compendium/write-pack.ts && lorewyrm plugin build .",
     "typecheck": "tsc -p .",
-    "test": "lorewyrm plugin test . && vitest run",
+    "test": "npm run build && vitest run",
     "check:srd": "uv run --project tools/srd --locked python -m unittest discover -s tools/srd && uv run --project tools/srd --locked python tools/srd/check.py",
-    "check-options": "lorewyrm plugin build . && vitest run content-pack --reporter=verbose"
+    "check-options": "npm run build && vitest run content-pack --reporter=verbose"
   },
   "devDependencies": {
     "@lorewyrm/cli": "^0.8.0",
     "@lorewyrm/plugin-api": "^1.17.0",
     "@types/node": "^24.0.0",
+    "ajv": "^8.20.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }

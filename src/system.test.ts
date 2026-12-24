@@ -1,7 +1,10 @@
+import { Ajv2020 } from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
+import schema from '@lorewyrm/plugin-api/schema/v1.json' with { type: 'json' };
 import {
+  createFakeHost,
   createTestHostApi,
   readPluginDirectory,
   verifyPluginContract,
@@ -13,6 +16,27 @@ import { packEntries } from './test/pack';
 
 const { bundle, compendium, golden, snapshots } = readPluginDirectory(`${import.meta.dirname}/..`);
 
+const host = createFakeHost({ entries: compendium });
+host.load(bundle);
+
+const ajv = new Ajv2020({
+  allErrors: true,
+  strict: true,
+  strictRequired: false,
+  allowUnionTypes: true,
+  validateFormats: false,
+});
+ajv.addSchema(schema);
+
+const migrationOptions: Parameters<typeof verifyPluginMigrations>[2] = {
+  compendium,
+  call: (operation, input) => host.call(bundle.manifest.id, operation, input),
+  schemaErrors: (definition, data) => {
+    const validate = ajv.getSchema(`${schema.$id}#/$defs/${definition}`)!;
+    return validate(data) ? [] : validate.errors!.map(({ instancePath, message }) => `${instancePath || '/'} ${message}`);
+  },
+};
+
 const fighter: CharacterDraft = {
   systemId: 'dnd-2024',
   level: 3,
@@ -23,11 +47,24 @@ const fighter: CharacterDraft = {
 
 describe('dnd-2024', () => {
   it('passes its golden cases as a built bundle', () => {
-    expect(verifyPluginContract(bundle, golden)).toEqual([]);
+    const failures = verifyPluginContract(bundle, golden, (_, { operation, input, seed, locale }) =>
+      host.call(bundle.manifest.id, operation, input, { seed, locale }),
+    );
+
+    expect(failures).toEqual([]);
   });
 
   it('migrates the characters of every release', () => {
-    expect(verifyPluginMigrations(bundle, snapshots, { compendium }).failures).toEqual([]);
+    expect(verifyPluginMigrations(bundle, snapshots, migrationOptions).failures).toEqual([]);
+  });
+
+  it('rejects a character that does not match the schema', () => {
+    const [first] = snapshots;
+    const broken = { ...first!, character: { ...first!.character, unknown: true } };
+
+    expect(verifyPluginMigrations(bundle, [broken], migrationOptions).failures).toEqual([
+      expect.stringContaining('does not match the schema CharacterDraft'),
+    ]);
   });
 
   it('has snapshots of its current version, with every character of the release before', () => {

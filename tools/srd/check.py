@@ -34,9 +34,13 @@ SRD_SOURCE = 'srd-5-2-1'
 
 def load_entries(root):
     entries = []
-    for path in sorted((root / 'srd').glob('*.json')):
+    for path in sorted((root / 'srd/entries').glob('*.json')):
         entries += json.loads(path.read_text(encoding='utf-8'))
     return entries
+
+
+def check_found(entries):
+    return [] if entries else [Problem('list', 'srd/entries', None, 'has no entries')]
 
 
 def text_of(entry, field, lang):
@@ -413,9 +417,9 @@ def run(root):
     entries = load_entries(root)
     names = yaml.safe_load((root / 'srd/sources/srd-5.2.1-names.yaml').read_text(encoding='utf-8'))
     books = read_books(root)
-    problems = (check_checksums(root) + check_attribution(root) + check_source(entries) + check_references(entries)
-                + check_lists(entries, names) + check_headings(entries, books) + check_names(entries, books)
-                + check_texts(entries, books) + check_pairing(entries) + check_data(entries))
+    problems = (check_found(entries) + check_checksums(root) + check_attribution(root) + check_source(entries)
+                + check_references(entries) + check_lists(entries, names) + check_headings(entries, books)
+                + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries))
     rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     return entries, broken + exceptions.apply(problems, rules), len(rules)
 

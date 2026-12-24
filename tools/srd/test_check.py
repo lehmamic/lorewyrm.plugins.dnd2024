@@ -212,6 +212,13 @@ class Files(unittest.TestCase):
         self.write('README.md', self.attribution.replace('License', 'Licence'))
         self.assertEqual(subjects(check.check_attribution(self.root)), ['README.md'])
 
+    def test_entries(self):
+        self.write('srd/rule.json', json.dumps([rule()]))
+        self.assertEqual(subjects(check.check_found(check.load_entries(self.root))), ['srd/entries'])
+        self.write('srd/entries/rule.json', json.dumps([rule()]))
+        self.assertEqual(check.load_entries(self.root), [rule()])
+        self.assertEqual(check.check_found(check.load_entries(self.root)), [])
+
     def test_checksum(self):
         self.assertEqual(check.check_checksums(self.root), [])
         self.write('srd/sources/de/a.pdf', 'other')

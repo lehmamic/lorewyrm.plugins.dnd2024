@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest';
 
 import { type ContentPack, type Entry, type EntryFilter, matchesFilter } from '@lorewyrm/plugin-api';
 
-import { pack } from './test/pack';
+import { pack, packEntries } from './test/pack';
 import { ofType, playEverySubclass } from './test/play-every-subclass';
 
 const sample = join(import.meta.dirname, '../fixtures/content-packs/dnd-2024-classes');
 const folder = process.env.LOREWYRM_CONTENT_PACK ?? sample;
 const { entries } = JSON.parse(readFileSync(join(folder, 'pack.json'), 'utf8')) as ContentPack;
-const all = [...new Map([...pack.entries, ...entries].map((entry) => [entry.id, entry])).values()];
+const all = [...new Map([...packEntries, ...entries].map((entry) => [entry.id, entry])).values()];
 
 const optionTypes = ['class', 'subclass', 'background', 'species', 'feat', 'spell', 'armor', 'weapon', 'tool', 'item'];
 

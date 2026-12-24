@@ -11,7 +11,7 @@ describe('the entries of the pack', () => {
 
   it('are the only ones the pack refers to', () => {
     const ids = new Set(packEntries.map((entry) => entry.id));
-    const strings = JSON.stringify(pack).matchAll(/"([a-z0-9-]+:[a-z0-9-]+:[^\s"#:]+)(?=["#])/g);
+    const strings = JSON.stringify([pack, packEntries]).matchAll(/"([a-z0-9-]+:[a-z0-9-]+:[^\s"#:]+)(?=["#])/g);
     const referred = [...new Set([...strings].map((match) => match[1]!))];
 
     expect(referred.filter((id) => !ids.has(id))).toEqual([]);
