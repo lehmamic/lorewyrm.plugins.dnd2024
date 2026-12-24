@@ -31,7 +31,8 @@ const lists: [type: string, list: string[]][] = [
 const notAnEntry: Record<string, string[]> = {
   item: ['Ammunition'],
   feat: ['Magic Initiate'],
-  // Why: the SRD has these items, but `srd/magic-item.json` has no entries for them yet.
+};
+const missingFromPack: Record<string, string[]> = {
   'magic-item': [
     'Apparatus of the Crab',
     'Armor of Resistance',
@@ -47,7 +48,8 @@ const splitEntries: Record<string, string[]> = {
 
 describe('the SRD 5.2.1 in the plugin', () => {
   it.each(lists)('has exactly the entries of type %s that the SRD lists', (type, list) => {
-    const expected = [...list.filter((name) => !notAnEntry[type]?.includes(name)), ...(splitEntries[type] ?? [])];
+    const withoutEntry = [...(notAnEntry[type] ?? []), ...(missingFromPack[type] ?? [])];
+    const expected = [...list.filter((name) => !withoutEntry.includes(name)), ...(splitEntries[type] ?? [])];
 
     expect(ofType(type).map(english).sort()).toEqual(expected.map(normalize).sort());
   });
