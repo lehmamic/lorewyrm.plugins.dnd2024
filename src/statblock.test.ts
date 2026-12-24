@@ -200,10 +200,11 @@ describe('stat blocks of the pack', () => {
   const monsters = entries.filter((entry) => entry.type === 'monster');
 
   it.each(['en', 'de'] as const)('leaves no header line in the traits (%s)', (locale) => {
+    const host = createTestHostApi({ entries, locale });
     const left = monsters.flatMap(({ id, description, data }) => {
       const text = description?.[locale] ?? '';
       const header = text.split('\n### ')[0]!.split('\n').filter(Boolean);
-      const traits = String(read(text, data, locale).traits ?? '').split('\n');
+      const traits = String(readStatblock({ name: 'Test', description: text, data }, host).traits ?? '').split('\n');
       return header.filter((line) => traits.includes(line)).map((line) => `${id}: ${line}`);
     });
 
