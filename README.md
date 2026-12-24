@@ -1,6 +1,6 @@
 # D&D 2024 for Lorewyrm
 
-This is the rule plugin `dnd-2024` for [Lorewyrm](https://github.com/lehmamic/lorewyrm). It holds the entries of the System Reference Document 5.2.1 in English and German, and the code that creates characters, levels them up, derives their stats, and resolves their rolls.
+This is the rule plugin `dnd-2024` for [Lorewyrm](https://github.com/lehmamic/lorewyrm). It holds the entries of the System Reference Document 5.2.1 in English and German, and the code that creates characters, levels them up, derives their stats, and resolves their rolls. A few magic items of the SRD and all its monsters that are not beasts are still missing.
 
 The plugin is built and tested with [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) and [`@lorewyrm/cli`](https://www.npmjs.com/package/@lorewyrm/cli) from npm.
 
@@ -21,7 +21,7 @@ npm test
 | `npm run build` | Checks the manifest, the entries, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
 | `npm test` | Builds, runs the cases in `golden.json`, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths |
 
-GitHub Actions runs `npm ci` and the other three commands on every pull request.
+GitHub Actions runs `npm ci` and the other three commands on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
 
 To check that the plugin offers every class and option of a content pack, pass the folder of the pack:
 

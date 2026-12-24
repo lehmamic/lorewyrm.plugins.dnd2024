@@ -17,6 +17,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Check released characters
+        run: |
+          changed=$(git diff --name-only --no-renames --diff-filter=a HEAD^1 HEAD -- migrations/fixtures)
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            echo "These files hold characters of released versions, so do not change, rename, or delete them."
+            exit 1
+          fi
 
       - name: Setup Node
         uses: actions/setup-node@v7

@@ -23,12 +23,12 @@ const characters: CharacterDraft[] = [
 const stats = characters.map((character) => deriveStats(character, host));
 
 const resources = new Set(stats.flatMap((derived) => Object.keys(derived.resources!)));
-const declared = Object.keys(pack.values!).filter((key) => !resources.has(key));
+const valuesFromPlay = ['level', 'experience', 'heroicInspiration'];
 
 export const knownEntries = stats.flatMap((derived) => derived.entries!);
 
 export const known = {
-  values: new Set([...stats.flatMap((derived) => Object.keys(derived.values)), ...declared]),
+  values: new Set([...stats.flatMap((derived) => Object.keys(derived.values)), ...valuesFromPlay]),
   resources,
   texts: new Set(stats.flatMap((derived) => Object.keys(derived.texts!))),
   rolls: new Set(characters.flatMap((character) => describeRolls({ character }, host).map(({ id }) => id))),

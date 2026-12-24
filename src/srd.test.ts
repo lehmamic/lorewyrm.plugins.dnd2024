@@ -102,8 +102,8 @@ describe('the SRD 5.2.1 in the plugin', () => {
 
   it('refers only to entries it has', () => {
     const ids = new Set(packEntries.map((entry) => entry.id));
-    const strings = JSON.stringify(pack).matchAll(/"([a-z0-9-]+:[^\s"#]+)/g);
-    const referred = [...new Set([...strings].map((match) => match[1]!))].filter((id) => !id.startsWith('entries:'));
+    const strings = JSON.stringify(pack).matchAll(/"([a-z0-9-]+:[a-z0-9-]+:[^\s"#:]+)(?=["#])/g);
+    const referred = [...new Set([...strings].map((match) => match[1]!))];
 
     expect(referred.filter((id) => !ids.has(id))).toEqual([]);
   });
