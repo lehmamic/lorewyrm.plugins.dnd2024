@@ -92,10 +92,10 @@ def sidebar(lines, i):
     while lines[j].font.endswith('Bold-SC700'):
         title += ' ' + lines[j].text
         j += 1
-    edge, paragraphs = lines[i].spans[0].x0, []
+    edge, paragraphs = lines[i].x0, []
     while j < len(lines) and lines[j].font.startswith('GillSans') and lines[j].size < 9.3 \
             and (lines[j].page, lines[j].col) == (lines[i].page, lines[i].col):
-        if not paragraphs or lines[j].spans[0].x0 - edge > 4:
+        if not paragraphs or lines[j].x0 - edge > 4:
             paragraphs.append([])
         paragraphs[-1].append(pdf.styled(lines[j].spans))
         j += 1
@@ -253,8 +253,7 @@ def traits_table(lines):
     rows, previous = [], None
     for line in lines:
         edge = left[(line.page, line.col)] + VALUE_COLUMN
-        label = pdf.join_spans([s for s in line.spans if s.x0 < edge and s.text.strip()])
-        value = pdf.join_spans([s for s in line.spans if s.x0 >= edge and s.text.strip()])
+        label, value = pdf.row_cells([line], [edge])
         near = previous is not None and (previous.page, previous.col) == (line.page, line.col) \
             and line.y - previous.y < ROW_GAP
         if label and not (rows and near):

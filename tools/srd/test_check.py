@@ -101,6 +101,23 @@ class Texts(unittest.TestCase):
         problem = check.check_texts([rule('| 2 | 3 |')], found)[0]
         self.assertEqual((problem.extra, problem.missing), ('[table] 2', '[table] 3'))
 
+    def test_paragraphs_are_those_of_the_page(self):
+        found = books(('rule', 'Moss', 'Moos', 'It grows. It sleeps.\n\nRoll:\n- Stone\n- Leaf\n\nIt ends.', 'Würfle 1W6.'))
+
+        def differences(text):
+            return [(p.lang, p.extra, p.missing) for p in check.check_texts([rule(text)], found)]
+        self.assertEqual(differences('It grows. It sleeps.\n\nRoll:\n\n- Stone\n- Leaf\n\nIt ends.'), [])
+        self.assertEqual(differences('It grows.\n\nIt sleeps.\n\nRoll:\n\n- Stone\n- Leaf\n\nIt ends.'),
+                         [('en', '', 'It sleeps. Roll:')])
+        self.assertEqual(differences('It grows. It sleeps. Roll:\n\n- Stone\n- Leaf It ends.'),
+                         [('en', 'Roll: Stone Leaf It … It ends.', '')])
+        self.assertEqual(differences('It grows. It sleeps.\n\nRoll:\n\n• Stone • Leaf\n\nIt ends.'),
+                         [('en', 'Stone Leaf It ends. … Leaf It ends.', '')])
+
+    def test_list_that_the_page_prints_in_columns_without_bullets(self):
+        found = books(('rule', 'Moss', 'Moos', 'Roll:\n\nStone Leaf', 'Würfle 1W6.'))
+        self.assertEqual(check.check_texts([rule('Roll:\n\n- Stone\n- Leaf')], found), [])
+
     def test_missing_description_broken_word_and_type_without_section(self):
         self.assertEqual(len(check.check_texts([entry('rule', 'moss', 'Moss', 'Moos')], MOSS)), 2)
         self.assertIn('U+00AD', check.check_texts([rule(de_text='Wür\u00adfle 1W6.')], MOSS)[0].message)
@@ -223,6 +240,24 @@ class Files(unittest.TestCase):
         self.assertEqual(check.check_checksums(self.root), [])
         self.write('srd/sources/de/a.pdf', 'other')
         self.assertEqual(subjects(check.check_checksums(self.root)), ['srd/sources/de/a.pdf'])
+
+
+class Words(unittest.TestCase):
+    def test_an_escaped_footnote_mark_is_the_mark(self):
+        self.assertEqual(check.tokens('\\*Ask first.'), check.tokens('*Ask first.'))
+
+    def test_the_rules_drawn_beside_a_spanning_head_are_no_words(self):
+        plain = check.tokens('| Moss per Level | — |')
+        self.assertEqual(check.tokens('| ——Moss per Level—— | — |'), plain)
+        self.assertEqual(check.tokens('| ———Moss per Level ——— | — |'), plain)
+
+    def test_a_single_dash_is_an_empty_cell(self):
+        self.assertIsNotNone(check.difference('| Moss | |', '| Moss | — |'))
+
+    def test_a_word_in_a_table_cell(self):
+        for changed in ('| Moss | Dry |', '| Moss | |', '| Moss | Wet wet |'):
+            with self.subTest(changed):
+                self.assertIsNotNone(check.difference(changed, '| Moss | Wet |'))
 
 
 class Exceptions(unittest.TestCase):

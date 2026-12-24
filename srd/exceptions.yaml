@@ -6,7 +6,7 @@
 #            A class feature is '<list or type>/<class or subclass>/<level>/<name>'
 #   pattern: a regular expression that matches the whole of such an id or name
 # `lang: en` or `lang: de` is given when the problem is one of one language.
-# The checks text, pairing and data also need `extra` and `missing`, copied from the message of the check, so that
+# The checks text, pairing, data and book also need `extra` and `missing`, copied from the message of the check, so that
 # any other difference in the same entry still fails. An exception that no problem needs is a problem itself.
 - check: list
   pattern: 'features/[^/]+/\d+/(.+ Subclass|Ability Score Improvement|Epic Boon)'
@@ -30,24 +30,6 @@
   name: monster/Grauschlick
   lang: de
   reason: Both PDFs have the monster, the name list does not. The entry is still to be added.
-- check: text
-  entry: dnd-2024:magic-item:apparatus-of-the-crab
-  lang: en
-  reason: The PDF reader takes one line of the lever table for running text and keeps a word that wraps in two parts.
-  extra: 'Each extended claw makes the following melee attack: … [table] - bo nuses'
-  missing: '[table] : Each attack bonuses claw extended following makes melee the'
-- check: text
-  entry: dnd-2024:magic-item:apparatus-of-the-crab
-  lang: de
-  reason: The PDF reader takes two lines of the lever table for running text.
-  extra: 'Treffer: 7 (2 W 6) Wuchtschaden. Treffer: Das Ziel wird gepackt (Flucht - SG 15).'
-  missing: '[table] ( ( ) ) - . . 15 2 6 7 : : Das Flucht SG Treffer Treffer W Wuchtschaden Ziel gepackt wird'
-- check: text
-  entry: dnd-2024:magic-item:potions-of-healing
-  lang: de
-  reason: The table head wraps inside a word, and the PDF reader keeps the two parts.
-  extra: '[table] - Zurücker haltene'
-  missing: '[table] Zurückerhaltene'
 - check: pairing
   entry: dnd-2024:magic-item:staff-of-withering
   reason: The German PDF misprints the category as Zauberstab (wand). Its name and text say Stab (staff), as in English.
@@ -65,24 +47,6 @@
   reason: The German PDF misprints the Hit Point Dice. The English PDF and the average of 65 give 10d8+20.
   extra: 'hpDice 10d8+30'
   missing: 'hpDice 10d8+20'
-- check: text
-  entry: dnd-2024:rule:damage-types
-  lang: en
-  reason: The table goes on in the next column of the PDF, which repeats its head.
-  extra: '[table] Examples Type'
-  missing: ''
-- check: text
-  entry: dnd-2024:rule:study
-  lang: en
-  reason: A word wraps inside a table cell, and the PDF reader keeps the two parts.
-  extra: '[table] - crea tures'
-  missing: '[table] creatures'
-- check: text
-  entry: dnd-2024:rule:study
-  lang: de
-  reason: A word wraps inside a table cell, and the PDF reader keeps the two parts.
-  extra: '[table] Nachfor schungen'
-  missing: '[table] Nachforschungen'
 - check: text
   entry: dnd-2024:spell:contact-other-plane
   lang: en

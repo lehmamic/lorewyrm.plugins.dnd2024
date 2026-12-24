@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 import book
+import book_check
 import exceptions
 import heads
 from problem import LANGS, Problem
@@ -25,6 +26,8 @@ SPLIT_FEATS = {'Magic Initiate': ('cleric', 'druid', 'wizard')}
 ENTRY_ID = re.compile(r'^dnd-2024:[a-z0-9-]+:[a-z0-9-]+$')
 REFERENCE = re.compile(r'dnd-2024:[a-z0-9-]+:[^\s"\'#:,;)\]]+')
 BROKEN_WORD = re.compile('[\u00ad\u2011]')
+# The rules drawn left and right of a table head that spans columns. A single dash is an empty cell.
+DRAWN_RULE = re.compile('—{2,}')
 TOKEN = re.compile(r'\d+(?:[.,]\d+)*|[^\W\d_]+|\S')
 ABILITIES = {'en': ('Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha'), 'de': ('Stä', 'Ges', 'Kon', 'Int', 'Wei', 'Cha')}
 ABILITY_KEYS = ('str', 'dex', 'con', 'int', 'wis', 'cha')
@@ -154,10 +157,10 @@ def tokens(markdown):
     """(words and signs of the running text in order, those of all table cells as a bag), without Markdown."""
     prose, table = [], Counter()
     for line in unicodedata.normalize('NFC', markdown).split('\n'):
-        line = line.strip().replace('*', '')
+        line = re.sub(r'\\?\*', '', line.strip())
         if line.startswith('|'):
             if not re.fullmatch(r'[|:\s-]+', line):
-                table.update(TOKEN.findall(line.replace('|', ' ')))
+                table.update(TOKEN.findall(DRAWN_RULE.sub(' ', line.replace('|', ' '))))
         else:
             prose += TOKEN.findall(re.sub(r'^(?:#{1,6}|-)\s+', '', line).replace('•', ' '))
     return prose, table
@@ -182,6 +185,25 @@ def difference(entry_text, pdf_text):
         if cells:
             found.append('[table] ' + ' '.join(sorted(cells.elements())))
     return ' … '.join(extra), ' … '.join(missing)
+
+
+def paragraphs(markdown):
+    """{number of words before it: (whether it is an item of a list, its first words)} of each paragraph of the running text"""
+    found, prose = {}, tokens(markdown)[0]
+    start = 0
+    for paragraph in re.split(r'\n\s*\n|\n(?=- )', markdown):
+        if words := tokens(paragraph)[0]:
+            found[start] = paragraph.startswith('- '), joined(prose[start:start + 5])
+            start += len(words)
+    return found
+
+
+def paragraph_difference(entry_text, pdf_text):
+    """Like `difference`, for texts with the same words. The PDF prints some lists in columns without bullets."""
+    ours, theirs = paragraphs(entry_text), paragraphs(pdf_text)
+    extra = [words for at, (item, words) in theirs.items() if at not in ours or item and not ours[at][0]]
+    missing = [words for at, (item, words) in ours.items() if at not in theirs and not item]
+    return (' … '.join(extra), ' … '.join(missing)) if extra or missing else None
 
 
 def strings(value):
@@ -217,6 +239,9 @@ def check_texts(entries, books):
             if found and (diff := difference(text, found.markdown)):
                 problems.append(Problem('text', entry['id'], lang,
                                         f'the description differs from page {found.page} of the PDF', *diff))
+            elif found and (diff := paragraph_difference(text, found.markdown)):
+                problems.append(Problem('text', entry['id'], lang,
+                                        f'the paragraphs or list items differ from page {found.page} of the PDF', *diff))
     return problems
 
 
@@ -419,7 +444,8 @@ def run(root):
     books = read_books(root)
     problems = (check_found(entries) + check_checksums(root) + check_attribution(root) + check_source(entries)
                 + check_references(entries) + check_lists(entries, names) + check_headings(entries, books)
-                + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries))
+                + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
+                + book_check.check(root, entries, {lang: path for lang, (path, _) in sources(root).items()}, tokens))
     rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     return entries, broken + exceptions.apply(problems, rules), len(rules)
 
@@ -432,7 +458,8 @@ def main():
         counts = ', '.join(f'{check} {n}' for check, n in sorted(Counter(p.check for p in problems).items()))
         print(f'check:srd: {len(problems)} problems ({counts})')
         return 1
-    print(f'check:srd: {len(entries)} entries match the name lists and the SRD 5.2.1 PDFs ({rules} exceptions)')
+    print(f'check:srd: {len(entries)} entries and the book match the name lists and the SRD 5.2.1 PDFs '
+          f'({rules} exceptions)')
     return 0
 
 
