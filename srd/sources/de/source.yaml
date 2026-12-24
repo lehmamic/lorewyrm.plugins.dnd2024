@@ -1,0 +1,9 @@
+title: System Reference Document 5.2.1 (Deutsch)
+publisher: Wizards of the Coast
+language: de
+version: 5.2.1
+url: https://media.dndbeyond.com/compendium-images/srd/5.2/DE_SRD_CC_v5.2.1.pdf
+file: DE_SRD_CC_v5.2.1.pdf
+sha256: f06989dcdf98c8e93b52ba5ea9db52d5e1b054d6d87a148ff295138bafe8a65b
+license: CC-BY-4.0
+verified: 2026-09-17  # sha256 matches the file downloaded from url
