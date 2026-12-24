@@ -18,8 +18,8 @@ npm test
 | Command | What it does |
 |---|---|
 | `npm run typecheck` | Checks the types of `src/` |
-| `npm run build` | Checks the manifest, the entries, their references, the theme, and the schema of the golden cases. Writes the package to `dist/` |
-| `npm test` | Builds, runs the cases in `golden.json`, migrates the characters in `migrations/fixtures/`, and runs the unit tests |
+| `npm run build` | Checks the manifest, the entries, references inside the pack such as tabs, sections, and values, the theme, and the schema of the golden cases. Writes the package to `dist/` |
+| `npm test` | Builds, runs the cases in `golden.json`, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check that every entry id in the pack exists |
 
 GitHub Actions runs `npm ci` and the other three commands on every pull request.
 

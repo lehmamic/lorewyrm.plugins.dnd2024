@@ -4,7 +4,7 @@ import type { Entry } from '@lorewyrm/plugin-api';
 
 import names from '../srd/names.json';
 import untranslated from '../srd/untranslated.json';
-import { packEntries } from './test/pack';
+import { pack, packEntries } from './test/pack';
 
 const generated = packEntries.filter((entry) => entry.type !== 'rule');
 const ofType = (type: string) => generated.filter((entry) => entry.type === type);
@@ -102,8 +102,9 @@ describe('the SRD 5.2.1 in the plugin', () => {
 
   it('refers only to entries it has', () => {
     const ids = new Set(packEntries.map((entry) => entry.id));
-    const referred = JSON.stringify(generated).matchAll(/"(dnd-2024:[a-z0-9-]+:[a-z0-9-]+)"/g);
+    const strings = JSON.stringify(pack).matchAll(/"([a-z0-9-]+:[^\s"#]+)/g);
+    const referred = [...new Set([...strings].map((match) => match[1]!))].filter((id) => !id.startsWith('entries:'));
 
-    expect([...new Set([...referred].map((match) => match[1]!))].filter((id) => !ids.has(id))).toEqual([]);
+    expect(referred.filter((id) => !ids.has(id))).toEqual([]);
   });
 });

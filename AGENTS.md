@@ -7,8 +7,8 @@ Rule plugin `dnd-2024` (D&D 2024 with the SRD 5.2.1) for Lorewyrm, built against
 | Command | What it proves |
 |---|---|
 | `npm run typecheck` | The types of `src/` are correct |
-| `npm run build` | Manifest, pack, and golden cases match their schemas, references resolve, and the theme has enough contrast |
-| `npm test` | The golden cases give the expected results, the migration fixtures still migrate, and the unit tests pass |
+| `npm run build` | Manifest, pack, and golden cases match their schemas, references inside the pack such as tabs, sections, and values resolve, and the theme has enough contrast |
+| `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every entry id in the pack exists, and the other unit tests pass |
 | `npx lorewyrm pack check-options <pack> --plugin .` | The plugin offers every class and option of a content pack |
 
 Run the first three before you open a pull request.
