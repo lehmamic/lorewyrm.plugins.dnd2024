@@ -7,11 +7,13 @@ Rule plugin `dnd-2024` (D&D 2024 with the SRD 5.2.1) for Lorewyrm, built against
 | Command | What it proves |
 |---|---|
 | `npm run typecheck` | The types of `src/` are correct |
-| `npm run build` | Manifest, pack, and golden cases match their schemas, references inside the pack such as tabs, sections, and values resolve, and the theme has enough contrast |
-| `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every entry id in the pack exists, and the other unit tests pass |
+| `npm run build` | Manifest, pack, and golden cases match their schemas, the tabs and preview sections that the sheet and the workflows name exist, and the theme has enough contrast |
+| `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every other reference in `pack.json` resolves, such as values, resources, rolls, entry ids, and data paths, and the other unit tests pass |
 | `npx lorewyrm pack check-options <pack> --plugin .` | The plugin offers every class and option of a content pack |
 
 Run the first three before you open a pull request.
+
+`src/pack-references.test.ts` and `src/print-layout.test.ts` compare the references with what the plugin returns for the characters in `src/test/known.ts`. Entry types are filters that content packs can extend, so a wrong type in the equipment step of a workflow is not found.
 
 The unit tests read `dist/`. After a change, run `npm run build` before you call `vitest` on its own.
 

@@ -1,0 +1,291 @@
+import { describe, expect, it } from 'vitest';
+
+import { type CharacterDraft, type EntryFilter, matchesFilter } from '@lorewyrm/plugin-api';
+
+import { describeStatblock } from './describe-statblock';
+import { hitPointMethodId, levelUpWorkflow, rollMethod } from './hit-points';
+import { isItem } from './inventory';
+import { readStatblock } from './read-statblock';
+import { lineIds, sectionIds, sizes } from './statblock-texts';
+import { abilityKeys, skills, xpByChallengeRating } from './tables';
+import { fighter, testHost } from './test/characters';
+import { isBelow, isKnownBind, known, knownEntries } from './test/known';
+import { pack, packEntries } from './test/pack';
+import { options, validateStep } from './workflow';
+
+const host = testHost();
+const sheet = pack.sheet!;
+const views = pack.entryViews!;
+const sheetFields = sheet.sections.flatMap((section) => section.fields);
+const parts = sheet.print!.pages.flatMap((page) => page.blocks.flatMap((block) => block.parts));
+const conditions = sheetFields.find(({ widget }) => widget === 'conditions')!;
+const statblockEntries = packEntries.filter(({ data }) => data?.abilities);
+
+const entriesOf = (type: string) => packEntries.filter((entry) => entry.type === type);
+const typeOf = (bind: string) => bind.replace('entries:', '');
+const missingFrom = (keys: Iterable<string>, expected: Iterable<string>) => {
+  const found = new Set(keys);
+  return [...new Set(expected)].filter((key) => !found.has(key));
+};
+
+function objectsIn(value: unknown): Record<string, unknown>[] {
+  if (!value || typeof value !== 'object') {
+    return [];
+  }
+  return [value as Record<string, unknown>, ...Object.values(value).flatMap(objectsIn)];
+}
+
+function valueAt(data: unknown, path: string): unknown {
+  return path.split('.').reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], data);
+}
+
+describe('the sheet', () => {
+  const grants = objectsIn(packEntries);
+  const granted = (type: string, key: string) =>
+    grants.filter((grant) => grant.type === type).flatMap((grant) => (grant[key] as string | undefined) ?? []);
+  const keys: Record<string, string[]> = {
+    values: [...known.values, ...granted('value', 'target')],
+    resources: [...known.resources, ...granted('resource', 'resource')],
+  };
+  const isList = ({ widget }: { widget: string }) => widget === 'value-list' || widget === 'resource-list';
+
+  it('binds only to values that a character has', () => {
+    const binds = sheetFields
+      .filter((field) => !isList(field))
+      .flatMap(({ bind, max }) => [bind, ...(max ? [max] : [])]);
+
+    expect(binds.filter((bind) => !bind.startsWith('entries:') && !isKnownBind(bind))).toEqual([]);
+  });
+
+  it.each(sheetFields.filter(isList))(
+    'lists only values that exist and have a label in $id',
+    ({ bind, except = [] }) => {
+      const [scope, ...path] = bind.split('.');
+      const all = [...new Set(keys[scope!])];
+      const listed = all.filter((key) => path.length === 0 || isBelow(key, path.join('.')));
+      const shown = listed.filter((key) => !except.some((left) => isBelow(key, left)));
+
+      expect(shown).not.toEqual([]);
+      expect(except.filter((left) => !listed.some((key) => isBelow(key, left)))).toEqual([]);
+      expect(missingFrom(Object.keys(pack.values!), shown)).toEqual([]);
+    },
+  );
+
+  it('shows every type of entry a character has, except those that are part of a roll or a form', () => {
+    const lists = sheetFields.filter(({ widget }) => widget === 'entries');
+    const hidden = knownEntries.filter(
+      ({ id, roles = ['owned'] }) =>
+        !lists.some(
+          (field) =>
+            id.split(':')[1] === typeOf(field.bind) &&
+            (!field.roles || field.roles.some((role) => roles.includes(role))) &&
+            roles.some((role) => !field.exceptRoles?.includes(role)),
+        ),
+    );
+
+    expect([...new Set(hidden.map(({ id }) => id.split(':')[1]))].sort()).toEqual(['monster', 'skill', 'weapon']);
+  });
+
+  it('names only rolls, roles, tags and slots that exist', () => {
+    const lists = [...sheetFields, ...parts];
+    const tagged = parts.filter(({ tags }) => tags);
+
+    expect(
+      missingFrom(
+        known.rolls,
+        lists.flatMap(({ rolls = [] }) => rolls),
+      ),
+    ).toEqual([]);
+    expect(
+      missingFrom(
+        known.roles,
+        lists.flatMap(({ roles = [], exceptRoles = [] }) => [...roles, ...exceptRoles]),
+      ),
+    ).toEqual([]);
+    expect(
+      missingFrom(
+        known.slots,
+        parts.flatMap(({ fields = [] }) => fields.flatMap(({ slot }) => slot ?? [])),
+      ),
+    ).toEqual([]);
+    for (const { bind, tags } of tagged) {
+      const offered = entriesOf(typeOf(bind!)).flatMap((entry) => entry.tags ?? []);
+      expect(missingFrom(offered, tags!)).toEqual([]);
+    }
+  });
+
+  it('has a label for every level of a spell', () => {
+    const levels = entriesOf('spell').map(({ data }) => String(data!.level));
+
+    for (const { groupLabels } of sheetFields.filter((field) => field.groupLabels)) {
+      expect(Object.keys(groupLabels!).sort()).toEqual([...new Set(levels)].sort());
+    }
+  });
+
+  it('offers every condition that has levels or that a rest lowers', () => {
+    const offered = packEntries.filter((entry) => matchesFilter(entry, conditions.from)).map(({ id }) => id);
+    const lowered = sheet.rests!.flatMap(({ lowersConditions = [] }) => lowersConditions);
+
+    expect(missingFrom(offered, [...Object.keys(conditions.levels!), ...lowered])).toEqual([]);
+  });
+
+  it('has rests that give back the resources of a character', () => {
+    expect(
+      missingFrom(
+        known.recharges,
+        sheet.rests!.flatMap(({ recharge }) => recharge),
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('the items', () => {
+  const inventory = sheetFields.find(({ widget }) => widget === 'inventory')!;
+  const filters: [string, EntryFilter | undefined][] = [
+    ['inventory', inventory.from],
+    ['loot', { types: pack.loot!.entryTypes }],
+  ];
+
+  it.each(filters)('are all offered in the %s', (_, filter) => {
+    expect(packEntries.filter((entry) => isItem(entry) && !matchesFilter(entry, filter)).map(({ id }) => id)).toEqual(
+      [],
+    );
+  });
+});
+
+describe('the initiative', () => {
+  const { value, hitPoints, roll } = pack.initiative!;
+
+  it('names values and a roll that a character has', () => {
+    expect(known.values).toContain(value);
+    expect(known.resources).toContain(hitPoints);
+    expect(known.rolls).toContain(roll);
+  });
+
+  it('names values that a stat block has', () => {
+    const { values } = describeStatblock({ data: { hp: 9 } }, host);
+
+    expect(missingFrom(Object.keys(values), [value, hitPoints!])).toEqual([]);
+  });
+});
+
+describe('the workflows', () => {
+  const steps = pack.workflows!.flatMap(({ id: workflow, steps }) =>
+    steps.map(({ id: step, kind, entries }) => ({ workflow, step, kind, entries })),
+  );
+  const character: CharacterDraft = fighter({
+    level: 2,
+    choices: { [`${levelUpWorkflow}#${hitPointMethodId}`]: { options: [rollMethod] } },
+  });
+
+  it.each(steps.filter(({ kind }) => !['text', 'review'].includes(kind)))(
+    'have choices of the plugin in $workflow $step',
+    ({ workflow, step }) => {
+      const { choices } = options({ workflow, step, character }, host);
+      const owners = choices?.map(({ key }) => key.split('#')[0]!).filter((owner) => !owner.includes(':'));
+      const targets = choices?.flatMap(({ choice }) => ('targets' in choice ? choice.targets : []));
+
+      expect(choices).toBeDefined();
+      expect(
+        missingFrom(
+          pack.workflows!.map(({ id }) => id),
+          owners!,
+        ),
+      ).toEqual([]);
+      expect(missingFrom(Object.keys(pack.values!), targets!)).toEqual([]);
+    },
+  );
+
+  it.each(steps.filter(({ kind }) => kind === 'select-entry'))(
+    'offer an entry that completes $workflow $step',
+    ({ workflow, step, entries }) => {
+      const missing = (draft: CharacterDraft) =>
+        validateStep({ workflow, step, character: draft }, host).filter(({ code }) => code === `missing-${step}`);
+      const offered = packEntries.find((entry) => matchesFilter(entry, entries));
+
+      expect(missing(fighter({ entries: [] }))).toHaveLength(1);
+      expect(missing(fighter({ entries: offered ? [{ id: offered.id }] : [] }))).toEqual([]);
+    },
+  );
+});
+
+describe('the entry views', () => {
+  it.each(Object.entries(views).filter(([type]) => entriesOf(type).length > 0))(
+    'read only data that a %s has',
+    (type, view) => {
+      const { subtitle, facts = [], badges = [], scores = [] } = view;
+      const paths = [
+        ...[...(subtitle ? [subtitle] : []), ...facts, ...badges].map(({ path }) => path),
+        ...facts.flatMap(({ path, detail, flags = [] }) => [
+          ...(detail ? [detail] : []),
+          ...flags.map(({ key }) => `${path}.${key}`),
+        ]),
+        ...scores.flatMap(({ score, modifier, save }) => [
+          score,
+          ...(modifier ? [modifier] : []),
+          ...(save ? [save] : []),
+        ]),
+      ];
+      const isInData = (path: string) => entriesOf(type).some(({ data }) => valueAt(data, path) !== undefined);
+
+      expect(paths.filter((path) => !isInData(path))).toEqual([]);
+    },
+  );
+
+  it('have the facts and badges that the printed spell table reads', () => {
+    const { facts, badges } = views[typeOf(parts.find(({ kind }) => kind === 'spells')!.bind!)]!;
+
+    expect(
+      missingFrom(
+        facts!.map(({ id }) => id),
+        ['level', 'castingTime', 'range', 'duration'],
+      ),
+    ).toEqual([]);
+    expect(
+      missingFrom(
+        badges!.map(({ id }) => id),
+        ['concentration', 'ritual', 'material'],
+      ),
+    ).toEqual([]);
+  });
+
+  it('show the scores of every entry that has some', () => {
+    const types = [...new Set(statblockEntries.map(({ type }) => type))];
+
+    expect(types).not.toEqual([]);
+    expect(types.filter((type) => !views[type]?.scores)).toEqual([]);
+  });
+});
+
+describe('the stat block form', () => {
+  const { entryTypes, fields } = pack.statblock!;
+  const read = statblockEntries.map(({ name, description, data }) =>
+    readStatblock({ name: name.en!, description: description?.en, data }, host),
+  );
+
+  it('can start from every entry with ability scores', () => {
+    expect(
+      missingFrom(
+        entryTypes,
+        statblockEntries.map(({ type }) => type),
+      ),
+    ).toEqual([]);
+  });
+
+  it('has a field for everything the plugin reads', () => {
+    const ids = fields.flatMap(({ id, marks }) => [id, ...(marks ? [marks.id] : [])]);
+
+    expect(missingFrom(ids, [...read.flatMap((data) => Object.keys(data)), ...lineIds, ...sectionIds])).toEqual([]);
+  });
+
+  it.each([
+    ['size', sizes],
+    ['cr', Object.keys(xpByChallengeRating)],
+    ['abilities', abilityKeys],
+    ['skills', Object.keys(skills)],
+  ])('offers for %s the options the plugin knows', (field, known) => {
+    const offered = fields.find(({ id }) => id === field)!.options!.map(({ id }) => id);
+
+    expect(offered.sort()).toEqual([...known].sort());
+  });
+});

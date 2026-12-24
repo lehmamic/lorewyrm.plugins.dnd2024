@@ -1,55 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PrintBlock, PrintField, PrintPart } from '@lorewyrm/plugin-api';
-import { readPluginDirectory } from '@lorewyrm/plugin-api/testing';
 
-import { deriveStats } from './stats';
-import { armored } from './test/armored';
-import { testHost, wizard } from './test/characters';
+import { isKnownBind } from './test/known';
+import { pack } from './test/pack';
 
-const { bundle } = readPluginDirectory(`${import.meta.dirname}/..`);
-const { pack } = bundle;
 const { pages } = pack.sheet!.print!;
 const blocks = pages.flatMap((page) => page.blocks);
 const parts = blocks.flatMap((block) => block.parts);
 const fields = parts.flatMap((part) => part.fields ?? []);
 
-const host = testHost();
-const stats = deriveStats(
-  wizard({
-    values: { str: 8, dex: 12, con: 13, int: 17, wis: 15, cha: 10, experience: 0, heroicInspiration: 1 },
-    choices: { 'dnd-2024:species:human#size': { options: ['small'] } },
-    entries: [{ id: 'dnd-2024:class:wizard' }, { id: 'dnd-2024:species:human' }, { id: 'dnd-2024:background:sage' }],
-  }),
-  host,
-);
-
-const armoredStats = deriveStats(armored({ classId: 'monk', abilities: { str: 8 }, wear: ['plate'] }), host);
-
-const playValues = ['level', 'experience', 'heroicInspiration', 'copper', 'silver', 'electrum', 'gold', 'platinum'];
-const pactValues = ['resources.pactSlots', 'values.pactSlotLevel'];
-
 const sheetFields = pack.sheet!.sections.flatMap((section) => section.fields);
 const entryTypes = new Set(pack.entries.map(({ type }) => type));
 
 function isKnown(bind: string): boolean {
-  const [, scope, key = ''] = /^([a-zA-Z]+)[.:](.+)$/.exec(bind) ?? [undefined, bind];
-  switch (scope) {
-    case 'name':
-      return true;
-    case 'values':
-      return key in stats.values || playValues.includes(key);
-    case 'texts':
-      return key in stats.texts! || key in armoredStats.texts!;
-    case 'resources':
-      return /^spellSlots\.level[1-9]$/.test(key) || key in stats.resources!;
-    case 'entries':
-      return entryTypes.has(key);
-    case 'data':
-      return sheetFields.some((field) => field.bind === bind);
-    default:
-      return false;
-  }
+  const [scope, type = ''] = bind.split(':');
+  return scope === 'entries' ? entryTypes.has(type) : isKnownBind(bind);
 }
 
 const overlaps = (one: PrintBlock, other: PrintBlock) =>
@@ -68,8 +34,9 @@ describe('the print layout', () => {
 
   it('binds only to values the plugin or the character has', () => {
     const binds = [...parts, ...fields].flatMap(({ bind }: PrintPart | PrintField) => bind ?? []);
+    const pools = parts.flatMap(({ pool }) => (pool ? [pool.bind, pool.position] : []));
 
-    expect(binds.filter((bind) => !isKnown(bind) && !pactValues.includes(bind))).toEqual([]);
+    expect([...binds, ...pools].filter((bind) => !isKnown(bind))).toEqual([]);
   });
 
   it('prints every hint that the sheet shows only when it applies', () => {
