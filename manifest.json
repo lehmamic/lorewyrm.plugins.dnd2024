@@ -4,5 +4,5 @@
   "api": "1.16",
   "name": { "en": "D&D 5.5e (2024)", "de": "D&D 5.5e (2024)" },
   "languages": ["en", "de"],
-  "license": "proprietary"
+  "license": "MIT AND CC-BY-4.0"
 }

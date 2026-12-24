@@ -1,0 +1,34 @@
+# Agent notes
+
+Rule plugin `dnd-2024` (D&D 2024 with the SRD 5.2.1) for Lorewyrm, built against `@lorewyrm/plugin-api` and `@lorewyrm/cli` from npm. `README.md` describes the structure.
+
+## Checks
+
+| Command | What it proves |
+|---|---|
+| `npm run typecheck` | The types of `src/` are correct |
+| `npm run build` | Manifest, pack, and golden cases match their schemas, the tabs and preview sections that the sheet and the workflows name exist, and the theme has enough contrast |
+| `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every other reference in `pack.json` resolves, such as values, resources, rolls, entry ids, and data paths, and the other unit tests pass |
+| `npx lorewyrm pack check-options <pack> --plugin .` | The plugin offers every class and option of a content pack |
+
+Run the first three before you open a pull request.
+
+`src/pack-references.test.ts` and `src/print-layout.test.ts` compare the references with what the plugin returns for the characters in `src/test/known.ts`. Entry types are filters that content packs can extend, so a wrong type in the equipment step of a workflow is not found.
+
+The unit tests read `dist/`. After a change, run `npm run build` before you call `vitest` on its own.
+
+`src/every-class.test.ts` compares the level 20 characters with `src/test/level-20-characters.snap.json`. If a change to them is intended, run `npx vitest run every-class -u`.
+
+## Rules
+
+- Never add book text, names, lists, or images, also not in tests, commits, pull requests, and logs. The repository is public. Only SRD 5.2.1 content may be in it.
+- Use invented content for tests.
+- Do not depend on a checkout of the app repository. Everything comes from npm or from this repository.
+- Do not edit `srd/*.json` by hand.
+- Do not change entry ids. Stored characters refer to them.
+- Never edit the character snapshots in `migrations/fixtures/` of a released version.
+- `manifest.json` and `package.json` have the same version.
+- `api` in `manifest.json` is the API version that the plugin needs from the server. A newer `@lorewyrm/plugin-api` package alone is no reason to raise it.
+- Armor rules are in `armor-rules.json` and in the entries. Change both.
+- No comments in code unless they are needed.
+- A commit message is one line in lower case.

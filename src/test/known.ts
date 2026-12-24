@@ -1,0 +1,65 @@
+import { readFileSync } from 'node:fs';
+
+import type { CharacterDraft } from '@lorewyrm/plugin-api';
+
+import { describeRolls } from '../describe';
+import { deriveStats } from '../stats';
+import { armored } from './armored';
+import { fighter, testHost } from './characters';
+import { pack, packEntries } from './pack';
+
+const host = testHost();
+const highest = JSON.parse(
+  readFileSync(`${import.meta.dirname}/level-20-characters.snap.json`, 'utf8'),
+) as CharacterDraft[];
+const characters: CharacterDraft[] = [
+  ...highest,
+  ...highest.map((character) => ({ ...character, level: 1 })),
+  ...packEntries
+    .filter(({ type }) => type === 'species')
+    .map(({ id }) => fighter({ entries: [{ id: 'dnd-2024:class:fighter' }, { id }] })),
+  armored({ classId: 'monk', abilities: { str: 8 }, wear: ['plate', 'shield'] }),
+];
+const stats = characters.map((character) => deriveStats(character, host));
+
+const resources = new Set(stats.flatMap((derived) => Object.keys(derived.resources!)));
+const valuesFromPlay = ['level', 'experience', 'heroicInspiration'];
+
+export const knownEntries = stats.flatMap((derived) => derived.entries!);
+
+export const known = {
+  values: new Set([...stats.flatMap((derived) => Object.keys(derived.values)), ...valuesFromPlay]),
+  resources,
+  texts: new Set(stats.flatMap((derived) => Object.keys(derived.texts!))),
+  rolls: new Set(characters.flatMap((character) => describeRolls({ character }, host).map(({ id }) => id))),
+  roles: new Set(knownEntries.flatMap(({ roles = [] }) => roles)),
+  recharges: new Set(
+    stats.flatMap((derived) => Object.values(derived.resources!).flatMap(({ recharge }) => recharge ?? [])),
+  ),
+  slots: new Set(
+    stats.flatMap((derived) =>
+      Object.values(derived.inventory!).flatMap((item) => ('slot' in item ? (item.slot ?? []) : [])),
+    ),
+  ),
+  details: new Set(
+    pack.workflows!.flatMap(({ steps }) => steps.flatMap(({ fields = [] }) => fields.map(({ id }) => `details.${id}`))),
+  ),
+};
+
+export function isBelow(key: string, parent: string): boolean {
+  return key === parent || key.startsWith(`${parent}.`);
+}
+
+export function isKnownBind(bind: string): boolean {
+  const [scope, key] = [bind.split('.')[0]!, bind.split('.').slice(1).join('.')];
+  switch (scope) {
+    case 'values':
+    case 'resources':
+    case 'texts':
+      return known[scope].has(key);
+    case 'data':
+      return known.details.has(key);
+    default:
+      return ['name', 'conditions', 'rolls', 'inventory', 'notes'].includes(bind);
+  }
+}
