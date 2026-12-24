@@ -7,9 +7,9 @@ Rule plugin `dnd-2024` (D&D 2024 with the SRD 5.2.1) for Lorewyrm, built against
 | Command | What it proves |
 |---|---|
 | `npm run typecheck` | The types of `src/`, `tools/compendium/`, and `tools/release/` are correct |
-| `npm run build` | The SRD pack is written to `compendium/`, manifest, both packs, and golden cases match their schemas, the tabs and preview sections that the sheet and the workflows name exist, and the theme has enough contrast |
+| `npm run build` | The SRD pack is written to `compendium/`, the references of the book lead somewhere, manifest, both packs, and golden cases match their schemas, the tabs and preview sections that the sheet and the workflows name exist, and the theme has enough contrast |
 | `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every other reference in `pack.json` resolves, such as values, resources, rolls, entry ids, and data paths, the SRD entries match `schema/data.schema.json`, the schema describes every `data` field that the plugin reads, and the other unit tests pass |
-| `npm run check:srd` | The entries in `srd/entries/` match the SRD name lists and both PDFs. It needs `uv` |
+| `npm run check:srd` | The entries in `srd/entries/` match the SRD name lists and both PDFs, and the book of the pack matches both PDFs. It needs `uv` |
 | `npx lorewyrm pack check-options <pack> --plugin .` | The plugin offers every class and option of a content pack |
 
 Run the first four before you open a pull request.
@@ -30,6 +30,9 @@ The unit tests read `dist/`. After a change, run `npm run build` before you call
 - Use invented content for tests.
 - Do not depend on a checkout of the app repository. Everything comes from npm or from this repository.
 - `srd/entries/*.json` is the maintained source of the entries. Edit it by hand and run `npm run check:srd`.
+- `srd/book/<lang>/*.md` is the maintained source of the book. Never write the description of an entry there, use `{{entry <id>}}` or `{{text <id>}}`. `README.md` describes the format.
+- Change the English and the German chapter together. Do not change section ids: links lead to them.
+- `npm run check:srd` compares the table cells of a chapter as a set. Look at the PDF page when you change a table, a list, or a paragraph break of the book.
 - Keep one entry per line, sorted by id, with English and German text.
 - If an entry and the SRD PDF differ, the PDF wins.
 - Add an exception to `srd/exceptions.yaml` only for a difference that has to stay. `README.md` lists the fields.

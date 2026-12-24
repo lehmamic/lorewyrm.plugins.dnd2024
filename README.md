@@ -1,6 +1,6 @@
 # D&D 2024 for Lorewyrm
 
-This is the rule plugin `dnd-2024` for [Lorewyrm](https://github.com/lehmamic/lorewyrm). It holds the SRD 5.2.1 (System Reference Document) in English and German, with the known gaps in `srd/exceptions.yaml`, and the code that creates characters, levels them up, derives their stats, and resolves their rolls.
+This is the rule plugin `dnd-2024` for [Lorewyrm](https://github.com/lehmamic/lorewyrm). It holds the SRD 5.2.1 (System Reference Document) in English and German, as entries and as a book, with the known gaps in `srd/exceptions.yaml`, and the code that creates characters, levels them up, derives their stats, and resolves their rolls.
 
 The plugin is built and tested with [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) and [`@lorewyrm/cli`](https://www.npmjs.com/package/@lorewyrm/cli) from npm.
 
@@ -19,10 +19,10 @@ npm run check:srd
 | Command | What it does |
 |---|---|
 | `npm run typecheck` | Checks the types of `src/`, `tools/compendium/`, and `tools/release/` |
-| `npm run build` | Writes the SRD pack to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
+| `npm run build` | Writes the SRD pack with its entries and its book to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
 | `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths, and the `data` of the SRD entries against `schema/data.schema.json` |
 | `npm run snapshots` | Builds, then writes the characters of the version in `manifest.json` to `migrations/fixtures/` |
-| `npm run check:srd` | Runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs |
+| `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs |
 
 GitHub Actions runs `npm ci`, `typecheck`, `build`, `test`, and `check:srd` on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
 
@@ -41,7 +41,7 @@ The package in `dist/` holds two packs:
 | Path | Content |
 |---|---|
 | `dist/pack.json` | The pack of the plugin. It holds no entries |
-| `dist/compendium/dnd-2024-srd/pack.json` | The content pack with all SRD entries. Its only source is `srd-5-2-1`, and its version is the version of the plugin |
+| `dist/compendium/dnd-2024-srd/pack.json` | The content pack with all SRD entries and the SRD as a book. Its only source is `srd-5-2-1`, and its version is the version of the plugin |
 
 The SRD pack is generated, so run `npm run build` before you upload `dist/`. A build with `npx lorewyrm` alone leaves the SRD out in a fresh clone, and it keeps an old pack after you edit an entry.
 
@@ -126,10 +126,11 @@ If the plugin has to change, merge the fix. After a successful upload, the fix n
 | `pack.json` | Sheet, workflows, theme, and the other declarations of the pack. It holds no entries |
 | `schema/data.schema.json` | The JSON Schema of the `data` of entries |
 | `srd/entries/` | The entries, one file per type, such as `srd/entries/rule.json` for the rules |
+| `srd/book/` | The chapters of the book, one folder per language, and the exceptions of the links |
 | `srd/sources/` | The English and German SRD PDFs, their `source.yaml` files, and the SRD name lists |
 | `srd/exceptions.yaml` | Known differences between the entries, the name lists, and the PDFs, each with a reason |
 | `tools/srd/` | The Python check behind `npm run check:srd` and its tests |
-| `tools/compendium/` | The script that writes the SRD pack |
+| `tools/compendium/` | The script that writes the SRD pack, the assembly and the links of the book, and their tests |
 | `tools/release/` | The scripts of the release and their tests |
 | `compendium/` | The generated SRD pack. It is not in Git |
 | `armor-rules.json` | Armor rules of features and feats. The entries hold the same rules, and a test compares the two |
@@ -160,6 +161,63 @@ Add an exception to `srd/exceptions.yaml` only when the difference has to stay, 
 | `missing` | For `text`, `pairing`, and `data`: copied from the message of the check. For `text`, what the entry has and the PDF does not |
 
 The fields `extra` and `missing` pin the exact difference, so another change to the same entry still fails. An exception that is no longer needed also fails.
+
+## Edit the SRD book
+
+The pack also holds the SRD as a book, in English and German, for the shelf and the reader of the app. The files `srd/book/en/<nn>-<chapter>.md` and `srd/book/de/<nn>-<chapter>.md` are its maintained source. The number gives the order, and the rest of the name is the id of the chapter. Both folders have the same files.
+
+```markdown
+# Gadgets
+
+## Cogs {#cogs}
+
+A cog turns.
+
+### Small Cogs
+
+{{entry dnd-2024:item:small-cog}}
+
+#### Level 1: Large Cog
+
+{{text dnd-2024:item:large-cog}}
+```
+
+| Line | Meaning |
+|---|---|
+| `# Title` | The title of the chapter. A chapter has one |
+| `## Title {#id}` | A section with its id. Links lead to it, also from outside the pack, so do not change an id. Text before the first section becomes the section `introduction` |
+| `###` to `######` | Headings in the text. The build lifts them by one level |
+| `{{entry <id>}}` | The name of the entry as a heading, and its description |
+| `{{text <id>}}` | Only the description of the entry, for places where the heading of the PDF is not the name of the entry |
+
+A directive stands alone on its line. The build stops at an error and names the file and the line.
+
+Never write the description of an entry into these files. Edit the entry, and the book follows. Only the text that no entry has is written here, such as class tables, spell lists, and equipment tables.
+
+Both languages have the same sections in the same order. Inside a section, each language lists its entries in the order of its own PDF. This makes one difference to the German PDF: the German classes stand in the English order, because the pack format has one order of sections for both languages.
+
+### Links in the book
+
+The build makes the links, in the chapters and in the descriptions of the entries. `tools/compendium/book-links.ts` holds the rules:
+
+- An `entry:` link for spells and magic items in italics, monsters in bold, conditions, the names in spell lists and equipment tables, and the items in equipment lines. In German, a condition is linked only next to "Zustand" or in a list of conditions.
+- A `section:` link, or an `entry:` link to a rule, for a quoted title after "see" or "siehe".
+
+A link that you write by hand stays as it is. `srd/book/aliases.json` holds the exceptions per language:
+
+| Field | Content |
+|---|---|
+| `names` | Inflected and plural forms, each with the id of its entry |
+| `plain` | Titles after "see" that stay plain text, each with a reason |
+| `chapters` | Titles that mean the chapter although a rule has the same name, each with a reason |
+
+A title after "see" that leads nowhere stops the build, and so does an alias that nothing uses.
+
+### Check the book
+
+`npm run check:srd` compares the built book with both PDFs: the chapters, the order of the headings, the words of the text, the cells of the tables, and that every description of an entry is there. It reports the chapter or the section, and the language. An exception in `srd/exceptions.yaml` has the check `book`, and the place from the message as its `name`.
+
+The check does not see everything. It compares the table cells of a chapter as a set, so look at the page when you change a table, a list, or a paragraph break.
 
 ## Rule for contributions: never book text
 

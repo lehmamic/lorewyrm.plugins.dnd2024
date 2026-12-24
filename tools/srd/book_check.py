@@ -90,7 +90,8 @@ def book_units(chapter, lang, names):
 
 
 def pdf_units(chapter):
-    """(title, readings, page, size) per heading. A list set in columns has two readings, across and down. A group of one stat block with its name is one heading in the book."""
+    """(title, readings, page, size) per heading. A list set in columns has two readings, across and down. A group of
+    one stat block with its name is one heading in the book."""
     out = []
     for heading in chapter.headings:
         if out and not out[-1][1] and book.fold(out[-1][0]) == book.fold(heading.title):
