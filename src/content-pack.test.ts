@@ -9,10 +9,12 @@ import {
   type ContentPack,
   type Entry,
   type EntryFilter,
+  type Grant,
   matchesFilter,
+  openChoices,
 } from '@lorewyrm/plugin-api';
 
-import { activeCharacter } from './character';
+import { type ActiveCharacter, activeCharacter } from './character';
 import { isFreeLanguageChoice } from './choice-steps';
 import { offeredChoices } from './choices';
 import { describeOptions } from './describe-options';
@@ -155,21 +157,49 @@ type Bringer = keyof typeof bringers;
 function bringerOf(type: Bringer, feat: Entry): Entry {
   const id = `dnd-2024:${type}:invented`;
   const name = bringers[type];
+  const trained: Grant = { type: 'entry', entry: 'dnd-2024:proficiency:simple-weapons', as: 'proficiency' };
   if (type === 'background') {
-    return { id, type, name, grants: [{ type: 'entry', entry: feat.id }] };
+    return { id, type, name, grants: [trained, { type: 'entry', entry: feat.id }] };
   }
   const pick: Choice = { id: 'brought', type: 'pick', count: 1, from: { types: ['feat'], ids: [feat.id] } };
   const data = type === 'class' ? { data: { hitDie: 8, savingThrows: ['str', 'dex'] } } : {};
-  return { id, type, name, choices: [pick], ...data };
+  return { id, type, name, grants: [trained], choices: [pick], ...data };
 }
 
-function choiceIdsOf({ choices = [], progression }: Entry): string[] {
-  return [...choices, ...(progression?.steps ?? []).flatMap((step) => step.choices ?? [])]
-    .filter((choice) => !isFreeLanguageChoice(choice))
+function characterWith(feat: Entry, type: Bringer, bringer: Entry): CharacterDraft {
+  return {
+    systemId: 'dnd-2024',
+    level: 20,
+    values: { str: 13, dex: 14, con: 12, int: 10, wis: 15, cha: 8 },
+    choices: type === 'background' ? {} : { [`${bringer.id}#brought`]: { entries: [feat.id] } },
+    entries: [{ id: bringer.id }],
+  };
+}
+
+function choiceIdsOf(feat: Entry, { character, linkedKeys, find }: ActiveCharacter): string[] {
+  return openChoices({ ...character, entries: [{ id: feat.id }] }, find)
+    .filter(({ key, choice }) => !linkedKeys.has(key) && !isFreeLanguageChoice(choice))
+    .map(({ choice }) => choice.id);
+}
+
+function idsInSkills({ data }: Entry, choices: readonly Choice[]): string[] {
+  type Rule = { choice: string; fromRole?: string; requiresRole?: string };
+  const rules = (data as { choiceRules?: Rule[] } | undefined)?.choiceRules ?? [];
+  const dependent = rules.filter((rule) => [rule.fromRole, rule.requiresRole].includes('proficiency'));
+  return choices
+    .filter(({ id }) => dependent.some(({ choice }) => choice === id))
+    .filter((choice) => {
+      const types = choice.type === 'pick' ? (choice.from?.types ?? []) : [];
+      return types.length > 0 && types.every((type) => ['skill', 'tool', 'language'].includes(type));
+    })
     .map(({ id }) => id);
 }
 
-const featsWithChoices = ofType(all, 'feat').filter((feat) => choiceIdsOf(feat).length > 0);
+const featsWithChoices = ofType(all, 'feat').filter((feat) => {
+  const bringer = bringerOf('background', feat);
+  const active = activeCharacter(characterWith(feat, 'background', bringer), strictHost('en', [bringer]));
+  return choiceIdsOf(feat, active).length > 0;
+});
 
 describe('the choices of every feat', () => {
   const cases = featsWithChoices.flatMap((feat) =>
@@ -179,31 +209,35 @@ describe('the choices of every feat', () => {
   it.each(cases)('of %s stand at the feat that a %s brings, and say where it is from', (featId, type, feat) => {
     const bringer = bringerOf(type, feat);
     const pickKey = `${bringer.id}#brought`;
-    const character: CharacterDraft = {
-      systemId: 'dnd-2024',
-      level: 20,
-      values: { str: 13, dex: 14, con: 12, int: 10, wis: 15, cha: 8 },
-      choices: type === 'background' ? {} : { [pickKey]: { entries: [featId] } },
-      entries: [{ id: bringer.id }],
-    };
+    const character = characterWith(feat, type, bringer);
 
     for (const locale of languagesOf(feat)) {
       const host = strictHost(locale, [bringer]);
-      const offers = offeredChoices(activeCharacter(character, host)).filter(({ key }) => key.startsWith(`${featId}#`));
+      const active = activeCharacter(character, host);
+      const offers = offeredChoices(active).filter(({ key }) => key.startsWith(`${featId}#`));
       const shown = options({ workflow: 'create', step: type, character }, host);
+      const inSkills = options({ workflow: 'create', step: 'skills', character }, host);
       const keys = (shown.choices ?? []).map(({ key }) => key);
-      const expected = offers.filter(({ isBlocked, step }) => !isBlocked && step !== 'equipment').map(({ key }) => key);
+      const skillKeys = (inSkills.choices ?? []).map(({ key }) => key);
+      const later = idsInSkills(
+        feat,
+        offers.map(({ choice }) => choice),
+      );
+      const open = offers.filter(({ isBlocked, step }) => !isBlocked && step !== 'equipment');
+      const expected = open.filter(({ choice }) => !later.includes(choice.id)).map(({ key }) => key);
+      const expectedInSkills = open.filter(({ choice }) => later.includes(choice.id)).map(({ key }) => key);
 
       const conditional = (feat.data as { choiceRules?: { onlyIf?: unknown }[] } | undefined)?.choiceRules;
       if (!conditional?.some(({ onlyIf }) => onlyIf)) {
-        expect(offers.map(({ choice }) => choice.id).sort()).toEqual(choiceIdsOf(feat).sort());
+        expect(offers.map(({ choice }) => choice.id).sort()).toEqual(choiceIdsOf(feat, active).sort());
       }
       expect(keys.filter((key) => key.startsWith(`${featId}#`))).toEqual(expected);
+      expect(skillKeys.filter((key) => key.startsWith(`${featId}#`))).toEqual(expectedInSkills);
       if (type !== 'background') {
         expect(keys.slice(keys.indexOf(pickKey) + 1, keys.indexOf(pickKey) + 1 + expected.length)).toEqual(expected);
       }
-      for (const key of expected) {
-        const description = shown.states?.[key]?.description ?? '';
+      for (const key of [...expected, ...expectedInSkills]) {
+        const description = { ...shown.states, ...inSkills.states }[key]?.description ?? '';
         const origin = `${kinds[locale === 'de' ? 'de' : 'en'][type]} ${host.localize(bringer.name)}`;
 
         expect(description).toContain(host.localize(feat.name));

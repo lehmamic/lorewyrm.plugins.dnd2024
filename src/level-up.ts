@@ -96,8 +96,9 @@ function before({ character, level }: ActiveCharacter, host: HostApiV1): ActiveC
 
 export function newChoices(active: ActiveCharacter, step: LevelUpStep, host: HostApiV1): OfferedChoice[] {
   const known = new Set(before(active, host).entries.flatMap(({ choices }) => choices.map(({ key }) => key)));
-  return offeredChoices(active)
-    .filter((offer) => (offer.step === 'spells') === (step === LevelUpStep.Spells))
+  const isOfSpells = (offer: OfferedChoice) => offer.step === 'spells';
+  return offeredChoices(active, (pick, offer) => isOfSpells(pick) === isOfSpells(offer))
+    .filter((offer) => isOfSpells(offer) === (step === LevelUpStep.Spells))
     .filter(({ key }) => !known.has(key) || !active.character.choices[key]);
 }
 

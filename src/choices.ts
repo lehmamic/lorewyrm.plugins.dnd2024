@@ -58,6 +58,8 @@ export type OfferedChoice = {
   pickedIn?: string;
 };
 
+type SharedStep = (pick: OfferedChoice, offer: OfferedChoice) => boolean;
+
 const exclusiveRoles: Record<string, string[]> = {
   expertise: ['expertise'],
   mastery: ['mastery'],
@@ -229,7 +231,10 @@ function masteryChangeAt(choice: Choice, entry: Entry): Pick<PickChoice, 'change
 function offerOf(active: ActiveCharacter, found: ActiveEntry, key: string, choice: Choice): OfferedChoice {
   const { entry, sources } = found;
   const source = entry.type === 'feat' ? sourceOfChoice(found, { key, choice }) : sources[0]!;
-  const step = stepOfChoice(choice, entry.type, active.find(source.root)?.type);
+  const dependsOnProficiencies = rulesOf(entry, choice.id).some(
+    ({ fromRole, requiresRole }) => fromRole === 'proficiency' || requiresRole === 'proficiency',
+  );
+  const step = stepOfChoice(choice, entry.type, active.find(source.root)?.type, dependsOnProficiencies);
   const pickedIn = entry.type === 'feat' ? { pickedIn: source.from } : {};
   const labelled = { ...choice, ...masteryChangeAt(choice, entry), label: labelOf(choice, found) };
   const maxScore = maxScoreOf(entry);
@@ -255,13 +260,13 @@ export function applicableChoices(active: ActiveCharacter): (OpenChoice & { foun
   );
 }
 
-function afterTheirPicks(offers: readonly OfferedChoice[]): OfferedChoice[] {
+function afterTheirPicks(offers: readonly OfferedChoice[], isShownTogether: SharedStep): OfferedChoice[] {
   const byKey = new Map(offers.map((offer) => [offer.key, offer]));
   const below = new Map<string, OfferedChoice[]>();
   const tops: OfferedChoice[] = [];
   for (const offer of offers) {
     const pick = byKey.get(offer.pickedIn ?? '');
-    if (pick && pick.step === offer.step) {
+    if (pick && isShownTogether(pick, offer)) {
       below.set(pick.key, [...(below.get(pick.key) ?? []), offer]);
     } else {
       tops.push(offer);
@@ -280,11 +285,15 @@ function afterTheirPicks(offers: readonly OfferedChoice[]): OfferedChoice[] {
   return [...belowTops, ...pickingEachOther];
 }
 
-export function offeredChoices(active: ActiveCharacter): OfferedChoice[] {
+export function offeredChoices(
+  active: ActiveCharacter,
+  isShownTogether: SharedStep = (pick, offer) => pick.step === offer.step,
+): OfferedChoice[] {
   return afterTheirPicks(
     applicableChoices(active)
       .filter(({ choice }) => !isFreeLanguageChoice(choice))
       .map(({ found, key, choice }) => offerOf(active, found, key, choice)),
+    isShownTogether,
   );
 }
 

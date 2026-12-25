@@ -166,7 +166,7 @@ The step Spells first lists the spells that the character already has, with thei
 
 ### Choices of feats
 
-A choice of a feat stands where the character gets the feat. It is in the step of the background, species, or class that brings the feat, and directly after the pick when the feat is picked in that step. At a level-up it is in the step Features. A choice of equipment stays in the step Equipment. A feat that the game master added, or that no background, species, or class brings, keeps the steps of other choices.
+A choice of a feat stands where the character gets the feat. It is in the step of the background, species, or class that brings the feat, and directly after the pick when the feat is picked in that step. At a level-up it is in the step Features. A choice of equipment stays in the step Equipment. A choice whose `from` names only `skill`, `tool`, or `language` in `types`, and whose `choiceRules` have `fromRole` or `requiresRole` of `proficiency`, stands in the step Skills, because its options come from the picks there. With only `ids` and no `types` it stays at the feat. At a level-up it is in Features like the others. A feat that the game master added, or that no background, species, or class brings, keeps the steps of other choices.
 
 The plugin explains each of these choices: the feat and where it comes from, what it gives, and how much to choose. What it gives is the first of these:
 
@@ -175,11 +175,11 @@ The plugin explains each of these choices: the feat and where it comes from, wha
 3. A sentence for the choice `spellcasting-ability`, or for `grantAs` of `proficiency`, `cantrip`, or `always-prepared`.
 4. The description of the feat without its first line in italics.
 
-The text is cut at 2000 characters, and how much to choose is kept.
+A text without closing punctuation gets a full stop. The text is cut at 2000 characters, and how much to choose is kept.
 
 A choice with skills or tools shows them in groups, skills by ability and then tools by kind. The plugin cannot list the entries of a pack, so a skill or tool of a pack has a group only when the choice names it in `ids` or after the character picks it. Without a group it stands at the end.
 
-A choice with `grantAs: "proficiency"` lists what the character already has of its types and tags, with the origin.
+A choice with `grantAs: "proficiency"` lists what the character already has of the entries that its `from` describes, with the origin. With `ids`, these are only the named entries. A choice with only fixed `options` lists nothing.
 
 ## Release
 
