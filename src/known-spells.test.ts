@@ -33,7 +33,16 @@ const grants = (local: string, as?: string) => ({ type: 'entry' as const, entry:
 const gives = (local: string, slug: string, as = 'always-prepared'): Entry =>
   entry(local, { grants: [grants(`spell:${slug}`, as)] });
 
+const spellcastingAbility: Choice = {
+  id: 'spellcasting-ability',
+  type: 'pick',
+  count: 1,
+  options: [{ id: 'int' }, { id: 'wis' }].map((option) => ({ ...option, label: { en: option.id, de: option.id } })),
+};
+
 const invented: Entry[] = [
+  { ...gives('feat:glass-oath', 'glass-chime'), choices: [spellcastingAbility] },
+  entry('feat:glass-vow', { choices: [spellcastingAbility] }),
   gives('feat:glass-gift', 'glass-chime'),
   gives('background:glass-blower', 'glass-chime'),
   gives('background:sand-picker', 'sand-veil'),
@@ -306,6 +315,46 @@ describe('a step without a spell choice', () => {
   });
 });
 
+describe('a step whose choices teach no spell', () => {
+  const abilityOf = (feat: string) => id(`${feat}#spellcasting-ability`);
+
+  it('lists the spell of a feat above the choice of its spellcasting ability', () => {
+    const result = stepOf(character(['class:fighter', 'feat:glass-oath']));
+
+    expect(result.choices?.map(({ key }) => key)).toEqual([abilityOf('feat:glass-oath')]);
+    expect(result.states?.[abilityOf('feat:glass-oath')]?.owned).toEqual([
+      { id: `owned:${spell('glass-chime')}`, label: 'glass-chime', origin: 'Feat glass-oath' },
+    ]);
+    expect(result.gains).toBeUndefined();
+  });
+
+  it('has no list when the character knows no spell', () => {
+    const result = stepOf(character(['class:fighter', 'feat:glass-vow']));
+
+    expect(result.choices?.map(({ key }) => key)).toEqual([abilityOf('feat:glass-vow')]);
+    expect(result.states?.[abilityOf('feat:glass-vow')]?.owned).toBeUndefined();
+  });
+
+  it('lists the known spells above the cantrip of an invocation at a level-up', () => {
+    const cantrip = id('feature:warlock-repelling-blast#cantrip');
+    const choices: CharacterDraft['choices'] = {};
+    for (let level = 1; level < 12; level++) {
+      for (const { key } of stepOf(tiefling('warlock', choices, level)).choices ?? []) {
+        choices[key] ??= picks('eldritch-blast');
+      }
+    }
+    choices[id('class:warlock#eldritch-invocations-12')] = { entries: [id('feature:warlock-repelling-blast')] };
+    const result = stepOf(tiefling('warlock', choices, 12), { workflow: 'level-up' });
+    const list = (result.states?.[cantrip]?.owned ?? []).map(({ label, origin }) => [label, origin]);
+
+    expect(result.choices?.map(({ key }) => key)).toEqual([cantrip]);
+    expect(list).toContainEqual(['Poison Spray', fromTiefling]);
+    expect(list).toContainEqual(['Hold Person', fromTiefling]);
+    expect(list).toContainEqual(['Eldritch Blast', 'Class Warlock']);
+    expect(result.gains).toBeUndefined();
+  });
+});
+
 describe('the level-up', () => {
   const levelUp = (step: string) => ({ workflow: 'level-up', step });
 
@@ -341,6 +390,18 @@ describe('the level-up', () => {
     const list = known(sorcerer, levelUp('spells'));
 
     expect(list.filter(([label]) => label === 'Poison Spray')).toEqual([['Poison Spray', fromTiefling]]);
+  });
+
+  it.each([
+    ['en', 'Ray of Sickness', 'Class Sorcerer; Species Tiefling, from level 3'],
+    ['de', 'Strahl der Übelkeit', 'Klasse Zauberer; Spezies Tiefling, ab Stufe 3'],
+  ])('lists an earlier pick once with the later grant in %s and does not lock it', (locale, name, origin) => {
+    const sorcerer = tiefling('sorcerer', { [id('class:sorcerer#prepared-spells-1')]: picks('ray-of-sickness') }, 2);
+    const request = { ...levelUp('spells'), locale };
+    const result = stepOf(sorcerer, request);
+
+    expect(known(sorcerer, request).filter(([label]) => label === name)).toEqual([[name, origin]]);
+    expect(teachingKeys(result).flatMap((key) => reasonsAgainst(result, key, 'ray-of-sickness'))).toEqual([]);
   });
 
   it('does not take the cantrip that an invocation improves as a source', () => {

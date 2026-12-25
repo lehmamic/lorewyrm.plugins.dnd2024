@@ -74,7 +74,7 @@ function spellsNow(active: ActiveCharacter, shown: ReadonlySet<string>, host: Ho
 }
 
 function laterSpells(active: ActiveCharacter, now: readonly KnownSpell[], host: HostApiV1): KnownSpell[] {
-  const listed = new Set(now.map(({ entry }) => entry.id));
+  const listed = new Set(now.filter(({ isGranted }) => isGranted).map(({ entry }) => entry.id));
   const later: KnownSpell[] = [];
   for (let level = active.level + 1; level <= highestLevel; level++) {
     const then = activeCharacter({ ...active.character, level }, host, { isTolerant: true });
@@ -87,6 +87,20 @@ function laterSpells(active: ActiveCharacter, now: readonly KnownSpell[], host: 
     }
   }
   return later;
+}
+
+function ownedList(known: readonly KnownSpell[], host: HostApiV1): NonNullable<ChoiceState['owned']> {
+  const rows = new Map<string, { entry: Entry; origins: string[] }>();
+  for (const { entry, origin, fromLevel } of known) {
+    const row = rows.get(entry.id) ?? { entry, origins: [] };
+    row.origins.push(fromLevel === undefined ? origin : textsOf(host).fromLevel(origin, fromLevel));
+    rows.set(entry.id, row);
+  }
+  return [...rows.values()].map(({ entry, origins }) => ({
+    id: `owned:${entry.id}`,
+    label: host.localize(entry.name),
+    origin: origins.join('; '),
+  }));
 }
 
 function teachesSpells({ choice }: StepChoice): boolean {
@@ -115,15 +129,12 @@ export function withKnownSpells(
     return gains.length > 0 ? { ...options, gains } : options;
   }
 
+  const owned = ownedList([...now, ...laterSpells(active, now, host)], host);
   const teaching = (options.choices ?? []).filter(teachesSpells);
-  if (teaching.length === 0) {
+  if (teaching.length === 0 && owned.length === 0) {
     return options;
   }
-  const owned = [...now, ...laterSpells(active, now, host)].map(({ entry, origin, fromLevel }) => ({
-    id: `owned:${entry.id}`,
-    label: host.localize(entry.name),
-    origin: fromLevel === undefined ? origin : texts.fromLevel(origin, fromLevel),
-  }));
+  const listing = teaching.length > 0 ? teaching : (options.choices ?? []).slice(0, 1);
 
   const lockedIn = new Map(
     offers.map(({ key, taken = [] }) => [
@@ -132,7 +143,7 @@ export function withKnownSpells(
     ]),
   );
   const states: Record<string, ChoiceState> = { ...options.states };
-  for (const [index, { key }] of teaching.entries()) {
+  for (const [index, { key }] of listing.entries()) {
     const limits = (lockedIn.get(key) ?? []).map(({ entry, origin }) => ({
       options: [entry.id],
       max: 0,
