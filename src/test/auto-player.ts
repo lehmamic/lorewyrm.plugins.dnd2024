@@ -55,7 +55,8 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     turn: number,
   ): string[] {
     const owned = asOwned(activeCharacter(draft, host));
-    const offered = entries.filter((entry) => matchesFilter(entry, choice.from));
+    const locked = limits.filter(({ max }) => max === 0).flatMap(({ options }) => options);
+    const offered = entries.filter((entry) => matchesFilter(entry, choice.from) && !locked.includes(entry.id));
     if (offered.some(({ id }) => id === preferred)) {
       return [preferred];
     }

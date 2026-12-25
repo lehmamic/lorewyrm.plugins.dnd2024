@@ -153,6 +153,15 @@ A content pack also follows these conventions:
 - An entry without `data.armorRules` takes the rules of `armor-rules.json` for its id.
 - An entry without `data.actions` or `data.uses` takes those of `action-rules.json` for its id.
 
+### Known spells
+
+The step Spells first lists the spells that the character already has, with their origin, and those that come at a later level. They do not count towards a choice. A content pack needs nothing extra for this:
+
+- A spell is listed when an entry grants it or an earlier pick chose it, and only with a role, which is `as` of a grant or `grantAs` of a pick.
+- The origin is the nearest entry of the type `species`, `class`, `subclass`, `feat`, or `background` that leads to the spell. Without one it is the character sheet.
+- The level of a later spell is the first character level at which a grant gives it, through `progression` or `linkedChoices`.
+- A granted spell that a spell choice does not offer for this reason is shown there, locked.
+
 ## Release
 
 A change of the package reaches the server only with a new version. To release:

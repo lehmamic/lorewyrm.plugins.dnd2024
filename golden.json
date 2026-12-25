@@ -15678,5 +15678,133 @@
         }
       }
     }
+  },
+  {
+    "name": "shows a Tiefling the spells it has and locks them on the class list",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "spells",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 14,
+          "con": 13,
+          "int": 10,
+          "wis": 12,
+          "cha": 15
+        },
+        "choices": {
+          "dnd-2024:species:tiefling#legacy": {
+            "options": [
+              "abyssal"
+            ]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:sorcerer"
+          },
+          {
+            "id": "dnd-2024:species:tiefling"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "dnd-2024:class:sorcerer#cantrips-1",
+          "choice": {
+            "id": "cantrips-1",
+            "type": "pick",
+            "count": 4,
+            "label": {
+              "en": "Cantrips",
+              "de": "Zaubertricks"
+            },
+            "from": {
+              "types": [
+                "spell"
+              ],
+              "tags": [
+                "sorcerer",
+                "cantrip"
+              ],
+              "exceptIds": [
+                "dnd-2024:spell:thaumaturgy"
+              ]
+            },
+            "grantAs": "cantrip"
+          }
+        },
+        {
+          "key": "dnd-2024:class:sorcerer#prepared-spells-1",
+          "choice": {
+            "id": "prepared-spells-1",
+            "type": "pick",
+            "count": 2,
+            "label": {
+              "en": "Prepared Spells",
+              "de": "Vorbereitete Zauber"
+            },
+            "from": {
+              "types": [
+                "spell"
+              ],
+              "tags": [
+                "sorcerer",
+                "leveled"
+              ],
+              "anyTags": [
+                "level-1"
+              ]
+            },
+            "grantAs": "prepared"
+          }
+        }
+      ],
+      "states": {
+        "dnd-2024:class:sorcerer#cantrips-1": {
+          "owned": [
+            {
+              "id": "owned:dnd-2024:spell:thaumaturgy",
+              "label": "Thaumaturgy",
+              "origin": "Species Tiefling"
+            },
+            {
+              "id": "owned:dnd-2024:spell:poison-spray",
+              "label": "Poison Spray",
+              "origin": "Species Tiefling"
+            },
+            {
+              "id": "owned:dnd-2024:spell:ray-of-sickness",
+              "label": "Ray of Sickness",
+              "origin": "Species Tiefling, from level 3"
+            },
+            {
+              "id": "owned:dnd-2024:spell:hold-person",
+              "label": "Hold Person",
+              "origin": "Species Tiefling, from level 5"
+            }
+          ],
+          "limits": [
+            {
+              "options": [
+                "dnd-2024:spell:poison-spray"
+              ],
+              "max": 0,
+              "reason": "You already have this spell: Species Tiefling."
+            }
+          ]
+        },
+        "dnd-2024:class:sorcerer#prepared-spells-1": {
+          "owned": []
+        }
+      }
+    }
   }
 ]

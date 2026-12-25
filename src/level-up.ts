@@ -18,6 +18,7 @@ import {
   rollMethod,
 } from './hit-points';
 import { isItem } from './inventory';
+import { withKnownSpells } from './known-spells';
 import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
 import { choiceStates } from './species-options';
 
@@ -126,12 +127,12 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
     return {};
   }
   const offers = newChoices(active, step, host).filter(({ isBlocked }) => !isBlocked);
-  return withLanguages(
-    {
-      choices: offers.map(({ key, choice }) => ({ key, choice })),
-      ...choiceStates(active, offers, host),
-      ...(step === LevelUpStep.Features ? { gains: gains(active, host) } : {}),
-    },
-    newLanguages(active, step, request, host),
-  );
+  const shown = {
+    choices: offers.map(({ key, choice }) => ({ key, choice })),
+    ...choiceStates(active, offers, host),
+    ...(step === LevelUpStep.Features ? { gains: gains(active, host) } : {}),
+  };
+  return step === LevelUpStep.Spells && offers.length > 0
+    ? withKnownSpells(shown, active, offers, host)
+    : withLanguages(shown, newLanguages(active, step, request, host));
 }
