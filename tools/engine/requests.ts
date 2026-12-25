@@ -1,0 +1,125 @@
+import type { CharacterDraft, Entry, PluginOperation, PluginPack, StepRequest } from '@lorewyrm/plugin-api';
+
+import { type AutoPlay, createAutoPlayer, type PlayedLevel } from '../../src/test/auto-player';
+import { testHost } from '../../src/test/characters';
+import { pack, packEntries } from '../../src/test/pack';
+import { classOf, ofType } from '../../src/test/play-every-subclass';
+
+export type EngineRequest = {
+  character: string;
+  group: string;
+  operation: PluginOperation;
+  input: unknown;
+  expectsNoIssue: boolean;
+};
+
+type PluginWorkflow = NonNullable<PluginPack['workflows']>[number];
+
+type Origin = Pick<AutoPlay, 'speciesId' | 'backgroundId'>;
+
+const playedToLevel20: readonly Origin[] = [
+  { speciesId: 'dnd-2024:species:tiefling', backgroundId: 'dnd-2024:background:acolyte' },
+  { speciesId: 'dnd-2024:species:elf', backgroundId: 'dnd-2024:background:sage' },
+];
+
+const ruleOptions = Object.fromEntries((pack.ruleOptions ?? []).map((option) => [option.id, option.default]));
+
+const { playLevels } = createAutoPlayer(packEntries, testHost());
+
+function workflowOf(kind: PluginWorkflow['kind']): PluginWorkflow {
+  const workflow = pack.workflows?.find((candidate) => candidate.kind === kind);
+  if (!workflow) {
+    throw new Error(`pack.json has no workflow of the kind ${kind}.`);
+  }
+  return workflow;
+}
+
+const workflows = { create: workflowOf('create'), levelUp: workflowOf('advance'), change: workflowOf('custom') };
+
+function nameOf(id: string): string {
+  const entry = packEntries.find((candidate) => candidate.id === id);
+  if (!entry) {
+    throw new Error(`The SRD pack has no entry ${id}.`);
+  }
+  return entry.name.en!;
+}
+
+function keptOf({ choices, entries }: CharacterDraft): StepRequest['kept'] {
+  return { choices, entries: entries.map(({ id }) => id) };
+}
+
+function stepRequests(
+  name: string,
+  workflow: PluginWorkflow,
+  character: CharacterDraft,
+  before?: CharacterDraft,
+): EngineRequest[] {
+  const kept = before ? { kept: keptOf(before) } : {};
+  return workflow.steps.map(({ id: step }) => ({
+    character: name,
+    group: `${workflow.id} ${step}`,
+    operation: 'validateStep',
+    input: { workflow: workflow.id, step, character, ruleOptions, ...kept } satisfies StepRequest,
+    expectsNoIssue: workflow === workflows.create,
+  }));
+}
+
+function sheetRequests(name: string, character: CharacterDraft): EngineRequest[] {
+  const request = (operation: PluginOperation, input: unknown): EngineRequest => ({
+    character: name,
+    group: operation,
+    operation,
+    input,
+    expectsNoIssue: false,
+  });
+  return [
+    request('deriveStats', character),
+    request('describeRolls', { character }),
+    request('validateChoices', character),
+  ];
+}
+
+function laterRequests(name: string, { draft, finished }: PlayedLevel, before: CharacterDraft | undefined) {
+  return [
+    ...(before ? stepRequests(name, workflows.levelUp, draft, before) : []),
+    ...stepRequests(name, workflows.change, finished, finished),
+    ...sheetRequests(name, finished),
+  ];
+}
+
+function plans(subclass: Entry): AutoPlay[] {
+  return ofType(packEntries, 'species').flatMap((species) =>
+    ofType(packEntries, 'background').map((background) => ({
+      classId: classOf(subclass),
+      subclassId: subclass.id,
+      speciesId: species.id,
+      backgroundId: background.id,
+    })),
+  );
+}
+
+function isPlayedToLevel20({ speciesId, backgroundId }: AutoPlay): boolean {
+  return playedToLevel20.some((origin) => origin.speciesId === speciesId && origin.backgroundId === backgroundId);
+}
+
+function* requestsOf(plan: AutoPlay): Generator<EngineRequest> {
+  let before: CharacterDraft | undefined;
+  for (const level of playLevels(plan)) {
+    const origin = [plan.classId, plan.speciesId, plan.backgroundId].map(nameOf).join(', ');
+    const name = `${origin}, level ${level.draft.level}`;
+    if (!before) {
+      yield* stepRequests(name, workflows.create, level.draft);
+      if (!isPlayedToLevel20(plan)) {
+        return;
+      }
+    }
+    yield* laterRequests(name, level, before);
+    before = level.finished;
+  }
+}
+
+export function* engineRequests(): Generator<EngineRequest> {
+  for (const plan of ofType(packEntries, 'subclass').flatMap(plans)) {
+    yield* requestsOf(plan);
+  }
+}

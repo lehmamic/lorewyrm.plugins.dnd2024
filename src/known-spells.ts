@@ -1,6 +1,16 @@
-import { type Entry, type EntryFilter, type EntryOrigin, type HostApiV1, type StepOptions } from '@lorewyrm/plugin-api';
+import {
+  type Choice,
+  choiceKey,
+  type Entry,
+  type EntryFilter,
+  type EntryOrigin,
+  type Grant,
+  type HostApiV1,
+  type StepOptions,
+  sum,
+} from '@lorewyrm/plugin-api';
 
-import { type ActiveCharacter, activeCharacter, type ActiveEntry } from './character';
+import { type ActiveCharacter, type ActiveEntry, atLevel } from './character';
 import type { OfferedChoice } from './choices';
 
 type KnownSpell = { entry: Entry; origin: string; isGranted: boolean; fromLevel?: number };
@@ -73,15 +83,77 @@ function spellsNow(active: ActiveCharacter, shown: ReadonlySet<string>, host: Ho
   return [...spells.filter(({ isGranted }) => isGranted), ...spells.filter(({ isGranted }) => !isGranted)];
 }
 
+function givesSpell(source: EntryOrigin): boolean {
+  return !!source.role && isGrant(source);
+}
+
+function everyLevelOf({ choices = [], progression }: Entry): number[] {
+  return [...(progression?.steps ?? []).map(({ at }) => at), ...choices.map(({ level = 0 }) => level)];
+}
+
+function levelsOfGrant({ entry, grants }: ActiveEntry, given: string): number[] {
+  const steps = entry.progression?.steps ?? [];
+  const countIn = (found: readonly Grant[] = []) =>
+    found.filter((grant) => grant.type === 'entry' && grant.entry === given).length;
+  const named = countIn(entry.grants) + sum(steps.map((step) => countIn(step.grants)));
+  return countIn(grants) > named
+    ? everyLevelOf(entry)
+    : steps.filter((step) => countIn(step.grants) > 0).map(({ at }) => at);
+}
+
+function levelsOfChoice({ entry, grants }: ActiveEntry, key: string): number[] {
+  const isPicked = ({ id }: Choice) => choiceKey(entry.id, id) === key;
+  if (grants.some((grant) => grant.type === 'choice' && isPicked(grant.choice))) {
+    return everyLevelOf(entry);
+  }
+  return [
+    ...(entry.choices ?? []).filter(isPicked).map(({ level = 0 }) => level),
+    ...(entry.progression?.steps ?? []).filter(({ choices }) => choices?.some(isPicked)).map(({ at }) => at),
+  ];
+}
+
+// Why: a trace per level is what makes a step too expensive for the server. A level too many here only costs
+// memory, a level too few hides a spell, so an unclear source counts with every level of its entry.
+function levelsGiving(spells: ReadonlySet<string>, active: ActiveCharacter, highest: ActiveCharacter): number[] {
+  const byId = new Map(highest.entries.map((found) => [found.entry.id, found]));
+  const levels = new Set<number>();
+  const pending = new Set(spells);
+  for (const id of pending) {
+    for (const { from } of byId.get(id)?.sources ?? []) {
+      const [ownerId = '', choiceId] = from.split('#');
+      const owner = byId.get(ownerId);
+      if (owner) {
+        const found = choiceId === undefined ? levelsOfGrant(owner, id) : levelsOfChoice(owner, from);
+        for (const level of found) {
+          levels.add(level);
+        }
+        pending.add(ownerId);
+      }
+    }
+  }
+  return [...levels].filter((level) => level > active.level && level <= highestLevel).sort((a, b) => a - b);
+}
+
 function laterSpells(active: ActiveCharacter, now: readonly KnownSpell[], host: HostApiV1): KnownSpell[] {
   const listed = new Set(now.filter(({ isGranted }) => isGranted).map(({ entry }) => entry.id));
   const later: KnownSpell[] = [];
-  for (let level = active.level + 1; level <= highestLevel; level++) {
-    const then = activeCharacter({ ...active.character, level }, host, { isTolerant: true });
+  if (active.level >= highestLevel) {
+    return later;
+  }
+  const highest = atLevel(active, highestLevel);
+  const missing = new Set(
+    spellsOf(highest)
+      .filter(({ entry, sources }) => !listed.has(entry.id) && sources.some(givesSpell))
+      .map(({ entry }) => entry.id),
+  );
+  for (const level of missing.size > 0 ? levelsGiving(missing, active, highest) : []) {
+    if (missing.size === 0) {
+      break;
+    }
+    const then = level === highestLevel ? highest : atLevel(active, level);
     for (const { entry, sources } of spellsOf(then)) {
-      const grant = sources.find((source) => source.role && isGrant(source));
-      if (grant && !listed.has(entry.id)) {
-        listed.add(entry.id);
+      const grant = sources.find(givesSpell);
+      if (grant && missing.delete(entry.id)) {
         later.push({ entry, origin: originOf(grant, then, host), isGranted: true, fromLevel: level });
       }
     }
@@ -137,10 +209,7 @@ export function withKnownSpells(
   const listing = teaching.length > 0 ? teaching : (options.choices ?? []).slice(0, 1);
 
   const lockedIn = new Map(
-    offers.map(({ key, taken = [] }) => [
-      key,
-      now.filter(({ entry, isGranted }) => isGranted && taken.includes(entry.id)),
-    ]),
+    offers.map(({ key, isTaken }) => [key, now.filter(({ entry, isGranted }) => isGranted && isTaken?.(entry.id))]),
   );
   const states: Record<string, ChoiceState> = { ...options.states };
   for (const [index, { key }] of listing.entries()) {

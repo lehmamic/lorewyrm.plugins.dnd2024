@@ -6,11 +6,11 @@ import {
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
-import { abilityChoices, abilityIssues } from './ability-methods';
-import { type ActiveCharacter, activeCharacter } from './character';
+import { abilityChoices, abilityIssues, createWorkflow } from './ability-methods';
+import type { ActiveCharacter } from './character';
 import { choiceLabel } from './choice-labels';
-import { choiceSteps } from './choice-steps';
-import { choiceIssues, type OfferedChoice, offeredChoices } from './choices';
+import { type ChoiceStep, isChoiceStep } from './choice-steps';
+import { choiceIssues, type OfferedChoice } from './choices';
 import { levelUpWorkflow } from './hit-points';
 import { withKnownSpells } from './known-spells';
 import {
@@ -26,10 +26,10 @@ import {
   isLevelUpStep,
   levelUpOptions,
   LevelUpStep,
-  newChoices,
   newLanguages,
 } from './level-up';
 import { choiceStates } from './species-options';
+import { stepCharacter, stepOffers } from './step-character';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 
@@ -76,8 +76,8 @@ function messagesFor(locale: string) {
   return locale.split('-')[0] === 'de' ? messages.de : messages.en;
 }
 
-function offersOf(step: string, active: ActiveCharacter, language: LanguageOffer | undefined): OfferedChoice[] {
-  return [...offeredChoices(active).filter((offer) => offer.step === step), ...offeredLanguages(language)];
+function offersOf(step: ChoiceStep, active: ActiveCharacter, language: LanguageOffer | undefined): OfferedChoice[] {
+  return [...stepOffers(active, { workflow: createWorkflow, step }), ...offeredLanguages(language)];
 }
 
 function languagesOf(
@@ -92,16 +92,16 @@ function languagesOf(
 export function options(request: StepRequest, host: HostApiV1): StepOptions {
   const { workflow, step, character } = request;
   if (workflow === levelUpWorkflow) {
-    return levelUpOptions(request, activeCharacter(character, host, { isTolerant: true }), host);
+    return levelUpOptions(request, stepCharacter(character, host), host);
   }
   if (step === 'abilities') {
     return { choices: abilityChoices(character) };
   }
-  if (!(choiceSteps as readonly string[]).includes(step)) {
+  if (!isChoiceStep(step)) {
     return {};
   }
-  const active = activeCharacter(character, host, { isTolerant: true });
-  const offers = offeredChoices(active).filter((offer) => offer.step === step && !offer.isBlocked);
+  const active = stepCharacter(character, host);
+  const offers = stepOffers(active, { workflow: createWorkflow, step }).filter(({ isBlocked }) => !isBlocked);
   const shown = { choices: offers.map(({ key, choice }) => ({ key, choice })), ...choiceStates(active, offers, host) };
   return step === 'spells'
     ? withKnownSpells(shown, active, offers, host)
@@ -136,22 +136,25 @@ function levelUpIssues(step: string, active: ActiveCharacter, rules: LanguageRul
   if (!isLevelUpStep(step)) {
     return [];
   }
-  const offers = [...newChoices(active, step, host), ...offeredLanguages(newLanguages(active, step, rules, host))];
+  const offers = [
+    ...stepOffers(active, { workflow: levelUpWorkflow, step }),
+    ...offeredLanguages(newLanguages(active, step, rules, host)),
+  ];
   return toStepIssues(choiceIssues(active, offers), offers, host);
 }
 
 export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[] {
   const { workflow, step, character } = request;
   if (workflow === levelUpWorkflow) {
-    return levelUpIssues(step, activeCharacter(character, host, { isTolerant: true }), request, host);
+    return levelUpIssues(step, stepCharacter(character, host), request, host);
   }
   if (step === 'abilities') {
     return toStepIssues(abilityIssues(character), abilityChoices(character), host);
   }
-  if (!(choiceSteps as readonly string[]).includes(step)) {
+  if (!isChoiceStep(step)) {
     return [];
   }
-  const active = activeCharacter(character, host, { isTolerant: true });
+  const active = stepCharacter(character, host);
   const offers = offersOf(step, active, languagesOf(step, active, request, host));
   return [
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
