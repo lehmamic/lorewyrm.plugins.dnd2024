@@ -106,12 +106,14 @@ function grantsText(grants: readonly Grant[], host: HostApiV1): string | undefin
   return found.length > 0 ? found.join(', ').replace(/\.?$/, '.') : undefined;
 }
 
-function paragraphText(species: Entry, label: LocalizedText, host: HostApiV1): string | undefined {
-  const headings = Object.values(label);
-  const description = species.description ? host.localize(species.description) : '';
+export function paragraphText(entry: Entry, label: LocalizedText, host: HostApiV1): string | undefined {
+  const singleSpaced = (text: string) => text.replace(/\s+/g, ' ');
+  const headings = Object.values(label).map(singleSpaced);
+  const description = entry.description ? host.localize(entry.description) : '';
   const paragraphs = description.split(/\n{2,}/).map((paragraph) => paragraph.trim());
   for (const [index, paragraph] of paragraphs.entries()) {
-    const [, heading, body] = traitHeading.exec(paragraph) ?? [];
+    const [, raw, body] = traitHeading.exec(paragraph) ?? [];
+    const heading = raw && singleSpaced(raw);
     if (
       heading &&
       body &&

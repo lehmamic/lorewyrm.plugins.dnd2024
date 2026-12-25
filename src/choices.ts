@@ -7,6 +7,7 @@ import {
   countRange,
   type Entry,
   type EntryFilter,
+  type EntryOrigin,
   type HostApiV1,
   type LocalizedText,
   matchesFilter,
@@ -32,7 +33,7 @@ import {
   pickableLanguages,
   stepOfChoice,
 } from './choice-steps';
-import { isRepeatable } from './repeated-feats';
+import { isRepeatable, sourceOfChoice } from './repeated-feats';
 import { assignedScores, prerequisiteValues, weaponTags } from './stats';
 import { cantripInvocations, ruleEntryIds, skills } from './tables';
 
@@ -54,6 +55,7 @@ export type OfferedChoice = {
   isBlocked: boolean;
   maxScore?: number;
   taken?: readonly string[];
+  pickedIn?: string;
 };
 
 const exclusiveRoles: Record<string, string[]> = {
@@ -89,6 +91,11 @@ function sourcesOfEverySkill(active: ActiveCharacter): string[] {
   );
 }
 
+export function proficiencyElsewhere(active: ActiveCharacter, key: string): (source: EntryOrigin) => boolean {
+  const everySkill = sourcesOfEverySkill(active);
+  return ({ from, role }) => from !== key && role === 'proficiency' && !everySkill.includes(from);
+}
+
 function isFromFeat(from: string): boolean {
   return from.split(':')[1] === 'feat';
 }
@@ -103,12 +110,8 @@ function takenElsewhere(active: ActiveCharacter, key: string, choice: PickChoice
       .map(({ entry }) => entry.id);
   }
   if (choice.grantAs === 'proficiency') {
-    const everySkill = sourcesOfEverySkill(active);
-    return active.entries
-      .filter(({ sources }) =>
-        sources.some(({ from, role }) => from !== key && role === 'proficiency' && !everySkill.includes(from)),
-      )
-      .map(({ entry }) => entry.id);
+    const isElsewhere = proficiencyElsewhere(active, key);
+    return active.entries.filter(({ sources }) => sources.some(isElsewhere)).map(({ entry }) => entry.id);
   }
   if (choice.grantAs) {
     const isFromSpellbook = rules.some(({ requiresRole }) => requiresRole === 'spellbook');
@@ -225,15 +228,17 @@ function masteryChangeAt(choice: Choice, entry: Entry): Pick<PickChoice, 'change
 
 function offerOf(active: ActiveCharacter, found: ActiveEntry, key: string, choice: Choice): OfferedChoice {
   const { entry, sources } = found;
-  const rootType = active.find(sources[0]!.root)?.type;
-  const step = stepOfChoice(choice, entry.type, rootType);
+  const source = entry.type === 'feat' ? sourceOfChoice(found, { key, choice }) : sources[0]!;
+  const step = stepOfChoice(choice, entry.type, active.find(source.root)?.type);
+  const pickedIn = entry.type === 'feat' ? { pickedIn: source.from } : {};
   const labelled = { ...choice, ...masteryChangeAt(choice, entry), label: labelOf(choice, found) };
   const maxScore = maxScoreOf(entry);
   if (labelled.type !== 'pick' || !labelled.from) {
-    return { key, choice: labelled, step, isBlocked: false, ...(maxScore === undefined ? {} : { maxScore }) };
+    const scoreCap = maxScore === undefined ? {} : { maxScore };
+    return { key, choice: labelled, step, isBlocked: false, ...pickedIn, ...scoreCap };
   }
   const { from, isBlocked, taken } = narrowedFilter(active, entry, key, labelled);
-  return { key, choice: { ...labelled, from }, step, isBlocked, taken };
+  return { key, choice: { ...labelled, from }, step, isBlocked, taken, ...pickedIn };
 }
 
 export function applicableChoices(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {
@@ -250,10 +255,37 @@ export function applicableChoices(active: ActiveCharacter): (OpenChoice & { foun
   );
 }
 
+function afterTheirPicks(offers: readonly OfferedChoice[]): OfferedChoice[] {
+  const byKey = new Map(offers.map((offer) => [offer.key, offer]));
+  const below = new Map<string, OfferedChoice[]>();
+  const tops: OfferedChoice[] = [];
+  for (const offer of offers) {
+    const pick = byKey.get(offer.pickedIn ?? '');
+    if (pick && pick.step === offer.step) {
+      below.set(pick.key, [...(below.get(pick.key) ?? []), offer]);
+    } else {
+      tops.push(offer);
+    }
+  }
+  const placed = new Set<OfferedChoice>();
+  const place = (offer: OfferedChoice): OfferedChoice[] => {
+    if (placed.has(offer)) {
+      return [];
+    }
+    placed.add(offer);
+    return [offer, ...(below.get(offer.key) ?? []).flatMap(place)];
+  };
+  const belowTops = tops.flatMap(place);
+  const pickingEachOther = offers.flatMap(place);
+  return [...belowTops, ...pickingEachOther];
+}
+
 export function offeredChoices(active: ActiveCharacter): OfferedChoice[] {
-  return applicableChoices(active)
-    .filter(({ choice }) => !isFreeLanguageChoice(choice))
-    .map(({ found, key, choice }) => offerOf(active, found, key, choice));
+  return afterTheirPicks(
+    applicableChoices(active)
+      .filter(({ choice }) => !isFreeLanguageChoice(choice))
+      .map(({ found, key, choice }) => offerOf(active, found, key, choice)),
+  );
 }
 
 function assignIssues(

@@ -1,8 +1,10 @@
 import {
+  addedSource,
   type CharacterDraft,
   type Choice,
   choiceKey,
   type Entry,
+  type EntryOrigin,
   type OpenChoice,
   type TracedEntry,
 } from '@lorewyrm/plugin-api';
@@ -30,4 +32,17 @@ export function choicesPerPick(
   const hasOwnSelection = (pick: string) => ownChoices(pick).some(({ key }) => selections[key]);
   const sharing = picks.find((pick) => !hasOwnSelection(pick));
   return [...(sharing === undefined ? [] : choices), ...picks.filter((pick) => pick !== sharing).flatMap(ownChoices)];
+}
+
+export function sourceOfChoice(
+  { sources, choices }: Pick<TracedEntry, 'sources' | 'choices'>,
+  open: OpenChoice,
+): EntryOrigin {
+  const isOwnKey = ({ from }: EntryOrigin, { key, choice }: OpenChoice) => key === `${from}-${choice.id}`;
+  const picked = sources.find((source) => isOwnKey(source, open));
+  if (picked) {
+    return picked;
+  }
+  const sharing = sources.filter((source) => !choices.some((other) => isOwnKey(source, other)));
+  return sharing.find(({ from }) => from !== addedSource) ?? sharing[0] ?? sources[0]!;
 }

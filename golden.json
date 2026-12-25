@@ -12218,6 +12218,20 @@
           }
         },
         {
+          "key": "dnd-2024:feat:ability-score-improvement#abilities",
+          "choice": {
+            "id": "abilities",
+            "type": "assign",
+            "label": {
+              "en": "Ability Scores",
+              "de": "Attributswerte"
+            },
+            "targets": ["str", "dex", "con", "int", "wis", "cha"],
+            "patterns": [[2], [1, 1]],
+            "mode": "add"
+          }
+        },
+        {
           "key": "dnd-2024:class:fighter#weapon-mastery-4",
           "choice": {
             "id": "weapon-mastery-4",
@@ -12249,23 +12263,14 @@
               "de": "Kampfstil"
             }
           }
-        },
-        {
-          "key": "dnd-2024:feat:ability-score-improvement#abilities",
-          "choice": {
-            "id": "abilities",
-            "type": "assign",
-            "label": {
-              "en": "Ability Scores",
-              "de": "Attributswerte"
-            },
-            "targets": ["str", "dex", "con", "int", "wis", "cha"],
-            "patterns": [[2], [1, 1]],
-            "mode": "add"
-          }
         }
       ],
-      "gains": []
+      "gains": [],
+      "states": {
+        "dnd-2024:feat:ability-score-improvement#abilities": {
+          "description": "You have the feat Ability Score Improvement from Class Fighter. Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can’t increase an ability score above 20. Repeatable. You can take this feat more than once. Assign +2 to one ability, or +1 to two."
+        }
+      }
     }
   },
   {
@@ -15803,6 +15808,467 @@
         },
         "dnd-2024:class:sorcerer#prepared-spells-1": {
           "owned": []
+        }
+      }
+    }
+  },
+  {
+    "name": "explains the choice of Skilled at the Human in German",
+    "operation": "options",
+    "seed": 1,
+    "locale": "de",
+    "input": {
+      "workflow": "create",
+      "step": "species",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:species:human#versatile": {
+            "entries": ["dnd-2024:feat:skilled"]
+          },
+          "dnd-2024:class:monk#skills": {
+            "entries": ["dnd-2024:skill:acrobatics", "dnd-2024:skill:insight"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:monk"
+          },
+          {
+            "id": "dnd-2024:species:human"
+          },
+          {
+            "id": "dnd-2024:background:criminal"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "dnd-2024:species:human#size",
+          "choice": {
+            "id": "size",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Size",
+              "de": "Größe"
+            },
+            "options": [
+              {
+                "id": "medium",
+                "label": {
+                  "en": "Medium",
+                  "de": "Mittelgroß"
+                }
+              },
+              {
+                "id": "small",
+                "label": {
+                  "en": "Small",
+                  "de": "Klein"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "dnd-2024:species:human#versatile",
+          "choice": {
+            "id": "versatile",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["feat"],
+              "tags": ["origin"],
+              "exceptIds": ["dnd-2024:feat:alert"]
+            },
+            "label": {
+              "en": "Versatile",
+              "de": "Vielseitig"
+            }
+          }
+        },
+        {
+          "key": "dnd-2024:feat:skilled#skills-or-tools",
+          "choice": {
+            "id": "skills-or-tools",
+            "type": "pick",
+            "count": 3,
+            "from": {
+              "types": ["skill", "tool"],
+              "exceptIds": [
+                "dnd-2024:proficiency:save-str",
+                "dnd-2024:proficiency:save-dex",
+                "dnd-2024:proficiency:simple-weapons",
+                "dnd-2024:proficiency:martial-weapons-light",
+                "dnd-2024:skill:acrobatics",
+                "dnd-2024:skill:insight",
+                "dnd-2024:skill:sleight-of-hand",
+                "dnd-2024:skill:stealth",
+                "dnd-2024:tool:thieves-tools"
+              ]
+            },
+            "grantAs": "proficiency",
+            "label": {
+              "en": "Skills or Tools",
+              "de": "Fertigkeiten oder Werkzeuge"
+            }
+          }
+        }
+      ],
+      "states": {
+        "dnd-2024:species:human#size": {
+          "options": {
+            "medium": {
+              "description": "Du nimmst einen Bereich von 5 × 5 Fuß ein und kannst Kreaturen bis zur Größe Groß packen."
+            },
+            "small": {
+              "description": "Du nimmst einen Bereich von 5 × 5 Fuß ein und kannst Kreaturen bis zur Größe Mittelgroß packen."
+            }
+          }
+        },
+        "dnd-2024:feat:skilled#skills-or-tools": {
+          "description": "Du hast das Talent Begabt. Herkunft: Spezies Mensch. Du bist in dem geübt, was du wählst. Wähle 3 Fertigkeiten oder Werkzeuge in beliebiger Kombination.",
+          "options": {
+            "dnd-2024:skill:animal-handling": {
+              "group": {
+                "order": 4,
+                "label": "Fertigkeiten: Weisheit"
+              }
+            },
+            "dnd-2024:skill:arcana": {
+              "group": {
+                "order": 3,
+                "label": "Fertigkeiten: Intelligenz"
+              }
+            },
+            "dnd-2024:skill:athletics": {
+              "group": {
+                "order": 0,
+                "label": "Fertigkeiten: Stärke"
+              }
+            },
+            "dnd-2024:skill:deception": {
+              "group": {
+                "order": 5,
+                "label": "Fertigkeiten: Charisma"
+              }
+            },
+            "dnd-2024:skill:history": {
+              "group": {
+                "order": 3,
+                "label": "Fertigkeiten: Intelligenz"
+              }
+            },
+            "dnd-2024:skill:intimidation": {
+              "group": {
+                "order": 5,
+                "label": "Fertigkeiten: Charisma"
+              }
+            },
+            "dnd-2024:skill:investigation": {
+              "group": {
+                "order": 3,
+                "label": "Fertigkeiten: Intelligenz"
+              }
+            },
+            "dnd-2024:skill:medicine": {
+              "group": {
+                "order": 4,
+                "label": "Fertigkeiten: Weisheit"
+              }
+            },
+            "dnd-2024:skill:nature": {
+              "group": {
+                "order": 3,
+                "label": "Fertigkeiten: Intelligenz"
+              }
+            },
+            "dnd-2024:skill:perception": {
+              "group": {
+                "order": 4,
+                "label": "Fertigkeiten: Weisheit"
+              }
+            },
+            "dnd-2024:skill:performance": {
+              "group": {
+                "order": 5,
+                "label": "Fertigkeiten: Charisma"
+              }
+            },
+            "dnd-2024:skill:persuasion": {
+              "group": {
+                "order": 5,
+                "label": "Fertigkeiten: Charisma"
+              }
+            },
+            "dnd-2024:skill:religion": {
+              "group": {
+                "order": 3,
+                "label": "Fertigkeiten: Intelligenz"
+              }
+            },
+            "dnd-2024:skill:survival": {
+              "group": {
+                "order": 4,
+                "label": "Fertigkeiten: Weisheit"
+              }
+            },
+            "dnd-2024:tool:alchemists-supplies": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:bagpipes": {
+              "group": {
+                "order": 7,
+                "label": "Werkzeuge: Musikinstrumente"
+              }
+            },
+            "dnd-2024:tool:brewers-supplies": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:calligraphers-supplies": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:carpenters-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:cartographers-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:cobblers-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:cooks-utensils": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:dice": {
+              "group": {
+                "order": 8,
+                "label": "Werkzeuge: Spiele"
+              }
+            },
+            "dnd-2024:tool:disguise-kit": {
+              "group": {
+                "order": 9,
+                "label": "Werkzeuge: Andere"
+              }
+            },
+            "dnd-2024:tool:dragonchess": {
+              "group": {
+                "order": 8,
+                "label": "Werkzeuge: Spiele"
+              }
+            },
+            "dnd-2024:tool:drum": {
+              "group": {
+                "order": 7,
+                "label": "Werkzeuge: Musikinstrumente"
+              }
+            },
+            "dnd-2024:tool:dulcimer": {
+              "group": {
+                "order": 7,
+                "label": "Werkzeuge: Musikinstrumente"
+              }
+            },
+            "dnd-2024:tool:flute": {
+              "group": {
+                "order": 7,
+                "label": "Werkzeuge: Musikinstrumente"
+              }
+            },
+            "dnd-2024:tool:forgery-kit": {
+              "group": {
+                "order": 9,
+                "label": "Werkzeuge: Andere"
+              }
+            },
+            "dnd-2024:tool:glassblowers-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:herbalism-kit": {
+              "group": {
+                "order": 9,
+                "label": "Werkzeuge: Andere"
+              }
+            },
+            "dnd-2024:tool:horn": {
+              "group": {
+                "order": 7,
+                "label": "Werkzeuge: Musikinstrumente"
+              }
+            },
+            "dnd-2024:tool:jewelers-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:leatherworkers-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:lute": {
+              "group": {
+                "order": 7,
+                "label": "Werkzeuge: Musikinstrumente"
+              }
+            },
+            "dnd-2024:tool:lyre": {
+              "group": {
+                "order": 7,
+                "label": "Werkzeuge: Musikinstrumente"
+              }
+            },
+            "dnd-2024:tool:masons-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:navigators-tools": {
+              "group": {
+                "order": 9,
+                "label": "Werkzeuge: Andere"
+              }
+            },
+            "dnd-2024:tool:painters-supplies": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:pan-flute": {
+              "group": {
+                "order": 7,
+                "label": "Werkzeuge: Musikinstrumente"
+              }
+            },
+            "dnd-2024:tool:playing-cards": {
+              "group": {
+                "order": 8,
+                "label": "Werkzeuge: Spiele"
+              }
+            },
+            "dnd-2024:tool:poisoners-kit": {
+              "group": {
+                "order": 9,
+                "label": "Werkzeuge: Andere"
+              }
+            },
+            "dnd-2024:tool:potters-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:shawm": {
+              "group": {
+                "order": 7,
+                "label": "Werkzeuge: Musikinstrumente"
+              }
+            },
+            "dnd-2024:tool:smiths-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:three-dragon-ante": {
+              "group": {
+                "order": 8,
+                "label": "Werkzeuge: Spiele"
+              }
+            },
+            "dnd-2024:tool:tinkers-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:viol": {
+              "group": {
+                "order": 7,
+                "label": "Werkzeuge: Musikinstrumente"
+              }
+            },
+            "dnd-2024:tool:weavers-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            },
+            "dnd-2024:tool:woodcarvers-tools": {
+              "group": {
+                "order": 6,
+                "label": "Werkzeuge: Handwerkszeug"
+              }
+            }
+          },
+          "owned": [
+            {
+              "id": "dnd-2024:skill:acrobatics",
+              "label": "Akrobatik",
+              "origin": "Klasse Mönch"
+            },
+            {
+              "id": "dnd-2024:skill:insight",
+              "label": "Motiv erkennen",
+              "origin": "Klasse Mönch"
+            },
+            {
+              "id": "dnd-2024:skill:sleight-of-hand",
+              "label": "Fingerfertigkeit",
+              "origin": "Hintergrund Krimineller"
+            },
+            {
+              "id": "dnd-2024:skill:stealth",
+              "label": "Heimlichkeit",
+              "origin": "Hintergrund Krimineller"
+            },
+            {
+              "id": "dnd-2024:tool:thieves-tools",
+              "label": "Diebeswerkzeug",
+              "origin": "Hintergrund Krimineller"
+            }
+          ]
         }
       }
     }

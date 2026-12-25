@@ -43,7 +43,7 @@ choose "Languages" "Common Sign Language" "Draconic"
 goto equipment
 choose "class:monk#equipment" "Package A"
 choose "background:acolyte#equipment" "50 GP"
-goto spells
+goto background
 choose "Cantrips" "Guidance" "Light"
 choose "Level 1 Spell" "Guiding Bolt"
 choose "Spellcasting Ability" "Intelligence"

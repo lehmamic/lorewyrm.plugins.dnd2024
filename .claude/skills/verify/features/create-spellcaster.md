@@ -1,10 +1,11 @@
 # Create a spellcaster
 
-A player builds a character that casts spells. The step `Spells` offers the spells of the class and those of feats, and the sheet shows slots, save DC and spell attack.
+A player builds a character that casts spells. The step `Spells` offers the spells of the class, the spells of a feat are chosen where the feat comes from, and the sheet shows slots, save DC and spell attack.
 
 ## Sub-features
 
 - `caster-step` shows the step `Spells` only for a character with spells to choose.
+- `caster-feat` offers the spells of a feat in the step that brings the feat.
 - `caster-offers` offers cantrips and level 1 spells of the own class only.
 - `caster-values` calculates save DC, spell attack and slots.
 - `caster-replace` forgets the choices of a class that is replaced.
@@ -12,7 +13,7 @@ A player builds a character that casts spells. The step `Spells` offers the spel
 ## How to get to it (user POV)
 
 - `My characters`, `Create character`, a class with spells, then the step `Spells`.
-- A feat with spells, such as the one of the background `Acolyte`, opens the step for every class.
+- A feat with spells, such as the one of the background `Acolyte`, brings its choices in the step `Origin: Background`.
 
 ## Driving it with verify.mjs
 
@@ -46,7 +47,7 @@ choose "background:acolyte#equipment" "50 GP"
 clean
 ```
 
-- **Spells.** Wizard spells and higher levels are not offered. The feat of the acolyte brings its own choices.
+- **Spells.** Wizard spells and higher levels are not offered. The feat of the acolyte brings its own choices in the step of the background.
 
 ```steps
 goto spells
@@ -56,6 +57,8 @@ choose "class:cleric#cantrips-1" "Sacred Flame" "Light" "Guidance"
 choose "Prepared Spells" "Bless" "Cure Wounds" "Guiding Bolt"
 issue count-mismatch "Prepared Spells"
 choose "Prepared Spells" "Bless" "Cure Wounds" "Guiding Bolt" "Shield of Faith"
+clean
+goto background
 choose "feat:magic-initiate-cleric#cantrips" "Mending" "Thaumaturgy"
 choose "Level 1 Spell" "Sanctuary"
 choose "Spellcasting Ability" "Wisdom"
@@ -76,7 +79,7 @@ gone "Fighting Style" "Second Wind"
 shot sheet
 ```
 
-- **A feat opens the step.** A fighter has no spells to choose until the background brings a feat with spells.
+- **The spells of a feat.** A fighter with a feat with spells chooses them in the step of the background and has no step `Spells`.
 
 ```steps
 create
@@ -85,14 +88,15 @@ select "Fighter"
 hidden spells
 goto background
 select "Acolyte"
-goto spells
+hidden spells
+goto background
 offers "Cantrips" "Sacred Flame"
 withholds "Cantrips" "Fire Bolt"
 ```
 
 ## Gotchas
 
-- Two choices are called `Cantrips` once a feat brings spells too. Name them by key.
+- The class and a feat both have a choice called `Cantrips`, each in its own step.
 - The driver removes the choices of a replaced class from the character. The journey proves that they are gone from the sheet.
 - `Prepared Spells` counts only the spells of the class. The spell of the feat comes on top.
 - Not driven: the spellbook of the wizard, the pact slots of the warlock, preparing other spells later.

@@ -23,6 +23,9 @@ export function stepOfChoice(choice: Choice, ownerType: string, rootType: string
   if (/^equipment(-|$)/.test(choice.id)) {
     return 'equipment';
   }
+  if (ownerType === 'feat' && (rootType === 'background' || rootType === 'species' || rootType === 'class')) {
+    return rootType;
+  }
   const types = choice.type === 'pick' ? (choice.from?.types ?? []) : [];
   if (types.includes('spell') || (choice.id === 'spellcasting-ability' && ownerType === 'feat')) {
     return 'spells';

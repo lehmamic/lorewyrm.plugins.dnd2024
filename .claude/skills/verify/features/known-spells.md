@@ -1,6 +1,6 @@
 # Known spells
 
-The step `Spells` first shows the spells the character already has, with where each comes from and the level of those that come later. A granted spell on the class list is shown there, locked.
+The step `Spells`, and the spell choice of a feat, first show the spells the character already has, with where each comes from and the level of those that come later. A granted spell on the class list is shown there, locked.
 
 ## Sub-features
 
@@ -104,7 +104,7 @@ select "Sage"
 goto species
 select "Tiefling"
 choose "Fiendish Legacy" "Abyssal"
-goto spells
+goto background
 answer "known: Poison Spray (Species Tiefling)"
 unlocked "feat:magic-initiate-wizard#cantrips" "Poison Spray"
 choose "feat:magic-initiate-wizard#cantrips" "Poison Spray" "Light"
