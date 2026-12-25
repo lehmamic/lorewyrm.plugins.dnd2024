@@ -34,11 +34,16 @@ const help = `Usage: node .claude/skills/verify/scripts/verify.mjs <command>
 Steps: names in double quotes are exact, /…/ is a regular expression. A choice is named by its label, or by the end of its key ("class:fighter#equipment").
 
   locale en|de                          Language of the labels, messages and the sheet
-  create                                New character, workflow create
+  create [level]                        New character, workflow create, of level 1 or a higher one
   goto <step>                           Opens a step and prints what it offers
   hidden <step>                         The workflow has this step but does not show it
   select "<entry>"                      Takes a card of the step (class, background, species), replaces the one before
-  choose "<choice>" "<option>"…         Picks options or entries
+  choose "<choice>" "<option>"…         Picks options or entries, refuses what the app locks or has not asked about
+  confirm "<choice>" "<option>"         Answers yes to the question of an option, for the choose that follows
+  send "<choice>" "<option>"…           Stores picks past the locks of the app, to show the check of the server
+  locked "<choice>" "<option>" ["<why>"] The app locks the option, with this reason
+  unlocked "<choice>" "<option>"…       The app does not lock these
+  refuses "<choice>" "<option>"…        choose with these picks fails, because one is locked or asks first
   assign "<choice>" str=15 dex=14…      Assigns numbers, also for point buy
   dice "<choice>" 6 …                   Enters the numbers that were rolled
   offers "<choice>" "<option>"…         The choice offers these
@@ -47,10 +52,17 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   clean                                 The open step reports no problem
   finish                                Ends the workflow, fails when a step has a problem
   level-up                              Next level, workflow level-up
+  change-choices                        Opens the steps of create again on a finished character
+  rule <id> on|off                      The game master switches a rule option of the campaign
+  give "<entry>" | take "<entry>"       The game master gives a finished character an entry, or takes it away
+  cannot-give "<entry>"                 No addition kind of the pack allows this entry
+  pack <folder>                         Also knows the entries of this content pack, such as fixtures/content-packs/<id>
+  load <file>                           Finished character of an earlier version, migrated by the plugin, such as
+                                        migrations/fixtures/1.4.0/rogue-level-4.json
   gains "<entry>"…                      The open step lists these as gained
   changeable                            Lists the choices of a finished character that can be changed, and what was picked
   change "<choice>" "<option>"…         Changes such a choice of a finished character, fails when a step of create reports a problem
-  refuses "<choice>" "<option>"…        This change is not possible, the character stays as it is
+  refuses-change "<choice>" "<option>"… This change is not possible, the character stays as it is
   add "<item>"                          Puts an item into the inventory
   equip "<item>" | unequip "<item>"     Puts it on or off
   value <path> <number>                 A derived stat, such as values.armorClass or resources.hitPoints.max
@@ -94,7 +106,8 @@ function readInstance() {
 }
 
 async function loadPlugin() {
-  const { createFakeHost, readPluginDirectory } = await import('@lorewyrm/plugin-api/testing');
+  const testing = await import('@lorewyrm/plugin-api/testing');
+  const { createFakeHost, readPluginDirectory } = testing;
   const api = await import('@lorewyrm/plugin-api');
   const directory = join(runFolder, 'plugin');
   const { bundle, compendium } = readPluginDirectory(directory);
@@ -106,10 +119,12 @@ async function loadPlugin() {
   const byId = new Map(compendium.map((entry) => [entry.id, entry]));
   return {
     api,
+    testing,
     pack: bundle.pack,
     entries: compendium,
     books: filesOf(join(directory, 'dist/compendium')).flatMap((file) => JSON.parse(readFileSync(file, 'utf8')).books ?? []),
     manifest: bundle.manifest,
+    bundle,
     find: (id) => byId.get(id) ?? null,
     call: (operation, input, options) => host.call(bundle.manifest.id, operation, input, options),
   };
@@ -193,14 +208,32 @@ function pairsOf(args) {
 }
 
 function createDriver(plugin, folder, state) {
-  const { api, pack, entries, books, manifest, find, call } = plugin;
+  const { api, testing, bundle, pack, books, manifest, call } = plugin;
+  const packs = new Map();
+  const packEntries = (folder) => {
+    if (!packs.has(folder)) {
+      const file = join(root, folder, 'pack.json');
+      packs.set(folder, existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).entries : fail(`No content pack ${folder}.`));
+    }
+    return packs.get(folder);
+  };
+  const known = () => [...plugin.entries, ...(state.packs ?? []).flatMap(packEntries)];
+  const find = (id) => plugin.find(id) ?? known().find((entry) => entry.id === id) ?? null;
   const text = (localized, locale = state.locale) =>
     !localized ? '' : typeof localized === 'string' ? localized : (localized[locale] ?? localized.en);
   const nameOf = (id, locale) => text(find(id)?.name, locale) || id;
-  const run = (operation, input, locale = state.locale) => call(operation, input, { locale });
+  const run = (operation, input, locale = state.locale) => call(operation, input, { locale, findEntry: find });
   const stats = () => run('deriveStats', state.character);
   const workflow = () => pack.workflows.find(({ id }) => id === state.workflow) ?? fail('No workflow is open.', 'Use create or level-up.');
-  const request = (step) => ({ workflow: workflow().id, step, character: state.character });
+  const ruleOptions = () =>
+    Object.fromEntries((pack.ruleOptions ?? []).map(({ id, default: isOn }) => [id, state.ruleOptions?.[id] ?? isOn]));
+  const request = (step) => ({
+    workflow: workflow().id,
+    step,
+    character: state.character,
+    ...(pack.ruleOptions ? { ruleOptions: ruleOptions() } : {}),
+    ...(state.kept ? { kept: state.kept } : {}),
+  });
   const optionsOf = (step) => run('options', request(step));
   const issuesOf = (step) => run('validateStep', request(step));
 
@@ -208,7 +241,8 @@ function createDriver(plugin, folder, state) {
     const { gains, choices } = optionsOf(id);
     return (hideEmpty && !gains?.length && !choices?.length) || (when && !api.meetsPrerequisite(when, state.character));
   };
-  const visibleSteps = () => workflow().steps.filter((step) => !isHidden(step));
+  const isChanging = () => state.workflow === 'create' && !!state.kept;
+  const visibleSteps = () => workflow().steps.filter((step) => !(isChanging() && step.id === 'details') && !isHidden(step));
   const openStep = () => visibleSteps().find(({ id }) => id === state.step) ?? fail('No step is open.', 'Use goto.');
 
   const only = (found, what, offered) =>
@@ -216,11 +250,11 @@ function createDriver(plugin, folder, state) {
       ? found[0]
       : fail(`${found.length || 'No'} ${what}. Offered: ${offered.join(', ') || 'nothing'}`);
   const entryNamed = (name, types) => {
-    const known = entries.filter(({ type }) => !types || types.includes(type));
-    const found = known.filter((entry) => isName(text(entry.name), name) || entry.id.endsWith(`:${name}`));
+    const typed = known().filter(({ type }) => !types || types.includes(type));
+    const found = typed.filter((entry) => isName(text(entry.name), name) || entry.id.endsWith(`:${name}`));
     return only(found, `entries are called ${name}`, found.map(({ id }) => id));
   };
-  const cardsOf = (step) => entries.filter((entry) => step.entries && api.matchesFilter(entry, step.entries));
+  const cardsOf = (step) => known().filter((entry) => step.entries && api.matchesFilter(entry, step.entries));
   const choiceNamed = (name) => {
     const choices = optionsOf(openStep().id).choices ?? [];
     const found = choices.filter(({ key, choice }) => isName(text(choice.label), name) || key.endsWith(`:${name}`));
@@ -228,13 +262,91 @@ function createDriver(plugin, folder, state) {
   };
   const offersOf = ({ choice }) => [
     ...(choice.options ?? choice.rows?.map(({ result }) => result) ?? []).map(({ id, label }) => ({ id, name: text(label), in: 'options' })),
-    ...(choice.from ? entries.filter((entry) => api.matchesFilter(entry, choice.from)) : []).map((entry) => ({ id: entry.id, name: text(entry.name), in: 'entries' })),
+    ...(choice.from ? known().filter((entry) => api.matchesFilter(entry, choice.from)) : []).map((entry) => ({ id: entry.id, name: text(entry.name), in: 'entries' })),
   ];
   const offered = (open, name) => {
     const offers = offersOf(open);
     return only(offers.filter((offer) => isName(offer.name, name)), `options are called ${name}`, offers.map((offer) => offer.name));
   };
   const select = (key, selection) => (state.character.choices[key] = selection);
+  const picksOf = (key) => api.pickedIds(state.character.choices[key]);
+  const stateOf = (key) => optionsOf(openStep().id).states?.[key];
+  const topEntries = () => state.character.entries.map(({ id }) => id);
+  const finished = () => (state.character && !state.workflow ? state.character : fail('No finished character.', 'Use finish first.'));
+  const rememberKept = () => (state.kept = structuredClone({ choices: state.character.choices, entries: topEntries() }));
+
+  function lockOf({ key, choice }, id) {
+    const others = choice.count !== undefined && api.countRange(choice.count).max === 1 ? [] : picksOf(key).filter((pick) => pick !== id);
+    const kept = api.pickedIds(state.kept?.choices[key]);
+    return picksOf(key).includes(id)
+      ? undefined
+      : stateOf(key)?.limits?.find((limit) => limit.options.includes(id) && api.isLimitBroken(limit, [...others, id], kept))?.reason;
+  }
+
+  const questionOf = (key, id) => (picksOf(key).includes(id) ? undefined : stateOf(key)?.options?.[id]?.confirm);
+
+  function store(key, picked) {
+    const selection = Object.fromEntries(
+      Object.entries(Object.groupBy(picked, (pick) => pick.in)).map(([part, picks]) => [part, picks.map(({ id }) => id)]),
+    );
+    select(key, selection);
+    return `${key} = ${JSON.stringify(selection)}`;
+  }
+
+  function pick(open, picked) {
+    const { key } = open;
+    const before = state.character.choices[key];
+    const stored = picked.filter(({ id }) => picksOf(key).includes(id));
+    store(key, stored);
+    for (const next of picked.filter((candidate) => !stored.includes(candidate))) {
+      const locked = lockOf(open, next.id);
+      const question = questionOf(key, next.id);
+      const isAgreed = state.agreed?.key === key && state.agreed.id === next.id;
+      if (locked || (question && !isAgreed)) {
+        before ? select(key, before) : delete state.character.choices[key];
+        fail(
+          locked ? `${next.name} is locked: ${locked}` : `${next.name} asks first: ${question.title} ${question.description ?? ''}`,
+          locked ? undefined : `Choose without it, then: confirm "${text(open.choice.label)}" "${next.name}"`,
+        );
+      }
+      stored.push(next);
+      store(key, stored);
+    }
+    delete state.agreed;
+    return store(key, picked);
+  }
+
+  function describeChoice(open) {
+    const { key, choice } = open;
+    const offers = offersOf(open);
+    const head = `${text(choice.label)} (${key}, ${choice.type}): ${offers.map(({ name }) => name).join(', ')}`;
+    const shown = stateOf(key);
+    const ids = offers.filter((offer) => offer.in === 'entries').map(({ id }) => id);
+    const described = ids.length > 0 ? run('describeOptions', { entries: ids }) : {};
+    const groupOf = ({ id }) => shown?.options?.[id]?.group ?? described[id]?.group;
+    const groups = Map.groupBy(
+      offers.filter((offer) => groupOf(offer)).sort((a, b) => groupOf(a).order - groupOf(b).order),
+      (offer) => groupOf(offer).label,
+    );
+    if (!shown && groups.size === 0) {
+      return head;
+    }
+    const { min, max } = api.countRange(choice.count ?? 1);
+    const locks = Map.groupBy(offers.filter(({ id }) => lockOf(open, id)), ({ id }) => lockOf(open, id));
+    const asking = offers.filter(({ id }) => !lockOf(open, id) && questionOf(key, id));
+    const names = (list) => list.map(({ name }) => name).join(', ');
+    return [
+      head,
+      ...(shown?.description ? [`  ${shown.description}`] : []),
+      `  count: ${min === max ? max : `${min} to ${max}`}`,
+      ...(shown?.owned ?? []).map(({ label, origin }) => `  known: ${label} (${origin})`),
+      ...[...groups].map(([label, list]) => `  ${label}: ${names(list)}`),
+      ...[...locks].map(([reason, list]) => `  locked: ${names(list)} – ${reason}`),
+      ...(asking.length > 0 ? [`  asks first: ${names(asking)}`] : []),
+    ].join('\n');
+  }
+
+  const isAllowedAddition = (entry) => (pack.additionKinds ?? []).find(({ from }) => api.matchesFilter(entry, from));
 
   function dropOrphans() {
     const ids = new Set(api.traceEntries(state.character, find).map(({ id }) => id));
@@ -246,7 +358,6 @@ function createDriver(plugin, folder, state) {
     }
   }
 
-  const finished = () => (state.character && !state.workflow ? state.character : fail('No finished character.', 'Use finish first.'));
   const createSteps = () => pack.workflows.find(({ id }) => id === 'create').steps;
   const createRequest = (step) => ({ workflow: 'create', step: step.id, character: finished() });
   const changeableChoices = () =>
@@ -385,12 +496,15 @@ function createDriver(plugin, folder, state) {
 
   return {
     locale: ([locale]) => (state.locale = manifest.languages.includes(locale) ? locale : fail(`No language ${locale}.`)),
-    create: () => {
+    create: ([level = '1']) => {
       const values = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
       state.character = { systemId: manifest.id, level: 1, values, choices: {}, entries: [] };
+      state.character.level = Number(level);
       state.workflow = 'create';
       state.step = undefined;
-      return 'Empty character of level 1';
+      delete state.kept;
+      delete state.agreed;
+      return `Empty character of level ${level}`;
     },
     goto: ([id]) => {
       state.step = visibleSteps().some((step) => step.id === id)
@@ -402,7 +516,7 @@ function createDriver(plugin, folder, state) {
         text(openStep().label),
         ...(cards.length > 0 ? [`cards: ${cards.join(', ')}`] : []),
         ...(gains.length > 0 ? [`gains: ${gains.map((gain) => nameOf(gain)).join(', ')}`] : []),
-        ...choices.map((open) => `${text(open.choice.label)} (${open.key}, ${open.choice.type}): ${offersOf(open).map(({ name }) => name).join(', ')}`),
+        ...choices.map(describeChoice),
       ].join('\n');
     },
     hidden: ([id]) => {
@@ -418,15 +532,48 @@ function createDriver(plugin, folder, state) {
     },
     choose: ([name, ...picks]) => {
       const open = choiceNamed(name);
-      const picked = picks.map((pick) => offered(open, pick));
-      select(open.key, Object.groupBy(picked, (pick) => pick.in));
-      for (const part of ['options', 'entries']) {
-        if (state.character.choices[open.key][part]) {
-          state.character.choices[open.key][part] = state.character.choices[open.key][part].map(({ id }) => id);
-        }
-      }
+      const stored = pick(open, picks.map((wanted) => offered(open, wanted)));
       dropOrphans();
-      return `${open.key} = ${JSON.stringify(state.character.choices[open.key])}`;
+      return stored;
+    },
+    refuses: ([name, ...picks]) => {
+      const open = choiceNamed(name);
+      const before = structuredClone({ choices: state.character.choices, agreed: state.agreed });
+      let refusal;
+      try {
+        pick(open, picks.map((wanted) => offered(open, wanted)));
+      } catch (error) {
+        refusal = error.message;
+      }
+      state.character.choices = before.choices;
+      state.agreed = before.agreed;
+      return refusal ?? fail(`Not refused: ${picks.join(', ')}`);
+    },
+    send: ([name, ...picks]) => {
+      const open = choiceNamed(name);
+      const stored = store(open.key, picks.map((wanted) => offered(open, wanted)));
+      dropOrphans();
+      return stored;
+    },
+    confirm: ([name, wanted]) => {
+      const open = choiceNamed(name);
+      const { id } = offered(open, wanted);
+      const locked = lockOf(open, id);
+      const question = questionOf(open.key, id);
+      if (locked || !question) {
+        fail(locked ? `${wanted} is locked: ${locked}` : `${wanted} asks nothing.`);
+      }
+      state.agreed = { key: open.key, id };
+      return `${question.title} ${question.description ?? ''} – yes`;
+    },
+    locked: ([name, wanted, why]) => {
+      const open = choiceNamed(name);
+      const reason = lockOf(open, offered(open, wanted).id);
+      return reason && (!why || contains(reason, why)) ? reason : fail(reason ? `Locked for another reason: ${reason}` : `${wanted} is not locked.`);
+    },
+    unlocked: ([name, ...names]) => {
+      const open = choiceNamed(name);
+      return expectAll(names, (wanted) => !lockOf(open, offered(open, wanted).id), 'Locked');
     },
     assign: ([name, ...pairs]) => {
       const { key, choice } = choiceNamed(name);
@@ -471,12 +618,12 @@ function createDriver(plugin, folder, state) {
       const keep = (key) => key.replace(/^level-up#/, `level-up@${level}#`);
       state.character.choices = Object.fromEntries(Object.entries(choices).map(([key, value]) => [keep(key), value]));
       state.workflow = undefined;
+      delete state.kept;
       return `Level ${level} is finished`;
     },
     'level-up': () => {
-      if (!state.character || state.workflow) {
-        fail('No finished character.', 'Use finish first.');
-      }
+      finished();
+      rememberKept();
       state.character.level += 1;
       state.workflow = 'level-up';
       return `Level ${state.character.level}`;
@@ -489,7 +636,7 @@ function createDriver(plugin, folder, state) {
         })
         .join('\n') || 'nothing',
     change,
-    refuses: (args) => {
+    'refuses-change': (args) => {
       finished();
       try {
         change(args);
@@ -500,6 +647,70 @@ function createDriver(plugin, folder, state) {
         throw error;
       }
       return fail('The change was accepted.');
+    },
+    'change-choices': () => {
+      finished();
+      rememberKept();
+      state.workflow = 'create';
+      state.step = undefined;
+      return `Choices of level ${state.character.level} are open again`;
+    },
+    rule: ([id, value]) => {
+      const rule = pack.ruleOptions?.find((candidate) => candidate.id === id) ?? fail(`The pack has no rule option ${id}.`);
+      if (!['on', 'off'].includes(value)) {
+        fail('Expected on or off.');
+      }
+      state.ruleOptions = { ...state.ruleOptions, [id]: value === 'on' };
+      return `${text(rule.label)}: ${value}`;
+    },
+    give: ([name]) => {
+      finished();
+      const entry = entryNamed(name);
+      const kind = isAllowedAddition(entry) ?? fail(`No addition kind allows ${text(entry.name)} (${entry.id}).`);
+      const rest = (state.character.additions ?? []).filter(({ id }) => id !== entry.id);
+      state.character.additions = [...rest, { id: entry.id, ...(kind.as ? { as: kind.as } : {}) }];
+      return `${text(kind.label)}: ${entry.id}`;
+    },
+    'cannot-give': ([name]) => {
+      finished();
+      const entry = entryNamed(name);
+      return isAllowedAddition(entry) ? fail(`${entry.id} can be given.`) : `No addition kind allows ${entry.id}`;
+    },
+    take: ([name]) => {
+      finished();
+      const additions = state.character.additions ?? [];
+      const found = additions.filter(({ id }) => isName(nameOf(id), name) || id.endsWith(`:${name}`));
+      const { id } = only(found, `additions are called ${name}`, additions.map((addition) => nameOf(addition.id)));
+      state.character.additions = additions.filter((addition) => addition.id !== id);
+      return id;
+    },
+    pack: ([folder]) => {
+      const loaded = packEntries(folder);
+      state.packs = [...new Set([...(state.packs ?? []), folder])];
+      return `${loaded.length} entries of ${folder}`;
+    },
+    load: ([file]) => {
+      const path = join(root, file);
+      const stored = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : fail(`No file ${file}.`);
+      const snapshot = { version: basename(join(path, '..')), name: basename(path, '.json'), character: stored };
+      const { failures, migrated } = testing.verifyPluginMigrations(bundle, [snapshot], {
+        compendium: known(),
+        call: (operation, input) => run(operation, input),
+      });
+      if (failures.length > 0) {
+        fail(failures.join('\n'));
+      }
+      state.character = migrated[0].migrated;
+      state.workflow = undefined;
+      state.step = undefined;
+      delete state.kept;
+      delete state.agreed;
+      const keys = new Set([...Object.keys(stored.choices), ...Object.keys(state.character.choices)]);
+      const shown = (choices, key) => (choices[key] ? JSON.stringify(api.pickedIds(choices[key])) : 'nothing');
+      const changes = [...keys]
+        .filter((key) => JSON.stringify(stored.choices[key]) !== JSON.stringify(state.character.choices[key]))
+        .map((key) => `${key}: ${shown(stored.choices, key)} → ${shown(state.character.choices, key)}`);
+      return [`Level ${state.character.level} character of ${snapshot.version}, migrated`, ...(changes.length > 0 ? changes : ['no choice changed'])].join('\n');
     },
     gains: (names) => {
       const gains = (optionsOf(openStep().id).gains ?? []).map((id) => nameOf(id));
@@ -545,7 +756,7 @@ function createDriver(plugin, folder, state) {
     },
     browse: ([type, ...pairs]) => {
       const filter = Object.entries(pairsOf(pairs));
-      const found = entries.filter((entry) => entry.type === type && filter.every(([key, value]) => entry.data?.[key] === value));
+      const found = known().filter((entry) => entry.type === type && filter.every(([key, value]) => entry.data?.[key] === value));
       return `${found.length} found: ${found.map((entry) => text(entry.name)).join(', ')}`;
     },
     roll: ([name, seed = 'seed=1']) => {

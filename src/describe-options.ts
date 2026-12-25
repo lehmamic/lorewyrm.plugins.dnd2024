@@ -195,9 +195,17 @@ function describeFeat(entry: Entry, { host }: Describer): OptionDescription {
   return subtitle ? { subtitle: clamp(subtitle, subtitleLimit) } : {};
 }
 
-function describeLanguage(entry: Entry, { host }: Describer): OptionDescription {
+function describeLanguage(entry: Entry, { host, texts }: Describer): OptionDescription {
   const { spokenBy } = (entry.data ?? {}) as { spokenBy?: LocalizedText };
-  return spokenBy ? { subtitle: clamp(host.localize(spokenBy), subtitleLimit) } : {};
+  const groups = [
+    { tag: 'standard', label: texts.standardLanguages },
+    { tag: 'rare', label: texts.rareLanguages },
+  ];
+  const order = groups.findIndex(({ tag }) => entry.tags?.includes(tag));
+  return {
+    ...(spokenBy ? { subtitle: clamp(host.localize(spokenBy), subtitleLimit) } : {}),
+    ...(order < 0 ? {} : { group: { order, label: groups[order]!.label } }),
+  };
 }
 
 function describeWeapon(entry: Entry, { host }: Describer): OptionDescription {

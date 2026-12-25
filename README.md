@@ -32,7 +32,7 @@ To check that the plugin offers every class and option of a content pack, and th
 npx lorewyrm pack check-options <pack> --plugin .
 ```
 
-The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it.
+The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`.
 
 ## The package
 
@@ -70,6 +70,7 @@ The plugin also knows some things by name:
 | The choice `size` of a species | It is the size of the character. The option ids are sizes, and the text of an option says which space the character has and whom it can grapple |
 | The proficiencies `dnd-2024:proficiency:<category>-weapons`, `<category>-armor`, `shields`, and `save-<ability>` | Training in weapons, armor, shields, and saving throws |
 | The skills `dnd-2024:skill:<name>` of the SRD | The skills of the sheet |
+| The language `dnd-2024:language:common` | Every character knows it, so no choice offers it |
 | The feat `dnd-2024:feat:alert` | It adds the proficiency bonus to initiative |
 | The tags `melee` and `ranged` of a weapon | The range that an armor rule of the kind `weapon-style` asks for |
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
@@ -114,6 +115,35 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `unarmed` of an armor rule of the kind `weapon-style` | The rule also holds for the Unarmed Strike: its ability, when better, and its die. Without the field, what `armor-rules.json` says for the id of the entry counts |
 
 A choice of weapon masteries with `change: "long-rest"` in `data.choiceRules` can be changed on a finished character. The app offers it after a Long Rest and with "Change choices". The number of weapons that may be changed is stated by the text of the feature and not enforced. The same value on a spell choice has no effect.
+
+### Languages
+
+A character has one language choice, called Languages. Every character knows Common and chooses 2 languages. The free choices of its entries add to this number.
+
+A language entry says with a tag which table it is in:
+
+| Tag | Meaning |
+|---|---|
+| `standard` | A standard language |
+| `rare` | A rare language. The player needs a free choice or the rule option for it |
+| neither | A player cannot pick it. The game master can give it |
+
+An entry of any type can give languages in two ways:
+
+| Way | How to write it | Effect |
+|---|---|---|
+| Free choice | A `pick` with `types: ["language"]` and no `grantAs` | It raises the number by its `count` and allows that many rare languages. It is not shown as a choice of its own |
+| Fixed language | A grant of an entry of the type `language` | The character knows it. It uses no pick and allows no rare language |
+
+A free choice can name its languages with `ids`, `tags`, `anyTags`, or `exceptIds`. Then only these languages can fill its picks. With `ids`, its `count` goes down to the number of named languages that the player can still pick: a language without a tag, or one that the character already has from elsewhere, does not count. With `optional: true`, the player can skip its picks.
+
+A `pick` with `grantAs`, with `options`, or with other types besides `language` stays an ordinary choice. It does not change the number. A choice of only languages without `anyTags` offers only languages with one of the two tags. A choice with other types, or with its own `anyTags`, may still show a language of a pack that has neither tag, but the server refuses it.
+
+The rule option `rare-languages` is off by default. When the game master switches it on, each character can choose one rare language more if it fits the story. The number of languages stays the same. The app asks before such a pick. The exception exists once per character, over all levels.
+
+The game master can also give a language to a finished character, or take it away. This is an addition of the kind `language`. It uses no pick.
+
+One limit remains for content packs. The plugin cannot list the entries of a pack, so it does not know a rare language of a pack before the character picks it, unless a free choice names it in `ids`. Such a language is not shown as locked and asks no question. After the pick it counts, and the server refuses too many rare languages.
 
 A content pack also follows these conventions:
 

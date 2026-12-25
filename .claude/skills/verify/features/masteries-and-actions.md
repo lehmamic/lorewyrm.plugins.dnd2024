@@ -40,7 +40,7 @@ assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
 goto skills
 choose "Skills" "Perception" "Survival"
 choose "Gaming Set" "Dice"
-choose "Languages besides Common" "Dwarvish" "Giant"
+choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:fighter#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
@@ -61,9 +61,9 @@ shot level-1
 changeable
 answer "Weapon Mastery (dnd-2024:class:fighter#weapon-mastery-1): Flail, Greatsword, Longbow"
 lacks "Fighting Style"
-refuses "Weapon Mastery" "Flail" "Flail" "Greatsword"
-refuses "Weapon Mastery" "Flail" "Greatsword"
-refuses "Fighting Style" "Archery"
+refuses-change "Weapon Mastery" "Flail" "Flail" "Greatsword"
+refuses-change "Weapon Mastery" "Flail" "Greatsword"
+refuses-change "Fighting Style" "Archery"
 add "Dagger"
 equip "Dagger"
 see /- Dagger: 1d20\+5, 1d4\+3 piercing \| Finesse, Light, Thrown \(20\/60 ft\.\)\n/
@@ -109,7 +109,7 @@ assign "Ability Scores" con=1 dex=1
 finish
 changeable
 answer "Weapon Mastery (Level 1) (dnd-2024:class:fighter#weapon-mastery-1): Shortsword, Warhammer, Maul" "Weapon Mastery (Level 4) (dnd-2024:class:fighter#weapon-mastery-4): Longsword"
-refuses "Weapon Mastery (Level 4)" "Maul"
+refuses-change "Weapon Mastery (Level 4)" "Maul"
 change "Weapon Mastery (Level 4)" "Greataxe"
 see "Greataxe (Cleave):" /Second Wind 3\/3/
 gone "Longsword (Sap)"
