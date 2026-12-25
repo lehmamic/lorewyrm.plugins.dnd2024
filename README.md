@@ -252,4 +252,6 @@ This repository is public. It may contain text from the SRD 5.2.1 only. Do not a
 
 The code is licensed under the MIT License, see [LICENSE](LICENSE). The content in `srd/` is licensed under CC BY 4.0, see [srd/LICENSE.md](srd/LICENSE.md). Entries, texts, and test data elsewhere in the repository that come from the SRD 5.2.1 fall under the same attribution.
 
+The icons of conditions that `pack.json` gives as path data are drawn for this repository and fall under its MIT License. The icons that it names are built into the app and are not part of this repository.
+
 This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.

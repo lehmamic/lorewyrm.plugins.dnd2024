@@ -19,7 +19,20 @@ const views = pack.entryViews!;
 const sheetFields = sheet.sections.flatMap((section) => section.fields);
 const parts = sheet.print!.pages.flatMap((page) => page.blocks.flatMap((block) => block.parts));
 const conditions = sheetFields.find(({ widget }) => widget === 'conditions')!;
+const offeredConditions = packEntries.filter((entry) => matchesFilter(entry, conditions.from)).map(({ id }) => id);
 const statblockEntries = packEntries.filter(({ data }) => data?.abilities);
+
+const isList = ({ widget }: { widget: string }) => widget === 'value-list' || widget === 'resource-list';
+const fieldsOf = (sectionId: string) => sheet.sections.find(({ id }) => id === sectionId)!.fields;
+const headerFields = Object.values(sheet.header!).flat().flatMap(fieldsOf);
+
+function shows({ bind, except = [], ...field }: (typeof sheetFields)[number], other: string): boolean {
+  if (bind === other) {
+    return true;
+  }
+  const key = other.slice(other.indexOf('.') + 1);
+  return isList(field) && isBelow(other, bind) && !except.some((left) => isBelow(key, left));
+}
 
 const entriesOf = (type: string) => packEntries.filter((entry) => entry.type === type);
 const typeOf = (bind: string) => bind.replace('entries:', '');
@@ -47,7 +60,6 @@ describe('the sheet', () => {
     values: [...known.values, ...granted('value', 'target')],
     resources: [...known.resources, ...granted('resource', 'resource')],
   };
-  const isList = ({ widget }: { widget: string }) => widget === 'value-list' || widget === 'resource-list';
 
   it('binds only to values that a character has', () => {
     const binds = sheetFields
@@ -122,11 +134,17 @@ describe('the sheet', () => {
     }
   });
 
+  it('has its own icon for every condition and for nothing else', () => {
+    const icons = Object.values(conditions.icons!).map((icon) => JSON.stringify(icon));
+
+    expect(Object.keys(conditions.icons!).sort()).toEqual([...offeredConditions].sort());
+    expect(new Set(icons).size).toBe(offeredConditions.length);
+  });
+
   it('offers every condition that has levels or that a rest lowers', () => {
-    const offered = packEntries.filter((entry) => matchesFilter(entry, conditions.from)).map(({ id }) => id);
     const lowered = sheet.rests!.flatMap(({ lowersConditions = [] }) => lowersConditions);
 
-    expect(missingFrom(offered, [...Object.keys(conditions.levels!), ...lowered])).toEqual([]);
+    expect(missingFrom(offeredConditions, [...Object.keys(conditions.levels!), ...lowered])).toEqual([]);
   });
 
   it('has rests that give back the resources of a character', () => {
@@ -136,6 +154,42 @@ describe('the sheet', () => {
         sheet.rests!.flatMap(({ recharge }) => recharge),
       ),
     ).toEqual([]);
+  });
+});
+
+describe('the header of the sheet', () => {
+  it('shows each of its values in its place', () => {
+    const binds = Object.entries(sheet.header!).map(([place, ids]) => [
+      place,
+      [ids]
+        .flat()
+        .flatMap(fieldsOf)
+        .map(({ bind }) => bind),
+    ]);
+
+    expect(Object.fromEntries(binds)).toEqual({
+      identity: ['entries:species', 'entries:class', 'entries:subclass', 'values.level'],
+      progress: ['values.experience'],
+      hitPoints: ['resources.hitPoints', 'resources.hitDice'],
+      atZero: ['resources.deathSaves'],
+      core: [
+        'values.armorClass',
+        'values.initiative',
+        'values.proficiencyBonus',
+        'values.speed.walk',
+        'values.passive.perception',
+        'values.heroicInspiration',
+        'conditions',
+        'texts.armorTraining',
+        'texts.armorStrength',
+      ],
+    });
+  });
+
+  it.each(headerFields)('is the only place of the sheet that shows $bind', (field) => {
+    const repeats = sheetFields.filter((other) => other !== field && shows(other, field.bind));
+
+    expect(repeats.map(({ id }) => id)).toEqual([]);
   });
 });
 
