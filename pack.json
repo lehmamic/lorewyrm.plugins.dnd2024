@@ -2375,6 +2375,26 @@
       "accent-text": {
         "dark": "#ff9592",
         "light": "#a31f18"
+      },
+      "surface": {
+        "dark": "#171719",
+        "light": "#ffffff"
+      },
+      "border": {
+        "dark": "#c44f52",
+        "light": "#c53131"
+      },
+      "divider": {
+        "dark": "#b04649",
+        "light": "#cf5550"
+      },
+      "header": {
+        "dark": "#171719",
+        "light": "#ffffff"
+      },
+      "header-text": {
+        "dark": "#ff9592",
+        "light": "#8c1a1d"
       }
     },
     "headingFont": "serif"
