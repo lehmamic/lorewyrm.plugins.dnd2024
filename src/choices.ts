@@ -45,7 +45,14 @@ type ChoiceRule = {
   onlyIf?: Prerequisite;
 };
 
-export type OfferedChoice = { key: string; choice: Choice; step: ChoiceStep; isBlocked: boolean; maxScore?: number };
+export type OfferedChoice = {
+  key: string;
+  choice: Choice;
+  step: ChoiceStep;
+  isBlocked: boolean;
+  maxScore?: number;
+  taken?: readonly string[];
+};
 
 const exclusiveRoles: Record<string, string[]> = {
   expertise: ['expertise'],
@@ -155,7 +162,7 @@ function narrowedFilter(
   owner: Entry,
   key: string,
   choice: PickChoice,
-): { from: EntryFilter; isBlocked: boolean } {
+): { from: EntryFilter; isBlocked: boolean; taken: string[] } {
   const from = choice.from ?? {};
   const types = from.types ?? [];
   const rules = rulesOf(owner, choice.id);
@@ -178,7 +185,13 @@ function narrowedFilter(
   const anyTags = levels ?? proficient ?? from.anyTags ?? tagged;
 
   const { ids: _, anyTags: __, ...rest } = from;
+  const matching = { ...rest, ...(anyTags ? { anyTags } : {}) };
+  const dropped = ids?.filter((id) => taken.includes(id)) ?? taken;
   return {
+    taken: dropped.filter((id) => {
+      const entry = active.find(id);
+      return !!entry && matchesFilter(entry, matching);
+    }),
     from: {
       ...rest,
       ...(anyTags ? { anyTags } : {}),
@@ -197,8 +210,8 @@ function offerOf(active: ActiveCharacter, { entry, sources }: ActiveEntry, key: 
   if (labelled.type !== 'pick' || !labelled.from) {
     return { key, choice: labelled, step, isBlocked: false, ...(maxScore === undefined ? {} : { maxScore }) };
   }
-  const { from, isBlocked } = narrowedFilter(active, entry, key, labelled);
-  return { key, choice: { ...labelled, from }, step, isBlocked };
+  const { from, isBlocked, taken } = narrowedFilter(active, entry, key, labelled);
+  return { key, choice: { ...labelled, from }, step, isBlocked, taken };
 }
 
 export function applicableChoices(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {
