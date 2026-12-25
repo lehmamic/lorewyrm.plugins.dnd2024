@@ -90,7 +90,7 @@ choose "Prepared Spells" "Misty Step" "Scorching Ray"
 clean
 finish
 see "Ray of Sickness" "Poison Spray"
-shot level-3
+shot level-3 spells
 ```
 
 - **A feat may teach the same cantrip.** The Sage brings Magic Initiate (Wizard) for the same Tiefling.

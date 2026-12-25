@@ -54,7 +54,7 @@ gone "Armor Training" "Inactive Features"
 see /### Action[^#]*- Unarmed Strike: 1d20\+5, 1d6\+3 bludgeoning/ "- Grapple: DC 13 STR or DEX" "- Shove: DC 13 STR or DEX"
 see /### Bonus Action[^#]*: 1d20\+5, 1d6\+3 bludgeoning \| Make one Unarmed Strike while you are unarmed/
 gone "only without armor and shield"
-shot without-armor
+shot without-armor actions features inventory
 ```
 
 - **With leather armor and shield.** Armor class 14 is 11 + 3, the shield does not count. The spear uses Strength: 1 + 2 and 1d6 + 1, with disadvantage.
@@ -73,7 +73,7 @@ see "Guiding Bolt: —, Not possible: No training with Leather Armor"
 gone /Guiding Bolt: 1d20/
 see /- Unarmed Strike: 2d20kl1\+3, 2 bludgeoning/ "- Grapple: DC 11 STR or DEX" "- Shove: DC 11 STR or DEX"
 see /### Bonus Action[^#]*: —, Not possible: [^|]*only without armor and shield[^|]*\| Make one Unarmed Strike/
-shot with-armor
+shot with-armor actions spells features inventory
 locale de
 see "Rüstungsklasse 14"
 locale en

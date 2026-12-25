@@ -52,7 +52,7 @@ see "- Dash: " "- Dodge: " "- Utilize: " /### Reaction\n- Opportunity Attack: /
 see /### Bonus Action[^#]*- Second Wind: Second Wind 2\/2 \|/ /### Bonus Action[^#]*- Stonecunning: Stonecunning 2\/2 \|/
 see "Weapon Masteries: Greatsword (Graze):" /Longbow \(Slow\): When you hit a creature/
 gone "bonus-action" "(Nick)"
-shot level-1
+shot level-1 actions features
 ```
 
 - **One weapon swapped.** A dagger does 1d4 + 3. It has Nick and is light, so the extra attack of the Light property appears as a Bonus Action.
@@ -74,7 +74,7 @@ see /### Bonus Action[^#]*Light/ "Dagger (Nick):"
 gone "Flail (Sap)" "- Flail: 1d20+5, 1d8+3 bludgeoning | Sap"
 locale de
 see "Dolch (Einkerben):" "### Bonusaktion" "- Waffenloser Angriff: 1d20+5, 4 Wucht"
-shot swapped-german
+shot swapped-german actions
 locale en
 ```
 
@@ -113,7 +113,7 @@ refuses-change "Weapon Mastery (Level 4)" "Maul"
 change "Weapon Mastery (Level 4)" "Greataxe"
 see "Greataxe (Cleave):" /Second Wind 3\/3/
 gone "Longsword (Sap)"
-shot level-4
+shot level-4 actions features
 ```
 
 ## Gotchas

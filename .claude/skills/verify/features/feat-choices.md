@@ -89,7 +89,7 @@ assign "Ability Scores" dex=2
 clean
 finish
 value values.dex 19
-shot level-4
+shot level-4 features
 ```
 
 - **A feat of the background.** The sage brings Magic Initiate (Wizard) with its spells.

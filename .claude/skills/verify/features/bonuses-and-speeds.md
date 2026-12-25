@@ -53,7 +53,7 @@ value values.skill.nature 4
 value values.skill.religion 2
 see "Arcana" "Nature"
 gone "Climb Speed" "Swim Speed"
-shot magician
+shot magician features
 ```
 
 - **A Druid of level 7 with Potent Spellcasting.** Wisdom 15 + 2 is 17, which gives +3: Produce Flame does 2d8 + 3 from level 5.
@@ -104,7 +104,7 @@ choose "Spellcasting Ability" "Intelligence"
 finish
 value values.wisModifier 3
 see /Produce Flame: 1d20\+6, 2d8\+3 fire/ /Fire Bolt: 1d20\+[0-9]+, 2d10 fire/
-shot potent-spellcasting
+shot potent-spellcasting actions
 ```
 
 - **A Warlock of level 2 with Agonizing Blast.** Charisma 15 + 2 is 17, which gives +3: Eldritch Blast does 1d10 + 3. Sacred Flame of the feat stays 1d8.
@@ -150,7 +150,7 @@ choose "Spellcasting Ability" "Wisdom"
 finish
 value values.chaModifier 3
 see /Eldritch Blast: 1d20\+5, 1d10\+3 force/ /Sacred Flame: .*1d8 radiant/
-shot agonizing-blast
+shot agonizing-blast actions
 ```
 
 - **A Ranger of level 6.** Roving gives 30 + 10 = 40 and the same speed to climb and swim. In chain mail, which is heavy and asks for Strength 13, the Speed is 30 - 10 = 20 with Strength 8, and both follow.
@@ -171,7 +171,7 @@ value values.speed.walk 40
 value values.speed.climb 40
 value values.speed.swim 40
 see "Climb Speed" "Swim Speed"
-shot roving
+shot roving features
 add "Chain Mail"
 equip "Chain Mail"
 value values.speed.walk 20

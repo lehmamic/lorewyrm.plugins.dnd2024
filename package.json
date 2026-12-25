@@ -14,7 +14,7 @@
     "snapshots": "npm run build && node tools/release/write-snapshots.ts"
   },
   "devDependencies": {
-    "@lorewyrm/cli": "^0.8.8",
+    "@lorewyrm/cli": "^0.9.0",
     "@lorewyrm/plugin-api": "^1.23.1",
     "@types/node": "^24.0.0",
     "ajv": "^8.20.0",

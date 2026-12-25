@@ -101,7 +101,7 @@ value values.con 16
 value values.dex 14
 value resources.hitPoints.max 42
 see "Hit Points 42/42"
-shot level-4
+shot level-4 features
 ```
 
 ## Gotchas
