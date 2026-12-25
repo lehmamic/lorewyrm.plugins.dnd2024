@@ -9,6 +9,7 @@ import {
 
 import { type ActiveCharacter, activeCharacter, type ClassData } from './character';
 import { type OfferedChoice, offeredChoices } from './choices';
+import { withFeatChoices } from './feat-choices';
 import {
   averageHitPoints,
   hitPointMethodId,
@@ -18,7 +19,7 @@ import {
   rollMethod,
 } from './hit-points';
 import { isItem } from './inventory';
-import { withKnownSpells } from './known-spells';
+import { teachesSpells, withKnownSpells } from './known-spells';
 import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
 import { choiceStates } from './species-options';
 
@@ -95,8 +96,9 @@ function before({ character, level }: ActiveCharacter, host: HostApiV1): ActiveC
 
 export function newChoices(active: ActiveCharacter, step: LevelUpStep, host: HostApiV1): OfferedChoice[] {
   const known = new Set(before(active, host).entries.flatMap(({ choices }) => choices.map(({ key }) => key)));
-  return offeredChoices(active)
-    .filter((offer) => (offer.step === 'spells') === (step === LevelUpStep.Spells))
+  const isOfSpells = (offer: OfferedChoice) => offer.step === 'spells';
+  return offeredChoices(active, (pick, offer) => isOfSpells(pick) === isOfSpells(offer))
+    .filter((offer) => isOfSpells(offer) === (step === LevelUpStep.Spells))
     .filter(({ key }) => !known.has(key) || !active.character.choices[key]);
 }
 
@@ -132,7 +134,7 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
     ...choiceStates(active, offers, host),
     ...(step === LevelUpStep.Features ? { gains: gains(active, host) } : {}),
   };
-  return step === LevelUpStep.Spells && offers.length > 0
-    ? withKnownSpells(shown, active, offers, host)
-    : withLanguages(shown, newLanguages(active, step, request, host));
+  const listsSpells = (step === LevelUpStep.Spells && offers.length > 0) || offers.some(teachesSpells);
+  const listed = listsSpells ? withKnownSpells(shown, active, offers, host) : shown;
+  return withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
 }

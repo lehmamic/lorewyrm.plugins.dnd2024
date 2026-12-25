@@ -72,6 +72,8 @@ The plugin also knows some things by name:
 | The skills `dnd-2024:skill:<name>` of the SRD | The skills of the sheet |
 | The language `dnd-2024:language:common` | Every character knows it, so no choice offers it |
 | The feat `dnd-2024:feat:alert` | It adds the proficiency bonus to initiative |
+| The tags `artisan-tools`, `musical-instrument`, and `gaming-set` of a tool | The group of the tool in a feat choice. Every other tool is under "Other" |
+| `data.ability` of a skill | The group of the skill in a feat choice |
 | The tags `melee` and `ranged` of a weapon | The range that an armor rule of the kind `weapon-style` asks for |
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
 | Feature picks with the tag `eldritch-invocation` | The SRD invocations that need a cantrip the character does not have are not offered |
@@ -155,12 +157,29 @@ A content pack also follows these conventions:
 
 ### Known spells
 
-The step Spells first lists the spells that the character already has, with their origin, and those that come at a later level. They do not count towards a choice. A content pack needs nothing extra for this:
+The step Spells first lists the spells that the character already has, with their origin, and those that come at a later level. Another step does the same above the spell choices of a feat. They do not count towards a choice. A content pack needs nothing extra for this:
 
 - A spell is listed when an entry grants it or an earlier pick chose it, and only with a role, which is `as` of a grant or `grantAs` of a pick.
 - The origin is the nearest entry of the type `species`, `class`, `subclass`, `feat`, or `background` that leads to the spell. Without one it is the character sheet.
 - The level of a later spell is the first character level at which a grant gives it, through `progression` or `linkedChoices`.
 - A granted spell that a spell choice does not offer for this reason is shown there, locked.
+
+### Choices of feats
+
+A choice of a feat stands where the character gets the feat. It is in the step of the background, species, or class that brings the feat, and directly after the pick when the feat is picked in that step. At a level-up it is in the step Features. A choice of equipment stays in the step Equipment. A choice whose `from` names only `skill`, `tool`, or `language` in `types`, and whose `choiceRules` have `fromRole` or `requiresRole` of `proficiency`, stands in the step Skills, because its options come from the picks there. With only `ids` and no `types` it stays at the feat. At a level-up it is in Features like the others. A feat that the game master added, or that no background, species, or class brings, keeps the steps of other choices.
+
+The plugin explains each of these choices: the feat and where it comes from, what it gives, and how much to choose. What it gives is the first of these:
+
+1. The `description` of the choice.
+2. The paragraph of the feat description that starts with the label of the choice in bold, such as `**Name.**`.
+3. A sentence for the choice `spellcasting-ability`, or for `grantAs` of `proficiency`, `cantrip`, or `always-prepared`.
+4. The description of the feat without its first line in italics.
+
+A text without closing punctuation gets a full stop. The text is cut at 2000 characters, and how much to choose is kept.
+
+A choice with skills or tools shows them in groups, skills by ability and then tools by kind. The plugin cannot list the entries of a pack, so a skill or tool of a pack has a group only when the choice names it in `ids` or after the character picks it. Without a group it stands at the end.
+
+A choice with `grantAs: "proficiency"` lists what the character already has of the entries that its `from` describes, with the origin. With `ids`, these are only the named entries. A choice with only fixed `options` lists nothing.
 
 ## Release
 

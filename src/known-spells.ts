@@ -2,6 +2,7 @@ import { type Entry, type EntryFilter, type EntryOrigin, type HostApiV1, type St
 
 import { type ActiveCharacter, activeCharacter, type ActiveEntry } from './character';
 import type { OfferedChoice } from './choices';
+import { isGrant, originOf } from './origins';
 
 type KnownSpell = { entry: Entry; origin: string; isGranted: boolean; fromLevel?: number };
 
@@ -11,52 +12,17 @@ type ChoiceState = NonNullable<StepOptions['states']>[string];
 const highestLevel = 20;
 
 const en = {
-  kinds: { species: 'Species', class: 'Class', subclass: 'Subclass', feat: 'Feat', background: 'Background' },
-  sheet: 'Character sheet',
   fromLevel: (origin: string, level: number) => `${origin}, from level ${level}`,
   owned: (origin: string) => `You already have this spell: ${origin}.`,
 };
 
 const de: typeof en = {
-  kinds: { species: 'Spezies', class: 'Klasse', subclass: 'Unterklasse', feat: 'Talent', background: 'Hintergrund' },
-  sheet: 'Charakterbogen',
   fromLevel: (origin, level) => `${origin}, ab Stufe ${level}`,
   owned: (origin) => `Du hast diesen Zauber schon: ${origin}.`,
 };
 
 function textsOf({ locale }: HostApiV1) {
   return locale.split('-')[0] === 'de' ? de : en;
-}
-
-function isKind(type: string): type is keyof typeof en.kinds {
-  return Object.hasOwn(en.kinds, type);
-}
-
-function ownerOf({ from }: EntryOrigin): string {
-  return from.split('#')[0]!;
-}
-
-function isGrant({ from }: EntryOrigin): boolean {
-  return !from.includes('#');
-}
-
-function originOf(source: EntryOrigin, { entries }: ActiveCharacter, host: HostApiV1): string {
-  const texts = textsOf(host);
-  const seen = new Set<string>();
-  let id = ownerOf(source);
-  while (!seen.has(id)) {
-    seen.add(id);
-    const found = entries.find(({ entry }) => entry.id === id);
-    if (!found) {
-      break;
-    }
-    const { type, name } = found.entry;
-    if (isKind(type)) {
-      return `${texts.kinds[type]} ${host.localize(name)}`;
-    }
-    id = ownerOf(found.sources[0]!);
-  }
-  return texts.sheet;
 }
 
 function spellsOf({ entries }: ActiveCharacter): ActiveEntry[] {
@@ -103,7 +69,7 @@ function ownedList(known: readonly KnownSpell[], host: HostApiV1): NonNullable<C
   }));
 }
 
-function teachesSpells({ choice }: StepChoice): boolean {
+export function teachesSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
   return choice.type === 'pick' && !!choice.grantAs && !!choice.from?.types?.includes('spell');
 }
 

@@ -123,11 +123,12 @@ describe('granted entries', () => {
 });
 
 describe('steps of the choices', () => {
-  it('puts the choices of an origin feat into spells and those of the species into their steps', () => {
+  it('puts the choices of an origin feat into the background and those of the species into their steps', () => {
     const draft = character(['class:guard', 'background:scholar', 'species:versatile-folk']);
     const keys = (step: string) => offered(step, draft).map(({ key }) => key.replace('dnd-2024:', ''));
 
-    expect(keys('spells')).toEqual([
+    expect(keys('spells')).toEqual([]);
+    expect(keys('background')).toEqual([
       'feat:magic-initiate-wizard#cantrips',
       'feat:magic-initiate-wizard#spellcasting-ability',
     ]);
@@ -223,7 +224,7 @@ describe('narrowed picks', () => {
       id('spell:guidance'),
       id('spell:mending'),
     ]);
-    expect(filterOf('spells', later, 'feat:magic-initiate-cleric#cantrips').exceptIds).toBeUndefined();
+    expect(filterOf('background', later, 'feat:magic-initiate-cleric#cantrips').exceptIds).toBeUndefined();
   });
 
   it('keeps the skill picks of a character whose boon brings every skill', () => {

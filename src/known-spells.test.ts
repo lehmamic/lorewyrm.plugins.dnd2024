@@ -197,13 +197,13 @@ describe('a granted spell on the class list', () => {
 
   it('stays open where the rule allows it', () => {
     const sage = character(['class:fighter', 'background:sage', 'species:tiefling'], legacy('abyssal'));
-    const result = stepOf(sage);
+    const result = stepOf(sage, { step: 'background' });
     const [first] = teachingKeys(result);
 
     expect(first).toBe(id('feat:magic-initiate-wizard#cantrips'));
     expect(isOffered(result, first!, 'poison-spray')).toBe(true);
     expect(reasonsAgainst(result, first!, 'poison-spray')).toEqual([]);
-    expect(known(sage)).toContainEqual(['Poison Spray', fromTiefling]);
+    expect(known(sage, { step: 'background' })).toContainEqual(['Poison Spray', fromTiefling]);
   });
 
   it('is locked among the spells of a subclass', () => {
@@ -435,8 +435,12 @@ describe('the locks of finished characters', () => {
   function refusedByLocks(draft: CharacterDraft): { locks: number; open: string[] } {
     let locks = 0;
     const open: string[] = [];
-    for (const workflow of ['create', 'level-up']) {
-      const request = { workflow, step: 'spells' };
+    const requests = [
+      ...['class', 'background', 'species', 'spells'].map((step) => ({ workflow: 'create', step })),
+      ...['features', 'spells'].map((step) => ({ workflow: 'level-up', step })),
+    ];
+    for (const request of requests) {
+      const { workflow } = request;
       const { states = {} } = server.call('dnd-2024', 'options', { ...request, character: draft }) as StepOptions;
       for (const [key, { limits = [] }] of Object.entries(states)) {
         for (const locked of limits.filter(({ max }) => max === 0).flatMap((limit) => limit.options)) {

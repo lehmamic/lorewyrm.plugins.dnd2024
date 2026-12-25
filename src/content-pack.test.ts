@@ -3,13 +3,26 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { type Choice, type ContentPack, type Entry, type EntryFilter, matchesFilter } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type Choice,
+  type ContentPack,
+  type Entry,
+  type EntryFilter,
+  type Grant,
+  matchesFilter,
+  openChoices,
+} from '@lorewyrm/plugin-api';
 
+import { type ActiveCharacter, activeCharacter } from './character';
+import { isFreeLanguageChoice } from './choice-steps';
+import { offeredChoices } from './choices';
 import { describeOptions } from './describe-options';
 import { speciesOptionText } from './species-options';
 import { testHost } from './test/characters';
 import { pack, packEntries } from './test/pack';
 import { ofType, playEverySubclass } from './test/play-every-subclass';
+import { options } from './workflow';
 
 const sample = join(import.meta.dirname, '../fixtures/content-packs/dnd-2024-classes');
 const folder = process.env.LOREWYRM_CONTENT_PACK ?? sample;
@@ -67,8 +80,8 @@ function picksOf(value: unknown): PickChoice[] {
   return [...(isPick ? [value as PickChoice] : []), ...Object.values(value).flatMap(picksOf)];
 }
 
-function strictHost(locale: string) {
-  const host = testHost({ extra: entries, locale });
+function strictHost(locale: string, extra: readonly Entry[] = []) {
+  const host = testHost({ extra: [...entries, ...extra], locale });
   return {
     ...host,
     localize: (text: Parameters<typeof host.localize>[0]) => (typeof text === 'string' ? text : (text?.[locale] ?? '')),
@@ -125,5 +138,113 @@ describe('the explanations of species options and languages', () => {
     const marked = explanations.filter(({ text }) => unwanted.test(text ?? ''));
 
     expect(marked).toEqual([]);
+  });
+});
+
+const names = (en: string, de: string) => ({ en, de });
+const bringers = {
+  background: names('Invented Background', 'Erfundener Hintergrund'),
+  species: names('Invented Species', 'Erfundene Spezies'),
+  class: names('Invented Class', 'Erfundene Klasse'),
+};
+const kinds = {
+  en: { background: 'Background', species: 'Species', class: 'Class' },
+  de: { background: 'Hintergrund', species: 'Spezies', class: 'Klasse' },
+};
+
+type Bringer = keyof typeof bringers;
+
+function bringerOf(type: Bringer, feat: Entry): Entry {
+  const id = `dnd-2024:${type}:invented`;
+  const name = bringers[type];
+  const trained: Grant = { type: 'entry', entry: 'dnd-2024:proficiency:simple-weapons', as: 'proficiency' };
+  if (type === 'background') {
+    return { id, type, name, grants: [trained, { type: 'entry', entry: feat.id }] };
+  }
+  const pick: Choice = { id: 'brought', type: 'pick', count: 1, from: { types: ['feat'], ids: [feat.id] } };
+  const data = type === 'class' ? { data: { hitDie: 8, savingThrows: ['str', 'dex'] } } : {};
+  return { id, type, name, grants: [trained], choices: [pick], ...data };
+}
+
+function characterWith(feat: Entry, type: Bringer, bringer: Entry): CharacterDraft {
+  return {
+    systemId: 'dnd-2024',
+    level: 20,
+    values: { str: 13, dex: 14, con: 12, int: 10, wis: 15, cha: 8 },
+    choices: type === 'background' ? {} : { [`${bringer.id}#brought`]: { entries: [feat.id] } },
+    entries: [{ id: bringer.id }],
+  };
+}
+
+function choiceIdsOf(feat: Entry, { character, linkedKeys, find }: ActiveCharacter): string[] {
+  return openChoices({ ...character, entries: [{ id: feat.id }] }, find)
+    .filter(({ key, choice }) => !linkedKeys.has(key) && !isFreeLanguageChoice(choice))
+    .map(({ choice }) => choice.id);
+}
+
+function idsInSkills({ data }: Entry, choices: readonly Choice[]): string[] {
+  type Rule = { choice: string; fromRole?: string; requiresRole?: string };
+  const rules = (data as { choiceRules?: Rule[] } | undefined)?.choiceRules ?? [];
+  const dependent = rules.filter((rule) => [rule.fromRole, rule.requiresRole].includes('proficiency'));
+  return choices
+    .filter(({ id }) => dependent.some(({ choice }) => choice === id))
+    .filter((choice) => {
+      const types = choice.type === 'pick' ? (choice.from?.types ?? []) : [];
+      return types.length > 0 && types.every((type) => ['skill', 'tool', 'language'].includes(type));
+    })
+    .map(({ id }) => id);
+}
+
+const featsWithChoices = ofType(all, 'feat').filter((feat) => {
+  const bringer = bringerOf('background', feat);
+  const active = activeCharacter(characterWith(feat, 'background', bringer), strictHost('en', [bringer]));
+  return choiceIdsOf(feat, active).length > 0;
+});
+
+describe('the choices of every feat', () => {
+  const cases = featsWithChoices.flatMap((feat) =>
+    (Object.keys(bringers) as Bringer[]).map((type) => [feat.id, type, feat] as const),
+  );
+
+  it.each(cases)('of %s stand at the feat that a %s brings, and say where it is from', (featId, type, feat) => {
+    const bringer = bringerOf(type, feat);
+    const pickKey = `${bringer.id}#brought`;
+    const character = characterWith(feat, type, bringer);
+
+    for (const locale of languagesOf(feat)) {
+      const host = strictHost(locale, [bringer]);
+      const active = activeCharacter(character, host);
+      const offers = offeredChoices(active).filter(({ key }) => key.startsWith(`${featId}#`));
+      const shown = options({ workflow: 'create', step: type, character }, host);
+      const inSkills = options({ workflow: 'create', step: 'skills', character }, host);
+      const keys = (shown.choices ?? []).map(({ key }) => key);
+      const skillKeys = (inSkills.choices ?? []).map(({ key }) => key);
+      const later = idsInSkills(
+        feat,
+        offers.map(({ choice }) => choice),
+      );
+      const open = offers.filter(({ isBlocked, step }) => !isBlocked && step !== 'equipment');
+      const expected = open.filter(({ choice }) => !later.includes(choice.id)).map(({ key }) => key);
+      const expectedInSkills = open.filter(({ choice }) => later.includes(choice.id)).map(({ key }) => key);
+
+      const conditional = (feat.data as { choiceRules?: { onlyIf?: unknown }[] } | undefined)?.choiceRules;
+      if (!conditional?.some(({ onlyIf }) => onlyIf)) {
+        expect(offers.map(({ choice }) => choice.id).sort()).toEqual(choiceIdsOf(feat, active).sort());
+      }
+      expect(keys.filter((key) => key.startsWith(`${featId}#`))).toEqual(expected);
+      expect(skillKeys.filter((key) => key.startsWith(`${featId}#`))).toEqual(expectedInSkills);
+      if (type !== 'background') {
+        expect(keys.slice(keys.indexOf(pickKey) + 1, keys.indexOf(pickKey) + 1 + expected.length)).toEqual(expected);
+      }
+      for (const key of [...expected, ...expectedInSkills]) {
+        const description = { ...shown.states, ...inSkills.states }[key]?.description ?? '';
+        const origin = `${kinds[locale === 'de' ? 'de' : 'en'][type]} ${host.localize(bringer.name)}`;
+
+        expect(description).toContain(host.localize(feat.name));
+        expect(description).toContain(origin);
+        expect(description).not.toMatch(/[*_#|\n]|\]\(|dnd-2024:/);
+        expect(description.length).toBeLessThanOrEqual(2000);
+      }
+    }
   });
 });

@@ -11,8 +11,9 @@ import { type ActiveCharacter, activeCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { choiceSteps } from './choice-steps';
 import { choiceIssues, type OfferedChoice, offeredChoices } from './choices';
+import { withFeatChoices } from './feat-choices';
 import { levelUpWorkflow } from './hit-points';
-import { withKnownSpells } from './known-spells';
+import { teachesSpells, withKnownSpells } from './known-spells';
 import {
   creationLanguages,
   type LanguageOffer,
@@ -103,9 +104,9 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   const active = activeCharacter(character, host, { isTolerant: true });
   const offers = offeredChoices(active).filter((offer) => offer.step === step && !offer.isBlocked);
   const shown = { choices: offers.map(({ key, choice }) => ({ key, choice })), ...choiceStates(active, offers, host) };
-  return step === 'spells'
-    ? withKnownSpells(shown, active, offers, host)
-    : withLanguages(shown, languagesOf(step, active, request, host));
+  const listed =
+    step === 'spells' || offers.some(teachesSpells) ? withKnownSpells(shown, active, offers, host) : shown;
+  return withFeatChoices(withLanguages(listed, languagesOf(step, active, request, host)), active, offers, host);
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {

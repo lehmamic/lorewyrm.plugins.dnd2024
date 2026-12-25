@@ -19,15 +19,25 @@ export function isFreeLanguageChoice(choice: Choice): choice is PickChoice {
   return types.length === 1 && types[0] === 'language';
 }
 
-export function stepOfChoice(choice: Choice, ownerType: string, rootType: string | undefined): ChoiceStep {
+export function stepOfChoice(
+  choice: Choice,
+  ownerType: string,
+  rootType: string | undefined,
+  dependsOnProficiencies = false,
+): ChoiceStep {
   if (/^equipment(-|$)/.test(choice.id)) {
     return 'equipment';
   }
   const types = choice.type === 'pick' ? (choice.from?.types ?? []) : [];
+  const isOfSkills = types.length > 0 && types.every((type) => skillTypes.includes(type));
+  const isAtFeat = ownerType === 'feat' && !(isOfSkills && dependsOnProficiencies);
+  if (isAtFeat && (rootType === 'background' || rootType === 'species' || rootType === 'class')) {
+    return rootType;
+  }
   if (types.includes('spell') || (choice.id === 'spellcasting-ability' && ownerType === 'feat')) {
     return 'spells';
   }
-  if (types.length > 0 && types.every((type) => skillTypes.includes(type))) {
+  if (isOfSkills) {
     return 'skills';
   }
   return rootType === 'background' || rootType === 'species' ? rootType : 'class';

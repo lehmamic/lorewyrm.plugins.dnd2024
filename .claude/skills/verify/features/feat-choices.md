@@ -1,0 +1,116 @@
+# Choices of feats
+
+A player who gets a feat with a choice finds the choice where the feat comes from, with a text that says which feat it is, where it comes from, what it gives and how much to choose.
+
+## Sub-features
+
+- `feat-place` shows the choice in the step that brings the feat, directly after the pick.
+- `feat-explains` names the feat, its origin, what it gives and how much to choose.
+- `feat-groups` lists skills by ability and then tools by kind, with one counter.
+- `feat-known` lists what the character is already proficient in, with the origin.
+- `feat-level-up` shows the choice of a feat picked at a level-up in `Features`.
+
+## How to get to it (user POV)
+
+- `My characters`, `Create character`, a `Human` with the feat `Skilled`, or a background with a feat with a choice.
+- `Level up` on the sheet at level 4, a feat such as `Ability Score Improvement`.
+
+## Driving it with verify.mjs
+
+Preconditions: launched, nothing else.
+
+- **A Human Monk with Skilled.** The choice follows the pick in the step of the species. Criminal gives Sleight of Hand, Stealth and Thieves' Tools, the class Acrobatics and Insight.
+
+```steps
+create
+goto class
+select "Monk"
+goto background
+select "Criminal"
+assign "Ability Scores" dex=2 con=1
+goto species
+select "Human"
+goto skills
+choose "class:monk#skills" "Acrobatics" "Insight"
+goto species
+choose "Size" "Medium"
+choose "Versatile" "Skilled"
+goto species
+answer "You have the feat Skilled from Species Human. You gain proficiency in what you pick. Choose 3 skills or tools, in any combination."
+answer "count: 3" "known: Acrobatics (Class Monk)" "known: Insight (Class Monk)" "known: Sleight of Hand (Background Criminal)" "known: Stealth (Background Criminal)" "known: Thieves’ Tools (Background Criminal)"
+answer "Skills: Strength: Athletics" "Skills: Intelligence:" "Tools: Artisan's Tools:" "Tools: Musical Instruments:" "Tools: Gaming Sets:" "Tools: Other:"
+withholds "Skills or Tools" "Stealth" "Thieves’ Tools"
+choose "Skills or Tools" "Arcana" "Lute"
+issue count-mismatch "Skills or Tools"
+choose "Skills or Tools" "Arcana" "Lute" "Dice"
+clean
+locale de
+goto species
+answer "Du hast das Talent Begabt. Herkunft: Spezies Mensch." "Wähle 3 Fertigkeiten oder Werkzeuge in beliebiger Kombination." "known: Heimlichkeit (Hintergrund Krimineller)" "Werkzeuge: Handwerkszeug:" "Werkzeuge: Spiele:"
+locale en
+goto skills
+lacks "Skills or Tools"
+choose "Skillful" "Perception"
+```
+
+- **The sheet and a feat at level 4.** Dexterity is 15 + 2, and the two points of the feat raise it to 19.
+
+```steps
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=10 dex=15 con=13 int=8 wis=14 cha=12
+goto skills
+choose "class:monk#tool" "Flute"
+choose "Languages" "Dwarvish" "Elvish"
+goto equipment
+choose "class:monk#equipment" "Package A"
+choose "background:criminal#equipment" "50 GP"
+finish
+see "Arcana"
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "Monk Subclass" "Warrior of the Open Hand"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "Feat" "Ability Score Improvement"
+goto features
+answer "You have the feat Ability Score Improvement from Class Monk." "Assign +2 to one ability, or +1 to two."
+assign "Ability Scores" dex=2
+clean
+finish
+value values.dex 19
+shot level-4
+```
+
+- **A feat of the background.** The sage brings Magic Initiate (Wizard) with its spells.
+
+```steps
+create
+goto class
+select "Fighter"
+goto background
+select "Sage"
+goto background
+answer "You have the feat Magic Initiate (Wizard) from Background Sage. You learn the cantrips you pick. Choose 2 cantrips."
+choose "Cantrips" "Fire Bolt" "Light"
+choose "Level 1 Spell" "Shield"
+choose "Spellcasting Ability" "Intelligence"
+hidden spells
+```
+
+## Gotchas
+
+- The driver prints a choice with its explanation when the step is opened, so `goto` the step again to check it after a pick.
+- Tools are printed with the typographic apostrophe of the entry, such as `Thieves’ Tools`, the group labels with a straight one.
+- A feat that the game master added cannot be driven, because the pack has no addition kind for feats. `src/feat-choices.test.ts` covers it.
+- Not driven: the boons, Grappler, a feat below an Eldritch Invocation, and feats of content packs. `src/feat-choices.test.ts` and `src/content-pack.test.ts` cover them.
