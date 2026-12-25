@@ -22,6 +22,14 @@ import { carryInventory, isItem } from './inventory';
 import { resourcesOf } from './resources';
 import { derivedTexts } from './stat-texts';
 import { type Ability, abilityKeys, experienceByLevel, isAbility, ruleEntryIds, skills, systemId } from './tables';
+import {
+  type ActiveValueRule,
+  activeValueRules,
+  applySpeeds,
+  bonusGrants,
+  hasHalfProficiency,
+  spellDamageBonus,
+} from './value-rules';
 import { armorClass, grantsWhileWorn, speedPenalty, type WornArmor, wornArmor } from './worn-armor';
 
 export type CharacterSheet = {
@@ -34,6 +42,8 @@ export type CharacterSheet = {
   worn: WornArmor;
   spellcastingAbility?: Ability;
   weaponProficiencies: string[];
+  valueRules: ActiveValueRule[];
+  spellDamageBonus?: number;
 };
 
 const hitPointTarget = 'hitPoints.max';
@@ -134,7 +144,11 @@ function spellcastingValues(values: Record<string, number>, ability: Ability) {
   return { spellcastingModifier, spellSaveDc: 8 + attack, spellAttack: attack };
 }
 
-export function sheetForSpell(sheet: CharacterSheet, { sources }: ActiveEntry): CharacterSheet | undefined {
+export function skillBonus(factor: number, bonus: number, isHalf: boolean) {
+  return factor === 0 && isHalf ? Math.floor(bonus / 2) : bonus * factor;
+}
+
+function sheetWithAbility(sheet: CharacterSheet, { sources }: ActiveEntry): CharacterSheet | undefined {
   const ofClass = classData(sheet.entries).spellcastingAbility;
   const picked = sources.map(({ from }) => pickedSpellcastingAbility(sheet.active, from.split('#')[0]));
   const ability = picked
@@ -155,6 +169,12 @@ export function sheetForSpell(sheet: CharacterSheet, { sources }: ActiveEntry): 
   return sheet.spellcastingAbility ? sheet : undefined;
 }
 
+export function sheetForSpell(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | undefined {
+  const own = sheetWithAbility(sheet, spell);
+  const damageBonus = own ? spellDamageBonus(own, spell) : 0;
+  return own && damageBonus !== 0 ? { ...own, spellDamageBonus: damageBonus } : own;
+}
+
 export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
   const active = activeCharacter(character, host);
   const { level } = active;
@@ -170,14 +190,16 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   }
   values.proficiencyBonus = bonus;
   const worn = wornArmor(entries);
+  const valueRules = activeValueRules(active, entries);
+  const isHalfProficient = hasHalfProficiency(valueRules);
   values.armorClass = armorClass(entries, worn, values);
   values.initiative = values.dexModifier! + (entries.some(({ entry }) => entry.id === ruleEntryIds.alert) ? bonus : 0);
   for (const key of abilityKeys) {
     values[`save.${key}`] = values[`${key}Modifier`]! + (isSaveProficient(entries, key) ? bonus : 0);
   }
   for (const [slug, ability] of Object.entries(skills)) {
-    values[`skill.${camelCase(slug)}`] =
-      values[`${ability}Modifier`]! + bonus * proficiencyFactor(entries, skillId(slug));
+    const factor = proficiencyFactor(entries, skillId(slug));
+    values[`skill.${camelCase(slug)}`] = values[`${ability}Modifier`]! + skillBonus(factor, bonus, isHalfProficient);
   }
   const ofClass =
     data.spellcastingAbility && isAbility(data.spellcastingAbility) ? data.spellcastingAbility : undefined;
@@ -196,7 +218,10 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     }
   }
 
-  const grants = grantsWhileWorn(entries, worn, values).filter((value) => !isAbility(value.target));
+  const grants = [
+    ...grantsWhileWorn(entries, worn, values).filter((value) => !isAbility(value.target)),
+    ...bonusGrants(valueRules, { ...values, level }),
+  ];
   const total = { [hitPointTarget]: hitPointMaximum(active.character, data, values.conModifier!) };
   for (const grant of grants.filter(({ target }) => target === hitPointTarget)) {
     applyValue(total, grant);
@@ -215,6 +240,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   for (const grant of grants.filter(({ target }) => target.startsWith(passivePrefix))) {
     applyValue(values, grant);
   }
+  applySpeeds(valueRules, values);
   values['hitDie.sides'] = data.hitDie;
   values['experience.current'] = experienceByLevel[level - 1] ?? 0;
   if (level < experienceByLevel.length) {
@@ -232,6 +258,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     worn,
     spellcastingAbility,
     weaponProficiencies: weaponProficiencies(active),
+    valueRules,
   };
 }
 

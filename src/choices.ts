@@ -14,6 +14,7 @@ import {
   meetsPrerequisite,
   type OpenChoice,
   type Prerequisite,
+  type Roll,
 } from '@lorewyrm/plugin-api';
 
 import {
@@ -44,6 +45,7 @@ type ChoiceRule = {
   requiresRole?: string;
   lacksRole?: string;
   requiresRoll?: string;
+  minRangeFeet?: number;
   ifAlready?: string;
   onlyIf?: Prerequisite;
   change?: string;
@@ -142,14 +144,24 @@ function takenElsewhere(active: ActiveCharacter, key: string, choice: PickChoice
     .map(({ entry }) => entry.id);
 }
 
+function hasRollOfType(roll: Roll, type: string): boolean {
+  return roll.type === type || (roll.type === 'attack' && !!roll.damage?.some((part) => part.type === type));
+}
+
+function rangeFeetOf(entry: Entry): number {
+  return (entry.data as { rangeFeet?: number } | undefined)?.rangeFeet ?? 0;
+}
+
 function requiredIds(active: ActiveCharacter, rules: ChoiceRule[]): string[] | undefined {
   const roles = rules.flatMap(({ fromRole, requiresRole }) => fromRole ?? requiresRole ?? []);
   if (roles.length === 0) {
     return undefined;
   }
   const rolls = rules.flatMap(({ requiresRoll }) => requiresRoll ?? []);
+  const minRange = Math.max(0, ...rules.map(({ minRangeFeet }) => minRangeFeet ?? 0));
   return holdersOf(active.entries, roles)
-    .filter(({ entry }) => rolls.every((type) => entry.rolls?.some((roll) => roll.type === type)))
+    .filter(({ entry }) => minRange === 0 || rangeFeetOf(entry) >= minRange)
+    .filter(({ entry }) => rolls.every((type) => entry.rolls?.some((roll) => hasRollOfType(roll, type))))
     .map(({ entry }) => entry.id);
 }
 

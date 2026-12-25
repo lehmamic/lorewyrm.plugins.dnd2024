@@ -1,0 +1,208 @@
+{
+  "systemId": "dnd-2024",
+  "level": 4,
+  "values": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+  },
+  "choices": {
+    "create#ability-method": {
+      "options": [
+        "roll"
+      ]
+    },
+    "create#rolled-scores": {
+      "rolls": [
+        9,
+        17,
+        12,
+        14,
+        11,
+        13
+      ],
+      "assign": {
+        "str": 9,
+        "dex": 17,
+        "con": 12,
+        "int": 14,
+        "wis": 11,
+        "cha": 13
+      }
+    },
+    "dnd-2024:feature:rogue-weapon-mastery#weapon-mastery": {
+      "entries": [
+        "dnd-2024:weapon:dart",
+        "dnd-2024:weapon:greatclub"
+      ]
+    },
+    "dnd-2024:background:criminal#ability-scores": {
+      "assign": {
+        "dex": 2,
+        "con": 1
+      }
+    },
+    "dnd-2024:class:rogue#skills": {
+      "entries": [
+        "dnd-2024:skill:deception",
+        "dnd-2024:skill:insight",
+        "dnd-2024:skill:intimidation",
+        "dnd-2024:skill:investigation"
+      ]
+    },
+    "dnd-2024:feature:rogue-expertise#expertise": {
+      "entries": [
+        "dnd-2024:skill:intimidation",
+        "dnd-2024:skill:investigation"
+      ]
+    },
+    "dnd-2024:feature:rogue-thieves-cant#language": {
+      "entries": [
+        "dnd-2024:language:common"
+      ]
+    },
+    "create#languages": {
+      "entries": [
+        "dnd-2024:language:dwarvish",
+        "dnd-2024:language:elvish"
+      ]
+    },
+    "dnd-2024:class:rogue#equipment": {
+      "options": [
+        "a"
+      ]
+    },
+    "dnd-2024:background:criminal#equipment": {
+      "options": [
+        "a"
+      ]
+    },
+    "level-up@2#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "level-up@3#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@3#hit-points-roll": {
+      "rolls": [
+        6
+      ]
+    },
+    "dnd-2024:class:rogue#subclass": {
+      "entries": [
+        "dnd-2024:subclass:thief"
+      ]
+    },
+    "level-up@4#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:rogue#feat-4": {
+      "entries": [
+        "dnd-2024:feat:skilled"
+      ]
+    },
+    "dnd-2024:feat:skilled#skills-or-tools": {
+      "entries": [
+        "dnd-2024:skill:nature",
+        "dnd-2024:skill:perception",
+        "dnd-2024:skill:performance"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:class:rogue"
+    },
+    {
+      "id": "dnd-2024:background:criminal"
+    },
+    {
+      "id": "dnd-2024:species:halfling"
+    }
+  ],
+  "data": {
+    "details": {
+      "alignment": "chaotic-neutral",
+      "appearance": "Never seen without a grey scarf."
+    }
+  },
+  "play": {
+    "used": {
+      "hitPoints": 4
+    },
+    "values": {
+      "gold": 63,
+      "silver": 8,
+      "copper": 21
+    },
+    "conditions": {
+      "dnd-2024:rule:poisoned": 1
+    },
+    "inventory": {
+      "tool-thieves-tools": {
+        "entry": "dnd-2024:tool:thieves-tools",
+        "quantity": 2
+      },
+      "armor-leather": {
+        "entry": "dnd-2024:armor:leather",
+        "quantity": 1,
+        "equipped": true,
+        "slot": "armor"
+      },
+      "weapon-dagger": {
+        "entry": "dnd-2024:weapon:dagger",
+        "quantity": 4,
+        "equipped": true
+      },
+      "weapon-shortsword": {
+        "entry": "dnd-2024:weapon:shortsword",
+        "quantity": 1,
+        "equipped": true
+      },
+      "weapon-shortbow": {
+        "entry": "dnd-2024:weapon:shortbow",
+        "quantity": 1,
+        "equipped": true
+      },
+      "item-arrow": {
+        "entry": "dnd-2024:item:arrow",
+        "quantity": 20
+      },
+      "item-quiver": {
+        "entry": "dnd-2024:item:quiver",
+        "quantity": 1
+      },
+      "item-burglars-pack": {
+        "entry": "dnd-2024:item:burglars-pack",
+        "quantity": 1
+      },
+      "item-crowbar": {
+        "entry": "dnd-2024:item:crowbar",
+        "quantity": 1
+      },
+      "item-pouch": {
+        "entry": "dnd-2024:item:pouch",
+        "quantity": 2
+      },
+      "item-clothes-travelers": {
+        "entry": "dnd-2024:item:clothes-travelers",
+        "quantity": 1
+      },
+      "letter-from-the-harbor": {
+        "name": "Letter from the harbor master",
+        "quantity": 1,
+        "note": "Still sealed."
+      }
+    },
+    "notes": "**Owes** the harbor master a favor."
+  }
+}

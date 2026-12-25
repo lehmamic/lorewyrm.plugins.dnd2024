@@ -464,6 +464,17 @@
               "en": "Senses",
               "de": "Sinne"
             }
+          },
+          {
+            "id": "speeds",
+            "widget": "value-list",
+            "bind": "values.speed",
+            "label": {
+              "en": "Speed",
+              "de": "Bewegungsrate"
+            },
+            "except": ["speed.walk"],
+            "hideEmpty": true
           }
         ]
       },
@@ -2748,6 +2759,30 @@
       "label": {
         "en": "Speed (ft.)",
         "de": "Bewegungsrate (Fuß)"
+      }
+    },
+    "speed.climb": {
+      "label": {
+        "en": "Climb Speed (ft.)",
+        "de": "Kletterbewegungsrate (Fuß)"
+      }
+    },
+    "speed.swim": {
+      "label": {
+        "en": "Swim Speed (ft.)",
+        "de": "Schwimmbewegungsrate (Fuß)"
+      }
+    },
+    "speed.fly": {
+      "label": {
+        "en": "Fly Speed (ft.)",
+        "de": "Flugbewegungsrate (Fuß)"
+      }
+    },
+    "speed.burrow": {
+      "label": {
+        "en": "Burrow Speed (ft.)",
+        "de": "Grabbewegungsrate (Fuß)"
       }
     },
     "hitPoints.temp": {

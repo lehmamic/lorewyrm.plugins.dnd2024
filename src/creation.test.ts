@@ -285,6 +285,38 @@ describe('narrowed picks', () => {
     expect(valuesOf(draft)['skill.stealth']).toBe(2 + 4);
   });
 
+  it('improves only a known warlock cantrip that deals damage', () => {
+    const invocations = 'class:warlock#eldritch-invocations-2';
+    const warlock = (cantrips: string[], invocation?: string): CharacterDraft => ({
+      ...character(['class:warlock'], {
+        'class:warlock#cantrips-1': { entries: cantrips.map((slug) => id(`spell:${slug}`)) },
+        ...(invocation ? { [invocations]: { entries: [id(`feature:${invocation}`)] } } : {}),
+      }),
+      level: 2,
+    });
+    const withheld = (cantrips: string[]) => filterOf('class', warlock(cantrips), invocations).exceptIds ?? [];
+
+    expect(withheld(['eldritch-blast', 'mage-hand'])).not.toContain(id('feature:warlock-agonizing-blast'));
+    expect(withheld(['minor-illusion', 'mage-hand'])).toContain(id('feature:warlock-agonizing-blast'));
+    expect(
+      filterOf(
+        'spells',
+        warlock(['eldritch-blast', 'mage-hand'], 'warlock-agonizing-blast'),
+        'feature:warlock-agonizing-blast#cantrip',
+      ).ids,
+    ).toEqual([id('spell:eldritch-blast')]);
+  });
+
+  it('lets Eldritch Spear improve only a cantrip with a range of 10 feet or more', () => {
+    const draft = character(['class:warlock', 'feature:warlock-eldritch-spear'], {
+      'class:warlock#cantrips-1': { entries: [id('spell:chill-touch'), id('spell:eldritch-blast')] },
+    });
+
+    expect(filterOf('spells', { ...draft, level: 2 }, 'feature:warlock-eldritch-spear#cantrip').ids).toEqual([
+      id('spell:eldritch-blast'),
+    ]);
+  });
+
   it('checks the prerequisites of a picked feat with the calculated scores', () => {
     const style = { 'feature:guard-style#fighting-style': { entries: [id('feat:strong-style')] } };
     const weak = character(['class:guard'], style);

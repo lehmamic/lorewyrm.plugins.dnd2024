@@ -2,7 +2,7 @@ import type { Entry, LocalizedText } from '@lorewyrm/plugin-api';
 
 import table from '../action-rules.json';
 import { withinLimit } from './armor-texts';
-import type { ActiveEntry } from './character';
+import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse } from './inventory';
 import type { CharacterSheet } from './stats';
 import { systemId } from './tables';
@@ -16,7 +16,7 @@ export type Maximum =
   | { kind: 'value'; value: string; times?: number; min?: number }
   | { kind: 'steps'; steps: readonly { at: number; amount: number }[] };
 
-type ChosenOption = { choice: string; option: string };
+export type ChosenOption = { choice: string; option: string };
 
 export type UsesRule = { resource: string; max: Maximum; recharge: 'short-rest' | 'long-rest'; option?: ChosenOption };
 
@@ -46,14 +46,14 @@ const resourceKeyLimit = 64;
 const resourceKeyPattern = /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)*$/;
 const rulePrefix = `${systemId}:rule:`;
 
-function isObject(value: unknown): value is Unread {
+export function isObject(value: unknown): value is Unread {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
+export const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
 const isResourceKey = (value: unknown): value is string =>
   isText(value) && value.length <= resourceKeyLimit && resourceKeyPattern.test(value);
-const isWhole = (value: unknown): value is number => Number.isInteger(value);
+export const isWhole = (value: unknown): value is number => Number.isInteger(value);
 const isGroup = (value: unknown): value is ActionGroupId => (actionGroupIds as readonly unknown[]).includes(value);
 
 function readText(value: unknown, limit?: number): LocalizedText | undefined {
@@ -66,7 +66,7 @@ function readText(value: unknown, limit?: number): LocalizedText | undefined {
   ) as LocalizedText;
 }
 
-function readOption(value: unknown): ChosenOption | undefined {
+export function readOption(value: unknown): ChosenOption | undefined {
   return isObject(value) && isText(value.choice) && isText(value.option)
     ? { choice: value.choice, option: value.option }
     : undefined;
@@ -170,20 +170,21 @@ export function actionsOf(entry: Entry): EntryActions {
   };
 }
 
+export function pickedIn(choiceId: string, { choices }: ActiveEntry, { character }: ActiveCharacter): string[] {
+  return choices
+    .filter(({ choice }) => choice.id === choiceId)
+    .flatMap(({ key }) => {
+      const selection = character.choices[key];
+      return [...(selection?.options ?? []), ...(selection?.entries ?? [])];
+    });
+}
+
 export function isChosen(
   { option }: { option?: ChosenOption },
-  { choices }: ActiveEntry,
-  sheet: CharacterSheet,
+  source: ActiveEntry,
+  { active }: Pick<CharacterSheet, 'active'>,
 ): boolean {
-  if (!option) {
-    return true;
-  }
-  return choices
-    .filter(({ choice }) => choice.id === option.choice)
-    .some(({ key }) => {
-      const selection = sheet.active.character.choices[key];
-      return [...(selection?.options ?? []), ...(selection?.entries ?? [])].includes(option.option);
-    });
+  return !option || pickedIn(option.choice, source, active).includes(option.option);
 }
 
 export function offeredActions(sheet: CharacterSheet): OfferedAction[] {

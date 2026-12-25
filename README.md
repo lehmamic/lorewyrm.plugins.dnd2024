@@ -82,7 +82,7 @@ The schema does not check these things:
 
 - Fields that the plugin does not read have any value, so a misspelled field name passes. A property whose description starts with "Not read by the plugin" records a convention and is not checked.
 - The fields that the plugin API requires, and its id patterns. Use the schema of [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) for them.
-- References, such as whether `choice` in `choiceRules` or `linkedChoices` names a choice of the entry, or whether a derived value in `armorRules` exists.
+- References, such as whether `choice` in `choiceRules`, `linkedChoices`, or `valueRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists.
 - The `data` of characters and of stat blocks that users write.
 
 The plugin also knows some things by name:
@@ -102,6 +102,23 @@ The plugin also knows some things by name:
 | The tags `melee` and `ranged` of a weapon | The range that an armor rule of the kind `weapon-style` asks for |
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
 | Feature picks with the tag `eldritch-invocation` | The SRD invocations that need a cantrip the character does not have are not offered |
+
+### Bonuses from another value
+
+`data.valueRules` of an entry holds what depends on another value of the character and always applies. An effect that applies only in play, such as after an activation, stays text. The rules count while the entry is in use: armor, weapons, and magic items have to be equipped. The plugin does not know any of these rules by the id of an entry, so an entry of a content pack works the same way.
+
+| Kind | Fields | Effect |
+|---|---|---|
+| `bonus` | `targets`, `amount` | Adds the amount to each target, a derived value such as `skill.arcana` or `save.wis`, not an ability. Passive values follow their skill, so do not name both |
+| `half-proficiency` | | Half the Proficiency Bonus, rounded down, on skills without proficiency. It counts once |
+| `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
+| `speed` | `movements` | The `climb`, `swim`, `fly`, or `burrow` speed equals the Speed. A higher speed stays |
+
+`amount` is `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. The plugin ignores a rule that it cannot read.
+
+A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
+
+The damage of a spell has the bonus only in `describeRolls` with a character. A single damage roll in `resolveRoll` does not name its spell.
 
 ### The texts of species options and languages
 
