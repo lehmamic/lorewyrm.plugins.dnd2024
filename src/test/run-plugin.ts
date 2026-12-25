@@ -1,0 +1,97 @@
+import type { CharacterDraft, Entry, HostApiV1, Roll } from '@lorewyrm/plugin-api';
+
+import { weaponOf } from '../expressions';
+import plugin from '../system';
+import { createAutoPlayer } from './auto-player';
+import { fighter, testHost, wizard } from './characters';
+import { classOf, ofType } from './play-every-subclass';
+
+const carriedTypes = ['feat', 'feature', 'spell', 'skill', 'tool', 'proficiency', 'item', 'magic-item', 'weapon'];
+
+function hostFor(entries: readonly Entry[]): HostApiV1 {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  return { ...testHost(), entries: { get: <T>(id: string) => (byId.get(id) ?? null) as T | null } };
+}
+
+function readMonsters(monsters: readonly Entry[], host: HostApiV1) {
+  for (const { id, name, data, description } of monsters) {
+    for (const text of ['', (description as { en?: string } | undefined)?.en ?? '']) {
+      const read = plugin.readStatblock!({ name: name.en!, description: text, data }, host);
+      plugin.describeStatblock!({ data: read }, host);
+    }
+    plugin.difficulty!({ party: [{ level: 5 }], opponents: [{ entry: id }] }, host);
+  }
+}
+
+function deriveWithEverything(entries: readonly Entry[], host: HostApiV1) {
+  const carried = entries
+    .filter(({ type }) => carriedTypes.includes(type))
+    .map(({ id, type }) => (type === 'weapon' ? { id, as: 'equipped' } : { id }));
+  const characters: CharacterDraft[] = [
+    ...ofType(entries, 'class').map(({ id }) => fighter({ level: 20, entries: [{ id }, ...carried] })),
+    ...ofType(entries, 'armor').map((armor) =>
+      fighter({
+        level: 20,
+        values: { str: 8, dex: 14, con: 13, int: 8, wis: 10, cha: 12 },
+        entries: [{ id: 'dnd-2024:class:monk' }, ...carried, { id: armor.id, as: 'equipped' }],
+      }),
+    ),
+    ...ofType(entries, 'species').map(({ id }) => fighter({ entries: [{ id: 'dnd-2024:class:fighter' }, { id }] })),
+  ];
+  for (const { id } of ofType(entries, 'species')) {
+    const character = fighter({ entries: [{ id: 'dnd-2024:class:fighter' }, { id }] });
+    for (const step of ['species', 'skills']) {
+      plugin.options!({ workflow: 'create', step, character }, host);
+    }
+  }
+  for (const character of characters) {
+    plugin.deriveStats(character, host);
+    plugin.describeRolls!({ character }, host);
+    plugin.validateChoices!(character, host);
+  }
+}
+
+function resolveEveryRoll(entries: readonly Entry[], host: HostApiV1) {
+  const classes = ['wizard', 'monk'].map((name) => ({ id: `dnd-2024:class:${name}` }));
+  const weaponIds = new Set(['weapon', 'magic-item'].flatMap((type) => ofType(entries, type).map(({ id }) => id)));
+  const options = { critical: true, slotLevel: 9, characterLevel: 11 };
+  for (const roll of entries.flatMap(({ rolls }) => rolls ?? [])) {
+    const damage = roll.type === 'attack' ? (roll.damage ?? []) : [];
+    const parts: Roll[] = [roll, ...damage.map((part) => ({ ...part, id: part.id ?? part.type }))];
+    const weapons = [...new Set(parts.map(weaponOf))].flatMap((id) =>
+      id !== undefined && weaponIds.has(id) ? [{ id, as: 'equipped' }] : [],
+    );
+    const character = wizard({ level: 11, entries: [...classes, ...weapons] });
+    plugin.describeRolls!({ rolls: parts, character, options }, host);
+    plugin.describeRolls!({ rolls: parts, options }, host);
+    for (const part of parts) {
+      plugin.resolveRoll({ roll: part, character, options }, host);
+    }
+  }
+}
+
+function playEverySubclass(entries: readonly Entry[], subclasses: readonly Entry[], host: HostApiV1) {
+  const { playToLevel20 } = createAutoPlayer(entries, host);
+  const backgrounds = ofType(entries, 'background');
+  const species = ofType(entries, 'species');
+  for (const [index, subclass] of subclasses.entries()) {
+    const { draft } = playToLevel20({
+      classId: classOf(subclass),
+      subclassId: subclass.id,
+      backgroundId: backgrounds[index % backgrounds.length]!.id,
+      speciesId: species[index % species.length]!.id,
+    });
+    plugin.deriveStats(draft, host);
+    plugin.describeRolls!({ character: draft }, host);
+    plugin.validateChoices!(draft, host);
+  }
+}
+
+export function runPlugin(entries: readonly Entry[], subclasses: readonly Entry[]) {
+  const host = hostFor(entries);
+  plugin.describeOptions!({ entries: entries.map(({ id }) => id) }, host);
+  readMonsters(ofType(entries, 'monster'), host);
+  deriveWithEverything(entries, host);
+  resolveEveryRoll(entries, host);
+  playEverySubclass(entries, subclasses, host);
+}

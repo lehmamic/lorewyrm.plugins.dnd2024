@@ -5332,7 +5332,7 @@
             "count": 3,
             "label": {
               "en": "Weapon Mastery",
-              "de": "Waffenmeisterung"
+              "de": "Waffenbeherrschung"
             },
             "from": {
               "types": ["weapon"]
@@ -8882,7 +8882,7 @@
             "count": 3,
             "label": {
               "en": "Weapon Mastery",
-              "de": "Waffenmeisterung"
+              "de": "Waffenbeherrschung"
             },
             "from": {
               "types": ["weapon"]
@@ -8929,7 +8929,7 @@
             "count": 1,
             "label": {
               "en": "Weapon Mastery",
-              "de": "Waffenmeisterung"
+              "de": "Waffenbeherrschung"
             },
             "from": {
               "types": ["weapon"]
@@ -9178,7 +9178,7 @@
           },
           {
             "label": "Werkzeuge",
-            "text": "Kalligrafenwerkzeug"
+            "text": "Kalligrafiewerkzeug"
           }
         ],
         "features": ["dnd-2024:feat:magic-initiate-cleric"]
@@ -9231,7 +9231,7 @@
         "subtitle": "Intelligenz"
       },
       "dnd-2024:feat:alert": {
-        "subtitle": "Herkunftstalent"
+        "subtitle": "Herkunftstalent · Du erhältst folgende Vorzüge: Initiative-Übung: Wenn du die Initiative auswürfelst, kannst du dem Ergebnis deinen Übungsbonus hinzufügen. Initiativetausch: Sofort nach dem Auswürfeln der Initiative kannst du deine Initiative mit der eines bereitwilligen Verbündeten im selben Kampf…"
       },
       "dnd-2024:weapon:longsword": {
         "subtitle": "1d8 Hieb · Vielseitig (1d10), Auslaugen"
@@ -10668,6 +10668,256 @@
       "total": null,
       "dice": [],
       "outcome": null
+    }
+  },
+  {
+    "name": "explains the draconic ancestries in German",
+    "operation": "options",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "workflow": "create",
+      "step": "species",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:wizard"
+          },
+          {
+            "id": "dnd-2024:species:dragonborn"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "dnd-2024:species:dragonborn#draconic-ancestry",
+          "choice": {
+            "id": "draconic-ancestry",
+            "type": "pick",
+            "count": 1,
+            "options": [
+              {
+                "id": "black",
+                "label": {
+                  "en": "Black",
+                  "de": "Schwarz"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "resistance.acid",
+                    "amount": 1,
+                    "mode": "set"
+                  }
+                ]
+              },
+              {
+                "id": "blue",
+                "label": {
+                  "en": "Blue",
+                  "de": "Blau"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "resistance.lightning",
+                    "amount": 1,
+                    "mode": "set"
+                  }
+                ]
+              },
+              {
+                "id": "brass",
+                "label": {
+                  "en": "Brass",
+                  "de": "Messing"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "resistance.fire",
+                    "amount": 1,
+                    "mode": "set"
+                  }
+                ]
+              },
+              {
+                "id": "bronze",
+                "label": {
+                  "en": "Bronze",
+                  "de": "Bronze"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "resistance.lightning",
+                    "amount": 1,
+                    "mode": "set"
+                  }
+                ]
+              },
+              {
+                "id": "copper",
+                "label": {
+                  "en": "Copper",
+                  "de": "Kupfer"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "resistance.acid",
+                    "amount": 1,
+                    "mode": "set"
+                  }
+                ]
+              },
+              {
+                "id": "gold",
+                "label": {
+                  "en": "Gold",
+                  "de": "Gold"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "resistance.fire",
+                    "amount": 1,
+                    "mode": "set"
+                  }
+                ]
+              },
+              {
+                "id": "green",
+                "label": {
+                  "en": "Green",
+                  "de": "Grün"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "resistance.poison",
+                    "amount": 1,
+                    "mode": "set"
+                  }
+                ]
+              },
+              {
+                "id": "red",
+                "label": {
+                  "en": "Red",
+                  "de": "Rot"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "resistance.fire",
+                    "amount": 1,
+                    "mode": "set"
+                  }
+                ]
+              },
+              {
+                "id": "silver",
+                "label": {
+                  "en": "Silver",
+                  "de": "Silber"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "resistance.cold",
+                    "amount": 1,
+                    "mode": "set"
+                  }
+                ]
+              },
+              {
+                "id": "white",
+                "label": {
+                  "en": "White",
+                  "de": "Weiß"
+                },
+                "grants": [
+                  {
+                    "type": "value",
+                    "target": "resistance.cold",
+                    "amount": 1,
+                    "mode": "set"
+                  }
+                ]
+              }
+            ],
+            "label": {
+              "en": "Draconic Ancestry",
+              "de": "Drakonische Abstammung"
+            }
+          }
+        }
+      ],
+      "states": {
+        "dnd-2024:species:dragonborn#draconic-ancestry": {
+          "options": {
+            "black": {
+              "description": "Resistenz gegen Säureschaden. Deine Odemwaffe verursacht Säureschaden."
+            },
+            "blue": {
+              "description": "Resistenz gegen Blitzschaden. Deine Odemwaffe verursacht Blitzschaden."
+            },
+            "brass": {
+              "description": "Resistenz gegen Feuerschaden. Deine Odemwaffe verursacht Feuerschaden."
+            },
+            "bronze": {
+              "description": "Resistenz gegen Blitzschaden. Deine Odemwaffe verursacht Blitzschaden."
+            },
+            "copper": {
+              "description": "Resistenz gegen Säureschaden. Deine Odemwaffe verursacht Säureschaden."
+            },
+            "gold": {
+              "description": "Resistenz gegen Feuerschaden. Deine Odemwaffe verursacht Feuerschaden."
+            },
+            "green": {
+              "description": "Resistenz gegen Giftschaden. Deine Odemwaffe verursacht Giftschaden."
+            },
+            "red": {
+              "description": "Resistenz gegen Feuerschaden. Deine Odemwaffe verursacht Feuerschaden."
+            },
+            "silver": {
+              "description": "Resistenz gegen Kälteschaden. Deine Odemwaffe verursacht Kälteschaden."
+            },
+            "white": {
+              "description": "Resistenz gegen Kälteschaden. Deine Odemwaffe verursacht Kälteschaden."
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "says who speaks a language",
+    "operation": "describeOptions",
+    "seed": 1,
+    "input": {
+      "entries": [
+        "dnd-2024:language:draconic"
+      ]
+    },
+    "expected": {
+      "dnd-2024:language:draconic": {
+        "subtitle": "Spoken by dragons and their kin, such as kobolds and half-dragons."
+      }
     }
   }
 ]

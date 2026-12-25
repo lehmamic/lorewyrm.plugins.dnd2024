@@ -6,8 +6,8 @@ import type { Entry, PluginPack } from '@lorewyrm/plugin-api';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as unknown;
 const pack = read('../pack.json') as PluginPack;
-const spells = read('../srd/spell.json') as Entry[];
-const monsters = read('../srd/monster.json') as Entry[];
+const spells = read('../srd/entries/spell.json') as Entry[];
+const monsters = read('../srd/entries/monster.json') as Entry[];
 
 const labelsOf = (type: string, key: string) =>
   pack.facets!.find((facet) => facet.type === type && facet.key === key)!.values!;

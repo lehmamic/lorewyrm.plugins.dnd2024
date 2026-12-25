@@ -1,0 +1,319 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import Ajv2020 from 'ajv/dist/2020.js';
+import { strFromU8, unzipSync } from 'fflate';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import type { ContentPack, Entry, PluginManifest, PluginPack } from '@lorewyrm/plugin-api';
+
+import { releasedSchema } from '../tools/release/data-schema.ts';
+import { packageZip } from '../tools/release/zip.ts';
+import { pack, packEntries } from './test/pack';
+import { ofType } from './test/play-every-subclass';
+import { type JsonSchema, readName, type RecordedRead, recordReads, undescribedReads } from './test/recorded-reads';
+import { runPlugin } from './test/run-plugin';
+
+const root = join(import.meta.dirname, '..');
+const read = <T>(path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as T;
+const schema = read<JsonSchema>('schema/data.schema.json');
+const srdEntries = readdirSync(join(root, 'srd/entries'))
+  .sort()
+  .flatMap((file) => read<Entry[]>(`srd/entries/${file}`));
+
+const ajv = new Ajv2020({ allErrors: true, strictTypes: true, allowUnionTypes: true });
+const validate = ajv.compile(schema);
+
+function errorsOf(entry: object): string[] {
+  validate(entry);
+  return (validate.errors ?? []).map(({ instancePath, message }) => `${instancePath} ${message}`);
+}
+
+const failuresOf = (entries: readonly Entry[]) =>
+  entries.flatMap((entry) => errorsOf(entry).map((error) => `${entry.id} ${error}`));
+
+function entry(type: string, data?: Entry['data'], rest: object = {}): Entry {
+  return { id: `dnd-2024:${type}:glass-test`, type, name: { en: 'Glass Test' }, ...(data ? { data } : {}), ...rest };
+}
+
+const classData = { hitDie: 8, savingThrows: ['str', 'dex'] };
+const armorRule = (rule: object) => entry('feature', { armorRules: [rule] });
+const rollData = (data: object) =>
+  entry('spell', undefined, {
+    rolls: [{ id: 'attack', type: 'attack', damage: [{ type: 'damage', dice: '1d6', data }] }],
+  });
+
+const invalid: [name: string, entry: Entry, path: string][] = [
+  ['a class without a hit die', entry('class', { savingThrows: ['str'] }), '/data'],
+  ['a class without data', entry('class'), ''],
+  [
+    'an unknown ability of a class',
+    entry('class', { ...classData, primaryAbilities: ['luck'] }),
+    '/data/primaryAbilities/0',
+  ],
+  [
+    'prerequisites of a second class that are a text',
+    entry('class', { ...classData, multiclass: { prerequisites: 'str' } }),
+    '/data/multiclass/prerequisites',
+  ],
+  ['armor without a base armor class', entry('armor', { category: 'light' }), '/data'],
+  ['a shield without its bonus', entry('armor', { category: 'shield' }), '/data'],
+  ['an unknown armor category', entry('armor', { category: 'huge', baseArmorClass: 11 }), '/data/category'],
+  ['a range without a long range', entry('weapon', { range: { normal: 20 } }), '/data/range'],
+  ['weapon properties that are no list', entry('weapon', { properties: 'light' }), '/data/properties'],
+  ['properties of a magic item that are no list', entry('magic-item', { properties: 'light' }), '/data/properties'],
+  ['a spell level above 9', entry('spell', { level: 10 }), '/data/level'],
+  ['a component that is a text', entry('spell', { components: { verbal: 'yes' } }), '/data/components/verbal'],
+  ['a monster without XP and challenge rating', entry('monster', { ac: 12 }), '/data'],
+  ['an unknown challenge rating', entry('monster', { cr: '1/3', xp: 50 }), '/data/cr'],
+  ['an unknown number as challenge rating', entry('monster', { cr: 31 }), '/data/cr'],
+  ['a speed in words per name', entry('monster', { xp: 10, speed: { walk: '30 ft.' } }), '/data/speed/walk'],
+  ['a feat category without a name', entry('feat', { category: 'glass' }), '/data/category'],
+  [
+    'a linked choice without its source',
+    entry('species', { linkedChoices: [{ choice: 'a' }] }),
+    '/data/linkedChoices/0',
+  ],
+  [
+    'a breath weapon without its choice',
+    entry('species', { breathWeapon: {} }),
+    '/data/breathWeapon',
+  ],
+  [
+    'a language sentence without English',
+    entry('language', { spokenBy: { de: 'Glas' } }),
+    '/data/spokenBy',
+  ],
+  [
+    'a language sentence that is no localized text',
+    entry('language', { spokenBy: 'Glass' }),
+    '/data/spokenBy',
+  ],
+  [
+    'a choice rule without a choice',
+    entry('feature', { choiceRules: [{ fromRole: 'spellbook' }] }),
+    '/data/choiceRules/0',
+  ],
+  [
+    'a choice rule with an unknown roll type',
+    entry('feature', { choiceRules: [{ choice: 'a', requiresRoll: 'hit' }] }),
+    '/data/choiceRules/0/requiresRoll',
+  ],
+  [
+    'a condition of a choice without a minimum',
+    entry('feature', { choiceRules: [{ choice: 'a', onlyIf: { value: 'level' } }] }),
+    '/data/choiceRules/0/onlyIf',
+  ],
+  ['an unknown kind of armor rule', armorRule({ kind: 'speed', while: {} }), '/data/armorRules/0/kind'],
+  [
+    'an armor rule with an unknown condition',
+    armorRule({ kind: 'feature', while: { helmet: true } }),
+    '/data/armorRules/0/while',
+  ],
+  [
+    'a bonus on an ability',
+    armorRule({ kind: 'bonus', target: 'str', amount: 1, while: {} }),
+    '/data/armorRules/0/target',
+  ],
+  ['a repeatable entry that says yes', entry('feat', { repeatable: 'yes' }), '/data/repeatable'],
+  [
+    'a cantrip scaling without levels',
+    rollData({ scaling: { kind: 'cantrip', dice: '1d6' } }),
+    '/rolls/0/damage/0/data/scaling',
+  ],
+  [
+    'scaling dice with a bonus',
+    rollData({ scaling: { kind: 'slot', dice: '1d6+1', baseLevel: 1 } }),
+    '/rolls/0/damage/0/data/scaling/dice',
+  ],
+  ['an unknown modifier of a roll', rollData({ addModifier: 'wisdom' }), '/rolls/0/damage/0/data/addModifier'],
+  [
+    'a role that is no text',
+    entry('feature', undefined, { grants: [{ type: 'entry', entry: 'dnd-2024:spell:x', as: 1 }] }),
+    '/grants/0/as',
+  ],
+  [
+    'a role of a nested choice that is no text',
+    entry('feature', undefined, {
+      progression: {
+        steps: [{ choices: [{ options: [{ grants: [{ type: 'choice', choice: { grantAs: [] } }] }] }] }],
+      },
+    }),
+    '/progression/steps/0/choices/0/options/0/grants/0/choice/grantAs',
+  ],
+];
+
+const valid: [name: string, entry: Entry][] = [
+  ['fields the plugin does not read', entry('class', { ...classData, glass: { any: 1 }, multiclass: { grants: 1 } })],
+  ['unread fields of a choice rule', entry('feature', { choiceRules: [{ choice: 'a', change: 2, byLevel: 'x' }] })],
+  ['an unknown role', entry('feature', undefined, { choices: [{ id: 'a', type: 'pick', grantAs: 'glass' }] })],
+  ['an unknown type', entry('glass', { hitDie: 'none' })],
+  ['a breath weapon of a species', entry('species', { breathWeapon: { choice: 'a' } })],
+  ['a language sentence', entry('language', { spokenBy: { en: 'Glass', de: 'Glas' } })],
+  ['a shield without a base armor class', entry('armor', { category: 'shield', armorClassBonus: 2 })],
+  ['a challenge rating as text', entry('monster', { cr: '1/8' })],
+  ['XP without a challenge rating', entry('monster', { xp: 10, size: 'Medium', speed: '30 ft.' })],
+];
+
+describe('the schema of the data of entries', () => {
+  it('accepts every entry of the SRD', () => {
+    expect(failuresOf(srdEntries)).toEqual([]);
+  });
+
+  it('accepts every entry of the sample content pack', () => {
+    const { entries } = read<ContentPack>('fixtures/content-packs/dnd-2024-classes/pack.json');
+
+    expect(failuresOf(entries)).toEqual([]);
+  });
+
+  it.each(invalid)('rejects %s', (_, wrong, path) => {
+    expect(errorsOf(wrong).map((error) => error.split(' ')[0])).toContain(path);
+  });
+
+  it.each(valid)('accepts %s', (_, right) => {
+    expect(errorsOf(right)).toEqual([]);
+  });
+
+  it('lists every role of the SRD', () => {
+    const rolesOf = (value: unknown): unknown[] =>
+      value && typeof value === 'object'
+        ? Object.entries(value).flatMap(([key, child]) =>
+            key === 'as' || key === 'grantAs' ? [child] : rolesOf(child),
+          )
+        : [];
+    const listed = new Set(schema.$defs!.Role!.anyOf!.map((role) => role.const));
+
+    expect([...new Set(rolesOf(srdEntries))].filter((role) => !listed.has(role))).toEqual([]);
+  });
+});
+
+function packReads({ entryViews, facets, rarity }: PluginPack): RecordedRead[] {
+  const at = (type: string, path: string): RecordedRead => ({ type, path: ['data', ...path.split('.')] });
+  const views = Object.entries(entryViews ?? {}).flatMap(([type, { facts = [], badges = [], scores = [] }]) =>
+    [
+      ...facts.flatMap(({ path, detail, flags = [] }) => [path, detail, ...flags.map(({ key }) => `${path}.${key}`)]),
+      ...badges.map(({ path }) => path),
+      ...scores.flatMap(({ score, modifier, save }) => [score, modifier, save]),
+    ]
+      .filter((path) => path !== undefined)
+      .map((path) => at(type, path)),
+  );
+  return [
+    ...views,
+    ...(facets ?? []).map(({ type, key }) => at(type, key)),
+    ...(rarity ? [at('magic-item', rarity.key)] : []),
+  ];
+}
+
+const invented: Entry[] = [
+  entry('feature', {
+    choiceRules: [
+      {
+        choice: 'blade',
+        requiresRole: 'proficiency',
+        ifAlready: 'other',
+        onlyIf: {
+          all: [{ any: [{ not: { has: 'dnd-2024:feat:alert' } }, { value: 'level', min: 1 }] }],
+        },
+      },
+    ],
+  }, {
+    id: 'dnd-2024:feature:glass-blades',
+    choices: [{ id: 'blade', type: 'pick', count: 1, from: { types: ['weapon'] }, grantAs: 'proficiency' }],
+  }),
+  entry(
+    'monster',
+    { cr: 2, abilities: { str: 12, dex: { score: 14 } }, saves: { str: 5 }, size: ['small', 'medium'] },
+    { id: 'dnd-2024:monster:glass-golem' },
+  ),
+  entry(
+    'magic-item',
+    { category: 'simple', properties: ['light'] },
+    {
+      id: 'dnd-2024:magic-item:glass-blade',
+      tags: ['melee'],
+      rolls: [
+        { id: 'attack', type: 'attack', stat: 'str', data: { weapon: 'dnd-2024:magic-item:glass-blade' } },
+      ],
+    },
+  ),
+];
+
+describe('the reads of the plugin', () => {
+  let reads: RecordedRead[];
+
+  beforeAll(() => {
+    const recorded = recordReads([...packEntries, ...invented]);
+    runPlugin(recorded.entries, ofType(packEntries, 'subclass'));
+    reads = recorded.reads();
+  }, 60_000);
+
+  it('are recorded also in the branches that only some entries reach', () => {
+    expect(reads.map(readName)).toEqual(
+      expect.arrayContaining([
+        'class data.multiclass.prerequisites.any',
+        'feature data.choiceRules[].onlyIf.all[].any[].not.has',
+        'feature data.armorRules[].weapons[].property',
+        'magic-item data.category',
+        'magic-item data.properties',
+        'monster data.saves.str',
+        'monster data.speed.*',
+        'spell rolls[].damage[].data.scaling.baseLevel',
+        'weapon data.range.long',
+      ]),
+    );
+  });
+
+  it('are all described in the schema', () => {
+    expect(undescribedReads(schema, reads)).toEqual([]);
+  });
+
+  it('are all described in the schema also for the paths in pack.json', () => {
+    const paths = packReads(pack);
+
+    expect(paths).not.toEqual([]);
+    expect(undescribedReads(schema, paths)).toEqual([]);
+  });
+
+  it('report a field that the schema does not describe for the type', () => {
+    const { entries, reads } = recordReads([
+      entry('class', { glass: 1, xp: 1, multiclass: { grants: [] }, speed: {} }),
+    ]);
+    const data = entries[0]!.data as { glass?: number; xp?: number; multiclass: { grants?: unknown[] }; speed: object };
+
+    void [data.glass, data.xp, data.multiclass.grants, Object.keys(data.speed)];
+
+    expect(undescribedReads(schema, reads())).toEqual([
+      'class data.glass',
+      'class data.multiclass.grants',
+      'class data.speed',
+      'class data.speed.*',
+      'class data.xp',
+    ]);
+  });
+});
+
+describe('the released schema', () => {
+  const manifest = read<PluginManifest>('manifest.json');
+
+  it('has the download address of the release asset of the version as id', () => {
+    const { $id, ...rest } = releasedSchema(schema, manifest) as JsonSchema & { $id: string };
+
+    expect($id).toBe(
+      `https://github.com/lehmamic/lorewyrm.plugins.dnd2024/releases/download/dnd-2024@${manifest.version}/data.schema.json`,
+    );
+    expect(rest).toEqual(schema);
+    const strict = new Ajv2020({ strictTypes: true, allowUnionTypes: true });
+    expect(() => strict.compile(releasedSchema(schema, manifest))).not.toThrow();
+  });
+
+  it('is not part of the package', () => {
+    const files = Object.entries(unzipSync(packageZip(join(root, 'dist'))));
+    const schemas = files.filter(
+      ([path, bytes]) => path.includes('schema.json') || strFromU8(bytes).includes(schema.$defs!.Role!.description!),
+    );
+
+    expect(files).not.toEqual([]);
+    expect(schemas.map(([path]) => path)).toEqual([]);
+  });
+});

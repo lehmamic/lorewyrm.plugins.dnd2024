@@ -9,7 +9,7 @@ type Values = Record<string, unknown>;
 
 type Description = { subtitle: string; labels: [label: string, value: string][]; sections: Record<string, string> };
 
-const labelPattern = /\*\*([^*\n]{1,40}?):?\*\*[ \t]*([^*\s][^*\n]*)/g;
+const labelPattern = /\*\*([^*\n]{1,40}?):?\*\*[ \t]*((?:[^*\s]|\*(?![*\s]))(?:[^*\n]|\*(?!\*))*)/g;
 
 function isValues(value: unknown): value is Values {
   return value !== null && typeof value === 'object' && !Array.isArray(value);

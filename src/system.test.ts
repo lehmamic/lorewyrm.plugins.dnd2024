@@ -1,17 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
-import {
-  createTestHostApi,
-  readPluginDirectory,
-  verifyPluginContract,
-  verifyPluginMigrations,
-} from '@lorewyrm/plugin-api/testing';
+import { createTestHostApi, verifyPluginMigrations } from '@lorewyrm/plugin-api/testing';
+
+import { loadPlugin } from '../tools/release/plugin-checks.ts';
 
 import plugin from './system';
 import { packEntries } from './test/pack';
 
-const { bundle, compendium, golden, snapshots } = readPluginDirectory(`${import.meta.dirname}/..`);
+const { bundle, snapshots, migrationOptions, goldenFailures } = loadPlugin(`${import.meta.dirname}/..`);
 
 const fighter: CharacterDraft = {
   systemId: 'dnd-2024',
@@ -23,11 +20,20 @@ const fighter: CharacterDraft = {
 
 describe('dnd-2024', () => {
   it('passes its golden cases as a built bundle', () => {
-    expect(verifyPluginContract(bundle, golden)).toEqual([]);
+    expect(goldenFailures()).toEqual([]);
   });
 
   it('migrates the characters of every release', () => {
-    expect(verifyPluginMigrations(bundle, snapshots, { compendium }).failures).toEqual([]);
+    expect(verifyPluginMigrations(bundle, snapshots, migrationOptions).failures).toEqual([]);
+  });
+
+  it('rejects a character that does not match the schema', () => {
+    const [first] = snapshots;
+    const broken = { ...first!, character: { ...first!.character, unknown: true } };
+
+    expect(verifyPluginMigrations(bundle, [broken], migrationOptions).failures).toEqual([
+      expect.stringContaining('does not match the schema CharacterDraft'),
+    ]);
   });
 
   it('has snapshots of its current version, with every character of the release before', () => {
@@ -36,7 +42,7 @@ describe('dnd-2024', () => {
       snapshots.filter((snapshot) => snapshot.version === release).map(({ name }) => name);
     const current = namesOf(version);
     const previous = namesOf(snapshots.findLast((snapshot) => snapshot.version !== version)?.version);
-    const hint = 'Run: npx lorewyrm plugin release .';
+    const hint = 'Run: npm run snapshots';
 
     expect(current, hint).not.toEqual([]);
     expect(

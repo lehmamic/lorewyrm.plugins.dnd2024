@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PrintBlock, PrintField, PrintPart } from '@lorewyrm/plugin-api';
 
 import { isKnownBind } from './test/known';
-import { pack } from './test/pack';
+import { pack, packEntries } from './test/pack';
 
 const { pages } = pack.sheet!.print!;
 const blocks = pages.flatMap((page) => page.blocks);
@@ -11,7 +11,7 @@ const parts = blocks.flatMap((block) => block.parts);
 const fields = parts.flatMap((part) => part.fields ?? []);
 
 const sheetFields = pack.sheet!.sections.flatMap((section) => section.fields);
-const entryTypes = new Set(pack.entries.map(({ type }) => type));
+const entryTypes = new Set(packEntries.map(({ type }) => type));
 
 function isKnown(bind: string): boolean {
   const [scope, type = ''] = bind.split(':');
@@ -50,7 +50,7 @@ describe('the print layout', () => {
   it('names only rolls and entries that exist', () => {
     const rolls = parts.flatMap((part) => part.rolls ?? []);
     const ofSheet = sheetFields.flatMap((field) => field.rolls ?? []);
-    const ids = new Set(pack.entries.map(({ id }) => id));
+    const ids = new Set(packEntries.map(({ id }) => id));
 
     expect([...rolls].sort()).toEqual([...ofSheet].sort());
     expect(fields.flatMap(({ entry }) => entry ?? []).filter((id) => !ids.has(id))).toEqual([]);

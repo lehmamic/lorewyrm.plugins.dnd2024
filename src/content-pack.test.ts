@@ -3,17 +3,25 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { type ContentPack, type Entry, type EntryFilter, matchesFilter } from '@lorewyrm/plugin-api';
+import { type Choice, type ContentPack, type Entry, type EntryFilter, matchesFilter } from '@lorewyrm/plugin-api';
 
-import { pack } from './test/pack';
+import { describeOptions } from './describe-options';
+import { speciesOptionText } from './species-options';
+import { testHost } from './test/characters';
+import { pack, packEntries } from './test/pack';
 import { ofType, playEverySubclass } from './test/play-every-subclass';
 
 const sample = join(import.meta.dirname, '../fixtures/content-packs/dnd-2024-classes');
 const folder = process.env.LOREWYRM_CONTENT_PACK ?? sample;
-const { entries } = JSON.parse(readFileSync(join(folder, 'pack.json'), 'utf8')) as ContentPack;
-const all = [...new Map([...pack.entries, ...entries].map((entry) => [entry.id, entry])).values()];
+const { entries, manifest } = JSON.parse(readFileSync(join(folder, 'pack.json'), 'utf8')) as ContentPack;
+const all = [...new Map([...packEntries, ...entries].map((entry) => [entry.id, entry])).values()];
+
+const fromContentPack = new Set(entries.map(({ id }) => id));
 
 const optionTypes = ['class', 'subclass', 'background', 'species', 'feat', 'spell', 'armor', 'weapon', 'tool', 'item'];
+
+type PickChoice = Extract<Choice, { type: 'pick' }>;
+type Explanation = { id: string; text: string | undefined };
 
 function filtersOf(value: unknown): EntryFilter[] {
   if (!value || typeof value !== 'object') {
@@ -48,5 +56,74 @@ describe('every option of a content pack', () => {
     );
 
     expect(missing.map(({ id }) => id)).toEqual([]);
+  });
+});
+
+function picksOf(value: unknown): PickChoice[] {
+  if (!value || typeof value !== 'object') {
+    return [];
+  }
+  const isPick = (value as { type?: string }).type === 'pick';
+  return [...(isPick ? [value as PickChoice] : []), ...Object.values(value).flatMap(picksOf)];
+}
+
+function strictHost(locale: string) {
+  const host = testHost({ extra: entries, locale });
+  return {
+    ...host,
+    localize: (text: Parameters<typeof host.localize>[0]) => (typeof text === 'string' ? text : (text?.[locale] ?? '')),
+  };
+}
+
+function languagesOf({ id }: Entry): string[] {
+  return fromContentPack.has(id) ? (manifest.languages ?? ['en']) : ['en', 'de'];
+}
+
+function subtitles(offered: readonly Entry[], locale: string): Explanation[] {
+  const described = describeOptions({ entries: offered.map(({ id }) => id) }, strictHost(locale));
+  return offered.map(({ id }) => ({ id, text: described[id]?.subtitle }));
+}
+
+function optionExplanations(species: Entry, locale: string): Explanation[] {
+  const host = strictHost(locale);
+  return picksOf([species.choices, species.progression]).flatMap((choice) => {
+    const where = `${species.id}#${choice.id}`;
+    const { from } = choice;
+    if (from) {
+      const offered = all.filter((entry) => matchesFilter(entry, from));
+      const found = subtitles(offered, locale).map(({ id, text }) => ({ id: `${where}/${id}`, text }));
+      return found.length > 0 ? found : [{ id: where, text: undefined }];
+    }
+    return (choice.options ?? []).map((option) => {
+      const own = option.description && host.localize(option.description);
+      const text = own || speciesOptionText({ species, choice, option }, host);
+      return { id: `${where}/${option.id}`, text: text === host.localize(option.label!) ? undefined : text };
+    });
+  });
+}
+
+const explanations = [
+  ...ofType(all, 'species').flatMap((species) =>
+    languagesOf(species).map((locale) => ({ locale, found: optionExplanations(species, locale) })),
+  ),
+  ...ofType(all, 'language').flatMap((language) =>
+    languagesOf(language).map((locale) => ({ locale, found: subtitles([language], locale) })),
+  ),
+].flatMap(({ locale, found }) => found.map((explanation) => ({ ...explanation, locale })));
+
+describe('the explanations of species options and languages', () => {
+  it('leave no option of a species and no language without a text', () => {
+    const missing = explanations.filter(({ text }) => !text).map(({ id, locale }) => `${locale} ${id}`);
+
+    expect(explanations.length).toBeGreaterThan(0);
+    expect(missing).toEqual([]);
+  });
+
+  it('are plain sentences without marks, line breaks, ids, or keys', () => {
+    const unwanted =
+      /[*_#|\n]|\.\.|\]\(|dnd-2024:|(resistance|senses|speed)\.|\b(bludgeoning|lightning|necrotic|piercing|psychic|radiant|slashing)\b/;
+    const marked = explanations.filter(({ text }) => unwanted.test(text ?? ''));
+
+    expect(marked).toEqual([]);
   });
 });
