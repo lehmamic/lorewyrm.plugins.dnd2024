@@ -28,6 +28,7 @@ const valuesFromPlay = ['level', 'experience', 'heroicInspiration'];
 export const knownEntries = stats.flatMap((derived) => derived.entries!);
 
 export const known = {
+  actions: stats.flatMap((derived) => derived.actions!),
   values: new Set([...stats.flatMap((derived) => Object.keys(derived.values)), ...valuesFromPlay]),
   resources,
   texts: new Set(stats.flatMap((derived) => Object.keys(derived.texts!))),
@@ -60,6 +61,6 @@ export function isKnownBind(bind: string): boolean {
     case 'data':
       return known.details.has(key);
     default:
-      return ['name', 'conditions', 'rolls', 'inventory', 'notes'].includes(bind);
+      return ['name', 'conditions', 'rolls', 'inventory', 'notes', 'actions'].includes(bind);
   }
 }

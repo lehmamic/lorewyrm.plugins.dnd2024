@@ -8,6 +8,7 @@ import {
   type Entry,
   type EntryFilter,
   type HostApiV1,
+  type LocalizedText,
   matchesFilter,
   meetsPrerequisite,
   type Prerequisite,
@@ -37,6 +38,7 @@ type ChoiceRule = {
   requiresRoll?: string;
   ifAlready?: string;
   onlyIf?: Prerequisite;
+  change?: string;
 };
 
 export type OfferedChoice = { key: string; choice: Choice; step: ChoiceStep; isBlocked: boolean; maxScore?: number };
@@ -178,10 +180,31 @@ function narrowedFilter(
   };
 }
 
-function offerOf(active: ActiveCharacter, { entry, sources }: ActiveEntry, key: string, choice: Choice): OfferedChoice {
+function isMasteryPick(choice: Choice): choice is PickChoice {
+  return choice.type === 'pick' && choice.grantAs === 'mastery';
+}
+
+function labelOf(choice: Choice, { choices }: ActiveEntry): LocalizedText {
+  const label = choiceLabel(choice);
+  const level = /-(\d+)$/.exec(choice.id)?.[1];
+  const isOneOfSeveral = choices.filter((found) => isMasteryPick(found.choice)).length > 1;
+  if (!level || !isMasteryPick(choice) || !isOneOfSeveral) {
+    return label;
+  }
+  return { en: `${label.en} (Level ${level})`, ...(label.de ? { de: `${label.de} (Stufe ${level})` } : {}) };
+}
+
+// Why: spells have the same data, and a cleric would be asked about up to 20 choices after every rest.
+function changeAtOf(choice: Choice, entry: Entry): Pick<PickChoice, 'changeAt'> {
+  const isChangeable = isMasteryPick(choice) && rulesOf(entry, choice.id).some(({ change }) => change === 'long-rest');
+  return isChangeable ? { changeAt: ['long-rest'] } : {};
+}
+
+function offerOf(active: ActiveCharacter, found: ActiveEntry, key: string, choice: Choice): OfferedChoice {
+  const { entry, sources } = found;
   const rootType = active.find(sources[0]!.root)?.type;
   const step = stepOfChoice(choice, entry.type, rootType);
-  const labelled = { ...choice, label: choiceLabel(choice) };
+  const labelled = { ...choice, ...changeAtOf(choice, entry), label: labelOf(choice, found) };
   const maxScore = maxScoreOf(entry);
   if (labelled.type !== 'pick' || !labelled.from) {
     return { key, choice: labelled, step, isBlocked: false, ...(maxScore === undefined ? {} : { maxScore }) };

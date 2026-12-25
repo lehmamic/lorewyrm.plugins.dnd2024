@@ -4,6 +4,7 @@ import { armorTexts, conditionText } from './armor-texts';
 import { isSize, type Size, statblockTexts } from './statblock-texts';
 import type { CharacterSheet } from './stats';
 import { textsFor } from './tables';
+import { masteryList } from './weapon-masteries';
 import { inactiveFeatures, speedPenalty, untrainedArmor } from './worn-armor';
 
 const hitDieLetters = { en: 'd', de: 'W' };
@@ -64,8 +65,10 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
   const size = sizeOf(sheet);
   const speed = values['speed.walk'];
   const sides = values['hitDie.sides'];
+  const masteries = masteryList(sheet, host);
   return {
     ...armorHints(sheet, host),
+    ...(masteries ? { weaponMasteries: masteries } : {}),
     ...(size ? { size: inEveryLanguage((locale) => statblockTexts(locale).sizes[size]) } : {}),
     ...(speed === undefined ? {} : { speed: { en: `${speed} ft.`, de: `${speed} Fuß` } }),
     ...(sides === undefined

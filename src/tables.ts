@@ -39,6 +39,7 @@ export const languages = [
 
 export const ruleEntryIds = {
   alert: `${systemId}:feat:alert`,
+  unarmedStrike: `${systemId}:rule:unarmed-strike`,
 } as const;
 
 export const experienceByLevel: readonly number[] = [

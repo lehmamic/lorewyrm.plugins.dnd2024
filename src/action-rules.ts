@@ -1,0 +1,200 @@
+import type { Entry, LocalizedText } from '@lorewyrm/plugin-api';
+
+import table from '../action-rules.json';
+import { withinLimit } from './armor-texts';
+import type { ActiveEntry } from './character';
+import { isInUse } from './inventory';
+import type { CharacterSheet } from './stats';
+import { systemId } from './tables';
+
+export const actionGroupIds = ['action', 'bonus-action', 'reaction'] as const;
+
+export type ActionGroupId = (typeof actionGroupIds)[number];
+
+export type Maximum =
+  | { kind: 'fixed'; amount: number }
+  | { kind: 'value'; value: string; times?: number; min?: number }
+  | { kind: 'steps'; steps: readonly { at: number; amount: number }[] };
+
+export type UsesRule = { resource: string; max: Maximum; recharge: 'short-rest' | 'long-rest' };
+
+export type ActionRule = {
+  id: string;
+  label?: LocalizedText;
+  group?: ActionGroupId;
+  text: LocalizedText;
+  resource?: string;
+  strike?: 'attack' | 'save';
+  weaponProperty?: string;
+  from?: number;
+  option?: { choice: string; option: string };
+};
+
+export type EntryActions = { actions: readonly ActionRule[]; uses: readonly UsesRule[] };
+
+export type OfferedAction = { active: ActiveEntry; rule: ActionRule };
+
+export type GeneralAction = { entry: Entry; rule: ActionRule };
+
+type Unread = Record<string, unknown>;
+
+const labelLimit = 300;
+const rulePrefix = `${systemId}:rule:`;
+
+function isObject(value: unknown): value is Unread {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
+const isWhole = (value: unknown): value is number => Number.isInteger(value);
+const isGroup = (value: unknown): value is ActionGroupId => (actionGroupIds as readonly unknown[]).includes(value);
+
+function readText(value: unknown, limit?: number): LocalizedText | undefined {
+  if (!isObject(value) || !isText(value.en) || !Object.values(value).every(isText)) {
+    return undefined;
+  }
+  const texts = value as Record<string, string>;
+  return Object.fromEntries(
+    Object.entries(texts).map(([locale, text]) => [locale, withinLimit(text, limit)]),
+  ) as LocalizedText;
+}
+
+function readOption(value: unknown): ActionRule['option'] {
+  return isObject(value) && isText(value.choice) && isText(value.option)
+    ? { choice: value.choice, option: value.option }
+    : undefined;
+}
+
+function readAction(value: unknown): ActionRule[] {
+  if (!isObject(value)) {
+    return [];
+  }
+  const { id, group, resource, strike, weaponProperty, from } = value;
+  const text = readText(value.text);
+  const label = value.label === undefined ? undefined : readText(value.label, labelLimit);
+  const option = value.option === undefined ? undefined : readOption(value.option);
+  const isRead =
+    isText(id) &&
+    text !== undefined &&
+    (value.label === undefined || label !== undefined) &&
+    (group === undefined || isGroup(group)) &&
+    (resource === undefined || isText(resource)) &&
+    (strike === undefined || strike === 'attack' || strike === 'save') &&
+    (weaponProperty === undefined || isText(weaponProperty)) &&
+    (from === undefined || isWhole(from)) &&
+    (value.option === undefined || option !== undefined);
+  if (!isRead) {
+    return [];
+  }
+  return [
+    {
+      id,
+      text,
+      ...(label ? { label } : {}),
+      ...(group ? { group } : {}),
+      ...(resource ? { resource } : {}),
+      ...(strike ? { strike } : {}),
+      ...(weaponProperty ? { weaponProperty } : {}),
+      ...(from === undefined ? {} : { from }),
+      ...(option ? { option } : {}),
+    },
+  ];
+}
+
+function readStep(value: unknown): { at: number; amount: number }[] {
+  return isObject(value) && isWhole(value.at) && isWhole(value.amount) ? [{ at: value.at, amount: value.amount }] : [];
+}
+
+function readMaximum(value: unknown): Maximum | undefined {
+  if (!isObject(value)) {
+    return undefined;
+  }
+  switch (value.kind) {
+    case 'fixed':
+      return isWhole(value.amount) ? { kind: 'fixed', amount: value.amount } : undefined;
+    case 'value': {
+      const { times, min } = value;
+      const isRead = (times === undefined || isWhole(times)) && (min === undefined || isWhole(min));
+      return isText(value.value) && isRead
+        ? {
+            kind: 'value',
+            value: value.value,
+            ...(times === undefined ? {} : { times }),
+            ...(min === undefined ? {} : { min }),
+          }
+        : undefined;
+    }
+    case 'steps':
+      return Array.isArray(value.steps) ? { kind: 'steps', steps: value.steps.flatMap(readStep) } : undefined;
+    default:
+      return undefined;
+  }
+}
+
+function readUses(value: unknown): UsesRule[] {
+  if (!isObject(value)) {
+    return [];
+  }
+  const { resource, recharge } = value;
+  const max = readMaximum(value.max);
+  return isText(resource) && max && (recharge === 'short-rest' || recharge === 'long-rest')
+    ? [{ resource, max, recharge }]
+    : [];
+}
+
+const listOf = <T>(value: unknown, read: (item: unknown) => T[]) => (Array.isArray(value) ? value.flatMap(read) : []);
+
+// Why: a book layer replaces an entry with its data, and would lose what only the entry of the SRD says.
+export function actionsOf(entry: Entry): EntryActions {
+  if (entry.type === 'monster') {
+    return { actions: [], uses: [] };
+  }
+  const own = entry.data as { actions?: unknown; uses?: unknown } | undefined;
+  const ofTable = (table as Record<string, { actions?: unknown; uses?: unknown }>)[entry.id];
+  return {
+    actions: listOf(own?.actions ?? ofTable?.actions, readAction),
+    uses: listOf(own?.uses ?? ofTable?.uses, readUses),
+  };
+}
+
+function isChosen({ option }: ActionRule, { choices }: ActiveEntry, sheet: CharacterSheet): boolean {
+  if (!option) {
+    return true;
+  }
+  return choices
+    .filter(({ choice }) => choice.id === option.choice)
+    .some(({ key }) => {
+      const selection = sheet.active.character.choices[key];
+      return [...(selection?.options ?? []), ...(selection?.entries ?? [])].includes(option.option);
+    });
+}
+
+export function offeredActions(sheet: CharacterSheet): OfferedAction[] {
+  return sheet.entries
+    .filter((active) => isInUse(active) && !active.entry.id.startsWith(rulePrefix))
+    .flatMap((active) =>
+      actionsOf(active.entry)
+        .actions.filter((rule) => (rule.from ?? 1) <= sheet.level && isChosen(rule, active, sheet))
+        .map((rule) => ({ active, rule })),
+    );
+}
+
+function hasEquippedWeapon({ entries }: CharacterSheet, property: string): boolean {
+  return entries.some(
+    ({ entry, equipped }) =>
+      equipped &&
+      entry.type === 'weapon' &&
+      ((entry.data as { properties?: string[] } | undefined)?.properties ?? []).includes(property),
+  );
+}
+
+export function generalActions(sheet: CharacterSheet): GeneralAction[] {
+  return Object.keys(table)
+    .filter((id) => id.startsWith(rulePrefix))
+    .flatMap((id) => sheet.active.find(id) ?? [])
+    .flatMap((entry) =>
+      actionsOf(entry)
+        .actions.filter(({ weaponProperty }) => !weaponProperty || hasEquippedWeapon(sheet, weaponProperty))
+        .map((rule) => ({ entry, rule })),
+    );
+}

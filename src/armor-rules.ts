@@ -17,7 +17,7 @@ export type ArmorRule = { while: WornCondition } & (
   | { kind: 'armor-class'; base: number; abilities: readonly Ability[] }
   | { kind: 'bonus'; target: string; amount: number | { value: string } }
   | { kind: 'grants'; targets: readonly string[] }
-  | { kind: 'weapon-style'; weapons: readonly WeaponFilter[]; ability: Ability; die: string }
+  | { kind: 'weapon-style'; weapons: readonly WeaponFilter[]; ability: Ability; die: string; unarmed?: boolean }
   | { kind: 'feature' }
 );
 
@@ -94,8 +94,9 @@ function readRule(value: unknown): ArmorRule[] {
     case 'weapon-style': {
       const { ability, die } = value;
       const weapons = listOf(value.weapons, isWeaponFilter);
+      const unarmed = value.unarmed === true ? { unarmed: true } : {};
       return weapons && isAbilityKey(ability) && isText(die)
-        ? [{ kind: 'weapon-style', weapons, ability, die, while: condition }]
+        ? [{ kind: 'weapon-style', weapons, ability, die, ...unarmed, while: condition }]
         : [];
     }
     case 'feature':

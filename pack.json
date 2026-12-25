@@ -1,6 +1,29 @@
 {
   "entries": [],
   "sheet": {
+    "actionGroups": [
+      {
+        "id": "action",
+        "label": {
+          "en": "Action",
+          "de": "Aktion"
+        }
+      },
+      {
+        "id": "bonus-action",
+        "label": {
+          "en": "Bonus Action",
+          "de": "Bonusaktion"
+        }
+      },
+      {
+        "id": "reaction",
+        "label": {
+          "en": "Reaction",
+          "de": "Reaktion"
+        }
+      }
+    ],
     "tabs": [
       {
         "id": "actions",
@@ -487,8 +510,8 @@
         "fields": [
           {
             "id": "attacks",
-            "widget": "attacks",
-            "bind": "rolls",
+            "widget": "actions",
+            "bind": "actions",
             "label": {
               "en": "Attacks",
               "de": "Angriffe"
@@ -757,6 +780,16 @@
             "label": {
               "en": "Inactive Features",
               "de": "Inaktive Merkmale"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "weapon-masteries",
+            "widget": "text",
+            "bind": "texts.weaponMasteries",
+            "label": {
+              "en": "Weapon Masteries",
+              "de": "Waffenbeherrschung"
             },
             "hideEmpty": true
           }
@@ -1540,6 +1573,20 @@
                     {
                       "id": "inactive-features",
                       "bind": "texts.inactiveFeatures"
+                    }
+                  ]
+                },
+                {
+                  "kind": "text",
+                  "label": {
+                    "en": "Weapon Masteries",
+                    "de": "Waffenbeherrschung"
+                  },
+                  "height": 56,
+                  "fields": [
+                    {
+                      "id": "weapon-masteries",
+                      "bind": "texts.weaponMasteries"
                     }
                   ]
                 }

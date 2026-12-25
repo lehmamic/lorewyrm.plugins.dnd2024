@@ -1,0 +1,2592 @@
+{
+  "dnd-2024:feat:boon-of-fate": {
+    "actions": [
+      {
+        "id": "improve-fate",
+        "label": {
+          "en": "Improve Fate",
+          "de": "Schicksal verbessern"
+        },
+        "text": {
+          "en": "When you or another creature within 60 ft. succeeds on or fails a D20 Test, roll 2d4 and apply the total as a bonus or penalty to the d20 roll. You also regain the use when you roll Initiative.",
+          "de": "Wenn du oder eine andere Kreatur im Abstand von bis zu 60 Fuß eine W20-Prüfung besteht oder daran scheitert, würfelst du mit 2W4 und wendest das Ergebnis als Bonus oder Malus auf den W20-Wurf an. Du erhältst die Anwendung auch zurück, wenn du die Initiative auswürfelst."
+        },
+        "resource": "improveFate"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "improveFate",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "short-rest"
+      }
+    ]
+  },
+  "dnd-2024:feat:boon-of-the-night-spirit": {
+    "actions": [
+      {
+        "id": "merge-with-shadows",
+        "label": {
+          "en": "Merge with Shadows",
+          "de": "Schattentarnung"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "While you are in Dim Light or Darkness, give yourself the Invisible condition. It ends immediately after you take an action, a Bonus Action, or a Reaction.",
+          "de": "Mache dich in dämmrigem Licht oder Dunkelheit unsichtbar. Der Zustand endet sofort, nachdem du eine Aktion, eine Bonusaktion oder eine Reaktion ausgeführt hast."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feat:magic-initiate-cleric": {
+    "actions": [
+      {
+        "id": "level-1-spell",
+        "text": {
+          "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
+          "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "magicInitiateCleric"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "magicInitiateCleric",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feat:magic-initiate-druid": {
+    "actions": [
+      {
+        "id": "level-1-spell",
+        "text": {
+          "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
+          "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "magicInitiateDruid"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "magicInitiateDruid",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feat:magic-initiate-wizard": {
+    "actions": [
+      {
+        "id": "level-1-spell",
+        "text": {
+          "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
+          "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "magicInitiateWizard"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "magicInitiateWizard",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:barbarian-persistent-rage": {
+    "actions": [
+      {
+        "id": "regain-rage",
+        "text": {
+          "en": "When you roll Initiative, you can regain all expended uses of Rage.",
+          "de": "Wenn du die Initiative auswürfelst, kannst du alle verbrauchten Anwendungen von Kampfrausch zurückerhalten."
+        },
+        "resource": "persistentRage"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "persistentRage",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:barbarian-rage": {
+    "actions": [
+      {
+        "id": "rage",
+        "group": "bonus-action",
+        "text": {
+          "en": "You have Resistance to Bludgeoning, Piercing, and Slashing damage, Advantage on Strength checks and Strength saving throws, and bonus damage on attacks using Strength. You can’t cast spells or maintain Concentration. A Short Rest restores one use.",
+          "de": "Du bist gegen Hieb-, Stich- und Wuchtschaden resistent, bei Stärkewürfen und Stärkerettungswürfen im Vorteil und erhältst bei Angriffen mit Stärke einen Schadensbonus. Du kannst keine Zauber wirken und keine Konzentration aufrechterhalten. Eine kurze Rast stellt eine Anwendung wieder her."
+        },
+        "resource": "rage"
+      },
+      {
+        "id": "extend",
+        "label": {
+          "en": "Extend Rage",
+          "de": "Kampfrausch verlängern"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Extend your active Rage until the end of your next turn. An attack roll against an enemy or forcing an enemy to make a saving throw extends it as well. A Rage lasts up to 10 minutes; from Barbarian level 15, you don’t need to extend it.",
+          "de": "Verlängere deinen aktiven Kampfrausch bis zum Ende deines nächsten Zugs. Ein Angriffswurf gegen einen Gegner oder ein erzwungener Rettungswurf eines Gegners verlängert ihn ebenfalls. Er dauert bis zu zehn Minuten; ab der 15. Barbarenstufe musst du ihn nicht mehr verlängern."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:bard-bardic-inspiration": {
+    "actions": [
+      {
+        "id": "bardic-inspiration",
+        "group": "bonus-action",
+        "text": {
+          "en": "Another creature within 60 ft. that can see or hear you gains a Bardic Inspiration die (d6; d8 at level 5, d10 at 10, d12 at 15). Once within the next hour, when it fails a D20 Test, it can add the die to the d20.",
+          "de": "Eine andere Kreatur im Abstand von bis zu 60 Fuß, die dich sehen oder hören kann, erhält einen Bardische-Inspiration-Würfel (W6; W8 ab der 5. Stufe, W10 ab der 10., W12 ab der 15.). Einmal innerhalb der nächsten Stunde kann sie ihn dem W20 hinzufügen, wenn sie bei einer W20-Prüfung scheitert."
+        },
+        "resource": "bardicInspiration"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "bardicInspiration",
+        "max": {
+          "kind": "value",
+          "value": "chaModifier",
+          "min": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:bard-countercharm": {
+    "actions": [
+      {
+        "id": "countercharm",
+        "group": "reaction",
+        "text": {
+          "en": "When you or a creature within 30 ft. of you fails a saving throw against an effect that applies the Charmed or Frightened condition, the save is rerolled with Advantage.",
+          "de": "Wenn du oder eine Kreatur im Abstand von bis zu 30 Fuß von dir bei einem Rettungswurf gegen einen Effekt scheitert, der die Zustände Bezaubert oder Verängstigt bewirkt, wird der Rettungswurf mit Vorteil wiederholt."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:bard-font-of-inspiration": {
+    "actions": [
+      {
+        "id": "regain-inspiration",
+        "text": {
+          "en": "Expend a spell slot (no action required) to regain one expended use of Bardic Inspiration.",
+          "de": "Verbrauche einen Zauberplatz (keine Aktion erforderlich), um eine verbrauchte Anwendung von Bardische Inspiration zurückzuerhalten."
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "bardicInspiration",
+        "max": {
+          "kind": "value",
+          "value": "chaModifier",
+          "min": 1
+        },
+        "recharge": "short-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:circle-of-the-land-lands-aid": {
+    "actions": [
+      {
+        "id": "lands-aid",
+        "group": "action",
+        "text": {
+          "en": "Expend a use of Wild Shape. Creatures of your choice in a 10 ft. radius Sphere around a point within 60 ft. make a Constitution saving throw against your spell save DC and take 2d6 Necrotic damage, half on a success; one creature there regains 2d6 Hit Points. Both are 3d6 at level 10 and 4d6 at 14.",
+          "de": "Verbrauche eine Anwendung von Tiergestalt. Kreaturen deiner Wahl in einer Kugel mit einem Radius von 10 Fuß um einen Punkt im Abstand von bis zu 60 Fuß führen einen Konstitutionsrettungswurf gegen deinen Zauberrettungswurf-SG aus und erleiden 2W6 nekrotischen Schaden, bei einem Erfolg die Hälfte; eine Kreatur dort erhält 2W6 Trefferpunkte zurück. Beides beträgt 3W6 ab der 10. und 4W6 ab der 14. Stufe."
+        },
+        "resource": "wildShape"
+      }
+    ]
+  },
+  "dnd-2024:feature:circle-of-the-land-natural-recovery": {
+    "actions": [
+      {
+        "id": "free-circle-spell",
+        "label": {
+          "en": "Natural Recovery: Circle Spell",
+          "de": "Natürliche Erholung: Zirkelzauber"
+        },
+        "text": {
+          "en": "Cast one prepared level 1+ spell from your Circle Spells without expending a spell slot.",
+          "de": "Wirke einen vorbereiteten Zauber mindestens des 1. Grades aus deinen Zirkelzaubern, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "naturalRecoverySpell"
+      },
+      {
+        "id": "recover-spell-slots",
+        "label": {
+          "en": "Natural Recovery: Spell Slots",
+          "de": "Natürliche Erholung: Zauberplätze"
+        },
+        "text": {
+          "en": "When you finish a Short Rest, recover expended spell slots with a combined level of at most half your Druid level (round up), none of them level 6 or higher.",
+          "de": "Nach einer kurzen Rast erhältst du verbrauchte Zauberplätze zurück, deren Grade zusammen höchstens die Hälfte deiner Druidenstufe ergeben (aufgerundet), keiner davon vom 6. Grad oder höher."
+        },
+        "resource": "naturalRecovery"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "naturalRecoverySpell",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      },
+      {
+        "resource": "naturalRecovery",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:circle-of-the-land-natures-sanctuary": {
+    "actions": [
+      {
+        "id": "natures-sanctuary",
+        "group": "action",
+        "text": {
+          "en": "Expend a use of Wild Shape to create spectral trees and vines in a 15 ft. Cube on the ground within 120 ft. for 1 minute. You and your allies have Half Cover there, and your allies gain the current Resistance of your Nature’s Ward.",
+          "de": "Verbrauche eine Anwendung von Tiergestalt, um in einem Würfel mit 15 Fuß Kantenlänge auf dem Boden im Abstand von bis zu 120 Fuß eine Minute lang geisterhafte Bäume und Ranken erscheinen zu lassen. Du und deine Verbündeten habt dort Teildeckung, und deine Verbündeten erhalten die aktuelle Resistenz deines Schutzes der Natur."
+        },
+        "resource": "wildShape"
+      },
+      {
+        "id": "move-cube",
+        "label": {
+          "en": "Move Nature’s Sanctuary",
+          "de": "Heiligtum der Natur verschieben"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Move the Cube up to 60 ft. to ground within 120 ft. of yourself.",
+          "de": "Verschiebe den Würfel um bis zu 60 Fuß an einen Punkt auf dem Boden im Abstand von bis zu 120 Fuß von dir."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:cleric-channel-divinity": {
+    "actions": [
+      {
+        "id": "divine-spark",
+        "label": {
+          "en": "Divine Spark",
+          "de": "Göttlicher Funke"
+        },
+        "group": "action",
+        "text": {
+          "en": "Another creature you can see within 30 ft.: roll 1d8 plus your Wisdom modifier (2d8 at level 7, 3d8 at 13, 4d8 at 18). It regains that many Hit Points, or it makes a Constitution saving throw against your spell save DC and takes that much Necrotic or Radiant damage, half on a success.",
+          "de": "Eine andere Kreatur im Abstand von bis zu 30 Fuß, die du sehen kannst: Würfle mit 1W8 plus deinem Weisheitsmodifikator (2W8 ab der 7. Stufe, 3W8 ab der 13., 4W8 ab der 18.). Sie erhält so viele Trefferpunkte zurück, oder sie führt einen Konstitutionsrettungswurf gegen deinen Zauberrettungswurf-SG aus und erleidet so viel gleißenden oder nekrotischen Schaden, bei einem Erfolg die Hälfte."
+        },
+        "resource": "channelDivinity"
+      },
+      {
+        "id": "turn-undead",
+        "label": {
+          "en": "Turn Undead",
+          "de": "Untote vertreiben"
+        },
+        "group": "action",
+        "text": {
+          "en": "Each Undead of your choice within 30 ft. makes a Wisdom saving throw against your spell save DC or is Frightened and Incapacitated for 1 minute and moves away from you. This ends early if it takes damage or you are Incapacitated. A Short Rest restores one use of Channel Divinity.",
+          "de": "Jeder Untote deiner Wahl im Abstand von bis zu 30 Fuß muss einen Weisheitsrettungswurf gegen deinen Zauberrettungswurf-SG bestehen, oder er ist eine Minute lang verängstigt und kampfunfähig und entfernt sich von dir. Dies endet vorzeitig, wenn er Schaden erleidet oder du kampfunfähig wirst. Eine kurze Rast stellt eine Anwendung von Göttliche Macht fokussieren wieder her."
+        },
+        "resource": "channelDivinity"
+      }
+    ]
+  },
+  "dnd-2024:feature:cleric-divine-intervention": {
+    "actions": [
+      {
+        "id": "divine-intervention",
+        "group": "action",
+        "text": {
+          "en": "Cast a Cleric spell of level 5 or lower that doesn’t require a Reaction, without a spell slot or Material components. From Cleric level 20, you can choose Wish, but then you can’t use this again until you finish 2d4 Long Rests.",
+          "de": "Wirke einen Klerikerzauber des höchstens 5. Grades, der keine Reaktion erfordert, ohne Zauberplatz und Materialkomponenten. Ab der 20. Klerikerstufe kannst du Wunsch wählen, dies dann aber erst nach 2W4 langen Rasten erneut einsetzen."
+        },
+        "resource": "divineIntervention"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "divineIntervention",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:college-of-lore-cutting-words": {
+    "actions": [
+      {
+        "id": "cutting-words",
+        "group": "reaction",
+        "text": {
+          "en": "When a creature that you can see within 60 ft. makes a damage roll or succeeds on an ability check or attack roll, expend a use of Bardic Inspiration, roll the die, and subtract it from the creature’s roll.",
+          "de": "Wenn eine Kreatur im Abstand von bis zu 60 Fuß, die du sehen kannst, einen Schadenswurf ausführt oder einen Attributs- oder Angriffswurf besteht, verbrauchst du eine Anwendung von Bardische Inspiration und ziehst das Ergebnis des Würfels von ihrem Wurf ab."
+        },
+        "resource": "bardicInspiration"
+      }
+    ]
+  },
+  "dnd-2024:feature:college-of-lore-peerless-skill": {
+    "actions": [
+      {
+        "id": "peerless-skill",
+        "text": {
+          "en": "When you fail an ability check or attack roll, expend a use of Bardic Inspiration and add the die to the d20. If you still fail, the use isn’t expended.",
+          "de": "Wenn du bei einem Attributs- oder Angriffswurf scheiterst, verbrauchst du eine Anwendung von Bardische Inspiration und fügst den Würfel dem W20 hinzu. Scheiterst du trotzdem, wird die Anwendung nicht verbraucht."
+        },
+        "resource": "bardicInspiration"
+      }
+    ]
+  },
+  "dnd-2024:feature:draconic-sorcery-dragon-companion": {
+    "actions": [
+      {
+        "id": "summon-dragon",
+        "group": "action",
+        "text": {
+          "en": "Cast Summon Dragon without expending a spell slot or needing a Material component. You can cast it without Concentration; it then lasts 1 minute.",
+          "de": "Wirke Drachen herbeirufen, ohne einen Zauberplatz zu verbrauchen und ohne Materialkomponente. Du kannst auf die Konzentration verzichten; dann beträgt die Wirkungsdauer eine Minute."
+        },
+        "resource": "dragonCompanion"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "dragonCompanion",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:draconic-sorcery-dragon-wings": {
+    "actions": [
+      {
+        "id": "dragon-wings",
+        "group": "bonus-action",
+        "text": {
+          "en": "For 1 hour or until you dismiss the wings, you have a Fly Speed of 60 ft. You can spend 3 Sorcery Points (no action required) to restore your use.",
+          "de": "Eine Stunde lang oder bis du die Flügel verwirfst, hast du eine Flugbewegungsrate von 60 Fuß. Du kannst 3 Zaubereipunkte verbrauchen (keine Aktion erforderlich), um die Anwendung wiederherzustellen."
+        },
+        "resource": "dragonWings"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "dragonWings",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:druid-archdruid": {
+    "actions": [
+      {
+        "id": "nature-magician",
+        "label": {
+          "en": "Nature Magician",
+          "de": "Naturmagier"
+        },
+        "text": {
+          "en": "Convert any number of uses of Wild Shape into one spell slot (no action required). Each use contributes 2 spell levels.",
+          "de": "Wandle eine beliebige Anzahl von Anwendungen von Tiergestalt in einen einzigen Zauberplatz um (keine Aktion erforderlich). Jede Anwendung trägt zwei Zauberplatzgrade bei."
+        },
+        "resource": "natureMagician"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "natureMagician",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:druid-wild-companion": {
+    "actions": [
+      {
+        "id": "wild-companion",
+        "group": "action",
+        "text": {
+          "en": "Expend a spell slot or a use of Wild Shape to cast Find Familiar without Material components. The familiar is Fey and disappears when you finish a Long Rest.",
+          "de": "Verbrauche einen Zauberplatz oder eine Anwendung von Tiergestalt, um Vertrauten finden ohne Materialkomponenten zu wirken. Der Vertraute ist ein Feenwesen und verschwindet nach einer langen Rast."
+        },
+        "resource": "wildShape"
+      }
+    ]
+  },
+  "dnd-2024:feature:druid-wild-resurgence": {
+    "actions": [
+      {
+        "id": "regain-wild-shape",
+        "label": {
+          "en": "Wild Resurgence: Wild Shape",
+          "de": "Wilde Wiederkehr: Tiergestalt"
+        },
+        "text": {
+          "en": "Once on each of your turns, if you have no uses of Wild Shape left, expend a spell slot (no action required) to give yourself one use.",
+          "de": "Einmal in jedem deiner Züge kannst du, wenn du keine Anwendung von Tiergestalt mehr hast, einen Zauberplatz verbrauchen (keine Aktion erforderlich), um eine Anwendung zu erhalten."
+        }
+      },
+      {
+        "id": "regain-spell-slot",
+        "label": {
+          "en": "Wild Resurgence: Spell Slot",
+          "de": "Wilde Wiederkehr: Zauberplatz"
+        },
+        "text": {
+          "en": "Expend one use of Wild Shape (no action required) to give yourself a level 1 spell slot.",
+          "de": "Verbrauche eine Anwendung von Tiergestalt (keine Aktion erforderlich), um einen Zauberplatz des 1. Grades zu erhalten."
+        },
+        "resource": "wildResurgence"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "wildResurgence",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:druid-wild-shape": {
+    "actions": [
+      {
+        "id": "wild-shape",
+        "group": "bonus-action",
+        "text": {
+          "en": "Take the form of a Beast you know for a number of hours equal to half your Druid level, and gain Temporary Hit Points equal to your Druid level. You can’t cast spells in this form before Druid level 18. A Short Rest restores one use.",
+          "de": "Nimm für eine Anzahl von Stunden in Höhe der Hälfte deiner Druidenstufe eine bekannte Tiergestalt an und erhalte temporäre Trefferpunkte in Höhe deiner Druidenstufe. Vor der 18. Druidenstufe kannst du in dieser Gestalt keine Zauber wirken. Eine kurze Rast stellt eine Anwendung wieder her."
+        },
+        "resource": "wildShape"
+      },
+      {
+        "id": "leave-form",
+        "label": {
+          "en": "Leave Wild Shape",
+          "de": "Tiergestalt verlassen"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Leave your Beast form early.",
+          "de": "Gib deine Tiergestalt vorzeitig auf."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:evoker-overchannel": {
+    "actions": [
+      {
+        "id": "overchannel",
+        "text": {
+          "en": "When you cast a damaging Wizard spell with a level 1–5 spell slot, it deals maximum damage on that turn. The first use is free; each further use before a Long Rest deals Necrotic damage to you per level of the slot: 2d12, then 1d12 more each time.",
+          "de": "Wenn du einen Magierzauber mit einem Zauberplatz des 1. bis 5. Grades wirkst, der Schaden bewirkt, bewirkt er in diesem Zug maximalen Schaden. Die erste Anwendung ist frei; jede weitere vor einer langen Rast fügt dir pro Zauberplatzgrad nekrotischen Schaden zu: 2W12, dann jedes Mal 1W12 mehr."
+        },
+        "resource": "overchannel"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "overchannel",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:fiend-patron-dark-ones-own-luck": {
+    "actions": [
+      {
+        "id": "dark-ones-own-luck",
+        "text": {
+          "en": "When you make an ability check or a saving throw, add 1d10 to the roll, also after you see it but before its effects occur. You can do this only once per roll.",
+          "de": "Wenn du einen Attributs- oder Rettungswurf ausführst, kannst du ihm 1W10 hinzufügen, auch nachdem du das Ergebnis gesehen hast, aber bevor die Effekte auftreten. Dies ist nur einmal pro Wurf möglich."
+        },
+        "resource": "darkOnesOwnLuck"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "darkOnesOwnLuck",
+        "max": {
+          "kind": "value",
+          "value": "chaModifier",
+          "min": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:fiend-patron-hurl-through-hell": {
+    "actions": [
+      {
+        "id": "hurl-through-hell",
+        "text": {
+          "en": "Once per turn when you hit a creature with an attack roll, it makes a Charisma saving throw against your spell save DC or disappears until the end of your next turn, is Incapacitated, and takes 8d10 Psychic damage if it isn’t a Fiend. You can expend a Pact Magic spell slot to restore your use.",
+          "de": "Einmal pro Zug, wenn du eine Kreatur mit einem Angriffswurf triffst, muss sie einen Charismarettungswurf gegen deinen Zauberrettungswurf-SG bestehen, oder sie verschwindet bis zum Ende deines nächsten Zugs, ist kampfunfähig und erleidet 8W10 psychischen Schaden, sofern sie kein Unhold ist. Du kannst einen Paktmagie-Zauberplatz verbrauchen, um die Anwendung wiederherzustellen."
+        },
+        "resource": "hurlThroughHell"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "hurlThroughHell",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:fighter-action-surge": {
+    "actions": [
+      {
+        "id": "action-surge",
+        "text": {
+          "en": "On your turn, take one additional action, except the Magic action. You can do this only once on a turn.",
+          "de": "Führe in deinem Zug eine zusätzliche Aktion aus, jedoch nicht die magische Aktion. Dies ist nur einmal pro Zug möglich."
+        },
+        "resource": "actionSurge"
+      }
+    ]
+  },
+  "dnd-2024:feature:fighter-indomitable": {
+    "actions": [
+      {
+        "id": "indomitable",
+        "text": {
+          "en": "When you fail a saving throw, reroll it with a bonus equal to your Fighter level. You must use the new roll.",
+          "de": "Wenn du bei einem Rettungswurf scheiterst, wiederholst du ihn mit einem Bonus in Höhe deiner Kämpferstufe. Du musst das neue Ergebnis verwenden."
+        },
+        "resource": "indomitable"
+      }
+    ]
+  },
+  "dnd-2024:feature:fighter-second-wind": {
+    "actions": [
+      {
+        "id": "second-wind",
+        "group": "bonus-action",
+        "text": {
+          "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
+          "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
+        },
+        "resource": "secondWind"
+      }
+    ]
+  },
+  "dnd-2024:feature:fighter-tactical-mind": {
+    "actions": [
+      {
+        "id": "tactical-mind",
+        "text": {
+          "en": "When you fail an ability check, expend a use of Second Wind and add 1d10 to the check. If it still fails, the use isn’t expended.",
+          "de": "Wenn du bei einem Attributswurf scheiterst, verbrauchst du eine Anwendung von Durchschnaufen und fügst dem Wurf 1W10 hinzu. Misslingt er dennoch, wird die Anwendung nicht verbraucht."
+        },
+        "resource": "secondWind"
+      }
+    ]
+  },
+  "dnd-2024:feature:hunter-superior-hunters-defense": {
+    "actions": [
+      {
+        "id": "superior-hunters-defense",
+        "group": "reaction",
+        "text": {
+          "en": "When you take damage, you have Resistance to that damage and to other damage of the same type until the end of the current turn.",
+          "de": "Wenn du Schaden erleidest, bist du bis zum Ende des aktuellen Zugs gegen diesen und jeden anderen Schaden der gleichen Art resistent."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:life-domain-preserve-life": {
+    "actions": [
+      {
+        "id": "preserve-life",
+        "group": "action",
+        "text": {
+          "en": "Restore Hit Points equal to five times your Cleric level, divided among Bloodied creatures within 30 ft. of you (you can be one of them), each up to half its Hit Point maximum.",
+          "de": "Stelle Trefferpunkte in Höhe des Fünffachen deiner Klerikerstufe wieder her und teile sie unter blutigen Kreaturen im Abstand von bis zu 30 Fuß von dir auf (auch dir selbst), jeweils höchstens bis zur Hälfte des Trefferpunktemaximums."
+        },
+        "resource": "channelDivinity"
+      }
+    ]
+  },
+  "dnd-2024:feature:monk-deflect-attacks": {
+    "actions": [
+      {
+        "id": "deflect-attacks",
+        "group": "reaction",
+        "text": {
+          "en": "When an attack roll hits you and deals Bludgeoning, Piercing, or Slashing damage (any type from Monk level 13), reduce its total damage by 1d10 plus your Dexterity modifier and Monk level.",
+          "de": "Wenn dich ein Angriffswurf trifft und Hieb-, Stich- oder Wuchtschaden bewirkt (ab der 13. Mönchsstufe jede Schadensart), verringerst du den Gesamtschaden um 1W10 plus deinen Geschicklichkeitsmodifikator plus deine Mönchsstufe."
+        }
+      },
+      {
+        "id": "redirect",
+        "label": {
+          "en": "Deflect Attacks (1 Focus Point)",
+          "de": "Angriffe umleiten (1 Fokuspunkt)"
+        },
+        "group": "reaction",
+        "text": {
+          "en": "If Deflect Attacks reduces the damage to 0, expend 1 Focus Point: a creature you can see within 5 ft. (melee attack) or within 60 ft. and not behind Total Cover (ranged attack) makes a Dexterity saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus) or takes two rolls of your Martial Arts die plus your Dexterity modifier.",
+          "de": "Verringert Angriffe umleiten den Schaden auf 0, kannst du 1 Fokuspunkt verbrauchen: Eine Kreatur, die du sehen kannst, im Abstand von bis zu 5 Fuß (Nahkampfangriff) oder bis zu 60 Fuß und ohne vollständige Deckung (Fernkampfangriff) muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Weisheitsmodifikator plus dein Übungsbonus) bestehen, oder sie erleidet Schaden in Höhe von zwei Würfen mit deinem Kampfkünste-Würfel plus deinem Geschicklichkeitsmodifikator."
+        },
+        "resource": "focusPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:monk-disciplined-survivor": {
+    "actions": [
+      {
+        "id": "reroll-save",
+        "text": {
+          "en": "When you fail a saving throw, expend 1 Focus Point to reroll it. You must use the new roll.",
+          "de": "Wenn du bei einem Rettungswurf scheiterst, kannst du 1 Fokuspunkt verbrauchen, um ihn zu wiederholen. Du musst das neue Ergebnis verwenden."
+        },
+        "resource": "focusPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:monk-martial-arts": {
+    "actions": [
+      {
+        "id": "bonus-unarmed-strike",
+        "label": {
+          "en": "Bonus Unarmed Strike",
+          "de": "Waffenloser Bonusangriff"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Make one Unarmed Strike while you are unarmed or wielding only Monk weapons and wear no armor and no Shield. It uses your Martial Arts die, and you can use Dexterity instead of Strength.",
+          "de": "Führe einen waffenlosen Angriff aus, wenn du unbewaffnet bist oder nur Mönchswaffen verwendest und weder Rüstung noch Schild trägst. Er verwendet deinen Kampfkünste-Würfel, und du kannst Geschicklichkeit statt Stärke verwenden."
+        },
+        "strike": "attack"
+      }
+    ]
+  },
+  "dnd-2024:feature:monk-monks-focus": {
+    "actions": [
+      {
+        "id": "flurry-of-blows",
+        "label": {
+          "en": "Flurry of Blows",
+          "de": "Schlaghagel"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Expend 1 Focus Point to make two Unarmed Strikes, or three from Monk level 10.",
+          "de": "Verbrauche 1 Fokuspunkt, um zwei waffenlose Angriffe auszuführen, ab der 10. Mönchsstufe drei."
+        },
+        "resource": "focusPoints",
+        "strike": "attack"
+      },
+      {
+        "id": "patient-defense",
+        "label": {
+          "en": "Patient Defense",
+          "de": "Geduldige Verteidigung"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Take the Disengage action.",
+          "de": "Führe die Rückzug-Aktion aus."
+        }
+      },
+      {
+        "id": "patient-defense-focus",
+        "label": {
+          "en": "Patient Defense (1 Focus Point)",
+          "de": "Geduldige Verteidigung (1 Fokuspunkt)"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Expend 1 Focus Point to take both the Disengage and the Dodge actions. From Monk level 10, you also gain Temporary Hit Points equal to two rolls of your Martial Arts die.",
+          "de": "Verbrauche 1 Fokuspunkt, um die Rückzug- und die Ausweichaktion auszuführen. Ab der 10. Mönchsstufe erhältst du außerdem temporäre Trefferpunkte in Höhe von zwei Würfen mit deinem Kampfkünste-Würfel."
+        },
+        "resource": "focusPoints"
+      },
+      {
+        "id": "step-of-the-wind",
+        "label": {
+          "en": "Step of the Wind",
+          "de": "Windschritt"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Take the Dash action.",
+          "de": "Führe die Spurt-Aktion aus."
+        }
+      },
+      {
+        "id": "step-of-the-wind-focus",
+        "label": {
+          "en": "Step of the Wind (1 Focus Point)",
+          "de": "Windschritt (1 Fokuspunkt)"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Expend 1 Focus Point to take both the Disengage and the Dash actions; your jump distance is doubled for the turn. From Monk level 10, you can take along a willing creature within 5 ft. that is Large or smaller.",
+          "de": "Verbrauche 1 Fokuspunkt, um die Rückzug- und die Spurt-Aktion auszuführen; deine Sprungdistanz ist in diesem Zug verdoppelt. Ab der 10. Mönchsstufe kannst du eine bereitwillige, höchstens große Kreatur im Abstand von bis zu 5 Fuß mitnehmen."
+        },
+        "resource": "focusPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:monk-slow-fall": {
+    "actions": [
+      {
+        "id": "slow-fall",
+        "group": "reaction",
+        "text": {
+          "en": "When you fall, reduce the damage from the fall by five times your Monk level.",
+          "de": "Wenn du stürzt, verringerst du den Sturzschaden um das Fünffache deiner Mönchsstufe."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:monk-stunning-strike": {
+    "actions": [
+      {
+        "id": "stunning-strike",
+        "text": {
+          "en": "Once per turn when you hit with a Monk weapon or an Unarmed Strike, expend 1 Focus Point: the target makes a Constitution saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus) or is Stunned until the start of your next turn. On a success, its Speed is halved until then, and the next attack roll against it has Advantage.",
+          "de": "Einmal pro Zug, wenn du mit einer Mönchswaffe oder einem waffenlosen Angriff triffst, kannst du 1 Fokuspunkt verbrauchen: Das Ziel muss einen Konstitutionsrettungswurf (SG 8 plus dein Weisheitsmodifikator plus dein Übungsbonus) bestehen, oder es ist bis zum Beginn deines nächsten Zugs betäubt. Bei einem Erfolg ist seine Bewegungsrate bis dahin halbiert, und der nächste Angriffswurf gegen das Ziel ist im Vorteil."
+        },
+        "resource": "focusPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:monk-superior-defense": {
+    "actions": [
+      {
+        "id": "superior-defense",
+        "text": {
+          "en": "At the start of your turn, expend 3 Focus Points. For 1 minute or until you are Incapacitated, you have Resistance to all damage except Force damage.",
+          "de": "Zu Beginn deines Zugs kannst du 3 Fokuspunkte verbrauchen. Eine Minute lang oder bis du kampfunfähig wirst, bist du gegen alle Schadensarten außer Energieschaden resistent."
+        },
+        "resource": "focusPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:monk-uncanny-metabolism": {
+    "actions": [
+      {
+        "id": "uncanny-metabolism",
+        "text": {
+          "en": "When you roll Initiative, you can regain all expended Focus Points. You also regain Hit Points equal to your Monk level plus a roll of your Martial Arts die.",
+          "de": "Wenn du die Initiative auswürfelst, kannst du alle verbrauchten Fokuspunkte zurückerhalten. Du erhältst dann auch Trefferpunkte in Höhe deiner Mönchsstufe plus eines Wurfs mit deinem Kampfkünste-Würfel zurück."
+        },
+        "resource": "uncannyMetabolism"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "uncannyMetabolism",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:oath-of-devotion-holy-nimbus": {
+    "actions": [
+      {
+        "id": "holy-nimbus",
+        "group": "bonus-action",
+        "text": {
+          "en": "For 10 minutes, your Aura of Protection is filled with sunlight, you have Advantage on saving throws forced by Fiends and Undead, and enemies that start their turn in it take Radiant damage equal to your Charisma modifier plus your Proficiency Bonus. A level 5 spell slot restores your use.",
+          "de": "Zehn Minuten lang ist deine Aura des Schutzes von Sonnenlicht erfüllt, du bist bei Rettungswürfen im Vorteil, zu denen dich Unholde oder Untote zwingen, und Gegner, die ihren Zug darin beginnen, erleiden gleißenden Schaden in Höhe deines Charismamodifikators plus deines Übungsbonus. Ein Zauberplatz des 5. Grades stellt die Anwendung wieder her."
+        },
+        "resource": "holyNimbus"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "holyNimbus",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:oath-of-devotion-sacred-weapon": {
+    "actions": [
+      {
+        "id": "sacred-weapon",
+        "group": "action",
+        "text": {
+          "en": "As part of the Attack action, imbue a Melee weapon you are holding for 10 minutes. You add your Charisma modifier to its attack rolls (minimum of +1), and its hits deal Radiant or normal damage. It sheds Bright Light for 20 ft. and Dim Light for 20 ft. more.",
+          "de": "Als Teil der Angriffsaktion versiehst du eine Nahkampfwaffe, die du hältst, zehn Minuten lang mit heiliger Energie. Du fügst ihren Angriffswürfen deinen Charismamodifikator hinzu (mindestens +1), und ihre Treffer bewirken gleißenden oder normalen Schaden. Sie spendet 20 Fuß weit helles Licht und weitere 20 Fuß dämmriges Licht."
+        },
+        "resource": "channelDivinity"
+      }
+    ]
+  },
+  "dnd-2024:feature:paladin-abjure-foes": {
+    "actions": [
+      {
+        "id": "abjure-foes",
+        "group": "action",
+        "text": {
+          "en": "A number of creatures equal to your Charisma modifier (minimum of one) that you can see within 60 ft. make a Wisdom saving throw against your spell save DC or are Frightened for 1 minute or until they take damage. On its turn, such a creature can only move, take an action, or take a Bonus Action.",
+          "de": "Eine Anzahl von Kreaturen in Höhe deines Charismamodifikators (mindestens eine) im Abstand von bis zu 60 Fuß, die du sehen kannst, muss einen Weisheitsrettungswurf gegen deinen Zauberrettungswurf-SG bestehen, oder sie ist eine Minute lang – oder bis sie Schaden erleidet – verängstigt. In ihrem Zug kann eine solche Kreatur nur sich bewegen, eine Aktion oder eine Bonusaktion ausführen."
+        },
+        "resource": "channelDivinity"
+      }
+    ]
+  },
+  "dnd-2024:feature:paladin-channel-divinity": {
+    "actions": [
+      {
+        "id": "divine-sense",
+        "label": {
+          "en": "Divine Sense",
+          "de": "Göttliches Gespür"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "For 10 minutes or until you are Incapacitated, you know the location and creature type of Celestials, Fiends, and Undead within 60 ft., and you detect consecrated or desecrated places and objects there. A Short Rest restores one use of Channel Divinity.",
+          "de": "Zehn Minuten lang oder bis du kampfunfähig wirst, kennst du Ort und Kreaturentyp von celestischen Wesen, Unholden und Untoten im Abstand von bis zu 60 Fuß und erkennst dort geweihte oder entweihte Orte und Gegenstände. Eine kurze Rast stellt eine Anwendung von Göttliche Macht fokussieren wieder her."
+        },
+        "resource": "channelDivinity"
+      }
+    ]
+  },
+  "dnd-2024:feature:paladin-faithful-steed": {
+    "actions": [
+      {
+        "id": "find-steed",
+        "group": "action",
+        "text": {
+          "en": "Cast Find Steed without expending a spell slot.",
+          "de": "Wirke Reittier finden, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "faithfulSteed"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "faithfulSteed",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:paladin-lay-on-hands": {
+    "actions": [
+      {
+        "id": "lay-on-hands",
+        "group": "bonus-action",
+        "text": {
+          "en": "Touch a creature, which can be yourself, and restore Hit Points to it from your pool. You can also expend 5 points of the pool to remove the Poisoned condition; from Paladin level 14, also Blinded, Charmed, Deafened, Frightened, Paralyzed, or Stunned for 5 points each.",
+          "de": "Berühre eine Kreatur, auch dich selbst, und stelle bei ihr Trefferpunkte aus deinem Vorrat wieder her. Für 5 Punkte aus dem Vorrat kannst du auch den Zustand Vergiftet entfernen; ab der 14. Paladinstufe für je 5 Punkte auch Betäubt, Bezaubert, Blind, Gelähmt, Taub oder Verängstigt."
+        },
+        "resource": "layOnHands"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "layOnHands",
+        "max": {
+          "kind": "value",
+          "value": "level",
+          "times": 5
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:paladin-paladins-smite": {
+    "actions": [
+      {
+        "id": "divine-smite",
+        "group": "bonus-action",
+        "text": {
+          "en": "Cast Divine Smite without expending a spell slot, immediately after you hit a target with a Melee weapon or an Unarmed Strike.",
+          "de": "Wirke Göttliches Niederstrecken, ohne einen Zauberplatz zu verbrauchen, sofort nachdem du ein Ziel mit einer Nahkampfwaffe oder einem waffenlosen Angriff getroffen hast."
+        },
+        "resource": "paladinsSmite"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "paladinsSmite",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:path-of-the-berserker-intimidating-presence": {
+    "actions": [
+      {
+        "id": "intimidating-presence",
+        "group": "bonus-action",
+        "text": {
+          "en": "Each creature of your choice in a 30 ft. Emanation makes a Wisdom saving throw (DC 8 plus your Strength modifier and Proficiency Bonus) or is Frightened for 1 minute; it repeats the save at the end of each of its turns. You can expend a use of Rage to restore your use.",
+          "de": "Jede Kreatur deiner Wahl in einer Ausströmung von 30 Fuß muss einen Weisheitsrettungswurf (SG 8 plus dein Stärkemodifikator plus dein Übungsbonus) bestehen, oder sie ist eine Minute lang verängstigt; am Ende jedes ihrer Züge wiederholt sie den Wurf. Du kannst eine Anwendung von Kampfrausch verbrauchen, um die Anwendung wiederherzustellen."
+        },
+        "resource": "intimidatingPresence"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "intimidatingPresence",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:path-of-the-berserker-retaliation": {
+    "actions": [
+      {
+        "id": "retaliation",
+        "group": "reaction",
+        "text": {
+          "en": "When a creature within 5 ft. of you deals damage to you, make one melee attack against it with a weapon or an Unarmed Strike.",
+          "de": "Wenn dir eine Kreatur im Abstand von bis zu 5 Fuß von dir Schaden zufügt, führst du einen Nahkampfangriff mit einer Waffe oder einen waffenlosen Angriff gegen sie aus."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:ranger-favored-enemy": {
+    "actions": [
+      {
+        "id": "hunters-mark",
+        "group": "bonus-action",
+        "text": {
+          "en": "Cast Hunter’s Mark without expending a spell slot.",
+          "de": "Wirke Zeichen des Jägers, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "favoredEnemy"
+      }
+    ]
+  },
+  "dnd-2024:feature:ranger-natures-veil": {
+    "actions": [
+      {
+        "id": "natures-veil",
+        "group": "bonus-action",
+        "text": {
+          "en": "You are Invisible until the end of your next turn.",
+          "de": "Du bist bis zum Ende deines nächsten Zugs unsichtbar."
+        },
+        "resource": "naturesVeil"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "naturesVeil",
+        "max": {
+          "kind": "value",
+          "value": "wisModifier",
+          "min": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:ranger-tireless": {
+    "actions": [
+      {
+        "id": "temporary-hit-points",
+        "group": "action",
+        "text": {
+          "en": "As a Magic action, give yourself Temporary Hit Points equal to 1d8 plus your Wisdom modifier (minimum of 1).",
+          "de": "Verleihe dir als magische Aktion temporäre Trefferpunkte in Höhe von 1W8 plus deinem Weisheitsmodifikator (mindestens 1)."
+        },
+        "resource": "tireless"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "tireless",
+        "max": {
+          "kind": "value",
+          "value": "wisModifier",
+          "min": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:rogue-cunning-action": {
+    "actions": [
+      {
+        "id": "cunning-action",
+        "group": "bonus-action",
+        "text": {
+          "en": "Take the Dash, Disengage, or Hide action.",
+          "de": "Führe die Rückzug-, die Spurt- oder die Verstecken-Aktion aus."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:rogue-steady-aim": {
+    "actions": [
+      {
+        "id": "steady-aim",
+        "group": "bonus-action",
+        "text": {
+          "en": "If you haven’t moved this turn, you have Advantage on your next attack roll this turn. Your Speed is 0 until the end of the turn.",
+          "de": "Wenn du dich in diesem Zug noch nicht bewegt hast, ist dein nächster Angriffswurf in diesem Zug im Vorteil. Deine Bewegungsrate beträgt bis zum Ende des Zugs 0."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:rogue-stroke-of-luck": {
+    "actions": [
+      {
+        "id": "stroke-of-luck",
+        "text": {
+          "en": "When you fail a D20 Test, turn the roll into a 20.",
+          "de": "Wenn du bei einer W20-Prüfung scheiterst, verwandelst du das Ergebnis in eine 20."
+        },
+        "resource": "strokeOfLuck"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "strokeOfLuck",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "short-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:rogue-uncanny-dodge": {
+    "actions": [
+      {
+        "id": "uncanny-dodge",
+        "group": "reaction",
+        "text": {
+          "en": "When an attacker that you can see hits you with an attack roll, halve the attack’s damage against you (round down).",
+          "de": "Wenn dich ein Angreifer, den du sehen kannst, mit einem Angriffswurf trifft, halbierst du den Schaden des Angriffs (abgerundet)."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-careful-spell": {
+    "actions": [
+      {
+        "id": "careful-spell",
+        "text": {
+          "en": "Spend 1 Sorcery Point when you cast a spell that forces saving throws. A number of creatures up to your Charisma modifier (minimum of one) succeed automatically and take no damage if a success would halve it.",
+          "de": "Verbrauche 1 Zaubereipunkt, wenn du einen Zauber wirkst, der Rettungswürfe erfordert. Eine Anzahl von Kreaturen bis zur Höhe deines Charismamodifikators (mindestens eine) besteht automatisch und erleidet keinen Schaden, wenn ein Erfolg ihn halbieren würde."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-distant-spell": {
+    "actions": [
+      {
+        "id": "distant-spell",
+        "text": {
+          "en": "Spend 1 Sorcery Point to double the range of a spell with a range of at least 5 ft., or to give a spell with a range of Touch a range of 30 ft.",
+          "de": "Verbrauche 1 Zaubereipunkt, um die Reichweite eines Zaubers mit einer Reichweite von mindestens 5 Fuß zu verdoppeln oder die eines Zaubers mit Berührungsreichweite auf 30 Fuß zu erhöhen."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-empowered-spell": {
+    "actions": [
+      {
+        "id": "empowered-spell",
+        "text": {
+          "en": "When you roll damage for a spell, spend 1 Sorcery Point to reroll a number of damage dice up to your Charisma modifier (minimum of one). You must use the new rolls. You can combine this with another Metamagic option.",
+          "de": "Wenn du den Schaden eines Zaubers auswürfelst, kannst du 1 Zaubereipunkt verbrauchen, um eine Anzahl von Schadenswürfeln bis zur Höhe deines Charismamodifikators (mindestens einen) neu zu würfeln. Du musst die neuen Ergebnisse verwenden. Dies ist mit einer anderen Metamagie-Option kombinierbar."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-extended-spell": {
+    "actions": [
+      {
+        "id": "extended-spell",
+        "text": {
+          "en": "Spend 1 Sorcery Point to double the duration of a spell that lasts 1 minute or longer, up to 24 hours. You have Advantage on saving throws to maintain Concentration on it.",
+          "de": "Verbrauche 1 Zaubereipunkt, um die Dauer eines Zaubers mit einer Wirkungsdauer von mindestens einer Minute zu verdoppeln, höchstens auf 24 Stunden. Bei Rettungswürfen zum Aufrechterhalten der Konzentration darauf bist du im Vorteil."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-font-of-magic": {
+    "actions": [
+      {
+        "id": "convert-spell-slot",
+        "label": {
+          "en": "Convert Spell Slot to Sorcery Points",
+          "de": "Zauberplatz in Zaubereipunkte umwandeln"
+        },
+        "text": {
+          "en": "Expend a spell slot (no action required) to gain Sorcery Points equal to its level, up to your maximum.",
+          "de": "Verbrauche einen Zauberplatz (keine Aktion erforderlich), um Zaubereipunkte in Höhe seines Grades zu erhalten, höchstens bis zu deinem Maximum."
+        }
+      },
+      {
+        "id": "create-spell-slot",
+        "label": {
+          "en": "Create Spell Slot",
+          "de": "Zauberplatz erschaffen"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Transform Sorcery Points into one spell slot that lasts until you finish a Long Rest: level 1 for 2 points, level 2 for 3 (from Sorcerer level 3), level 3 for 5 (from 5), level 4 for 6 (from 7), level 5 for 7 (from 9).",
+          "de": "Wandle Zaubereipunkte in einen Zauberplatz um, der bis zum Ende einer langen Rast besteht: 1. Grad für 2 Punkte, 2. Grad für 3 (ab der 3. Zaubererstufe), 3. Grad für 5 (ab der 5.), 4. Grad für 6 (ab der 7.), 5. Grad für 7 (ab der 9.)."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-heightened-spell": {
+    "actions": [
+      {
+        "id": "heightened-spell",
+        "text": {
+          "en": "Spend 2 Sorcery Points when you cast a spell that forces a saving throw. One target has Disadvantage on saves against the spell.",
+          "de": "Verbrauche 2 Zaubereipunkte, wenn du einen Zauber wirkst, der zu einem Rettungswurf zwingt. Ein Ziel ist bei Rettungswürfen gegen den Zauber im Nachteil."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-innate-sorcery": {
+    "actions": [
+      {
+        "id": "innate-sorcery",
+        "group": "bonus-action",
+        "text": {
+          "en": "For 1 minute, the spell save DC of your Sorcerer spells increases by 1, and you have Advantage on their attack rolls.",
+          "de": "Eine Minute lang ist der Zauberrettungswurf-SG deiner Zaubererzauber um 1 erhöht, und du bist bei ihren Angriffswürfen im Vorteil."
+        },
+        "resource": "innateSorcery"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "innateSorcery",
+        "max": {
+          "kind": "fixed",
+          "amount": 2
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-quickened-spell": {
+    "actions": [
+      {
+        "id": "quickened-spell",
+        "group": "bonus-action",
+        "text": {
+          "en": "Spend 2 Sorcery Points to cast a spell with a casting time of an action as a Bonus Action. You can’t cast another level 1+ spell on the same turn, before or after it.",
+          "de": "Verbrauche 2 Zaubereipunkte, um einen Zauber mit dem Zeitaufwand von einer Aktion als Bonusaktion zu wirken. Du kannst im selben Zug weder vorher noch nachher einen anderen Zauber mindestens des 1. Grades wirken."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-seeking-spell": {
+    "actions": [
+      {
+        "id": "seeking-spell",
+        "text": {
+          "en": "When you miss with an attack roll for a spell, spend 1 Sorcery Point to reroll the d20. You must use the new roll. You can combine this with another Metamagic option.",
+          "de": "Wenn der Angriffswurf eines Zaubers misslingt, kannst du 1 Zaubereipunkt verbrauchen, um den W20 neu zu würfeln. Du musst das neue Ergebnis verwenden. Dies ist mit einer anderen Metamagie-Option kombinierbar."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-sorcerous-restoration": {
+    "actions": [
+      {
+        "id": "sorcerous-restoration",
+        "text": {
+          "en": "When you finish a Short Rest, regain expended Sorcery Points up to half your Sorcerer level (round down).",
+          "de": "Nach einer kurzen Rast erhältst du verbrauchte Zaubereipunkte zurück, höchstens die Hälfte deiner Zaubererstufe (abgerundet)."
+        },
+        "resource": "sorcerousRestoration"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "sorcerousRestoration",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-sorcery-incarnate": {
+    "actions": [
+      {
+        "id": "innate-sorcery",
+        "label": {
+          "en": "Innate Sorcery (2 Sorcery Points)",
+          "de": "Intuitive Zauberei (2 Zaubereipunkte)"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "If you have no uses of Innate Sorcery left, spend 2 Sorcery Points to activate it. While it is active, you can use up to two Metamagic options on each spell.",
+          "de": "Wenn du keine Anwendung von Intuitive Zauberei mehr hast, kannst du 2 Zaubereipunkte verbrauchen, um sie zu aktivieren. Während sie aktiv ist, kannst du bei jedem Zauber bis zu zwei Metamagie-Optionen verwenden."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-subtle-spell": {
+    "actions": [
+      {
+        "id": "subtle-spell",
+        "text": {
+          "en": "Spend 1 Sorcery Point to cast a spell without Verbal, Somatic, or Material components, except Material components that are consumed or have a cost.",
+          "de": "Verbrauche 1 Zaubereipunkt, um einen Zauber ohne Verbal-, Gesten- und Materialkomponenten zu wirken, außer Materialkomponenten, die verbraucht werden oder Kosten haben."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-transmuted-spell": {
+    "actions": [
+      {
+        "id": "transmuted-spell",
+        "text": {
+          "en": "Spend 1 Sorcery Point to change the damage type of a spell from Acid, Cold, Fire, Lightning, Poison, or Thunder to another type of this list.",
+          "de": "Verbrauche 1 Zaubereipunkt, um die Schadensart eines Zaubers von Blitz, Feuer, Gift, Kälte, Säure oder Schall in eine andere dieser Arten zu ändern."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:sorcerer-twinned-spell": {
+    "actions": [
+      {
+        "id": "twinned-spell",
+        "text": {
+          "en": "Spend 1 Sorcery Point to increase a spell’s effective level by 1 if a higher-level spell slot would let it target an additional creature.",
+          "de": "Verbrauche 1 Zaubereipunkt, um den effektiven Grad eines Zaubers um 1 zu erhöhen, wenn er mit einem Zauberplatz eines höheren Grades auf eine weitere Kreatur zielen kann."
+        },
+        "resource": "sorceryPoints"
+      }
+    ]
+  },
+  "dnd-2024:feature:thief-fast-hands": {
+    "actions": [
+      {
+        "id": "fast-hands",
+        "group": "bonus-action",
+        "text": {
+          "en": "Make a Dexterity (Sleight of Hand) check to pick a lock or disarm a trap with Thieves’ Tools or to pick a pocket, or take the Utilize action, or take the Magic action to use a magic item that requires it.",
+          "de": "Führe einen Geschicklichkeitswurf (Fingerfertigkeit) aus, um mit Diebeswerkzeug ein Schloss zu knacken oder eine Falle zu entschärfen oder um einen Taschendiebstahl auszuführen, oder führe die Verwenden-Aktion oder für einen magischen Gegenstand, der sie erfordert, die magische Aktion aus."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-contact-patron": {
+    "actions": [
+      {
+        "id": "contact-patron",
+        "text": {
+          "en": "Cast Contact Other Plane without expending a spell slot to contact your patron. You automatically succeed on the spell’s saving throw. The casting time is 1 minute.",
+          "de": "Wirke Kontakt zu anderen Ebenen, ohne einen Zauberplatz zu verbrauchen, um deinen Schutzherrn zu kontaktieren. Den Rettungswurf des Zaubers bestehst du automatisch. Der Zeitaufwand beträgt eine Minute."
+        },
+        "resource": "contactPatron"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "contactPatron",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-eldritch-smite": {
+    "actions": [
+      {
+        "id": "eldritch-smite",
+        "text": {
+          "en": "Once per turn when you hit a creature with your pact weapon, expend a Pact Magic spell slot to deal an extra 1d8 Force damage plus 1d8 per level of the slot. You can knock the target Prone if it is Huge or smaller.",
+          "de": "Einmal pro Zug, wenn du eine Kreatur mit deiner Paktwaffe triffst, kannst du einen Paktmagie-Zauberplatz verbrauchen, um zusätzlich 1W8 Energieschaden plus 1W8 pro Zauberplatzgrad zuzufügen. Ein höchstens riesiges Ziel kannst du außerdem umstoßen."
+        },
+        "resource": "pactSlots"
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-gaze-of-two-minds": {
+    "actions": [
+      {
+        "id": "gaze-of-two-minds",
+        "group": "bonus-action",
+        "text": {
+          "en": "Touch a willing creature and perceive through its senses until the end of your next turn; a Bonus Action on later turns maintains the connection. While you are within 60 ft. of each other, you can cast spells from its space.",
+          "de": "Berühre eine bereitwillige Kreatur und nutze bis zum Ende deines nächsten Zugs ihre Sinne; mit einer Bonusaktion in späteren Zügen erhältst du die Verbindung aufrecht. Solange der Abstand zwischen euch höchstens 60 Fuß beträgt, kannst du Zauber von ihrem Bereich aus wirken."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-gift-of-the-depths": {
+    "actions": [
+      {
+        "id": "water-breathing",
+        "group": "action",
+        "text": {
+          "en": "Cast Water Breathing without expending a spell slot.",
+          "de": "Wirke Wasser atmen, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "giftOfTheDepths"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "giftOfTheDepths",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-gift-of-the-protectors": {
+    "actions": [
+      {
+        "id": "protect",
+        "text": {
+          "en": "When a creature whose name is on the page of your Book of Shadows is reduced to 0 Hit Points but not killed outright, it drops to 1 Hit Point instead. The page holds a number of names equal to your Charisma modifier (minimum of one).",
+          "de": "Wenn die Trefferpunkte einer Kreatur, deren Name auf der Seite in deinem Buch der Schatten steht, auf 0 sinken und sie nicht direkt stirbt, behält sie stattdessen 1 Trefferpunkt. Die Seite fasst eine Anzahl von Namen in Höhe deines Charismamodifikators (mindestens einen)."
+        },
+        "resource": "giftOfTheProtectors"
+      },
+      {
+        "id": "erase-name",
+        "label": {
+          "en": "Gift of the Protectors: Erase Name",
+          "de": "Gabe der Beschützer: Namen entfernen"
+        },
+        "group": "action",
+        "text": {
+          "en": "As a Magic action, touch the page to erase a name.",
+          "de": "Entferne als magische Aktion einen Namen von der Seite, indem du ihn berührst."
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "giftOfTheProtectors",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-investment-of-the-chain-master": {
+    "actions": [
+      {
+        "id": "command-familiar",
+        "label": {
+          "en": "Quick Attack (Familiar)",
+          "de": "Schneller Angriff (Vertrauter)"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Command your familiar to take the Attack action.",
+          "de": "Befiehl deinem Vertrauten, die Angriffsaktion auszuführen."
+        }
+      },
+      {
+        "id": "protect-familiar",
+        "label": {
+          "en": "Resistance (Familiar)",
+          "de": "Resistenz (Vertrauter)"
+        },
+        "group": "reaction",
+        "text": {
+          "en": "When your familiar takes damage, grant it Resistance against that damage.",
+          "de": "Wenn dein Vertrauter Schaden erleidet, gewährst du ihm Resistenz gegen diesen Schaden."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-lifedrinker": {
+    "actions": [
+      {
+        "id": "lifedrinker",
+        "text": {
+          "en": "Once per turn when you hit a creature with your pact weapon, you can deal an extra 1d6 Necrotic, Psychic, or Radiant damage, and you can expend one Hit Point Die to regain Hit Points equal to its roll plus your Constitution modifier (minimum of 1).",
+          "de": "Einmal pro Zug, wenn du eine Kreatur mit deiner Paktwaffe triffst, kannst du zusätzlich 1W6 gleißenden, nekrotischen oder psychischen Schaden zufügen und einen Trefferpunktewürfel verbrauchen, um Trefferpunkte in Höhe seines Ergebnisses plus deines Konstitutionsmodifikators (mindestens 1) zurückzuerhalten."
+        },
+        "resource": "hitDice"
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-magical-cunning": {
+    "actions": [
+      {
+        "id": "magical-cunning",
+        "text": {
+          "en": "Perform a rite for 1 minute to regain expended Pact Magic spell slots, up to half your maximum (round up), or all of them from Warlock level 20.",
+          "de": "Führe eine Minute lang einen Ritus aus, um verbrauchte Paktmagie-Zauberplätze zurückzuerhalten, höchstens die Hälfte deines Maximums (aufgerundet), ab der 20. Hexenmeisterstufe alle."
+        },
+        "resource": "magicalCunning"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "magicalCunning",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-mystic-arcanum": {
+    "actions": [
+      {
+        "id": "arcanum-6",
+        "label": {
+          "en": "Mystic Arcanum (Level 6)",
+          "de": "Mystisches Arkanum (6. Grad)"
+        },
+        "text": {
+          "en": "Cast your level 6 arcanum spell without expending a spell slot.",
+          "de": "Wirke deinen Arkanum-Zauber des 6. Grades, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "mysticArcanum6",
+        "from": 11
+      },
+      {
+        "id": "arcanum-7",
+        "label": {
+          "en": "Mystic Arcanum (Level 7)",
+          "de": "Mystisches Arkanum (7. Grad)"
+        },
+        "text": {
+          "en": "Cast your level 7 arcanum spell without expending a spell slot.",
+          "de": "Wirke deinen Arkanum-Zauber des 7. Grades, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "mysticArcanum7",
+        "from": 13
+      },
+      {
+        "id": "arcanum-8",
+        "label": {
+          "en": "Mystic Arcanum (Level 8)",
+          "de": "Mystisches Arkanum (8. Grad)"
+        },
+        "text": {
+          "en": "Cast your level 8 arcanum spell without expending a spell slot.",
+          "de": "Wirke deinen Arkanum-Zauber des 8. Grades, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "mysticArcanum8",
+        "from": 15
+      },
+      {
+        "id": "arcanum-9",
+        "label": {
+          "en": "Mystic Arcanum (Level 9)",
+          "de": "Mystisches Arkanum (9. Grad)"
+        },
+        "text": {
+          "en": "Cast your level 9 arcanum spell without expending a spell slot.",
+          "de": "Wirke deinen Arkanum-Zauber des 9. Grades, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "mysticArcanum9",
+        "from": 17
+      }
+    ],
+    "uses": [
+      {
+        "resource": "mysticArcanum6",
+        "max": {
+          "kind": "steps",
+          "steps": [
+            {
+              "at": 11,
+              "amount": 1
+            }
+          ]
+        },
+        "recharge": "long-rest"
+      },
+      {
+        "resource": "mysticArcanum7",
+        "max": {
+          "kind": "steps",
+          "steps": [
+            {
+              "at": 13,
+              "amount": 1
+            }
+          ]
+        },
+        "recharge": "long-rest"
+      },
+      {
+        "resource": "mysticArcanum8",
+        "max": {
+          "kind": "steps",
+          "steps": [
+            {
+              "at": 15,
+              "amount": 1
+            }
+          ]
+        },
+        "recharge": "long-rest"
+      },
+      {
+        "resource": "mysticArcanum9",
+        "max": {
+          "kind": "steps",
+          "steps": [
+            {
+              "at": 17,
+              "amount": 1
+            }
+          ]
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-pact-of-the-blade": {
+    "actions": [
+      {
+        "id": "pact-weapon",
+        "group": "bonus-action",
+        "text": {
+          "en": "Conjure a Simple or Martial Melee weapon in your hand, or bond with a magic weapon you touch. You are proficient with it, can use Charisma for its attack and damage rolls, and can make it deal Necrotic, Psychic, or Radiant damage.",
+          "de": "Beschwöre eine einfache Nahkampfwaffe oder Nahkampf-Kriegswaffe in deiner Hand, oder stelle eine Bindung mit einer magischen Waffe her, die du berührst. Du bist im Umgang mit ihr geübt, kannst für ihre Angriffs- und Schadenswürfe Charisma verwenden und mit ihr gleißenden, nekrotischen oder psychischen Schaden bewirken."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:warlock-pact-of-the-chain": {
+    "actions": [
+      {
+        "id": "find-familiar",
+        "label": {
+          "en": "Pact of the Chain: Find Familiar",
+          "de": "Pakt der Kette: Vertrauten finden"
+        },
+        "group": "action",
+        "text": {
+          "en": "As a Magic action, cast Find Familiar without expending a spell slot. The familiar can also have one of the special forms of this invocation.",
+          "de": "Wirke als magische Aktion Vertrauten finden, ohne einen Zauberplatz zu verbrauchen. Der Vertraute kann auch eine der besonderen Gestalten dieser Anrufung haben."
+        }
+      },
+      {
+        "id": "familiar-attack",
+        "label": {
+          "en": "Pact of the Chain: Familiar’s Attack",
+          "de": "Pakt der Kette: Angriff des Vertrauten"
+        },
+        "group": "action",
+        "text": {
+          "en": "When you take the Attack action, forgo one of your attacks to let your familiar make one attack with its Reaction.",
+          "de": "Wenn du die Angriffsaktion ausführst, kannst du auf einen deiner Angriffe verzichten, damit dein Vertrauter mit seiner Reaktion einen Angriff ausführt."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:warrior-of-the-open-hand-quivering-palm": {
+    "actions": [
+      {
+        "id": "start-vibrations",
+        "text": {
+          "en": "When you hit a creature with an Unarmed Strike, expend 4 Focus Points to start harmless vibrations that last for a number of days equal to your Monk level. Only one creature at a time can be affected.",
+          "de": "Wenn du eine Kreatur mit einem waffenlosen Angriff triffst, kannst du 4 Fokuspunkte verbrauchen, um harmlose Vibrationen auszulösen, die eine Anzahl von Tagen in Höhe deiner Mönchsstufe andauern. Es kann immer nur eine Kreatur betroffen sein."
+        },
+        "resource": "focusPoints"
+      },
+      {
+        "id": "end-vibrations",
+        "label": {
+          "en": "Quivering Palm: End Vibrations",
+          "de": "Vibrierende Handfläche: Vibrationen beenden"
+        },
+        "group": "action",
+        "text": {
+          "en": "End the vibrations, also in place of one attack of your Attack action, while you and the target are on the same plane. The target makes a Constitution saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus) and takes 10d12 Force damage, half on a success.",
+          "de": "Beende die Vibrationen, auch anstelle eines Angriffs deiner Angriffsaktion, wenn du und das Ziel auf derselben Existenzebene seid. Das Ziel führt einen Konstitutionsrettungswurf (SG 8 plus dein Weisheitsmodifikator plus dein Übungsbonus) aus und erleidet 10W12 Energieschaden, bei einem Erfolg die Hälfte."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:warrior-of-the-open-hand-wholeness-of-body": {
+    "actions": [
+      {
+        "id": "wholeness-of-body",
+        "group": "bonus-action",
+        "text": {
+          "en": "Regain Hit Points equal to a roll of your Martial Arts die plus your Wisdom modifier (minimum of 1).",
+          "de": "Du erhältst Trefferpunkte in Höhe eines Wurfs mit deinem Kampfkünste-Würfel plus deines Weisheitsmodifikators zurück (mindestens 1)."
+        },
+        "resource": "wholenessOfBody"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "wholenessOfBody",
+        "max": {
+          "kind": "value",
+          "value": "wisModifier",
+          "min": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:wizard-arcane-recovery": {
+    "actions": [
+      {
+        "id": "arcane-recovery",
+        "text": {
+          "en": "When you finish a Short Rest, recover expended spell slots with a combined level of at most half your Wizard level (round up), none of them level 6 or higher.",
+          "de": "Nach einer kurzen Rast erhältst du verbrauchte Zauberplätze zurück, deren Grade zusammen höchstens die Hälfte deiner Magierstufe ergeben (aufgerundet), keiner davon vom 6. Grad oder höher."
+        },
+        "resource": "arcaneRecovery"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "arcaneRecovery",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:wizard-signature-spells": {
+    "actions": [
+      {
+        "id": "signature-spells",
+        "text": {
+          "en": "Cast each of your two signature spells once at level 3 without expending a spell slot.",
+          "de": "Wirke jeden deiner beiden Lieblingszauber einmal auf dem 3. Grad, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "signatureSpells"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "signatureSpells",
+        "max": {
+          "kind": "fixed",
+          "amount": 2
+        },
+        "recharge": "short-rest"
+      }
+    ]
+  },
+  "dnd-2024:rule:attack": {
+    "actions": [
+      {
+        "id": "attack",
+        "group": "action",
+        "text": {
+          "en": "Make one attack roll with a weapon or an Unarmed Strike. With each attack, you can equip or unequip one weapon.",
+          "de": "Führe einen Angriffswurf mit einer Waffe oder einem waffenlosen Angriff aus. Bei jedem Angriff kannst du eine Waffe an- oder ablegen."
+        }
+      },
+      {
+        "id": "light-attack",
+        "label": {
+          "en": "Extra Attack (Light)",
+          "de": "Zusätzlicher Angriff (Leicht)"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "After you attack with a Light weapon as part of the Attack action, make one extra attack later on the same turn with a different Light weapon. Its damage doesn’t include your ability modifier unless that modifier is negative.",
+          "de": "Nachdem du bei der Angriffsaktion mit einer leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit einer anderen leichten Waffe aus. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
+        },
+        "weaponProperty": "light"
+      }
+    ]
+  },
+  "dnd-2024:rule:dash": {
+    "actions": [
+      {
+        "id": "dash",
+        "group": "action",
+        "text": {
+          "en": "You gain extra movement for this turn equal to your Speed.",
+          "de": "Du erhältst für diesen Zug zusätzliche Bewegung in Höhe deiner Bewegungsrate."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:disengage": {
+    "actions": [
+      {
+        "id": "disengage",
+        "group": "action",
+        "text": {
+          "en": "Your movement doesn’t provoke Opportunity Attacks for the rest of this turn.",
+          "de": "Deine Bewegung provoziert in diesem Zug keine Gelegenheitsangriffe."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:dodge": {
+    "actions": [
+      {
+        "id": "dodge",
+        "group": "action",
+        "text": {
+          "en": "Until the start of your next turn, attack rolls against you have Disadvantage if you can see the attacker, and you make Dexterity saving throws with Advantage. You lose this if you are Incapacitated or your Speed is 0.",
+          "de": "Bis zum Beginn deines nächsten Zugs sind Angriffswürfe gegen dich im Nachteil, sofern du den Angreifer sehen kannst, und du bist bei Geschicklichkeitsrettungswürfen im Vorteil. Dies endet, wenn du kampfunfähig bist oder deine Bewegungsrate 0 beträgt."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:help": {
+    "actions": [
+      {
+        "id": "help",
+        "group": "action",
+        "text": {
+          "en": "Give an ally Advantage on the next ability check with a skill or tool in which you are proficient, or give an ally Advantage on the next attack roll against an enemy within 5 ft. of you. Both end at the start of your next turn.",
+          "de": "Ein Verbündeter ist beim nächsten Attributswurf mit einer Fertigkeit oder einem Werkzeug im Vorteil, in der oder mit dem du geübt bist, oder der nächste Angriffswurf eines Verbündeten gegen einen Gegner im Abstand von bis zu 5 Fuß von dir ist im Vorteil. Beides gilt bis zum Beginn deines nächsten Zugs."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:hide": {
+    "actions": [
+      {
+        "id": "hide",
+        "group": "action",
+        "text": {
+          "en": "Make a DC 15 Dexterity (Stealth) check while you are Heavily Obscured or behind Three-Quarters or Total Cover and out of every enemy’s line of sight. On a success, you are Invisible while hidden, and your total is the DC to find you.",
+          "de": "Führe einen SG-15-Geschicklichkeitswurf (Heimlichkeit) aus, während du komplett verschleiert bist oder dich hinter Dreivierteldeckung oder vollständiger Deckung und außerhalb der Sichtlinie aller Gegner befindest. Bei einem Erfolg bist du unsichtbar, solange du versteckt bist, und dein Ergebnis ist der SG, um dich aufzuspüren."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:influence": {
+    "actions": [
+      {
+        "id": "influence",
+        "group": "action",
+        "text": {
+          "en": "Urge a monster to do something. If it is hesitant, make a Charisma check (Deception, Intimidation, Performance, or Persuasion) or a Wisdom (Animal Handling) check against DC 15 or the monster’s Intelligence score, whichever is higher.",
+          "de": "Dränge ein Monster zu etwas. Ist es zögerlich, führst du einen Charismawurf (Auftreten, Einschüchtern, Täuschen oder Überzeugen) oder einen Weisheitswurf (Mit Tieren umgehen) gegen SG 15 oder den Intelligenzwert des Monsters aus, je nachdem, welcher Wert höher ist."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:magic": {
+    "actions": [
+      {
+        "id": "magic",
+        "group": "action",
+        "text": {
+          "en": "Cast a spell with a casting time of an action, or use a feature or magic item that requires a Magic action.",
+          "de": "Wirke einen Zauber mit dem Zeitaufwand von einer Aktion, oder verwende ein Merkmal oder einen magischen Gegenstand, für den eine magische Aktion erforderlich ist."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:opportunity-attacks": {
+    "actions": [
+      {
+        "id": "opportunity-attack",
+        "label": {
+          "en": "Opportunity Attack",
+          "de": "Gelegenheitsangriff"
+        },
+        "group": "reaction",
+        "text": {
+          "en": "When a creature that you can see leaves your reach, make one melee attack against it with a weapon or an Unarmed Strike, right before it leaves.",
+          "de": "Wenn eine Kreatur, die du sehen kannst, deine Reichweite verlässt, führst du unmittelbar davor einen Nahkampfangriff mit einer Waffe oder einen waffenlosen Angriff gegen sie aus."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:ready": {
+    "actions": [
+      {
+        "id": "ready",
+        "group": "action",
+        "text": {
+          "en": "Choose a trigger you can perceive and an action or a move up to your Speed. When the trigger occurs before the start of your next turn, you can take your Reaction to do it. A readied spell requires Concentration.",
+          "de": "Wähle einen wahrnehmbaren Auslöser und eine Aktion oder eine Bewegung bis zu deiner Bewegungsrate. Tritt der Auslöser vor Beginn deines nächsten Zugs ein, kannst du dies mit deiner Reaktion ausführen. Ein vorbereiteter Zauber erfordert Konzentration."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:search": {
+    "actions": [
+      {
+        "id": "search",
+        "group": "action",
+        "text": {
+          "en": "Make a Wisdom check to discern something that isn’t obvious: Insight for a state of mind, Medicine for an ailment, Perception for something concealed, Survival for tracks or food.",
+          "de": "Führe einen Weisheitswurf aus, um etwas zu bemerken, was nicht offenkundig ist: Motiv erkennen für den Geisteszustand, Heilkunde für Krankheiten, Wahrnehmung für Verborgenes, Überlebenskunst für Spuren oder Nahrung."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:study": {
+    "actions": [
+      {
+        "id": "study",
+        "group": "action",
+        "text": {
+          "en": "Make an Intelligence check (Arcana, History, Investigation, Nature, or Religion) to recall or find an important piece of information in your memory, a book, a clue, or another source.",
+          "de": "Führe einen Intelligenzwurf (Arkane Kunde, Geschichte, Nachforschungen, Naturkunde oder Religion) aus, um aus deiner Erinnerung, einem Buch, einem Hinweis oder einer anderen Quelle eine wichtige Information zu gewinnen."
+        }
+      }
+    ]
+  },
+  "dnd-2024:rule:unarmed-strike": {
+    "actions": [
+      {
+        "id": "strike",
+        "label": {
+          "en": "Unarmed Strike",
+          "de": "Waffenloser Angriff"
+        },
+        "group": "action",
+        "text": {
+          "en": "Melee attack with your body against a target within 5 ft. On a hit, it deals Bludgeoning damage equal to 1 plus your Strength modifier.",
+          "de": "Nahkampfangriff mit deinem Körper gegen ein Ziel im Abstand von bis zu 5 Fuß. Bei einem Treffer bewirkt er Wuchtschaden in Höhe von 1 plus deinem Stärkemodifikator."
+        },
+        "strike": "attack"
+      },
+      {
+        "id": "grapple",
+        "label": {
+          "en": "Grapple",
+          "de": "Packen"
+        },
+        "group": "action",
+        "text": {
+          "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice) or is Grappled. You need a free hand. The same DC applies to escape attempts.",
+          "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder es wird gepackt. Du brauchst eine freie Hand. Der SG gilt auch für Befreiungsversuche."
+        },
+        "strike": "save"
+      },
+      {
+        "id": "shove",
+        "label": {
+          "en": "Shove",
+          "de": "Stoßen"
+        },
+        "group": "action",
+        "text": {
+          "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice), or you push it 5 ft. away or knock it Prone.",
+          "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder du stößt es 5 Fuß weit weg oder stößt es um, sodass es liegt."
+        },
+        "strike": "save"
+      }
+    ]
+  },
+  "dnd-2024:rule:utilize": {
+    "actions": [
+      {
+        "id": "utilize",
+        "group": "action",
+        "text": {
+          "en": "Use an object that requires an action for its use.",
+          "de": "Verwende einen Gegenstand, für dessen Verwendung eine Aktion erforderlich ist."
+        }
+      }
+    ]
+  },
+  "dnd-2024:species:dragonborn": {
+    "actions": [
+      {
+        "id": "breath-weapon",
+        "label": {
+          "en": "Breath Weapon",
+          "de": "Odemwaffe"
+        },
+        "group": "action",
+        "text": {
+          "en": "Replace one attack of your Attack action with a 15 ft. Cone or a 30 ft. Line that is 5 ft. wide. Creatures there make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus) and take 1d10 damage of your ancestry’s type, half on a success; 2d10 at level 5, 3d10 at 11, 4d10 at 17.",
+          "de": "Ersetze einen Angriff deiner Angriffsaktion durch einen Kegel von 15 Fuß oder eine 30 Fuß lange und 5 Fuß breite Linie. Kreaturen darin führen einen Geschicklichkeitsrettungswurf (SG 8 plus dein Konstitutionsmodifikator plus dein Übungsbonus) aus und erleiden 1W10 Schaden der Art deiner Abstammung, bei einem Erfolg die Hälfte; 2W10 ab der 5. Stufe, 3W10 ab der 11., 4W10 ab der 17."
+        },
+        "resource": "breathWeapon"
+      },
+      {
+        "id": "draconic-flight",
+        "label": {
+          "en": "Draconic Flight",
+          "de": "Drakonischer Flug"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Sprout spectral wings for 10 minutes, until you retract them or are Incapacitated. You have a Fly Speed equal to your Speed.",
+          "de": "Lass dir zehn Minuten lang geisterhafte Flügel wachsen, bis du sie verwirfst oder kampfunfähig wirst. Du hast eine Flugbewegungsrate in Höhe deiner Bewegungsrate."
+        },
+        "resource": "draconicFlight",
+        "from": 5
+      }
+    ],
+    "uses": [
+      {
+        "resource": "breathWeapon",
+        "max": {
+          "kind": "value",
+          "value": "proficiencyBonus"
+        },
+        "recharge": "long-rest"
+      },
+      {
+        "resource": "draconicFlight",
+        "max": {
+          "kind": "steps",
+          "steps": [
+            {
+              "at": 5,
+              "amount": 1
+            }
+          ]
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:species:dwarf": {
+    "actions": [
+      {
+        "id": "stonecunning",
+        "label": {
+          "en": "Stonecunning",
+          "de": "Steingespür"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "For 10 minutes, you have Tremorsense with a range of 60 ft. while you are on or touching a stone surface.",
+          "de": "Zehn Minuten lang hast du Erschütterungssinn mit einer Reichweite von 60 Fuß, solange du dich auf einer steinernen Oberfläche befindest oder eine berührst."
+        },
+        "resource": "stonecunning"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "stonecunning",
+        "max": {
+          "kind": "value",
+          "value": "proficiencyBonus"
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:species:elf": {
+    "actions": [
+      {
+        "id": "faerie-fire",
+        "label": {
+          "en": "Faerie Fire",
+          "de": "Feenfeuer"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Faerie Fire without expending a spell slot.",
+          "de": "Wirke Feenfeuer, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "elvenLineage3",
+        "from": 3,
+        "option": {
+          "choice": "lineage",
+          "option": "drow"
+        }
+      },
+      {
+        "id": "darkness",
+        "label": {
+          "en": "Darkness",
+          "de": "Dunkelheit"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Darkness without expending a spell slot.",
+          "de": "Wirke Dunkelheit, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "elvenLineage5",
+        "from": 5,
+        "option": {
+          "choice": "lineage",
+          "option": "drow"
+        }
+      },
+      {
+        "id": "detect-magic",
+        "label": {
+          "en": "Detect Magic",
+          "de": "Magie entdecken"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Detect Magic without expending a spell slot.",
+          "de": "Wirke Magie entdecken, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "elvenLineage3",
+        "from": 3,
+        "option": {
+          "choice": "lineage",
+          "option": "high-elf"
+        }
+      },
+      {
+        "id": "misty-step",
+        "label": {
+          "en": "Misty Step",
+          "de": "Nebelschritt"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Cast Misty Step without expending a spell slot.",
+          "de": "Wirke Nebelschritt, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "elvenLineage5",
+        "from": 5,
+        "option": {
+          "choice": "lineage",
+          "option": "high-elf"
+        }
+      },
+      {
+        "id": "longstrider",
+        "label": {
+          "en": "Longstrider",
+          "de": "Lange Schritte"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Longstrider without expending a spell slot.",
+          "de": "Wirke Lange Schritte, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "elvenLineage3",
+        "from": 3,
+        "option": {
+          "choice": "lineage",
+          "option": "wood-elf"
+        }
+      },
+      {
+        "id": "pass-without-trace",
+        "label": {
+          "en": "Pass without Trace",
+          "de": "Spurloses Gehen"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Pass without Trace without expending a spell slot.",
+          "de": "Wirke Spurloses Gehen, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "elvenLineage5",
+        "from": 5,
+        "option": {
+          "choice": "lineage",
+          "option": "wood-elf"
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "elvenLineage3",
+        "max": {
+          "kind": "steps",
+          "steps": [
+            {
+              "at": 3,
+              "amount": 1
+            }
+          ]
+        },
+        "recharge": "long-rest"
+      },
+      {
+        "resource": "elvenLineage5",
+        "max": {
+          "kind": "steps",
+          "steps": [
+            {
+              "at": 5,
+              "amount": 1
+            }
+          ]
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:species:gnome": {
+    "actions": [
+      {
+        "id": "speak-with-animals",
+        "label": {
+          "en": "Speak with Animals",
+          "de": "Mit Tieren sprechen"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Speak with Animals without expending a spell slot.",
+          "de": "Wirke Mit Tieren sprechen, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "forestGnomeSpeakWithAnimals",
+        "option": {
+          "choice": "lineage",
+          "option": "forest-gnome"
+        }
+      },
+      {
+        "id": "activate-device",
+        "label": {
+          "en": "Activate Clockwork Device",
+          "de": "Uhrwerkgerät aktivieren"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Touch one of your clockwork devices to produce its effect. You build a device in 10 minutes with Prestidigitation; it lasts 8 hours, and you can have three at a time.",
+          "de": "Berühre eines deiner Uhrwerkgeräte, um seinen Effekt zu erzeugen. Du baust ein Gerät in zehn Minuten mit Taschenspielerei; es besteht acht Stunden, und du kannst drei gleichzeitig haben."
+        },
+        "option": {
+          "choice": "lineage",
+          "option": "rock-gnome"
+        }
+      },
+      {
+        "id": "dismantle-device",
+        "label": {
+          "en": "Dismantle Clockwork Device",
+          "de": "Uhrwerkgerät zerlegen"
+        },
+        "group": "action",
+        "text": {
+          "en": "As a Utilize action, dismantle one of your clockwork devices with a touch.",
+          "de": "Zerlege eines deiner Uhrwerkgeräte als Verwenden-Aktion mit einer Berührung."
+        },
+        "option": {
+          "choice": "lineage",
+          "option": "rock-gnome"
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "forestGnomeSpeakWithAnimals",
+        "max": {
+          "kind": "value",
+          "value": "proficiencyBonus"
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:species:goliath": {
+    "actions": [
+      {
+        "id": "clouds-jaunt",
+        "label": {
+          "en": "Cloud’s Jaunt",
+          "de": "Wolkensprung"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Teleport up to 30 ft. to an unoccupied space you can see.",
+          "de": "Teleportiere dich bis zu 30 Fuß weit in einen freien Bereich, den du sehen kannst."
+        },
+        "resource": "giantAncestry",
+        "option": {
+          "choice": "giant-ancestry",
+          "option": "clouds-jaunt"
+        }
+      },
+      {
+        "id": "fires-burn",
+        "label": {
+          "en": "Fire’s Burn",
+          "de": "Feuersbrunst"
+        },
+        "text": {
+          "en": "When you hit a target with an attack roll and deal damage to it, deal an extra 1d10 Fire damage.",
+          "de": "Wenn du ein Ziel mit einem Angriffswurf triffst und ihm Schaden zufügst, fügst du ihm zusätzlich 1W10 Feuerschaden zu."
+        },
+        "resource": "giantAncestry",
+        "option": {
+          "choice": "giant-ancestry",
+          "option": "fires-burn"
+        }
+      },
+      {
+        "id": "frosts-chill",
+        "label": {
+          "en": "Frost’s Chill",
+          "de": "Eiseskälte"
+        },
+        "text": {
+          "en": "When you hit a target with an attack roll and deal damage to it, deal an extra 1d6 Cold damage and reduce its Speed by 10 ft. until the start of your next turn.",
+          "de": "Wenn du ein Ziel mit einem Angriffswurf triffst und ihm Schaden zufügst, fügst du ihm zusätzlich 1W6 Kälteschaden zu und verringerst seine Bewegungsrate bis zum Beginn deines nächsten Zugs um 10 Fuß."
+        },
+        "resource": "giantAncestry",
+        "option": {
+          "choice": "giant-ancestry",
+          "option": "frosts-chill"
+        }
+      },
+      {
+        "id": "hills-tumble",
+        "label": {
+          "en": "Hill’s Tumble",
+          "de": "Hügelsturz"
+        },
+        "text": {
+          "en": "When you hit a Large or smaller creature with an attack roll and deal damage to it, give it the Prone condition.",
+          "de": "Wenn du eine höchstens große Kreatur mit einem Angriffswurf triffst und ihr Schaden zufügst, stößt du sie um."
+        },
+        "resource": "giantAncestry",
+        "option": {
+          "choice": "giant-ancestry",
+          "option": "hills-tumble"
+        }
+      },
+      {
+        "id": "stones-endurance",
+        "label": {
+          "en": "Stone’s Endurance",
+          "de": "Felsenfestigkeit"
+        },
+        "group": "reaction",
+        "text": {
+          "en": "When you take damage, reduce it by 1d12 plus your Constitution modifier.",
+          "de": "Wenn du Schaden erleidest, verringerst du ihn um 1W12 plus deinen Konstitutionsmodifikator."
+        },
+        "resource": "giantAncestry",
+        "option": {
+          "choice": "giant-ancestry",
+          "option": "stones-endurance"
+        }
+      },
+      {
+        "id": "storms-thunder",
+        "label": {
+          "en": "Storm’s Thunder",
+          "de": "Sturmdonner"
+        },
+        "group": "reaction",
+        "text": {
+          "en": "When a creature within 60 ft. of you deals damage to you, deal 1d8 Thunder damage to it.",
+          "de": "Wenn dir eine Kreatur im Abstand von bis zu 60 Fuß von dir Schaden zufügt, fügst du ihr 1W8 Schallschaden zu."
+        },
+        "resource": "giantAncestry",
+        "option": {
+          "choice": "giant-ancestry",
+          "option": "storms-thunder"
+        }
+      },
+      {
+        "id": "large-form",
+        "label": {
+          "en": "Large Form",
+          "de": "Große Gestalt"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "If you have enough space, become Large for 10 minutes or until you end it. You have Advantage on Strength checks, and your Speed increases by 10 ft.",
+          "de": "Werde bei genügend Platz zehn Minuten lang oder bis du es beendest groß. Du bist bei Stärkewürfen im Vorteil, und deine Bewegungsrate ist um 10 Fuß erhöht."
+        },
+        "resource": "largeForm",
+        "from": 5
+      }
+    ],
+    "uses": [
+      {
+        "resource": "giantAncestry",
+        "max": {
+          "kind": "value",
+          "value": "proficiencyBonus"
+        },
+        "recharge": "long-rest"
+      },
+      {
+        "resource": "largeForm",
+        "max": {
+          "kind": "steps",
+          "steps": [
+            {
+              "at": 5,
+              "amount": 1
+            }
+          ]
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:species:orc": {
+    "actions": [
+      {
+        "id": "adrenaline-rush",
+        "label": {
+          "en": "Adrenaline Rush",
+          "de": "Adrenalinrausch"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "Take the Dash action and gain Temporary Hit Points equal to your Proficiency Bonus.",
+          "de": "Führe die Spurt-Aktion aus und erhalte temporäre Trefferpunkte in Höhe deines Übungsbonus."
+        },
+        "resource": "adrenalineRush"
+      },
+      {
+        "id": "relentless-endurance",
+        "label": {
+          "en": "Relentless Endurance",
+          "de": "Durchhaltevermögen"
+        },
+        "text": {
+          "en": "When you are reduced to 0 Hit Points but not killed outright, drop to 1 Hit Point instead.",
+          "de": "Wenn deine Trefferpunkte auf 0 sinken, du aber nicht direkt stirbst, behältst du stattdessen 1 Trefferpunkt."
+        },
+        "resource": "relentlessEndurance"
+      }
+    ],
+    "uses": [
+      {
+        "resource": "adrenalineRush",
+        "max": {
+          "kind": "value",
+          "value": "proficiencyBonus"
+        },
+        "recharge": "short-rest"
+      },
+      {
+        "resource": "relentlessEndurance",
+        "max": {
+          "kind": "fixed",
+          "amount": 1
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:species:tiefling": {
+    "actions": [
+      {
+        "id": "ray-of-sickness",
+        "label": {
+          "en": "Ray of Sickness",
+          "de": "Strahl der Übelkeit"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Ray of Sickness without expending a spell slot.",
+          "de": "Wirke Strahl der Übelkeit, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "fiendishLegacy3",
+        "from": 3,
+        "option": {
+          "choice": "legacy",
+          "option": "abyssal"
+        }
+      },
+      {
+        "id": "hold-person",
+        "label": {
+          "en": "Hold Person",
+          "de": "Person festhalten"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Hold Person without expending a spell slot.",
+          "de": "Wirke Person festhalten, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "fiendishLegacy5",
+        "from": 5,
+        "option": {
+          "choice": "legacy",
+          "option": "abyssal"
+        }
+      },
+      {
+        "id": "false-life",
+        "label": {
+          "en": "False Life",
+          "de": "Falsches Leben"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast False Life without expending a spell slot.",
+          "de": "Wirke Falsches Leben, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "fiendishLegacy3",
+        "from": 3,
+        "option": {
+          "choice": "legacy",
+          "option": "chthonic"
+        }
+      },
+      {
+        "id": "ray-of-enfeeblement",
+        "label": {
+          "en": "Ray of Enfeeblement",
+          "de": "Schwächestrahl"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Ray of Enfeeblement without expending a spell slot.",
+          "de": "Wirke Schwächestrahl, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "fiendishLegacy5",
+        "from": 5,
+        "option": {
+          "choice": "legacy",
+          "option": "chthonic"
+        }
+      },
+      {
+        "id": "hellish-rebuke",
+        "label": {
+          "en": "Hellish Rebuke",
+          "de": "Höllischer Tadel"
+        },
+        "group": "reaction",
+        "text": {
+          "en": "Cast Hellish Rebuke without expending a spell slot.",
+          "de": "Wirke Höllischer Tadel, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "fiendishLegacy3",
+        "from": 3,
+        "option": {
+          "choice": "legacy",
+          "option": "infernal"
+        }
+      },
+      {
+        "id": "darkness",
+        "label": {
+          "en": "Darkness",
+          "de": "Dunkelheit"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Darkness without expending a spell slot.",
+          "de": "Wirke Dunkelheit, ohne einen Zauberplatz zu verbrauchen."
+        },
+        "resource": "fiendishLegacy5",
+        "from": 5,
+        "option": {
+          "choice": "legacy",
+          "option": "infernal"
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "fiendishLegacy3",
+        "max": {
+          "kind": "steps",
+          "steps": [
+            {
+              "at": 3,
+              "amount": 1
+            }
+          ]
+        },
+        "recharge": "long-rest"
+      },
+      {
+        "resource": "fiendishLegacy5",
+        "max": {
+          "kind": "steps",
+          "steps": [
+            {
+              "at": 5,
+              "amount": 1
+            }
+          ]
+        },
+        "recharge": "long-rest"
+      }
+    ]
+  }
+}

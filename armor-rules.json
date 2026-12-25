@@ -79,6 +79,7 @@
       ],
       "ability": "dex",
       "die": "martialArtsDie",
+      "unarmed": true,
       "while": {
         "armor": ["none"],
         "shield": false

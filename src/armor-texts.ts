@@ -21,6 +21,7 @@ type ArmorTexts = {
   withShield: string;
   withoutShield: string;
   only: (condition: string) => string;
+  unavailable: string;
 };
 
 const texts: Record<'en' | 'de', ArmorTexts> = {
@@ -48,6 +49,7 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
     withShield: 'with a shield',
     withoutShield: 'without a shield',
     only: (condition) => `only ${condition}`,
+    unavailable: 'Not available',
   },
   de: {
     marks: {
@@ -73,6 +75,7 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
     withShield: 'mit Schild',
     withoutShield: 'ohne Schild',
     only: (condition) => `nur ${condition}`,
+    unavailable: 'Nicht verfügbar',
   },
 };
 
