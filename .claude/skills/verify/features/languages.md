@@ -287,7 +287,7 @@ level-up
 goto hit-points
 choose "Hit Points" "Average (6)"
 goto features
-choose "Weapon Mastery" "Longsword"
+choose "Weapon Mastery (Level 4)" "Longsword"
 choose "Feat" "Shell Speaker"
 goto features
 answer "count: 1" "Shell Speaker adds 1"

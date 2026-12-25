@@ -62,13 +62,17 @@ export function inactiveFeatures(
   entries: readonly ActiveEntry[],
   worn: WornArmor,
 ): { entry: Entry; conditions: WornCondition[] }[] {
-  const state = wornState(worn);
   return entries.flatMap((active) => {
-    const conditions = rulesInUse(active)
-      .filter((rule) => !isMet(rule.while, state))
-      .map((rule) => rule.while);
+    const conditions = unmetConditions(active, worn);
     return conditions.length > 0 ? [{ entry: active.entry, conditions }] : [];
   });
+}
+
+export function unmetConditions(active: ActiveEntry, worn: WornArmor): WornCondition[] {
+  const state = wornState(worn);
+  return rulesInUse(active)
+    .filter((rule) => !isMet(rule.while, state))
+    .map((rule) => rule.while);
 }
 
 export function armorClass(entries: readonly ActiveEntry[], worn: WornArmor, values: Record<string, number>): number {

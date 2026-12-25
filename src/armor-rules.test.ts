@@ -124,6 +124,29 @@ describe('armor rules', () => {
     expect(sheetOf({ classId: 'barbarian', level: 5, wear: ['chain-mail'] }, [fromPack]).speed).toBe(30);
   });
 
+  it.each([
+    { name: 'without unarmed takes it from the table', slug: 'monk-martial-arts', unarmed: undefined, damage: '1d6+3' },
+    { name: 'with unarmed false wins', slug: 'monk-martial-arts', unarmed: false, damage: '3' },
+    { name: 'of an unknown entry stays without it', slug: 'glass-arts', unarmed: undefined, damage: '3' },
+    { name: 'of an unknown entry can have it', slug: 'glass-arts', unarmed: true, damage: '1d6+3' },
+  ])('for the weapons of a pack $name', ({ slug, unarmed, damage }) => {
+    const style = {
+      kind: 'weapon-style',
+      weapons: [{ category: 'simple', range: 'melee' }],
+      ability: 'dex',
+      die: 'martialArtsDie',
+      while: { armor: ['none'], shield: false },
+      ...(unarmed === undefined ? {} : { unarmed }),
+    };
+    const martialArts = entryOf('dnd-2024:feature:monk-martial-arts');
+    const silenced: Entry = { ...martialArts, data: { ...martialArts.data, armorRules: [] } };
+    const fromPack: Entry = { ...martialArts, id: `dnd-2024:feature:${slug}`, data: { armorRules: [style] } };
+
+    const { roll } = sheetOf({ classId: 'monk', owned: [`feature:${slug}`] }, [silenced, fromPack]);
+
+    expect(roll('unarmed-strike').damage![0]!.text).toBe(`${damage} bludgeoning`);
+  });
+
   it('let an entry with an empty list win over the table', () => {
     const emptied: Entry = { ...entryOf(unarmoredDefense), data: { armorRules: [] } };
 

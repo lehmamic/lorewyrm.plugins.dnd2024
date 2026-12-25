@@ -16,7 +16,7 @@ Run the first four before you open a pull request.
 
 `src/pack-references.test.ts` and `src/print-layout.test.ts` compare the references with what the plugin returns for the characters in `src/test/known.ts`. Entry types are filters that content packs can extend, so a wrong type in the equipment step of a workflow is not found.
 
-`npx lorewyrm plugin test`, `plugin release`, and `plugin dev` fail with `Unknown entry`, and `inspect` reports failed golden cases: the CLI does not give the entries of `compendium/` to these checks. `npm run snapshots` writes the snapshots of a new version instead.
+`npx lorewyrm plugin test .` and `inspect` run the golden cases with the entries of `compendium/`. `npm run snapshots` writes the snapshots of a new version.
 
 Run `npm run build` before you upload `dist/`. The SRD pack is generated, so a build with `npx lorewyrm` alone leaves it out or keeps an old one.
 
@@ -45,5 +45,6 @@ The unit tests read `dist/`. After a change, run `npm run build` before you call
 - The log of the repository is public. Never print the output of an upload without the filter in `tools/release/`.
 - `api` in `manifest.json` is the API version that the plugin needs from the server. A newer `@lorewyrm/plugin-api` package alone is no reason to raise it.
 - Armor rules are in `armor-rules.json` and in the entries. Change both.
+- Actions and limited uses of the SRD are only in `action-rules.json`. SRD entries do not repeat them.
 - No comments in code unless they are needed.
 - A commit message is one line in lower case.

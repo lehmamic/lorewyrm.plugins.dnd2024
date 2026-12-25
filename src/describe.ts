@@ -8,8 +8,10 @@ import type {
   RollDescriptionRequest,
 } from '@lorewyrm/plugin-api';
 
-import { armorTexts, withinLimit } from './armor-texts';
-import { proficiencyFactor } from './character';
+import { offeredActions } from './action-rules';
+import { armorTexts, conditionText, withinLimit } from './armor-texts';
+import { type ActiveEntry, proficiencyFactor } from './character';
+import { entryRolls } from './entry-rolls';
 import {
   type D20Expression,
   d20Expression,
@@ -21,10 +23,13 @@ import {
   rollContext,
   weaponOf,
 } from './expressions';
-import { camelCase, type CharacterSheet, isSaveProficient, sheetForSpell, skillId } from './stats';
-import { type Ability, abilityKeys, skills, textsFor } from './tables';
+import { isItem } from './inventory';
+import { optionTexts } from './option-texts';
+import { camelCase, type CharacterSheet, isSaveProficient, skillId } from './stats';
+import { type Ability, abilityKeys, ruleEntryIds, skills, textsFor } from './tables';
+import { unarmedAttacks, unarmedSave } from './unarmed-strike';
 import { weaponNotes } from './weapon-notes';
-import { untrainedArmor } from './worn-armor';
+import { unmetConditions, untrainedArmor } from './worn-armor';
 
 type Describer = { host: HostApiV1; context: RollContext; texts: ReturnType<typeof textsFor> };
 
@@ -44,8 +49,12 @@ function circumstanceOf(
     return undefined;
   }
   const texts = armorTexts(host.locale);
-  const reasons = hindrances.map(({ kind, armor }) => texts.reasons[kind](host.localize(armor.entry.name)));
-  return { tone, ...texts.marks[tone], reason: withinLimit(reasons.join('; ')) };
+  const reasons = hindrances.map((hindrance) =>
+    hindrance.kind === 'condition'
+      ? conditionText(hindrance.condition, host.locale)
+      : texts.reasons[hindrance.kind](host.localize(hindrance.armor.entry.name)),
+  );
+  return { tone, ...texts.marks[tone], reason: withinLimit([...new Set(reasons)].join('; ')) };
 }
 
 function d20Roll(describer: Describer, expression: D20Expression) {
@@ -57,7 +66,9 @@ function d20Roll(describer: Describer, expression: D20Expression) {
 
 function describeDamage(roll: DamageRoll, describer: Describer, weapon?: string): RollDescription {
   const expression = damageExpression(roll, describer.context, weapon);
+  const isFlat = expression.sides === 1;
   const dice = `${expression.count}d${expression.sides}${formatModifier(expression.modifier)}`;
+  const amount = isFlat ? `${Math.max(0, expression.count + expression.modifier)}` : dice;
   const damageType = roll.damageType ? (describer.texts.damageTypes[roll.damageType] ?? roll.damageType) : undefined;
   return {
     id: roll.id ?? roll.type,
@@ -66,11 +77,11 @@ function describeDamage(roll: DamageRoll, describer: Describer, weapon?: string)
     dice,
     modifier: expression.modifier,
     ...(damageType ? { damageType } : {}),
-    text: damageType ? `${dice} ${damageType}` : dice,
+    text: damageType ? `${amount} ${damageType}` : amount,
   };
 }
 
-function skillName(describer: Describer, id: string) {
+function entryName(describer: Describer, id: string) {
   const entry = describer.host.entries.get<Entry>(id);
   return entry ? describer.host.localize(entry.name) : id.split(':').pop()!;
 }
@@ -105,7 +116,7 @@ function describeRoll(roll: Roll, describer: Describer): RollDescription {
     };
   }
 
-  const skill = roll.type === 'check' && roll.skill ? ` (${skillName(describer, roll.skill)})` : '';
+  const skill = roll.type === 'check' && roll.skill ? ` (${entryName(describer, roll.skill)})` : '';
   if (expression.difficulty !== undefined) {
     return {
       ...base,
@@ -155,6 +166,33 @@ function spellCircumstance(sheet: CharacterSheet, host: HostApiV1): RollCircumst
   return armor && circumstanceOf(host, { tone: 'impossible', hindrances: [{ kind: 'no-training', armor }] });
 }
 
+function isFirstActionForAnyArmor(sheet: CharacterSheet, { entry }: ActiveEntry): boolean {
+  return offeredActions(sheet).find(({ active }) => active.entry.id === entry.id)?.rule.anyArmor === true;
+}
+
+function blockedCircumstance(
+  sheet: CharacterSheet,
+  active: ActiveEntry,
+  host: HostApiV1,
+): RollCircumstance | undefined {
+  const unmet = isItem(active.entry) || active.entry.type === 'spell' ? [] : unmetConditions(active, sheet.worn);
+  if (unmet.length === 0 || isFirstActionForAnyArmor(sheet, active)) {
+    return undefined;
+  }
+  const hindrances = unmet.map((condition) => ({ kind: 'condition' as const, condition }));
+  return circumstanceOf(host, { tone: 'impossible', hindrances });
+}
+
+function unarmedStrikeRolls(sheet: CharacterSheet, describer: Describer): RollDescription[] {
+  const { texts, host } = describer;
+  const label = entryName(describer, ruleEntryIds.unarmedStrike);
+  const attacks = unarmedAttacks(sheet).map((roll) => ({ ...describeRoll(roll, describer), label }));
+  const { id, type, difficulty } = unarmedSave(sheet);
+  const stat = `${texts.abilities.str.abbreviation} ${optionTexts(host.locale).or} ${texts.abilities.dex.abbreviation}`;
+  const save = { id, type, label, stat, difficulty, text: `${texts.difficultyClass} ${difficulty} ${stat}` };
+  return [...attacks, save];
+}
+
 function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescription[] {
   const { texts, host } = describer;
   const values = sheet.values;
@@ -189,7 +227,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
       ownRoll(describer, {
         id: `skill-${slug}`,
         type: 'check',
-        label: skillName(describer, skillId(slug)),
+        label: entryName(describer, skillId(slug)),
         ability,
         modifier: values[`skill.${camelCase(slug)}`]!,
         proficiency: skillProficiency(sheet, slug),
@@ -197,28 +235,22 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
       }),
     );
   }
+  rolls.push(...unarmedStrikeRolls(sheet, describer));
   const ofSpells = spellCircumstance(sheet, host);
-  for (const active of sheet.entries) {
+  for (const { active, sheet: ownSheet, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;
-    if (!entry.rolls || (entry.type === 'weapon' && !active.equipped)) {
-      continue;
-    }
-    const ownSheet = entry.type === 'spell' ? sheetForSpell(sheet, active) : sheet;
-    if (!ownSheet) {
-      continue;
-    }
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };
-    const slug = entry.id.split(':').pop()!;
     const hasMastery = active.sources.some(({ role }) => role === 'mastery');
     const notes = entry.type === 'weapon' ? weaponNotes(entry, hasMastery, host) : '';
-    for (const roll of entry.rolls) {
+    const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host);
+    for (const { id, roll } of own) {
       const described = describeRoll(roll, entryDescriber);
       rolls.push({
         ...described,
-        id: `${slug}-${roll.id}`,
+        id,
         entry: entry.id,
         label: described.label ?? host.localize(entry.name),
-        ...(entry.type === 'spell' && ofSpells ? { circumstance: ofSpells } : {}),
+        ...(circumstance ? { circumstance } : {}),
         ...(notes && roll.type === 'attack' ? { notes } : {}),
       });
     }

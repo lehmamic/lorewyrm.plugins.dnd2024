@@ -1,0 +1,29 @@
+import type { Roll } from '@lorewyrm/plugin-api';
+
+import type { ActiveEntry } from './character';
+import { type CharacterSheet, sheetForSpell } from './stats';
+
+export type EntryRolls = {
+  active: ActiveEntry;
+  sheet: CharacterSheet;
+  rolls: { id: string; roll: Roll }[];
+};
+
+export function slugOf(entryId: string): string {
+  return entryId.split(':').pop()!;
+}
+
+export function entryRolls(sheet: CharacterSheet): EntryRolls[] {
+  return sheet.entries.flatMap((active) => {
+    const { entry } = active;
+    if (!entry.rolls || (entry.type === 'weapon' && !active.equipped)) {
+      return [];
+    }
+    const ownSheet = entry.type === 'spell' ? sheetForSpell(sheet, active) : sheet;
+    if (!ownSheet) {
+      return [];
+    }
+    const rolls = entry.rolls.map((roll) => ({ id: `${slugOf(entry.id)}-${roll.id}`, roll }));
+    return [{ active, sheet: ownSheet, rolls }];
+  });
+}

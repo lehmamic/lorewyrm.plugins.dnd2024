@@ -27,6 +27,10 @@
   },
   "allOf": [
     {
+      "if": { "not": { "required": ["type"], "properties": { "type": { "const": "monster" } } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/ActionData" } } }
+    },
+    {
       "if": { "required": ["type"], "properties": { "type": { "const": "class" } } },
       "then": { "properties": { "data": { "$ref": "#/$defs/ClassData" } }, "required": ["data"] }
     },
@@ -169,6 +173,15 @@
         "category": {
           "description": "The weapon category, which is compared with the weapon proficiencies.",
           "type": "string"
+        },
+        "unarmed": {
+          "description": "The roll is one of the Unarmed Strike: the rules of an armor rule with unarmed count.",
+          "type": "boolean"
+        },
+        "requires": {
+          "description": "The roll is possible only while the character wears what all these conditions ask.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/WornCondition" }
         }
       }
     },
@@ -247,7 +260,7 @@
           "$ref": "#/$defs/Prerequisite"
         },
         "change": {
-          "description": "When the pick may be changed: level (with a new level), long-rest, short-rest (short or long), turn, or new-picks (when the same entry gives further picks). The plugin reads only long-rest, to say that a species option can replace its entry."
+          "description": "When the pick may be changed: level (with a new level), long-rest, short-rest (short or long), turn, or new-picks (when the same entry gives further picks). The plugin reads only long-rest: to say that a species option can replace its entry, and to let a weapon mastery be changed after a Long Rest."
         },
         "lacksRole": {
           "description": "Not read by the plugin. Entries that the character has with this role cannot be picked."
@@ -346,12 +359,131 @@
                 }
               },
               "ability": { "$ref": "#/$defs/Ability" },
-              "die": { "description": "The derived value that holds the sides of the damage die.", "type": "string" }
+              "die": { "description": "The derived value that holds the sides of the damage die.", "type": "string" },
+              "unarmed": {
+                "description": "The ability and the die also count for the Unarmed Strike. Without it, what armor-rules.json says for the id of the entry counts.",
+                "type": "boolean"
+              }
             },
             "required": ["weapons", "ability", "die"]
           }
         }
       ]
+    },
+    "ActionRule": {
+      "type": "object",
+      "properties": {
+        "id": { "description": "Unique within the entry.", "type": "string", "minLength": 1 },
+        "label": { "description": "Without it, the name of the entry. At most 300 characters.", "$ref": "#/$defs/LocalizedText" },
+        "group": { "description": "Without it, the action is under Other.", "enum": ["action", "bonus-action", "reaction"] },
+        "text": { "description": "At most 1000 characters.", "$ref": "#/$defs/LocalizedText" },
+        "resource": {
+          "description": "The resource whose uses the action spends. An action with a key that the app does not allow is not read.",
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$",
+          "maxLength": 64
+        },
+        "strike": {
+          "description": "Shows the attack or the save of the Unarmed Strike.",
+          "enum": ["attack", "save"]
+        },
+        "weaponProperty": {
+          "description": "Read only for the general actions: the action is there while a weapon with this property is equipped.",
+          "type": "string",
+          "minLength": 1
+        },
+        "from": { "description": "The level from which the character has the action.", "type": "integer" },
+        "option": {
+          "description": "The action is there only when this option of a choice of the entry is picked.",
+          "type": "object",
+          "properties": {
+            "choice": { "type": "string", "minLength": 1 },
+            "option": { "type": "string", "minLength": 1 }
+          },
+          "required": ["choice", "option"]
+        },
+        "anyArmor": {
+          "description": "The action is there in any armor, also when the armor rule of the entry is not met.",
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "text"]
+    },
+    "Maximum": {
+      "type": "object",
+      "properties": { "kind": { "enum": ["fixed", "value", "steps"] } },
+      "required": ["kind"],
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "fixed" } } },
+          "then": { "properties": { "amount": { "type": "integer" } }, "required": ["amount"] }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "value" } } },
+          "then": {
+            "properties": {
+              "value": { "description": "level, or a derived value such as proficiencyBonus or chaModifier.", "type": "string", "minLength": 1 },
+              "times": { "type": "integer" },
+              "min": { "type": "integer" }
+            },
+            "required": ["value"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "steps" } } },
+          "then": {
+            "properties": {
+              "steps": {
+                "description": "Sorted by level. The last step reached counts; before the first there are no uses.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": { "at": { "type": "integer" }, "amount": { "type": "integer" } },
+                  "required": ["at", "amount"]
+                }
+              }
+            },
+            "required": ["steps"]
+          }
+        }
+      ]
+    },
+    "UsesRule": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$",
+          "maxLength": 64
+        },
+        "max": { "$ref": "#/$defs/Maximum" },
+        "recharge": { "enum": ["short-rest", "long-rest"] },
+        "option": {
+          "description": "The entry gives the uses only when this option of a choice of the entry is picked.",
+          "type": "object",
+          "properties": {
+            "choice": { "type": "string", "minLength": 1 },
+            "option": { "type": "string", "minLength": 1 }
+          },
+          "required": ["choice", "option"]
+        }
+      },
+      "required": ["resource", "max", "recharge"]
+    },
+    "ActionData": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "description": "What the character can do with the entry. It replaces the actions that the plugin knows for the entry. Not for monsters, whose actions are the ones of the stat block.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ActionRule" }
+        },
+        "uses": {
+          "description": "Limited uses that the entry gives. It replaces the uses that the plugin knows for the entry.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/UsesRule" }
+        }
+      }
     },
     "SharedData": {
       "type": "object",

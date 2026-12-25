@@ -27,6 +27,7 @@ export const skills: Record<string, Ability> = {
 
 export const ruleEntryIds = {
   alert: `${systemId}:feat:alert`,
+  unarmedStrike: `${systemId}:rule:unarmed-strike`,
   common: `${systemId}:language:common`,
 } as const;
 

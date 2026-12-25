@@ -46,6 +46,27 @@ const rollData = (data: object) =>
 const invalid: [name: string, entry: Entry, path: string][] = [
   ['a class without a hit die', entry('class', { savingThrows: ['str'] }), '/data'],
   ['a class without data', entry('class'), ''],
+  ['an action without a text', entry('feature', { actions: [{ id: 'use' }] }), '/data/actions/0'],
+  [
+    'an unknown group of an action',
+    entry('feature', { actions: [{ id: 'use', group: 'free', text: { en: 'x' } }] }),
+    '/data/actions/0/group',
+  ],
+  [
+    'uses without the amount of their maximum',
+    entry('feature', { uses: [{ resource: 'glass', max: { kind: 'fixed' }, recharge: 'long-rest' }] }),
+    '/data/uses/0/max',
+  ],
+  [
+    'uses of a resource that is no key',
+    entry('feature', { uses: [{ resource: 'glass-uses', max: { kind: 'fixed', amount: 1 }, recharge: 'long-rest' }] }),
+    '/data/uses/0/resource',
+  ],
+  [
+    'an action with a resource of more than 64 characters',
+    entry('feature', { actions: [{ id: 'use', text: { en: 'x' }, resource: 'g'.repeat(65) }] }),
+    '/data/actions/0/resource',
+  ],
   [
     'an unknown ability of a class',
     entry('class', { ...classData, primaryAbilities: ['luck'] }),
@@ -158,6 +179,13 @@ const valid: [name: string, entry: Entry][] = [
 describe('the schema of the data of entries', () => {
   it('accepts every entry of the SRD', () => {
     expect(failuresOf(srdEntries)).toEqual([]);
+  });
+
+  it('accepts the actions and uses of action-rules.json', () => {
+    const table = Object.entries(read<Record<string, Entry['data']>>('action-rules.json'));
+
+    expect(table.length).toBeGreaterThan(0);
+    expect(failuresOf(table.map(([id, data]) => ({ ...entry('feature', data), id })))).toEqual([]);
   });
 
   it('accepts every entry of the sample content pack', () => {
