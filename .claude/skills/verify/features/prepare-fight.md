@@ -1,0 +1,63 @@
+# Prepare a fight
+
+A game master reads the stat block of a monster, rolls the dice of a weapon or spell, and sees how hard a fight is for the party.
+
+## Sub-features
+
+- `fight-statblock` shows armor class, hit points, scores and actions of a monster in both languages.
+- `fight-difficulty` rates a fight from the levels of the party and the XP of the monsters.
+- `fight-dice` rolls attack, save and damage of an entry.
+
+## How to get to it (user POV)
+
+- Compendium, a monster, a weapon or a spell. The dice are buttons.
+- `Encounters` of a campaign, then add monsters. The difficulty stands next to the list.
+- An own stat block starts as a copy of a monster.
+
+## Driving it with verify.mjs
+
+Preconditions: launched, nothing else.
+
+- **Stat block.** The proficiency bonus of challenge rating 1 is +2.
+
+```steps
+statblock "Dire Wolf"
+answer "Large Beast" "CR 1 · 200 XP" "AC: 14" "HP: 22 (3d10+6)" /CR: 1 .*PB \+2/ "Pack Tactics" "Bite"
+locale de
+statblock "Schreckenswolf"
+answer "HG 1 · 200 EP" "RK: 14" "TP: 22 (3W10+6)" "Rudeltaktik" "Biss"
+lacks "Pack Tactics"
+locale en
+```
+
+- **Difficulty.** Four characters of level 3 have a budget of 4 × 150, 225 and 400 XP. Each dire wolf is worth 200, a wolf 50.
+
+```steps
+encounter 3,3,3,3
+answer "trivial: 0 XP" "low 600, moderate 900, high 1600"
+encounter 3,3,3,3 "Dire Wolf*3"
+answer "low: 600 XP"
+encounter 3,3,3,3 "Dire Wolf*3" "Wolf"
+answer "moderate: 650 XP"
+encounter 3,3,3,3 "Dire Wolf*8"
+answer "high: 1600 XP"
+encounter 3,3,3,3 "Dire Wolf*8" "Wolf"
+answer "extreme: 1650 XP"
+```
+
+- **Dice.** Another seed gives other dice. A fireball rolls eight D6 and a success halves the damage.
+
+```steps
+roll "Longsword" seed=1
+answer /"sides":20/ /"sides":8/ /"type":"damage"/
+roll "Dire Wolf" seed=1
+answer /"sides":20/ /"sides":10/
+roll "Fireball" seed=1
+answer /("sides":6.*){8}/ /"onSuccess":"half"/
+```
+
+## Gotchas
+
+- A monster has the name of the current language. `Dire Wolf` is not found after `locale de`.
+- The dice of an entry have no character, so no modifier of a character is added. The fixed bonus of a monster is part of its dice. The numbers of a character are on its sheet, see [Wear armor and attack](wear-armor.md).
+- The seed makes a roll repeatable. The app takes a random one.

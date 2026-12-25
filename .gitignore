@@ -3,3 +3,4 @@ dist/
 /compendium/
 .venv/
 __pycache__/
+.verify/
