@@ -2247,7 +2247,7 @@
           "values": ["level", "hitPoints", "hitDice", "armorClass", "str", "dex", "con", "int", "wis", "cha"]
         }
       ],
-      "preview": ["vitals", "overview", "spellcasting", "ability-scores"]
+      "preview": ["vitals", "overview", "armor-hints", "spellcasting", "ability-scores"]
     },
     {
       "id": "level-up",
@@ -2310,7 +2310,7 @@
           "values": ["level", "hitPoints", "hitDice", "armorClass", "str", "dex", "con", "int", "wis", "cha"]
         }
       ],
-      "preview": ["vitals", "overview", "spellcasting"]
+      "preview": ["vitals", "overview", "armor-hints", "spellcasting"]
     },
     {
       "id": "change-choices",
@@ -2427,7 +2427,7 @@
           "values": ["level", "hitPoints", "hitDice", "armorClass", "str", "dex", "con", "int", "wis", "cha"]
         }
       ],
-      "preview": ["vitals", "overview", "spellcasting"]
+      "preview": ["vitals", "overview", "armor-hints", "spellcasting"]
     }
   ],
   "theme": {

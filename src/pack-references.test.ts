@@ -261,6 +261,12 @@ describe('the workflows', () => {
       expect(missing(fighter({ entries: offered ? [{ id: offered.id }] : [] }))).toEqual([]);
     },
   );
+
+  it.each(pack.workflows!)('show the hints about armor in the preview of $id', ({ preview = [] }) => {
+    const binds = preview.flatMap(fieldsOf).map(({ bind }) => bind);
+
+    expect(missingFrom(binds, ['texts.armorTraining', 'texts.armorStrength'])).toEqual([]);
+  });
 });
 
 describe('the entry views', () => {
