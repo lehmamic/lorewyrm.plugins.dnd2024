@@ -44,7 +44,7 @@ internal sealed class PluginEngine
     public Measurement Call(string operation, string input, int seed = 0, string locale = "en")
     {
         var engine = new Engine(options => options.MaxStatements(MaxStatements).LimitRecursion(MaxRecursionDepth));
-        // The server also makes a new string for each entry that the plugin reads, and it counts towards the limit.
+        // Why: the server also makes a new string for each entry that the plugin reads, and it counts towards the limit.
         engine.SetValue("__hostGetEntry", new Func<string, string?>(
             id => _entries.TryGetValue(id, out var entry) ? entry.GetRawText() : null));
         foreach (var script in _scripts)

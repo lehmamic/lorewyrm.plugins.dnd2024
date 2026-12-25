@@ -2146,8 +2146,8 @@
             "types": ["background"]
           },
           "description": {
-            "en": "The background raises ability scores and brings an origin feat and proficiencies.",
-            "de": "Der Hintergrund erhöht Attributswerte und bringt ein Herkunftstalent und Übungen mit."
+            "en": "The background raises ability scores and brings an origin feat and proficiencies. You also make the choices of its feat here.",
+            "de": "Der Hintergrund erhöht Attributswerte und bringt ein Herkunftstalent und Übungen mit. Auch die Wahlen dieses Talents triffst du hier."
           }
         },
         {
@@ -2212,8 +2212,8 @@
           },
           "kind": "choices",
           "description": {
-            "en": "Cantrips and spells of your class, your species and your feats.",
-            "de": "Zaubertricks und Zauber deiner Klasse, deiner Spezies und deiner Talente."
+            "en": "Cantrips and spells of your class and your species.",
+            "de": "Zaubertricks und Zauber deiner Klasse und deiner Spezies."
           },
           "hideEmpty": true
         },
@@ -2439,8 +2439,8 @@
             "types": ["background"]
           },
           "description": {
-            "en": "The background raises ability scores and brings an origin feat and proficiencies.",
-            "de": "Der Hintergrund erhöht Attributswerte und bringt ein Herkunftstalent und Übungen mit."
+            "en": "The background raises ability scores and brings an origin feat and proficiencies. You also make the choices of its feat here.",
+            "de": "Der Hintergrund erhöht Attributswerte und bringt ein Herkunftstalent und Übungen mit. Auch die Wahlen dieses Talents triffst du hier."
           }
         },
         {
@@ -2505,8 +2505,8 @@
           },
           "kind": "choices",
           "description": {
-            "en": "Cantrips and spells of your class, your species and your feats.",
-            "de": "Zaubertricks und Zauber deiner Klasse, deiner Spezies und deiner Talente."
+            "en": "Cantrips and spells of your class and your species.",
+            "de": "Zaubertricks und Zauber deiner Klasse und deiner Spezies."
           },
           "hideEmpty": true
         },

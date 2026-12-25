@@ -42,12 +42,12 @@ export function levelBefore(active: ActiveCharacter): ActiveCharacter {
 
 function newOffers(active: ActiveCharacter, step: LevelUpStep): OfferedChoice[] {
   const known = new Set(levelBefore(active).entries.flatMap(({ choices }) => choices.map(({ key }) => key)));
-  return offeredChoices(
-    active,
-    (offer) =>
-      (offer.step === 'spells') === (step === 'spells') &&
-      (!known.has(offer.key) || !active.character.choices[offer.key]),
-  );
+  const isOfSpells = (offer: Pick<OfferedChoice, 'step'>) => offer.step === 'spells';
+  return offeredChoices(active, {
+    isInStep: (offer) => isOfSpells(offer) === (step === 'spells'),
+    isShownTogether: () => true,
+    isOpen: ({ key }) => !known.has(key) || !active.character.choices[key],
+  });
 }
 
 export function stepOffers(active: ActiveCharacter, scope: OfferScope): OfferedChoice[] {
@@ -55,6 +55,6 @@ export function stepOffers(active: ActiveCharacter, scope: OfferScope): OfferedC
   return remembered(ofCharacter, `${scope.workflow} ${scope.step}`, () =>
     scope.workflow === levelUpWorkflow
       ? newOffers(active, scope.step)
-      : offeredChoices(active, ({ step }) => step === scope.step),
+      : offeredChoices(active, { isInStep: ({ step }) => step === scope.step }),
   );
 }

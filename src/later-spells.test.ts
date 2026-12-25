@@ -9,6 +9,7 @@ import { classOf, ofType } from './test/play-every-subclass';
 import { options } from './workflow';
 
 type LaterSpell = { id: string; origin: string; level: number };
+type Place = { workflow: string; step: string };
 
 const id = (local: string) => `dnd-2024:${local}`;
 const entry = (local: string, rest: Partial<Entry> = {}): Entry => ({
@@ -72,14 +73,16 @@ const invented: Entry[] = [
 
 const host = testHost({ extra: invented });
 const highestLevel = 20;
+const inSpells: Place = { workflow: 'create', step: 'spells' };
+const atFeatOfBackground: Place = { workflow: 'create', step: 'background' };
 
-function ownedAt(draft: CharacterDraft, level: number) {
-  const { states = {} } = options({ workflow: 'create', step: 'spells', character: { ...draft, level } }, host);
+function ownedAt(draft: CharacterDraft, level: number, { workflow, step }: Place) {
+  const { states = {} } = options({ workflow, step, character: { ...draft, level } }, host);
   return Object.values(states).flatMap(({ owned = [] }) => owned);
 }
 
-function laterSpells(draft: CharacterDraft, level: number): LaterSpell[] {
-  return ownedAt(draft, level).flatMap(({ id: ownedId, origin = '' }) => {
+function laterSpells(draft: CharacterDraft, level: number, place = inSpells): LaterSpell[] {
+  return ownedAt(draft, level, place).flatMap(({ id: ownedId, origin = '' }) => {
     const [, from, fromLevel] = /(?:^|; )([^;]*), from level (\d+)$/.exec(origin) ?? [];
     return from ? [{ id: ownedId.replace('owned:', ''), origin: from, level: Number(fromLevel) }] : [];
   });
@@ -92,13 +95,13 @@ function grantedAt(draft: CharacterDraft, level: number): string[] {
     .map((found) => found.entry.id);
 }
 
-function laterByEveryLevel(draft: CharacterDraft, level: number): LaterSpell[] {
+function laterByEveryLevel(draft: CharacterDraft, level: number, place = inSpells): LaterSpell[] {
   const listed = new Set(grantedAt(draft, level));
   const later: LaterSpell[] = [];
   for (let next = level + 1; next <= highestLevel; next++) {
     for (const spell of grantedAt(draft, next).filter((granted) => !listed.has(granted))) {
       listed.add(spell);
-      const origin = ownedAt(draft, next).find((owned) => owned.id === `owned:${spell}`)!.origin!;
+      const origin = ownedAt(draft, next, place).find((owned) => owned.id === `owned:${spell}`)!.origin!;
       later.push({ id: spell, origin, level: next });
     }
   }
@@ -133,8 +136,11 @@ describe('the spells that come later', () => {
           }),
         );
         return [1, 3, 6, 11].map((level) => {
-          const later = laterSpells(draft, level);
-          expect(later, `${kin.id} at level ${level}`).toEqual(laterByEveryLevel(draft, level));
+          const later = laterSpells(draft, level, atFeatOfBackground);
+          expect(later, `${kin.id} at level ${level}`).toEqual(laterByEveryLevel(draft, level, atFeatOfBackground));
+          if (options({ ...inSpells, character: { ...draft, level } }, host).choices!.length > 0) {
+            expect(laterSpells(draft, level), `${kin.id} at level ${level}`).toEqual(later);
+          }
           return later.length;
         });
       });
@@ -142,6 +148,20 @@ describe('the spells that come later', () => {
       expect(Math.max(...found)).toBeGreaterThan(0);
     },
   );
+
+  it('are found at a feat picked at a level-up', () => {
+    const draft = fighter({
+      entries: ['class:fighter', 'species:tiefling'].map((local) => ({ id: id(local) })),
+      choices: {
+        [id('species:tiefling#legacy')]: { options: ['infernal'] },
+        [id('class:fighter#feat-4')]: { entries: [id('feat:magic-initiate-wizard')] },
+      },
+    });
+
+    expect(laterSpells(draft, 4, { workflow: 'level-up', step: 'features' })).toEqual([
+      { id: id('spell:darkness'), origin: 'Species Tiefling', level: 5 },
+    ]);
+  });
 
   const facet = (feature: string) => ({ [id(`feature:${feature}#facet`)]: { options: ['glass'] } });
 

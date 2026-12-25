@@ -7,6 +7,8 @@ import type { CharacterDraft, Entry, HostApiV1 } from '@lorewyrm/plugin-api';
 import { activeCharacter } from './character';
 import { choiceSteps } from './choice-steps';
 import { type OfferedChoice, offeredChoices } from './choices';
+import { LevelUpStep } from './level-up';
+import { levelBefore, stepOffers } from './step-character';
 import { fighter, testHost } from './test/characters';
 import { packEntries } from './test/pack';
 import { options, validateStep } from './workflow';
@@ -28,11 +30,59 @@ describe('the offers of a step', () => {
       const active = activeCharacter({ ...draft, level }, host);
       const all = offeredChoices(active);
       for (const step of choiceSteps) {
-        const ofStep = offeredChoices(active, (offer) => offer.step === step);
+        const ofStep = offeredChoices(active, { isInStep: (offer) => offer.step === step });
 
         expect(ofStep.map(comparable)).toEqual(all.filter((offer) => offer.step === step).map(comparable));
       }
     }
+  });
+
+  it('are at the feat of the background for its spells', () => {
+    const sages = highest.filter(({ entries }) => entries.some(({ id }) => id === 'dnd-2024:background:sage'));
+    const active = activeCharacter(sages[0]!, testHost());
+    const keys = offeredChoices(active, { isInStep: ({ step }) => step === 'background' }).map(({ key }) => key);
+
+    expect(keys).toContain('dnd-2024:feat:magic-initiate-wizard#cantrips');
+  });
+
+  it.each([4, 8, 12, 19])('are those that are new or open at a level-up to level %i, in the order of all', (level) => {
+    const host = testHost();
+    const steps = [LevelUpStep.Features, LevelUpStep.Spells];
+    const isOfSpells = (offer: { step: string }) => offer.step === 'spells';
+    for (const draft of highest) {
+      const picks = Object.entries(draft.choices);
+      for (const choices of [draft.choices, Object.fromEntries(picks.filter((_, index) => index % 3 > 0))]) {
+        const active = activeCharacter({ ...draft, level, choices }, host);
+        const known = levelBefore(active).entries.flatMap((found) => found.choices.map(({ key }) => key));
+        const all = offeredChoices(active, {
+          isShownTogether: (pick, offer) => isOfSpells(pick) === isOfSpells(offer),
+        });
+        for (const step of steps) {
+          const expected = all
+            .filter((offer) => isOfSpells(offer) === (step === LevelUpStep.Spells))
+            .filter(({ key }) => !known.includes(key) || !active.character.choices[key]);
+
+          expect(stepOffers(active, { workflow: 'level-up', step }).map(comparable)).toEqual(expected.map(comparable));
+        }
+      }
+    }
+  });
+
+  it('keep an open choice of a feat at its pick when the pick itself is not shown again', () => {
+    const local = (slug: string) => `dnd-2024:${slug}`;
+    const draft = fighter({
+      level: 6,
+      choices: { [local('class:fighter#feat-4')]: { entries: [local('feat:ability-score-improvement')] } },
+    });
+    const { choices = [] } = options({ workflow: 'level-up', step: 'features', character: draft }, testHost());
+    const keys = choices.map(({ key }) => key);
+
+    expect(keys).not.toContain(local('class:fighter#feat-4'));
+    expect(keys).toContain(local('class:fighter#feat-6'));
+    expect(keys.indexOf(local('feat:ability-score-improvement#abilities'))).toBeLessThan(
+      keys.indexOf(local('class:fighter#feat-6')),
+    );
+    expect(keys).toContain(local('feat:ability-score-improvement#abilities'));
   });
 });
 

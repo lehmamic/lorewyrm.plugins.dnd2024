@@ -7,6 +7,7 @@ import {
   countRange,
   type Entry,
   type EntryFilter,
+  type EntryOrigin,
   type HostApiV1,
   type LocalizedText,
   matchesFilter,
@@ -33,7 +34,7 @@ import {
   pickableLanguages,
   stepOfChoice,
 } from './choice-steps';
-import { isRepeatable } from './repeated-feats';
+import { isRepeatable, sourceOfChoice } from './repeated-feats';
 import { assignedScores, prerequisiteValues, weaponTags } from './stats';
 import { cantripInvocations, ruleEntryIds, skills } from './tables';
 
@@ -55,6 +56,17 @@ export type OfferedChoice = {
   isBlocked: boolean;
   maxScore?: number;
   isTaken?: (id: string) => boolean;
+  pickedIn?: string;
+};
+
+type LocatedChoice = Pick<OfferedChoice, 'key' | 'choice' | 'step' | 'pickedIn'> & { found: ActiveEntry };
+
+type SharedStep = (pick: LocatedChoice, offer: LocatedChoice) => boolean;
+
+type OfferFilter = {
+  isInStep?: (offer: LocatedChoice) => boolean;
+  isShownTogether?: SharedStep;
+  isOpen?: (offer: LocatedChoice) => boolean;
 };
 
 const exclusiveRoles: Record<string, string[]> = {
@@ -90,6 +102,14 @@ function sourcesOfEverySkill(active: ActiveCharacter): string[] {
   );
 }
 
+export function proficiencyElsewhere(
+  active: ActiveCharacter,
+  key: string,
+): (source: Pick<EntryOrigin, 'from' | 'role'>) => boolean {
+  const everySkill = sourcesOfEverySkill(active);
+  return ({ from, role }) => from !== key && role === 'proficiency' && !everySkill.includes(from);
+}
+
 function isFromFeat(from: string): boolean {
   return from.split(':')[1] === 'feat';
 }
@@ -102,9 +122,9 @@ function takenElsewhere(active: ActiveCharacter, key: string, choice: PickChoice
       .map(({ entry }) => entry.id);
   }
   if (choice.grantAs === 'proficiency') {
-    const everySkill = sourcesOfEverySkill(active);
+    const isElsewhere = proficiencyElsewhere(active, key);
     return holdersOf(active.entries, ['proficiency'])
-      .filter(({ froms }) => froms.some((from) => from !== key && !everySkill.includes(from)))
+      .filter(({ froms }) => froms.some((from) => isElsewhere({ from, role: 'proficiency' })))
       .map(({ entry }) => entry.id);
   }
   if (choice.grantAs) {
@@ -115,10 +135,10 @@ function takenElsewhere(active: ActiveCharacter, key: string, choice: PickChoice
       key,
     );
   }
-  const types = choice.from?.types ?? [];
+  const types = (choice.from?.types ?? []).filter((type) => exclusiveTypes.includes(type));
   return active.entries
-    .filter(({ entry, sources }) => exclusiveTypes.includes(entry.type) && sources.some(({ from }) => from !== key))
-    .filter(({ entry }) => types.includes(entry.type) && !isRepeatable(entry))
+    .filter(({ entry }) => types.includes(entry.type))
+    .filter(({ entry, sources }) => !isRepeatable(entry) && sources.some(({ from }) => from !== key))
     .map(({ entry }) => entry.id);
 }
 
@@ -217,23 +237,27 @@ function masteryChangeAt(choice: Choice, entry: Entry): Pick<PickChoice, 'change
   return isChangeable ? { changeAt: ['long-rest'] } : {};
 }
 
-function offeredIn(active: ActiveCharacter, { entry, sources }: ActiveEntry, choice: Choice): ChoiceStep {
-  return stepOfChoice(choice, entry.type, active.find(sources[0]!.root)?.type);
+function located(active: ActiveCharacter, found: ActiveEntry, { key, choice }: OpenChoice): LocatedChoice {
+  const { entry, sources } = found;
+  const source = entry.type === 'feat' ? sourceOfChoice(found, { key, choice }) : sources[0]!;
+  const dependsOnProficiencies = rulesOf(entry, choice.id).some(
+    ({ fromRole, requiresRole }) => fromRole === 'proficiency' || requiresRole === 'proficiency',
+  );
+  const step = stepOfChoice(choice, entry.type, active.find(source.root)?.type, dependsOnProficiencies);
+  return { found, key, choice, step, ...(entry.type === 'feat' ? { pickedIn: source.from } : {}) };
 }
 
-function offerOf(
-  active: ActiveCharacter,
-  found: ActiveEntry,
-  { key, choice, step }: Pick<OfferedChoice, 'key' | 'choice' | 'step'>,
-): OfferedChoice {
+function offerOf(active: ActiveCharacter, { found, ...place }: LocatedChoice): OfferedChoice {
   const { entry } = found;
+  const { key, choice } = place;
   const labelled = { ...choice, ...masteryChangeAt(choice, entry), label: labelOf(choice, found) };
   const maxScore = maxScoreOf(entry);
   if (labelled.type !== 'pick' || !labelled.from) {
-    return { key, choice: labelled, step, isBlocked: false, ...(maxScore === undefined ? {} : { maxScore }) };
+    const scoreCap = maxScore === undefined ? {} : { maxScore };
+    return { ...place, choice: labelled, isBlocked: false, ...scoreCap };
   }
   const { from, isBlocked, isTaken } = narrowedFilter(active, entry, key, labelled);
-  return { key, choice: { ...labelled, from }, step, isBlocked, isTaken };
+  return { ...place, choice: { ...labelled, from }, isBlocked, isTaken };
 }
 
 export function applicableChoices(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {
@@ -250,15 +274,46 @@ export function applicableChoices(active: ActiveCharacter): (OpenChoice & { foun
   );
 }
 
+function afterTheirPicks(offers: readonly LocatedChoice[], isShownTogether: SharedStep): LocatedChoice[] {
+  const byKey = new Map(offers.map((offer) => [offer.key, offer]));
+  const below = new Map<string, LocatedChoice[]>();
+  const tops: LocatedChoice[] = [];
+  for (const offer of offers) {
+    const pick = byKey.get(offer.pickedIn ?? '');
+    if (pick && isShownTogether(pick, offer)) {
+      below.set(pick.key, [...(below.get(pick.key) ?? []), offer]);
+    } else {
+      tops.push(offer);
+    }
+  }
+  const placed = new Set<LocatedChoice>();
+  const place = (offer: LocatedChoice): LocatedChoice[] => {
+    if (placed.has(offer)) {
+      return [];
+    }
+    placed.add(offer);
+    return [offer, ...(below.get(offer.key) ?? []).flatMap(place)];
+  };
+  const belowTops = tops.flatMap(place);
+  const pickingEachOther = offers.flatMap(place);
+  return [...belowTops, ...pickingEachOther];
+}
+
 export function offeredChoices(
   active: ActiveCharacter,
-  isWanted: (offer: Pick<OfferedChoice, 'key' | 'step'>) => boolean = () => true,
+  {
+    isInStep = () => true,
+    isShownTogether = (pick, offer) => pick.step === offer.step,
+    isOpen = () => true,
+  }: OfferFilter = {},
 ): OfferedChoice[] {
-  return applicableChoices(active)
+  const inStep = applicableChoices(active)
     .filter(({ choice }) => !isFreeLanguageChoice(choice))
-    .map(({ found, key, choice }) => ({ found, key, choice, step: offeredIn(active, found, choice) }))
-    .filter(isWanted)
-    .map(({ found, ...offer }) => offerOf(active, found, offer));
+    .map(({ found, ...open }) => located(active, found, open))
+    .filter(isInStep);
+  return afterTheirPicks(inStep, isShownTogether)
+    .filter(isOpen)
+    .map((offer) => offerOf(active, offer));
 }
 
 function assignIssues(

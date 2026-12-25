@@ -8,6 +8,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import type { ActiveCharacter, ClassData } from './character';
+import { withFeatChoices } from './feat-choices';
 import {
   averageHitPoints,
   hitPointMethodId,
@@ -17,7 +18,7 @@ import {
   rollMethod,
 } from './hit-points';
 import { isItem } from './inventory';
-import { withKnownSpells } from './known-spells';
+import { teachesSpells, withKnownSpells } from './known-spells';
 import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
 import { choiceStates } from './species-options';
 import { levelBefore, stepOffers } from './step-character';
@@ -121,7 +122,7 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
     ...choiceStates(active, offers, host),
     ...(step === LevelUpStep.Features ? { gains: gains(active) } : {}),
   };
-  return step === LevelUpStep.Spells && offers.length > 0
-    ? withKnownSpells(shown, active, offers, host)
-    : withLanguages(shown, newLanguages(active, step, request, host));
+  const listsSpells = (step === LevelUpStep.Spells && offers.length > 0) || offers.some(teachesSpells);
+  const listed = listsSpells ? withKnownSpells(shown, active, offers, host) : shown;
+  return withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
 }

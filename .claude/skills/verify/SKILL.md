@@ -84,4 +84,4 @@ the build.
   been compared with the journeys of the app for a fighter and a monk, not with every widget. To see a change in the app, upload the plugin to a local
   Lorewyrm (`npx lorewyrm plugin dev --target local`). That needs a running server and a sign-in by the user, so ask first.
 - **What the app keeps while playing:** damage, used resources, conditions and rests.
-- **The JavaScript engine of the server.** The script host here runs in Node.
+- **The JavaScript engine of the server.** The script host here runs in Node. `npm run check:engine` measures the steps in that engine.

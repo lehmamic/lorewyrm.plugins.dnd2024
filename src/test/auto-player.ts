@@ -14,8 +14,8 @@ import {
 
 import { createWorkflow } from '../ability-methods';
 import { activeCharacter } from '../character';
-import { choiceSteps } from '../choice-steps';
-import { asOwned } from '../choices';
+import { choiceSteps, stepOfChoice } from '../choice-steps';
+import { asOwned, offeredChoices } from '../choices';
 import { levelUpWorkflow } from '../hit-points';
 import { LevelUpStep } from '../level-up';
 import { options, validateStep } from '../workflow';
@@ -111,13 +111,30 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     }
   }
 
-  function playStep(start: CharacterDraft, workflow: string, step: string, plan: AutoPlay): CharacterDraft {
+  function featKeys(draft: CharacterDraft): Set<string> {
+    const offers = offeredChoices(activeCharacter(draft, host, { isTolerant: true }));
+    return new Set(offers.filter(({ pickedIn }) => pickedIn !== undefined).map(({ key }) => key));
+  }
+
+  // Why: feat choices are picked after the others, and their spells after the step of the spells, so the level 20
+  // characters that the server tests calculate stay the same.
+  function playStep(
+    start: CharacterDraft,
+    workflow: string,
+    step: string,
+    plan: AutoPlay,
+    { isLeavingFeatSpells = false } = {},
+  ): CharacterDraft {
     let draft = start;
     const issuesOf = (character: CharacterDraft) =>
       validateStep({ workflow, step, character }, host).map(({ choice }) => choice);
     for (let round = 0; round < maxPicksPerStep; round++) {
       const { choices, states } = options({ workflow, step, character: draft }, host);
-      const open = choices?.find(({ key }) => !draft.choices[key]);
+      const unpicked = choices?.filter(({ key }) => !draft.choices[key]) ?? [];
+      const feats = featKeys(draft);
+      const open =
+        unpicked.find(({ key }) => !feats.has(key)) ??
+        unpicked.find(({ choice }) => !isLeavingFeatSpells || stepOfChoice(choice, 'feat', undefined) !== 'spells');
       if (!open) {
         return draft;
       }
@@ -154,6 +171,14 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     }, draft);
   }
 
+  function playSteps(start: CharacterDraft, workflow: string, steps: readonly string[], plan: AutoPlay) {
+    const early = steps.reduce(
+      (draft, step) => playStep(draft, workflow, step, plan, { isLeavingFeatSpells: true }),
+      start,
+    );
+    return steps.reduce((draft, step) => playStep(draft, workflow, step, plan), early);
+  }
+
   function finishLevel(draft: CharacterDraft): CharacterDraft {
     const choices = Object.fromEntries(
       Object.entries(draft.choices).map(([key, selection]) => [
@@ -178,17 +203,13 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
       entries: [{ id: plan.classId }, { id: plan.backgroundId }, { id: plan.speciesId }],
     };
     const turn = plan.turn ?? 0;
-    for (const step of creationSteps) {
-      draft = playStep(draft, createWorkflow, step, plan);
-    }
+    draft = playSteps(draft, createWorkflow, creationSteps, plan);
     draft = replaceRefused(draft, createWorkflow, creationSteps, plan);
     yield { draft, finished: draft };
 
     for (let level = 2; level <= highestLevel; level++) {
       draft = { ...draft, level };
-      for (const step of levelUpSteps) {
-        draft = playStep(draft, levelUpWorkflow, step, { ...plan, turn: turn + level });
-      }
+      draft = playSteps(draft, levelUpWorkflow, levelUpSteps, { ...plan, turn: turn + level });
       draft = replaceRefused(draft, levelUpWorkflow, levelUpSteps, plan);
       const finished = finishLevel(draft);
       yield { draft, finished };
