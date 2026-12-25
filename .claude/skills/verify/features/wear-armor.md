@@ -37,7 +37,7 @@ assign "Rolled scores" str=12 dex=16 con=12 int=10 wis=16 cha=10
 goto skills
 choose "Skills" "Acrobatics" "Athletics"
 choose "class:monk#tool" "Alchemist’s Supplies"
-choose "Languages besides Common" "Common Sign Language" "Draconic"
+choose "Languages" "Common Sign Language" "Draconic"
 goto equipment
 choose "class:monk#equipment" "Package A"
 choose "background:acolyte#equipment" "50 GP"

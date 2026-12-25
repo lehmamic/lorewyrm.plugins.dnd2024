@@ -10,6 +10,7 @@ import {
   type HostApiV1,
   matchesFilter,
   meetsPrerequisite,
+  type OpenChoice,
   type Prerequisite,
 } from '@lorewyrm/plugin-api';
 
@@ -22,12 +23,17 @@ import {
   progressionValues,
 } from './character';
 import { choiceLabel } from './choice-labels';
-import { type ChoiceStep, stepOfChoice } from './choice-steps';
+import {
+  type ChoiceStep,
+  isFreeLanguageChoice,
+  isUnpickableLanguage,
+  type PickChoice,
+  pickableLanguages,
+  stepOfChoice,
+} from './choice-steps';
 import { isRepeatable } from './repeated-feats';
 import { assignedScores, prerequisiteValues, weaponTags } from './stats';
-import { cantripInvocations, skills } from './tables';
-
-type PickChoice = Extract<Choice, { type: 'pick' }>;
+import { cantripInvocations, ruleEntryIds, skills } from './tables';
 
 type ChoiceRule = {
   choice: string;
@@ -153,18 +159,23 @@ function narrowedFilter(
   const from = choice.from ?? {};
   const types = from.types ?? [];
   const rules = rulesOf(owner, choice.id);
-  const taken = takenElsewhere(active, key, choice, rules).filter(
+  const elsewhere = takenElsewhere(active, key, choice, rules).filter(
     (id) => !rules.some(({ ifAlready }) => ifAlready) || choice.grantAs !== 'proficiency' || !id.includes(':skill:'),
   );
+  const taken = types.includes('language') ? [...elsewhere, ruleEntryIds.common] : elsewhere;
   const isWeapon = types.length === 1 && types[0] === 'weapon';
   const required = isWeapon ? undefined : requiredIds(active, rules);
   const fixed = [from.ids, required].filter((ids) => ids !== undefined);
   const ids = fixed.length > 0 ? fixed.reduce((left, right) => left.filter((id) => right.includes(id))) : undefined;
-  const left = ids?.filter((id) => !taken.includes(id));
+  const left = ids?.filter((id) => {
+    const entry = active.find(id);
+    return !taken.includes(id) && !(entry && isUnpickableLanguage(entry));
+  });
   const hidden = [...taken, ...hopelessPicks(active, key, from)];
   const levels = from.tags?.includes('leveled') ? spellLevelTags(active, owner) : undefined;
   const proficient = isWeapon && rules.some(({ requiresRole }) => requiresRole) ? weaponTags(active) : undefined;
-  const anyTags = levels ?? proficient ?? from.anyTags;
+  const tagged = types.length === 1 && types[0] === 'language' ? pickableLanguages.anyTags : undefined;
+  const anyTags = levels ?? proficient ?? from.anyTags ?? tagged;
 
   const { ids: _, anyTags: __, ...rest } = from;
   return {
@@ -190,7 +201,7 @@ function offerOf(active: ActiveCharacter, { entry, sources }: ActiveEntry, key: 
   return { key, choice: { ...labelled, from }, step, isBlocked };
 }
 
-export function offeredChoices(active: ActiveCharacter): OfferedChoice[] {
+export function applicableChoices(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {
   let owned: CharacterDraft | undefined;
   return active.entries.flatMap((found) =>
     found.choices
@@ -200,8 +211,14 @@ export function offeredChoices(active: ActiveCharacter): OfferedChoice[] {
           ({ onlyIf }) => !onlyIf || meetsPrerequisite(onlyIf, (owned ??= asOwned(active))),
         ),
       )
-      .map(({ key, choice }) => offerOf(active, found, key, choice)),
+      .map(({ key, choice }) => ({ found, key, choice })),
   );
+}
+
+export function offeredChoices(active: ActiveCharacter): OfferedChoice[] {
+  return applicableChoices(active)
+    .filter(({ choice }) => !isFreeLanguageChoice(choice))
+    .map(({ found, key, choice }) => offerOf(active, found, key, choice));
 }
 
 function assignIssues(
@@ -239,7 +256,13 @@ function pickIssues(
   const outside = [
     ...entries.filter((id, index) => {
       const entry = active.find(id);
-      return !choice.from || !entry || !matchesFilter(entry, choice.from) || entries.indexOf(id) !== index;
+      return (
+        !choice.from ||
+        !entry ||
+        !matchesFilter(entry, choice.from) ||
+        isUnpickableLanguage(entry) ||
+        entries.indexOf(id) !== index
+      );
     }),
     ...options.filter(
       (id, index) => !choice.options?.some((option) => option.id === id) || options.indexOf(id) !== index,

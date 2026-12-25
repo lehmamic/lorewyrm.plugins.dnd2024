@@ -5270,27 +5270,48 @@
             "id": "languages",
             "type": "pick",
             "label": {
-              "en": "Languages besides Common",
-              "de": "Sprachen neben der Gemeinsprache"
+              "en": "Languages",
+              "de": "Sprachen"
             },
             "count": 2,
             "from": {
               "types": ["language"],
-              "ids": [
-                "dnd-2024:language:common-sign-language",
-                "dnd-2024:language:draconic",
-                "dnd-2024:language:dwarvish",
-                "dnd-2024:language:elvish",
-                "dnd-2024:language:giant",
-                "dnd-2024:language:gnomish",
-                "dnd-2024:language:goblin",
-                "dnd-2024:language:halfling",
-                "dnd-2024:language:orc"
-              ]
+              "anyTags": ["standard", "rare"],
+              "exceptIds": ["dnd-2024:language:common"]
             }
           }
         }
-      ]
+      ],
+      "states": {
+        "create#languages": {
+          "description": "Choose 2 languages. Every character knows Common and chooses 2 languages.",
+          "owned": [
+            {
+              "id": "dnd-2024:language:common",
+              "label": "Common",
+              "origin": "Everyone"
+            }
+          ],
+          "limits": [
+            {
+              "options": [
+                "dnd-2024:language:abyssal",
+                "dnd-2024:language:celestial",
+                "dnd-2024:language:deep-speech",
+                "dnd-2024:language:druidic",
+                "dnd-2024:language:infernal",
+                "dnd-2024:language:primordial",
+                "dnd-2024:language:sylvan",
+                "dnd-2024:language:thieves-cant",
+                "dnd-2024:language:undercommon"
+              ],
+              "max": 0,
+              "reason": "You get a rare language only from a feature that gives you a language of your choice, or from your game master.",
+              "sparesKept": true
+            }
+          ]
+        }
+      }
     }
   },
   {
@@ -5504,7 +5525,7 @@
       {
         "code": "missing",
         "choice": "create#languages",
-        "message": "Languages besides Common: make your choice."
+        "message": "Languages: make your choice."
       }
     ]
   },
@@ -10916,7 +10937,282 @@
     },
     "expected": {
       "dnd-2024:language:draconic": {
-        "subtitle": "Spoken by dragons and their kin, such as kobolds and half-dragons."
+        "subtitle": "Spoken by dragons and their kin, such as kobolds and half-dragons.",
+        "group": {
+          "order": 0,
+          "label": "Standard Languages"
+        }
+      }
+    }
+  },
+  {
+    "name": "a fighter cannot choose a rare language",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "skills",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:class:fighter#skills": {
+            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
+          },
+          "create#languages": {
+            "entries": ["dnd-2024:language:abyssal", "dnd-2024:language:elvish"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "limit-exceeded",
+        "message": "You get a rare language only from a feature that gives you a language of your choice, or from your game master.",
+        "choice": "create#languages"
+      }
+    ]
+  },
+  {
+    "name": "a rogue cannot choose two rare languages",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "skills",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:class:rogue#skills": {
+            "entries": [
+              "dnd-2024:skill:acrobatics",
+              "dnd-2024:skill:deception",
+              "dnd-2024:skill:perception",
+              "dnd-2024:skill:stealth"
+            ]
+          },
+          "dnd-2024:feature:rogue-expertise#expertise": {
+            "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:stealth"]
+          },
+          "create#languages": {
+            "entries": ["dnd-2024:language:abyssal", "dnd-2024:language:celestial", "dnd-2024:language:elvish"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:rogue"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "limit-exceeded",
+        "message": "This character can choose at most 1 rare language in total.",
+        "choice": "create#languages"
+      }
+    ]
+  },
+  {
+    "name": "the rule for a rare language lets a rogue choose two",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "skills",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:class:rogue#skills": {
+            "entries": [
+              "dnd-2024:skill:acrobatics",
+              "dnd-2024:skill:deception",
+              "dnd-2024:skill:perception",
+              "dnd-2024:skill:stealth"
+            ]
+          },
+          "dnd-2024:feature:rogue-expertise#expertise": {
+            "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:stealth"]
+          },
+          "create#languages": {
+            "entries": ["dnd-2024:language:abyssal", "dnd-2024:language:celestial", "dnd-2024:language:elvish"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:rogue"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "rare-languages": true
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "offers a rogue three languages, one of them rare",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "skills",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 15,
+          "con": 13,
+          "int": 12,
+          "wis": 10,
+          "cha": 14
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:rogue"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "dnd-2024:class:rogue#skills",
+          "choice": {
+            "id": "skills",
+            "type": "pick",
+            "count": 4,
+            "label": {
+              "en": "Skills",
+              "de": "Fertigkeiten"
+            },
+            "from": {
+              "types": ["skill"],
+              "ids": [
+                "dnd-2024:skill:acrobatics",
+                "dnd-2024:skill:athletics",
+                "dnd-2024:skill:deception",
+                "dnd-2024:skill:insight",
+                "dnd-2024:skill:intimidation",
+                "dnd-2024:skill:investigation",
+                "dnd-2024:skill:perception",
+                "dnd-2024:skill:persuasion",
+                "dnd-2024:skill:sleight-of-hand",
+                "dnd-2024:skill:stealth"
+              ]
+            },
+            "grantAs": "proficiency"
+          }
+        },
+        {
+          "key": "dnd-2024:feature:rogue-expertise#expertise",
+          "choice": {
+            "id": "expertise",
+            "type": "pick",
+            "count": 2,
+            "from": {
+              "types": ["skill"],
+              "ids": [
+                "dnd-2024:proficiency:save-dex",
+                "dnd-2024:proficiency:save-int",
+                "dnd-2024:proficiency:simple-weapons",
+                "dnd-2024:proficiency:martial-weapons-finesse-or-light",
+                "dnd-2024:proficiency:light-armor",
+                "dnd-2024:tool:thieves-tools"
+              ]
+            },
+            "grantAs": "expertise",
+            "label": {
+              "en": "Expertise",
+              "de": "Expertise"
+            }
+          }
+        },
+        {
+          "key": "create#languages",
+          "choice": {
+            "id": "languages",
+            "type": "pick",
+            "label": {
+              "en": "Languages",
+              "de": "Sprachen"
+            },
+            "count": 3,
+            "from": {
+              "types": ["language"],
+              "anyTags": ["standard", "rare"],
+              "exceptIds": ["dnd-2024:language:common", "dnd-2024:language:thieves-cant"]
+            }
+          }
+        }
+      ],
+      "states": {
+        "create#languages": {
+          "description": "Choose 3 languages. Every character knows Common and chooses 2 languages. Thieves’ Cant adds 1.",
+          "owned": [
+            {
+              "id": "dnd-2024:language:common",
+              "label": "Common",
+              "origin": "Everyone"
+            },
+            {
+              "id": "dnd-2024:language:thieves-cant",
+              "label": "Thieves’ Cant",
+              "origin": "Rogue"
+            }
+          ],
+          "limits": [
+            {
+              "options": [
+                "dnd-2024:language:abyssal",
+                "dnd-2024:language:celestial",
+                "dnd-2024:language:deep-speech",
+                "dnd-2024:language:druidic",
+                "dnd-2024:language:infernal",
+                "dnd-2024:language:primordial",
+                "dnd-2024:language:sylvan",
+                "dnd-2024:language:thieves-cant",
+                "dnd-2024:language:undercommon"
+              ],
+              "max": 1,
+              "reason": "This character can choose at most 1 rare language in total.",
+              "sparesKept": true
+            }
+          ]
+        }
       }
     }
   }

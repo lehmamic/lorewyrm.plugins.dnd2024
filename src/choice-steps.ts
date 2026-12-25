@@ -1,10 +1,23 @@
-import type { Choice } from '@lorewyrm/plugin-api';
+import { type Choice, type Entry, type EntryFilter, matchesFilter } from '@lorewyrm/plugin-api';
+
+export type PickChoice = Extract<Choice, { type: 'pick' }>;
 
 export type ChoiceStep = 'class' | 'background' | 'species' | 'skills' | 'equipment' | 'spells';
 
 export const choiceSteps: readonly ChoiceStep[] = ['class', 'background', 'species', 'skills', 'equipment', 'spells'];
 
 const skillTypes = ['skill', 'tool', 'language'];
+
+export const pickableLanguages: EntryFilter = { types: ['language'], anyTags: ['standard', 'rare'] };
+
+export function isUnpickableLanguage(entry: Entry): boolean {
+  return entry.type === 'language' && !matchesFilter(entry, pickableLanguages);
+}
+
+export function isFreeLanguageChoice(choice: Choice): choice is PickChoice {
+  const types = choice.type === 'pick' && !choice.grantAs && !choice.options ? (choice.from?.types ?? []) : [];
+  return types.length === 1 && types[0] === 'language';
+}
 
 export function stepOfChoice(choice: Choice, ownerType: string, rootType: string | undefined): ChoiceStep {
   if (/^equipment(-|$)/.test(choice.id)) {

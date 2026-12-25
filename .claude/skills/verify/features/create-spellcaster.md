@@ -38,7 +38,7 @@ choose "Method" "Standard array"
 assign "Standard array" str=14 dex=10 con=13 int=8 wis=15 cha=12
 goto skills
 choose "Skills" "Medicine" "Persuasion"
-choose "Languages besides Common" "Dwarvish" "Elvish"
+choose "Languages" "Dwarvish" "Elvish"
 clean
 goto equipment
 choose "class:cleric#equipment" "Package A"
