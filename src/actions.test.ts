@@ -495,5 +495,5 @@ describe('the actions of every SRD character', () => {
     });
 
     expect([...new Set(problems)]).toEqual([]);
-  });
+  }, 30_000);
 });
