@@ -42,6 +42,8 @@ export type GeneralAction = { entry: Entry; rule: ActionRule };
 type Unread = Record<string, unknown>;
 
 const labelLimit = 300;
+const resourceKeyLimit = 64;
+const resourceKeyPattern = /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)*$/;
 const rulePrefix = `${systemId}:rule:`;
 
 function isObject(value: unknown): value is Unread {
@@ -49,6 +51,8 @@ function isObject(value: unknown): value is Unread {
 }
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
+const isResourceKey = (value: unknown): value is string =>
+  isText(value) && value.length <= resourceKeyLimit && resourceKeyPattern.test(value);
 const isWhole = (value: unknown): value is number => Number.isInteger(value);
 const isGroup = (value: unknown): value is ActionGroupId => (actionGroupIds as readonly unknown[]).includes(value);
 
@@ -81,7 +85,7 @@ function readAction(value: unknown): ActionRule[] {
     text !== undefined &&
     (value.label === undefined || label !== undefined) &&
     (group === undefined || isGroup(group)) &&
-    (resource === undefined || isText(resource)) &&
+    (resource === undefined || isResourceKey(resource)) &&
     (strike === undefined || strike === 'attack' || strike === 'save') &&
     (weaponProperty === undefined || isText(weaponProperty)) &&
     (from === undefined || isWhole(from)) &&
@@ -144,7 +148,7 @@ function readUses(value: unknown): UsesRule[] {
   const max = readMaximum(value.max);
   const option = value.option === undefined ? undefined : readOption(value.option);
   const isRead =
-    isText(resource) &&
+    isResourceKey(resource) &&
     max !== undefined &&
     (recharge === 'short-rest' || recharge === 'long-rest') &&
     (value.option === undefined || option !== undefined);

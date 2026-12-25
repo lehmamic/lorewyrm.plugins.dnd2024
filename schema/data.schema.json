@@ -361,7 +361,7 @@
               "ability": { "$ref": "#/$defs/Ability" },
               "die": { "description": "The derived value that holds the sides of the damage die.", "type": "string" },
               "unarmed": {
-                "description": "The ability and the die also count for the Unarmed Strike.",
+                "description": "The ability and the die also count for the Unarmed Strike. Without it, what armor-rules.json says for the id of the entry counts.",
                 "type": "boolean"
               }
             },
@@ -377,7 +377,12 @@
         "label": { "description": "Without it, the name of the entry. At most 300 characters.", "$ref": "#/$defs/LocalizedText" },
         "group": { "description": "Without it, the action is under Other.", "enum": ["action", "bonus-action", "reaction"] },
         "text": { "description": "At most 1000 characters.", "$ref": "#/$defs/LocalizedText" },
-        "resource": { "description": "The resource whose uses the action spends.", "type": "string", "minLength": 1 },
+        "resource": {
+          "description": "The resource whose uses the action spends. An action with a key that the app does not allow is not read.",
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$",
+          "maxLength": 64
+        },
         "strike": {
           "description": "Shows the attack or the save of the Unarmed Strike.",
           "enum": ["attack", "save"]
@@ -446,7 +451,11 @@
     "UsesRule": {
       "type": "object",
       "properties": {
-        "resource": { "type": "string", "minLength": 1 },
+        "resource": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$",
+          "maxLength": 64
+        },
         "max": { "$ref": "#/$defs/Maximum" },
         "recharge": { "enum": ["short-rest", "long-rest"] },
         "option": {

@@ -111,7 +111,7 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
 | `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "min" }` with a derived value or `level`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
-| `unarmed` of an armor rule of the kind `weapon-style` | The rule also holds for the Unarmed Strike: its ability, when better, and its die |
+| `unarmed` of an armor rule of the kind `weapon-style` | The rule also holds for the Unarmed Strike: its ability, when better, and its die. Without the field, what `armor-rules.json` says for the id of the entry counts |
 
 A choice of weapon masteries with `change: "long-rest"` in `data.choiceRules` can be changed on a finished character. The app offers it after a Long Rest and with "Change choices". The number of weapons that may be changed is stated by the text of the feature and not enforced. The same value on a spell choice has no effect.
 

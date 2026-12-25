@@ -44,7 +44,7 @@ describe('Unarmed Strike', () => {
       label: 'Unarmed Strike',
       stat: 'STR',
       text: '1d20+5',
-      damage: [{ text: '4 bludgeoning', dice: '4' }],
+      damage: [{ text: '4 bludgeoning', dice: '1d1+3', modifier: 3 }],
     });
     expect(sheet.roll('unarmed-strike-save')).toMatchObject({
       type: 'save',
@@ -113,6 +113,34 @@ describe('Unarmed Strike', () => {
     expect(strikeOf(weak).damage).toBe('0 bludgeoning');
   });
 
+  it('gives damage without a die as dice that the host can roll', () => {
+    const [damage] = sheetOf({ classId: 'fighter' }).roll('unarmed-strike').damage!;
+
+    expect(damage).toMatchObject({ text: '3 bludgeoning', modifier: 2 });
+    expect(testHost().dice.roll(damage!.dice!).total).toBe(3);
+  });
+
+  it.each([
+    { wear: ['leather'], tone: undefined },
+    { wear: ['leather', 'shield'], tone: 'impossible' },
+  ])('needs only one source of the bonus strike whose conditions are met, wearing $wear', ({ wear, tone }) => {
+    const shieldless: Entry = {
+      ...kicks,
+      id: 'dnd-2024:feature:glass-elbows',
+      data: { ...kicks.data, armorRules: [{ kind: 'feature', while: { shield: false } }] },
+    };
+    const character: Armored = {
+      classId: 'fighter',
+      wear,
+      owned: ['feature:glass-kicks', 'feature:glass-elbows'],
+    };
+
+    const { circumstance } = sheetOf(character, [kicks, shieldless]).roll('bonus-unarmed-strike');
+
+    expect(circumstance?.tone).toBe(tone);
+    expect(circumstance?.reason).toBe(tone && 'only without armor and shield');
+  });
+
   it('resolves with the numbers that it is described with', () => {
     for (const character of [kicking, { ...monk, level: 11 }, { classId: 'fighter' }]) {
       const described = sheetOf(character, [kicks]);
@@ -123,11 +151,11 @@ describe('Unarmed Strike', () => {
 
         const hit = resolveWith(character, attack);
         const harm = resolveWith(character, damage);
-        const sides = Number(/d(\d+)/.exec(roll.damage![0]!.dice!)?.[1] ?? 1);
+        const sides = Number(/d(\d+)/.exec(roll.damage![0]!.dice!)![1]);
 
         expect(hit.total).toBe(hit.details!.natural! as number + roll.modifier!);
         expect(harm.dice.map((die) => die.sides)).toEqual([sides]);
-        expect(harm.total).toBe(harm.dice[0]!.value + (roll.damage![0]!.modifier ?? Number(roll.damage![0]!.dice) - 1));
+        expect(harm.total).toBe(harm.dice[0]!.value + roll.damage![0]!.modifier!);
       }
       expect(described.roll(save.id).difficulty).toBe(save.difficulty);
     }

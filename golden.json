@@ -6444,7 +6444,8 @@
           {
             "id": "damage",
             "type": "damage",
-            "dice": "0",
+            "dice": "1d1-1",
+            "modifier": -1,
             "damageType": "bludgeoning",
             "text": "0 bludgeoning"
           }
@@ -6871,7 +6872,8 @@
           {
             "id": "damage",
             "type": "damage",
-            "dice": "4",
+            "dice": "1d1+3",
+            "modifier": 3,
             "damageType": "Wucht",
             "text": "4 Wucht"
           }
@@ -11873,7 +11875,8 @@
           {
             "id": "damage",
             "type": "damage",
-            "dice": "3",
+            "dice": "1d1+2",
+            "modifier": 2,
             "damageType": "Wucht",
             "text": "3 Wucht"
           }
@@ -14179,7 +14182,8 @@
           {
             "id": "damage",
             "type": "damage",
-            "dice": "2",
+            "dice": "1d1+1",
+            "modifier": 1,
             "damageType": "bludgeoning",
             "text": "2 bludgeoning"
           }
@@ -14203,7 +14207,8 @@
           {
             "id": "damage",
             "type": "damage",
-            "dice": "2",
+            "dice": "1d1+1",
+            "modifier": 1,
             "damageType": "bludgeoning",
             "text": "2 bludgeoning"
           }

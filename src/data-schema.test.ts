@@ -58,6 +58,16 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/data/uses/0/max',
   ],
   [
+    'uses of a resource that is no key',
+    entry('feature', { uses: [{ resource: 'glass-uses', max: { kind: 'fixed', amount: 1 }, recharge: 'long-rest' }] }),
+    '/data/uses/0/resource',
+  ],
+  [
+    'an action with a resource of more than 64 characters',
+    entry('feature', { actions: [{ id: 'use', text: { en: 'x' }, resource: 'g'.repeat(65) }] }),
+    '/data/actions/0/resource',
+  ],
+  [
     'an unknown ability of a class',
     entry('class', { ...classData, primaryAbilities: ['luck'] }),
     '/data/primaryAbilities/0',

@@ -147,6 +147,74 @@ describe('actions of an entry', () => {
     expect(rolls.find(({ id }) => id === 'bonus-unarmed-strike')!.circumstance).toMatchObject({ tone: 'impossible' });
   });
 
+  it('says it on the action itself when another entry makes the bonus strike available', () => {
+    const strike = { id: 'strike', group: 'bonus-action', strike: 'attack', text: text('Strike.') };
+    const bare = invented('glass-kicks', {
+      actions: [strike],
+      armorRules: [{ kind: 'feature', while: { armor: ['none'], shield: false } }],
+    });
+    const shieldless = invented('glass-elbows', {
+      actions: [strike],
+      armorRules: [{ kind: 'feature', while: { shield: false } }],
+    });
+    const wearing = (wear: string[]) => {
+      const { action, rolls } = withEntries({ classId: 'fighter', wear }, [bare, shieldless]);
+      return {
+        kicks: action('glass-kicks-strike')!.properties?.en,
+        elbows: action('glass-elbows-strike')!.properties?.en,
+        tone: rolls.find(({ id }) => id === 'bonus-unarmed-strike')!.circumstance?.tone,
+      };
+    };
+
+    expect(wearing([])).toEqual({});
+    expect(wearing(['leather'])).toEqual({ kicks: 'Not available: only without armor and shield' });
+    expect(wearing(['leather', 'shield'])).toEqual({ tone: 'impossible' });
+  });
+
+  it('says it on the second action of an entry when the first makes the bonus strike available', () => {
+    const entry = invented('glass-kicks', {
+      actions: [
+        { id: 'any', strike: 'attack', text: text('Kick.'), anyArmor: true },
+        { id: 'bare', strike: 'attack', text: text('Kick.') },
+      ],
+      armorRules: [{ kind: 'feature', while: { armor: ['none'] } }],
+    });
+
+    const { action, rolls } = withEntries({ classId: 'fighter', wear: ['leather'] }, [entry]);
+
+    expect(action('glass-kicks-any')!.properties).toBeUndefined();
+    expect(action('glass-kicks-bare')).toMatchObject({
+      rolls: ['bonus-unarmed-strike'],
+      properties: { en: 'Not available: only without armor', de: 'Nicht verfügbar: nur ohne Rüstung' },
+    });
+    expect(rolls.find(({ id }) => id === 'bonus-unarmed-strike')!.circumstance).toBeUndefined();
+  });
+
+  it.each([
+    { first: 'an action for any armor', anyArmor: [true, false], tones: [undefined, undefined] },
+    { first: 'an action that needs the armor rule', anyArmor: [false, true], tones: ['impossible', 'impossible'] },
+  ])('marks the rolls of an entry like its first action, here $first', ({ anyArmor, tones }) => {
+    const entry = invented(
+      'glass-burst',
+      {
+        actions: anyArmor.map((any, index) => ({
+          id: `burst-${index}`,
+          text: text('Burst.'),
+          ...(index === 0 ? { strike: 'attack' } : {}),
+          ...(any ? { anyArmor: true } : {}),
+        })),
+        armorRules: [{ kind: 'feature', while: { armor: ['none'] } }],
+      },
+      { rolls: [{ id: 'attack', type: 'attack', stat: 'str' }] },
+    );
+
+    const { action, rolls } = withEntries({ classId: 'fighter', wear: ['leather'] }, [entry]);
+    const shown = action('glass-burst-burst-0')!.rolls!;
+
+    expect(shown).toEqual(['bonus-unarmed-strike', 'glass-burst-attack']);
+    expect(shown.map((id) => rolls.find((roll) => roll.id === id)!.circumstance?.tone)).toEqual(tones);
+  });
+
   it('points at the plain strike when the entry has no rule about armor', () => {
     const flurry = invented('glass-flurry', {
       actions: [{ id: 'glass-flurry', group: 'bonus-action', strike: 'attack', text: text('Flurry.') }],
@@ -170,6 +238,24 @@ describe('actions of an entry', () => {
     });
 
     expect(actionsOf(entry)).toEqual({ actions: [{ id: 'good', text: text('y') }], uses: [] });
+  });
+
+  it.each([
+    { resource: 'glass.shards2', isRead: true },
+    { resource: 'g'.repeat(64), isRead: true },
+    { resource: 'g'.repeat(65), isRead: false },
+    { resource: 'glass-shards', isRead: false },
+    { resource: 'Glass', isRead: false },
+    { resource: 'glass.', isRead: false },
+    { resource: 'glass\n', isRead: false },
+  ])('reads the resource $resource only when the app allows it as a key: $isRead', ({ resource, isRead }) => {
+    const action = { id: 'use', text: text('Use.'), resource };
+    const uses = { resource, max: { kind: 'fixed', amount: 1 }, recharge: 'long-rest' };
+
+    expect(actionsOf(invented('glass-key', { actions: [action], uses: [uses] }))).toEqual({
+      actions: isRead ? [action] : [],
+      uses: isRead ? [uses] : [],
+    });
   });
 
   it('prefers the data of an entry over the table, each on its own', () => {
@@ -212,6 +298,24 @@ describe('weapons and spells', () => {
       rolls: ['glass-spark-attack'],
       entry: entry.id,
     });
+  });
+
+  it.each(['magic-item', 'armor'])('leaves out a carried item of the type %s until it is equipped', (type) => {
+    const lens: Entry = {
+      id: `dnd-2024:${type}:glass-lens`,
+      type,
+      name: text('Glass Lens'),
+      rolls: [{ id: 'burn', type: 'damage', dice: '2d6', damageType: 'fire' }],
+    };
+    const having = (equipped: boolean) => {
+      const draft = armored({ classId: 'fighter' });
+      const entries = [...draft.entries, { id: lens.id, ...(equipped ? { as: 'equipped' } : {}) }];
+      return derived({ ...draft, entries }, [lens]);
+    };
+
+    expect(having(false).action('glass-lens')).toBeUndefined();
+    expect(having(false).rolls.map(({ id }) => id)).toContain('glass-lens-burn');
+    expect(having(true).action('glass-lens')!.rolls).toEqual(['glass-lens-burn']);
   });
 });
 

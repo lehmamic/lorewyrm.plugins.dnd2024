@@ -1,11 +1,12 @@
 import type { AttackRoll, SaveRoll } from '@lorewyrm/plugin-api';
 
 import { offeredActions } from './action-rules';
+import type { WornCondition } from './armor-rules';
 import type { ActiveEntry } from './character';
 import { abilityModifier, attackAbility } from './expressions';
 import type { CharacterSheet } from './stats';
 import { isAbility } from './tables';
-import { rulesInUse } from './worn-armor';
+import { rulesInUse, unmetConditions } from './worn-armor';
 
 export const unarmedRollIds = {
   attack: 'unarmed-strike',
@@ -19,10 +20,16 @@ export function hasOwnStrikeRoll(active: ActiveEntry): boolean {
   return rulesInUse(active).length > 0;
 }
 
-function bonusStrikeSources(sheet: CharacterSheet): ActiveEntry[] {
+function unmetOfBonusStrikes(sheet: CharacterSheet): WornCondition[][] {
   return offeredActions(sheet).flatMap(({ active, rule }) =>
-    rule.strike === 'attack' && hasOwnStrikeRoll(active) ? [active] : [],
+    rule.strike === 'attack' && hasOwnStrikeRoll(active)
+      ? [rule.anyArmor ? [] : unmetConditions(active, sheet.worn)]
+      : [],
   );
+}
+
+export function isBonusStrikeAvailable(sheet: CharacterSheet): boolean {
+  return unmetOfBonusStrikes(sheet).some((unmet) => unmet.length === 0);
 }
 
 function attackRoll(id: string, data: Record<string, unknown>): AttackRoll & { id: string } {
@@ -37,11 +44,11 @@ function attackRoll(id: string, data: Record<string, unknown>): AttackRoll & { i
 }
 
 export function unarmedAttacks(sheet: CharacterSheet): (AttackRoll & { id: string })[] {
-  const sources = bonusStrikeSources(sheet);
-  const requires = sources.flatMap((active) => rulesInUse(active).map((rule) => rule.while));
+  const sources = unmetOfBonusStrikes(sheet);
+  const requires = sources.find((unmet) => unmet.length === 0) ?? sources[0];
   return [
     attackRoll(unarmedRollIds.attack, unarmed),
-    ...(sources.length > 0 ? [attackRoll(unarmedRollIds.bonusAttack, { ...unarmed, requires })] : []),
+    ...(requires ? [attackRoll(unarmedRollIds.bonusAttack, { ...unarmed, requires })] : []),
   ];
 }
 

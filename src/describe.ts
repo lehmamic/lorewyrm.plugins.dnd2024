@@ -8,6 +8,7 @@ import type {
   RollDescriptionRequest,
 } from '@lorewyrm/plugin-api';
 
+import { offeredActions } from './action-rules';
 import { armorTexts, conditionText, withinLimit } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
 import { entryRolls } from './entry-rolls';
@@ -66,18 +67,17 @@ function d20Roll(describer: Describer, expression: D20Expression) {
 function describeDamage(roll: DamageRoll, describer: Describer, weapon?: string): RollDescription {
   const expression = damageExpression(roll, describer.context, weapon);
   const isFlat = expression.sides === 1;
-  const dice = isFlat
-    ? `${Math.max(0, expression.count + expression.modifier)}`
-    : `${expression.count}d${expression.sides}${formatModifier(expression.modifier)}`;
+  const dice = `${expression.count}d${expression.sides}${formatModifier(expression.modifier)}`;
+  const amount = isFlat ? `${Math.max(0, expression.count + expression.modifier)}` : dice;
   const damageType = roll.damageType ? (describer.texts.damageTypes[roll.damageType] ?? roll.damageType) : undefined;
   return {
     id: roll.id ?? roll.type,
     type: 'damage',
     ...labelOf(roll, describer.host),
     dice,
-    ...(isFlat ? {} : { modifier: expression.modifier }),
+    modifier: expression.modifier,
     ...(damageType ? { damageType } : {}),
-    text: damageType ? `${dice} ${damageType}` : dice,
+    text: damageType ? `${amount} ${damageType}` : amount,
   };
 }
 
@@ -166,13 +166,17 @@ function spellCircumstance(sheet: CharacterSheet, host: HostApiV1): RollCircumst
   return armor && circumstanceOf(host, { tone: 'impossible', hindrances: [{ kind: 'no-training', armor }] });
 }
 
+function isFirstActionForAnyArmor(sheet: CharacterSheet, { entry }: ActiveEntry): boolean {
+  return offeredActions(sheet).find(({ active }) => active.entry.id === entry.id)?.rule.anyArmor === true;
+}
+
 function blockedCircumstance(
   sheet: CharacterSheet,
   active: ActiveEntry,
   host: HostApiV1,
 ): RollCircumstance | undefined {
   const unmet = isItem(active.entry) || active.entry.type === 'spell' ? [] : unmetConditions(active, sheet.worn);
-  if (unmet.length === 0) {
+  if (unmet.length === 0 || isFirstActionForAnyArmor(sheet, active)) {
     return undefined;
   }
   const hindrances = unmet.map((condition) => ({ kind: 'condition' as const, condition }));

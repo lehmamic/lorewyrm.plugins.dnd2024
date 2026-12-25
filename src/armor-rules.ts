@@ -67,7 +67,7 @@ function readAmount(value: unknown): number | { value: string } | undefined {
   return isObject(value) && isText(value.value) ? { value: value.value } : undefined;
 }
 
-function readRule(value: unknown): ArmorRule[] {
+function readRule(value: unknown, isUnarmedKnown: boolean): ArmorRule[] {
   const condition = isObject(value) ? readCondition(value.while) : undefined;
   if (!isObject(value) || !condition) {
     return [];
@@ -94,7 +94,8 @@ function readRule(value: unknown): ArmorRule[] {
     case 'weapon-style': {
       const { ability, die } = value;
       const weapons = listOf(value.weapons, isWeaponFilter);
-      const unarmed = value.unarmed === true ? { unarmed: true } : {};
+      const isUnarmed = value.unarmed === undefined ? isUnarmedKnown : value.unarmed === true;
+      const unarmed = isUnarmed ? { unarmed: true } : {};
       return weapons && isAbilityKey(ability) && isText(die)
         ? [{ kind: 'weapon-style', weapons, ability, die, ...unarmed, while: condition }]
         : [];
@@ -106,11 +107,18 @@ function readRule(value: unknown): ArmorRule[] {
   }
 }
 
+function readRules(value: unknown, isUnarmedKnown: boolean): ArmorRule[] {
+  return Array.isArray(value) ? value.flatMap((rule) => readRule(rule, isUnarmedKnown)) : [];
+}
+
 // Why: packs built before armorRules existed lie over the plugin's entries and would lose these rules.
 export function armorRulesOf(entry: Entry): readonly ArmorRule[] {
   const own = (entry.data as { armorRules?: unknown } | undefined)?.armorRules;
-  const rules = own ?? (table as Record<string, unknown>)[entry.id];
-  return Array.isArray(rules) ? rules.flatMap(readRule) : [];
+  const known = readRules((table as Record<string, unknown>)[entry.id], false);
+  if (own === undefined || own === null) {
+    return known;
+  }
+  return readRules(own, known.some((rule) => rule.kind === 'weapon-style' && rule.unarmed === true));
 }
 
 export function isMet({ armor, shield }: WornCondition, worn: WornState): boolean {
