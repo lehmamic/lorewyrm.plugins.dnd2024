@@ -15,11 +15,14 @@ How a player or game master reaches each feature of the plugin, and what proves 
 - An expected number comes from the rules, with the sum written next to it. Never copy it from the output of the driver.
 - When a journey fails because the plugin changed on purpose, change the map in the same commit. Never remove or weaken a step to make it pass.
 - Use invented names, and rules content from the SRD 5.2.1 only.
+- `shot` in the map names the tabs that show the subject of the feature, and only tabs that the character has. The header of the sheet is on every picture.
+  `shot sheet` in [Create a character](create-character.md) names none and so takes the whole sheet.
 
 ## Proof and skip reporting
 
 - Name the feature, the sub-features you drove and the folder of the evidence.
-- Name the entry points you did not drive, and that the app itself was not driven.
+- Name the entry points you did not drive. The pictures of `shot` show the sheet only, the rest of the app was not driven.
+- Name the pictures that you looked at, and the ones that are missing.
 - A step that cannot be reached is reported with the step and the precondition that is missing.
 
 ## Feature entry contract

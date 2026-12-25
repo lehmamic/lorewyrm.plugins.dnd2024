@@ -1,13 +1,14 @@
 ---
 name: verify
-description: Drives the built dnd-2024 rule plugin for Lorewyrm the way the app does - creates characters step by step, levels them up, puts armor on and off, lists their actions and changes weapon masteries, reads stat blocks and the rule book, rates fights, rolls dice, and keeps rendered sheets and transcripts as evidence. Use after a change in src/, pack.json, srd/, armor-rules.json, action-rules.json or manifest.json, when asked to verify, try, run, demo or smoke test the plugin, and before you say that a rule, a choice or a class works.
+description: Drives the built dnd-2024 rule plugin for Lorewyrm the way the app does - creates characters step by step, levels them up, puts armor on and off, lists their actions and changes weapon masteries, reads stat blocks and the rule book, rates fights, rolls dice, and keeps rendered sheets, pictures of the sheet in the app, and transcripts as evidence. Use after a change in src/, pack.json, srd/, armor-rules.json, action-rules.json or manifest.json, when asked to verify, try, run, demo or smoke test the plugin, and before you say that a rule, a choice or a class works.
 ---
 
 # Verify the plugin dnd-2024
 
 This repository has no app to start. Its product is the package in `dist/`, which the Lorewyrm app loads and calls. `scripts/verify.mjs` builds the
 package, loads it with its SRD pack into the script host of `@lorewyrm/plugin-api`, and walks the workflows as a player does: only options that a step offers can be
-chosen, a workflow only ends when no step reports a problem, and the sheet is rendered from the layout in `pack.json`.
+chosen, a workflow only ends when no step reports a problem, and the sheet is rendered from the layout in `pack.json`. `shot` also takes pictures of the
+sheet of the app.
 
 Run everything from the root of the repository. In a fresh clone or worktree run `npm ci` first.
 
@@ -27,13 +28,14 @@ This does not replace `npm run typecheck`, `npm run build` and `npm test`. They 
 
 ## Launch
 
-`launch` runs `npm run build` and copies `dist/` to `.verify/run/`, so a later build does not change what you drive. It is ready when it prints
-`Ready: dnd-2024 <version>, …`. There is no process, port, account or seed data. An existing instance is refused.
+`launch` runs `npm run build` and copies `dist/` to `.verify/run/`. All steps drive this copy. Only the pictures of `shot` come from a new build of the
+working tree. `launch` is ready when it prints `Ready: dnd-2024 <version>, …`. There is no process, port, account or seed data. An existing instance is refused.
 
-After every change in the sources run `cleanup` and `launch` again. `do` and `journey` refuse a build that is older than the sources.
+After every change in the sources run `cleanup` and `launch` again. `do` and `journey` refuse a build that is older than the sources. `shot` fails and
+deletes its pictures when the sources or `compendium/` no longer match the launched build.
 
 **Isolation.** Every checkout has one instance, and worktrees run side by side. In one checkout do not launch while `npm test` or another build runs, all of
-them write `dist/`.
+them write `dist/`. While a `shot` runs, do not edit the sources and do not start another build.
 
 ## Doctor
 
@@ -61,7 +63,7 @@ When a step is missing, add it to `scripts/verify.mjs` and its help. Do not writ
 ## Evidence
 
 Everything goes to `.verify/evidence/<start>/<name>/`, which git ignores and `cleanup` keeps: `transcript.txt` with every step and its output, and for each
-`shot <name>` the sheet in English and German, the character, and its stats.
+`shot <name>` the sheet in English and German, the character, its stats, and the folder `<name>.pictures/`.
 
 A proof
 
@@ -73,6 +75,28 @@ A proof
 
 Read the rendered sheets when texts or `pack.json` changed. Report the folder of the evidence.
 
+## Pictures
+
+`shot <name> [<tab>…]` shows the character of the drive in the sheet of the app, with `lorewyrm plugin preview`, and takes pictures of it: narrow, medium and
+wide, in English and German. Each repeated `shot` of a name replaces them. It builds the plugin from the sources and needs Chrome or Chromium.
+
+**When.** A proof needs pictures after a change of the sheet (`sheet` in `pack.json`), of texts, or of data that the plugin returns for the surface, such as
+stats, actions, rolls, labels and descriptions. Open every picture that you rely on and look at it. A picture that nobody looked at proves nothing.
+
+**Tabs.** Name the tabs that show what you changed: `actions`, `spells`, `inventory`, `features`, `background` or `notes`, as in `shot fighter actions features`.
+The header of the sheet is on every picture. Without a tab, `shot` takes every tab that the character has.
+
+**What to look for.** Cut or overlapping text, bad line breaks, missing text or English text in German, empty sections, unreadable colors, and the values
+that you expect. A very tall picture is scaled down when it is opened. Name fewer tabs, or cut the picture into parts in a temporary folder, until the text
+is readable.
+
+**Without Chrome** the step passes, and the transcript and the summary of `journey` say `MISSING`. Before you report a picture as missing, look for a Chromium
+that is already on the machine in another place, such as the cache of Playwright, and run again with `CHROME_PATH` set to its program. If there is none, name the
+missing pictures in the proof.
+
+The pictures show the sheet of the installed version of `@lorewyrm/cli`, which can differ from the deployed app. With a content pack of a book they hold book
+text: never put them into a commit, a pull request or a log.
+
 ## Cleanup
 
 `cleanup` deletes `.verify/run/` and keeps `.verify/evidence/`. Run it at the end and after every failed attempt. `dist/` stays, it is the normal output of
@@ -80,8 +104,9 @@ the build.
 
 ## Not covered
 
-- **The app:** its pages, styles, storage, permissions and the server that checks a character. The driver repeats what the app does with the plugin. It has
-  been compared with the journeys of the app for a fighter and a monk, not with every widget. To see a change in the app, upload the plugin to a local
-  Lorewyrm (`npx lorewyrm plugin dev --target local`). That needs a running server and a sign-in by the user, so ask first.
+- **The app:** permissions, saving, and the server that checks a character. The pictures cover the look of the sheet, not creation, level-up, compendium,
+  stat blocks or the book. The driver repeats what the app does with the plugin. It has been compared with the journeys of the app for a fighter and a
+  monk, not with every widget. To see such a change in the app, upload the plugin to a local Lorewyrm (`npx lorewyrm plugin dev --target local`). That needs
+  a running server and a sign-in by the user, so ask first.
 - **What the app keeps while playing:** damage, used resources, conditions and rests.
 - **The JavaScript engine of the server.** The script host here runs in Node. `npm run check:engine` measures the steps in that engine.

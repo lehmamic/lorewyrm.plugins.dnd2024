@@ -67,7 +67,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   equip "<item>" | unequip "<item>"     Puts it on or off
   value <path> <number>                 A derived stat, such as values.armorClass or resources.hitPoints.max
   see "<text>"… | gone "<text>"…        The rendered sheet contains it or not
-  shot <name>                           Writes the sheet in both languages, the character and its stats
+  shot <name> [<tab>…]                  Writes the sheet in both languages, the character and its stats, and takes pictures of the
+                                        sheet of the app, of every tab or only these, into <name>.pictures/
   describe "<entry>"                    What a player reads on the card before choosing
   browse <type> [key=value]…            Entries of a type, filtered by their data
   roll "<entry>" [seed=1]               Rolls the dice of an entry
@@ -90,13 +91,21 @@ function filesOf(path) {
   return entries.flatMap((entry) => (entry.isDirectory() ? filesOf(join(path, entry.name)) : [join(path, entry.name)]));
 }
 
-function sourceHash() {
-  const files = buildInputs.flatMap((name) => (name.includes('.') ? [join(root, name)] : filesOf(join(root, name))));
+function hashOf(folder, files) {
   const hash = createHash('sha256');
-  for (const file of files.filter((name) => !/\.test\.ts$|\/src\/test\//.test(name)).sort()) {
-    hash.update(relative(root, file)).update(readFileSync(file));
+  for (const file of files.sort()) {
+    hash.update(relative(folder, file)).update(readFileSync(file));
   }
   return hash.digest('hex');
+}
+
+function sourceHash() {
+  const files = buildInputs.flatMap((name) => (name.includes('.') ? [join(root, name)] : filesOf(join(root, name))));
+  return hashOf(root, files.filter((name) => !/\.test\.ts$|\/src\/test\//.test(name)));
+}
+
+function compendiumHash(folder) {
+  return hashOf(folder, filesOf(folder).filter((name) => name.endsWith('.json')));
 }
 
 function readInstance() {
@@ -150,6 +159,30 @@ async function launch() {
   writeFileSync(instanceFile, JSON.stringify({ started, evidence, hash }, null, 2));
   const { manifest, entries } = await loadPlugin();
   console.log(`Ready: ${manifest.id} ${manifest.version}, ${entries.length} entries, evidence in ${evidence}/`);
+}
+
+function takePictures(character, out, tabs, packs) {
+  const { error, signal, status, stdout, stderr } = spawnSync(
+    join(root, 'node_modules/.bin/lorewyrm'),
+    [
+      'plugin',
+      'preview',
+      root,
+      '--character',
+      character,
+      ...packs.flatMap((folder) => ['--with', join(root, folder)]),
+      '--screenshot',
+      out,
+      ...tabs.flatMap((id) => ['--tab', id]),
+    ],
+    { cwd: root, encoding: 'utf8' },
+  );
+  if (status === 0) {
+    return { count: readdirSync(out).filter((file) => file.endsWith('.png')).length };
+  }
+  const output = `${stdout ?? ''}${stderr ?? ''}`.trim();
+  const missing = /No Chrome or Chromium found.*|CHROME_PATH points to .*, which does not exist.*/.exec(output)?.[0];
+  return missing ? { missing } : fail(`No pictures: ${error?.message ?? (signal ? `killed by ${signal}` : output)}`);
 }
 
 async function doctor() {
@@ -207,7 +240,7 @@ function pairsOf(args) {
   );
 }
 
-function createDriver(plugin, folder, state) {
+function createDriver(plugin, folder, state, unpictured) {
   const { api, testing, bundle, pack, books, manifest, call } = plugin;
   const packs = new Map();
   const packEntries = (folder) => {
@@ -741,13 +774,37 @@ function createDriver(plugin, folder, state) {
       const shown = sheet();
       return expectAll(parts, (part) => !contains(shown, part), 'Still on the sheet');
     },
-    shot: ([name]) => {
+    shot: ([name, ...tabs]) => {
+      const out = join(folder, `${name}.pictures`);
+      rmSync(out, { recursive: true, force: true });
+      const known = (pack.sheet?.tabs ?? []).map(({ id }) => id);
+      const unknown = tabs.filter((tab) => !known.includes(tab));
+      if (unknown.length > 0) {
+        fail(`The sheet has no tab ${unknown.join(', ')}. Tabs: ${known.join(', ')}`);
+      }
       for (const locale of manifest.languages) {
         writeFileSync(join(folder, `${name}.${locale}.md`), sheet(locale));
       }
-      writeFileSync(join(folder, `${name}.character.json`), JSON.stringify(state.character, null, 2));
+      const character = join(folder, `${name}.character.json`);
+      writeFileSync(character, JSON.stringify(state.character, null, 2));
       writeFileSync(join(folder, `${name}.stats.json`), JSON.stringify(stats(), null, 2));
-      return `${relative(root, folder)}/${name}.*`;
+      const { count, missing } = takePictures(character, out, tabs, state.packs ?? []);
+      if (missing) {
+        unpictured.push(name);
+      } else {
+        try {
+          requireSamePackage();
+        } catch (error) {
+          rmSync(out, { recursive: true, force: true });
+          throw error;
+        }
+      }
+      return [
+        `${relative(root, folder)}/${name}.*`,
+        missing
+          ? `MISSING pictures of ${name}: tabs ${tabs.join(', ') || 'every tab'}, widths narrow, medium, wide, languages ${manifest.languages.join(', ')} – ${missing}`
+          : `${count} pictures in ${relative(root, out)}/`,
+      ].join('\n');
     },
     describe: ([name]) => {
       const { id } = entryNamed(name, ['class', 'subclass', 'background', 'species', 'feat', 'spell']);
@@ -813,7 +870,8 @@ const withoutAnswer = ['answer', 'lacks', 'see', 'gone', 'passage'];
 function drive(plugin, instance, feature, lines, state) {
   const folder = join(root, instance.evidence, feature);
   mkdirSync(folder, { recursive: true });
-  const driver = createDriver(plugin, folder, state);
+  const unpictured = [];
+  const driver = createDriver(plugin, folder, state, unpictured);
   const log = (line) => {
     console.log(line);
     appendFileSync(join(folder, 'transcript.txt'), `${line}\n`);
@@ -831,10 +889,10 @@ function drive(plugin, instance, feature, lines, state) {
       log(`ok    ${line}${output ? `\n${output.replace(/^/gm, '        ')}` : ''}`);
     } catch (error) {
       log(`FAIL  ${line}\n${error.message.replace(/^/gm, '        ')}`);
-      return false;
+      return { passed: false, unpictured };
     }
   }
-  return true;
+  return { passed: true, unpictured };
 }
 
 function stepsOf(feature) {
@@ -857,6 +915,13 @@ function requireCurrent(instance) {
   }
 }
 
+function requireSamePackage() {
+  requireCurrent(readInstance());
+  if (compendiumHash(join(root, 'compendium')) !== compendiumHash(join(runFolder, 'plugin/dist/compendium'))) {
+    fail('compendium/ differs from the launched build, so the pictures would show other entries.', 'Run cleanup and launch.');
+  }
+}
+
 async function runSteps([name, ...steps]) {
   if (!/^[\w-]+$/.test(name ?? '') || steps.length === 0) {
     fail('Expected a name and at least one step.', 'Run --help.');
@@ -865,7 +930,7 @@ async function runSteps([name, ...steps]) {
   requireCurrent(instance);
   const stateFile = join(runFolder, `${name}.state.json`);
   const state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : { locale: 'en' };
-  const passed = drive(await loadPlugin(), instance, name, steps, state);
+  const { passed } = drive(await loadPlugin(), instance, name, steps, state);
   writeFileSync(stateFile, JSON.stringify(state));
   process.exitCode = passed ? 0 : 1;
 }
@@ -881,11 +946,12 @@ async function runJourneys(names) {
     const steps = stepsOf(feature);
     rmSync(join(root, instance.evidence, feature), { recursive: true, force: true });
     console.log(`\n# ${feature}`);
-    return { feature, steps: steps.length, passed: drive(plugin, instance, feature, steps, { locale: 'en' }) };
+    return { feature, steps: steps.length, ...drive(plugin, instance, feature, steps, { locale: 'en' }) };
   });
   console.log('');
-  for (const { feature, steps, passed } of results) {
-    console.log(`${passed ? 'PASS' : 'FAIL'}  ${feature} (${steps} steps) → ${instance.evidence}/${feature}/`);
+  for (const { feature, steps, passed, unpictured } of results) {
+    const missing = unpictured.length > 0 ? `, MISSING pictures of ${unpictured.join(', ')}` : '';
+    console.log(`${passed ? 'PASS' : 'FAIL'}  ${feature} (${steps} steps) → ${instance.evidence}/${feature}/${missing}`);
   }
   process.exitCode = results.every(({ passed, steps }) => passed && steps > 0) ? 0 : 1;
 }

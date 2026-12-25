@@ -76,7 +76,7 @@ value resources.hitPoints.max 10
 value values.armorClass 15
 see "Sacred Flame" "Shield of Faith" "Sanctuary" /Guiding Bolt: 1d20\+5, 4d6/
 gone "Fighting Style" "Second Wind"
-shot sheet
+shot sheet spells
 ```
 
 - **The spells of a feat.** A fighter with a feat with spells chooses them in the step of the background and has no step `Spells`.
