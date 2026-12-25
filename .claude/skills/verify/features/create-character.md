@@ -15,7 +15,7 @@ A player builds a character step by step from the free rules. Each step shows ca
 
 - `My characters`, then `Create character`, in a campaign `Characters`.
 - `Create character sheet` on an NPC.
-- `Change choices` on a finished character opens the same steps again.
+- `Change choices` on a finished character opens the same steps again, without `Details`.
 
 ## Driving it with verify.mjs
 
@@ -69,6 +69,8 @@ issue scores-unassigned
 assign "Rolled scores" str=16 dex=12 con=11 int=10 wis=9 cha=7
 clean
 choose "Method" "Standard array"
+assign "Standard array" str=15 dex=15 con=14 int=8 wis=12 cha=10
+issue scores-unassigned
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
 clean
 ```
@@ -106,6 +108,6 @@ see "Trefferpunkte 13/13" "Rüstungsklasse 17"
 
 - The step `equipment` has two choices called `Equipment`, one from the class and one from the background. Name them by key.
 - A character without a class has no stats. `value`, `see` and `shot` fail before `select`.
-- `spells` is hidden for a class without spells, so `goto spells` fails for a fighter.
+- `spells` is hidden while there are no spells to choose, so `goto spells` fails for this fighter.
 - After another `Method` the driver keeps the numbers of the former one, the app removes them. The plugin ignores them.
 - Not driven: `Change choices`, and the text fields of the step `details`.

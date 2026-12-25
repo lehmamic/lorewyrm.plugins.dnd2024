@@ -22,7 +22,7 @@ Preconditions: launched, nothing else.
 
 ```steps
 statblock "Dire Wolf"
-answer "Large Beast" "CR 1 · 200 XP" "AC: 14" "HP: 22 (3d10+6)" "Pack Tactics" "Bite"
+answer "Large Beast" "CR 1 · 200 XP" "AC: 14" "HP: 22 (3d10+6)" /CR: 1 .*PB \+2/ "Pack Tactics" "Bite"
 locale de
 statblock "Schreckenswolf"
 answer "HG 1 · 200 EP" "RK: 14" "TP: 22 (3W10+6)" "Rudeltaktik" "Biss"
@@ -50,6 +50,8 @@ answer "extreme: 1650 XP"
 ```steps
 roll "Longsword" seed=1
 answer /"sides":20/ /"sides":8/ /"type":"damage"/
+roll "Dire Wolf" seed=1
+answer /"sides":20/ /"sides":10/
 roll "Fireball" seed=1
 answer /("sides":6.*){8}/ /"onSuccess":"half"/
 ```
@@ -57,5 +59,5 @@ answer /("sides":6.*){8}/ /"onSuccess":"half"/
 ## Gotchas
 
 - A monster has the name of the current language. `Dire Wolf` is not found after `locale de`.
-- The dice of an entry have no character, so no modifier is added. The numbers of a character are on its sheet, see [Wear armor and attack](wear-armor.md).
+- The dice of an entry have no character, so no modifier of a character is added. The fixed bonus of a monster is part of its dice. The numbers of a character are on its sheet, see [Wear armor and attack](wear-armor.md).
 - The seed makes a roll repeatable. The app takes a random one.

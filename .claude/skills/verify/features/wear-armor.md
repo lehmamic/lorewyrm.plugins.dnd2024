@@ -62,7 +62,7 @@ equip "Leather Armor"
 equip "Shield"
 value values.armorClass 14
 see /Spear: 2d20kl1\+3, 1d6\+1 piercing/ "No training with Leather Armor" "No training with Shield: no Armor Class bonus." "no spells can be cast"
-see "Inactive Features" "Martial Arts" "Unarmored Defense"
+see "Inactive Features" /Martial Arts \(only without armor and shield\)/ /Unarmored Defense \(only without armor and shield\)/
 see "Guiding Bolt: —, Not possible: No training with Leather Armor"
 gone /Guiding Bolt: 1d20/
 shot with-armor
@@ -85,4 +85,5 @@ gone "Inactive Features" "No training"
 
 - `add` does not put an item on. Only `equip` changes the values.
 - From the first `add` on, the inventory is kept with the character and no longer follows the starting package.
-- Not driven: magic items that need attunement, heavy armor below its Strength requirement.
+- `Martial Arts` stands on the sheet with and without armor. Only the text in brackets shows that it is inactive.
+- Not driven: a shield without armor, medium armor, replacing worn armor, magic items that need attunement, heavy armor below its Strength requirement.

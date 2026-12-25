@@ -108,4 +108,4 @@ shot level-4
 
 - `finish` keeps the hit points of a level under that level. The next `level-up` asks again.
 - `offers` also finds a feat whose prerequisites are not met. Only `issue prerequisite-unmet` shows that it is refused.
-- Not driven: levels above 4 and a new spell on level up. `src/every-class.test.ts` plays every subclass to level 20.
+- Not driven: levels above 4, the end at level 20, and a new spell on level up. `src/every-class.test.ts` plays every subclass to level 20.

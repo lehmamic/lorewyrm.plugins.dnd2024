@@ -1,12 +1,12 @@
 ---
 name: verify
-description: Drives the built dnd-2024 rule plugin for Lorewyrm the way the app does - creates characters step by step, levels them up, puts armor on and off, reads stat blocks, rates fights, rolls dice, and keeps rendered sheets and transcripts as evidence. Use after a change in src/, pack.json, srd/, armor-rules.json or manifest.json, when asked to verify, try, run, demo or smoke test the plugin, and before you say that a rule, a choice or a class works.
+description: Drives the built dnd-2024 rule plugin for Lorewyrm the way the app does - creates characters step by step, levels them up, puts armor on and off, reads stat blocks and the rule book, rates fights, rolls dice, and keeps rendered sheets and transcripts as evidence. Use after a change in src/, pack.json, srd/, armor-rules.json or manifest.json, when asked to verify, try, run, demo or smoke test the plugin, and before you say that a rule, a choice or a class works.
 ---
 
 # Verify the plugin dnd-2024
 
 This repository has no app to start. Its product is the package in `dist/`, which the Lorewyrm app loads and calls. `scripts/verify.mjs` builds the
-package, loads it into the script host of `@lorewyrm/plugin-api`, and walks the workflows as a player does: only options that a step offers can be
+package, loads it with its SRD pack into the script host of `@lorewyrm/plugin-api`, and walks the workflows as a player does: only options that a step offers can be
 chosen, a workflow only ends when no step reports a problem, and the sheet is rendered from the layout in `pack.json`.
 
 Run everything from the root of the repository. In a fresh clone or worktree run `npm ci` first.
@@ -38,7 +38,7 @@ them write `dist/`.
 ## Doctor
 
 `doctor` changes nothing and exits with 1 when a check fails: the build is as new as the sources, the plugin answers in the script host with the version
-of `manifest.json`, and the folder of the evidence exists. Run it first when anything looks off.
+of `manifest.json` and has the entries of the SRD pack, and the folder of the evidence exists. Run it first when anything looks off.
 
 ## Drive
 

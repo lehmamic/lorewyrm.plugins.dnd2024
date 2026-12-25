@@ -4,7 +4,7 @@ A player builds a character that casts spells. The step `Spells` offers the spel
 
 ## Sub-features
 
-- `caster-step` shows the step `Spells` only for a character with spells.
+- `caster-step` shows the step `Spells` only for a character with spells to choose.
 - `caster-offers` offers cantrips and level 1 spells of the own class only.
 - `caster-values` calculates save DC, spell attack and slots.
 - `caster-replace` forgets the choices of a class that is replaced.
@@ -76,8 +76,23 @@ gone "Fighting Style" "Second Wind"
 shot sheet
 ```
 
+- **A feat opens the step.** A fighter has no spells to choose until the background brings a feat with spells.
+
+```steps
+create
+goto class
+select "Fighter"
+hidden spells
+goto background
+select "Acolyte"
+goto spells
+offers "Cantrips" "Sacred Flame"
+withholds "Cantrips" "Fire Bolt"
+```
+
 ## Gotchas
 
 - Two choices are called `Cantrips` once a feat brings spells too. Name them by key.
+- The driver removes the choices of a replaced class from the character. The journey proves that they are gone from the sheet.
 - `Prepared Spells` counts only the spells of the class. The spell of the feat comes on top.
 - Not driven: the spellbook of the wizard, the pact slots of the warlock, preparing other spells later.

@@ -8,7 +8,18 @@ const root = join(import.meta.dirname, '../../../..');
 const runFolder = join(root, '.verify/run');
 const instanceFile = join(runFolder, 'instance.json');
 const featuresFolder = join(import.meta.dirname, '../features');
-const buildInputs = ['manifest.json', 'pack.json', 'golden.json', 'srd', 'src', 'package-lock.json'];
+const buildInputs = [
+  'manifest.json',
+  'pack.json',
+  'golden.json',
+  'armor-rules.json',
+  'package.json',
+  'package-lock.json',
+  'src',
+  'srd/entries',
+  'srd/book',
+  'tools/compendium',
+];
 const equippedTypes = ['armor', 'weapon', 'magic-item'];
 
 const help = `Usage: node .claude/skills/verify/scripts/verify.mjs <command>
@@ -24,6 +35,7 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   locale en|de                          Language of the labels, messages and the sheet
   create                                New character, workflow create
   goto <step>                           Opens a step and prints what it offers
+  hidden <step>                         The workflow has this step but does not show it
   select "<entry>"                      Takes a card of the step (class, background, species), replaces the one before
   choose "<choice>" "<option>"…         Picks options or entries
   assign "<choice>" str=15 dex=14…      Assigns numbers, also for point buy
@@ -45,6 +57,10 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   roll "<entry>" [seed=1]               Rolls the dice of an entry
   statblock "<monster>"                 Reads and describes a monster
   encounter 3,3,3,3 "<monster>*2"…      Rates a fight for a party of these levels
+  contents                              Chapters and sections of the book
+  read <chapter>/<section>              Opens a section, prints its main headings and writes its text to the evidence
+  passage "<text>"…                     The open section contains this
+  follow "<link>"                       Where the links with this text in the open section lead, opens a section
   answer "<text>"… | lacks "<text>"…    Checks the output of the step before`;
 
 class VerifyError extends Error {}
@@ -76,13 +92,19 @@ function readInstance() {
 async function loadPlugin() {
   const { createFakeHost, readPluginDirectory } = await import('@lorewyrm/plugin-api/testing');
   const api = await import('@lorewyrm/plugin-api');
-  const { bundle } = readPluginDirectory(join(runFolder, 'plugin'));
-  const host = createFakeHost();
+  const directory = join(runFolder, 'plugin');
+  const { bundle, compendium } = readPluginDirectory(directory);
+  if (compendium.length === 0) {
+    fail('The package has no compendium entries.', 'Check what npm run build writes to dist/compendium/, then cleanup and launch.');
+  }
+  const host = createFakeHost({ entries: compendium });
   host.load(bundle);
-  const byId = new Map(bundle.pack.entries.map((entry) => [entry.id, entry]));
+  const byId = new Map(compendium.map((entry) => [entry.id, entry]));
   return {
     api,
     pack: bundle.pack,
+    entries: compendium,
+    books: filesOf(join(directory, 'dist/compendium')).flatMap((file) => JSON.parse(readFileSync(file, 'utf8')).books ?? []),
     manifest: bundle.manifest,
     find: (id) => byId.get(id) ?? null,
     call: (operation, input, options) => host.call(bundle.manifest.id, operation, input, options),
@@ -107,8 +129,8 @@ async function launch() {
   const evidence = join('.verify/evidence', started);
   mkdirSync(join(root, evidence), { recursive: true });
   writeFileSync(instanceFile, JSON.stringify({ started, evidence, hash }, null, 2));
-  const { manifest, pack } = await loadPlugin();
-  console.log(`Ready: ${manifest.id} ${manifest.version}, ${pack.entries.length} entries, evidence in ${evidence}/`);
+  const { manifest, entries } = await loadPlugin();
+  console.log(`Ready: ${manifest.id} ${manifest.version}, ${entries.length} entries, evidence in ${evidence}/`);
 }
 
 async function doctor() {
@@ -128,13 +150,13 @@ async function doctor() {
       : fail('the sources changed after launch', 'Run cleanup and launch.'),
   );
   await check('plugin', async () => {
-    const { manifest, call } = await loadPlugin();
+    const { manifest, entries, call } = await loadPlugin();
     const expected = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8')).version;
     if (manifest.version !== expected) {
       fail(`version ${manifest.version}, the sources have ${expected}`, 'Run cleanup and launch.');
     }
     const { rating } = call('difficulty', { party: [{ level: 1 }], opponents: [] });
-    return `${manifest.version} answers, a fight without opponents is ${rating}`;
+    return `${manifest.version} answers with ${entries.length} entries, a fight without opponents is ${rating}`;
   });
   await check('evidence', () =>
     existsSync(join(root, instance.evidence)) ? `${instance.evidence}/` : fail(`${instance.evidence} is gone`),
@@ -167,7 +189,7 @@ function pairsOf(args) {
 }
 
 function createDriver(plugin, folder, state) {
-  const { api, pack, manifest, find, call } = plugin;
+  const { api, pack, entries, books, manifest, find, call } = plugin;
   const text = (localized, locale = state.locale) =>
     !localized ? '' : typeof localized === 'string' ? localized : (localized[locale] ?? localized.en);
   const nameOf = (id, locale) => text(find(id)?.name, locale) || id;
@@ -190,11 +212,11 @@ function createDriver(plugin, folder, state) {
       ? found[0]
       : fail(`${found.length || 'No'} ${what}. Offered: ${offered.join(', ') || 'nothing'}`);
   const entryNamed = (name, types) => {
-    const known = pack.entries.filter(({ type }) => !types || types.includes(type));
+    const known = entries.filter(({ type }) => !types || types.includes(type));
     const found = known.filter((entry) => isName(text(entry.name), name) || entry.id.endsWith(`:${name}`));
     return only(found, `entries are called ${name}`, found.map(({ id }) => id));
   };
-  const cardsOf = (step) => pack.entries.filter((entry) => step.entries && api.matchesFilter(entry, step.entries));
+  const cardsOf = (step) => entries.filter((entry) => step.entries && api.matchesFilter(entry, step.entries));
   const choiceNamed = (name) => {
     const choices = optionsOf(openStep().id).choices ?? [];
     const found = choices.filter(({ key, choice }) => isName(text(choice.label), name) || key.endsWith(`:${name}`));
@@ -202,7 +224,7 @@ function createDriver(plugin, folder, state) {
   };
   const offersOf = ({ choice }) => [
     ...(choice.options ?? choice.rows?.map(({ result }) => result) ?? []).map(({ id, label }) => ({ id, name: text(label), in: 'options' })),
-    ...(choice.from ? pack.entries.filter((entry) => api.matchesFilter(entry, choice.from)) : []).map((entry) => ({ id: entry.id, name: text(entry.name), in: 'entries' })),
+    ...(choice.from ? entries.filter((entry) => api.matchesFilter(entry, choice.from)) : []).map((entry) => ({ id: entry.id, name: text(entry.name), in: 'entries' })),
   ];
   const offered = (open, name) => {
     const offers = offersOf(open);
@@ -289,6 +311,23 @@ function createDriver(plugin, folder, state) {
     return `# ${manifest.name.en}, level ${state.character.level}\n\n${sections.filter(Boolean).join('\n')}`;
   }
 
+  const chapters = books.flatMap((book) => book.chapters);
+  const openSection = () => sectionAt(state.section ?? fail('No section is open.', 'Use read.'));
+
+  function sectionAt(path) {
+    const [chapterId, sectionId] = path.split('/');
+    const sections = chapters.find(({ id }) => id === chapterId)?.sections;
+    return sections?.find(({ id }) => id === sectionId) ?? fail(`The book has no section ${path}.`, 'Use contents.');
+  }
+
+  function read(path) {
+    const section = sectionAt(path);
+    state.section = path;
+    const content = text(section.text);
+    writeFileSync(join(folder, `${path.replace('/', '.')}.${state.locale}.md`), `# ${text(section.title)}\n\n${content}\n`);
+    return [text(section.title), ...(content.match(/^## .+$/gm) ?? [])].join('\n');
+  }
+
   function expectAll(names, isMet, problem) {
     const missing = names.filter((name) => !isMet(name));
     return missing.length > 0 ? fail(`${problem}: ${missing.join(', ')}`) : names.join(', ');
@@ -315,6 +354,10 @@ function createDriver(plugin, folder, state) {
         ...(gains.length > 0 ? [`gains: ${gains.map((gain) => nameOf(gain)).join(', ')}`] : []),
         ...choices.map((open) => `${text(open.choice.label)} (${open.key}, ${open.choice.type}): ${offersOf(open).map(({ name }) => name).join(', ')}`),
       ].join('\n');
+    },
+    hidden: ([id]) => {
+      const step = workflow().steps.find((candidate) => candidate.id === id) ?? fail(`The workflow has no step ${id}.`);
+      return isHidden(step) ? `${id} is not shown` : fail(`The step ${id} is shown.`);
     },
     select: ([name]) => {
       const cards = cardsOf(openStep());
@@ -432,7 +475,7 @@ function createDriver(plugin, folder, state) {
     },
     browse: ([type, ...pairs]) => {
       const filter = Object.entries(pairsOf(pairs));
-      const found = pack.entries.filter((entry) => entry.type === type && filter.every(([key, value]) => entry.data?.[key] === value));
+      const found = entries.filter((entry) => entry.type === type && filter.every(([key, value]) => entry.data?.[key] === value));
       return `${found.length} found: ${found.map((entry) => text(entry.name)).join(', ')}`;
     },
     roll: ([name, seed = 'seed=1']) => {
@@ -463,12 +506,28 @@ function createDriver(plugin, folder, state) {
       const { rating, value, thresholds } = run('difficulty', { party, opponents });
       return `${rating}: ${value} XP, thresholds ${Object.entries(thresholds).map(([key, limit]) => `${key} ${limit}`).join(', ')}`;
     },
+    contents: () =>
+      chapters
+        .map(({ id, title, sections }) => `${text(title)} (${id}): ${sections.map((section) => `${text(section.title)} (${section.id})`).join(', ')}`)
+        .join('\n'),
+    read: ([path]) => read(path),
+    passage: (parts) => expectAll(parts, (part) => contains(text(openSection().text), part), 'Not in the section'),
+    follow: ([label]) => {
+      const links = [...text(openSection().text).matchAll(/\[([^\]]+)\]\((entry|section):([^)]+)\)/g)];
+      const found = links.filter(([, shown]) => isName(shown, label)).map(([, , kind, target]) => `${kind}:${target}`);
+      const [kind, target] = only([...new Set(found)], `links are called ${label}`, [...new Set(links.map(([, shown]) => shown))]).split(/:(.*)/s);
+      if (kind === 'section') {
+        return read(target);
+      }
+      const entry = find(target) ?? fail(`The link leads to ${target}, which does not exist.`);
+      return `${text(entry.name)}\n${text(entry.description)}`;
+    },
     answer: (parts) => expectAll(parts, (part) => contains(state.answer, part), `Not in the answer\n${state.answer}\nMissing`),
     lacks: (parts) => expectAll(parts, (part) => !contains(state.answer, part), 'Still in the answer'),
   };
 }
 
-const withoutAnswer = ['answer', 'lacks', 'see', 'gone'];
+const withoutAnswer = ['answer', 'lacks', 'see', 'gone', 'passage'];
 
 function drive(plugin, instance, feature, lines, state) {
   const folder = join(root, instance.evidence, feature);
