@@ -15,6 +15,7 @@ import { choiceSteps } from './choice-steps';
 import { choiceIssues, offeredChoices } from './choices';
 import { levelUpWorkflow } from './hit-points';
 import { hitPointChoices, hitPointIssues, isLevelUpStep, levelUpOptions, LevelUpStep, newChoices } from './level-up';
+import { choiceStates } from './species-options';
 import { languages, systemId } from './tables';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
@@ -96,10 +97,9 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   if (!(choiceSteps as readonly string[]).includes(step)) {
     return {};
   }
-  const offers = offersOf(step, activeCharacter(character, host, { isTolerant: true })).filter(
-    ({ isBlocked }) => !isBlocked,
-  );
-  return { choices: offers.map(({ key, choice }) => ({ key, choice })) };
+  const active = activeCharacter(character, host, { isTolerant: true });
+  const offers = offersOf(step, active).filter(({ isBlocked }) => !isBlocked);
+  return { choices: offers.map(({ key, choice }) => ({ key, choice })), ...choiceStates(active, offers, host) };
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {

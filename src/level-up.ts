@@ -18,6 +18,7 @@ import {
   rollMethod,
 } from './hit-points';
 import { isItem } from './inventory';
+import { choiceStates } from './species-options';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 
@@ -113,10 +114,10 @@ export function levelUpOptions({ step }: StepRequest, active: ActiveCharacter, h
   if (!isLevelUpStep(step)) {
     return {};
   }
+  const offers = newChoices(active, step, host).filter(({ isBlocked }) => !isBlocked);
   return {
-    choices: newChoices(active, step, host).flatMap(({ key, choice, isBlocked }) =>
-      isBlocked ? [] : [{ key, choice }],
-    ),
+    choices: offers.map(({ key, choice }) => ({ key, choice })),
+    ...choiceStates(active, offers, host),
     ...(step === LevelUpStep.Features ? { gains: gains(active, host) } : {}),
   };
 }

@@ -38,6 +38,12 @@ function deriveWithEverything(entries: readonly Entry[], host: HostApiV1) {
     ),
     ...ofType(entries, 'species').map(({ id }) => fighter({ entries: [{ id: 'dnd-2024:class:fighter' }, { id }] })),
   ];
+  for (const { id } of ofType(entries, 'species')) {
+    const character = fighter({ entries: [{ id: 'dnd-2024:class:fighter' }, { id }] });
+    for (const step of ['species', 'skills']) {
+      plugin.options!({ workflow: 'create', step, character }, host);
+    }
+  }
   for (const character of characters) {
     plugin.deriveStats(character, host);
     plugin.describeRolls!({ character }, host);

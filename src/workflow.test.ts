@@ -56,6 +56,35 @@ describe('options', () => {
   });
 });
 
+describe('the states of species options', () => {
+  const species = (id: string) =>
+    fighter({ entries: [{ id: 'dnd-2024:class:fighter' }, { id: `dnd-2024:species:${id}` }] });
+
+  it('explains the options of the choices offered in the species step', () => {
+    const { choices, states } = options(request('species', species('elf')), testHost({ locale: 'de' }));
+
+    expect(Object.keys(states!)).toEqual(['dnd-2024:species:elf#lineage', 'dnd-2024:species:elf#spellcasting-ability']);
+    expect(choices!.map(({ key }) => key)).toEqual(expect.arrayContaining(Object.keys(states!)));
+    expect(Object.keys(states!['dnd-2024:species:elf#lineage']!.options!)).toEqual(['drow', 'high-elf', 'wood-elf']);
+  });
+
+  it('says in the skills step that a picked skill gives proficiency', () => {
+    const { states } = options(request('skills', species('human')), testHost());
+
+    expect(states).toEqual({
+      'dnd-2024:species:human#skillful': { description: 'You gain proficiency in what you pick.' },
+    });
+  });
+
+  it('explains the open choices of the species at a level up', () => {
+    const character = { ...species('dragonborn'), level: 2 };
+
+    const { states } = options({ workflow: 'level-up', step: 'features', character }, testHost());
+
+    expect(Object.keys(states!)).toEqual(['dnd-2024:species:dragonborn#draconic-ancestry']);
+  });
+});
+
 describe('validateStep', () => {
   it('asks for a class, a background and a species in the language of the host', () => {
     const empty = fighter({ entries: [] });

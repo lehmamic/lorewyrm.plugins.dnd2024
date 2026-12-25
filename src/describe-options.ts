@@ -3,6 +3,7 @@ import type {
   Entry,
   Grant,
   HostApiV1,
+  LocalizedText,
   OptionDescription,
   OptionDescriptionRequest,
   OptionDescriptions,
@@ -10,6 +11,7 @@ import type {
 
 import type { ClassData } from './character';
 import { featCategories, optionTexts, schools } from './option-texts';
+import { clamp, plainText } from './plain-text';
 import { type Size, statblockTexts } from './statblock-texts';
 import { type Ability, isAbility, textsFor } from './tables';
 import { weaponNotes } from './weapon-notes';
@@ -18,6 +20,9 @@ type Describer = { host: HostApiV1; texts: ReturnType<typeof optionTexts> };
 type Fact = NonNullable<OptionDescription['facts']>[number];
 type ClassEntryData = ClassData & { primaryAbilities?: string[]; multiclass?: { prerequisites?: object } };
 type SpellData = { level?: number; school?: string; concentration?: boolean; ritual?: boolean };
+
+const subtitleLimit = 300;
+const categoryLine = /^\*[^*]+\*\n+/;
 
 function nameOf(id: string, { host }: Describer) {
   const entry = host.entries.get<Entry>(id);
@@ -180,8 +185,19 @@ function describeByAbility(entry: Entry, describer: Describer): OptionDescriptio
 
 function describeFeat(entry: Entry, { host }: Describer): OptionDescription {
   const { category } = (entry.data ?? {}) as { category?: string };
-  const subtitle = category ? host.localize(featCategories[category]) : '';
-  return subtitle ? { subtitle } : {};
+  const description = entry.description ? host.localize(entry.description) : '';
+  const subtitle = [
+    category ? host.localize(featCategories[category]) : '',
+    plainText(description.replace(categoryLine, '')),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return subtitle ? { subtitle: clamp(subtitle, subtitleLimit) } : {};
+}
+
+function describeLanguage(entry: Entry, { host }: Describer): OptionDescription {
+  const { spokenBy } = (entry.data ?? {}) as { spokenBy?: LocalizedText };
+  return spokenBy ? { subtitle: clamp(host.localize(spokenBy), subtitleLimit) } : {};
 }
 
 function describeWeapon(entry: Entry, { host }: Describer): OptionDescription {
@@ -201,6 +217,7 @@ const describers: Record<string, (entry: Entry, describer: Describer) => OptionD
   skill: describeByAbility,
   tool: describeByAbility,
   feat: describeFeat,
+  language: describeLanguage,
   weapon: describeWeapon,
 };
 
