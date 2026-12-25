@@ -166,7 +166,11 @@ export function actionsOf(entry: Entry): EntryActions {
   };
 }
 
-export function isChosen({ option }: { option?: ChosenOption }, { choices }: ActiveEntry, sheet: CharacterSheet): boolean {
+export function isChosen(
+  { option }: { option?: ChosenOption },
+  { choices }: ActiveEntry,
+  sheet: CharacterSheet,
+): boolean {
   if (!option) {
     return true;
   }

@@ -194,8 +194,7 @@ function labelOf(choice: Choice, { choices }: ActiveEntry): LocalizedText {
   return { en: `${label.en} (Level ${level})`, ...(label.de ? { de: `${label.de} (Stufe ${level})` } : {}) };
 }
 
-// Why: spells have the same data, and a cleric would be asked about up to 20 choices after every rest.
-function changeAtOf(choice: Choice, entry: Entry): Pick<PickChoice, 'changeAt'> {
+function masteryChangeAt(choice: Choice, entry: Entry): Pick<PickChoice, 'changeAt'> {
   const isChangeable = isMasteryPick(choice) && rulesOf(entry, choice.id).some(({ change }) => change === 'long-rest');
   return isChangeable ? { changeAt: ['long-rest'] } : {};
 }
@@ -204,7 +203,7 @@ function offerOf(active: ActiveCharacter, found: ActiveEntry, key: string, choic
   const { entry, sources } = found;
   const rootType = active.find(sources[0]!.root)?.type;
   const step = stepOfChoice(choice, entry.type, rootType);
-  const labelled = { ...choice, ...changeAtOf(choice, entry), label: labelOf(choice, found) };
+  const labelled = { ...choice, ...masteryChangeAt(choice, entry), label: labelOf(choice, found) };
   const maxScore = maxScoreOf(entry);
   if (labelled.type !== 'pick' || !labelled.from) {
     return { key, choice: labelled, step, isBlocked: false, ...(maxScore === undefined ? {} : { maxScore }) };
