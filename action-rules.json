@@ -115,7 +115,8 @@
           "en": "When you roll Initiative, you can regain all expended uses of Rage.",
           "de": "Wenn du die Initiative auswürfelst, kannst du alle verbrauchten Anwendungen von Kampfrausch zurückerhalten."
         },
-        "resource": "persistentRage"
+        "resource": "persistentRage",
+        "anyArmor": true
       }
     ],
     "uses": [
@@ -2258,7 +2259,11 @@
           "kind": "value",
           "value": "proficiencyBonus"
         },
-        "recharge": "long-rest"
+        "recharge": "long-rest",
+        "option": {
+          "choice": "lineage",
+          "option": "forest-gnome"
+        }
       }
     ]
   },

@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft, Entry } from '@lorewyrm/plugin-api';
+import { verifyPluginMigrations } from '@lorewyrm/plugin-api/testing';
+
+import { loadPlugin } from '../tools/release/plugin-checks.ts';
 
 import { actionsOf } from './action-rules';
 import { describeRolls } from './describe';
@@ -296,6 +299,27 @@ describe('the actions of the SRD', () => {
     expect(ofSpecies.map(({ id }) => id)).toEqual(['goliath-fires-burn']);
   });
 
+  it.each([
+    { lineage: 'forest-gnome', uses: { max: 2, recharge: 'long-rest' } },
+    { lineage: 'rock-gnome', uses: undefined },
+  ])('counts Speak with Animals for a $lineage only when it has it', ({ lineage, uses }) => {
+    const choices = { 'dnd-2024:species:gnome#lineage': { options: [lineage] } };
+
+    const { stats } = ofCharacter('fighter', 'gnome', 1, { choices });
+
+    expect(stats.resources!.forestGnomeSpeakWithAnimals).toEqual(uses);
+  });
+
+  it('lets a barbarian in heavy armor regain Rage at Initiative, but not enter it', () => {
+    const { action } = derived(armored({ classId: 'barbarian', level: 15, wear: ['plate'] }));
+
+    expect(action('barbarian-persistent-rage-regain-rage')!.properties).toBeUndefined();
+    expect(action('barbarian-rage-rage')!.properties).toEqual({
+      en: 'Not available: only without heavy armor',
+      de: 'Nicht verfügbar: nur ohne schwere Rüstung',
+    });
+  });
+
   it('has no flight of the Dragonborn before level 5', () => {
     const flight = (level: number) =>
       ofCharacter('fighter', 'dragonborn', level).action('dragonborn-draconic-flight') !== undefined;
@@ -335,7 +359,12 @@ const groups = new Set((pack.sheet as { actionGroups?: { id: string }[] }).actio
 const entryIds = new Set(packEntries.map(({ id }) => id));
 const slugsOf = (type: string) => packEntries.filter((entry) => entry.type === type).map(({ id }) => id);
 
+const { bundle, snapshots, migrationOptions } = loadPlugin(`${import.meta.dirname}/..`);
+const released = verifyPluginMigrations(bundle, snapshots, migrationOptions).migrated.map(
+  ({ migrated }) => migrated as CharacterDraft,
+);
 const characters: CharacterDraft[] = [
+  ...released,
   ...highest,
   ...slugsOf('class').flatMap((classId) =>
     slugsOf('species').map((speciesId) => fighter({ entries: [{ id: classId }, { id: speciesId }] })),
@@ -344,6 +373,7 @@ const characters: CharacterDraft[] = [
 
 describe('the actions of every SRD character', () => {
   it('are at most 100, have their own ids, and name only what exists', () => {
+    expect(released).toHaveLength(snapshots.length);
     const problems = characters.flatMap((character) => {
       const { actions, rolls, stats } = derived(character);
       const rollIds = new Set(rolls.map(({ id }) => id));

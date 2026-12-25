@@ -32,7 +32,7 @@ type Action = {
   option?: { choice: string; option: string };
 };
 
-type Uses = { resource: string; max: Maximum; recharge: string };
+type Uses = { resource: string; max: Maximum; recharge: string; option?: { choice: string; option: string }; };
 
 type Row = { actions: Action[]; uses?: Uses[] };
 
@@ -320,13 +320,13 @@ describe('the table of actions', () => {
   });
 
   it('names only choices and options that the entry has', () => {
-    const unknown = rows.flatMap(([id, { actions }]) =>
-      actions
+    const unknown = rows.flatMap(([id, { actions, uses = [] }]) =>
+      [...actions, ...uses]
         .filter(({ option }) => {
           const choice = option && choicesOf(entries.get(id)!).find((candidate) => candidate.id === option.choice);
           return option && !choice?.options?.some((candidate) => candidate.id === option.option);
         })
-        .map((action) => `${id} ${action.id}`),
+        .map((rule) => `${id} ${'id' in rule ? rule.id : rule.resource}`),
     );
 
     expect(unknown).toEqual([]);

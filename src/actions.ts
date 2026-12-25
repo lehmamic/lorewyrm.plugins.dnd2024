@@ -120,7 +120,7 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
     const ofEntry = isFirst && entry.type !== 'weapon' ? (rolled.get(entry.id)?.rolls ?? []) : [];
     const strike = strikeRoll(rule, active);
     const rolls = [...(strike ? [strike] : []), ...ofEntry.map(({ id }) => id)];
-    const unmet = isItem(entry) ? [] : unmetConditions(active, sheet.worn);
+    const unmet = isItem(entry) || rule.anyArmor ? [] : unmetConditions(active, sheet.worn);
     return { action: ruleAction({ entry, rule, resources, rolls, unmet }), rank: ranks.own };
   });
   const others = [...rolled.values()].flatMap((found): Listed[] => {

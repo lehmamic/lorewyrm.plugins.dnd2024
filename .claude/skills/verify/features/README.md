@@ -33,7 +33,8 @@ An H1, a paragraph about what the user gets, then exactly four sections: `Sub-fe
 | [Create a character](create-character.md) | class to sheet, three ways to get ability scores, open points, German | `workflow.ts`, `choices.ts`, `ability-methods.ts`, `stats.ts`, `choice-steps.ts`, `choice-labels.ts`, `describe-options.ts`, `option-texts.ts`, workflows in `pack.json`, `srd/entries/` |
 | [Create a spellcaster](create-spellcaster.md) | spells of class and feat, slots, save DC | `choices.ts`, `stats.ts`, `resources.ts`, `choice-steps.ts`, `workflow.ts`, workflows in `pack.json`, `srd/entries/` |
 | [Level up](level-up.md) | hit points, features, subclass, feat | `level-up.ts`, `hit-points.ts`, `workflow.ts`, `choices.ts`, `repeated-feats.ts`, `stats.ts`, workflow `level-up` in `pack.json`, `srd/entries/` |
-| [Wear armor and attack](wear-armor.md) | armor class, attacks, missing training, inactive features | `worn-armor.ts`, `armor-rules.*`, `inventory.ts`, `expressions.ts`, `describe.ts`, `armor-texts.ts`, `stat-texts.ts`, `srd/entries/` armor and weapons |
+| [Wear armor and attack](wear-armor.md) | armor class, attacks, Unarmed Strike and bonus strike, missing training, inactive features | `unarmed-strike.ts`, `worn-armor.ts`, `armor-rules.*`, `inventory.ts`, `expressions.ts`, `describe.ts`, `armor-texts.ts`, `stat-texts.ts`, `srd/entries/` armor and weapons |
+| [Weapon masteries and actions](masteries-and-actions.md) | the list of actions, uses, mastery texts, changing the weapons of a mastery | `actions.ts`, `action-rules.*`, `entry-rolls.ts`, `unarmed-strike.ts`, `weapon-masteries.ts`, `resources.ts`, `choices.ts`, `describe.ts`, `actionGroups` and section `attacks` in `pack.json` |
 | [Prepare a fight](prepare-fight.md) | stat blocks, difficulty, dice of an entry | `read-statblock.ts`, `describe-statblock.ts`, `difficulty.ts`, `challenge-rating.ts`, `tables.ts`, `rolls.ts`, `expressions.ts`, `statblock-texts.ts`, `srd/entries/` monsters |
 | [Read the rules as a book](read-book.md) | chapters, text, entries in the text, links, German | `srd/book/`, `srd/entries/`, `tools/compendium/` |
 
@@ -43,4 +44,5 @@ Not mapped, and what covers it instead:
 - Every class and subclass up to level 20: `src/every-class.test.ts`.
 - Options of a content pack: `npx lorewyrm pack check-options <pack> --plugin .`
 - The explanations of species options and languages: `src/species-options.test.ts` and `src/content-pack.test.ts`.
-- Theme, facets, print layout, rests, and `Change choices` on a finished character.
+- The actions of every class, subclass, species and feat: `src/actions.test.ts` and `src/action-table.test.ts`.
+- Theme, facets, print layout, rests, and `Change choices` for anything but weapon masteries.

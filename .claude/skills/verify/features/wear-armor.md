@@ -1,6 +1,6 @@
 # Wear armor and attack
 
-A player puts armor and a shield on and off. Armor class, attacks, spells and features on the sheet follow, and a character without training sees what is wrong.
+A player puts armor and a shield on and off. Armor class, actions, spells and features on the sheet follow, and a character without training sees what is wrong.
 
 ## Sub-features
 
@@ -8,6 +8,7 @@ A player puts armor and a shield on and off. Armor class, attacks, spells and fe
 - `armor-training` gives disadvantage and names the reason.
 - `armor-spells` rules out spells in armor without training.
 - `armor-features` marks features that do not work in armor.
+- `armor-unarmed` takes Martial Arts from the Unarmed Strike and makes the bonus strike unavailable.
 - `armor-off` brings everything back.
 
 ## How to get to it (user POV)
@@ -18,6 +19,7 @@ A player puts armor and a shield on and off. Armor class, attacks, spells and fe
 ## Driving it with verify.mjs
 
 Preconditions: launched. The first block builds a level 1 monk with Strength 12, Dexterity 16 and Wisdom 16, who has no training with armor.
+His Unarmed Strike uses Dexterity with the Martial Arts die: 3 + 2 = +5 to hit, 1d6 + 3, DC 8 + 3 + 2 = 13.
 
 - **Without armor.** Armor class 16 is 10 + 3 for Dexterity + 3 for Wisdom. The spear hits with 3 + 2 and does 1d6 + 3.
 
@@ -49,10 +51,14 @@ finish
 value values.armorClass 16
 see /Spear: 1d20\+5, 1d6\+3 piercing/ /Guiding Bolt: 1d20\+2/
 gone "Armor Training" "Inactive Features"
+see /### Action[^#]*- Unarmed Strike: 1d20\+5, 1d6\+3 bludgeoning/ "- Grapple: DC 13 STR or DEX" "- Shove: DC 13 STR or DEX"
+see /### Bonus Action[^#]*: 1d20\+5, 1d6\+3 bludgeoning \| Make one Unarmed Strike while you are unarmed/
+gone "only without armor and shield"
 shot without-armor
 ```
 
 - **With leather armor and shield.** Armor class 14 is 11 + 3, the shield does not count. The spear uses Strength: 1 + 2 and 1d6 + 1, with disadvantage.
+Without Martial Arts the Unarmed Strike uses Strength: 1 + 2 = +3, 1 + 1 = 2 damage, DC 8 + 1 + 2 = 11. The bonus strike stays and names the reason.
 
 ```steps
 add "Leather Armor"
@@ -65,6 +71,8 @@ see /Spear: 2d20kl1\+3, 1d6\+1 piercing/ "No training with Leather Armor" "No tr
 see "Inactive Features" /Martial Arts \(only without armor and shield\)/ /Unarmored Defense \(only without armor and shield\)/
 see "Guiding Bolt: —, Not possible: No training with Leather Armor"
 gone /Guiding Bolt: 1d20/
+see /- Unarmed Strike: 2d20kl1\+3, 2 bludgeoning/ "- Grapple: DC 11 STR or DEX" "- Shove: DC 11 STR or DEX"
+see /### Bonus Action[^#]*: —, Not possible: [^|]*only without armor and shield[^|]*\| Make one Unarmed Strike/
 shot with-armor
 locale de
 see "Rüstungsklasse 14"
@@ -77,8 +85,8 @@ locale en
 unequip "Leather Armor"
 unequip "Shield"
 value values.armorClass 16
-see /Spear: 1d20\+5, 1d6\+3 piercing/
-gone "Inactive Features" "No training"
+see /Spear: 1d20\+5, 1d6\+3 piercing/ /- Unarmed Strike: 1d20\+5, 1d6\+3 bludgeoning/ /### Bonus Action[^#]*: 1d20\+5, 1d6\+3 bludgeoning/
+gone "Inactive Features" "No training" "only without armor and shield"
 ```
 
 ## Gotchas

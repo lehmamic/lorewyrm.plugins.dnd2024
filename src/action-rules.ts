@@ -16,7 +16,9 @@ export type Maximum =
   | { kind: 'value'; value: string; times?: number; min?: number }
   | { kind: 'steps'; steps: readonly { at: number; amount: number }[] };
 
-export type UsesRule = { resource: string; max: Maximum; recharge: 'short-rest' | 'long-rest' };
+type ChosenOption = { choice: string; option: string };
+
+export type UsesRule = { resource: string; max: Maximum; recharge: 'short-rest' | 'long-rest'; option?: ChosenOption };
 
 export type ActionRule = {
   id: string;
@@ -27,7 +29,8 @@ export type ActionRule = {
   strike?: 'attack' | 'save';
   weaponProperty?: string;
   from?: number;
-  option?: { choice: string; option: string };
+  option?: ChosenOption;
+  anyArmor?: boolean;
 };
 
 export type EntryActions = { actions: readonly ActionRule[]; uses: readonly UsesRule[] };
@@ -59,7 +62,7 @@ function readText(value: unknown, limit?: number): LocalizedText | undefined {
   ) as LocalizedText;
 }
 
-function readOption(value: unknown): ActionRule['option'] {
+function readOption(value: unknown): ChosenOption | undefined {
   return isObject(value) && isText(value.choice) && isText(value.option)
     ? { choice: value.choice, option: value.option }
     : undefined;
@@ -69,7 +72,7 @@ function readAction(value: unknown): ActionRule[] {
   if (!isObject(value)) {
     return [];
   }
-  const { id, group, resource, strike, weaponProperty, from } = value;
+  const { id, group, resource, strike, weaponProperty, from, anyArmor } = value;
   const text = readText(value.text);
   const label = value.label === undefined ? undefined : readText(value.label, labelLimit);
   const option = value.option === undefined ? undefined : readOption(value.option);
@@ -82,6 +85,7 @@ function readAction(value: unknown): ActionRule[] {
     (strike === undefined || strike === 'attack' || strike === 'save') &&
     (weaponProperty === undefined || isText(weaponProperty)) &&
     (from === undefined || isWhole(from)) &&
+    (anyArmor === undefined || typeof anyArmor === 'boolean') &&
     (value.option === undefined || option !== undefined);
   if (!isRead) {
     return [];
@@ -97,6 +101,7 @@ function readAction(value: unknown): ActionRule[] {
       ...(weaponProperty ? { weaponProperty } : {}),
       ...(from === undefined ? {} : { from }),
       ...(option ? { option } : {}),
+      ...(anyArmor ? { anyArmor } : {}),
     },
   ];
 }
@@ -137,9 +142,13 @@ function readUses(value: unknown): UsesRule[] {
   }
   const { resource, recharge } = value;
   const max = readMaximum(value.max);
-  return isText(resource) && max && (recharge === 'short-rest' || recharge === 'long-rest')
-    ? [{ resource, max, recharge }]
-    : [];
+  const option = value.option === undefined ? undefined : readOption(value.option);
+  const isRead =
+    isText(resource) &&
+    max !== undefined &&
+    (recharge === 'short-rest' || recharge === 'long-rest') &&
+    (value.option === undefined || option !== undefined);
+  return isRead ? [{ resource, max, recharge, ...(option ? { option } : {}) }] : [];
 }
 
 const listOf = <T>(value: unknown, read: (item: unknown) => T[]) => (Array.isArray(value) ? value.flatMap(read) : []);
@@ -157,7 +166,7 @@ export function actionsOf(entry: Entry): EntryActions {
   };
 }
 
-function isChosen({ option }: ActionRule, { choices }: ActiveEntry, sheet: CharacterSheet): boolean {
+export function isChosen({ option }: { option?: ChosenOption }, { choices }: ActiveEntry, sheet: CharacterSheet): boolean {
   if (!option) {
     return true;
   }

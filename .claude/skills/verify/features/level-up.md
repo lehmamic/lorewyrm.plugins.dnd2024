@@ -89,7 +89,7 @@ level-up
 goto hit-points
 choose "Hit Points" "Average (6)"
 goto features
-choose "Weapon Mastery" "Longsword"
+choose "Weapon Mastery (Level 4)" "Longsword"
 choose "Feat" "Boon of Fate"
 issue prerequisite-unmet
 choose "Feat" "Ability Score Improvement"

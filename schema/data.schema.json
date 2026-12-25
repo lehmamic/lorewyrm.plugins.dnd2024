@@ -396,6 +396,10 @@
             "option": { "type": "string", "minLength": 1 }
           },
           "required": ["choice", "option"]
+        },
+        "anyArmor": {
+          "description": "The action is there in any armor, also when the armor rule of the entry is not met.",
+          "type": "boolean"
         }
       },
       "required": ["id", "text"]
@@ -444,7 +448,16 @@
       "properties": {
         "resource": { "type": "string", "minLength": 1 },
         "max": { "$ref": "#/$defs/Maximum" },
-        "recharge": { "enum": ["short-rest", "long-rest"] }
+        "recharge": { "enum": ["short-rest", "long-rest"] },
+        "option": {
+          "description": "The entry gives the uses only when this option of a choice of the entry is picked.",
+          "type": "object",
+          "properties": {
+            "choice": { "type": "string", "minLength": 1 },
+            "option": { "type": "string", "minLength": 1 }
+          },
+          "required": ["choice", "option"]
+        }
       },
       "required": ["resource", "max", "recharge"]
     },

@@ -1,6 +1,6 @@
 import type { DerivedStats } from '@lorewyrm/plugin-api';
 
-import { actionsOf, type Maximum } from './action-rules';
+import { actionsOf, isChosen, type Maximum } from './action-rules';
 import { isInUse } from './inventory';
 import type { CharacterSheet } from './stats';
 
@@ -57,8 +57,10 @@ function granted({ entries }: CharacterSheet): Resources {
 }
 
 function used(sheet: CharacterSheet, resources: Resources): Resources {
-  for (const { entry } of sheet.entries.filter(isInUse)) {
-    for (const { resource, max, recharge } of actionsOf(entry).uses) {
+  for (const active of sheet.entries.filter(isInUse)) {
+    for (const { resource, max, recharge } of actionsOf(active.entry).uses.filter((rule) =>
+      isChosen(rule, active, sheet),
+    )) {
       add(resources, resource, { max: amountOf(max, sheet), recharge });
     }
   }
