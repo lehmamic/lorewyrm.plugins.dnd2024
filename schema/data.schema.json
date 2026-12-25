@@ -51,6 +51,10 @@
       "then": { "properties": { "data": { "$ref": "#/$defs/SpeciesData" } } }
     },
     {
+      "if": { "required": ["type"], "properties": { "type": { "const": "language" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/LanguageData" } } }
+    },
+    {
       "if": { "required": ["type"], "properties": { "type": { "const": "feat" } } },
       "then": { "properties": { "data": { "$ref": "#/$defs/FeatData" } } }
     },
@@ -243,7 +247,7 @@
           "$ref": "#/$defs/Prerequisite"
         },
         "change": {
-          "description": "Not read by the plugin. When the pick may be changed: level (with a new level), long-rest, short-rest (short or long), turn, or new-picks (when the same entry gives further picks)."
+          "description": "When the pick may be changed: level (with a new level), long-rest, short-rest (short or long), turn, or new-picks (when the same entry gives further picks). The plugin reads only long-rest, to say that a species option can replace its entry."
         },
         "lacksRole": {
           "description": "Not read by the plugin. Entries that the character has with this role cannot be picked."
@@ -256,9 +260,13 @@
         "byLevel": {
           "description": "Not read by the plugin. A map from class level to filters such as maxChallengeRating. The highest level reached counts for all picks."
         },
-        "from": { "description": "Not read by the plugin. A filter of the entries, as in a choice." },
-        "option": { "description": "Not read by the plugin. The option of the choice that the rule is for." },
-        "replace": { "description": "Not read by the plugin. The entry that the pick replaces." }
+        "from": {
+          "description": "A filter of the entries, as in a choice. The plugin reads only the tags, to name the spell list of a replacement.",
+          "type": "object",
+          "properties": { "tags": { "type": "array", "items": { "type": "string" } } }
+        },
+        "option": { "description": "The option of the choice that the rule is for.", "type": "string" },
+        "replace": { "description": "The entry that the pick replaces.", "type": "string" }
       },
       "required": ["choice"]
     },
@@ -581,8 +589,29 @@
           "pattern": "^(tiny|small|small-or-medium|medium|large|huge|gargantuan)$",
           "items": { "$ref": "#/$defs/Size" },
           "minItems": 1
+        },
+        "breathWeapon": {
+          "description": "The choice that decides the damage type of the Breath Weapon. The type is the one the picked option gives Resistance to.",
+          "type": "object",
+          "properties": { "choice": { "type": "string" } },
+          "required": ["choice"]
         }
       }
+    },
+    "LanguageData": {
+      "type": "object",
+      "properties": {
+        "spokenBy": {
+          "description": "One sentence on who speaks the language. It is written for this plugin and is not SRD text.",
+          "$ref": "#/$defs/LocalizedText"
+        }
+      }
+    },
+    "LocalizedText": {
+      "type": "object",
+      "properties": { "en": { "type": "string" }, "de": { "type": "string" } },
+      "required": ["en"],
+      "additionalProperties": { "type": "string" }
     },
     "FeatData": {
       "type": "object",

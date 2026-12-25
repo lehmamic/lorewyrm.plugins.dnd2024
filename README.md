@@ -26,7 +26,7 @@ npm run check:srd
 
 GitHub Actions runs `npm ci`, `typecheck`, `build`, `test`, and `check:srd` on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
 
-To check that the plugin offers every class and option of a content pack, pass the folder of the pack:
+To check that the plugin offers every class and option of a content pack, and that every option of a species and every language has a text, pass the folder of the pack:
 
 ```sh
 npx lorewyrm pack check-options <pack> --plugin .
@@ -65,15 +65,34 @@ The plugin also knows some things by name:
 | Name | Meaning |
 |---|---|
 | A choice with the id `equipment`, or one that starts with `equipment-` | It belongs to the equipment step |
-| The choice `spellcasting-ability` | Its option is the spellcasting ability |
+| The choice `spellcasting-ability` | Its option is the spellcasting ability. The option ids are abilities |
 | The choice `skills` in the first progression step of a class | The description of the class shows it |
-| The choice `size` of a species | It is the size of the character |
+| The choice `size` of a species | It is the size of the character. The option ids are sizes, and the text of an option says which space the character has and whom it can grapple |
 | The proficiencies `dnd-2024:proficiency:<category>-weapons`, `<category>-armor`, `shields`, and `save-<ability>` | Training in weapons, armor, shields, and saving throws |
 | The skills `dnd-2024:skill:<name>` of the SRD | The skills of the sheet |
 | The feat `dnd-2024:feat:alert` | It adds the proficiency bonus to initiative |
 | The tags `melee` and `ranged` of a weapon | The range that an armor rule of the kind `weapon-style` asks for |
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
 | Feature picks with the tag `eldritch-invocation` | The SRD invocations that need a cantrip the character does not have are not offered |
+
+### The texts of species options and languages
+
+The plugin says on each option of a species what it does, in the language of the reader. A `description` that a pack writes on an option wins. Otherwise the plugin uses the first of these, and adds what the data says about the Breath Weapon, the spells of later levels, and a replacement after a Long Rest:
+
+1. The paragraph of the species description that starts with the name of the option in bold, such as `**Name.**` or `**Name (addition).**`. In German a colon can end the heading instead of the full stop. The paragraphs after it belong to the text up to the next bold heading, table, or section heading.
+2. The grants of the option: Resistance, senses, speeds, and granted entries by name.
+
+| Field | Meaning |
+|---|---|
+| `data.breathWeapon.choice` of a species | The choice that decides the damage type of the Breath Weapon. The type is the one the picked option gives Resistance to |
+| `data.linkedChoices` of a species | The progression choice with the same option ids gives what the option brings at later levels |
+| `data.spokenBy` of a language | One sentence on who speaks the language, in each language of the pack. The sentences of the SRD pack are written for this plugin. They are not SRD text |
+
+A fixed option (in `options`) without a `description`, a paragraph, or a grant that the plugin knows has no text, and `check-options` reports it. Such an option needs a `description`.
+
+When a species choice offers entries (`from`), the text on each entry is the subtitle from `describeOptions`. Only these entry types can have one: `class`, `subclass`, `background`, `species`, `spell`, `skill`, `tool`, `feat`, `language`, and `weapon`. The `description` of an entry of another type does not count, and `check-options` reports the entry.
+
+The plugin derives texts only for choices on the species entry itself, in `choices` or `progression`. Fixed options in the choices of a feature that the species grants get no text, and `check-options` does not report them.
 
 A content pack also follows these conventions:
 

@@ -75,6 +75,21 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/data/linkedChoices/0',
   ],
   [
+    'a breath weapon without its choice',
+    entry('species', { breathWeapon: {} }),
+    '/data/breathWeapon',
+  ],
+  [
+    'a language sentence without English',
+    entry('language', { spokenBy: { de: 'Glas' } }),
+    '/data/spokenBy',
+  ],
+  [
+    'a language sentence that is no localized text',
+    entry('language', { spokenBy: 'Glass' }),
+    '/data/spokenBy',
+  ],
+  [
     'a choice rule without a choice',
     entry('feature', { choiceRules: [{ fromRole: 'spellbook' }] }),
     '/data/choiceRules/0',
@@ -133,6 +148,8 @@ const valid: [name: string, entry: Entry][] = [
   ['unread fields of a choice rule', entry('feature', { choiceRules: [{ choice: 'a', change: 2, byLevel: 'x' }] })],
   ['an unknown role', entry('feature', undefined, { choices: [{ id: 'a', type: 'pick', grantAs: 'glass' }] })],
   ['an unknown type', entry('glass', { hitDie: 'none' })],
+  ['a breath weapon of a species', entry('species', { breathWeapon: { choice: 'a' } })],
+  ['a language sentence', entry('language', { spokenBy: { en: 'Glass', de: 'Glas' } })],
   ['a shield without a base armor class', entry('armor', { category: 'shield', armorClassBonus: 2 })],
   ['a challenge rating as text', entry('monster', { cr: '1/8' })],
   ['XP without a challenge rating', entry('monster', { xp: 10, size: 'Medium', speed: '30 ft.' })],

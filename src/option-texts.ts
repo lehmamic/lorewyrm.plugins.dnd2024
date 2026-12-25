@@ -68,6 +68,45 @@ const en = {
   ritual: 'Ritual',
   pick: (count: number, names: string) => `Choose ${count}: ${names}`,
   pickAny: (count: number) => `Choose any ${count}`,
+  damage: {
+    acid: 'Acid',
+    bludgeoning: 'Bludgeoning',
+    cold: 'Cold',
+    fire: 'Fire',
+    force: 'Force',
+    lightning: 'Lightning',
+    necrotic: 'Necrotic',
+    piercing: 'Piercing',
+    poison: 'Poison',
+    psychic: 'Psychic',
+    radiant: 'Radiant',
+    slashing: 'Slashing',
+    thunder: 'Thunder',
+  } as Record<string, string>,
+  senses: {
+    darkvision: 'Darkvision',
+    blindsight: 'Blindsight',
+    tremorsense: 'Tremorsense',
+    truesight: 'Truesight',
+  } as Record<string, string>,
+  speeds: {
+    walk: 'Speed',
+    fly: 'Fly Speed',
+    swim: 'Swim Speed',
+    climb: 'Climb Speed',
+    burrow: 'Burrow Speed',
+  } as Record<string, string>,
+  resistance: (damage: string) => `Resistance to ${damage} damage`,
+  breathWeapon: (damage: string) => `Your Breath Weapon deals ${damage} damage.`,
+  asCantrip: (name: string) => `${name} (cantrip)`,
+  asSpell: (name: string) => `${name} (spell)`,
+  fromLevel: (level: number, text: string) => `Level ${level}: ${text}`,
+  replaceAfterRest: (name: string, isCantrip: boolean, list?: string) =>
+    `After a Long Rest, you can replace ${name} with another ${list ? `${list} ` : ''}${isCantrip ? 'cantrip' : 'spell'}.`,
+  sizeRules: (space: string, grapple: string) =>
+    `You control a space of ${space} by ${space} feet and can grapple creatures of up to ${grapple} size.`,
+  spellcastingWith: (ability: string) => `${ability} is your spellcasting ability for the spells of this species.`,
+  becomesProficient: 'You gain proficiency in what you pick.',
 };
 
 const de: typeof en = {
@@ -95,6 +134,45 @@ const de: typeof en = {
   ritual: 'Ritual',
   pick: (count, names) => `Wähle ${count}: ${names}`,
   pickAny: (count) => `Wähle ${count} beliebige`,
+  damage: {
+    acid: 'Säureschaden',
+    bludgeoning: 'Wuchtschaden',
+    cold: 'Kälteschaden',
+    fire: 'Feuerschaden',
+    force: 'Energieschaden',
+    lightning: 'Blitzschaden',
+    necrotic: 'nekrotischen Schaden',
+    piercing: 'Stichschaden',
+    poison: 'Giftschaden',
+    psychic: 'psychischen Schaden',
+    radiant: 'gleißenden Schaden',
+    slashing: 'Hiebschaden',
+    thunder: 'Schallschaden',
+  },
+  senses: {
+    darkvision: 'Dunkelsicht',
+    blindsight: 'Blindsicht',
+    tremorsense: 'Erschütterungssinn',
+    truesight: 'Wahrer Blick',
+  },
+  speeds: {
+    walk: 'Bewegungsrate',
+    fly: 'Flugbewegungsrate',
+    swim: 'Schwimmbewegungsrate',
+    climb: 'Kletterbewegungsrate',
+    burrow: 'Grabbewegungsrate',
+  },
+  resistance: (damage) => `Resistenz gegen ${damage}`,
+  breathWeapon: (damage) => `Deine Odemwaffe verursacht ${damage}.`,
+  asCantrip: (name) => `${name} (Zaubertrick)`,
+  asSpell: (name) => `${name} (Zauber)`,
+  fromLevel: (level, text) => `Stufe ${level}: ${text}`,
+  replaceAfterRest: (name, isCantrip, list) =>
+    `Nach einer langen Rast kannst du ${name} durch einen anderen ${isCantrip ? 'Zaubertrick' : 'Zauber'}${list ? ` der Klasse ${list}` : ''} ersetzen.`,
+  sizeRules: (space, grapple) =>
+    `Du nimmst einen Bereich von ${space} × ${space} Fuß ein und kannst Kreaturen bis zur Größe ${grapple} packen.`,
+  spellcastingWith: (ability) => `${ability} ist dein Attribut zum Wirken der Zauber dieser Spezies.`,
+  becomesProficient: 'Du bist in dem geübt, was du wählst.',
 };
 
 export function optionTexts(locale: string): typeof en {
