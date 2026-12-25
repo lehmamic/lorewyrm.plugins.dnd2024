@@ -411,6 +411,16 @@
               "en": "Languages besides Common",
               "de": "Sprachen neben der Gemeinsprache"
             }
+          },
+          {
+            "id": "open-languages",
+            "widget": "text",
+            "bind": "texts.openLanguages",
+            "label": {
+              "en": "Open choice",
+              "de": "Offene Wahl"
+            },
+            "hideEmpty": true
           }
         ]
       },
@@ -1851,6 +1861,16 @@
                     "en": "Common",
                     "de": "Gemeinsprache"
                   }
+                },
+                {
+                  "kind": "text",
+                  "height": 18,
+                  "fields": [
+                    {
+                      "id": "open-languages",
+                      "bind": "texts.openLanguages"
+                    }
+                  ]
                 }
               ]
             },
@@ -2018,6 +2038,32 @@
       }
     ]
   },
+  "ruleOptions": [
+    {
+      "id": "rare-languages",
+      "label": {
+        "en": "One rare language by agreement",
+        "de": "Eine seltene Sprache nach Absprache"
+      },
+      "description": {
+        "en": "A player can choose one rare language more per character if it fits the story and the game master agrees. The number of languages stays the same.",
+        "de": "Ein Spieler darf pro Charakter eine seltene Sprache zusätzlich wählen, wenn sie zur Geschichte passt und der Spielleiter zustimmt. Die Anzahl der Sprachen bleibt gleich."
+      },
+      "default": false
+    }
+  ],
+  "additionKinds": [
+    {
+      "id": "language",
+      "label": {
+        "en": "Language",
+        "de": "Sprache"
+      },
+      "from": {
+        "types": ["language"]
+      }
+    }
+  ],
   "workflows": [
     {
       "id": "create",

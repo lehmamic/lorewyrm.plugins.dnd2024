@@ -1,0 +1,117 @@
+{
+  "systemId": "dnd-2024",
+  "level": 2,
+  "values": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+  },
+  "choices": {
+    "dnd-2024:feature:ranger-weapon-mastery#weapon-mastery": {
+      "entries": [
+        "dnd-2024:weapon:longbow",
+        "dnd-2024:weapon:scimitar"
+      ]
+    },
+    "dnd-2024:background:soldier#ability-scores": {
+      "assign": {
+        "str": 2,
+        "con": 1
+      }
+    },
+    "create#ability-method": {
+      "options": [
+        "standard-array"
+      ]
+    },
+    "create#standard-array": {
+      "assign": {
+        "str": 15,
+        "dex": 14,
+        "con": 13,
+        "int": 8,
+        "wis": 12,
+        "cha": 10
+      }
+    },
+    "dnd-2024:class:ranger#skills": {
+      "entries": [
+        "dnd-2024:skill:perception",
+        "dnd-2024:skill:survival",
+        "dnd-2024:skill:nature"
+      ]
+    },
+    "dnd-2024:background:soldier#tool": {
+      "entries": [
+        "dnd-2024:tool:dice"
+      ]
+    },
+    "create#languages": {
+      "entries": [
+        "dnd-2024:language:dwarvish",
+        "dnd-2024:language:elvish"
+      ]
+    },
+    "dnd-2024:class:ranger#equipment": {
+      "options": [
+        "a"
+      ]
+    },
+    "dnd-2024:background:soldier#equipment": {
+      "options": [
+        "b"
+      ]
+    },
+    "dnd-2024:class:ranger#prepared-spells-1": {
+      "entries": [
+        "dnd-2024:spell:alarm",
+        "dnd-2024:spell:cure-wounds"
+      ]
+    },
+    "level-up@2#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:feature:ranger-deft-explorer#expertise": {
+      "entries": [
+        "dnd-2024:skill:perception"
+      ]
+    },
+    "dnd-2024:feature:ranger-deft-explorer#languages": {
+      "entries": [
+        "dnd-2024:language:goblin",
+        "dnd-2024:language:sylvan"
+      ]
+    },
+    "dnd-2024:feature:ranger-fighting-style#fighting-style": {
+      "options": [
+        "feat"
+      ]
+    },
+    "dnd-2024:feature:ranger-fighting-style#fighting-style-feat": {
+      "entries": [
+        "dnd-2024:feat:defense"
+      ]
+    },
+    "dnd-2024:class:ranger#prepared-spells-2": {
+      "entries": [
+        "dnd-2024:spell:goodberry"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:class:ranger"
+    },
+    {
+      "id": "dnd-2024:background:soldier"
+    },
+    {
+      "id": "dnd-2024:species:dwarf"
+    }
+  ]
+}

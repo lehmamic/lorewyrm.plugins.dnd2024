@@ -19,6 +19,10 @@ const characters: CharacterDraft[] = [
     .filter(({ type }) => type === 'species')
     .map(({ id }) => fighter({ entries: [{ id: 'dnd-2024:class:fighter' }, { id }] })),
   armored({ classId: 'monk', abilities: { str: 8 }, wear: ['plate', 'shield'] }),
+  fighter({
+    entries: [{ id: 'dnd-2024:class:rogue' }],
+    choices: { 'dnd-2024:feature:rogue-thieves-cant#language': { entries: ['dnd-2024:language:common'] } },
+  }),
 ];
 const stats = characters.map((character) => deriveStats(character, host));
 

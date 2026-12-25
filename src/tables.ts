@@ -25,20 +25,9 @@ export const skills: Record<string, Ability> = {
   survival: 'wis',
 };
 
-export const languages = [
-  'common-sign-language',
-  'draconic',
-  'dwarvish',
-  'elvish',
-  'giant',
-  'gnomish',
-  'goblin',
-  'halfling',
-  'orc',
-] as const;
-
 export const ruleEntryIds = {
   alert: `${systemId}:feat:alert`,
+  common: `${systemId}:language:common`,
 } as const;
 
 export const experienceByLevel: readonly number[] = [

@@ -1,12 +1,20 @@
 import type { HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { armorTexts, conditionText } from './armor-texts';
+import { openLanguageCount } from './languages';
 import { isSize, type Size, statblockTexts } from './statblock-texts';
 import type { CharacterSheet } from './stats';
 import { textsFor } from './tables';
 import { inactiveFeatures, speedPenalty, untrainedArmor } from './worn-armor';
 
 const hitDieLetters = { en: 'd', de: 'W' };
+
+const openLanguages = {
+  en: (count: number) =>
+    `${count} language ${count === 1 ? 'choice is' : 'choices are'} open. Use “Change choices” to choose.`,
+  de: (count: number) =>
+    `${count} Sprachwahl${count === 1 ? ' ist' : 'en sind'} offen. Triff sie unter «Auswahl ändern».`,
+};
 
 function inEveryLanguage(text: (locale: string) => string): LocalizedText {
   return { en: text('en'), de: text('de') };
@@ -64,8 +72,10 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
   const size = sizeOf(sheet);
   const speed = values['speed.walk'];
   const sides = values['hitDie.sides'];
+  const open = openLanguageCount(sheet.active);
   return {
     ...armorHints(sheet, host),
+    ...(open > 0 ? { openLanguages: { en: openLanguages.en(open), de: openLanguages.de(open) } } : {}),
     ...(size ? { size: inEveryLanguage((locale) => statblockTexts(locale).sizes[size]) } : {}),
     ...(speed === undefined ? {} : { speed: { en: `${speed} ft.`, de: `${speed} Fuß` } }),
     ...(sides === undefined

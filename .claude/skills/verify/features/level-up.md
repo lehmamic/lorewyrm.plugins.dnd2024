@@ -38,7 +38,7 @@ assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
 goto skills
 choose "Skills" "Perception" "Survival"
 choose "Gaming Set" "Dice"
-choose "Languages besides Common" "Dwarvish" "Giant"
+choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:fighter#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"

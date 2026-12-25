@@ -107,6 +107,8 @@ const en = {
     `You control a space of ${space} by ${space} feet and can grapple creatures of up to ${grapple} size.`,
   spellcastingWith: (ability: string) => `${ability} is your spellcasting ability for the spells of this species.`,
   becomesProficient: 'You gain proficiency in what you pick.',
+  standardLanguages: 'Standard Languages',
+  rareLanguages: 'Rare Languages',
 };
 
 const de: typeof en = {
@@ -173,6 +175,8 @@ const de: typeof en = {
     `Du nimmst einen Bereich von ${space} × ${space} Fuß ein und kannst Kreaturen bis zur Größe ${grapple} packen.`,
   spellcastingWith: (ability) => `${ability} ist dein Attribut zum Wirken der Zauber dieser Spezies.`,
   becomesProficient: 'Du bist in dem geübt, was du wählst.',
+  standardLanguages: 'Standardsprachen',
+  rareLanguages: 'Seltene Sprachen',
 };
 
 export function optionTexts(locale: string): typeof en {

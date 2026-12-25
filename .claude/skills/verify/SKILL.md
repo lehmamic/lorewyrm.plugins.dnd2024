@@ -54,6 +54,8 @@ $V do try create 'goto class' 'select "Fighter"' 'goto class' 'issue missing'
 $V do try 'choose "Fighting Style" "Defense"' 'see "Defense"'
 ```
 
+Rule options, game master additions, `change-choices`, content packs and characters of earlier versions have steps of their own, see `--help`.
+
 When a step is missing, add it to `scripts/verify.mjs` and its help. Do not write a second driver.
 
 ## Evidence

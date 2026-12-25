@@ -1,22 +1,34 @@
 import {
-  type Choice,
   type ChoiceIssue,
-  choiceKey,
   type HostApiV1,
   type StepIssue,
   type StepOptions,
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
-import { abilityChoices, abilityIssues, createWorkflow } from './ability-methods';
+import { abilityChoices, abilityIssues } from './ability-methods';
 import { type ActiveCharacter, activeCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { choiceSteps } from './choice-steps';
-import { choiceIssues, offeredChoices } from './choices';
+import { choiceIssues, type OfferedChoice, offeredChoices } from './choices';
 import { levelUpWorkflow } from './hit-points';
-import { hitPointChoices, hitPointIssues, isLevelUpStep, levelUpOptions, LevelUpStep, newChoices } from './level-up';
+import {
+  creationLanguages,
+  type LanguageOffer,
+  type LanguageRules,
+  offeredLanguages,
+  withLanguages,
+} from './languages';
+import {
+  hitPointChoices,
+  hitPointIssues,
+  isLevelUpStep,
+  levelUpOptions,
+  LevelUpStep,
+  newChoices,
+  newLanguages,
+} from './level-up';
 import { choiceStates } from './species-options';
-import { languages, systemId } from './tables';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 
@@ -59,31 +71,21 @@ type RequiredType = 'class' | 'background' | 'species';
 
 const requiredTypes: readonly string[] = ['class', 'background', 'species'] satisfies RequiredType[];
 
-const languagesChoice: Choice = {
-  id: 'languages',
-  type: 'pick',
-  label: { en: 'Languages besides Common', de: 'Sprachen neben der Gemeinsprache' },
-  count: 2,
-  from: { types: ['language'], ids: languages.map((slug) => `${systemId}:language:${slug}`) },
-};
-const languagesKey = choiceKey(createWorkflow, languagesChoice.id);
-
 function messagesFor(locale: string) {
   return locale.split('-')[0] === 'de' ? messages.de : messages.en;
 }
 
-function languageChoice(active: ActiveCharacter): StepChoice {
-  const taken = active.entries.flatMap(({ entry, sources }) =>
-    sources.some(({ from }) => from !== languagesKey) ? [entry.id] : [],
-  );
-  const from = languagesChoice.type === 'pick' ? languagesChoice.from : undefined;
-  const ids = from?.ids?.filter((id) => !taken.includes(id));
-  return { key: languagesKey, choice: { ...languagesChoice, from: { ...from, ids } } as Choice };
+function offersOf(step: string, active: ActiveCharacter, language: LanguageOffer | undefined): OfferedChoice[] {
+  return [...offeredChoices(active).filter((offer) => offer.step === step), ...offeredLanguages(language)];
 }
 
-function offersOf(step: string, active: ActiveCharacter) {
-  const offers = offeredChoices(active).filter((offer) => offer.step === step);
-  return step === 'skills' ? [...offers, { ...languageChoice(active), step, isBlocked: false }] : offers;
+function languagesOf(
+  step: string,
+  active: ActiveCharacter,
+  rules: LanguageRules,
+  host: HostApiV1,
+): LanguageOffer | undefined {
+  return step === 'skills' ? creationLanguages(active, rules, host) : undefined;
 }
 
 export function options(request: StepRequest, host: HostApiV1): StepOptions {
@@ -98,8 +100,11 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
     return {};
   }
   const active = activeCharacter(character, host, { isTolerant: true });
-  const offers = offersOf(step, active).filter(({ isBlocked }) => !isBlocked);
-  return { choices: offers.map(({ key, choice }) => ({ key, choice })), ...choiceStates(active, offers, host) };
+  const offers = offeredChoices(active).filter((offer) => offer.step === step && !offer.isBlocked);
+  return withLanguages(
+    { choices: offers.map(({ key, choice }) => ({ key, choice })), ...choiceStates(active, offers, host) },
+    languagesOf(step, active, request, host),
+  );
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {
@@ -122,7 +127,7 @@ function unavailableItems(active: ActiveCharacter, host: HostApiV1): StepIssue[]
     : [];
 }
 
-function levelUpIssues(step: string, active: ActiveCharacter, host: HostApiV1): StepIssue[] {
+function levelUpIssues(step: string, active: ActiveCharacter, rules: LanguageRules, host: HostApiV1): StepIssue[] {
   if (step === LevelUpStep.HitPoints) {
     const missing = requiredEntry('class', active, host);
     return missing.length > 0 ? missing : toStepIssues(hitPointIssues(active), hitPointChoices(active), host);
@@ -130,13 +135,14 @@ function levelUpIssues(step: string, active: ActiveCharacter, host: HostApiV1): 
   if (!isLevelUpStep(step)) {
     return [];
   }
-  const offers = newChoices(active, step, host);
+  const offers = [...newChoices(active, step, host), ...offeredLanguages(newLanguages(active, step, rules, host))];
   return toStepIssues(choiceIssues(active, offers), offers, host);
 }
 
-export function validateStep({ workflow, step, character }: StepRequest, host: HostApiV1): StepIssue[] {
+export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[] {
+  const { workflow, step, character } = request;
   if (workflow === levelUpWorkflow) {
-    return levelUpIssues(step, activeCharacter(character, host, { isTolerant: true }), host);
+    return levelUpIssues(step, activeCharacter(character, host, { isTolerant: true }), request, host);
   }
   if (step === 'abilities') {
     return toStepIssues(abilityIssues(character), abilityChoices(character), host);
@@ -145,7 +151,7 @@ export function validateStep({ workflow, step, character }: StepRequest, host: H
     return [];
   }
   const active = activeCharacter(character, host, { isTolerant: true });
-  const offers = offersOf(step, active) as Parameters<typeof choiceIssues>[1];
+  const offers = offersOf(step, active, languagesOf(step, active, request, host));
   return [
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
     ...(step === 'equipment' ? unavailableItems(active, host) : []),

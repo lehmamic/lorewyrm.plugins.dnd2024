@@ -5,8 +5,10 @@ import {
   countRange,
   type Entry,
   type HostApiV1,
+  isLimitBroken,
   matchesFilter,
   meetsPrerequisite,
+  type OptionLimit,
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
@@ -48,6 +50,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
   function pickEntries(
     draft: CharacterDraft,
     choice: Extract<Choice, { type: 'pick' }>,
+    limits: readonly OptionLimit[],
     preferred: string,
     turn: number,
   ): string[] {
@@ -57,9 +60,11 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
       return [preferred];
     }
     const allowed = offered.filter(({ prerequisites }) => !prerequisites || meetsPrerequisite(prerequisites, owned));
-    return rotated(allowed, turn)
-      .slice(0, countRange(choice.count).max)
-      .map(({ id }) => id);
+    const { max } = countRange(choice.count);
+    return rotated(allowed, turn).reduce<string[]>((picked, { id }) => {
+      const next = [...picked, id];
+      return picked.length >= max || limits.some((limit) => isLimitBroken(limit, next)) ? picked : next;
+    }, []);
   }
 
   function assignments(choice: Extract<Choice, { type: 'assign' }>, turn: number): ChoiceSelection[] {
@@ -75,12 +80,13 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
   function selectionFor(
     draft: CharacterDraft,
     { key, choice }: StepChoice,
+    limits: readonly OptionLimit[],
     issuesOf: (candidate: CharacterDraft) => (string | undefined)[],
     { subclassId, turn = 0 }: AutoPlay,
   ): ChoiceSelection {
     switch (choice.type) {
       case 'pick': {
-        const picked = choice.from ? pickEntries(draft, choice, subclassId, turn) : [];
+        const picked = choice.from ? pickEntries(draft, choice, limits, subclassId, turn) : [];
         return picked.length > 0 || !choice.options
           ? { entries: picked }
           : {
@@ -107,18 +113,29 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     const issuesOf = (character: CharacterDraft) =>
       validateStep({ workflow, step, character }, host).map(({ choice }) => choice);
     for (let round = 0; round < maxPicksPerStep; round++) {
-      const open = options({ workflow, step, character: draft }, host).choices?.find(({ key }) => !draft.choices[key]);
+      const { choices, states } = options({ workflow, step, character: draft }, host);
+      const open = choices?.find(({ key }) => !draft.choices[key]);
       if (!open) {
         return draft;
       }
-      draft = select(draft, open.key, selectionFor(draft, open, issuesOf, plan));
+      const limits = states?.[open.key]?.limits ?? [];
+      draft = select(draft, open.key, selectionFor(draft, open, limits, issuesOf, plan));
     }
     return draft;
   }
 
+  function brokenLimits(character: CharacterDraft, workflow: string, step: string) {
+    const { states = {} } = options({ workflow, step, character }, host);
+    return Object.entries(states).flatMap(([choice, { limits = [] }]) =>
+      limits
+        .filter((limit) => isLimitBroken(limit, character.choices[choice]?.entries ?? []))
+        .map(({ reason }) => ({ code: 'limit-exceeded', choice, message: reason })),
+    );
+  }
+
   function problems(character: CharacterDraft, workflow: string, steps: readonly string[]): string[] {
     return steps.flatMap((step) =>
-      validateStep({ workflow, step, character }, host).map(
+      [...validateStep({ workflow, step, character }, host), ...brokenLimits(character, workflow, step)].map(
         ({ code, choice, message }) => `level ${character.level} ${step}: ${choice ?? ''} ${code} (${message})`,
       ),
     );

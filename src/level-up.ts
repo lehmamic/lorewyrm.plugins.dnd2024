@@ -18,6 +18,7 @@ import {
   rollMethod,
 } from './hit-points';
 import { isItem } from './inventory';
+import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
 import { choiceStates } from './species-options';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
@@ -107,7 +108,17 @@ function gains(active: ActiveCharacter, host: HostApiV1): string[] {
     .map(({ entry }) => entry.id);
 }
 
-export function levelUpOptions({ step }: StepRequest, active: ActiveCharacter, host: HostApiV1): StepOptions {
+export function newLanguages(
+  active: ActiveCharacter,
+  step: LevelUpStep,
+  rules: LanguageRules,
+  host: HostApiV1,
+): LanguageOffer | undefined {
+  return step === LevelUpStep.Features ? levelUpLanguages(active, before(active, host), rules, host) : undefined;
+}
+
+export function levelUpOptions(request: StepRequest, active: ActiveCharacter, host: HostApiV1): StepOptions {
+  const { step } = request;
   if (step === LevelUpStep.HitPoints) {
     return { choices: hitPointChoices(active) };
   }
@@ -115,9 +126,12 @@ export function levelUpOptions({ step }: StepRequest, active: ActiveCharacter, h
     return {};
   }
   const offers = newChoices(active, step, host).filter(({ isBlocked }) => !isBlocked);
-  return {
-    choices: offers.map(({ key, choice }) => ({ key, choice })),
-    ...choiceStates(active, offers, host),
-    ...(step === LevelUpStep.Features ? { gains: gains(active, host) } : {}),
-  };
+  return withLanguages(
+    {
+      choices: offers.map(({ key, choice }) => ({ key, choice })),
+      ...choiceStates(active, offers, host),
+      ...(step === LevelUpStep.Features ? { gains: gains(active, host) } : {}),
+    },
+    newLanguages(active, step, request, host),
+  );
 }

@@ -6,7 +6,7 @@ How a player or game master reaches each feature of the plugin, and what proves 
 
 - `verify.mjs launch` has printed `Ready` and `verify.mjs doctor` has no `FAIL`.
 - Every journey starts on empty state in English, so they run in any order and need no seed data.
-- Only the SRD pack inside the package is known, no other content pack.
+- Only the SRD pack inside the package is known, unless a step `pack` loads another content pack.
 
 ## Driving conventions
 
@@ -32,6 +32,7 @@ An H1, a paragraph about what the user gets, then exactly four sections: `Sub-fe
 |---|---|---|
 | [Create a character](create-character.md) | class to sheet, three ways to get ability scores, open points, German | `workflow.ts`, `choices.ts`, `ability-methods.ts`, `stats.ts`, `choice-steps.ts`, `choice-labels.ts`, `describe-options.ts`, `option-texts.ts`, workflows in `pack.json`, `srd/entries/` |
 | [Create a spellcaster](create-spellcaster.md) | spells of class and feat, slots, save DC | `choices.ts`, `stats.ts`, `resources.ts`, `choice-steps.ts`, `workflow.ts`, workflows in `pack.json`, `srd/entries/` |
+| [Languages](languages.md) | one choice, known languages, locks, the exception, game master additions, earlier versions, content packs | `languages.ts`, `workflow.ts`, `level-up.ts`, `choices.ts`, `choice-steps.ts`, `describe-options.ts`, `stat-texts.ts`, `system.ts`, `srd/entries/language.json`, `ruleOptions` and `additionKinds` in `pack.json`, `fixtures/content-packs/dnd-2024-languages/` |
 | [Level up](level-up.md) | hit points, features, subclass, feat | `level-up.ts`, `hit-points.ts`, `workflow.ts`, `choices.ts`, `repeated-feats.ts`, `stats.ts`, workflow `level-up` in `pack.json`, `srd/entries/` |
 | [Wear armor and attack](wear-armor.md) | armor class, attacks, missing training, inactive features | `worn-armor.ts`, `armor-rules.*`, `inventory.ts`, `expressions.ts`, `describe.ts`, `armor-texts.ts`, `stat-texts.ts`, `srd/entries/` armor and weapons |
 | [Prepare a fight](prepare-fight.md) | stat blocks, difficulty, dice of an entry | `read-statblock.ts`, `describe-statblock.ts`, `difficulty.ts`, `challenge-rating.ts`, `tables.ts`, `rolls.ts`, `expressions.ts`, `statblock-texts.ts`, `srd/entries/` monsters |
@@ -39,8 +40,8 @@ An H1, a paragraph about what the user gets, then exactly four sections: `Sub-fe
 
 Not mapped, and what covers it instead:
 
-- Characters of earlier versions: `npm test` migrates `migrations/fixtures/`.
+- Characters of earlier versions: `npm test` migrates `migrations/fixtures/`, and the languages journey loads some.
 - Every class and subclass up to level 20: `src/every-class.test.ts`.
 - Options of a content pack: `npx lorewyrm pack check-options <pack> --plugin .`
 - The explanations of species options and languages: `src/species-options.test.ts` and `src/content-pack.test.ts`.
-- Theme, facets, print layout, rests, and `Change choices` on a finished character.
+- Theme, facets, print layout, and rests.

@@ -83,7 +83,7 @@ withholds "Skills" "Athletics" "Intimidation"
 offers "Skills" "Perception" "Survival"
 choose "Skills" "Perception" "Survival"
 choose "Gaming Set" "Dice"
-choose "Languages besides Common" "Dwarvish" "Giant"
+choose "Languages" "Dwarvish" "Giant"
 clean
 ```
 

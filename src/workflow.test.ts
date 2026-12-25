@@ -71,9 +71,10 @@ describe('the states of species options', () => {
   it('says in the skills step that a picked skill gives proficiency', () => {
     const { states } = options(request('skills', species('human')), testHost());
 
-    expect(states).toEqual({
-      'dnd-2024:species:human#skillful': { description: 'You gain proficiency in what you pick.' },
+    expect(states!['dnd-2024:species:human#skillful']).toEqual({
+      description: 'You gain proficiency in what you pick.',
     });
+    expect(Object.keys(states!)).toEqual(['dnd-2024:species:human#skillful', languages]);
   });
 
   it('explains the open choices of the species at a level up', () => {
