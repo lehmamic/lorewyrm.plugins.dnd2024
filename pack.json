@@ -1,6 +1,29 @@
 {
   "entries": [],
   "sheet": {
+    "actionGroups": [
+      {
+        "id": "action",
+        "label": {
+          "en": "Action",
+          "de": "Aktion"
+        }
+      },
+      {
+        "id": "bonus-action",
+        "label": {
+          "en": "Bonus Action",
+          "de": "Bonusaktion"
+        }
+      },
+      {
+        "id": "reaction",
+        "label": {
+          "en": "Reaction",
+          "de": "Reaktion"
+        }
+      }
+    ],
     "tabs": [
       {
         "id": "actions",
@@ -490,18 +513,18 @@
         "id": "attacks",
         "tab": "actions",
         "label": {
-          "en": "Attacks",
-          "de": "Angriffe"
+          "en": "Actions",
+          "de": "Aktionen"
         },
         "layout": "list",
         "fields": [
           {
             "id": "attacks",
-            "widget": "attacks",
-            "bind": "rolls",
+            "widget": "actions",
+            "bind": "actions",
             "label": {
-              "en": "Attacks",
-              "de": "Angriffe"
+              "en": "Actions",
+              "de": "Aktionen"
             }
           }
         ]
@@ -767,6 +790,16 @@
             "label": {
               "en": "Inactive Features",
               "de": "Inaktive Merkmale"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "weapon-masteries",
+            "widget": "text",
+            "bind": "texts.weaponMasteries",
+            "label": {
+              "en": "Weapon Masteries",
+              "de": "Waffenbeherrschung"
             },
             "hideEmpty": true
           }
@@ -1550,6 +1583,20 @@
                     {
                       "id": "inactive-features",
                       "bind": "texts.inactiveFeatures"
+                    }
+                  ]
+                },
+                {
+                  "kind": "text",
+                  "label": {
+                    "en": "Weapon Masteries",
+                    "de": "Waffenbeherrschung"
+                  },
+                  "height": 56,
+                  "fields": [
+                    {
+                      "id": "weapon-masteries",
+                      "bind": "texts.weaponMasteries"
                     }
                   ]
                 }
@@ -2997,6 +3044,306 @@
       "label": {
         "en": "Favored Enemy",
         "de": "Erzfeind"
+      }
+    },
+    "adrenalineRush": {
+      "label": {
+        "en": "Adrenaline Rush",
+        "de": "Adrenalinrausch"
+      }
+    },
+    "arcaneRecovery": {
+      "label": {
+        "en": "Arcane Recovery",
+        "de": "Arkane Erholung"
+      }
+    },
+    "bardicInspiration": {
+      "label": {
+        "en": "Bardic Inspiration",
+        "de": "Bardische Inspiration"
+      }
+    },
+    "breathWeapon": {
+      "label": {
+        "en": "Breath Weapon",
+        "de": "Odemwaffe"
+      }
+    },
+    "contactPatron": {
+      "label": {
+        "en": "Contact Patron",
+        "de": "Schutzherrn kontaktieren"
+      }
+    },
+    "darkOnesOwnLuck": {
+      "label": {
+        "en": "Dark One’s Own Luck",
+        "de": "Schicksal des Dunklen Meisters"
+      }
+    },
+    "divineIntervention": {
+      "label": {
+        "en": "Divine Intervention",
+        "de": "Göttliche Intervention"
+      }
+    },
+    "draconicFlight": {
+      "label": {
+        "en": "Draconic Flight",
+        "de": "Drakonischer Flug"
+      }
+    },
+    "dragonCompanion": {
+      "label": {
+        "en": "Dragon Companion",
+        "de": "Drachengefährte"
+      }
+    },
+    "dragonWings": {
+      "label": {
+        "en": "Dragon Wings",
+        "de": "Drachenflügel"
+      }
+    },
+    "elvenLineage3": {
+      "label": {
+        "en": "Elven Lineage (Level 3 Spell)",
+        "de": "Elfische Abstammung (Zauber der 3. Stufe)"
+      }
+    },
+    "elvenLineage5": {
+      "label": {
+        "en": "Elven Lineage (Level 5 Spell)",
+        "de": "Elfische Abstammung (Zauber der 5. Stufe)"
+      }
+    },
+    "faithfulSteed": {
+      "label": {
+        "en": "Faithful Steed",
+        "de": "Treues Reittier"
+      }
+    },
+    "fiendishLegacy3": {
+      "label": {
+        "en": "Fiendish Legacy (Level 3 Spell)",
+        "de": "Unholdisches Erbe (Zauber der 3. Stufe)"
+      }
+    },
+    "fiendishLegacy5": {
+      "label": {
+        "en": "Fiendish Legacy (Level 5 Spell)",
+        "de": "Unholdisches Erbe (Zauber der 5. Stufe)"
+      }
+    },
+    "forestGnomeSpeakWithAnimals": {
+      "label": {
+        "en": "Forest Gnome: Speak with Animals",
+        "de": "Waldgnom: Mit Tieren sprechen"
+      }
+    },
+    "giantAncestry": {
+      "label": {
+        "en": "Giant Ancestry",
+        "de": "Riesische Abstammung"
+      }
+    },
+    "giftOfTheDepths": {
+      "label": {
+        "en": "Gift of the Depths",
+        "de": "Gabe der Tiefen"
+      }
+    },
+    "giftOfTheProtectors": {
+      "label": {
+        "en": "Gift of the Protectors",
+        "de": "Gabe der Beschützer"
+      }
+    },
+    "holyNimbus": {
+      "label": {
+        "en": "Holy Nimbus",
+        "de": "Heiliger Nimbus"
+      }
+    },
+    "hurlThroughHell": {
+      "label": {
+        "en": "Hurl Through Hell",
+        "de": "Schlund des Wahnsinns"
+      }
+    },
+    "improveFate": {
+      "label": {
+        "en": "Improve Fate",
+        "de": "Schicksal verbessern"
+      }
+    },
+    "innateSorcery": {
+      "label": {
+        "en": "Innate Sorcery",
+        "de": "Intuitive Zauberei"
+      }
+    },
+    "intimidatingPresence": {
+      "label": {
+        "en": "Intimidating Presence",
+        "de": "Einschüchternde Präsenz"
+      }
+    },
+    "largeForm": {
+      "label": {
+        "en": "Large Form",
+        "de": "Große Gestalt"
+      }
+    },
+    "layOnHands": {
+      "label": {
+        "en": "Lay On Hands",
+        "de": "Handauflegen"
+      }
+    },
+    "magicInitiateCleric": {
+      "label": {
+        "en": "Magic Initiate (Cleric)",
+        "de": "Eingeweihter der Magie (Kleriker)"
+      }
+    },
+    "magicInitiateDruid": {
+      "label": {
+        "en": "Magic Initiate (Druid)",
+        "de": "Eingeweihter der Magie (Druide)"
+      }
+    },
+    "magicInitiateWizard": {
+      "label": {
+        "en": "Magic Initiate (Wizard)",
+        "de": "Eingeweihter der Magie (Magier)"
+      }
+    },
+    "magicalCunning": {
+      "label": {
+        "en": "Magical Cunning",
+        "de": "Magische Raffinesse"
+      }
+    },
+    "mysticArcanum6": {
+      "label": {
+        "en": "Mystic Arcanum (Level 6)",
+        "de": "Mystisches Arkanum (6. Grad)"
+      }
+    },
+    "mysticArcanum7": {
+      "label": {
+        "en": "Mystic Arcanum (Level 7)",
+        "de": "Mystisches Arkanum (7. Grad)"
+      }
+    },
+    "mysticArcanum8": {
+      "label": {
+        "en": "Mystic Arcanum (Level 8)",
+        "de": "Mystisches Arkanum (8. Grad)"
+      }
+    },
+    "mysticArcanum9": {
+      "label": {
+        "en": "Mystic Arcanum (Level 9)",
+        "de": "Mystisches Arkanum (9. Grad)"
+      }
+    },
+    "naturalRecovery": {
+      "label": {
+        "en": "Natural Recovery: Spell Slots",
+        "de": "Natürliche Erholung: Zauberplätze"
+      }
+    },
+    "naturalRecoverySpell": {
+      "label": {
+        "en": "Natural Recovery: Circle Spell",
+        "de": "Natürliche Erholung: Zirkelzauber"
+      }
+    },
+    "natureMagician": {
+      "label": {
+        "en": "Nature Magician",
+        "de": "Naturmagier"
+      }
+    },
+    "naturesVeil": {
+      "label": {
+        "en": "Nature’s Veil",
+        "de": "Naturschleier"
+      }
+    },
+    "overchannel": {
+      "label": {
+        "en": "Overchannel (without damage)",
+        "de": "Überladen (ohne Schaden)"
+      }
+    },
+    "paladinsSmite": {
+      "label": {
+        "en": "Paladin’s Smite",
+        "de": "Paladin-Niederstrecken"
+      }
+    },
+    "persistentRage": {
+      "label": {
+        "en": "Persistent Rage",
+        "de": "Anhaltender Kampfrausch"
+      }
+    },
+    "relentlessEndurance": {
+      "label": {
+        "en": "Relentless Endurance",
+        "de": "Durchhaltevermögen"
+      }
+    },
+    "signatureSpells": {
+      "label": {
+        "en": "Signature Spells",
+        "de": "Lieblingszauber"
+      }
+    },
+    "sorcerousRestoration": {
+      "label": {
+        "en": "Sorcerous Restoration",
+        "de": "Zaubereiauffrischung"
+      }
+    },
+    "stonecunning": {
+      "label": {
+        "en": "Stonecunning",
+        "de": "Steingespür"
+      }
+    },
+    "strokeOfLuck": {
+      "label": {
+        "en": "Stroke of Luck",
+        "de": "Glückstreffer"
+      }
+    },
+    "tireless": {
+      "label": {
+        "en": "Tireless",
+        "de": "Unermüdlichkeit"
+      }
+    },
+    "uncannyMetabolism": {
+      "label": {
+        "en": "Uncanny Metabolism",
+        "de": "Unglaublicher Stoffwechsel"
+      }
+    },
+    "wholenessOfBody": {
+      "label": {
+        "en": "Wholeness of Body",
+        "de": "Unversehrtheit des Körpers"
+      }
+    },
+    "wildResurgence": {
+      "label": {
+        "en": "Wild Resurgence: Spell Slot",
+        "de": "Wilde Wiederkehr: Zauberplatz"
       }
     },
     "deathSaves.successes": {

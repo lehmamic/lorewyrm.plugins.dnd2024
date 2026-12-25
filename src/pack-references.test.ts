@@ -147,6 +147,24 @@ describe('the sheet', () => {
     expect(missingFrom(offeredConditions, [...Object.keys(conditions.levels!), ...lowered])).toEqual([]);
   });
 
+  it('has every group of an action, and a roll and a resource for what an action names', () => {
+    const groups = sheet.actionGroups!.map(({ id }) => id);
+
+    expect(missingFrom(groups, known.actions.flatMap(({ group }) => group ?? []))).toEqual([]);
+    expect(
+      missingFrom(
+        known.rolls,
+        known.actions.flatMap(({ rolls = [] }) => rolls),
+      ),
+    ).toEqual([]);
+    expect(
+      missingFrom(
+        known.resources,
+        known.actions.flatMap(({ resource }) => resource ?? []),
+      ),
+    ).toEqual([]);
+  });
+
   it('has rests that give back the resources of a character', () => {
     expect(
       missingFrom(

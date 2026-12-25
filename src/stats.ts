@@ -1,6 +1,7 @@
 import { type CharacterDraft, type DerivedStats, type HostApiV1, type Inventory, sum } from '@lorewyrm/plugin-api';
 
 import { baseScore } from './ability-methods';
+import { actionList } from './actions';
 import {
   type ActiveCharacter,
   activeCharacter,
@@ -253,10 +254,12 @@ function listedEntries(entries: readonly ActiveEntry[]): DerivedStats['entries']
 
 export function deriveStats(character: CharacterDraft, host: HostApiV1): DerivedStats {
   const sheet = buildSheet(character, host);
+  const resources = resourcesOf(sheet);
   return {
     values: sheet.values,
     texts: derivedTexts(sheet, host),
-    resources: resourcesOf(sheet),
+    resources,
+    actions: actionList(sheet, resources),
     entries: listedEntries(sheet.entries),
     inventory: sheet.inventory,
   };

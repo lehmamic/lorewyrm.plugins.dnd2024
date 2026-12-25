@@ -13,6 +13,7 @@ const buildInputs = [
   'pack.json',
   'golden.json',
   'armor-rules.json',
+  'action-rules.json',
   'package.json',
   'package-lock.json',
   'src',
@@ -59,6 +60,9 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   load <file>                           Finished character of an earlier version, migrated by the plugin, such as
                                         migrations/fixtures/1.4.0/rogue-level-4.json
   gains "<entry>"…                      The open step lists these as gained
+  changeable                            Lists the choices of a finished character that can be changed, and what was picked
+  change "<choice>" "<option>"…         Changes such a choice of a finished character, fails when a step of create reports a problem
+  refuses-change "<choice>" "<option>"… This change is not possible, the character stays as it is
   add "<item>"                          Puts an item into the inventory
   equip "<item>" | unequip "<item>"     Puts it on or off
   value <path> <number>                 A derived stat, such as values.armorClass or resources.hitPoints.max
@@ -354,6 +358,29 @@ function createDriver(plugin, folder, state) {
     }
   }
 
+  const createSteps = () => pack.workflows.find(({ id }) => id === 'create').steps;
+  const createRequest = (step) => ({ workflow: 'create', step: step.id, character: finished() });
+  const changeableChoices = () =>
+    createSteps()
+      .flatMap((step) => run('options', createRequest(step)).choices ?? [])
+      .filter(({ key, choice }) => choice.changeAt?.length && finished().choices[key]);
+
+  function change([name, ...picks]) {
+    const choices = changeableChoices();
+    const found = choices.filter(({ key, choice }) => isName(text(choice.label), name) || key.endsWith(`:${name}`));
+    const open = only(found, `choices that can be changed are called ${name}`, choices.map(({ key, choice }) => `${text(choice.label)} (${key})`));
+    const picked = Object.groupBy(picks.map((pick) => offered(open, pick)), (pick) => pick.in);
+    const before = structuredClone(state.character);
+    select(open.key, Object.fromEntries(Object.entries(picked).map(([part, list]) => [part, list.map(({ id }) => id)])));
+    dropOrphans();
+    const issues = createSteps().flatMap((step) => run('validateStep', createRequest(step)).map(({ message }) => `${step.id}: ${message}`));
+    if (issues.length > 0) {
+      state.character = before;
+      fail(`The choice cannot be changed like this.\n${issues.join('\n')}`);
+    }
+    return `${open.key} = ${JSON.stringify(state.character.choices[open.key])}`;
+  }
+
   function wear(name, equipped) {
     const { inventory } = stats();
     const [id, item] = only(
@@ -368,11 +395,31 @@ function createDriver(plugin, folder, state) {
   }
 
   const diceOf = (roll) => (roll.circumstance?.tone === 'impossible' ? ['—'] : [roll.text, ...(roll.damage ?? []).map(({ text }) => text)]);
-  const rollText = (roll) =>
+  const outcomeText = (roll) =>
     [
-      `${roll.label ?? nameOf(roll.entry)}: ${diceOf(roll).join(', ')}`,
+      diceOf(roll).join(', '),
       ...(roll.circumstance ? [`${roll.circumstance.label}: ${roll.circumstance.reason}`] : []),
     ].join(', ');
+  const rollText = (roll) => `${roll.label ?? nameOf(roll.entry)}: ${outcomeText(roll)}`;
+
+  function actionLine(action, { derived, rolls, locale }) {
+    const own = (action.rolls ?? []).map((id) => rolls.find((roll) => roll.id === id) ?? fail(`${action.id} names the roll ${id}, which does not exist.`));
+    const max = derived.resources?.[action.resource]?.max;
+    const uses = action.resource
+      ? [`${text(pack.values?.[action.resource]?.label, locale) || action.resource} ${max - (state.character.play?.used?.[action.resource] ?? 0)}/${max}`]
+      : [];
+    const properties = action.properties ? [text(action.properties, locale)] : own.flatMap(({ notes }) => notes ?? []);
+    const parts = [...(own.length > 0 ? [own.map(outcomeText).join('; ')] : []), ...properties, ...uses, ...(action.description ? [text(action.description, locale)] : [])];
+    return `- ${text(action.label, locale)}: ${parts.join(' | ')}`;
+  }
+
+  function actionLines(found) {
+    const groups = [...(pack.sheet.actionGroups ?? []), { id: undefined, label: { en: 'Other', de: 'Sonstiges' } }];
+    return groups.flatMap(({ id, label }) => {
+      const inGroup = (found.derived.actions ?? []).filter(({ group }) => group === id);
+      return inGroup.length > 0 ? [`### ${text(label, found.locale)}`, ...inGroup.map((action) => actionLine(action, found))] : [];
+    });
+  }
 
   function fieldLines(field, { derived, rolls, locale }) {
     const [scope, ...rest] = field.bind.split(/[.:]/);
@@ -402,6 +449,8 @@ function createDriver(plugin, folder, state) {
         const names = (derived.entries ?? []).filter(isShown).map(({ id }) => nameOf(id, locale));
         return names.length > 0 ? [`${label}: ${names.join(', ')}`] : [];
       }
+      case 'actions':
+        return actionLines({ derived, rolls, locale });
       case 'rolls':
         return rolls.filter(({ entry, type, damage }) => entry && (type === 'attack' || (type === 'save' && damage))).map(rollText);
       case 'inventory':
@@ -578,6 +627,26 @@ function createDriver(plugin, folder, state) {
       state.character.level += 1;
       state.workflow = 'level-up';
       return `Level ${state.character.level}`;
+    },
+    changeable: () =>
+      changeableChoices()
+        .map(({ key, choice }) => {
+          const { entries: picked = [], options = [] } = state.character.choices[key];
+          return `${text(choice.label)} (${key}): ${[...picked.map((id) => nameOf(id)), ...options].join(', ')}`;
+        })
+        .join('\n') || 'nothing',
+    change,
+    'refuses-change': (args) => {
+      finished();
+      try {
+        change(args);
+      } catch (error) {
+        if (error instanceof VerifyError) {
+          return `refused: ${error.message}`;
+        }
+        throw error;
+      }
+      return fail('The change was accepted.');
     },
     'change-choices': () => {
       finished();

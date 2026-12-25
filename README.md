@@ -45,7 +45,7 @@ The package in `dist/` holds two packs:
 
 The SRD pack is generated, so run `npm run build` before you upload `dist/`. A build with `npx lorewyrm` alone leaves the SRD out in a fresh clone, and it keeps an old pack after you edit an entry.
 
-These commands of the CLI do not work yet: `npx lorewyrm plugin test`, `plugin release`, and `plugin dev` fail with `Unknown entry`, and `inspect` reports the golden cases as failed. The CLI does not give the entries of `compendium/` to the golden cases and the migrations. `npm test` runs both checks instead, and `npm run snapshots` writes the snapshots of a new version.
+`npx lorewyrm plugin test .` and `npx lorewyrm inspect .` run the golden cases with the entries of `compendium/`. `npm test` also runs them and the migrations, and `npm run snapshots` writes the snapshots of a new version.
 
 ## The data of entries
 
@@ -95,6 +95,27 @@ When a species choice offers entries (`from`), the text on each entry is the sub
 
 The plugin derives texts only for choices on the species entry itself, in `choices` or `progression`. Fixed options in the choices of a feature that the species grants get no text, and `check-options` does not report them.
 
+### Actions and uses
+
+The tab "Actions" lists the equipped weapons, the Unarmed Strike, the actions of class, species, and feats, the attack spells, and the general actions such as Dash or the Opportunity Attack. `action-rules.json` holds the actions and uses of the SRD by entry id. The SRD entries do not repeat them, so a content pack that replaces an entry does not lose them. The keys of the type `rule` are the general actions, which every character has. The texts of the actions and of the weapon masteries are written for this plugin from the SRD 5.2.1, in one or two sentences. They are not SRD text.
+
+An entry of a content pack can bring its own `data.actions` and `data.uses`. Each replaces what the table says for that id. An empty list removes it. The plugin does not read them from a stat block, whose `data.actions` are its own.
+
+| Field | Meaning |
+|---|---|
+| `data.actions[].id`, `text` | Required. The id is unique within the entry, and the text has each language of the pack |
+| `label` | Without it, the name of the entry |
+| `group` | `action`, `bonus-action`, or `reaction`. Without it, the action is under "Other" |
+| `resource` | The resource whose uses the action spends, from `data.uses` or from a grant |
+| `strike` | `attack` or `save`: the action shows this roll of the Unarmed Strike |
+| `weaponProperty` | Only for the general actions: the action is there while a weapon with this property is equipped |
+| `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
+| `anyArmor` | The action stays available when the armor rule of the entry is not met |
+| `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "min" }` with a derived value or `level`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
+| `unarmed` of an armor rule of the kind `weapon-style` | The rule also holds for the Unarmed Strike: its ability, when better, and its die. Without the field, what `armor-rules.json` says for the id of the entry counts |
+
+A choice of weapon masteries with `change: "long-rest"` in `data.choiceRules` can be changed on a finished character. The app offers it after a Long Rest and with "Change choices". The number of weapons that may be changed is stated by the text of the feature and not enforced. The same value on a spell choice has no effect.
+
 ### Languages
 
 A character has one language choice, called Languages. Every character knows Common and chooses 2 languages. The free choices of its entries add to this number.
@@ -130,6 +151,7 @@ A content pack also follows these conventions:
 - A progression step of a column choice holds only the increase.
 - `level` in `progression` and `prerequisites` is the level in the class in an entry of the type `class` and in every entry with `data.class`, and the character level everywhere else.
 - An entry without `data.armorRules` takes the rules of `armor-rules.json` for its id.
+- An entry without `data.actions` or `data.uses` takes those of `action-rules.json` for its id.
 
 ### Known spells
 
@@ -192,6 +214,7 @@ If the plugin has to change, merge the fix. After a successful upload, the fix n
 | `tools/release/` | The scripts of the release and their tests |
 | `compendium/` | The generated SRD pack. It is not in Git |
 | `armor-rules.json` | Armor rules of features and feats. The entries hold the same rules, and a test compares the two |
+| `action-rules.json` | Actions and limited uses of the SRD entries, and the general actions |
 | `golden.json` | Cases with an input and the expected result |
 | `migrations/fixtures/<version>/` | Finished characters of earlier releases |
 | `fixtures/` | Test data |
