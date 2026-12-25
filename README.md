@@ -6,7 +6,7 @@ The plugin is built and tested with [`@lorewyrm/plugin-api`](https://www.npmjs.c
 
 ## Build and check
 
-You need Node 24, the version that CI uses. `npm run check:srd` also needs [`uv`](https://docs.astral.sh/uv/).
+You need Node 24, the version that CI uses. `npm run check:srd` also needs [`uv`](https://docs.astral.sh/uv/), and `npm run check:engine` needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```sh
 npm ci
@@ -14,17 +14,19 @@ npm run typecheck
 npm run build
 npm test
 npm run check:srd
+npm run check:engine
 ```
 
 | Command | What it does |
 |---|---|
-| `npm run typecheck` | Checks the types of `src/`, `tools/compendium/`, and `tools/release/` |
+| `npm run typecheck` | Checks the types of `src/`, `tools/compendium/`, `tools/engine/`, and `tools/release/` |
 | `npm run build` | Writes the SRD pack with its entries and its book to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
 | `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths, and the `data` of the SRD entries against `schema/data.schema.json` |
 | `npm run snapshots` | Builds, then writes the characters of the version in `manifest.json` to `migrations/fixtures/` |
 | `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs |
+| `npm run check:engine` | Builds, then measures how much memory each step of a workflow needs in the engine of the server. See [The memory limit of the server](#the-memory-limit-of-the-server) |
 
-GitHub Actions runs `npm ci`, `typecheck`, `build`, `test`, and `check:srd` on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
+GitHub Actions runs `npm ci`, `typecheck`, `build`, `test`, `check:srd`, and `check:engine` on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
 
 To check that the plugin offers every class and option of a content pack, and that every option of a species and every language has a text, pass the folder of the pack:
 
@@ -33,6 +35,29 @@ npx lorewyrm pack check-options <pack> --plugin .
 ```
 
 The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`.
+
+### The memory limit of the server
+
+The server runs the plugin in the JavaScript engine [Jint](https://github.com/sebastienros/jint) and stops a call that allocates more than 32 MB. Node and the browser have no such limit, so a step that is too expensive only fails on the server. `npm run check:engine` fails when a step needs more than 16 MB, which leaves room for the content of other packs. It also fails when a call throws, when it needs more than 5 million statements or a recursion deeper than 256, when a finished step of `create` still reports an issue, and when a step of `pack.json` was not measured.
+
+It has two parts:
+
+- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
+- `tools/engine/engine-check.csproj` runs each request in a new engine, with the package in `dist/` and the host scripts of `@lorewyrm/plugin-api`. It counts the bytes that the call allocates, without the setup of the engine. It also measures the `options` and `validateStep` cases of `golden.json`.
+
+It prints the most expensive call of each step. `deriveStats`, `describeRolls`, and `validateChoices` are in the table without a limit. The time in the table depends on the machine and is not checked.
+
+To measure another build with the same requests, pass a folder that holds its `dist/`:
+
+```sh
+npm run check:engine -- <folder>
+```
+
+The version of Jint has to be the one of the server. When the server raises it, change it in `tools/engine/engine-check.csproj` and update the lock file:
+
+```sh
+dotnet restore tools/engine -p:RestoreLockedMode=false
+```
 
 ## The package
 
@@ -191,7 +216,7 @@ A change of the package reaches the server only with a new version. To release:
 
 The workflow `release.yml` runs on every push to `main`. It ends without doing anything when the tag `dnd-2024@<version>` exists. Otherwise it does these steps, and a failed step stops all that follow:
 
-1. The checks of the pull request: typecheck, build, tests, and SRD check.
+1. The checks of the pull request: typecheck, build, tests, SRD check, and engine check.
 2. It builds the package, writes it to a zip, and checks that production has the API version of the plugin and no higher version of the plugin.
 3. It uploads the zip as a dry run, which also migrates what the server stores on trial.
 4. It uploads the zip to production and checks that the server lists the version.
@@ -229,6 +254,7 @@ If the plugin has to change, merge the fix. After a successful upload, the fix n
 | `srd/sources/` | The English and German SRD PDFs, their `source.yaml` files, and the SRD name lists |
 | `srd/exceptions.yaml` | Known differences between the entries, the name lists, and the PDFs, each with a reason |
 | `tools/srd/` | The Python check behind `npm run check:srd` and its tests |
+| `tools/engine/` | The check of the memory limit behind `npm run check:engine` |
 | `tools/compendium/` | The script that writes the SRD pack, the assembly and the links of the book, and their tests |
 | `tools/release/` | The scripts of the release and their tests |
 | `compendium/` | The generated SRD pack. It is not in Git |

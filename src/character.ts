@@ -72,12 +72,7 @@ function linkedChoices(entry: Entry): LinkedChoice[] {
   return (entry.data as { linkedChoices?: LinkedChoice[] } | undefined)?.linkedChoices ?? [];
 }
 
-export function activeCharacter(
-  draft: CharacterDraft,
-  host: HostApiV1,
-  { isTolerant = false }: { isTolerant?: boolean } = {},
-): ActiveCharacter {
-  const find = cachedFind(host);
+function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
   const linkedKeys = new Set<string>();
   let character = draft;
   let traced = traceEntries(character, find);
@@ -95,9 +90,14 @@ export function activeCharacter(
     if (added.length === 0) {
       break;
     }
+    for (const { key } of added) {
+      linkedKeys.add(key);
+    }
+    if (added.every(({ key, selection }) => character.choices[key] === selection)) {
+      break;
+    }
     const choices = { ...character.choices };
     for (const { key, selection } of added) {
-      linkedKeys.add(key);
       delete choices[key];
       if (selection) {
         choices[key] = selection;
@@ -111,9 +111,6 @@ export function activeCharacter(
   const unknownIds = traced
     .filter(({ entry, sources }) => !entry && sources.some(({ from }) => from === ownedSource))
     .map(({ id }) => id);
-  if (unknownIds.length > 0 && !isTolerant) {
-    throw new Error(`Unknown entry ${unknownIds[0]}`);
-  }
   return {
     character,
     level: characterLevel(character),
@@ -136,12 +133,33 @@ export function activeCharacter(
   };
 }
 
+export function activeCharacter(
+  draft: CharacterDraft,
+  host: HostApiV1,
+  { isTolerant = false }: { isTolerant?: boolean } = {},
+): ActiveCharacter {
+  const active = calculate(draft, cachedFind(host));
+  if (active.unknownIds.length > 0 && !isTolerant) {
+    throw new Error(`Unknown entry ${active.unknownIds[0]}`);
+  }
+  return active;
+}
+
+export function atLevel({ character, find }: ActiveCharacter, level: number): ActiveCharacter {
+  return calculate({ ...character, level }, find);
+}
+
 export function classData(entries: readonly ActiveEntry[]): ClassData {
   const found = entries.find(({ entry }) => entry.type === 'class');
   if (!found) {
     throw new Error('The character has no class.');
   }
   return found.entry.data as ClassData;
+}
+
+export function progressionValue(entry: Entry, level: number, key: string): number | undefined {
+  const steps = entry.progression?.steps ?? [];
+  return steps.findLast(({ at, values }) => at <= level && values?.[key] !== undefined)?.values?.[key];
 }
 
 export function progressionValues(entry: Entry, level: number): Record<string, number> {
@@ -151,11 +169,28 @@ export function progressionValues(entry: Entry, level: number): Record<string, n
   ) as Record<string, number>;
 }
 
+type RoleHolder = { entry: Entry; froms: string[] };
+
+const holders = new WeakMap<readonly ActiveEntry[], Map<string, RoleHolder[]>>();
+
+export function holdersOf(entries: readonly ActiveEntry[], roles: readonly string[]): RoleHolder[] {
+  const known = holders.get(entries) ?? new Map<string, RoleHolder[]>();
+  holders.set(entries, known);
+  const key = roles.join();
+  const found =
+    known.get(key) ??
+    entries.flatMap(({ entry, sources }) => {
+      const froms = sources.flatMap(({ from, role }) => (role !== undefined && roles.includes(role) ? from : []));
+      return froms.length > 0 ? { entry, froms } : [];
+    });
+  known.set(key, found);
+  return found;
+}
+
 export function idsWithRole(entries: readonly ActiveEntry[], roles: readonly string[], exceptFrom?: string): string[] {
-  return entries
-    .filter(({ sources }) =>
-      sources.some(({ from, role }) => from !== exceptFrom && role !== undefined && roles.includes(role)),
-    )
+  const isElsewhere = (from: string) => from !== exceptFrom;
+  return holdersOf(entries, roles)
+    .filter(({ froms }) => froms.some(isElsewhere))
     .map(({ entry }) => entry.id);
 }
 

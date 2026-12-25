@@ -6,6 +6,10 @@ export type ChoiceStep = 'class' | 'background' | 'species' | 'skills' | 'equipm
 
 export const choiceSteps: readonly ChoiceStep[] = ['class', 'background', 'species', 'skills', 'equipment', 'spells'];
 
+export function isChoiceStep(step: string): step is ChoiceStep {
+  return (choiceSteps as readonly string[]).includes(step);
+}
+
 const skillTypes = ['skill', 'tool', 'language'];
 
 export const pickableLanguages: EntryFilter = { types: ['language'], anyTags: ['standard', 'rare'] };

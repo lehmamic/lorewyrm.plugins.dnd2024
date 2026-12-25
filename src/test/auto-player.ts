@@ -32,6 +32,8 @@ export type AutoPlay = {
 
 export type AutoPlayResult = { draft: CharacterDraft; issues: string[] };
 
+export type PlayedLevel = { draft: CharacterDraft; finished: CharacterDraft };
+
 const creationSteps = ['class', 'background', 'species', 'abilities', 'skills', 'equipment', 'spells'];
 const levelUpSteps = Object.values(LevelUpStep);
 const highestLevel = 20;
@@ -187,7 +189,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     return { ...draft, choices };
   }
 
-  function playToLevel20(plan: AutoPlay): AutoPlayResult {
+  function* playLevels(plan: AutoPlay): Generator<PlayedLevel, void, undefined> {
     let draft: CharacterDraft = {
       systemId: 'dnd-2024',
       level: 1,
@@ -203,19 +205,29 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     const turn = plan.turn ?? 0;
     draft = playSteps(draft, createWorkflow, creationSteps, plan);
     draft = replaceRefused(draft, createWorkflow, creationSteps, plan);
-    const issues = problems(draft, createWorkflow, creationSteps);
+    yield { draft, finished: draft };
 
     for (let level = 2; level <= highestLevel; level++) {
       draft = { ...draft, level };
       draft = playSteps(draft, levelUpWorkflow, levelUpSteps, { ...plan, turn: turn + level });
       draft = replaceRefused(draft, levelUpWorkflow, levelUpSteps, plan);
-      issues.push(...problems(draft, levelUpWorkflow, levelUpSteps));
-      draft = finishLevel(draft);
+      const finished = finishLevel(draft);
+      yield { draft, finished };
+      draft = finished;
     }
-    draft = replaceRefused(draft, createWorkflow, choiceSteps, plan);
+  }
+
+  function playToLevel20(plan: AutoPlay): AutoPlayResult {
+    const levels = [...playLevels(plan)];
+    const issues = levels.flatMap(({ draft }) =>
+      draft.level === 1
+        ? problems(draft, createWorkflow, creationSteps)
+        : problems(draft, levelUpWorkflow, levelUpSteps),
+    );
+    const draft = replaceRefused(levels.at(-1)!.finished, createWorkflow, choiceSteps, plan);
     issues.push(...problems(draft, createWorkflow, choiceSteps));
     return { draft, issues };
   }
 
-  return { playToLevel20 };
+  return { playLevels, playToLevel20 };
 }

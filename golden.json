@@ -16272,5 +16272,603 @@
         }
       }
     }
+  },
+  {
+    "name": "accepts the spells of a Druid that a species, a feat, and later levels add to",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "spells",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 14,
+          "int": 13,
+          "wis": 15,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:species:tiefling#legacy": {
+            "options": ["abyssal"]
+          },
+          "dnd-2024:feature:druid-primal-order#primal-order": {
+            "options": ["magician"]
+          },
+          "dnd-2024:feature:druid-primal-order#magician-cantrip": {
+            "entries": ["dnd-2024:spell:shillelagh"]
+          },
+          "dnd-2024:class:druid#cantrips-1": {
+            "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:produce-flame"]
+          },
+          "dnd-2024:class:druid#prepared-spells-1": {
+            "entries": [
+              "dnd-2024:spell:cure-wounds",
+              "dnd-2024:spell:entangle",
+              "dnd-2024:spell:faerie-fire",
+              "dnd-2024:spell:healing-word"
+            ]
+          },
+          "dnd-2024:feat:magic-initiate-wizard#cantrips": {
+            "entries": ["dnd-2024:spell:light", "dnd-2024:spell:mage-hand"]
+          },
+          "dnd-2024:feat:magic-initiate-wizard#level-1-spell": {
+            "entries": ["dnd-2024:spell:magic-missile"]
+          },
+          "dnd-2024:feat:magic-initiate-wizard#spellcasting-ability": {
+            "options": ["int"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:druid"
+          },
+          {
+            "id": "dnd-2024:background:sage"
+          },
+          {
+            "id": "dnd-2024:species:tiefling"
+          }
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "shows a Druid the spells of its species, feature, and feat, and those of later levels",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "spells",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 8,
+          "dex": 12,
+          "con": 14,
+          "int": 13,
+          "wis": 15,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:species:tiefling#legacy": {
+            "options": ["abyssal"]
+          },
+          "dnd-2024:feature:druid-primal-order#primal-order": {
+            "options": ["magician"]
+          },
+          "dnd-2024:feature:druid-primal-order#magician-cantrip": {
+            "entries": ["dnd-2024:spell:shillelagh"]
+          },
+          "dnd-2024:class:druid#cantrips-1": {
+            "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:produce-flame"]
+          },
+          "dnd-2024:class:druid#prepared-spells-1": {
+            "entries": [
+              "dnd-2024:spell:cure-wounds",
+              "dnd-2024:spell:entangle",
+              "dnd-2024:spell:faerie-fire",
+              "dnd-2024:spell:healing-word"
+            ]
+          },
+          "dnd-2024:feat:magic-initiate-wizard#cantrips": {
+            "entries": ["dnd-2024:spell:light", "dnd-2024:spell:mage-hand"]
+          },
+          "dnd-2024:feat:magic-initiate-wizard#level-1-spell": {
+            "entries": ["dnd-2024:spell:magic-missile"]
+          },
+          "dnd-2024:feat:magic-initiate-wizard#spellcasting-ability": {
+            "options": ["int"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:druid"
+          },
+          {
+            "id": "dnd-2024:background:sage"
+          },
+          {
+            "id": "dnd-2024:species:tiefling"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "dnd-2024:class:druid#cantrips-1",
+          "choice": {
+            "id": "cantrips-1",
+            "type": "pick",
+            "count": 2,
+            "label": {
+              "en": "Cantrips",
+              "de": "Zaubertricks"
+            },
+            "from": {
+              "types": ["spell"],
+              "tags": ["druid", "cantrip"],
+              "exceptIds": ["dnd-2024:spell:thaumaturgy", "dnd-2024:spell:shillelagh"]
+            },
+            "grantAs": "cantrip"
+          }
+        },
+        {
+          "key": "dnd-2024:class:druid#prepared-spells-1",
+          "choice": {
+            "id": "prepared-spells-1",
+            "type": "pick",
+            "count": 4,
+            "label": {
+              "en": "Prepared Spells",
+              "de": "Vorbereitete Zauber"
+            },
+            "from": {
+              "types": ["spell"],
+              "tags": ["druid", "leveled"],
+              "anyTags": ["level-1"],
+              "exceptIds": ["dnd-2024:spell:magic-missile"]
+            },
+            "grantAs": "prepared"
+          }
+        },
+        {
+          "key": "dnd-2024:feature:druid-primal-order#magician-cantrip",
+          "choice": {
+            "id": "magician-cantrip",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["spell"],
+              "tags": ["druid", "cantrip"],
+              "exceptIds": [
+                "dnd-2024:spell:guidance",
+                "dnd-2024:spell:produce-flame",
+                "dnd-2024:spell:thaumaturgy"
+              ]
+            },
+            "grantAs": "cantrip",
+            "label": {
+              "en": "Magician Cantrip",
+              "de": "Zaubertrick des Magiers"
+            }
+          }
+        }
+      ],
+      "states": {
+        "dnd-2024:class:druid#cantrips-1": {
+          "owned": [
+            {
+              "id": "owned:dnd-2024:spell:thaumaturgy",
+              "label": "Thaumaturgy",
+              "origin": "Species Tiefling"
+            },
+            {
+              "id": "owned:dnd-2024:spell:poison-spray",
+              "label": "Poison Spray",
+              "origin": "Species Tiefling"
+            },
+            {
+              "id": "owned:dnd-2024:spell:speak-with-animals",
+              "label": "Speak with Animals",
+              "origin": "Class Druid"
+            },
+            {
+              "id": "owned:dnd-2024:spell:light",
+              "label": "Light",
+              "origin": "Feat Magic Initiate (Wizard)"
+            },
+            {
+              "id": "owned:dnd-2024:spell:mage-hand",
+              "label": "Mage Hand",
+              "origin": "Feat Magic Initiate (Wizard)"
+            },
+            {
+              "id": "owned:dnd-2024:spell:magic-missile",
+              "label": "Magic Missile",
+              "origin": "Feat Magic Initiate (Wizard)"
+            },
+            {
+              "id": "owned:dnd-2024:spell:ray-of-sickness",
+              "label": "Ray of Sickness",
+              "origin": "Species Tiefling, from level 3"
+            },
+            {
+              "id": "owned:dnd-2024:spell:hold-person",
+              "label": "Hold Person",
+              "origin": "Species Tiefling, from level 5"
+            }
+          ],
+          "limits": [
+            {
+              "options": ["dnd-2024:spell:poison-spray"],
+              "max": 0,
+              "reason": "You already have this spell: Species Tiefling."
+            }
+          ]
+        },
+        "dnd-2024:class:druid#prepared-spells-1": {
+          "owned": [],
+          "limits": [
+            {
+              "options": ["dnd-2024:spell:speak-with-animals"],
+              "max": 0,
+              "reason": "You already have this spell: Class Druid."
+            }
+          ]
+        },
+        "dnd-2024:feature:druid-primal-order#magician-cantrip": {
+          "owned": [],
+          "limits": [
+            {
+              "options": ["dnd-2024:spell:poison-spray"],
+              "max": 0,
+              "reason": "You already have this spell: Species Tiefling."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "accepts the spells of the feat of an Acolyte in the step of the background",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "background",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 13,
+          "con": 14,
+          "int": 8,
+          "wis": 12,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:species:tiefling#legacy": {
+            "options": ["infernal"]
+          },
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "wis": 2,
+              "cha": 1
+            }
+          },
+          "dnd-2024:feat:magic-initiate-cleric#cantrips": {
+            "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:sacred-flame"]
+          },
+          "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
+            "entries": ["dnd-2024:spell:bless"]
+          },
+          "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": {
+            "options": ["wis"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:species:tiefling"
+          }
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "shows a Fighter the spells it has at the feat of the background",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "background",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 13,
+          "con": 14,
+          "int": 8,
+          "wis": 12,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:species:tiefling#legacy": {
+            "options": ["infernal"]
+          },
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "wis": 2,
+              "cha": 1
+            }
+          },
+          "dnd-2024:feat:magic-initiate-cleric#cantrips": {
+            "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:sacred-flame"]
+          },
+          "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
+            "entries": ["dnd-2024:spell:bless"]
+          },
+          "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": {
+            "options": ["wis"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:species:tiefling"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "dnd-2024:background:acolyte#ability-scores",
+          "choice": {
+            "id": "ability-scores",
+            "type": "assign",
+            "label": {
+              "en": "Ability Scores",
+              "de": "Attributswerte"
+            },
+            "targets": ["int", "wis", "cha"],
+            "patterns": [[2, 1], [1, 1, 1]],
+            "mode": "add"
+          }
+        },
+        {
+          "key": "dnd-2024:feat:magic-initiate-cleric#cantrips",
+          "choice": {
+            "id": "cantrips",
+            "type": "pick",
+            "count": 2,
+            "from": {
+              "types": ["spell"],
+              "tags": ["cleric", "cantrip"]
+            },
+            "grantAs": "cantrip",
+            "label": {
+              "en": "Cantrips",
+              "de": "Zaubertricks"
+            }
+          }
+        },
+        {
+          "key": "dnd-2024:feat:magic-initiate-cleric#level-1-spell",
+          "choice": {
+            "id": "level-1-spell",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["spell"],
+              "tags": ["cleric", "level-1"]
+            },
+            "grantAs": "always-prepared",
+            "label": {
+              "en": "Level 1 Spell",
+              "de": "Zauber des 1. Grades"
+            }
+          }
+        },
+        {
+          "key": "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability",
+          "choice": {
+            "id": "spellcasting-ability",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Spellcasting Ability",
+              "de": "Attribut zum Zauberwirken"
+            },
+            "options": [
+              {
+                "id": "int",
+                "label": {
+                  "en": "Intelligence",
+                  "de": "Intelligenz"
+                }
+              },
+              {
+                "id": "wis",
+                "label": {
+                  "en": "Wisdom",
+                  "de": "Weisheit"
+                }
+              },
+              {
+                "id": "cha",
+                "label": {
+                  "en": "Charisma",
+                  "de": "Charisma"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "states": {
+        "dnd-2024:feat:magic-initiate-cleric#cantrips": {
+          "owned": [
+            {
+              "id": "owned:dnd-2024:spell:thaumaturgy",
+              "label": "Thaumaturgy",
+              "origin": "Species Tiefling"
+            },
+            {
+              "id": "owned:dnd-2024:spell:fire-bolt",
+              "label": "Fire Bolt",
+              "origin": "Species Tiefling"
+            },
+            {
+              "id": "owned:dnd-2024:spell:hellish-rebuke",
+              "label": "Hellish Rebuke",
+              "origin": "Species Tiefling, from level 3"
+            },
+            {
+              "id": "owned:dnd-2024:spell:darkness",
+              "label": "Darkness",
+              "origin": "Species Tiefling, from level 5"
+            }
+          ],
+          "description": "You have the feat Magic Initiate (Cleric) from Background Acolyte. You learn the cantrips you pick. Choose 2 cantrips."
+        },
+        "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
+          "owned": [],
+          "description": "You have the feat Magic Initiate (Cleric) from Background Acolyte. Choose a level 1 spell from the same list you selected for this feat’s cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have. Choose 1 spell."
+        },
+        "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": {
+          "description": "You have the feat Magic Initiate (Cleric) from Background Acolyte. You cast the spells of this feat with the ability you pick. Choose 1 option."
+        }
+      }
+    }
+  },
+  {
+    "name": "asks a Fighter with the spells of a feat for nothing in the spells",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "spells",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 13,
+          "con": 14,
+          "int": 8,
+          "wis": 12,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:species:tiefling#legacy": {
+            "options": ["infernal"]
+          },
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "wis": 2,
+              "cha": 1
+            }
+          },
+          "dnd-2024:feat:magic-initiate-cleric#cantrips": {
+            "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:sacred-flame"]
+          },
+          "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
+            "entries": ["dnd-2024:spell:bless"]
+          },
+          "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": {
+            "options": ["wis"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:species:tiefling"
+          }
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "offers a Fighter with the spells of a feat no choice in the spells",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "spells",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 13,
+          "con": 14,
+          "int": 8,
+          "wis": 12,
+          "cha": 10
+        },
+        "choices": {
+          "dnd-2024:species:tiefling#legacy": {
+            "options": ["infernal"]
+          },
+          "dnd-2024:background:acolyte#ability-scores": {
+            "assign": {
+              "wis": 2,
+              "cha": 1
+            }
+          },
+          "dnd-2024:feat:magic-initiate-cleric#cantrips": {
+            "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:sacred-flame"]
+          },
+          "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
+            "entries": ["dnd-2024:spell:bless"]
+          },
+          "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": {
+            "options": ["wis"]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:acolyte"
+          },
+          {
+            "id": "dnd-2024:species:tiefling"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [],
+      "gains": ["dnd-2024:spell:thaumaturgy", "dnd-2024:spell:fire-bolt"]
+    }
   }
 ]

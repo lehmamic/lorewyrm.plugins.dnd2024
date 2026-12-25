@@ -293,7 +293,7 @@ function groups(key: string, choice: PickChoice, active: ActiveCharacter, host: 
 }
 
 function knownProficiencies(
-  { key, taken = [] }: OfferedChoice,
+  { key, isTaken }: OfferedChoice,
   declared: EntryFilter | undefined,
   active: ActiveCharacter,
   host: HostApiV1,
@@ -310,7 +310,7 @@ function knownProficiencies(
     }
     return [
       {
-        id: taken.includes(entry.id) ? entry.id : `owned:${entry.id}`,
+        id: isTaken?.(entry.id) ? entry.id : `owned:${entry.id}`,
         label: host.localize(entry.name),
         origin: source.from === addedSource ? textsOf(host).gameMasterOrigin : originOf(source, active, host),
       },

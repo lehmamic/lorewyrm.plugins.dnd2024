@@ -7,8 +7,7 @@ import {
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
-import { type ActiveCharacter, activeCharacter, type ClassData } from './character';
-import { type OfferedChoice, offeredChoices } from './choices';
+import type { ActiveCharacter, ClassData } from './character';
 import { withFeatChoices } from './feat-choices';
 import {
   averageHitPoints,
@@ -22,6 +21,7 @@ import { isItem } from './inventory';
 import { teachesSpells, withKnownSpells } from './known-spells';
 import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
 import { choiceStates } from './species-options';
+import { levelBefore, stepOffers } from './step-character';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 
@@ -90,20 +90,8 @@ export function hitPointIssues(active: ActiveCharacter): ChoiceIssue[] {
     : [{ choice: rollKey, code: 'missing' }];
 }
 
-function before({ character, level }: ActiveCharacter, host: HostApiV1): ActiveCharacter {
-  return activeCharacter({ ...character, level: level - 1 }, host, { isTolerant: true });
-}
-
-export function newChoices(active: ActiveCharacter, step: LevelUpStep, host: HostApiV1): OfferedChoice[] {
-  const known = new Set(before(active, host).entries.flatMap(({ choices }) => choices.map(({ key }) => key)));
-  const isOfSpells = (offer: OfferedChoice) => offer.step === 'spells';
-  return offeredChoices(active, (pick, offer) => isOfSpells(pick) === isOfSpells(offer))
-    .filter((offer) => isOfSpells(offer) === (step === LevelUpStep.Spells))
-    .filter(({ key }) => !known.has(key) || !active.character.choices[key]);
-}
-
-function gains(active: ActiveCharacter, host: HostApiV1): string[] {
-  const known = new Set(before(active, host).entries.map(({ entry }) => entry.id));
+function gains(active: ActiveCharacter): string[] {
+  const known = new Set(levelBefore(active).entries.map(({ entry }) => entry.id));
   return active.entries
     .filter(
       ({ entry, sources }) => !isItem(entry) && !known.has(entry.id) && sources.some(({ from }) => !from.includes('#')),
@@ -117,7 +105,7 @@ export function newLanguages(
   rules: LanguageRules,
   host: HostApiV1,
 ): LanguageOffer | undefined {
-  return step === LevelUpStep.Features ? levelUpLanguages(active, before(active, host), rules, host) : undefined;
+  return step === LevelUpStep.Features ? levelUpLanguages(active, levelBefore(active), rules, host) : undefined;
 }
 
 export function levelUpOptions(request: StepRequest, active: ActiveCharacter, host: HostApiV1): StepOptions {
@@ -128,11 +116,11 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
   if (!isLevelUpStep(step)) {
     return {};
   }
-  const offers = newChoices(active, step, host).filter(({ isBlocked }) => !isBlocked);
+  const offers = stepOffers(active, { workflow: levelUpWorkflow, step }).filter(({ isBlocked }) => !isBlocked);
   const shown = {
     choices: offers.map(({ key, choice }) => ({ key, choice })),
     ...choiceStates(active, offers, host),
-    ...(step === LevelUpStep.Features ? { gains: gains(active, host) } : {}),
+    ...(step === LevelUpStep.Features ? { gains: gains(active) } : {}),
   };
   const listsSpells = (step === LevelUpStep.Spells && offers.length > 0) || offers.some(teachesSpells);
   const listed = listsSpells ? withKnownSpells(shown, active, offers, host) : shown;

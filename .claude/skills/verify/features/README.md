@@ -31,11 +31,11 @@ An H1, a paragraph about what the user gets, then exactly four sections: `Sub-fe
 | Feature | What it covers | Drive it after a change in |
 |---|---|---|
 | [Create a character](create-character.md) | class to sheet, three ways to get ability scores, open points, German | `workflow.ts`, `choices.ts`, `ability-methods.ts`, `stats.ts`, `choice-steps.ts`, `choice-labels.ts`, `describe-options.ts`, `option-texts.ts`, workflows in `pack.json`, `srd/entries/` |
-| [Create a spellcaster](create-spellcaster.md) | spells of class and feat, slots, save DC | `choices.ts`, `stats.ts`, `resources.ts`, `choice-steps.ts`, `workflow.ts`, workflows in `pack.json`, `srd/entries/` |
+| [Create a spellcaster](create-spellcaster.md) | spells of class and feat, slots, save DC | `choices.ts`, `stats.ts`, `resources.ts`, `choice-steps.ts`, `workflow.ts`, `step-character.ts`, workflows in `pack.json`, `srd/entries/` |
 | [Choices of feats](feat-choices.md) | where the choices of a feat stand, the explanation, groups of skills and tools, what is known already, level-up, German | `feat-choices.ts`, `choice-steps.ts`, `choices.ts`, `origins.ts`, `repeated-feats.ts`, `workflow.ts`, `level-up.ts`, `srd/entries/` feats, skills and tools |
-| [Known spells](known-spells.md) | what the character already has, origin, later levels, locks, level-up | `known-spells.ts`, `choices.ts`, `workflow.ts`, `level-up.ts`, `species-options.ts`, `srd/entries/` |
+| [Known spells](known-spells.md) | what the character already has, origin, later levels, locks, level-up | `known-spells.ts`, `step-character.ts`, `choices.ts`, `workflow.ts`, `level-up.ts`, `species-options.ts`, `srd/entries/` |
 | [Languages](languages.md) | one choice, known languages, locks, the exception, game master additions, earlier versions, content packs | `languages.ts`, `workflow.ts`, `level-up.ts`, `choices.ts`, `choice-steps.ts`, `describe-options.ts`, `stat-texts.ts`, `system.ts`, `srd/entries/language.json`, `ruleOptions` and `additionKinds` in `pack.json`, `fixtures/content-packs/dnd-2024-languages/` |
-| [Level up](level-up.md) | hit points, features, subclass, feat | `level-up.ts`, `hit-points.ts`, `workflow.ts`, `choices.ts`, `repeated-feats.ts`, `stats.ts`, workflow `level-up` in `pack.json`, `srd/entries/` |
+| [Level up](level-up.md) | hit points, features, subclass, feat | `level-up.ts`, `step-character.ts`, `hit-points.ts`, `workflow.ts`, `choices.ts`, `repeated-feats.ts`, `stats.ts`, workflow `level-up` in `pack.json`, `srd/entries/` |
 | [Wear armor and attack](wear-armor.md) | armor class, attacks, Unarmed Strike and bonus strike, missing training, inactive features | `unarmed-strike.ts`, `worn-armor.ts`, `armor-rules.*`, `inventory.ts`, `expressions.ts`, `describe.ts`, `armor-texts.ts`, `stat-texts.ts`, `srd/entries/` armor and weapons |
 | [Weapon masteries and actions](masteries-and-actions.md) | the list of actions, uses, mastery texts, changing the weapons of a mastery | `actions.ts`, `action-rules.*`, `entry-rolls.ts`, `unarmed-strike.ts`, `weapon-masteries.ts`, `resources.ts`, `choices.ts`, `describe.ts`, `actionGroups` and section `attacks` in `pack.json` |
 | [Prepare a fight](prepare-fight.md) | stat blocks, difficulty, dice of an entry | `read-statblock.ts`, `describe-statblock.ts`, `difficulty.ts`, `challenge-rating.ts`, `tables.ts`, `rolls.ts`, `expressions.ts`, `statblock-texts.ts`, `srd/entries/` monsters |
@@ -45,6 +45,7 @@ Not mapped, and what covers it instead:
 
 - Characters of earlier versions: `npm test` migrates `migrations/fixtures/`, and the languages journey loads some.
 - Every class and subclass up to level 20: `src/every-class.test.ts`.
+- The memory that a step needs on the server: `npm run check:engine`.
 - Options of a content pack: `npx lorewyrm pack check-options <pack> --plugin .`
 - The explanations of species options and languages: `src/species-options.test.ts` and `src/content-pack.test.ts`.
 - The actions of every class, subclass, species and feat: `src/actions.test.ts` and `src/action-table.test.ts`.

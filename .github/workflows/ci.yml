@@ -43,6 +43,11 @@ jobs:
           enable-cache: true
           cache-dependency-glob: tools/srd/uv.lock
 
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
       - name: Install
         run: npm ci
 
@@ -57,3 +62,6 @@ jobs:
 
       - name: Check the SRD entries
         run: npm run check:srd
+
+      - name: Check the memory limit of the server
+        run: npm run check:engine
