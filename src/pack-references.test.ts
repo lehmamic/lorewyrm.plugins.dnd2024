@@ -11,6 +11,7 @@ import { abilityKeys, skills, xpByChallengeRating } from './tables';
 import { fighter, testHost } from './test/characters';
 import { isBelow, isKnownBind, known, knownEntries } from './test/known';
 import { pack, packEntries } from './test/pack';
+import { valueRulesOf } from './value-rules';
 import { options, validateStep } from './workflow';
 
 const host = testHost();
@@ -365,5 +366,55 @@ describe('the stat block form', () => {
     const offered = fields.find(({ id }) => id === field)!.options!.map(({ id }) => id);
 
     expect(offered.sort()).toEqual([...known].sort());
+  });
+});
+
+describe('the value rules of the SRD entries', () => {
+  const rulesOf = (entry: (typeof packEntries)[number]) =>
+    (entry.data as { valueRules?: unknown[] } | undefined)?.valueRules ?? [];
+  const ruled = packEntries.filter((entry) => rulesOf(entry).length > 0);
+  const rules = ruled.flatMap((entry) => valueRulesOf(entry).map((rule) => ({ entry, rule })));
+  const choiceOf = (entry: (typeof packEntries)[number], id: string) =>
+    entry.choices?.find((choice) => choice.id === id);
+
+  it('are read completely', () => {
+    expect(ruled).not.toEqual([]);
+    expect(ruled.filter((entry) => valueRulesOf(entry).length !== rulesOf(entry).length)).toEqual([]);
+  });
+
+  it('name values that a character has', () => {
+    const named = rules.flatMap(({ rule }) => [
+      ...(rule.kind === 'bonus' ? rule.targets : []),
+      ...(rule.kind === 'bonus' || rule.kind === 'spell-damage' ? [rule.amount.value] : []),
+      ...(rule.kind === 'speed' ? rule.movements.map((movement) => `speed.${movement}`) : []),
+    ]);
+
+    expect(named.filter((key) => !known.values.has(key))).toEqual([]);
+  });
+
+  it('name choices and options of their entry', () => {
+    const wrong = rules.flatMap(({ entry, rule }) => {
+      const { option } = rule;
+      const picked = option && choiceOf(entry, option.choice);
+      const isOption = !option || (picked?.type === 'pick' && picked.options?.some(({ id }) => id === option.option));
+      const isSpellChoice =
+        rule.kind !== 'spell-damage' || rule.spells.by !== 'choice' || choiceOf(entry, rule.spells.choice);
+      return isOption && isSpellChoice ? [] : [entry.id];
+    });
+
+    expect(wrong).toEqual([]);
+  });
+
+  it('name tags that a spell of the SRD has', () => {
+    const spells = packEntries.filter(({ type }) => type === 'spell');
+    const empty = rules.flatMap(({ entry, rule }) => {
+      if (rule.kind !== 'spell-damage' || rule.spells.by !== 'tags') {
+        return [];
+      }
+      const { tags } = rule.spells;
+      return spells.some((spell) => tags.every((tag) => spell.tags?.includes(tag))) ? [] : [entry.id];
+    });
+
+    expect(empty).toEqual([]);
   });
 });

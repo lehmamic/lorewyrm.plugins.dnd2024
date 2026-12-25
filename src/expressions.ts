@@ -3,8 +3,9 @@ import type { AttackRoll, CharacterDraft, DamageRoll, Entry, HostApiV1, Roll } f
 import { isMet, type WeaponFilter, type WornCondition } from './armor-rules';
 import type { HindranceKind } from './armor-texts';
 import { proficiencyFactor } from './character';
-import { buildSheet, type CharacterSheet } from './stats';
-import { type Ability, isAbility, systemId } from './tables';
+import { buildSheet, camelCase, type CharacterSheet, skillBonus, skillId } from './stats';
+import { type Ability, isAbility, skills, systemId } from './tables';
+import { hasHalfProficiency } from './value-rules';
 import { rulesInUse, untrainedArmor, type Worn, wornState } from './worn-armor';
 
 export type RollOptions = Record<string, string | number | boolean>;
@@ -163,6 +164,17 @@ function requireValue(sheet: CharacterSheet, key: string, purpose: string) {
   return value;
 }
 
+function skillModifier(sheet: CharacterSheet, stat: string, skill: string | undefined) {
+  if (skill === undefined) {
+    return abilityModifier(sheet, stat);
+  }
+  const own = Object.keys(skills).find((slug) => skillId(slug) === skill && skills[slug] === stat);
+  const ofSheet = own === undefined ? undefined : sheet.values[`skill.${camelCase(own)}`];
+  const factor = proficiencyFactor(sheet.entries, skill);
+  const isHalf = hasHalfProficiency(sheet.valueRules);
+  return ofSheet ?? abilityModifier(sheet, stat) + skillBonus(factor, sheet.values.proficiencyBonus!, isHalf);
+}
+
 export function d20Expression(roll: Roll, context: RollContext): D20Expression {
   if (roll.type !== 'attack' && roll.type !== 'save' && roll.type !== 'check') {
     throw new Error(`Unknown roll type ${roll.type}`);
@@ -196,8 +208,7 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
   if (roll.type === 'save') {
     return { modifier: (sheet.values[`save.${stat}`] ?? abilityModifier(sheet, stat)) + bonus, ability, difficulty };
   }
-  const factor = roll.skill ? proficiencyFactor(sheet.entries, roll.skill) : 0;
-  const modifier = abilityModifier(sheet, stat) + bonusOf * factor + bonus;
+  const modifier = skillModifier(sheet, stat, roll.skill) + bonus;
   return { modifier, ability, difficulty, ...(roll.skill ? { skill: roll.skill } : {}) };
 }
 
@@ -228,6 +239,9 @@ export function damageExpression(roll: DamageRoll, context: RollContext, attackW
   }
   if (sheet && data.addModifier === 'spellcasting' && sheet.spellcastingAbility) {
     modifier += abilityModifier(sheet, sheet.spellcastingAbility);
+  }
+  if (roll.damageType !== 'healing') {
+    modifier += sheet?.spellDamageBonus ?? 0;
   }
   const die = sheet && roll.stat ? styledDie(base, data, sheet, weapon) : base;
   let count = die.count + scalingDice(data.scaling, die.sides, context);

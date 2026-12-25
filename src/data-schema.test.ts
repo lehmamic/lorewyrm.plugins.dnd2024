@@ -136,6 +136,29 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     armorRule({ kind: 'bonus', target: 'str', amount: 1, while: {} }),
     '/data/armorRules/0/target',
   ],
+  ['an unknown kind of value rule', entry('feature', { valueRules: [{ kind: 'aura' }] }), '/data/valueRules/0/kind'],
+  [
+    'a value rule on an ability',
+    entry('feature', { valueRules: [{ kind: 'bonus', targets: ['str'], amount: { value: 'level' } }] }),
+    '/data/valueRules/0/targets/0',
+  ],
+  [
+    'a value rule without the value of its amount',
+    entry('feature', { valueRules: [{ kind: 'bonus', targets: ['skill.arcana'], amount: { min: 1 } }] }),
+    '/data/valueRules/0/amount',
+  ],
+  [
+    'spells of a value rule without tags',
+    entry('feature', {
+      valueRules: [{ kind: 'spell-damage', spells: { by: 'tags' }, amount: { value: 'wisModifier' } }],
+    }),
+    '/data/valueRules/0/spells',
+  ],
+  [
+    'the Speed as a speed of a value rule',
+    entry('feature', { valueRules: [{ kind: 'speed', movements: ['walk'] }] }),
+    '/data/valueRules/0/movements/0',
+  ],
   ['a repeatable entry that says yes', entry('feat', { repeatable: 'yes' }), '/data/repeatable'],
   [
     'a cantrip scaling without levels',

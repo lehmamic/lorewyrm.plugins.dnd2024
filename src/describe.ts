@@ -28,6 +28,7 @@ import { optionTexts } from './option-texts';
 import { camelCase, type CharacterSheet, isSaveProficient, skillId } from './stats';
 import { type Ability, abilityKeys, ruleEntryIds, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
+import { hasHalfProficiency } from './value-rules';
 import { weaponNotes } from './weapon-notes';
 import { unmetConditions, untrainedArmor } from './worn-armor';
 
@@ -157,8 +158,9 @@ function savingThrowProficiency({ entries }: CharacterSheet, ability: Ability) {
 
 const proficiencies = ['none', 'proficient', 'expertise'] as const;
 
-function skillProficiency({ entries }: CharacterSheet, slug: string) {
-  return proficiencies[proficiencyFactor(entries, skillId(slug))];
+function skillProficiency({ entries, valueRules }: CharacterSheet, slug: string) {
+  const factor = proficiencyFactor(entries, skillId(slug));
+  return factor === 0 && hasHalfProficiency(valueRules) ? 'half' : proficiencies[factor];
 }
 
 function spellCircumstance(sheet: CharacterSheet, host: HostApiV1): RollCircumstance | undefined {

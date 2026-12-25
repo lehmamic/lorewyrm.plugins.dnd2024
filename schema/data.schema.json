@@ -246,7 +246,7 @@
           "$ref": "#/$defs/Role"
         },
         "requiresRoll": {
-          "description": "Only entries with a roll of this type can be picked. It counts together with fromRole or requiresRole.",
+          "description": "Only entries with a roll of this type can be picked. The damage of an attack roll counts as a damage roll. It counts together with fromRole or requiresRole.",
           "enum": ["attack", "save", "check", "damage", "duality", "roll-under", "pool"]
         },
         "ifAlready": {
@@ -266,7 +266,10 @@
           "description": "Not read by the plugin. Entries that the character has with this role cannot be picked."
         },
         "castingTime": { "description": "Not read by the plugin. A filter on the casting time, on top of from." },
-        "minRangeFeet": { "description": "Not read by the plugin. A filter on the range of a spell, on top of from." },
+        "minRangeFeet": {
+          "description": "Only spells with at least this range in feet can be picked. It counts together with fromRole or requiresRole.",
+          "type": "number"
+        },
         "maxSpellLevel": {
           "description": "Not read by the plugin. true means cantrips and spells up to the current value maxSpellLevel of the class."
         },
@@ -366,6 +369,102 @@
               }
             },
             "required": ["weapons", "ability", "die"]
+          }
+        }
+      ]
+    },
+    "DerivedAmount": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "level, an ability modifier such as wisModifier, proficiencyBonus, or a value of the progression.",
+          "type": "string",
+          "minLength": 1
+        },
+        "min": { "description": "The least the amount can be.", "type": "integer" }
+      },
+      "required": ["value"]
+    },
+    "SpellSelection": {
+      "type": "object",
+      "properties": { "by": { "enum": ["tags", "choice"] } },
+      "required": ["by"],
+      "allOf": [
+        {
+          "if": { "required": ["by"], "properties": { "by": { "const": "tags" } } },
+          "then": {
+            "properties": {
+              "tags": {
+                "description": "The spells that have all of these tags.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            },
+            "required": ["tags"]
+          }
+        },
+        {
+          "if": { "required": ["by"], "properties": { "by": { "const": "choice" } } },
+          "then": {
+            "properties": {
+              "choice": { "description": "The spells picked in this choice of the entry.", "type": "string", "minLength": 1 }
+            },
+            "required": ["choice"]
+          }
+        }
+      ]
+    },
+    "ValueRule": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["bonus", "half-proficiency", "spell-damage", "speed"] },
+        "option": {
+          "description": "The rule holds only when this option of a choice of the entry is picked.",
+          "type": "object",
+          "properties": { "choice": { "type": "string", "minLength": 1 }, "option": { "type": "string", "minLength": 1 } },
+          "required": ["choice", "option"]
+        }
+      },
+      "required": ["kind"],
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "bonus" } } },
+          "then": {
+            "properties": {
+              "targets": {
+                "description": "Derived values that get the bonus, not abilities.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1, "not": { "$ref": "#/$defs/Ability" } }
+              },
+              "amount": { "$ref": "#/$defs/DerivedAmount" }
+            },
+            "required": ["targets", "amount"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "spell-damage" } } },
+          "then": {
+            "properties": {
+              "spells": { "$ref": "#/$defs/SpellSelection" },
+              "amount": { "$ref": "#/$defs/DerivedAmount" }
+            },
+            "required": ["spells", "amount"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "speed" } } },
+          "then": {
+            "properties": {
+              "movements": {
+                "description": "Speeds that equal the Speed.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "enum": ["climb", "swim", "fly", "burrow"] }
+              }
+            },
+            "required": ["movements"]
           }
         }
       ]
@@ -498,6 +597,11 @@
           "type": "array",
           "items": { "$ref": "#/$defs/ChoiceRule" }
         },
+        "valueRules": {
+          "description": "Bonuses that depend on another value of the character, and speeds that equal the Speed.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ValueRule" }
+        },
         "armorRules": {
           "description": "Rules that depend on the armor and the shield the character wears.",
           "type": "array",
@@ -599,6 +703,10 @@
         "ritual": { "type": "boolean" },
         "castingTime": { "description": "Shown as it is.", "type": ["string", "number"] },
         "range": { "description": "Shown as it is.", "type": ["string", "number"] },
+        "rangeFeet": {
+          "description": "The range in feet, which minRangeFeet of a choice rule asks for. Without it, as for Self and Touch, the range counts as 0.",
+          "type": "number"
+        },
         "duration": { "description": "Shown as it is.", "type": ["string", "number"] },
         "components": {
           "type": "object",

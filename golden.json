@@ -16870,5 +16870,1349 @@
       "choices": [],
       "gains": ["dnd-2024:spell:thaumaturgy", "dnd-2024:spell:fire-bolt"]
     }
+  },
+  {
+    "name": "a druid as magician with sage adds the wisdom modifier to arcana and nature",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 8,
+        "dex": 12,
+        "con": 13,
+        "int": 14,
+        "wis": 15,
+        "cha": 10
+      },
+      "choices": {
+        "dnd-2024:feature:druid-primal-order#primal-order": {
+          "options": [
+            "magician"
+          ]
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:druid"
+        },
+        {
+          "id": "dnd-2024:background:sage"
+        },
+        {
+          "id": "dnd-2024:species:human"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 8,
+        "strModifier": -1,
+        "dex": 12,
+        "dexModifier": 1,
+        "con": 13,
+        "conModifier": 1,
+        "int": 14,
+        "intModifier": 2,
+        "wis": 15,
+        "wisModifier": 2,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 2,
+        "armorClass": 11,
+        "initiative": 1,
+        "save.str": -1,
+        "save.dex": 1,
+        "save.con": 1,
+        "save.int": 4,
+        "save.wis": 4,
+        "save.cha": 0,
+        "skill.acrobatics": 1,
+        "skill.animalHandling": 2,
+        "skill.arcana": 6,
+        "skill.athletics": -1,
+        "skill.deception": 0,
+        "skill.history": 4,
+        "skill.insight": 2,
+        "skill.intimidation": 0,
+        "skill.investigation": 2,
+        "skill.medicine": 2,
+        "skill.nature": 4,
+        "skill.perception": 2,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": 2,
+        "skill.sleightOfHand": 1,
+        "skill.stealth": 1,
+        "skill.survival": 2,
+        "spellcastingModifier": 2,
+        "spellSaveDc": 12,
+        "spellAttack": 4,
+        "cantripsKnown": 2,
+        "preparedSpells": 4,
+        "spellSlots.level1": 2,
+        "spellSlots.level2": 0,
+        "spellSlots.level3": 0,
+        "spellSlots.level4": 0,
+        "spellSlots.level5": 0,
+        "spellSlots.level6": 0,
+        "spellSlots.level7": 0,
+        "spellSlots.level8": 0,
+        "spellSlots.level9": 0,
+        "maxSpellLevel": 1,
+        "speed.walk": 30,
+        "passive.perception": 12,
+        "passive.investigation": 12,
+        "passive.insight": 12,
+        "hitDie.sides": 8,
+        "experience.current": 0,
+        "experience.next": 300
+      },
+      "texts": {
+        "speed": {
+          "en": "30 ft.",
+          "de": "30 Fuß"
+        },
+        "hitDice": {
+          "en": "1d8",
+          "de": "1W8"
+        },
+        "spellcastingAbility": {
+          "en": "Wisdom",
+          "de": "Weisheit"
+        }
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 9,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "spellSlots.level1": {
+          "max": 2,
+          "recharge": "long-rest"
+        },
+        "magicInitiateWizard": {
+          "max": 1,
+          "recharge": "long-rest"
+        }
+      },
+      "actions": [
+        {
+          "id": "unarmed-strike-strike",
+          "label": {
+            "en": "Unarmed Strike",
+            "de": "Waffenloser Angriff"
+          },
+          "group": "action",
+          "description": {
+            "en": "Melee attack with your body against a target within 5 ft. On a hit, it deals Bludgeoning damage equal to 1 plus your Strength modifier.",
+            "de": "Nahkampfangriff mit deinem Körper gegen ein Ziel im Abstand von bis zu 5 Fuß. Bei einem Treffer bewirkt er Wuchtschaden in Höhe von 1 plus deinem Stärkemodifikator."
+          },
+          "rolls": [
+            "unarmed-strike"
+          ],
+          "entry": "dnd-2024:rule:unarmed-strike"
+        },
+        {
+          "id": "unarmed-strike-grapple",
+          "label": {
+            "en": "Grapple",
+            "de": "Packen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice) or is Grappled. You need a free hand. The same DC applies to escape attempts.",
+            "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder es wird gepackt. Du brauchst eine freie Hand. Der SG gilt auch für Befreiungsversuche."
+          },
+          "rolls": [
+            "unarmed-strike-save"
+          ],
+          "entry": "dnd-2024:rule:unarmed-strike"
+        },
+        {
+          "id": "unarmed-strike-shove",
+          "label": {
+            "en": "Shove",
+            "de": "Stoßen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice), or you push it 5 ft. away or knock it Prone.",
+            "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder du stößt es 5 Fuß weit weg oder stößt es um, sodass es liegt."
+          },
+          "rolls": [
+            "unarmed-strike-save"
+          ],
+          "entry": "dnd-2024:rule:unarmed-strike"
+        },
+        {
+          "id": "magic-initiate-wizard-level-1-spell",
+          "label": {
+            "en": "Magic Initiate (Wizard)",
+            "de": "Eingeweihter der Magie (Magier)"
+          },
+          "description": {
+            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
+            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "magicInitiateWizard",
+          "entry": "dnd-2024:feat:magic-initiate-wizard"
+        },
+        {
+          "id": "attack",
+          "label": {
+            "en": "Attack",
+            "de": "Angriff"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make one attack roll with a weapon or an Unarmed Strike. With each attack, you can equip or unequip one weapon.",
+            "de": "Führe einen Angriffswurf mit einer Waffe oder einem waffenlosen Angriff aus. Bei jedem Angriff kannst du eine Waffe an- oder ablegen."
+          },
+          "entry": "dnd-2024:rule:attack"
+        },
+        {
+          "id": "dash",
+          "label": {
+            "en": "Dash",
+            "de": "Spurt"
+          },
+          "group": "action",
+          "description": {
+            "en": "You gain extra movement for this turn equal to your Speed.",
+            "de": "Du erhältst für diesen Zug zusätzliche Bewegung in Höhe deiner Bewegungsrate."
+          },
+          "entry": "dnd-2024:rule:dash"
+        },
+        {
+          "id": "disengage",
+          "label": {
+            "en": "Disengage",
+            "de": "Rückzug"
+          },
+          "group": "action",
+          "description": {
+            "en": "Your movement doesn’t provoke Opportunity Attacks for the rest of this turn.",
+            "de": "Deine Bewegung provoziert in diesem Zug keine Gelegenheitsangriffe."
+          },
+          "entry": "dnd-2024:rule:disengage"
+        },
+        {
+          "id": "dodge",
+          "label": {
+            "en": "Dodge",
+            "de": "Ausweichen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Until the start of your next turn, attack rolls against you have Disadvantage if you can see the attacker, and you make Dexterity saving throws with Advantage. You lose this if you are Incapacitated or your Speed is 0.",
+            "de": "Bis zum Beginn deines nächsten Zugs sind Angriffswürfe gegen dich im Nachteil, sofern du den Angreifer sehen kannst, und du bist bei Geschicklichkeitsrettungswürfen im Vorteil. Dies endet, wenn du kampfunfähig bist oder deine Bewegungsrate 0 beträgt."
+          },
+          "entry": "dnd-2024:rule:dodge"
+        },
+        {
+          "id": "help",
+          "label": {
+            "en": "Help",
+            "de": "Helfen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Give an ally Advantage on the next ability check with a skill or tool in which you are proficient, or give an ally Advantage on the next attack roll against an enemy within 5 ft. of you. Both end at the start of your next turn.",
+            "de": "Ein Verbündeter ist beim nächsten Attributswurf mit einer Fertigkeit oder einem Werkzeug im Vorteil, in der oder mit dem du geübt bist, oder der nächste Angriffswurf eines Verbündeten gegen einen Gegner im Abstand von bis zu 5 Fuß von dir ist im Vorteil. Beides gilt bis zum Beginn deines nächsten Zugs."
+          },
+          "entry": "dnd-2024:rule:help"
+        },
+        {
+          "id": "hide",
+          "label": {
+            "en": "Hide",
+            "de": "Verstecken"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make a DC 15 Dexterity (Stealth) check while you are Heavily Obscured or behind Three-Quarters or Total Cover and out of every enemy’s line of sight. On a success, you are Invisible while hidden, and your total is the DC to find you.",
+            "de": "Führe einen SG-15-Geschicklichkeitswurf (Heimlichkeit) aus, während du komplett verschleiert bist oder dich hinter Dreivierteldeckung oder vollständiger Deckung und außerhalb der Sichtlinie aller Gegner befindest. Bei einem Erfolg bist du unsichtbar, solange du versteckt bist, und dein Ergebnis ist der SG, um dich aufzuspüren."
+          },
+          "entry": "dnd-2024:rule:hide"
+        },
+        {
+          "id": "influence",
+          "label": {
+            "en": "Influence",
+            "de": "Beeinflussen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Urge a monster to do something. If it is hesitant, make a Charisma check (Deception, Intimidation, Performance, or Persuasion) or a Wisdom (Animal Handling) check against DC 15 or the monster’s Intelligence score, whichever is higher.",
+            "de": "Dränge ein Monster zu etwas. Ist es zögerlich, führst du einen Charismawurf (Auftreten, Einschüchtern, Täuschen oder Überzeugen) oder einen Weisheitswurf (Mit Tieren umgehen) gegen SG 15 oder den Intelligenzwert des Monsters aus, je nachdem, welcher Wert höher ist."
+          },
+          "entry": "dnd-2024:rule:influence"
+        },
+        {
+          "id": "magic",
+          "label": {
+            "en": "Magic",
+            "de": "Magie"
+          },
+          "group": "action",
+          "description": {
+            "en": "Cast a spell with a casting time of an action, or use a feature or magic item that requires a Magic action.",
+            "de": "Wirke einen Zauber mit dem Zeitaufwand von einer Aktion, oder verwende ein Merkmal oder einen magischen Gegenstand, für den eine magische Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:magic"
+        },
+        {
+          "id": "opportunity-attacks-opportunity-attack",
+          "label": {
+            "en": "Opportunity Attack",
+            "de": "Gelegenheitsangriff"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "When a creature that you can see leaves your reach, make one melee attack against it with a weapon or an Unarmed Strike, right before it leaves.",
+            "de": "Wenn eine Kreatur, die du sehen kannst, deine Reichweite verlässt, führst du unmittelbar davor einen Nahkampfangriff mit einer Waffe oder einen waffenlosen Angriff gegen sie aus."
+          },
+          "entry": "dnd-2024:rule:opportunity-attacks"
+        },
+        {
+          "id": "ready",
+          "label": {
+            "en": "Ready",
+            "de": "Vorbereiten"
+          },
+          "group": "action",
+          "description": {
+            "en": "Choose a trigger you can perceive and an action or a move up to your Speed. When the trigger occurs before the start of your next turn, you can take your Reaction to do it. A readied spell requires Concentration.",
+            "de": "Wähle einen wahrnehmbaren Auslöser und eine Aktion oder eine Bewegung bis zu deiner Bewegungsrate. Tritt der Auslöser vor Beginn deines nächsten Zugs ein, kannst du dies mit deiner Reaktion ausführen. Ein vorbereiteter Zauber erfordert Konzentration."
+          },
+          "entry": "dnd-2024:rule:ready"
+        },
+        {
+          "id": "search",
+          "label": {
+            "en": "Search",
+            "de": "Suchen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make a Wisdom check to discern something that isn’t obvious: Insight for a state of mind, Medicine for an ailment, Perception for something concealed, Survival for tracks or food.",
+            "de": "Führe einen Weisheitswurf aus, um etwas zu bemerken, was nicht offenkundig ist: Motiv erkennen für den Geisteszustand, Heilkunde für Krankheiten, Wahrnehmung für Verborgenes, Überlebenskunst für Spuren oder Nahrung."
+          },
+          "entry": "dnd-2024:rule:search"
+        },
+        {
+          "id": "study",
+          "label": {
+            "en": "Study",
+            "de": "Studieren"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make an Intelligence check (Arcana, History, Investigation, Nature, or Religion) to recall or find an important piece of information in your memory, a book, a clue, or another source.",
+            "de": "Führe einen Intelligenzwurf (Arkane Kunde, Geschichte, Nachforschungen, Naturkunde oder Religion) aus, um aus deiner Erinnerung, einem Buch, einem Hinweis oder einer anderen Quelle eine wichtige Information zu gewinnen."
+          },
+          "entry": "dnd-2024:rule:study"
+        },
+        {
+          "id": "utilize",
+          "label": {
+            "en": "Utilize",
+            "de": "Verwenden"
+          },
+          "group": "action",
+          "description": {
+            "en": "Use an object that requires an action for its use.",
+            "de": "Verwende einen Gegenstand, für dessen Verwendung eine Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:utilize"
+        }
+      ],
+      "entries": [
+        {
+          "id": "dnd-2024:class:druid"
+        },
+        {
+          "id": "dnd-2024:background:sage"
+        },
+        {
+          "id": "dnd-2024:species:human"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-int",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-wis",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:tool:herbalism-kit",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:feature:druid-spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:druid-druidic"
+        },
+        {
+          "id": "dnd-2024:feature:druid-primal-order"
+        },
+        {
+          "id": "dnd-2024:feat:magic-initiate-wizard"
+        },
+        {
+          "id": "dnd-2024:skill:arcana",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:skill:history",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:tool:calligraphers-supplies",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:language:druidic"
+        },
+        {
+          "id": "dnd-2024:spell:speak-with-animals",
+          "roles": [
+            "always-prepared"
+          ],
+          "level": 1
+        }
+      ],
+      "inventory": {}
+    }
+  },
+  {
+    "name": "a ranger with roving climbs and swims as fast as it walks",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 6,
+      "values": {
+        "str": 10,
+        "dex": 16,
+        "con": 14,
+        "int": 10,
+        "wis": 14,
+        "cha": 8
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:ranger"
+        },
+        {
+          "id": "dnd-2024:species:human"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 10,
+        "strModifier": 0,
+        "dex": 16,
+        "dexModifier": 3,
+        "con": 14,
+        "conModifier": 2,
+        "int": 10,
+        "intModifier": 0,
+        "wis": 14,
+        "wisModifier": 2,
+        "cha": 8,
+        "chaModifier": -1,
+        "proficiencyBonus": 3,
+        "armorClass": 13,
+        "initiative": 3,
+        "save.str": 3,
+        "save.dex": 6,
+        "save.con": 2,
+        "save.int": 0,
+        "save.wis": 2,
+        "save.cha": -1,
+        "skill.acrobatics": 3,
+        "skill.animalHandling": 2,
+        "skill.arcana": 0,
+        "skill.athletics": 0,
+        "skill.deception": -1,
+        "skill.history": 0,
+        "skill.insight": 2,
+        "skill.intimidation": -1,
+        "skill.investigation": 0,
+        "skill.medicine": 2,
+        "skill.nature": 0,
+        "skill.perception": 2,
+        "skill.performance": -1,
+        "skill.persuasion": -1,
+        "skill.religion": 0,
+        "skill.sleightOfHand": 3,
+        "skill.stealth": 3,
+        "skill.survival": 2,
+        "spellcastingModifier": 2,
+        "spellSaveDc": 13,
+        "spellAttack": 5,
+        "preparedSpells": 6,
+        "spellSlots.level1": 4,
+        "spellSlots.level2": 2,
+        "spellSlots.level3": 0,
+        "spellSlots.level4": 0,
+        "spellSlots.level5": 0,
+        "maxSpellLevel": 2,
+        "speed.walk": 40,
+        "passive.perception": 12,
+        "passive.investigation": 10,
+        "passive.insight": 12,
+        "speed.climb": 40,
+        "speed.swim": 40,
+        "hitDie.sides": 10,
+        "experience.current": 14000,
+        "experience.next": 23000
+      },
+      "texts": {
+        "speed": {
+          "en": "40 ft.",
+          "de": "40 Fuß"
+        },
+        "hitDice": {
+          "en": "6d10",
+          "de": "6W10"
+        },
+        "spellcastingAbility": {
+          "en": "Wisdom",
+          "de": "Weisheit"
+        }
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 52,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 6,
+          "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "spellSlots.level1": {
+          "max": 4,
+          "recharge": "long-rest"
+        },
+        "spellSlots.level2": {
+          "max": 2,
+          "recharge": "long-rest"
+        },
+        "favoredEnemy": {
+          "max": 3,
+          "recharge": "long-rest"
+        }
+      },
+      "actions": [
+        {
+          "id": "unarmed-strike-strike",
+          "label": {
+            "en": "Unarmed Strike",
+            "de": "Waffenloser Angriff"
+          },
+          "group": "action",
+          "description": {
+            "en": "Melee attack with your body against a target within 5 ft. On a hit, it deals Bludgeoning damage equal to 1 plus your Strength modifier.",
+            "de": "Nahkampfangriff mit deinem Körper gegen ein Ziel im Abstand von bis zu 5 Fuß. Bei einem Treffer bewirkt er Wuchtschaden in Höhe von 1 plus deinem Stärkemodifikator."
+          },
+          "rolls": [
+            "unarmed-strike"
+          ],
+          "entry": "dnd-2024:rule:unarmed-strike"
+        },
+        {
+          "id": "unarmed-strike-grapple",
+          "label": {
+            "en": "Grapple",
+            "de": "Packen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice) or is Grappled. You need a free hand. The same DC applies to escape attempts.",
+            "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder es wird gepackt. Du brauchst eine freie Hand. Der SG gilt auch für Befreiungsversuche."
+          },
+          "rolls": [
+            "unarmed-strike-save"
+          ],
+          "entry": "dnd-2024:rule:unarmed-strike"
+        },
+        {
+          "id": "unarmed-strike-shove",
+          "label": {
+            "en": "Shove",
+            "de": "Stoßen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice), or you push it 5 ft. away or knock it Prone.",
+            "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder du stößt es 5 Fuß weit weg oder stößt es um, sodass es liegt."
+          },
+          "rolls": [
+            "unarmed-strike-save"
+          ],
+          "entry": "dnd-2024:rule:unarmed-strike"
+        },
+        {
+          "id": "ranger-favored-enemy-hunters-mark",
+          "label": {
+            "en": "Favored Enemy",
+            "de": "Erzfeind"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "Cast Hunter’s Mark without expending a spell slot.",
+            "de": "Wirke Zeichen des Jägers, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "favoredEnemy",
+          "entry": "dnd-2024:feature:ranger-favored-enemy"
+        },
+        {
+          "id": "attack",
+          "label": {
+            "en": "Attack",
+            "de": "Angriff"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make one attack roll with a weapon or an Unarmed Strike. With each attack, you can equip or unequip one weapon.",
+            "de": "Führe einen Angriffswurf mit einer Waffe oder einem waffenlosen Angriff aus. Bei jedem Angriff kannst du eine Waffe an- oder ablegen."
+          },
+          "entry": "dnd-2024:rule:attack"
+        },
+        {
+          "id": "dash",
+          "label": {
+            "en": "Dash",
+            "de": "Spurt"
+          },
+          "group": "action",
+          "description": {
+            "en": "You gain extra movement for this turn equal to your Speed.",
+            "de": "Du erhältst für diesen Zug zusätzliche Bewegung in Höhe deiner Bewegungsrate."
+          },
+          "entry": "dnd-2024:rule:dash"
+        },
+        {
+          "id": "disengage",
+          "label": {
+            "en": "Disengage",
+            "de": "Rückzug"
+          },
+          "group": "action",
+          "description": {
+            "en": "Your movement doesn’t provoke Opportunity Attacks for the rest of this turn.",
+            "de": "Deine Bewegung provoziert in diesem Zug keine Gelegenheitsangriffe."
+          },
+          "entry": "dnd-2024:rule:disengage"
+        },
+        {
+          "id": "dodge",
+          "label": {
+            "en": "Dodge",
+            "de": "Ausweichen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Until the start of your next turn, attack rolls against you have Disadvantage if you can see the attacker, and you make Dexterity saving throws with Advantage. You lose this if you are Incapacitated or your Speed is 0.",
+            "de": "Bis zum Beginn deines nächsten Zugs sind Angriffswürfe gegen dich im Nachteil, sofern du den Angreifer sehen kannst, und du bist bei Geschicklichkeitsrettungswürfen im Vorteil. Dies endet, wenn du kampfunfähig bist oder deine Bewegungsrate 0 beträgt."
+          },
+          "entry": "dnd-2024:rule:dodge"
+        },
+        {
+          "id": "help",
+          "label": {
+            "en": "Help",
+            "de": "Helfen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Give an ally Advantage on the next ability check with a skill or tool in which you are proficient, or give an ally Advantage on the next attack roll against an enemy within 5 ft. of you. Both end at the start of your next turn.",
+            "de": "Ein Verbündeter ist beim nächsten Attributswurf mit einer Fertigkeit oder einem Werkzeug im Vorteil, in der oder mit dem du geübt bist, oder der nächste Angriffswurf eines Verbündeten gegen einen Gegner im Abstand von bis zu 5 Fuß von dir ist im Vorteil. Beides gilt bis zum Beginn deines nächsten Zugs."
+          },
+          "entry": "dnd-2024:rule:help"
+        },
+        {
+          "id": "hide",
+          "label": {
+            "en": "Hide",
+            "de": "Verstecken"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make a DC 15 Dexterity (Stealth) check while you are Heavily Obscured or behind Three-Quarters or Total Cover and out of every enemy’s line of sight. On a success, you are Invisible while hidden, and your total is the DC to find you.",
+            "de": "Führe einen SG-15-Geschicklichkeitswurf (Heimlichkeit) aus, während du komplett verschleiert bist oder dich hinter Dreivierteldeckung oder vollständiger Deckung und außerhalb der Sichtlinie aller Gegner befindest. Bei einem Erfolg bist du unsichtbar, solange du versteckt bist, und dein Ergebnis ist der SG, um dich aufzuspüren."
+          },
+          "entry": "dnd-2024:rule:hide"
+        },
+        {
+          "id": "influence",
+          "label": {
+            "en": "Influence",
+            "de": "Beeinflussen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Urge a monster to do something. If it is hesitant, make a Charisma check (Deception, Intimidation, Performance, or Persuasion) or a Wisdom (Animal Handling) check against DC 15 or the monster’s Intelligence score, whichever is higher.",
+            "de": "Dränge ein Monster zu etwas. Ist es zögerlich, führst du einen Charismawurf (Auftreten, Einschüchtern, Täuschen oder Überzeugen) oder einen Weisheitswurf (Mit Tieren umgehen) gegen SG 15 oder den Intelligenzwert des Monsters aus, je nachdem, welcher Wert höher ist."
+          },
+          "entry": "dnd-2024:rule:influence"
+        },
+        {
+          "id": "magic",
+          "label": {
+            "en": "Magic",
+            "de": "Magie"
+          },
+          "group": "action",
+          "description": {
+            "en": "Cast a spell with a casting time of an action, or use a feature or magic item that requires a Magic action.",
+            "de": "Wirke einen Zauber mit dem Zeitaufwand von einer Aktion, oder verwende ein Merkmal oder einen magischen Gegenstand, für den eine magische Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:magic"
+        },
+        {
+          "id": "opportunity-attacks-opportunity-attack",
+          "label": {
+            "en": "Opportunity Attack",
+            "de": "Gelegenheitsangriff"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "When a creature that you can see leaves your reach, make one melee attack against it with a weapon or an Unarmed Strike, right before it leaves.",
+            "de": "Wenn eine Kreatur, die du sehen kannst, deine Reichweite verlässt, führst du unmittelbar davor einen Nahkampfangriff mit einer Waffe oder einen waffenlosen Angriff gegen sie aus."
+          },
+          "entry": "dnd-2024:rule:opportunity-attacks"
+        },
+        {
+          "id": "ready",
+          "label": {
+            "en": "Ready",
+            "de": "Vorbereiten"
+          },
+          "group": "action",
+          "description": {
+            "en": "Choose a trigger you can perceive and an action or a move up to your Speed. When the trigger occurs before the start of your next turn, you can take your Reaction to do it. A readied spell requires Concentration.",
+            "de": "Wähle einen wahrnehmbaren Auslöser und eine Aktion oder eine Bewegung bis zu deiner Bewegungsrate. Tritt der Auslöser vor Beginn deines nächsten Zugs ein, kannst du dies mit deiner Reaktion ausführen. Ein vorbereiteter Zauber erfordert Konzentration."
+          },
+          "entry": "dnd-2024:rule:ready"
+        },
+        {
+          "id": "search",
+          "label": {
+            "en": "Search",
+            "de": "Suchen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make a Wisdom check to discern something that isn’t obvious: Insight for a state of mind, Medicine for an ailment, Perception for something concealed, Survival for tracks or food.",
+            "de": "Führe einen Weisheitswurf aus, um etwas zu bemerken, was nicht offenkundig ist: Motiv erkennen für den Geisteszustand, Heilkunde für Krankheiten, Wahrnehmung für Verborgenes, Überlebenskunst für Spuren oder Nahrung."
+          },
+          "entry": "dnd-2024:rule:search"
+        },
+        {
+          "id": "study",
+          "label": {
+            "en": "Study",
+            "de": "Studieren"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make an Intelligence check (Arcana, History, Investigation, Nature, or Religion) to recall or find an important piece of information in your memory, a book, a clue, or another source.",
+            "de": "Führe einen Intelligenzwurf (Arkane Kunde, Geschichte, Nachforschungen, Naturkunde oder Religion) aus, um aus deiner Erinnerung, einem Buch, einem Hinweis oder einer anderen Quelle eine wichtige Information zu gewinnen."
+          },
+          "entry": "dnd-2024:rule:study"
+        },
+        {
+          "id": "utilize",
+          "label": {
+            "en": "Utilize",
+            "de": "Verwenden"
+          },
+          "group": "action",
+          "description": {
+            "en": "Use an object that requires an action for its use.",
+            "de": "Verwende einen Gegenstand, für dessen Verwendung eine Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:utilize"
+        }
+      ],
+      "entries": [
+        {
+          "id": "dnd-2024:class:ranger"
+        },
+        {
+          "id": "dnd-2024:species:human"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-dex",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:feature:ranger-spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-favored-enemy"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-weapon-mastery"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-deft-explorer"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-extra-attack"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-roving"
+        },
+        {
+          "id": "dnd-2024:spell:hunters-mark",
+          "roles": [
+            "always-prepared"
+          ],
+          "level": 1
+        }
+      ],
+      "inventory": {}
+    }
+  },
+  {
+    "name": "rolls of a warlock with agonizing blast",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 2,
+        "values": {
+          "str": 8,
+          "dex": 14,
+          "con": 13,
+          "int": 10,
+          "wis": 12,
+          "cha": 16
+        },
+        "choices": {
+          "dnd-2024:feature:warlock-agonizing-blast#cantrip": {
+            "entries": [
+              "dnd-2024:spell:eldritch-blast"
+            ]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:warlock"
+          },
+          {
+            "id": "dnd-2024:species:human"
+          },
+          {
+            "id": "dnd-2024:feature:warlock-agonizing-blast"
+          },
+          {
+            "id": "dnd-2024:spell:eldritch-blast"
+          },
+          {
+            "id": "dnd-2024:spell:chill-touch"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "id": "initiative",
+        "type": "check",
+        "label": "Initiative",
+        "stat": "DEX",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "check-str",
+        "type": "check",
+        "label": "Strength",
+        "stat": "STR",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1"
+      },
+      {
+        "id": "check-dex",
+        "type": "check",
+        "label": "Dexterity",
+        "stat": "DEX",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2"
+      },
+      {
+        "id": "check-con",
+        "type": "check",
+        "label": "Constitution",
+        "stat": "CON",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "check-int",
+        "type": "check",
+        "label": "Intelligence",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20"
+      },
+      {
+        "id": "check-wis",
+        "type": "check",
+        "label": "Wisdom",
+        "stat": "WIS",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1"
+      },
+      {
+        "id": "check-cha",
+        "type": "check",
+        "label": "Charisma",
+        "stat": "CHA",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3"
+      },
+      {
+        "id": "save-str",
+        "type": "save",
+        "label": "Strength Save",
+        "stat": "STR",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1",
+        "proficiency": "none"
+      },
+      {
+        "id": "save-dex",
+        "type": "save",
+        "label": "Dexterity Save",
+        "stat": "DEX",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2",
+        "proficiency": "none"
+      },
+      {
+        "id": "save-con",
+        "type": "save",
+        "label": "Constitution Save",
+        "stat": "CON",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1",
+        "proficiency": "none"
+      },
+      {
+        "id": "save-int",
+        "type": "save",
+        "label": "Intelligence Save",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "save-wis",
+        "type": "save",
+        "label": "Wisdom Save",
+        "stat": "WIS",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "proficient"
+      },
+      {
+        "id": "save-cha",
+        "type": "save",
+        "label": "Charisma Save",
+        "stat": "CHA",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5",
+        "proficiency": "proficient"
+      },
+      {
+        "id": "skill-acrobatics",
+        "type": "check",
+        "entry": "dnd-2024:skill:acrobatics",
+        "label": "Acrobatics",
+        "stat": "DEX",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-animal-handling",
+        "type": "check",
+        "entry": "dnd-2024:skill:animal-handling",
+        "label": "Animal Handling",
+        "stat": "WIS",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-arcana",
+        "type": "check",
+        "entry": "dnd-2024:skill:arcana",
+        "label": "Arcana",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-athletics",
+        "type": "check",
+        "entry": "dnd-2024:skill:athletics",
+        "label": "Athletics",
+        "stat": "STR",
+        "dice": "1d20-1",
+        "modifier": -1,
+        "text": "1d20-1",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-deception",
+        "type": "check",
+        "entry": "dnd-2024:skill:deception",
+        "label": "Deception",
+        "stat": "CHA",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-history",
+        "type": "check",
+        "entry": "dnd-2024:skill:history",
+        "label": "History",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-insight",
+        "type": "check",
+        "entry": "dnd-2024:skill:insight",
+        "label": "Insight",
+        "stat": "WIS",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-intimidation",
+        "type": "check",
+        "entry": "dnd-2024:skill:intimidation",
+        "label": "Intimidation",
+        "stat": "CHA",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-investigation",
+        "type": "check",
+        "entry": "dnd-2024:skill:investigation",
+        "label": "Investigation",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-medicine",
+        "type": "check",
+        "entry": "dnd-2024:skill:medicine",
+        "label": "Medicine",
+        "stat": "WIS",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-nature",
+        "type": "check",
+        "entry": "dnd-2024:skill:nature",
+        "label": "Nature",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-perception",
+        "type": "check",
+        "entry": "dnd-2024:skill:perception",
+        "label": "Perception",
+        "stat": "WIS",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-performance",
+        "type": "check",
+        "entry": "dnd-2024:skill:performance",
+        "label": "Performance",
+        "stat": "CHA",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-persuasion",
+        "type": "check",
+        "entry": "dnd-2024:skill:persuasion",
+        "label": "Persuasion",
+        "stat": "CHA",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "1d20+3",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-religion",
+        "type": "check",
+        "entry": "dnd-2024:skill:religion",
+        "label": "Religion",
+        "stat": "INT",
+        "dice": "1d20",
+        "modifier": 0,
+        "text": "1d20",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-sleight-of-hand",
+        "type": "check",
+        "entry": "dnd-2024:skill:sleight-of-hand",
+        "label": "Sleight of Hand",
+        "stat": "DEX",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-stealth",
+        "type": "check",
+        "entry": "dnd-2024:skill:stealth",
+        "label": "Stealth",
+        "stat": "DEX",
+        "dice": "1d20+2",
+        "modifier": 2,
+        "text": "1d20+2",
+        "proficiency": "none"
+      },
+      {
+        "id": "skill-survival",
+        "type": "check",
+        "entry": "dnd-2024:skill:survival",
+        "label": "Survival",
+        "stat": "WIS",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1",
+        "proficiency": "none"
+      },
+      {
+        "id": "unarmed-strike",
+        "stat": "STR",
+        "type": "attack",
+        "dice": "1d20+1",
+        "modifier": 1,
+        "text": "1d20+1",
+        "damage": [
+          {
+            "id": "damage",
+            "type": "damage",
+            "dice": "1d1-1",
+            "modifier": -1,
+            "damageType": "bludgeoning",
+            "text": "0 bludgeoning"
+          }
+        ],
+        "label": "Unarmed Strike"
+      },
+      {
+        "id": "unarmed-strike-save",
+        "type": "save",
+        "label": "Unarmed Strike",
+        "stat": "STR or DEX",
+        "difficulty": 9,
+        "text": "DC 9 STR or DEX"
+      },
+      {
+        "id": "eldritch-blast-attack",
+        "type": "attack",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5",
+        "damage": [
+          {
+            "id": "force",
+            "type": "damage",
+            "dice": "1d10+3",
+            "modifier": 3,
+            "damageType": "force",
+            "text": "1d10+3 force"
+          }
+        ],
+        "entry": "dnd-2024:spell:eldritch-blast",
+        "label": "Eldritch Blast"
+      },
+      {
+        "id": "chill-touch-attack",
+        "type": "attack",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5",
+        "damage": [
+          {
+            "id": "necrotic",
+            "type": "damage",
+            "dice": "1d10",
+            "modifier": 0,
+            "damageType": "necrotic",
+            "text": "1d10 necrotic"
+          }
+        ],
+        "entry": "dnd-2024:spell:chill-touch",
+        "label": "Chill Touch"
+      }
+    ]
   }
 ]
