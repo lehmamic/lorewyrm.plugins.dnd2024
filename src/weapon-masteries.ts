@@ -1,6 +1,6 @@
-import type { HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
+import type { Choice, HostApiV1, LocalizedText, StepOptions } from '@lorewyrm/plugin-api';
 
-import type { ActiveEntry } from './character';
+import type { ActiveCharacter, ActiveEntry } from './character';
 import { weaponMasteries } from './option-texts';
 import type { CharacterSheet } from './stats';
 
@@ -62,4 +62,40 @@ export function masteryList({ entries }: CharacterSheet, host: HostApiV1): Local
       })
       .join('\n');
   return { en: inLocale('en'), de: inLocale('de') };
+}
+
+export function withMasteryTexts(
+  options: StepOptions,
+  { entries }: ActiveCharacter,
+  offers: readonly { key: string; choice: Choice }[],
+  host: HostApiV1,
+): StepOptions {
+  const masteryOffers = offers.filter(({ choice }) => choice.type === 'pick' && choice.grantAs === 'mastery');
+  if (masteryOffers.length === 0) {
+    return options;
+  }
+  const described = entries.flatMap((active) => {
+    const mastery = chosenMastery(active);
+    const text = mastery ? masteryTexts[mastery] : undefined;
+    if (!mastery || !text) {
+      return [];
+    }
+    const label = weaponMasteries[mastery] ? host.localize(weaponMasteries[mastery]) : mastery;
+    return [[active.entry.id, `${label}: ${host.localize(text)}`] as const];
+  });
+  if (described.length === 0) {
+    return options;
+  }
+  const states = { ...options.states };
+  for (const { key } of masteryOffers) {
+    const known = states[key]?.options;
+    states[key] = {
+      ...states[key],
+      options: {
+        ...known,
+        ...Object.fromEntries(described.map(([id, description]) => [id, { ...known?.[id], description }])),
+      },
+    };
+  }
+  return { ...options, states };
 }

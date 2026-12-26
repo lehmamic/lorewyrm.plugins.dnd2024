@@ -29,8 +29,10 @@ import {
   LevelUpStep,
   newLanguages,
 } from './level-up';
+import { withListPicks } from './list-states';
 import { choiceStates } from './species-options';
-import { stepCharacter, stepOffers } from './step-character';
+import { changeWorkflow, type OfferScope, stepCharacter, stepOffers } from './step-character';
+import { withMasteryTexts } from './weapon-masteries';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 
@@ -77,8 +79,12 @@ function messagesFor(locale: string) {
   return locale.split('-')[0] === 'de' ? messages.de : messages.en;
 }
 
-function offersOf(step: ChoiceStep, active: ActiveCharacter, language: LanguageOffer | undefined): OfferedChoice[] {
-  return [...stepOffers(active, { workflow: createWorkflow, step }), ...offeredLanguages(language)];
+function scopeOf(workflow: string, step: ChoiceStep): OfferScope {
+  return { workflow: workflow === changeWorkflow ? changeWorkflow : createWorkflow, step };
+}
+
+function offersOf(scope: OfferScope, active: ActiveCharacter, language: LanguageOffer | undefined): OfferedChoice[] {
+  return [...stepOffers(active, scope), ...offeredLanguages(language)];
 }
 
 function languagesOf(
@@ -102,11 +108,18 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
     return {};
   }
   const active = stepCharacter(character, host);
-  const offers = stepOffers(active, { workflow: createWorkflow, step }).filter(({ isBlocked }) => !isBlocked);
+  const scope = scopeOf(workflow, step);
+  const offers = stepOffers(active, scope).filter(({ isBlocked }) => !isBlocked);
   const shown = { choices: offers.map(({ key, choice }) => ({ key, choice })), ...choiceStates(active, offers, host) };
-  const listed =
-    step === 'spells' || offers.some(teachesSpells) ? withKnownSpells(shown, active, offers, host) : shown;
-  return withFeatChoices(withLanguages(listed, languagesOf(step, active, request, host)), active, offers, host);
+  const listed = step === 'spells' || offers.some(teachesSpells) ? withKnownSpells(shown, active, offers, host) : shown;
+  const withFeats = withFeatChoices(
+    withLanguages(listed, languagesOf(step, active, request, host)),
+    active,
+    offers,
+    host,
+  );
+  const marked = scope.workflow === createWorkflow ? withListPicks(withFeats, active, offers, host) : withFeats;
+  return withMasteryTexts(marked, active, offers, host);
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {
@@ -156,7 +169,7 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
     return [];
   }
   const active = stepCharacter(character, host);
-  const offers = offersOf(step, active, languagesOf(step, active, request, host));
+  const offers = offersOf(scopeOf(workflow, step), active, languagesOf(step, active, request, host));
   return [
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
     ...(step === 'equipment' ? unavailableItems(active, host) : []),

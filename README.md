@@ -23,7 +23,7 @@ npm run check:engine
 | `npm run build` | Writes the SRD pack with its entries and its book to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
 | `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths, and the `data` of the SRD entries against `schema/data.schema.json` |
 | `npm run snapshots` | Builds, then writes the characters of the version in `manifest.json` to `migrations/fixtures/` |
-| `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs |
+| `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs. The check `trait` compares the species traits with the text of their species, see [Species traits](#species-traits) |
 | `npm run check:engine` | Builds, then measures how much memory each step of a workflow needs in the engine of the server. See [The memory limit of the server](#the-memory-limit-of-the-server) |
 
 GitHub Actions runs `npm ci`, `typecheck`, `build`, `test`, `check:srd`, and `check:engine` on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
@@ -42,7 +42,7 @@ The server runs the plugin in the JavaScript engine [Jint](https://github.com/se
 
 It has two parts:
 
-- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
+- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
 - `tools/engine/engine-check.csproj` runs each request in a new engine, with the package in `dist/` and the host scripts of `@lorewyrm/plugin-api`. It counts the bytes that the call allocates, without the setup of the engine. It also measures the `options` and `validateStep` cases of `golden.json`.
 
 It prints the most expensive call of each step. `deriveStats`, `describeRolls`, and `validateChoices` are in the table without a limit. The time in the table depends on the machine and is not checked.
@@ -145,7 +145,7 @@ The plugin derives texts only for choices on the species entry itself, in `choic
 
 ### Actions and uses
 
-The tab "Actions" lists the equipped weapons, the Unarmed Strike, the actions of class, species, and feats, the attack spells, and the general actions such as Dash or the Opportunity Attack. A general action without a roll is marked as `general`. Weapons, spells, and strikes have a range. `action-rules.json` holds the actions and uses of the SRD by entry id. The SRD entries do not repeat them, so a content pack that replaces an entry does not lose them. The keys of the type `rule` are the general actions, which every character has. The texts of the actions, and those of the weapon masteries in the list under "Features", are written for this plugin from the SRD 5.2.1, in one or two sentences. They are not SRD text.
+The tab "Actions" lists the equipped weapons, the Unarmed Strike, the actions of class, species, and feats, the attack spells, and the general actions such as Dash or the Opportunity Attack. A general action without a roll is marked as `general`. Weapons, spells, and strikes have a range. `action-rules.json` holds the actions and uses of the SRD by entry id. The SRD entries do not repeat them, so a content pack that replaces an entry does not lose them. The keys of the type `rule` are the general actions, which every character has. The texts of the actions, and those of the weapon masteries in the list under "Features & Traits", are written for this plugin from the SRD 5.2.1, in one or two sentences. They are not SRD text.
 
 The properties of a weapon action are only their names. Its range is a field of its own, and a Versatile weapon has its two-handed damage as an alternative of its attack. A chosen mastery is a mark of the action that points to the entry `dnd-2024:rule:weapon-mastery-<slug>`, where `<slug>` is `data.mastery` of the weapon. The SRD pack has the eight entries with the SRD text. A content pack with a mastery of its own brings an entry of the type `rule` with such an id. Its name is the label of the mark. Without the entry there is no mark, and the properties name the mastery.
 
@@ -161,11 +161,56 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `partOf` | The id of another action of the same entry. This action is not listed: it is a mark of that action, with its label and text, and its strike roll is one of its rolls. Without that action it is listed on its own. Grapple and Shove are parts of the Unarmed Strike |
 | `weaponProperty` | Only for the general actions: the action is there while a weapon with this property is equipped |
 | `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
+| `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action |
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
 | `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "min" }` with a derived value or `level`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
+| `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
 | `unarmed` of an armor rule of the kind `weapon-style` | The rule also holds for the Unarmed Strike: its ability, when better, and its die. Without the field, what `armor-rules.json` says for the id of the entry counts |
 
-A choice of weapon masteries with `change: "long-rest"` in `data.choiceRules` can be changed on a finished character. The app offers it after a Long Rest and with "Change choices". The number of weapons that may be changed is stated by the text of the feature and not enforced. The same value on a spell choice has no effect.
+### Groups of the features
+
+The tab "Features & Traits" shows the features and feats in groups: the class with its subclass, the species, and the feats. An entry belongs to the nearest entry of the type `class`, `species`, or `feat` that leads to it, and a feat is always with the feats. An entry that none of them leads to, such as an addition of the game master, has no group. Within a group, the entries are ordered by the level that gives them. A feature without a `description` is not listed.
+
+A choice stands under the entry that its field `feature` names. It is a field of the choice in the plugin API, not of `data`. Without it, the choice stands under its own entry, and a choice of a repeated feat under that feat each time.
+
+### Choices that change after a rest
+
+A finished character can change some picks after a rest. The app shows a pencil on them. The plugin reads them from `data.choiceRules`, for every kind of pick, and does not know any of them by the id of an entry:
+
+| Field | Meaning |
+|---|---|
+| `change` | `long-rest`: after a Long Rest. `short-rest`: after a Short Rest or a Long Rest. Other values give no pencil |
+| `changeCount` | The most new picks per rest, counted for all choices of the same list together. Without it, all picks may change |
+| `initial` | The id of an entry that a character has here before the first change. A character without a selection gets it at a migration |
+
+A rule with `option` is about one option and gives no pencil. A choice of spells on an entry of the type `class` or `subclass` gets none either: class spells change on the tab of the spells, which has no pencil yet. A choice that sets `changes` or `changeAt` itself keeps its own.
+
+### Lists
+
+Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal. So in `create`, the picks of the other choices of the list in the same step stay in the offer and are marked as owned, and `validateStep` refuses a pick that another choice of the list has. `level-up` and `change-choices` show the choices one by one and leave these picks out. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
+
+Before version 1.12.0, two choices of a list could hold the same pick. The migration notes such ids in `data.doublePicks` of the character. They stay allowed, and every other double pick is refused, except of a repeatable feat.
+
+A choice that changes after a rest can start to give a spell that another choice already holds, such as a land that brings a prepared spell. The held pick then stays valid, but the spell is not offered to a choice that does not have it. Two choices that both change after a rest cannot pick the same spell.
+
+The same holds for a spell that arrives at a later level than the choice that holds it, such as a prepared spell of level 1 that the subclass always prepares from level 3, or that the character takes as a signature spell at level 20. A source arrives at the level of its progression step or, for a choice in `choices` of an entry, at the `level` of the choice, but not before the entry that has it. When several sources give that entry, the earliest counts. A source of the same or an earlier level refuses the pick, so of two choices of a class the later one is refused. A pick that itself changes after a rest does not get this exception.
+
+### Species traits
+
+Each trait of an SRD species is an entry of the type `feature` in `srd/entries/feature.json`, with the slug of the species in `data.species`, and with `data.level` when it comes later than level 1. The species grants it with `as: "species-trait"`, at a later level through its `progression`. This role keeps the traits out of the class features of the printed sheet. Choices, values, speeds, actions, and uses stay on the species, and point to their trait with `feature`.
+
+The text of a trait stands twice, in the species and in the trait. The check `trait` of `npm run check:srd` requires that the paragraphs of the traits of a species are exactly the paragraphs of its text after the introduction, in both languages, and that each name equals its heading.
+
+### What a content pack brings for this tab
+
+A content pack that replaces an SRD entry loses nothing without the following. To get the same tab, it brings:
+
+- `feature` and `list` on its choices.
+- `change` and `changeCount` in `data.choiceRules`.
+- The entries of the species traits, and their grants with `as: "species-trait"`.
+- `feature` on its `data.actions`, and `data.recovers`, when it has its own.
+
+A species in the older form, which grants the cantrip of an option and says with `option` and `replace` in `data.choiceRules` that it can be replaced, still gets the text of the option, but no pencil. In the newer form, the option opens a nested choice whose rule has `change` and `initial`. A character that was created with the older form has no stored pick. It gets one only at a migration, so a pack that moves to the newer form needs a release of this plugin after it.
 
 ### Languages
 

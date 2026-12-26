@@ -17,6 +17,7 @@ import {
   scoreAssignments,
   valueGrants,
 } from './character';
+import { groupsOf } from './feature-groups';
 import { hitPointMaximum } from './hit-points';
 import { carryInventory, isItem } from './inventory';
 import { resourcesOf } from './resources';
@@ -264,30 +265,44 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
 
 const ownedRole = 'owned';
 
-function listedEntries(entries: readonly ActiveEntry[]): DerivedStats['entries'] {
-  return entries.flatMap(({ entry, sources }) => {
+type ListedEntry = NonNullable<DerivedStats['entries']>[number];
+
+function listedEntries(
+  entries: readonly ActiveEntry[],
+  placeOf: ReturnType<typeof groupsOf>['placeOf'],
+): ListedEntry[] {
+  const listed = entries.flatMap((active): { found: ListedEntry; order: number }[] => {
+    const { entry, sources } = active;
     const roles = [...new Set(sources.map(({ role }) => role ?? ownedRole))].filter(
       (role) => !isItem(entry) || (role !== ownedRole && role !== 'equipped'),
     );
-    if (roles.length === 0) {
+    if (roles.length === 0 || (entry.type === 'feature' && !entry.description)) {
       return [];
     }
-    const level = entry.type === 'spell' ? (entry.data as { level?: number } | undefined)?.level : undefined;
-    return [
-      { id: entry.id, ...(roles.join() === ownedRole ? {} : { roles }), ...(level === undefined ? {} : { level }) },
-    ];
+    const spellLevel = entry.type === 'spell' ? (entry.data as { level?: number } | undefined)?.level : undefined;
+    const { group, level = 0 } = placeOf(active) ?? {};
+    const found = {
+      id: entry.id,
+      ...(roles.join() === ownedRole ? {} : { roles }),
+      ...(spellLevel === undefined ? {} : { level: spellLevel }),
+      ...(group ? { group } : {}),
+    };
+    return [{ found, order: level }];
   });
+  return listed.sort((left, right) => left.order - right.order).map(({ found }) => found);
 }
 
 export function deriveStats(character: CharacterDraft, host: HostApiV1): DerivedStats {
   const sheet = buildSheet(character, host);
   const resources = resourcesOf(sheet);
+  const { groups, placeOf } = groupsOf(sheet, host);
   return {
     values: sheet.values,
     texts: derivedTexts(sheet, host),
     resources,
     actions: actionList(sheet, resources),
-    entries: listedEntries(sheet.entries),
+    entries: listedEntries(sheet.entries, placeOf),
+    ...(groups.length > 0 ? { groups } : {}),
     inventory: sheet.inventory,
   };
 }

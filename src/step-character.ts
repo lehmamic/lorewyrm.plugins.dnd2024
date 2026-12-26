@@ -1,14 +1,16 @@
 import type { CharacterDraft, HostApiV1 } from '@lorewyrm/plugin-api';
 
-import type { createWorkflow } from './ability-methods';
+import { createWorkflow } from './ability-methods';
 import { type ActiveCharacter, activeCharacter, atLevel } from './character';
 import type { ChoiceStep } from './choice-steps';
 import { type OfferedChoice, offeredChoices } from './choices';
 import { levelUpWorkflow } from './hit-points';
 import type { LevelUpStep } from './level-up';
 
+export const changeWorkflow = 'change-choices';
+
 export type OfferScope =
-  | { workflow: typeof createWorkflow; step: ChoiceStep }
+  | { workflow: typeof createWorkflow | typeof changeWorkflow; step: ChoiceStep }
   | { workflow: typeof levelUpWorkflow; step: LevelUpStep };
 
 const characters = new WeakMap<HostApiV1, WeakMap<CharacterDraft, ActiveCharacter>>();
@@ -55,6 +57,9 @@ export function stepOffers(active: ActiveCharacter, scope: OfferScope): OfferedC
   return remembered(ofCharacter, `${scope.workflow} ${scope.step}`, () =>
     scope.workflow === levelUpWorkflow
       ? newOffers(active, scope.step)
-      : offeredChoices(active, { isInStep: ({ step }) => step === scope.step }),
+      : offeredChoices(active, {
+          isInStep: ({ step }) => step === scope.step,
+          sharesLists: scope.workflow === createWorkflow,
+        }),
   );
 }

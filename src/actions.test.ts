@@ -237,7 +237,7 @@ describe('actions of an entry', () => {
       uses: [{ resource: 'glass', max: { kind: 'many' }, recharge: 'long-rest' }, null],
     });
 
-    expect(actionsOf(entry)).toEqual({ actions: [{ id: 'good', text: text('y') }], uses: [] });
+    expect(actionsOf(entry)).toEqual({ actions: [{ id: 'good', text: text('y') }], uses: [], recovers: [] });
   });
 
   it.each([
@@ -255,13 +255,14 @@ describe('actions of an entry', () => {
     expect(actionsOf(invented('glass-key', { actions: [action], uses: [uses] }))).toEqual({
       actions: isRead ? [action] : [],
       uses: isRead ? [uses] : [],
+      recovers: [],
     });
   });
 
   it('prefers the data of an entry over the table, each on its own', () => {
-    const own = invented('glass-own', { actions: [], uses: [] });
+    const own = invented('glass-own', { actions: [], uses: [], recovers: [] });
 
-    expect(actionsOf(own)).toEqual({ actions: [], uses: [] });
+    expect(actionsOf(own)).toEqual({ actions: [], uses: [], recovers: [] });
   });
 });
 
@@ -375,10 +376,15 @@ describe('the actions of the SRD', () => {
     expect(having).toEqual(['dnd-2024:class:monk']);
   });
 
+  const partly = [
+    { rest: 'short-rest', amount: 1 },
+    { rest: 'long-rest', amount: 'all' },
+  ];
+
   it.each([
-    { classId: 'fighter', species: 'human', level: 1, resource: 'secondWind', max: 2, recharge: 'long-rest' },
-    { classId: 'barbarian', species: 'human', level: 1, resource: 'rage', max: 2, recharge: 'long-rest' },
-    { classId: 'cleric', species: 'human', level: 2, resource: 'channelDivinity', max: 2, recharge: 'long-rest' },
+    { classId: 'fighter', species: 'human', level: 1, resource: 'secondWind', max: 2, recharges: partly },
+    { classId: 'barbarian', species: 'human', level: 1, resource: 'rage', max: 2, recharges: partly },
+    { classId: 'cleric', species: 'human', level: 2, resource: 'channelDivinity', max: 2, recharges: partly },
     { classId: 'bard', species: 'human', level: 1, resource: 'bardicInspiration', max: 1, recharge: 'long-rest' },
     { classId: 'bard', species: 'human', level: 5, resource: 'bardicInspiration', max: 1, recharge: 'short-rest' },
     { classId: 'paladin', species: 'human', level: 3, resource: 'layOnHands', max: 15, recharge: 'long-rest' },
@@ -388,14 +394,16 @@ describe('the actions of the SRD', () => {
   ])('gives a $species $classId of level $level $max uses of $resource', (row) => {
     const { stats, actions } = ofCharacter(row.classId, row.species, row.level);
 
-    expect(stats.resources![row.resource]).toEqual({ max: row.max, recharge: row.recharge });
+    const rests = row.recharges ? { recharges: row.recharges } : { recharge: row.recharge };
+
+    expect(stats.resources![row.resource]).toEqual({ max: row.max, ...rests });
     expect(actions.some(({ resource }) => resource === row.resource)).toBe(true);
   });
 
   it('shows only the chosen benefit of the Goliath', () => {
     const choices = { 'dnd-2024:species:goliath#giant-ancestry': { options: ['fires-burn'] } };
     const ofSpecies = ofCharacter('fighter', 'goliath', 1, { choices }).actions.filter(
-      ({ entry }) => entry === 'dnd-2024:species:goliath',
+      ({ entry }) => entry === 'dnd-2024:feature:goliath-giant-ancestry',
     );
 
     expect(ofSpecies.map(({ id }) => id)).toEqual(['goliath-fires-burn']);
@@ -453,7 +461,7 @@ describe('the actions of the SRD', () => {
   it('does not read the actions of a stat block', () => {
     const monster = packEntries.find(({ type, data }) => type === 'monster' && data?.actions)!;
 
-    expect(actionsOf(monster)).toEqual({ actions: [], uses: [] });
+    expect(actionsOf(monster)).toEqual({ actions: [], uses: [], recovers: [] });
   });
 });
 

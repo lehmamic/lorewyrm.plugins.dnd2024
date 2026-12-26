@@ -39,7 +39,12 @@ export const known = {
   rolls: new Set(characters.flatMap((character) => describeRolls({ character }, host).map(({ id }) => id))),
   roles: new Set(knownEntries.flatMap(({ roles = [] }) => roles)),
   recharges: new Set(
-    stats.flatMap((derived) => Object.values(derived.resources!).flatMap(({ recharge }) => recharge ?? [])),
+    stats.flatMap((derived) =>
+      Object.values(derived.resources!).flatMap(({ recharge, recharges = [] }) => [
+        ...(recharge ? [recharge] : []),
+        ...recharges.map(({ rest }) => rest),
+      ]),
+    ),
   ),
   slots: new Set(
     stats.flatMap((derived) =>

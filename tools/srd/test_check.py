@@ -151,6 +151,56 @@ class Names(unittest.TestCase):
         self.assertEqual(len(check.check_names([wizard, casting], found)), 2)
 
 
+class Traits(unittest.TestCase):
+    species = entry('species', 'moth', 'Moth', 'Motte', (
+        '**Size:** Small\n\n***Wings.*** You have wings.\n\nThey are grey.\n\n***Glow.*** You glow.',
+        '**Größe:** Klein\n\n***Leuchten:*** Du leuchtest.\n\n***Flügel:*** Du hast Flügel.\n\nSie sind grau.'))
+
+    def trait(self, slug, en, de, text):
+        return entry('feature', f'moth-{slug}', en, de, text, data={'species': 'moth'})
+
+    def traits(self):
+        return [self.trait('wings', 'Wings', 'Flügel',
+                           ('You have wings.\n\nThey are grey.', 'Du hast Flügel.\n\nSie sind grau.')),
+                self.trait('glow', 'Glow', 'Leuchten', ('You glow.', 'Du leuchtest.'))]
+
+    def differences(self, *traits):
+        return [(p.subject, p.lang, p.extra, p.missing) for p in check.check_traits([self.species, *traits])]
+
+    def test_blocks_of_the_text_in_any_order(self):
+        self.assertEqual(self.differences(*self.traits()), [])
+
+    def test_changed_trait_in_one_language(self):
+        wings, glow = self.traits()
+        glow['description']['de'] = 'Du strahlst.'
+        self.assertEqual(self.differences(wings, glow),
+                         [('dnd-2024:species:moth', 'de', 'Leuchten: Du leuchtest.', 'Leuchten: Du strahlst.')])
+
+    def test_name_that_is_not_the_heading(self):
+        wings, glow = self.traits()
+        glow['name']['en'] = 'Shine'
+        self.assertEqual(self.differences(wings, glow),
+                         [('dnd-2024:species:moth', 'en', 'Glow: You glow.', 'Shine: You glow.')])
+
+    def test_missing_trait(self):
+        self.assertEqual(self.differences(self.traits()[0]),
+                         [('dnd-2024:species:moth', 'en', 'Glow: You glow.', ''),
+                          ('dnd-2024:species:moth', 'de', 'Leuchten: Du leuchtest.', '')])
+
+    def test_doubled_trait(self):
+        wings, glow = self.traits()
+        self.assertEqual(self.differences(wings, glow, glow),
+                         [('dnd-2024:species:moth', 'en', '', 'Glow: You glow.'),
+                          ('dnd-2024:species:moth', 'de', '', 'Leuchten: Du leuchtest.')])
+
+    def test_trait_of_no_species(self):
+        stray = entry('feature', 'fern-glow', 'Glow', data={'species': 'fern'})
+        self.assertEqual([p.subject for p in check.check_traits([stray])], ['dnd-2024:feature:fern-glow'])
+
+    def test_traits_need_no_name_in_the_lists(self):
+        self.assertEqual(check.check_lists(self.traits(), {}), [])
+
+
 class SplitFeats(unittest.TestCase):
     def test_name_is_the_heading_and_the_class(self):
         cleric = entry('class', 'cleric', 'Cleric', 'Kleriker')

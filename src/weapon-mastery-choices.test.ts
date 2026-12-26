@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, Choice } from '@lorewyrm/plugin-api';
+import { changesOf, type CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { activeCharacter } from './character';
 import { offeredChoices } from './choices';
@@ -34,30 +34,33 @@ function masteryChoices(draft: CharacterDraft) {
   return offered(draft).filter(({ choice }) => choice.type === 'pick' && choice.grantAs === 'mastery');
 }
 
-const changeAtOf = (choice: Choice) => ('changeAt' in choice ? choice.changeAt : undefined);
 const of = (classId: string) => characters.find((character) => character.classId === classId)!.draft;
 const issuesOf = (character: CharacterDraft) =>
   creationSteps.flatMap((step) => validateStep({ workflow: 'create', step, character }, host));
 
 describe('weapon mastery choices', () => {
-  it.each([1, 4, 10, 16])('can be changed after a Long Rest, and no other choice, at level %i', (level) => {
+  it.each([1, 4, 10, 16])('can be changed after a Long Rest at level %i', (level) => {
     for (const { classId, draft } of characters) {
-      const marked = offered({ ...draft, level }).filter(({ choice }) => changeAtOf(choice));
+      const marked = offered({ ...draft, level }).filter(
+        ({ choice }) => choice.type === 'pick' && choice.grantAs === 'mastery' && changesOf(choice).length > 0,
+      );
       const masteries = masteryChoices({ ...draft, level });
 
       expect(marked.map(({ key }) => key)).toEqual(masteries.map(({ key }) => key));
       expect(masteries.length > 0).toBe(withMastery.includes(classId));
-      expect(masteries.map(({ choice }) => changeAtOf(choice))).toEqual(masteries.map(() => ['long-rest']));
+      expect(masteries.map(({ choice }) => changesOf(choice).map(({ at }) => at))).toEqual(
+        masteries.map(() => ['long-rest']),
+      );
     }
   });
 
   it.each([
     { classId: 'barbarian', level: 1, labels: ['Weapon Mastery'] },
-    { classId: 'barbarian', level: 4, labels: ['Weapon Mastery (Level 1)', 'Weapon Mastery (Level 4)'] },
+    { classId: 'barbarian', level: 4, labels: ['Weapon Mastery', 'Weapon Mastery (Level 4)'] },
     {
       classId: 'fighter',
       level: 16,
-      labels: [1, 4, 10, 16].map((level) => `Weapon Mastery (Level ${level})`),
+      labels: ['Weapon Mastery', ...[4, 10, 16].map((level) => `Weapon Mastery (Level ${level})`)],
     },
     { classId: 'paladin', level: 16, labels: ['Weapon Mastery'] },
     { classId: 'ranger', level: 16, labels: ['Weapon Mastery'] },
@@ -71,7 +74,8 @@ describe('weapon mastery choices', () => {
   it('names the level in German too', () => {
     const [first] = masteryChoices({ ...of('fighter'), level: 4 });
 
-    expect(first!.choice.label!.de).toBe('Waffenbeherrschung (Stufe 1)');
+    expect(first!.choice.label!.de).toBe('Waffenbeherrschung');
+    expect(masteryChoices({ ...of('fighter'), level: 4 })[1]!.choice.label!.de).toBe('Waffenbeherrschung (Stufe 4)');
   });
 
   function swapped(draft: CharacterDraft, howMany: number) {

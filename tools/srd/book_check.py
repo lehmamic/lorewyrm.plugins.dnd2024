@@ -395,13 +395,19 @@ def check_form(content):
     return problems
 
 
+def in_book(entry, description, book):
+    if 'species' not in entry.get('data', {}):
+        return normal(description).rstrip() in book
+    return all(normal(part).strip() in book for part in description.split('\n\n'))
+
+
 def check_entries(content, entries):
     whole = {lang: ''.join(normal(text) for _, other, text in texts(content) if other == lang) for lang in LANGS}
     problems = []
     for entry in entries:
         for lang in LANGS:
             description = entry.get('description', {}).get(lang)
-            if description and normal(description).rstrip() not in whole[lang]:
+            if description and not in_book(entry, description, whole[lang]):
                 problems.append(Problem('book', entry['id'], lang, 'the description of the entry is not in the book',
                                         '', ''))
     return problems

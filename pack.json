@@ -49,7 +49,7 @@
       {
         "id": "features",
         "label": {
-          "en": "Features",
+          "en": "Features & Traits",
           "de": "Merkmale"
         }
       },
@@ -834,8 +834,8 @@
         "id": "feats",
         "tab": "features",
         "label": {
-          "en": "Features and Feats",
-          "de": "Merkmale und Talente"
+          "en": "Features & Traits",
+          "de": "Merkmale"
         },
         "layout": "list",
         "fields": [
@@ -1626,6 +1626,7 @@
                 {
                   "kind": "entries",
                   "bind": "entries:feature",
+                  "exceptRoles": ["species-trait"],
                   "columns": 2
                 },
                 {

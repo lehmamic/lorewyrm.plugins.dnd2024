@@ -60,7 +60,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   load <file>                           Finished character of an earlier version, migrated by the plugin, such as
                                         migrations/fixtures/1.4.0/rogue-level-4.json
   gains "<entry>"…                      The open step lists these as gained
-  changeable                            Lists the choices of a finished character that can be changed, and what was picked
+  changeable                            Lists the choices of a finished character that can be changed, what was picked, and the rests
+  features                              The rows of the tab Features & Traits by group, with their uses and chosen picks
   change "<choice>" "<option>"…         Changes such a choice of a finished character, fails when a step of create reports a problem
   refuses-change "<choice>" "<option>"… This change is not possible, the character stays as it is
   add "<item>"                          Puts an item into the inventory
@@ -396,10 +397,63 @@ function createDriver(plugin, folder, state, unpictured) {
 
   const createSteps = () => pack.workflows.find(({ id }) => id === 'create').steps;
   const createRequest = (step) => ({ workflow: 'create', step: step.id, character: finished() });
-  const changeableChoices = () =>
+  const chosenChoices = () =>
     createSteps()
       .flatMap((step) => run('options', createRequest(step)).choices ?? [])
-      .filter(({ key, choice }) => choice.changeAt?.length && finished().choices[key]);
+      .filter(({ key }) => finished().choices[key]);
+  const changeableChoices = () => chosenChoices().filter(({ choice }) => api.changesOf(choice).length > 0);
+
+  function picksText(key) {
+    const { entries: picked = [], options = [], assign = {} } = state.character.choices[key];
+    const assigned = Object.entries(assign).map(([target, value]) => `${target} ${value}`);
+    return [...picked.map((id) => nameOf(id)), ...options, ...assigned].join(', ');
+  }
+
+  const changesText = (choice) =>
+    api
+      .changesOf(choice)
+      .map(({ at, count }) => (count ? `${at} ${count} new` : at))
+      .join(', ');
+
+  const rowOf = ({ key, choice }) => choice.feature ?? key.slice(0, key.lastIndexOf('#'));
+
+  function offerOf({ options, from }) {
+    const sorted = (values) => (values ? [...values].sort() : null);
+    const { types, tags, anyTags, ids, exceptIds } = from ?? {};
+    return JSON.stringify([sorted(options?.map(({ id }) => id)), from ? [types, tags, anyTags, ids, exceptIds].map(sorted) : null]);
+  }
+
+  // Why: the app shows the choices of one list as one, named after the first, but only when their offers are equal.
+  const joinedLists = (choices) => [
+    ...Map.groupBy(choices, ({ key, choice }) => (choice.list ? `${choice.list} ${offerOf(choice)}` : key)).values(),
+  ];
+
+  function features() {
+    const { groups = [], entries = [], actions = [], resources = {} } = stats();
+    const lists = joinedLists(chosenChoices());
+    const used = state.character.play?.used ?? {};
+    const rowText = ({ id }) => {
+      const uses = new Set(actions.flatMap(({ entry, resource }) => (entry === id && resource ? [resource] : [])));
+      const usesText = (resource) => {
+        const { max, recharge, recharges } = resources[resource];
+        const rests = recharges?.map(({ rest, amount }) => `${rest} ${amount}`).join(', ') ?? recharge;
+        return `${text(pack.values?.[resource]?.label) || resource} ${max - (used[resource] ?? 0)}/${max} (${rests})`;
+      };
+      const chosen = lists.filter(([first]) => rowOf(first) === id).map((members) => {
+        const [{ choice }] = members;
+        const changes = changesText(choice);
+        return `${text(choice.label)}: ${members.map(({ key }) => picksText(key)).join(', ')}${changes ? ` [${changes}]` : ''}`;
+      });
+      return `- ${[nameOf(id), ...[...uses].map(usesText), ...chosen].join(' | ')}`;
+    };
+    const rows = entries.filter(({ id }) => ['feature', 'feat'].includes(find(id)?.type));
+    return [...groups, { id: undefined, label: 'No group' }]
+      .flatMap(({ id, label }) => {
+        const inGroup = rows.filter(({ group }) => group === id);
+        return inGroup.length > 0 ? [`### ${text(label)}`, ...inGroup.map(rowText)] : [];
+      })
+      .join('\n');
+  }
 
   function change([name, ...picks]) {
     const choices = changeableChoices();
@@ -711,11 +765,12 @@ function createDriver(plugin, folder, state, unpictured) {
     },
     changeable: () =>
       changeableChoices()
-        .map(({ key, choice }) => {
-          const { entries: picked = [], options = [] } = state.character.choices[key];
-          return `${text(choice.label)} (${key}): ${[...picked.map((id) => nameOf(id)), ...options].join(', ')}`;
-        })
+        .map(({ key, choice }) => `${text(choice.label)} (${key}): ${picksText(key)} [${changesText(choice)}]`)
         .join('\n') || 'nothing',
+    features: () => {
+      finished();
+      return features();
+    },
     change,
     'refuses-change': (args) => {
       finished();

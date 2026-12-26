@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import {
+  changesOf,
   type CharacterDraft,
   type Choice,
   type Entry,
@@ -11,9 +12,11 @@ import {
   type StepIssue,
   type StepOptions,
   type StepRequest,
+  sum,
 } from '@lorewyrm/plugin-api';
 import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testing';
 
+import { activeCharacter } from './character';
 import { fighter, testHost } from './test/characters';
 import { options } from './workflow';
 
@@ -52,8 +55,30 @@ const invented: Entry[] = [
   entry('feature:glass-bloom', {
     progression: { track: 'level', steps: [{ at: 4, grants: [grants('spell:glass-shard', 'always-prepared')] }] },
   }),
+  entry('feature:glass-dawn', {
+    progression: { track: 'level', steps: [{ at: 4, grants: [grants('spell:light', 'cantrip')] }] },
+  }),
   entry('feature:glass-left', { grants: [grants('feature:glass-right')] }),
   entry('feature:glass-right', { grants: [grants('feature:glass-left'), grants('spell:sand-veil', 'cantrip')] }),
+  entry('feature:late-study', {
+    choices: [
+      { id: 'spell', type: 'pick', count: 1, level: 5, grantAs: 'prepared', from: { types: ['spell'], tags: ['level-1'] } },
+    ],
+  }),
+  entry('feature:third-oath', {
+    progression: { track: 'level', steps: [{ at: 3, grants: [grants('spell:bless', 'always-prepared')] }] },
+  }),
+  gives('feature:shared-oath', 'bless'),
+  entry('feature:gives-at-7', {
+    progression: { track: 'level', steps: [{ at: 7, grants: [grants('feature:shared-oath')] }] },
+  }),
+  entry('feature:gives-at-1', { grants: [grants('feature:shared-oath')] }),
+  entry('feature:early-step', {
+    progression: { track: 'level', steps: [{ at: 1, grants: [grants('spell:bless', 'always-prepared')] }] },
+  }),
+  entry('feature:gives-at-6', {
+    progression: { track: 'level', steps: [{ at: 6, grants: [grants('feature:early-step')] }] },
+  }),
   entry('spell:glass-chime', { tags: ['cantrip'] }),
   entry('spell:glass-shard', { tags: ['cantrip'] }),
   entry('spell:sand-veil', { tags: ['cantrip'] }),
@@ -193,6 +218,70 @@ describe('a granted spell on the class list', () => {
 
     expect(isOffered(result, prepared, 'ray-of-sickness')).toBe(true);
     expect(reasonsAgainst(result, prepared, 'ray-of-sickness')).toEqual([]);
+  });
+
+  it('keeps a held cantrip that comes later, but not in a choice of that level or one that changes after a rest', () => {
+    const highElf = id('species:elf#high-elf-cantrip');
+    const refused = (key: string) =>
+      codesOf(
+        character(
+          ['class:sorcerer', 'species:elf', 'feature:glass-dawn'],
+          { [id('species:elf#lineage')]: { options: ['high-elf'] }, [key]: picks('light') },
+          { level: 4 },
+        ),
+        key,
+      ).includes('not-allowed');
+
+    expect([id('class:sorcerer#cantrips-1'), id('class:sorcerer#cantrips-4'), highElf].map(refused)).toEqual([
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it('refuses a cantrip that two choices of the same level pick', () => {
+    const keys = [id('class:cleric#cantrips-1'), id('feature:cleric-divine-order#thaumaturge-cantrip')];
+    const cleric = character(['class:cleric'], {
+      [id('feature:cleric-divine-order#divine-order')]: { options: ['thaumaturge'] },
+      ...Object.fromEntries(keys.map((key) => [key, picks('light')])),
+    });
+
+    expect(keys.map((key) => codesOf(cleric, key).includes('not-allowed'))).toEqual([true, true]);
+  });
+
+  describe('and the level at which its source arrives', () => {
+    const lateStudy = id('feature:late-study#spell');
+    const paladinAt = (level: number) => id(`class:paladin#prepared-spells-${level}`);
+
+    function refusedKeys(level: number, features: string[], keys: string[], request?: Request): string[] {
+      const paladin = character(
+        ['class:paladin', ...features.map((slug) => `feature:${slug}`)],
+        Object.fromEntries(keys.map((key) => [key, picks('bless')])),
+        { level },
+      );
+      return keys.filter((key) => codesOf(paladin, key, request).includes('not-allowed'));
+    }
+
+    it.each(['create', 'level-up'])('refuses a pick in %s whose choice opens after the source', (workflow) => {
+      const refused = refusedKeys(5, ['late-study', 'third-oath'], [lateStudy], { workflow, step: 'spells' });
+
+      expect(refused).toEqual([lateStudy]);
+    });
+
+    it('refuses the later of two choices when the later one opens by its own level', () => {
+      expect(refusedKeys(5, ['late-study'], [paladinAt(2), lateStudy])).toEqual([lateStudy]);
+    });
+
+    it.each([[['gives-at-7', 'gives-at-1']], [['gives-at-1', 'gives-at-7']]])(
+      'counts the earliest source of the owner with %j',
+      (features) => {
+        expect(refusedKeys(7, features, [paladinAt(2)])).toEqual([paladinAt(2)]);
+      },
+    );
+
+    it('counts the level of the owner when a step of the owner is earlier', () => {
+      expect(refusedKeys(6, ['gives-at-6'], [paladinAt(4)])).toEqual([]);
+    });
   });
 
   it('stays open where the rule allows it', () => {
@@ -432,30 +521,69 @@ describe('the locks of finished characters', () => {
     ),
   });
 
-  function refusedByLocks(draft: CharacterDraft): { locks: number; open: string[] } {
-    let locks = 0;
-    const open: string[] = [];
+  const landFeature = id('feature:circle-of-the-land-circle-of-the-land-spells');
+
+  function givenOnlyByTheLand(draft: CharacterDraft): Set<string> {
+    const found = activeCharacter(draft, testHost()).entries.filter(({ sources }) =>
+      sources.every(({ from }) => from === landFeature),
+    );
+    return new Set(found.map((active) => active.entry.id));
+  }
+
+  function playedLevels(draft: CharacterDraft) {
+    const played = Array.from(
+      { length: draft.level! },
+      (_, index) => activeCharacter({ ...draft, level: index + 1 }, host).entries,
+    );
+    return (key: string) =>
+      played.find((entries) => entries.some(({ choices }) => choices.some((open) => open.key === key)))!;
+  }
+
+  type Lock = 'refused' | 'givenByTheLand' | 'givenLater';
+
+  function checkedLocks(draft: CharacterDraft): Record<Lock, number> & { wrong: string[] } {
+    const count = { refused: 0, givenByTheLand: 0, givenLater: 0 };
+    const wrong: string[] = [];
+    const fromLand = givenOnlyByTheLand(draft);
+    const whenItOpens = playedLevels(draft);
+    const lockOf = ({ key, choice }: { key: string; choice: Choice }, locked: string): Lock => {
+      if (fromLand.has(locked)) {
+        return 'givenByTheLand';
+      }
+      const isGivenThen = whenItOpens(key).some(
+        ({ entry: { id }, sources }) =>
+          id === locked &&
+          sources.some(({ from, role }) => role && role !== 'spellbook' && from !== key && from !== landFeature),
+      );
+      return isGivenThen || changesOf(choice).length > 0 ? 'refused' : 'givenLater';
+    };
     const requests = [
       ...['class', 'background', 'species', 'spells'].map((step) => ({ workflow: 'create', step })),
       ...['features', 'spells'].map((step) => ({ workflow: 'level-up', step })),
     ];
     for (const request of requests) {
       const { workflow } = request;
-      const { states = {} } = server.call('dnd-2024', 'options', { ...request, character: draft }) as StepOptions;
-      for (const [key, { limits = [] }] of Object.entries(states)) {
+      const { choices = [], states = {} } = server.call('dnd-2024', 'options', {
+        ...request,
+        character: draft,
+      }) as StepOptions;
+      for (const offered of choices) {
+        const { key } = offered;
+        const limits = states[key]?.limits ?? [];
         for (const locked of limits.filter(({ max }) => max === 0).flatMap((limit) => limit.options)) {
           const picked = { ...draft, choices: { ...draft.choices, [key]: { entries: [locked] } } };
-          locks += 1;
-          if (!codesOf(picked, key, request).includes('not-allowed')) {
-            open.push(`${workflow} ${draft.level} ${key} ${locked}`);
+          const expected = lockOf(offered, locked);
+          count[expected] += 1;
+          if (codesOf(picked, key, request).includes('not-allowed') !== (expected === 'refused')) {
+            wrong.push(`${workflow} ${draft.level} ${key} ${locked} is not ${expected}`);
           }
         }
       }
     }
-    return { locks, open };
+    return { ...count, wrong };
   }
 
-  it('only lock what validateStep refuses', () => {
+  it('only lock what validateStep refuses, except the spells of a land and those that come after the choice', () => {
     const characters = [
       ...[...highest, ...highest.map(asTiefling)].flatMap((draft) =>
         [1, 3, 5, 11, 20].map((level) => ({ ...draft, level })),
@@ -463,9 +591,11 @@ describe('the locks of finished characters', () => {
       ...snapshots.map((snapshot) => snapshot.character),
     ];
 
-    const results = characters.map(refusedByLocks);
+    const results = characters.map(checkedLocks);
 
-    expect(results.flatMap(({ open }) => open)).toEqual([]);
-    expect(results.reduce((total, { locks }) => total + locks, 0)).toBeGreaterThan(0);
+    expect(results.flatMap(({ wrong }) => wrong)).toEqual([]);
+    for (const lock of ['refused', 'givenByTheLand', 'givenLater'] as const) {
+      expect(sum(results.map((found) => found[lock])), lock).toBeGreaterThan(0);
+    }
   }, 60_000);
 });

@@ -110,7 +110,7 @@ function ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet }: Rule
     description: text,
     ...(shown.length > 0 ? { rolls: shown } : {}),
     ...(resource && resources[resource] ? { resource } : {}),
-    entry: entry.id,
+    entry: rule.feature && sheet.entries.some((found) => found.entry.id === rule.feature) ? rule.feature : entry.id,
   };
 }
 

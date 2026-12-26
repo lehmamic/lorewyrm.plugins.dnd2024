@@ -193,7 +193,7 @@ describe('the book of the built SRD pack', () => {
       background: 4,
       class: 12,
       feat: 19,
-      feature: 234,
+      feature: 267,
       'magic-item': 258,
       monster: 329,
       rule: 163,
@@ -205,9 +205,12 @@ describe('the book of the built SRD pack', () => {
 
   it.each(['en', 'de'])('holds the text of every entry in %s', (locale) => {
     const book = sections.map(({ text }) => withoutLinksAndLevels(text[locale] ?? '')).join('\n\n');
-    const missing = described.filter(
-      ({ description }) => !description?.[locale] || !book.includes(withoutLinksAndLevels(description[locale])),
-    );
+    const partsOf = ({ data }: (typeof described)[number], text: string) =>
+      data && 'species' in data ? text.split('\n\n') : [text];
+    const missing = described.filter((entry) => {
+      const text = entry.description?.[locale];
+      return !text || !partsOf(entry, text).every((part) => book.includes(withoutLinksAndLevels(part)));
+    });
 
     expect(missing.map(({ id }) => id)).toEqual([]);
   });

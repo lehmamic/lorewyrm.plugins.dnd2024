@@ -68,17 +68,16 @@ export function ownedEntries(entries: readonly CharacterEntry[]): CharacterEntry
   return entries.flatMap((entry) => [entry, ...ownedEntries(entry.children ?? [])]);
 }
 
-function linkedChoices(entry: Entry): LinkedChoice[] {
+export function linkedChoices(entry: Entry): LinkedChoice[] {
   return (entry.data as { linkedChoices?: LinkedChoice[] } | undefined)?.linkedChoices ?? [];
 }
 
 function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
   const linkedKeys = new Set<string>();
   let character = draft;
-  let traced = traceEntries(character, find);
 
-  for (let round = 0; round < linkRounds; round++) {
-    const links = traced.flatMap(({ entry }) =>
+  const applyLinks = (entries: readonly (Entry | null)[]): 'unchanged' | 'changed' => {
+    const links = entries.flatMap((entry) =>
       entry
         ? linkedChoices(entry).map(({ choice, sameAs }) => ({
             key: choiceKey(entry.id, choice),
@@ -87,14 +86,11 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
         : [],
     );
     const added = links.filter(({ key }) => !linkedKeys.has(key));
-    if (added.length === 0) {
-      break;
-    }
     for (const { key } of added) {
       linkedKeys.add(key);
     }
     if (added.every(({ key, selection }) => character.choices[key] === selection)) {
-      break;
+      return 'unchanged';
     }
     const choices = { ...character.choices };
     for (const { key, selection } of added) {
@@ -104,6 +100,16 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
       }
     }
     character = { ...character, choices };
+    return 'changed';
+  };
+
+  // Why: a trace is what costs the engine of the server most. The links of the own entries, such as a species, are known before it.
+  applyLinks(draft.entries.map(({ id }) => find(id)));
+  let traced = traceEntries(character, find);
+  for (let round = 0; round < linkRounds; round++) {
+    if (applyLinks(traced.map(({ entry }) => entry)) === 'unchanged') {
+      break;
+    }
     traced = traceEntries(character, find);
   }
 
@@ -187,11 +193,17 @@ export function holdersOf(entries: readonly ActiveEntry[], roles: readonly strin
   return found;
 }
 
-export function idsWithRole(entries: readonly ActiveEntry[], roles: readonly string[], exceptFrom?: string): string[] {
-  const isElsewhere = (from: string) => from !== exceptFrom;
-  return holdersOf(entries, roles)
-    .filter(({ froms }) => froms.some(isElsewhere))
-    .map(({ entry }) => entry.id);
+const fromsOfHolders = new WeakMap<readonly RoleHolder[], Map<string, string[]>>();
+
+export function fromsById(entries: readonly ActiveEntry[], roles: readonly string[]): ReadonlyMap<string, string[]> {
+  const found = holdersOf(entries, roles);
+  const froms = fromsOfHolders.get(found) ?? new Map(found.map(({ entry, froms }) => [entry.id, froms]));
+  fromsOfHolders.set(found, froms);
+  return froms;
+}
+
+export function idsWithRole(entries: readonly ActiveEntry[], roles: readonly string[]): string[] {
+  return holdersOf(entries, roles).map(({ entry }) => entry.id);
 }
 
 export function hasRole(entries: readonly ActiveEntry[], id: string, role: string): boolean {

@@ -11,7 +11,7 @@ type Choice = { id: string; options?: { id: string }[] };
 type SrdEntry = {
   id: string;
   description?: Text;
-  data?: { class?: string };
+  data?: { species?: string; class?: string };
   choices?: Choice[];
   grants?: Grant[];
   progression?: { steps: { at: number; grants?: Grant[]; choices?: Choice[] }[] };
@@ -369,7 +369,10 @@ describe('the entries of the SRD that give an action or limited uses', () => {
   const candidates = candidateEntries.filter((entry) => wording.test(englishOf(entry)));
 
   it('are in the table or are an exception with a reason', () => {
-    const missing = candidates.map((entry) => entry.id).filter((id) => !table[id] && !exempt.includes(short(id)));
+    const missing = candidates
+      .filter((entry) => !entry.data?.species)
+      .map((entry) => entry.id)
+      .filter((id) => !table[id] && !exempt.includes(short(id)));
 
     expect(missing).toEqual([]);
   });

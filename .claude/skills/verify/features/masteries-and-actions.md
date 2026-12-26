@@ -11,11 +11,11 @@ A player finds everything the character can do in one list, reads what each chos
 - `actions-uses` shows the limited actions of class and species with their uses.
 - `mastery-list` lists every chosen weapon among the features, also one that is not carried.
 - `mastery-change` swaps the weapons of a finished character and refuses what the rules do not allow.
-- `mastery-levels` tells several mastery choices apart by their level.
+- `mastery-levels` tells the later mastery choices apart by their level.
 
 ## How to get to it (user POV)
 
-- Sheet, tab `Actions`: the list of actions. Tab `Features`: `Weapon Masteries`.
+- Sheet, tab `Actions`: the list of actions. Tab `Features & Traits`: the text block `Weapon Masteries`.
 - `Change choices` on the sheet, or the offer after a Long Rest.
 
 ## Driving it with verify.mjs
@@ -80,7 +80,7 @@ shot swapped-german actions
 locale en
 ```
 
-- **All three swapped.** The text of the feature allows a fighter one change, the sheet does not count.
+- **All three swapped.** The text of the feature allows a fighter one change. The server does not count, and `change` does not either.
 
 ```steps
 change "Weapon Mastery" "Shortsword" "Warhammer" "Maul"
@@ -88,7 +88,7 @@ see "Shortsword (Vex):" "Warhammer (Push):" "Maul (Topple):"
 gone "Dagger (Nick)" "Greatsword (Graze)" "Longbow (Slow)"
 ```
 
-- **Level 4, a second choice.** The labels name their level, and a weapon of the first choice is refused in the second. Second Wind has 3 uses from level 4.
+- **Level 4, a second choice.** The second label names its level, and a weapon of the first choice is refused in the second. Second Wind has 3 uses from level 4.
 
 ```steps
 level-up
@@ -110,7 +110,7 @@ choose "Feat" "Ability Score Improvement"
 assign "Ability Scores" con=1 dex=1
 finish
 changeable
-answer "Weapon Mastery (Level 1) (dnd-2024:class:fighter#weapon-mastery-1): Shortsword, Warhammer, Maul" "Weapon Mastery (Level 4) (dnd-2024:class:fighter#weapon-mastery-4): Longsword"
+answer "Weapon Mastery (dnd-2024:class:fighter#weapon-mastery-1): Shortsword, Warhammer, Maul" "Weapon Mastery (Level 4) (dnd-2024:class:fighter#weapon-mastery-4): Longsword"
 refuses-change "Weapon Mastery (Level 4)" "Maul"
 change "Weapon Mastery (Level 4)" "Greataxe"
 see "Greataxe (Cleave):" /Second Wind 3\/3/

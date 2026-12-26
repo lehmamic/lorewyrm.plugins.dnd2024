@@ -24,7 +24,7 @@ const playedToLevel20: readonly Origin[] = [
 
 const ruleOptions = Object.fromEntries((pack.ruleOptions ?? []).map((option) => [option.id, option.default]));
 
-const { playLevels } = createAutoPlayer(packEntries, testHost());
+const { playLevels, playToLevel20 } = createAutoPlayer(packEntries, testHost());
 
 function workflowOf(kind: PluginWorkflow['kind']): PluginWorkflow {
   const workflow = pack.workflows?.find((candidate) => candidate.kind === kind);
@@ -62,6 +62,14 @@ function stepRequests(
     input: { workflow: workflow.id, step, character, ruleOptions, ...kept } satisfies StepRequest,
     expectsNoIssue: workflow === workflows.create,
   }));
+}
+
+function finishedRequests(name: string, character: CharacterDraft): EngineRequest[] {
+  const issues = stepRequests(name, workflows.create, character);
+  return [
+    ...issues,
+    ...issues.map((request) => ({ ...request, operation: 'options' as const, expectsNoIssue: false })),
+  ];
 }
 
 function sheetRequests(name: string, character: CharacterDraft): EngineRequest[] {
@@ -114,6 +122,9 @@ function* requestsOf(plan: AutoPlay): Generator<EngineRequest> {
       }
     }
     yield* laterRequests(name, level, before);
+    if (level.finished.level === 20) {
+      yield* finishedRequests(name, playToLevel20(plan).draft);
+    }
     before = level.finished;
   }
 }

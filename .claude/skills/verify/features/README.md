@@ -43,6 +43,7 @@ An H1, a paragraph about what the user gets, then exactly four sections: `Sub-fe
 | [Wear armor and attack](wear-armor.md) | armor class, attacks, Unarmed Strike and bonus strike, missing training, inactive features | `unarmed-strike.ts`, `worn-armor.ts`, `armor-rules.*`, `inventory.ts`, `expressions.ts`, `describe.ts`, `armor-texts.ts`, `stat-texts.ts`, `srd/entries/` armor and weapons |
 | [Bonuses from another value](bonuses-and-speeds.md) | bonuses on skills and on the damage of cantrips, climb and swim speeds | `value-rules.ts`, `choices.ts`, `stats.ts`, `expressions.ts`, `describe.ts`, `data.valueRules` in `srd/entries/feature.json`, section `senses` in `pack.json` |
 | [Weapon masteries and actions](masteries-and-actions.md) | the list of actions, ranges, marks, two-handed damage, uses, mastery texts, changing the weapons of a mastery | `actions.ts`, `ranges.ts`, `weapon-notes.ts`, `action-rules.*`, `entry-rolls.ts`, `unarmed-strike.ts`, `weapon-masteries.ts`, `resources.ts`, `choices.ts`, `describe.ts`, `actionGroups` and section `attacks` in `pack.json` |
+| [Features and traits](features-tab.md) | rows grouped by class, species and feats, uses, chosen picks, changes after a rest | `feature-groups.ts`, `choice-changes.ts`, `choices.ts`, `list-states.ts`, `resources.ts`, `action-rules.*`, `stats.ts`, `origins.ts`, `system.ts`, section `feats` in `pack.json`, `srd/entries/` features, classes and species |
 | [Prepare a fight](prepare-fight.md) | stat blocks, difficulty, dice of an entry | `read-statblock.ts`, `describe-statblock.ts`, `difficulty.ts`, `challenge-rating.ts`, `tables.ts`, `rolls.ts`, `expressions.ts`, `statblock-texts.ts`, `srd/entries/` monsters |
 | [Read the rules as a book](read-book.md) | chapters, text, entries in the text, links, German | `srd/book/`, `srd/entries/`, `tools/compendium/` |
 
@@ -54,4 +55,4 @@ Not mapped, and what covers it instead:
 - Options of a content pack: `npx lorewyrm pack check-options <pack> --plugin .`
 - The explanations of species options and languages: `src/species-options.test.ts` and `src/content-pack.test.ts`.
 - The actions of every class, subclass, species and feat: `src/actions.test.ts` and `src/action-table.test.ts`.
-- Theme, facets, print layout, rests, and `Change choices` for anything but weapon masteries and languages.
+- Theme, facets, print layout, rests, and `Change choices` for anything but weapon masteries, the choices of [Features and traits](features-tab.md), and languages.
