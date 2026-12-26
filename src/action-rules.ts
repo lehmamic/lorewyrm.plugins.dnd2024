@@ -31,6 +31,7 @@ export type ActionRule = {
   from?: number;
   option?: ChosenOption;
   anyArmor?: boolean;
+  partOf?: string;
 };
 
 export type EntryActions = { actions: readonly ActionRule[]; uses: readonly UsesRule[] };
@@ -76,7 +77,7 @@ function readAction(value: unknown): ActionRule[] {
   if (!isObject(value)) {
     return [];
   }
-  const { id, group, resource, strike, weaponProperty, from, anyArmor } = value;
+  const { id, group, resource, strike, weaponProperty, from, anyArmor, partOf } = value;
   const text = readText(value.text);
   const label = value.label === undefined ? undefined : readText(value.label, labelLimit);
   const option = value.option === undefined ? undefined : readOption(value.option);
@@ -90,6 +91,7 @@ function readAction(value: unknown): ActionRule[] {
     (weaponProperty === undefined || isText(weaponProperty)) &&
     (from === undefined || isWhole(from)) &&
     (anyArmor === undefined || typeof anyArmor === 'boolean') &&
+    (partOf === undefined || isText(partOf)) &&
     (value.option === undefined || option !== undefined);
   if (!isRead) {
     return [];
@@ -106,6 +108,7 @@ function readAction(value: unknown): ActionRule[] {
       ...(from === undefined ? {} : { from }),
       ...(option ? { option } : {}),
       ...(anyArmor ? { anyArmor } : {}),
+      ...(partOf ? { partOf } : {}),
     },
   ];
 }
@@ -114,7 +117,7 @@ function readStep(value: unknown): { at: number; amount: number }[] {
   return isObject(value) && isWhole(value.at) && isWhole(value.amount) ? [{ at: value.at, amount: value.amount }] : [];
 }
 
-function readMaximum(value: unknown): Maximum | undefined {
+export function readMaximum(value: unknown): Maximum | undefined {
   if (!isObject(value)) {
     return undefined;
   }
@@ -137,6 +140,23 @@ function readMaximum(value: unknown): Maximum | undefined {
       return Array.isArray(value.steps) ? { kind: 'steps', steps: value.steps.flatMap(readStep) } : undefined;
     default:
       return undefined;
+  }
+}
+
+export function maximumAmount(max: Maximum, { level, values }: Pick<CharacterSheet, 'level' | 'values'>): number {
+  switch (max.kind) {
+    case 'fixed':
+      return max.amount;
+    case 'value': {
+      const value = max.value === 'level' ? level : (values[max.value] ?? 0);
+      return Math.max(value * (max.times ?? 1), max.min ?? 0);
+    }
+    case 'steps':
+      return max.steps.filter((step) => step.at <= level).at(-1)?.amount ?? 0;
+    default: {
+      const unknown: never = max;
+      return unknown;
+    }
   }
 }
 

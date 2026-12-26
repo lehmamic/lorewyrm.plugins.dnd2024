@@ -19,17 +19,18 @@ import {
   d20State,
   damageExpression,
   formatModifier,
+  isDice,
   type RollContext,
   rollContext,
   weaponOf,
 } from './expressions';
 import { isItem } from './inventory';
-import { optionTexts } from './option-texts';
+import { optionTexts, weaponProperties } from './option-texts';
 import { camelCase, type CharacterSheet, isSaveProficient, skillId } from './stats';
 import { type Ability, abilityKeys, ruleEntryIds, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
 import { hasHalfProficiency } from './value-rules';
-import { weaponNotes } from './weapon-notes';
+import { attackNotes } from './weapon-notes';
 import { unmetConditions, untrainedArmor } from './worn-armor';
 
 type Describer = { host: HostApiV1; context: RollContext; texts: ReturnType<typeof textsFor> };
@@ -191,8 +192,43 @@ function unarmedStrikeRolls(sheet: CharacterSheet, describer: Describer): RollDe
   const attacks = unarmedAttacks(sheet).map((roll) => ({ ...describeRoll(roll, describer), label }));
   const { id, type, difficulty } = unarmedSave(sheet);
   const stat = `${texts.abilities.str.abbreviation} ${optionTexts(host.locale).or} ${texts.abilities.dex.abbreviation}`;
-  const save = { id, type, label, stat, difficulty, text: `${texts.difficultyClass} ${difficulty} ${stat}` };
+  const save = {
+    id,
+    type,
+    label: optionTexts(host.locale).grappleOrShove,
+    stat,
+    difficulty,
+    text: `${texts.difficultyClass} ${difficulty} ${stat}`,
+  };
   return [...attacks, save];
+}
+
+function withTwoHandedDamage(
+  described: RollDescription,
+  roll: Roll,
+  { entry }: ActiveEntry,
+  describer: Describer,
+): RollDescription {
+  const dice = entry.type === 'weapon' ? (entry.data as { versatileDice?: unknown } | undefined)?.versatileDice : undefined;
+  const first = roll.type === 'attack' ? roll.damage?.[0] : undefined;
+  const [oneHanded, ...further] = described.damage ?? [];
+  if (!isDice(dice) || !first || !oneHanded) {
+    return described;
+  }
+  const twoHanded = describeDamage({ ...first, dice }, describer, weaponOf(roll));
+  return {
+    ...described,
+    damage: [
+      oneHanded,
+      {
+        ...twoHanded,
+        id: `${oneHanded.id}-two-handed`,
+        label: describer.host.localize(weaponProperties['two-handed']),
+        alternative: true,
+      },
+      ...further,
+    ],
+  };
 }
 
 function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescription[] {
@@ -242,11 +278,10 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   for (const { active, sheet: ownSheet, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };
-    const hasMastery = active.sources.some(({ role }) => role === 'mastery');
-    const notes = entry.type === 'weapon' ? weaponNotes(entry, hasMastery, host) : '';
+    const notes = entry.type === 'weapon' ? attackNotes(sheet, active, host) : '';
     const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host);
     for (const { id, roll } of own) {
-      const described = describeRoll(roll, entryDescriber);
+      const described = withTwoHandedDamage(describeRoll(roll, entryDescriber), roll, active, entryDescriber);
       rolls.push({
         ...described,
         id,

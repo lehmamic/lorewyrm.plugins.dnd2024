@@ -6,11 +6,13 @@ import { armorTexts, conditionText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
 import { type EntryRolls, entryRolls, slugOf } from './entry-rolls';
 import { isInUse, isItem } from './inventory';
+import { spellRange, unarmedRange, weaponRange } from './ranges';
 import type { Resources } from './resources';
 import type { CharacterSheet } from './stats';
-import { ruleEntryIds } from './tables';
+import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
-import { chosenMastery, masteryTexts } from './weapon-masteries';
+import { chosenMastery } from './weapon-masteries';
+import { propertyNames } from './weapon-notes';
 import { unmetConditions } from './worn-armor';
 
 type Action = NonNullable<DerivedStats['actions']>[number];
@@ -23,6 +25,7 @@ const ranks = { weapon: 0, unarmed: 1, own: 2, spell: 3, general: 4 } as const;
 
 const actionLimit = 100;
 const rollLimit = 20;
+const markLimit = 5;
 const labelLimit = 300;
 
 const castingGroups: readonly (readonly [start: string, group: ActionGroupId])[] = [
@@ -57,23 +60,55 @@ function strikeRoll({ strike }: ActionRule, owner: ActiveEntry | undefined): str
   return undefined;
 }
 
+function strikeRolls(rules: readonly ActionRule[], owner?: ActiveEntry): string[] {
+  return rules.flatMap((rule) => strikeRoll(rule, owner) ?? []);
+}
+
+type Joined<T> = { found: T; parts: readonly ActionRule[] };
+
+function withParts<T extends { rule: ActionRule }>(listed: readonly T[], ownerOf: (found: T) => Entry): Joined<T>[] {
+  const targetOf = (part: T) =>
+    listed.find(
+      (found) => ownerOf(found).id === ownerOf(part).id && found.rule.id === part.rule.partOf && !found.rule.partOf,
+    );
+  return listed.flatMap((found) =>
+    targetOf(found)
+      ? []
+      : [{ found, parts: listed.filter((part) => targetOf(part) === found).map(({ rule }) => rule) }],
+  );
+}
+
+function marksOf(entry: Entry, parts: readonly ActionRule[]): NonNullable<Action['marks']> {
+  const marks = parts.map(({ label, text }) => ({ label: label ?? entry.name, description: text }));
+  return marks
+    .filter((mark, index) => marks.findIndex(({ label }) => label.en === mark.label.en) === index)
+    .slice(0, markLimit);
+}
+
 type RuleAction = {
+  sheet: CharacterSheet;
   entry: Entry;
   rule: ActionRule;
+  parts: readonly ActionRule[];
   resources: Resources;
   rolls: readonly string[];
   unmet: readonly WornCondition[];
 };
 
-function ruleAction({ entry, rule, resources, rolls, unmet }: RuleAction): Action {
+function ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet }: RuleAction): Action {
   const { group, resource, text } = rule;
+  const shown = [...new Set(rolls)].slice(0, rollLimit);
+  const isStrike = [rule, ...parts].some(({ strike }) => strike !== undefined);
+  const marks = marksOf(entry, parts);
   return {
     id: actionId(entry.id, rule.id),
     label: rule.label ?? entry.name,
     ...(group ? { group } : {}),
+    ...(isStrike ? { range: unarmedRange(sheet) } : {}),
     ...(unmet.length > 0 ? { properties: unavailable(unmet) } : {}),
+    ...(marks.length > 0 ? { marks } : {}),
     description: text,
-    ...(rolls.length > 0 ? { rolls: rolls.slice(0, rollLimit) } : {}),
+    ...(shown.length > 0 ? { rolls: shown } : {}),
     ...(resource && resources[resource] ? { resource } : {}),
     entry: entry.id,
   };
@@ -89,10 +124,16 @@ function entryAction({ entry }: ActiveEntry, rolls: EntryRolls['rolls'], group?:
   };
 }
 
-function weaponAction({ active, rolls }: EntryRolls): Listed {
+function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Listed {
   const mastery = chosenMastery(active);
-  const description = mastery ? masteryTexts[mastery] : undefined;
-  const action = { ...entryAction(active, rolls, 'action'), ...(description ? { description } : {}) };
+  const explained = mastery ? sheet.active.find(`${systemId}:rule:weapon-mastery-${mastery}`) : null;
+  const range = weaponRange(sheet, active.entry);
+  const action: Action = {
+    ...entryAction(active, rolls, 'action'),
+    ...(range ? { range } : {}),
+    properties: propertyNames(active.entry, explained ? undefined : mastery),
+    ...(explained ? { marks: [{ label: explained.name, entry: explained.id }] } : {}),
+  };
   return { action, rank: ranks.weapon };
 }
 
@@ -101,11 +142,13 @@ function isAttackSpell({ entry }: ActiveEntry): boolean {
   return types.includes('attack') || (types.includes('save') && types.includes('damage'));
 }
 
-function spellAction({ active, rolls }: EntryRolls): Listed {
+function spellAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Listed {
   const { level = 0, castingTime } = (active.entry.data ?? {}) as SpellData;
   const group =
     typeof castingTime === 'string' ? castingGroups.find(([start]) => castingTime.startsWith(start))?.[1] : undefined;
-  return { action: entryAction(active, rolls, group), rank: ranks.spell, spellLevel: level };
+  const range = spellRange(sheet, active);
+  const action = { ...entryAction(active, rolls, group), ...(range ? { range } : {}) };
+  return { action, rank: ranks.spell, spellLevel: level };
 }
 
 function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
@@ -116,16 +159,16 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
     unarmedRollIds.save,
     ...(isBonusStrikeAvailable(sheet) ? [unarmedRollIds.bonusAttack] : []),
   ];
-  const own = offered.map(({ active, rule }): Listed => {
+  const own = withParts(offered, ({ active }) => active.entry).map(({ found, parts }): Listed => {
+    const { active, rule } = found;
     const { entry } = active;
     const isFirst = !withRules.has(entry.id);
     withRules.add(entry.id);
     const ofEntry = isFirst && entry.type !== 'weapon' ? (rolled.get(entry.id)?.rolls ?? []) : [];
-    const strike = strikeRoll(rule, active);
-    const rolls = [...(strike ? [strike] : []), ...ofEntry.map(({ id }) => id)];
+    const rolls = [...strikeRolls([rule], active), ...ofEntry.map(({ id }) => id), ...strikeRolls(parts, active)];
     const isMarkedOnRoll = rolls.length > 0 && !rolls.some((id) => unmarked.includes(id));
     const unmet = isItem(entry) || rule.anyArmor || isMarkedOnRoll ? [] : unmetConditions(active, sheet.worn);
-    return { action: ruleAction({ entry, rule, resources, rolls, unmet }), rank: ranks.own };
+    return { action: ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet }), rank: ranks.own };
   });
   const others = [...rolled.values()].flatMap((found): Listed[] => {
     if (!isInUse(found.active)) {
@@ -133,13 +176,13 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
     }
     const { type, id } = found.active.entry;
     if (type === 'weapon') {
-      return [weaponAction(found)];
+      return [weaponAction(sheet, found)];
     }
     if (withRules.has(id)) {
       return [];
     }
     if (type === 'spell') {
-      return isAttackSpell(found.active) ? [spellAction(found)] : [];
+      return isAttackSpell(found.active) ? [spellAction(sheet, found)] : [];
     }
     return [{ action: entryAction(found.active, found.rolls), rank: ranks.own }];
   });
@@ -147,10 +190,13 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
 }
 
 function generalList(sheet: CharacterSheet, resources: Resources): Listed[] {
-  return generalActions(sheet).map(({ entry, rule }) => {
-    const strike = strikeRoll(rule, undefined);
-    const action = ruleAction({ entry, rule, resources, rolls: strike ? [strike] : [], unmet: [] });
-    return { action, rank: entry.id === ruleEntryIds.unarmedStrike ? ranks.unarmed : ranks.general };
+  return withParts(generalActions(sheet), ({ entry }) => entry).map(({ found: { entry, rule }, parts }) => {
+    const rolls = strikeRolls([rule, ...parts]);
+    const action = ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet: [] });
+    return {
+      action: rolls.length > 0 ? action : { ...action, general: true },
+      rank: entry.id === ruleEntryIds.unarmedStrike ? ranks.unarmed : ranks.general,
+    };
   });
 }
 

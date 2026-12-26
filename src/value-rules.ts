@@ -1,6 +1,16 @@
 import type { Entry, ValueGrant } from '@lorewyrm/plugin-api';
 
-import { type ChosenOption, isChosen, isObject, isText, isWhole, pickedIn, readOption } from './action-rules';
+import {
+  type ChosenOption,
+  isChosen,
+  isObject,
+  isText,
+  isWhole,
+  type Maximum,
+  pickedIn,
+  readMaximum,
+  readOption,
+} from './action-rules';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse } from './inventory';
 import type { CharacterSheet } from './stats';
@@ -12,13 +22,20 @@ type Movement = (typeof movementIds)[number];
 
 type DerivedAmount = { value: string; min?: number };
 
-type SpellSelection = { by: 'tags'; tags: readonly string[] } | { by: 'choice'; choice: string };
+type SpellSelection =
+  | { by: 'tags'; tags: readonly string[] }
+  | { by: 'choice'; choice: string }
+  | { by: 'roll'; roll: 'attack' };
 
-export type ValueRule = { option?: ChosenOption } & (
+export type ReachSelection = { by: 'unarmed' } | { by: 'weapons'; properties?: readonly string[] };
+
+export type ValueRule = { option?: ChosenOption; from?: number } & (
   | { kind: 'bonus'; targets: readonly string[]; amount: DerivedAmount }
   | { kind: 'half-proficiency' }
   | { kind: 'spell-damage'; spells: SpellSelection; amount: DerivedAmount }
   | { kind: 'speed'; movements: readonly Movement[] }
+  | { kind: 'spell-range'; spells: SpellSelection; feet: Maximum; minRangeFeet?: number }
+  | { kind: 'reach'; attacks: ReachSelection; feet: Maximum; during?: 'own-turn' }
 );
 
 export type ActiveValueRule = { rule: ValueRule; source: ActiveEntry };
@@ -52,6 +69,27 @@ function readSpells(value: unknown): SpellSelection | undefined {
     }
     case 'choice':
       return isText(value.choice) ? { by: 'choice', choice: value.choice } : undefined;
+    case 'roll':
+      return value.roll === 'attack' ? { by: 'roll', roll: 'attack' } : undefined;
+    default:
+      return undefined;
+  }
+}
+
+function readReach(value: unknown): ReachSelection | undefined {
+  if (!isObject(value)) {
+    return undefined;
+  }
+  switch (value.by) {
+    case 'unarmed':
+      return { by: 'unarmed' };
+    case 'weapons': {
+      if (value.properties === undefined) {
+        return { by: 'weapons' };
+      }
+      const properties = listOf(value.properties, isText);
+      return properties ? { by: 'weapons', properties } : undefined;
+    }
     default:
       return undefined;
   }
@@ -62,10 +100,11 @@ function readRule(value: unknown): ValueRule[] {
     return [];
   }
   const option = value.option === undefined ? undefined : readOption(value.option);
-  if (value.option !== undefined && !option) {
+  const { from } = value;
+  if ((value.option !== undefined && !option) || (from !== undefined && !isWhole(from))) {
     return [];
   }
-  const chosen = option ? { option } : {};
+  const chosen = { ...(option ? { option } : {}), ...(from === undefined ? {} : { from }) };
   switch (value.kind) {
     case 'bonus': {
       const targets = listOf(value.targets, isTarget);
@@ -83,6 +122,24 @@ function readRule(value: unknown): ValueRule[] {
       const movements = listOf(value.movements, isMovement);
       return movements ? [{ kind: 'speed', movements, ...chosen }] : [];
     }
+    case 'spell-range': {
+      const spells = readSpells(value.spells);
+      const feet = readMaximum(value.feet);
+      const { minRangeFeet } = value;
+      if (!spells || !feet || (minRangeFeet !== undefined && !isWhole(minRangeFeet))) {
+        return [];
+      }
+      return [{ kind: 'spell-range', spells, feet, ...(minRangeFeet === undefined ? {} : { minRangeFeet }), ...chosen }];
+    }
+    case 'reach': {
+      const attacks = readReach(value.attacks);
+      const feet = readMaximum(value.feet);
+      const { during } = value;
+      if (!attacks || !feet || (during !== undefined && during !== 'own-turn')) {
+        return [];
+      }
+      return [{ kind: 'reach', attacks, feet, ...(during ? { during } : {}), ...chosen }];
+    }
     default:
       return [];
   }
@@ -96,7 +153,7 @@ export function valueRulesOf(entry: Entry): readonly ValueRule[] {
 export function activeValueRules(active: ActiveCharacter, entries: readonly ActiveEntry[]): ActiveValueRule[] {
   return entries.filter(isInUse).flatMap((source) =>
     valueRulesOf(source.entry)
-      .filter((rule) => isChosen(rule, source, { active }))
+      .filter((rule) => (rule.from ?? 1) <= active.level && isChosen(rule, source, { active }))
       .map((rule) => ({ rule, source })),
   );
 }
@@ -120,6 +177,26 @@ export function hasHalfProficiency(rules: readonly ActiveValueRule[]): boolean {
   return rules.some(({ rule }) => rule.kind === 'half-proficiency');
 }
 
+export function selectsSpell(
+  spells: SpellSelection,
+  spell: ActiveEntry,
+  source: ActiveEntry,
+  active: ActiveCharacter,
+): boolean {
+  switch (spells.by) {
+    case 'tags':
+      return spells.tags.every((tag) => spell.entry.tags?.includes(tag));
+    case 'choice':
+      return pickedIn(spells.choice, source, active).includes(spell.entry.id);
+    case 'roll':
+      return spell.entry.rolls?.some(({ type }) => type === spells.roll) ?? false;
+    default: {
+      const unknown: never = spells;
+      return unknown;
+    }
+  }
+}
+
 export function spellDamageBonus(
   { valueRules, active, level, values }: Pick<CharacterSheet, 'valueRules' | 'active' | 'level' | 'values'>,
   spell: ActiveEntry,
@@ -128,11 +205,7 @@ export function spellDamageBonus(
     if (rule.kind !== 'spell-damage') {
       return total;
     }
-    const { spells } = rule;
-    const isSelected =
-      spells.by === 'tags'
-        ? spells.tags.every((tag) => spell.entry.tags?.includes(tag))
-        : pickedIn(spells.choice, source, active).includes(spell.entry.id);
+    const isSelected = selectsSpell(rule.spells, spell, source, active);
     return isSelected ? total + (amountOf(rule.amount, { ...values, level }) ?? 0) : total;
   }, 0);
 }

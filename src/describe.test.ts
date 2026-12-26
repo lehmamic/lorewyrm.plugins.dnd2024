@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { Entry } from '@lorewyrm/plugin-api';
 
 import { describeRolls } from './describe';
+import { armored } from './test/armored';
 import { fighter, testHost, wizard } from './test/characters';
+import { packEntries } from './test/pack';
 
 describe('describeRolls', () => {
   it('describes a save without DC by its stat in German', () => {
@@ -49,9 +51,9 @@ describe('describeRolls', () => {
         testHost({ locale: 'de' }),
       ).find((roll) => roll.id === 'dagger-attack')?.notes;
 
-    expect(notesOf([])).toBe('Finesse, Leicht, Wurfwaffe (20/60 Fuß)');
+    expect(notesOf([])).toBe('5 Fuß oder 20/60 Fuß, Finesse, Leicht, Wurfwaffe');
     expect(notesOf([{ id: 'dnd-2024:weapon:dagger', as: 'mastery' }])).toBe(
-      'Finesse, Leicht, Wurfwaffe (20/60 Fuß), Einkerben',
+      '5 Fuß oder 20/60 Fuß, Finesse, Leicht, Wurfwaffe, Einkerben',
     );
   });
 
@@ -166,4 +168,100 @@ describe('describeRolls', () => {
       expect(attackOf(draft, 'longbow', [training])).toBe('1d20+3');
     });
   });
+});
+
+describe('damage with two hands', () => {
+  const rollsOf = (classId: string, weapon: string, level = 1, extra: Entry[] = []) =>
+    describeRolls(
+      { character: armored({ classId, level, abilities: { str: 16, dex: 16 }, weapons: [weapon] }) },
+      testHost({ extra }),
+    );
+  const damageOf = (classId: string, weapon: string, level = 1, extra: Entry[] = []) =>
+    rollsOf(classId, weapon, level, extra).find(({ id }) => id === `${weapon}-attack`)!.damage!;
+
+  it('stands as an alternative behind the damage with one hand', () => {
+    expect(damageOf('fighter', 'longsword')).toEqual([
+      { id: 'damage', type: 'damage', dice: '1d8+3', modifier: 3, damageType: 'slashing', text: '1d8+3 slashing' },
+      {
+        id: 'damage-two-handed',
+        type: 'damage',
+        label: 'Two-Handed',
+        alternative: true,
+        dice: '1d10+3',
+        modifier: 3,
+        damageType: 'slashing',
+        text: '1d10+3 slashing',
+      },
+    ]);
+  });
+
+  it('is there for every Versatile weapon of the SRD and no other', () => {
+    const weapons = packEntries.filter(({ type }) => type === 'weapon');
+    const wrong = weapons.filter(({ id, data }) => {
+      const slug = id.split(':')[2]!;
+      const { versatileDice } = data as { versatileDice?: string };
+      const [first, second, ...rest] = damageOf('fighter', slug);
+      const expected = versatileDice && `${versatileDice}+3`;
+      return rest.length > 0 || second?.dice !== expected || first?.alternative !== undefined;
+    });
+
+    expect(weapons.filter(({ data }) => (data as { versatileDice?: string }).versatileDice)).toHaveLength(7);
+    expect(wrong.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('uses the Martial Arts die of a monk when it is better', () => {
+    expect(damageOf('monk', 'quarterstaff', 5).map(({ dice }) => dice)).toEqual(['1d8+3', '1d8+3']);
+  });
+
+  it('replaces only the first of two damages', () => {
+    const brand: Entry = {
+      id: 'dnd-2024:weapon:glass-brand',
+      type: 'weapon',
+      name: { en: 'Glass Brand' },
+      data: { category: 'martial', properties: ['versatile'], versatileDice: '1d10' },
+      rolls: [
+        {
+          id: 'attack',
+          type: 'attack',
+          stat: 'str',
+          damage: [
+            { id: 'damage', type: 'damage', dice: '1d8', stat: 'str', damageType: 'slashing' },
+            { id: 'fire', type: 'damage', dice: '1d4', damageType: 'fire' },
+          ],
+        },
+      ],
+    };
+
+    const damage = damageOf('fighter', 'glass-brand', 1, [brand]);
+
+    expect(damage.map(({ id, dice, alternative }) => [id, dice, alternative])).toEqual([
+      ['damage', '1d8+3', undefined],
+      ['damage-two-handed', '1d10+3', true],
+      ['fire', '1d4', undefined],
+    ]);
+  });
+
+  it.each([{ versatileDice: 'd10' }, { versatileDice: 'a lot' }, { versatileDice: 10 }])(
+    'is left out when the dice are $versatileDice, and the attack stays',
+    ({ versatileDice }) => {
+      const withData = (data: object): Entry => ({
+        id: 'dnd-2024:weapon:glass-brand',
+        type: 'weapon',
+        name: { en: 'Glass Brand' },
+        data: { category: 'martial', ...data },
+        rolls: [
+          {
+            id: 'attack',
+            type: 'attack',
+            stat: 'str',
+            damage: [{ id: 'damage', type: 'damage', dice: '1d8', stat: 'str', damageType: 'slashing' }],
+          },
+        ],
+      });
+
+      expect(rollsOf('fighter', 'glass-brand', 1, [withData({ versatileDice })])).toEqual(
+        rollsOf('fighter', 'glass-brand', 1, [withData({})]),
+      );
+    },
+  );
 });

@@ -462,13 +462,19 @@ function createDriver(plugin, folder, state, unpictured) {
     return `used = ${JSON.stringify(used)}, conditions = ${JSON.stringify(active)}`;
   }
 
-  const diceOf = (roll) => (roll.circumstance?.tone === 'impossible' ? ['—'] : [roll.text, ...(roll.damage ?? []).map(({ text }) => text)]);
+  const damageText = ({ text, label, alternative }) => (alternative ? `or ${label}: ${text}` : text);
+  const diceOf = (roll) => (roll.circumstance?.tone === 'impossible' ? ['—'] : [roll.text, ...(roll.damage ?? []).map(damageText)]);
   const outcomeText = (roll) =>
     [
       diceOf(roll).join(', '),
       ...(roll.circumstance ? [`${roll.circumstance.label}: ${roll.circumstance.reason}`] : []),
     ].join(', ');
   const rollText = (roll) => `${roll.label ?? nameOf(roll.entry)}: ${outcomeText(roll)}`;
+
+  function markText({ label, entry, description }, locale) {
+    const explanation = entry ? (find(entry) ?? fail(`The mark ${text(label, locale)} names the entry ${entry}, which does not exist.`)).description : description;
+    return `* ${text(label, locale)}: ${text(explanation, locale)}`;
+  }
 
   function actionLine(action, { derived, rolls, locale }) {
     const own = (action.rolls ?? []).map((id) => rolls.find((roll) => roll.id === id) ?? fail(`${action.id} names the roll ${id}, which does not exist.`));
@@ -477,8 +483,15 @@ function createDriver(plugin, folder, state, unpictured) {
       ? [`${text(pack.values?.[action.resource]?.label, locale) || action.resource} ${max - (state.character.play?.used?.[action.resource] ?? 0)}/${max}`]
       : [];
     const properties = action.properties ? [text(action.properties, locale)] : own.flatMap(({ notes }) => notes ?? []);
-    const parts = [...(own.length > 0 ? [own.map(outcomeText).join('; ')] : []), ...properties, ...uses, ...(action.description ? [text(action.description, locale)] : [])];
-    return `- ${text(action.label, locale)}: ${parts.join(' | ')}`;
+    const parts = [
+      ...(own.length > 0 ? [own.map(outcomeText).join('; ')] : []),
+      ...(action.range ? [`Range ${text(action.range, locale)}`] : []),
+      ...properties,
+      ...uses,
+      ...(action.marks ?? []).map((mark) => markText(mark, locale)),
+      ...(action.description ? [text(action.description, locale)] : []),
+    ];
+    return `- ${text(action.label, locale)}${action.general ? ' (general)' : ''}: ${parts.join(' | ')}`;
   }
 
   function actionLines(found) {

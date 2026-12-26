@@ -4,9 +4,10 @@ A player finds everything the character can do in one list, reads what each chos
 
 ## Sub-features
 
-- `actions-weapons` lists each equipped weapon with its chosen mastery and the explanation.
-- `actions-unarmed` lists the Unarmed Strike with attack, damage, Grapple and Shove.
-- `actions-general` lists the actions of the rules under their group.
+- `actions-weapons` lists each equipped weapon with its range, its properties, its chosen mastery as a mark, and the two-handed damage of a Versatile weapon.
+- `actions-unarmed` lists one Unarmed Strike with attack, damage, the save against Grapple or Shove, and both as marks, also without a weapon.
+- `actions-general` lists the actions of the rules under their group, marked as general.
+- `actions-ranges` shows the range of spells, longer with Eldritch Spear and Potent Spellcasting.
 - `actions-uses` shows the limited actions of class and species with their uses.
 - `mastery-list` lists every chosen weapon among the features, also one that is not carried.
 - `mastery-change` swaps the weapons of a finished character and refuses what the rules do not allow.
@@ -19,9 +20,9 @@ A player finds everything the character can do in one list, reads what each chos
 
 ## Driving it with verify.mjs
 
-Preconditions: launched. The first block builds a level 1 dwarf fighter with Strength 17.
+Preconditions: launched. The first block builds a level 1 dwarf fighter with Strength 17. In the lines of the sheet, `Range` is the range of the action, `*` starts a mark, and `(general)` follows a general action.
 
-- **The actions of level 1.** Attacks are 3 for Strength + 2 = +5. The Unarmed Strike does 1 + 3 = 4, its DC is 8 + 3 + 2 = 13. The Flail is carried with Sap, the Longbow is not carried and only listed.
+- **The actions of level 1.** Attacks are 3 for Strength + 2 = +5. The Unarmed Strike does 1 + 3 = 4, its DC is 8 + 3 + 2 = 13. The Flail is carried with Sap, the Longbow is not carried and only listed. The Flail has no property and says what it is.
 
 ```steps
 create
@@ -45,10 +46,11 @@ goto equipment
 choose "class:fighter#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
 finish
-see "- Greatsword: 1d20+5, 2d6+3 slashing | Heavy, Two-Handed, Graze | If your attack roll with the weapon misses"
-see "- Flail: 1d20+5, 1d8+3 bludgeoning | Sap | A creature you hit with the weapon has Disadvantage"
-see "- Unarmed Strike: 1d20+5, 4 bludgeoning" "- Grapple: DC 13 STR or DEX" "- Shove: DC 13 STR or DEX"
-see "- Dash: " "- Dodge: " "- Utilize: " /### Reaction\n- Opportunity Attack: /
+see "- Greatsword: 1d20+5, 2d6+3 slashing | Range 5 ft. | Heavy, Two-Handed | * Weapon Mastery: Graze: "
+see "- Flail: 1d20+5, 1d8+3 bludgeoning | Range 5 ft. | Martial weapon | * Weapon Mastery: Sap: "
+see "- Unarmed Strike: 1d20+5, 4 bludgeoning; DC 13 STR or DEX | Range 5 ft. | * Grapple: " "| * Shove: "
+gone "- Grapple: " "- Shove: "
+see "- Dash (general): " "- Dodge (general): " "- Utilize (general): " /### Reaction\n- Opportunity Attack \(general\): /
 see /### Bonus Action[^#]*- Second Wind: Second Wind 2\/2 \|/ /### Bonus Action[^#]*- Stonecunning: Stonecunning 2\/2 \|/
 see "Weapon Masteries: Greatsword (Graze):" /Longbow \(Slow\): When you hit a creature/
 gone "bonus-action" "(Nick)"
@@ -66,14 +68,14 @@ refuses-change "Weapon Mastery" "Flail" "Greatsword"
 refuses-change "Fighting Style" "Archery"
 add "Dagger"
 equip "Dagger"
-see /- Dagger: 1d20\+5, 1d4\+3 piercing \| Finesse, Light, Thrown \(20\/60 ft\.\)\n/
-gone "You can make the extra attack of the Light property"
+see /- Dagger: 1d20\+5, 1d4\+3 piercing \| Range 5 ft\. or 20\/60 ft\. \| Finesse, Light, Thrown\n/
+gone "* Weapon Mastery: Nick"
 change "Weapon Mastery" "Dagger" "Greatsword" "Longbow"
-see /- Dagger: 1d20\+5, 1d4\+3 piercing \| [^|]*Nick \| You can make the extra attack of the Light property/
+see /- Dagger: 1d20\+5, 1d4\+3 piercing \| Range 5 ft\. or 20\/60 ft\. \| Finesse, Light, Thrown \| \* Weapon Mastery: Nick: /
 see /### Bonus Action[^#]*Light/ "Dagger (Nick):"
-gone "Flail (Sap)" "- Flail: 1d20+5, 1d8+3 bludgeoning | Sap"
+gone "Flail (Sap)" "* Weapon Mastery: Sap: "
 locale de
-see "Dolch (Einkerben):" "### Bonusaktion" "- Waffenloser Angriff: 1d20+5, 4 Wucht"
+see "Dolch (Einkerben):" "### Bonusaktion" "- Waffenloser Angriff: 1d20+5, 4 Wucht" "Range 5 Fuß oder 20/60 Fuß" "* Waffenmeisterung: Einkerben: " "* Packen: "
 shot swapped-german actions
 locale en
 ```
@@ -116,9 +118,38 @@ gone "Longsword (Sap)"
 shot level-4 actions features
 ```
 
+- **Two hands, a warlock and a druid, no weapon.** A longsword does 1d8 + 3, with two hands 1d10 + 3. Eldritch Spear adds 30 ft. per Warlock level to Eldritch Blast: 120 + 150 = 270. Potent Spellcasting adds 300 ft. to a Druid cantrip from level 15: 60 + 300 = 360.
+
+```steps
+add "Longsword"
+equip "Longsword"
+see /- Longsword: 1d20\+5, 1d8\+3 slashing, or Two-Handed: 1d10\+3 slashing \| Range 5 ft\. \| Versatile\n/
+create 5
+goto class
+select "Warlock"
+goto spells
+choose "class:warlock#cantrips-1" "Eldritch Blast" "Poison Spray"
+goto class
+choose "class:warlock#eldritch-invocations-2" "Eldritch Spear"
+goto spells
+choose "feature:warlock-eldritch-spear#cantrip" "Eldritch Blast"
+see "Range 270 ft." "Range 30 ft." "- Unarmed Strike: "
+shot warlock actions
+create 15
+goto class
+select "Druid"
+choose "Elemental Fury" "Potent Spellcasting"
+goto spells
+choose "class:druid#cantrips-1" "Starry Wisp" "Produce Flame"
+see "Range 360 ft." "Range Self" "- Unarmed Strike: "
+locale de
+see "Range 360 Fuß" "Range Selbst"
+locale en
+```
+
 ## Gotchas
 
 - `change` takes all weapons of the choice, not only the new one.
 - Only a choice that the app offers to change is accepted, and only on a finished character.
 - A new item of a weapon keeps the mastery of the weapon, but the action is there only while it is equipped.
-- Not driven: barbarian, paladin, ranger and rogue, species options, a mastery of a content pack, and the printed sheet.
+- Not driven: barbarian, paladin, monk, ranger and rogue, species options, a mastery of a content pack, and the printed sheet.

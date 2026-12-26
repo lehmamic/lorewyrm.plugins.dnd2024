@@ -103,7 +103,7 @@ The plugin also knows some things by name:
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
 | Feature picks with the tag `eldritch-invocation` | The SRD invocations that need a cantrip the character does not have are not offered |
 
-### Bonuses from another value
+### Bonuses, ranges, and reach
 
 `data.valueRules` of an entry holds what depends on another value of the character and always applies. An effect that applies only in play, such as after an activation, stays text. The rules count while the entry is in use: armor, weapons, and magic items have to be equipped. The plugin does not know any of these rules by the id of an entry, so an entry of a content pack works the same way.
 
@@ -113,8 +113,12 @@ The plugin also knows some things by name:
 | `half-proficiency` | | Half the Proficiency Bonus, rounded down, on skills without proficiency. It counts once |
 | `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
 | `speed` | `movements` | The `climb`, `swim`, `fly`, or `burrow` speed equals the Speed. A higher speed stays |
+| `spell-range` | `spells`, `feet`, `minRangeFeet` | Adds the feet to the range of these spells. With `minRangeFeet`, only to spells whose range is at least this long. A spell without `rangeFeet`, such as a Touch or Self spell, never changes |
+| `reach` | `attacks`, `feet`, `during` | Adds the feet to the reach. `attacks` is `{ "by": "unarmed" }` for the Unarmed Strike, or `{ "by": "weapons", "properties" }` for the melee weapons with any of these properties, without `properties` for every melee weapon. With `during: "own-turn"`, the action shows both distances |
 
-`amount` is `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. The plugin ignores a rule that it cannot read.
+`spells` can also be `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
+
+`amount` is `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. The plugin ignores a rule that it cannot read.
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
@@ -141,7 +145,9 @@ The plugin derives texts only for choices on the species entry itself, in `choic
 
 ### Actions and uses
 
-The tab "Actions" lists the equipped weapons, the Unarmed Strike, the actions of class, species, and feats, the attack spells, and the general actions such as Dash or the Opportunity Attack. `action-rules.json` holds the actions and uses of the SRD by entry id. The SRD entries do not repeat them, so a content pack that replaces an entry does not lose them. The keys of the type `rule` are the general actions, which every character has. The texts of the actions and of the weapon masteries are written for this plugin from the SRD 5.2.1, in one or two sentences. They are not SRD text.
+The tab "Actions" lists the equipped weapons, the Unarmed Strike, the actions of class, species, and feats, the attack spells, and the general actions such as Dash or the Opportunity Attack. A general action without a roll is marked as `general`. Weapons, spells, and strikes have a range. `action-rules.json` holds the actions and uses of the SRD by entry id. The SRD entries do not repeat them, so a content pack that replaces an entry does not lose them. The keys of the type `rule` are the general actions, which every character has. The texts of the actions, and those of the weapon masteries in the list under "Features", are written for this plugin from the SRD 5.2.1, in one or two sentences. They are not SRD text.
+
+The properties of a weapon action are only their names. Its range is a field of its own, and a Versatile weapon has its two-handed damage as an alternative of its attack. A chosen mastery is a mark of the action that points to the entry `dnd-2024:rule:weapon-mastery-<slug>`, where `<slug>` is `data.mastery` of the weapon. The SRD pack has the eight entries with the SRD text. A content pack with a mastery of its own brings an entry of the type `rule` with such an id. Its name is the label of the mark. Without the entry there is no mark, and the properties name the mastery.
 
 An entry of a content pack can bring its own `data.actions` and `data.uses`. Each replaces what the table says for that id. An empty list removes it. The plugin does not read them from a stat block, whose `data.actions` are its own.
 
@@ -152,6 +158,7 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `group` | `action`, `bonus-action`, or `reaction`. Without it, the action is under "Other" |
 | `resource` | The resource whose uses the action spends, from `data.uses` or from a grant |
 | `strike` | `attack` or `save`: the action shows this roll of the Unarmed Strike |
+| `partOf` | The id of another action of the same entry. This action is not listed: it is a mark of that action, with its label and text, and its strike roll is one of its rolls. Without that action it is listed on its own. Grapple and Shove are parts of the Unarmed Strike |
 | `weaponProperty` | Only for the general actions: the action is there while a weapon with this property is equipped |
 | `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
@@ -196,6 +203,10 @@ A content pack also follows these conventions:
 - `level` in `progression` and `prerequisites` is the level in the class in an entry of the type `class` and in every entry with `data.class`, and the character level everywhere else.
 - An entry without `data.armorRules` takes the rules of `armor-rules.json` for its id.
 - An entry without `data.actions` or `data.uses` takes those of `action-rules.json` for its id.
+- A weapon says `melee` or `ranged` in its tags. A melee weapon reaches 5 ft., with the property `reach` 10 ft. `data.range` is its normal and long range.
+- A spell has `data.rangeFeet` when its range is a distance. Without it, the action shows `data.range`.
+- A spell or feature of a pack that changes a range or the reach brings `data.valueRules`, see "Bonuses, ranges, and reach".
+- A weapon with a mastery that the SRD does not have needs the entry `dnd-2024:rule:weapon-mastery-<slug>`, see "Actions and uses".
 
 ### Known spells
 

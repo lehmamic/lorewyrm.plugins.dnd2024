@@ -1941,6 +1941,7 @@
       },
       {
         "id": "grapple",
+        "partOf": "strike",
         "label": {
           "en": "Grapple",
           "de": "Packen"
@@ -1954,6 +1955,7 @@
       },
       {
         "id": "shove",
+        "partOf": "strike",
         "label": {
           "en": "Shove",
           "de": "Stoßen"

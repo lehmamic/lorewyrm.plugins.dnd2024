@@ -20,6 +20,17 @@
   lang: de
   reason: These rows of the class tables are choices of the class, not features.
 - check: list
+  pattern: 'dnd-2024:rule:weapon-mastery-.+'
+  reason: The entries of the mastery properties are named for the marks of weapons. No name list has these names.
+- check: name
+  pattern: 'dnd-2024:rule:weapon-mastery-.+'
+  lang: en
+  reason: The names of the entries start with Weapon Mastery, the headings of the PDF do not. The book check compares their texts.
+- check: name
+  pattern: 'dnd-2024:rule:weapon-mastery-.+'
+  lang: de
+  reason: The names of the entries start with Waffenmeisterung, the headings of the PDF do not. The book check compares their texts.
+- check: list
   name: items/Ammunition
   reason: A heading above the kinds of ammunition, which have their own entries.
 - check: list
