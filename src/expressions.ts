@@ -53,8 +53,16 @@ export function rollContext(character: CharacterDraft | undefined, options: Roll
   return { sheet: character ? buildSheet(character, host) : undefined, options: options ?? {} };
 }
 
+function matchDice(expression: string) {
+  return dicePattern.exec(expression.replace(/\s+/g, ''));
+}
+
+export function isDice(value: unknown): value is string {
+  return typeof value === 'string' && matchDice(value) !== null;
+}
+
 export function parseDice(expression: string) {
-  const match = dicePattern.exec(expression.replace(/\s+/g, ''));
+  const match = matchDice(expression);
   if (!match) {
     throw new Error(`Invalid dice expression: ${expression}`);
   }

@@ -278,7 +278,7 @@ describe('weapons and spells', () => {
 
     expect(actions.slice(0, 2)).toEqual([
       expect.objectContaining({ id: 'dagger', group: 'action', rolls: ['dagger-attack'] }),
-      expect.objectContaining({ id: 'unarmed-strike-strike', rolls: ['unarmed-strike'] }),
+      expect.objectContaining({ id: 'unarmed-strike-strike', rolls: ['unarmed-strike', 'unarmed-strike-save'] }),
     ]);
     expect(actions.find(({ id }) => id === 'fire-bolt')).toMatchObject({
       group: 'action',
@@ -363,9 +363,7 @@ describe('the actions of the SRD', () => {
     expect(rest).toEqual(
       [...inAction.split(' ').map((slug) => `${slug} action`), 'opportunity-attacks reaction'].sort(),
     );
-    expect(without.filter((found) => found.startsWith('unarmed-strike'))).toEqual(
-      Array.from({ length: 3 }, () => 'unarmed-strike action'),
-    );
+    expect(without.filter((found) => found.startsWith('unarmed-strike'))).toEqual(['unarmed-strike action']);
     expect(general(['dagger'])).toContain('attack bonus-action');
   });
 
@@ -492,6 +490,187 @@ describe('the actions of every SRD character', () => {
           ...(action.entry && !entryIds.has(action.entry) ? [action.entry] : []),
         ]),
       ];
+    });
+
+    expect([...new Set(problems)]).toEqual([]);
+  }, 30_000);
+});
+
+const label = (en: string, de: string) => ({ en, de });
+
+describe('the general actions', () => {
+  it('are marked as general when they have no roll, and nothing else is', () => {
+    const draft = armored({ classId: 'fighter', level: 5, weapons: ['dagger'] });
+    const { actions } = derived({ ...draft, entries: [...draft.entries, { id: 'dnd-2024:spell:fire-bolt' }] });
+    const general = actions.filter((action) => action.general).map((action) => action.label.en);
+
+    expect(general.sort()).toEqual(
+      [
+        ...['Attack', 'Dash', 'Disengage', 'Dodge', 'Help', 'Hide', 'Influence', 'Magic', 'Ready', 'Search'],
+        ...['Study', 'Utilize', 'Opportunity Attack', 'Extra Attack (Light)'],
+      ].sort(),
+    );
+    expect(actions.filter((action) => action.general).every((action) => !action.rolls)).toBe(true);
+  });
+});
+
+describe('the Unarmed Strike', () => {
+  it('is one action with the attack and the save, and explains Grapple and Shove', () => {
+    const { actions, rolls } = derived(armored({ classId: 'fighter' }));
+    const strikes = actions.filter(({ entry }) => entry === 'dnd-2024:rule:unarmed-strike');
+
+    expect(actions[0]).toBe(strikes[0]);
+    expect(strikes).toHaveLength(1);
+    expect(strikes[0]).toMatchObject({
+      group: 'action',
+      range: label('5 ft.', '5 Fuß'),
+      rolls: ['unarmed-strike', 'unarmed-strike-save'],
+      marks: [
+        { label: label('Grapple', 'Packen'), description: { en: expect.stringContaining('Grappled') } },
+        { label: label('Shove', 'Stoßen'), description: { en: expect.stringContaining('Prone') } },
+      ],
+    });
+    expect(strikes[0]!.general).toBeUndefined();
+    expect(rolls.find(({ id }) => id === 'unarmed-strike-save')!.label).toBe('Grapple or Shove');
+  });
+
+  it('stands after the weapons', () => {
+    const { actions } = derived(armored({ classId: 'fighter', weapons: ['mace'] }));
+
+    expect(actions.slice(0, 2).map(({ id }) => id)).toEqual(['mace', 'unarmed-strike-strike']);
+  });
+
+  it.each([
+    { wear: [], isUnavailable: false },
+    { wear: ['leather'], isUnavailable: true },
+  ])('keeps the strike of the monk in its group and gives it a range, wearing $wear', ({ wear, isUnavailable }) => {
+    const { actions, rolls } = derived(armored({ classId: 'monk', wear }));
+    const strike = actions.find(({ rolls }) => rolls?.includes('bonus-unarmed-strike'))!;
+
+    expect(strike).toMatchObject({ group: 'bonus-action', range: label('5 ft.', '5 Fuß') });
+    expect(strike.general).toBeUndefined();
+    const { circumstance } = rolls.find(({ id }) => id === 'bonus-unarmed-strike')!;
+    expect(circumstance?.tone).toBe(isUnavailable ? 'impossible' : undefined);
+  });
+
+  it('lists a part on its own when the action it names is missing', () => {
+    const entry = invented('glass-trip', {
+      actions: [{ id: 'trip', partOf: 'gone', strike: 'save', text: text('Trip.') }],
+    });
+
+    const { action } = withEntries({ classId: 'fighter' }, [entry]);
+
+    expect(action('glass-trip-trip')).toMatchObject({ rolls: ['unarmed-strike-save'], range: label('5 ft.', '5 Fuß') });
+  });
+
+  it('takes at most five marks and no mark twice', () => {
+    const parts = Array.from({ length: 7 }, (_, index) => ({
+      id: `part-${index}`,
+      partOf: 'main',
+      label: text(`Part ${Math.max(0, index - 1)}`),
+      strike: 'save',
+      text: text('Part.'),
+    }));
+    const entry = invented('glass-many', { actions: [{ id: 'main', text: text('Main.') }, ...parts] });
+
+    const { actions, action } = withEntries({ classId: 'fighter' }, [entry]);
+
+    expect(actions.filter((found) => found.entry === entry.id)).toHaveLength(1);
+    expect(action('glass-many-main')!.rolls).toEqual(['unarmed-strike-save']);
+    expect(action('glass-many-main')!.marks!.map((mark) => mark.label.en)).toEqual(
+      [0, 1, 2, 3, 4].map((index) => `Part ${index}`),
+    );
+  });
+});
+
+describe('the action of a weapon', () => {
+  const carrying = (weapon: string, mastered: boolean, extra: Entry[] = []) => {
+    const draft = armored({ classId: 'fighter' });
+    const mastery = mastered ? [{ id: weapon, as: 'mastery' }] : [];
+    const entries = [...draft.entries, { id: weapon, as: 'equipped' }, ...mastery];
+    return derived({ ...draft, entries }, extra).actions[0]!;
+  };
+
+  it('marks a chosen mastery with its entry and names it nowhere else', () => {
+    const action = carrying('dnd-2024:weapon:mace', true);
+
+    expect(action.marks).toEqual([
+      { label: label('Weapon Mastery: Sap', 'Waffenmeisterung: Auslaugen'), entry: 'dnd-2024:rule:weapon-mastery-sap' },
+    ]);
+    expect(action.properties).toEqual(label('Simple weapon', 'Einfache Waffe'));
+    expect(action.description).toBeUndefined();
+    expect(action.range).toEqual(label('5 ft.', '5 Fuß'));
+  });
+
+  it('has no mark without the choice', () => {
+    expect(carrying('dnd-2024:weapon:mace', false).marks).toBeUndefined();
+  });
+
+  it('names the properties without distance and die', () => {
+    expect(carrying('dnd-2024:weapon:trident', false).properties).toEqual(
+      label('Thrown, Versatile', 'Wurfwaffe, Vielseitig'),
+    );
+  });
+
+  it('names a mastery that no entry explains among the properties', () => {
+    const blade: Entry = {
+      id: 'dnd-2024:weapon:glass-blade',
+      type: 'weapon',
+      name: text('Glass Blade'),
+      tags: ['melee'],
+      data: { category: 'martial', properties: ['light'], mastery: 'glimmer' },
+      rolls: [{ id: 'attack', type: 'attack', stat: 'str' }],
+    };
+
+    const action = carrying(blade.id, true, [blade]);
+
+    expect(action.marks).toBeUndefined();
+    expect(action.properties).toEqual(label('Light, glimmer', 'Leicht, glimmer'));
+  });
+
+  it.each([
+    { category: 'martial', en: 'Martial weapon' },
+    { category: 'glass', en: 'Weapon' },
+  ])('says what a $category weapon without properties is', ({ category, en }) => {
+    const club: Entry = {
+      id: 'dnd-2024:weapon:glass-club',
+      type: 'weapon',
+      name: text('Glass Club'),
+      data: { category },
+      rolls: [{ id: 'attack', type: 'attack', stat: 'str' }],
+    };
+
+    expect(carrying(club.id, false, [club]).properties!.en).toBe(en);
+  });
+});
+
+describe('what the app relies on for every class at level 20', () => {
+  const weapons = slugsOf('weapon');
+
+  it('gives each attack a range, keeps numbers and marks out of the properties, and gives weapons properties', () => {
+    const problems = highest.flatMap((character) => {
+      const armed = {
+        ...character,
+        entries: [...character.entries, ...weapons.flatMap((id) => [{ id, as: 'equipped' }, { id, as: 'mastery' }])],
+      };
+      const { actions, rolls } = derived(armed);
+      const attacks = new Set(
+        rolls.filter(({ type, damage }) => type === 'attack' || (type === 'save' && damage)).map(({ id }) => id),
+      );
+      const isWeapon = (entry?: string) => entry !== undefined && weapons.includes(entry);
+      return actions.flatMap((action) => {
+        const isBeastForm = action.entry?.startsWith('dnd-2024:monster:');
+        const isAttack = !isBeastForm && action.rolls?.some((id) => attacks.has(id));
+        const properties = action.properties?.en ?? '';
+        return [
+          ...(isAttack && !action.range ? [`${action.id} has no range`] : []),
+          ...(isAttack && /\d/.test(properties) ? [`${action.id}: ${properties}`] : []),
+          ...(isWeapon(action.entry) && !properties ? [`${action.id} has no properties`] : []),
+          ...(action.marks ?? [])
+            .filter(({ label }) => properties.includes(label.en))
+            .map(({ label }) => `${action.id} names ${label.en} twice`),
+        ];
+      });
     });
 
     expect([...new Set(problems)]).toEqual([]);

@@ -159,6 +159,35 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     entry('feature', { valueRules: [{ kind: 'speed', movements: ['walk'] }] }),
     '/data/valueRules/0/movements/0',
   ],
+  [
+    'spells by roll without the roll',
+    entry('feature', { valueRules: [{ kind: 'spell-range', spells: { by: 'roll' }, feet: { kind: 'fixed', amount: 5 } }] }),
+    '/data/valueRules/0/spells',
+  ],
+  [
+    'a spell range without its feet',
+    entry('feature', { valueRules: [{ kind: 'spell-range', spells: { by: 'roll', roll: 'attack' } }] }),
+    '/data/valueRules/0',
+  ],
+  [
+    'a reach of unknown attacks',
+    entry('feature', { valueRules: [{ kind: 'reach', attacks: { by: 'spells' }, feet: { kind: 'fixed', amount: 5 } }] }),
+    '/data/valueRules/0/attacks/by',
+  ],
+  [
+    'a reach on the turn of others',
+    entry('feature', {
+      valueRules: [
+        { kind: 'reach', attacks: { by: 'unarmed' }, feet: { kind: 'fixed', amount: 5 }, during: 'other-turn' },
+      ],
+    }),
+    '/data/valueRules/0/during',
+  ],
+  [
+    'a part of an action that is no id',
+    entry('feature', { actions: [{ id: 'use', text: { en: 'x' }, partOf: 1 }] }),
+    '/data/actions/0/partOf',
+  ],
   ['a repeatable entry that says yes', entry('feat', { repeatable: 'yes' }), '/data/repeatable'],
   [
     'a cantrip scaling without levels',
@@ -188,6 +217,21 @@ const invalid: [name: string, entry: Entry, path: string][] = [
 ];
 
 const valid: [name: string, entry: Entry][] = [
+  [
+    'a longer reach and a part of an action',
+    entry('feature', {
+      valueRules: [
+        {
+          kind: 'reach',
+          attacks: { by: 'weapons', properties: ['heavy'] },
+          feet: { kind: 'fixed', amount: 5 },
+          during: 'own-turn',
+          from: 3,
+        },
+      ],
+      actions: [{ id: 'use', text: { en: 'x' }, partOf: 'other' }],
+    }),
+  ],
   ['fields the plugin does not read', entry('class', { ...classData, glass: { any: 1 }, multiclass: { grants: 1 } })],
   ['unread fields of a choice rule', entry('feature', { choiceRules: [{ choice: 'a', change: 2, byLevel: 'x' }] })],
   ['an unknown role', entry('feature', undefined, { choices: [{ id: 'a', type: 'pick', grantAs: 'glass' }] })],
@@ -257,6 +301,21 @@ function packReads({ entryViews, facets, rarity }: PluginPack): RecordedRead[] {
 }
 
 const invented: Entry[] = [
+  entry(
+    'feature',
+    {
+      valueRules: [
+        {
+          kind: 'reach',
+          attacks: { by: 'weapons', properties: ['light'] },
+          feet: { kind: 'fixed', amount: 5 },
+          during: 'own-turn',
+          from: 1,
+        },
+      ],
+    },
+    { id: 'dnd-2024:feature:glass-reach' },
+  ),
   entry('feature', {
     choiceRules: [
       {
@@ -305,6 +364,9 @@ describe('the reads of the plugin', () => {
         'class data.multiclass.prerequisites.any',
         'feature data.choiceRules[].onlyIf.all[].any[].not.has',
         'feature data.armorRules[].weapons[].property',
+        'feature data.valueRules[].attacks.properties',
+        'feature data.valueRules[].during',
+        'feature data.valueRules[].minRangeFeet',
         'magic-item data.category',
         'magic-item data.properties',
         'monster data.saves.str',

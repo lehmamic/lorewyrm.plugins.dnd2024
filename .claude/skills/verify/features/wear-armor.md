@@ -51,8 +51,8 @@ finish
 value values.armorClass 16
 see /Spear: 1d20\+5, 1d6\+3 piercing/ /Guiding Bolt: 1d20\+2/
 gone "Armor Training" "Inactive Features"
-see /### Action[^#]*- Unarmed Strike: 1d20\+5, 1d6\+3 bludgeoning/ "- Grapple: DC 13 STR or DEX" "- Shove: DC 13 STR or DEX"
-see /### Bonus Action[^#]*: 1d20\+5, 1d6\+3 bludgeoning \| Make one Unarmed Strike while you are unarmed/
+see /### Action[^#]*- Unarmed Strike: 1d20\+5, 1d6\+3 bludgeoning/ "DC 13 STR or DEX | Range 5 ft. | * Grapple: " "| * Shove: "
+see /### Bonus Action[^#]*: 1d20\+5, 1d6\+3 bludgeoning \| Range 5 ft\. \| Make one Unarmed Strike while you are unarmed/
 gone "only without armor and shield"
 shot without-armor actions features inventory
 ```
@@ -71,8 +71,8 @@ see /Spear: 2d20kl1\+3, 1d6\+1 piercing/ "No training with Leather Armor" "No tr
 see "Inactive Features" /Martial Arts \(only without armor and shield\)/ /Unarmored Defense \(only without armor and shield\)/
 see "Guiding Bolt: —, Not possible: No training with Leather Armor"
 gone /Guiding Bolt: 1d20/
-see /- Unarmed Strike: 2d20kl1\+3, 2 bludgeoning/ "- Grapple: DC 11 STR or DEX" "- Shove: DC 11 STR or DEX"
-see /### Bonus Action[^#]*: —, Not possible: [^|]*only without armor and shield[^|]*\| Make one Unarmed Strike/
+see /- Unarmed Strike: 2d20kl1\+3, 2 bludgeoning/ "DC 11 STR or DEX | Range 5 ft. | * Grapple: " "| * Shove: "
+see /### Bonus Action[^#]*: —, Not possible: [^|]*only without armor and shield[^|]*\| Range 5 ft\. \| Make one Unarmed Strike/
 shot with-armor actions spells features inventory
 locale de
 see "Rüstungsklasse 14"

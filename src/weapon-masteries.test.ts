@@ -35,18 +35,29 @@ describe('weapon masteries', () => {
     }
   });
 
-  it('are named on the action of a chosen weapon and explained below', () => {
+  it.each(['en', 'de'] as const)('lead to an entry with a text in %s for every weapon of the SRD', (locale) => {
+    const used = new Set(inUse.map(({ data }) => (data as { mastery: string }).mastery));
+    const missing = [...used].filter((mastery) => {
+      const entry = packEntries.find(({ id }) => id === `dnd-2024:rule:weapon-mastery-${mastery}`);
+      return !entry?.name[locale] || !entry.description?.[locale];
+    });
+
+    expect(used.size).toBe(8);
+    expect(missing).toEqual([]);
+  });
+
+  it('mark the action of a chosen weapon', () => {
     const { actions, rolls } = carrying([dagger], [dagger]);
 
-    expect(actions[0]).toMatchObject({ id: 'dagger', description: masteryTexts.nick });
-    expect(actions[0]!.properties).toBeUndefined();
+    expect(actions[0]).toMatchObject({ id: 'dagger', marks: [{ entry: 'dnd-2024:rule:weapon-mastery-nick' }] });
+    expect(actions[0]!.properties!.en).toBe('Finesse, Light, Thrown');
     expect(rolls.find(({ id }) => id === 'dagger-attack')!.notes).toContain('Nick');
   });
 
   it('are left out without the choice', () => {
     const { actions, text, rolls } = carrying([dagger], []);
 
-    expect(actions[0]!.description).toBeUndefined();
+    expect(actions[0]!.marks).toBeUndefined();
     expect(rolls.find(({ id }) => id === 'dagger-attack')!.notes).not.toContain('Nick');
     expect(text).toBeUndefined();
   });

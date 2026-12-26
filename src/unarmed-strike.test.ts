@@ -62,7 +62,7 @@ describe('Unarmed Strike', () => {
     );
 
     expect(rolls.find(({ id }) => id === 'unarmed-strike-save')).toMatchObject({
-      label: 'Waffenloser Angriff',
+      label: 'Packen oder Stoßen',
       text: 'SG 13 STÄ oder GES',
     });
   });

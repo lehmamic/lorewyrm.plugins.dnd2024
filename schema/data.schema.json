@@ -387,7 +387,7 @@
     },
     "SpellSelection": {
       "type": "object",
-      "properties": { "by": { "enum": ["tags", "choice"] } },
+      "properties": { "by": { "enum": ["tags", "choice", "roll"] } },
       "required": ["by"],
       "allOf": [
         {
@@ -412,13 +412,41 @@
             },
             "required": ["choice"]
           }
+        },
+        {
+          "if": { "required": ["by"], "properties": { "by": { "const": "roll" } } },
+          "then": {
+            "properties": { "roll": { "description": "The spells with an attack roll.", "const": "attack" } },
+            "required": ["roll"]
+          }
+        }
+      ]
+    },
+    "ReachSelection": {
+      "type": "object",
+      "properties": { "by": { "enum": ["unarmed", "weapons"] } },
+      "required": ["by"],
+      "allOf": [
+        {
+          "if": { "required": ["by"], "properties": { "by": { "const": "weapons" } } },
+          "then": {
+            "properties": {
+              "properties": {
+                "description": "The melee weapons with any of these properties. Without it, every melee weapon.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
         }
       ]
     },
     "ValueRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["bonus", "half-proficiency", "spell-damage", "speed"] },
+        "kind": { "enum": ["bonus", "half-proficiency", "spell-damage", "speed", "spell-range", "reach"] },
+        "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
           "type": "object",
@@ -466,6 +494,34 @@
             },
             "required": ["movements"]
           }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "spell-range" } } },
+          "then": {
+            "properties": {
+              "spells": { "$ref": "#/$defs/SpellSelection" },
+              "feet": { "description": "Feet added to the range of the spells.", "$ref": "#/$defs/Maximum" },
+              "minRangeFeet": {
+                "description": "Only spells whose range, without bonuses, is at least this many feet.",
+                "type": "integer"
+              }
+            },
+            "required": ["spells", "feet"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "reach" } } },
+          "then": {
+            "properties": {
+              "attacks": { "$ref": "#/$defs/ReachSelection" },
+              "feet": { "description": "Feet added to the reach of the attacks.", "$ref": "#/$defs/Maximum" },
+              "during": {
+                "description": "The longer reach holds only on your own turn. Without it, always.",
+                "const": "own-turn"
+              }
+            },
+            "required": ["attacks", "feet"]
+          }
         }
       ]
     },
@@ -504,6 +560,11 @@
         "anyArmor": {
           "description": "The action is there in any armor, also when the armor rule of the entry is not met.",
           "type": "boolean"
+        },
+        "partOf": {
+          "description": "The id of another action of the same entry. This action is then a mark of that action, with its label and text, and its strike roll is one of its rolls. Without that action it is listed on its own.",
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": ["id", "text"]
@@ -533,7 +594,7 @@
           "then": {
             "properties": {
               "steps": {
-                "description": "Sorted by level. The last step reached counts; before the first there are no uses.",
+                "description": "Sorted by level. The last step reached counts; before the first the amount is 0.",
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -598,7 +659,7 @@
           "items": { "$ref": "#/$defs/ChoiceRule" }
         },
         "valueRules": {
-          "description": "Bonuses that depend on another value of the character, and speeds that equal the Speed.",
+          "description": "What depends on another value of the character and always applies: bonuses, speeds that equal the Speed, longer spell ranges, and a longer reach.",
           "type": "array",
           "items": { "$ref": "#/$defs/ValueRule" }
         },
@@ -686,7 +747,10 @@
       "type": "object",
       "properties": {
         "mastery": { "type": "string" },
-        "versatileDice": { "type": "string" },
+        "versatileDice": {
+          "description": "The damage dice with two hands, such as 1d10. Other text gives no two-handed damage.",
+          "type": "string"
+        },
         "range": {
           "type": "object",
           "properties": { "normal": { "type": ["number", "string"] }, "long": { "type": ["number", "string"] } },

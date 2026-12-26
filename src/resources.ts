@@ -1,6 +1,6 @@
 import type { DerivedStats } from '@lorewyrm/plugin-api';
 
-import { actionsOf, isChosen, type Maximum } from './action-rules';
+import { actionsOf, isChosen, maximumAmount } from './action-rules';
 import { isInUse } from './inventory';
 import type { CharacterSheet } from './stats';
 
@@ -30,23 +30,6 @@ function add(resources: Resources, key: string, found: Resource) {
   }
 }
 
-function amountOf(max: Maximum, { level, values }: CharacterSheet): number {
-  switch (max.kind) {
-    case 'fixed':
-      return max.amount;
-    case 'value': {
-      const value = max.value === 'level' ? level : (values[max.value] ?? 0);
-      return Math.max(value * (max.times ?? 1), max.min ?? 0);
-    }
-    case 'steps':
-      return max.steps.filter((step) => step.at <= level).at(-1)?.amount ?? 0;
-    default: {
-      const unknown: never = max;
-      return unknown;
-    }
-  }
-}
-
 function granted({ entries }: CharacterSheet): Resources {
   const resources: Resources = {};
   for (const grant of entries.flatMap(({ grants }) => grants.filter((candidate) => candidate.type === 'resource'))) {
@@ -61,7 +44,7 @@ function used(sheet: CharacterSheet, resources: Resources): Resources {
     for (const { resource, max, recharge } of actionsOf(active.entry).uses.filter((rule) =>
       isChosen(rule, active, sheet),
     )) {
-      add(resources, resource, { max: amountOf(max, sheet), recharge });
+      add(resources, resource, { max: maximumAmount(max, sheet), recharge });
     }
   }
   return resources;
