@@ -65,6 +65,9 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   refuses-change "<choice>" "<option>"… This change is not possible, the character stays as it is
   add "<item>"                          Puts an item into the inventory
   equip "<item>" | unequip "<item>"     Puts it on or off
+  play [<resource>=<used>] [<condition>[=<level>]]…
+                                        Sets what the app keeps while playing, replaces both, such as
+                                        hitPoints=13 deathSaves.successes=1 prone exhaustion=2
   value <path> <number>                 A derived stat, such as values.armorClass or resources.hitPoints.max
   see "<text>"… | gone "<text>"…        The rendered sheet contains it or not
   shot <name> [<tab>…]                  Writes the sheet in both languages, the character and its stats, and takes pictures of the
@@ -427,6 +430,38 @@ function createDriver(plugin, folder, state, unpictured) {
     state.character.play = { ...state.character.play, inventory: { ...inventory, [id]: { ...item, equipped } } };
   }
 
+  function play(args) {
+    finished();
+    const { resources = {} } = stats();
+    const field = pack.sheet.sections.flatMap(({ fields }) => fields).find(({ widget }) => widget === 'conditions');
+    const conditions = known().filter((entry) => api.matchesFilter(entry, field.from));
+    const used = {};
+    const active = {};
+    for (const arg of args.map(String)) {
+      const [name, amount = '1', ...rest] = arg.split('=');
+      const exact = conditions.find(({ id }) => id === name);
+      const found = exact ? [exact] : conditions.filter(({ id }) => id.endsWith(`:${name}`));
+      const isResource = Object.hasOwn(resources, name);
+      if (!isResource && found.length === 0) {
+        fail(
+          `Unknown resource or condition ${name}. Resources: ${Object.keys(resources).join(', ')}. Conditions: ${conditions.map(({ id }) => id.split(':').at(-1)).join(', ')}`,
+        );
+      }
+      const condition = isResource ? undefined : only(found, `conditions are called ${name}`, found.map(({ id }) => id));
+      const max = isResource ? resources[name].max : (field.levels?.[condition.id] ?? 1);
+      if (rest.length > 0 || !/^[1-9]\d*$/.test(amount) || Number(amount) > max || (isResource && !arg.includes('='))) {
+        fail(`Expected ${isResource ? `${name}=<used>` : name} from 1 to ${max}, got ${arg}`);
+      }
+      if (isResource) {
+        used[name] = Number(amount);
+      } else {
+        active[condition.id] = Number(amount);
+      }
+    }
+    state.character.play = { ...state.character.play, used, conditions: active };
+    return `used = ${JSON.stringify(used)}, conditions = ${JSON.stringify(active)}`;
+  }
+
   const diceOf = (roll) => (roll.circumstance?.tone === 'impossible' ? ['—'] : [roll.text, ...(roll.damage ?? []).map(({ text }) => text)]);
   const outcomeText = (roll) =>
     [
@@ -757,6 +792,7 @@ function createDriver(plugin, folder, state, unpictured) {
       state.character.play = { ...state.character.play, inventory };
       return entry.id;
     },
+    play,
     equip: ([name]) => wear(name, true),
     unequip: ([name]) => wear(name, false),
     value: ([path, expected]) => {

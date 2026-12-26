@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Drives the built dnd-2024 rule plugin for Lorewyrm the way the app does - creates characters step by step, levels them up, puts armor on and off, lists their actions and changes weapon masteries, reads stat blocks and the rule book, rates fights, rolls dice, and keeps rendered sheets, pictures of the sheet in the app, and transcripts as evidence. Use after a change in src/, pack.json, srd/, armor-rules.json, action-rules.json or manifest.json, when asked to verify, try, run, demo or smoke test the plugin, and before you say that a rule, a choice or a class works.
+description: Drives the built dnd-2024 rule plugin for Lorewyrm the way the app does - creates characters step by step, levels them up, puts armor on and off, sets damage and conditions, lists their actions and changes weapon masteries, reads stat blocks and the rule book, rates fights, rolls dice, and keeps rendered sheets, pictures of the sheet in the app, and transcripts as evidence. Use after a change in src/, pack.json, srd/, armor-rules.json, action-rules.json or manifest.json, when asked to verify, try, run, demo or smoke test the plugin, and before you say that a rule, a choice or a class works.
 ---
 
 # Verify the plugin dnd-2024
@@ -108,5 +108,6 @@ the build.
   stat blocks or the book. The driver repeats what the app does with the plugin. It has been compared with the journeys of the app for a fighter and a
   monk, not with every widget. To see such a change in the app, upload the plugin to a local Lorewyrm (`npx lorewyrm plugin dev --target local`). That needs
   a running server and a sign-in by the user, so ask first.
-- **What the app keeps while playing:** damage, used resources, conditions and rests.
+- **What the app keeps while playing:** rests. The step `play` sets damage, used resources and conditions as the app stores them, so it shows how the sheet
+  looks with them, not how the app changes them.
 - **The JavaScript engine of the server.** The script host here runs in Node. `npm run check:engine` measures the steps in that engine.

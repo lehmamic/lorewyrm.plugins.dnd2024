@@ -73,7 +73,60 @@
       "progress": "progress",
       "hitPoints": "vitals",
       "atZero": "death-saves",
-      "core": ["overview", "status", "armor-hints"]
+      "layout": {
+        "rows": [
+          {
+            "columns": [
+              {
+                "id": "character",
+                "width": "wide",
+                "blocks": [
+                  { "part": "avatar" },
+                  { "part": "name" },
+                  { "section": "identity" },
+                  { "part": "status" },
+                  { "section": "progress" }
+                ]
+              },
+              {
+                "id": "rests",
+                "width": "narrow",
+                "blocks": [
+                  { "part": "rests" }
+                ]
+              }
+            ]
+          },
+          {
+            "columns": [
+              {
+                "id": "values",
+                "width": "wide",
+                "blocks": [
+                  { "section": "overview" },
+                  { "section": "inspiration" },
+                  { "section": "armor-hints" }
+                ]
+              },
+              {
+                "id": "defenses",
+                "width": "narrow",
+                "blocks": [
+                  { "section": "defenses" },
+                  { "section": "status" }
+                ]
+              },
+              {
+                "id": "hit-points",
+                "blocks": [
+                  { "part": "hitPoints" }
+                ]
+              }
+            ]
+          }
+        ],
+        "compact": ["character", "hit-points", "defenses", "rests", "values"]
+      }
     },
     "sections": [
       {
@@ -222,10 +275,10 @@
         ]
       },
       {
-        "id": "status",
+        "id": "inspiration",
         "label": {
-          "en": "Inspiration and Conditions",
-          "de": "Inspiration und Zustände"
+          "en": "Inspiration",
+          "de": "Inspiration"
         },
         "layout": "list",
         "fields": [
@@ -233,7 +286,17 @@
             "id": "heroic-inspiration",
             "widget": "toggle",
             "bind": "values.heroicInspiration"
-          },
+          }
+        ]
+      },
+      {
+        "id": "status",
+        "label": {
+          "en": "Conditions",
+          "de": "Zustände"
+        },
+        "layout": "list",
+        "fields": [
           {
             "id": "conditions",
             "widget": "conditions",
@@ -501,7 +564,6 @@
       },
       {
         "id": "defenses",
-        "area": "side",
         "label": {
           "en": "Defenses",
           "de": "Verteidigungen"
@@ -516,7 +578,8 @@
               "en": "Resistances",
               "de": "Resistenzen"
             },
-            "flags": true
+            "flags": true,
+            "hideEmpty": true
           }
         ]
       },
