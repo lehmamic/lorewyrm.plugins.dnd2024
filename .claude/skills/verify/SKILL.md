@@ -94,6 +94,8 @@ is readable.
 that is already on the machine in another place, such as the cache of Playwright, and run again with `CHROME_PATH` set to its program. If there is none, name the
 missing pictures in the proof.
 
+The preview does not call `options`: it shows no pencils, and only the picks of choices on an entry of the character itself, so prove the others with `features`.
+
 The pictures show the sheet of the installed version of `@lorewyrm/cli`, which can differ from the deployed app. With a content pack of a book they hold book
 text: never put them into a commit, a pull request or a log.
 

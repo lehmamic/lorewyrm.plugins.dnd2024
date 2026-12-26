@@ -28,6 +28,7 @@ REFERENCE = re.compile(r'dnd-2024:[a-z0-9-]+:[^\s"\'#:,;)\]]+')
 BROKEN_WORD = re.compile('[\u00ad\u2011]')
 # The rules drawn left and right of a table head that spans columns. A single dash is an empty cell.
 DRAWN_RULE = re.compile('—{2,}')
+TRAIT_HEADING = re.compile(r'^\*\*\*(.+?)[.:]\*\*\* +')
 TOKEN = re.compile(r'\d+(?:[.,]\d+)*|[^\W\d_]+|\S')
 ABILITIES = {'en': ('Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha'), 'de': ('Stä', 'Ges', 'Kon', 'Int', 'Wei', 'Cha')}
 ABILITY_KEYS = ('str', 'dex', 'con', 'int', 'wis', 'cha')
@@ -54,6 +55,10 @@ def text_of(entry, field, lang):
 
 def slug(entry):
     return entry['id'].rsplit(':', 1)[-1]
+
+
+def is_trait(entry):
+    return entry['type'] == 'feature' and 'species' in entry.get('data', {})
 
 
 def is_shared_feature(entry):
@@ -117,7 +122,7 @@ def check_lists(entries, names):
     feature_names = {key[3] for key in expected if key[0] == 'feature'}
     for entry in entries:
         kind, name = entry['type'], text_of(entry, 'name', 'en')
-        if kind in UNLISTED_TYPES:
+        if kind in UNLISTED_TYPES or is_trait(entry):
             continue
         if is_shared_feature(entry):
             if name is None or book.name_key(name) not in feature_names:
@@ -228,7 +233,7 @@ def check_texts(entries, books):
                 problems.append(Problem('text', entry['id'], None,
                                         f'has a description, but the PDFs have no section to check a {entry["type"]}'))
             continue
-        if is_shared_feature(entry):
+        if is_shared_feature(entry) or is_trait(entry):
             continue
         for lang in LANGS:
             text = text_of(entry, 'description', lang)
@@ -242,6 +247,45 @@ def check_texts(entries, books):
             elif found and (diff := paragraph_difference(text, found.markdown)):
                 problems.append(Problem('text', entry['id'], lang,
                                         f'the paragraphs or list items differ from page {found.page} of the PDF', *diff))
+    return problems
+
+
+def species_blocks(markdown):
+    blocks = markdown.split('\n\n')
+    start = next((i for i, block in enumerate(blocks) if TRAIT_HEADING.match(block)), len(blocks))
+    for block in blocks[start:]:
+        heading = TRAIT_HEADING.match(block)
+        yield (heading.group(1), block[heading.end():]) if heading else (None, block)
+
+
+def check_traits(entries):
+    problems = []
+    species = {slug(e): e for e in entries if e['type'] == 'species'}
+    traits = [e for e in entries if is_trait(e)]
+    for trait in traits:
+        if trait['data']['species'] not in species:
+            problems.append(Problem('trait', trait['id'], None, f'there is no species {trait["data"]["species"]!r}'))
+    for key, entry in species.items():
+        own = [t for t in traits if t['data']['species'] == key]
+        for lang in LANGS:
+            text = text_of(entry, 'description', lang)
+            if text is None:
+                continue
+            wanted, found = Counter(species_blocks(text)), Counter()
+            for trait in own:
+                body = text_of(trait, 'description', lang)
+                if body is None:
+                    problems.append(Problem('trait', trait['id'], lang, 'has no description'))
+                    continue
+                first, *rest = body.split('\n\n')
+                found.update([(text_of(trait, 'name', lang), first), *((None, block) for block in rest)])
+            if wanted != found:
+                extra, missing = (' … '.join(f'{name}: {block}' if name else block
+                                             for name, block in (a - b).elements())
+                                  for a, b in ((wanted, found), (found, wanted)))
+                problems.append(Problem('trait', entry['id'], lang,
+                                        'the traits differ from the text of the species (extra: only in the '
+                                        'species, missing: only in the traits)', extra, missing))
     return problems
 
 
@@ -264,6 +308,8 @@ def check_names(entries, books):
         for (kind, *_, name) in books[lang].entries:
             headings[lang].setdefault(kind, set()).add(name)
     for entry in entries:
+        if is_trait(entry):
+            continue
         kind = entry['type']
         for lang in LANGS:
             name = text_of(entry, 'name', lang)
@@ -445,6 +491,7 @@ def run(root):
     problems = (check_found(entries) + check_checksums(root) + check_attribution(root) + check_source(entries)
                 + check_references(entries) + check_lists(entries, names) + check_headings(entries, books)
                 + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
+                + check_traits(entries)
                 + book_check.check(root, entries, {lang: path for lang, (path, _) in sources(root).items()}, tokens))
     rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     return entries, broken + exceptions.apply(problems, rules), len(rules)

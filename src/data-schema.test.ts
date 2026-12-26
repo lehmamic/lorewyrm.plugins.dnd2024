@@ -125,6 +125,31 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     entry('feature', { choiceRules: [{ choice: 'a', onlyIf: { value: 'level' } }] }),
     '/data/choiceRules/0/onlyIf',
   ],
+  [
+    'a number of new picks of none',
+    entry('feature', { choiceRules: [{ choice: 'a', change: 'long-rest', changeCount: 0 }] }),
+    '/data/choiceRules/0/changeCount',
+  ],
+  [
+    'a first pick that is no id',
+    entry('feature', { choiceRules: [{ choice: 'a', initial: 1 }] }),
+    '/data/choiceRules/0/initial',
+  ],
+  [
+    'a feature of an action that is no id',
+    entry('species', { actions: [{ id: 'use', text: { en: 'x' }, feature: 1 }] }),
+    '/data/actions/0/feature',
+  ],
+  [
+    'a partial recovery without its amount',
+    entry('feature', { recovers: [{ resource: 'glass', rest: 'short-rest' }] }),
+    '/data/recovers/0',
+  ],
+  [
+    'a partial recovery after an unknown rest',
+    entry('feature', { recovers: [{ resource: 'glass', rest: 'nap', amount: 1 }] }),
+    '/data/recovers/0/rest',
+  ],
   ['an unknown kind of armor rule', armorRule({ kind: 'speed', while: {} }), '/data/armorRules/0/kind'],
   [
     'an armor rule with an unknown condition',
@@ -232,6 +257,20 @@ const valid: [name: string, entry: Entry][] = [
       actions: [{ id: 'use', text: { en: 'x' }, partOf: 'other' }],
     }),
   ],
+  [
+    'a limited change with a first pick',
+    entry('species', {
+      choiceRules: [{ choice: 'a', change: 'long-rest', changeCount: 1, initial: 'dnd-2024:spell:glass' }],
+    }),
+  ],
+  [
+    'an action at a trait and a partial recovery',
+    entry('species', {
+      actions: [{ id: 'use', text: { en: 'x' }, feature: 'dnd-2024:feature:glass-trait' }],
+      recovers: [{ resource: 'glass', rest: 'short-rest', amount: 1 }],
+    }),
+  ],
+  ['a trait of a species', entry('feature', { species: 'glass', level: 5 })],
   ['fields the plugin does not read', entry('class', { ...classData, glass: { any: 1 }, multiclass: { grants: 1 } })],
   ['unread fields of a choice rule', entry('feature', { choiceRules: [{ choice: 'a', change: 2, byLevel: 'x' }] })],
   ['an unknown role', entry('feature', undefined, { choices: [{ id: 'a', type: 'pick', grantAs: 'glass' }] })],

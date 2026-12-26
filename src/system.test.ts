@@ -71,7 +71,13 @@ describe('dnd-2024', () => {
       hitDice: { max: 3, recharge: 'long-rest' },
       'deathSaves.successes': { max: 3, recharge: 'short-rest' },
       'deathSaves.failures': { max: 3, recharge: 'short-rest' },
-      secondWind: { max: 2, recharge: 'long-rest' },
+      secondWind: {
+        max: 2,
+        recharges: [
+          { rest: 'short-rest', amount: 1 },
+          { rest: 'long-rest', amount: 'all' },
+        ],
+      },
       actionSurge: { max: 1, recharge: 'short-rest' },
     });
   });

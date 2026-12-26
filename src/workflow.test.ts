@@ -65,7 +65,7 @@ describe('the states of species options', () => {
 
     expect(Object.keys(states!)).toEqual(['dnd-2024:species:elf#lineage', 'dnd-2024:species:elf#spellcasting-ability']);
     expect(choices!.map(({ key }) => key)).toEqual(expect.arrayContaining(Object.keys(states!)));
-    expect(Object.keys(states!['dnd-2024:species:elf#lineage']!.options!)).toEqual(['drow', 'high-elf', 'wood-elf']);
+    expect(Object.keys(states!['dnd-2024:species:elf#lineage']!.options!)).toEqual(['drow', 'wood-elf']);
   });
 
   it('says in the skills step that a picked skill gives proficiency', () => {

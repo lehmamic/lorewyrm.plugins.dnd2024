@@ -94,7 +94,7 @@
         },
         "secondWind": {
           "max": 2,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         }
       },
       "actions": [
@@ -318,18 +318,19 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighting-style"
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-second-wind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
         }
       ],
+      "groups": [{ "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } }],
       "inventory": {
         "armor-leather": {
           "entry": "dnd-2024:armor:leather",
@@ -439,7 +440,7 @@
         },
         "secondWind": {
           "max": 3,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         },
         "actionSurge": {
           "max": 1,
@@ -687,30 +688,35 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighting-style"
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-second-wind"
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
+          "id": "dnd-2024:feature:fighter-action-surge",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-action-surge"
+          "id": "dnd-2024:feature:fighter-tactical-mind",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-tactical-mind"
+          "id": "dnd-2024:feature:fighter-extra-attack",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-extra-attack"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-tactical-shift"
+          "id": "dnd-2024:feature:fighter-tactical-shift",
+          "group": "class-fighter"
         }
       ],
+      "groups": [{ "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } }],
       "inventory": {
         "armor-chain-mail": {
           "entry": "dnd-2024:armor:chain-mail",
@@ -821,7 +827,7 @@
         },
         "secondWind": {
           "max": 4,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         },
         "actionSurge": {
           "max": 2,
@@ -1083,45 +1089,55 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighting-style"
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-second-wind"
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
+          "id": "dnd-2024:feature:fighter-action-surge",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-action-surge"
+          "id": "dnd-2024:feature:fighter-tactical-mind",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-tactical-mind"
+          "id": "dnd-2024:feature:fighter-extra-attack",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-extra-attack"
+          "id": "dnd-2024:feature:fighter-tactical-shift",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-tactical-shift"
+          "id": "dnd-2024:feature:fighter-indomitable",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-indomitable"
+          "id": "dnd-2024:feature:fighter-tactical-master",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-tactical-master"
+          "id": "dnd-2024:feature:fighter-two-extra-attacks",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-two-extra-attacks"
+          "id": "dnd-2024:feature:fighter-studied-attacks",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-studied-attacks"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-three-extra-attacks"
+          "id": "dnd-2024:feature:fighter-three-extra-attacks",
+          "group": "class-fighter"
         }
       ],
+      "groups": [{ "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } }],
       "inventory": {
         "armor-scale-mail": {
           "entry": "dnd-2024:armor:scale-mail",
@@ -1447,18 +1463,19 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:wizard-spellcasting"
+          "id": "dnd-2024:feature:wizard-spellcasting",
+          "group": "class-wizard"
         },
         {
-          "id": "dnd-2024:feature:spellcasting"
+          "id": "dnd-2024:feature:wizard-ritual-adept",
+          "group": "class-wizard"
         },
         {
-          "id": "dnd-2024:feature:wizard-ritual-adept"
-        },
-        {
-          "id": "dnd-2024:feature:wizard-arcane-recovery"
+          "id": "dnd-2024:feature:wizard-arcane-recovery",
+          "group": "class-wizard"
         }
       ],
+      "groups": [{ "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } }],
       "inventory": {}
     }
   },
@@ -1801,24 +1818,27 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:wizard-spellcasting"
+          "id": "dnd-2024:feature:wizard-spellcasting",
+          "group": "class-wizard"
         },
         {
-          "id": "dnd-2024:feature:spellcasting"
+          "id": "dnd-2024:feature:wizard-ritual-adept",
+          "group": "class-wizard"
         },
         {
-          "id": "dnd-2024:feature:wizard-ritual-adept"
+          "id": "dnd-2024:feature:wizard-arcane-recovery",
+          "group": "class-wizard"
         },
         {
-          "id": "dnd-2024:feature:wizard-arcane-recovery"
+          "id": "dnd-2024:feature:wizard-scholar",
+          "group": "class-wizard"
         },
         {
-          "id": "dnd-2024:feature:wizard-scholar"
-        },
-        {
-          "id": "dnd-2024:feature:wizard-memorize-spell"
+          "id": "dnd-2024:feature:wizard-memorize-spell",
+          "group": "class-wizard"
         }
       ],
+      "groups": [{ "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } }],
       "inventory": {
         "armor-shield": {
           "entry": "dnd-2024:armor:shield",
@@ -2148,21 +2168,23 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:wizard-spellcasting"
+          "id": "dnd-2024:feature:wizard-spellcasting",
+          "group": "class-wizard"
         },
         {
-          "id": "dnd-2024:feature:spellcasting"
+          "id": "dnd-2024:feature:wizard-ritual-adept",
+          "group": "class-wizard"
         },
         {
-          "id": "dnd-2024:feature:wizard-ritual-adept"
+          "id": "dnd-2024:feature:wizard-arcane-recovery",
+          "group": "class-wizard"
         },
         {
-          "id": "dnd-2024:feature:wizard-arcane-recovery"
-        },
-        {
-          "id": "dnd-2024:feature:wizard-scholar"
+          "id": "dnd-2024:feature:wizard-scholar",
+          "group": "class-wizard"
         }
       ],
+      "groups": [{ "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } }],
       "inventory": {}
     }
   },
@@ -3006,21 +3028,6 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:wizard-spellcasting"
-        },
-        {
-          "id": "dnd-2024:feature:spellcasting"
-        },
-        {
-          "id": "dnd-2024:feature:wizard-ritual-adept"
-        },
-        {
-          "id": "dnd-2024:feature:wizard-arcane-recovery"
-        },
-        {
-          "id": "dnd-2024:feat:magic-initiate-cleric"
-        },
-        {
           "id": "dnd-2024:skill:insight",
           "roles": ["proficiency"]
         },
@@ -3031,7 +3038,27 @@
         {
           "id": "dnd-2024:tool:calligraphers-supplies",
           "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:wizard-spellcasting",
+          "group": "class-wizard"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-ritual-adept",
+          "group": "class-wizard"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-arcane-recovery",
+          "group": "class-wizard"
+        },
+        {
+          "id": "dnd-2024:feat:magic-initiate-cleric",
+          "group": "feats"
         }
+      ],
+      "groups": [
+        { "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
       ],
       "inventory": {}
     }
@@ -3372,7 +3399,7 @@
         },
         "secondWind": {
           "max": 2,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         }
       },
       "actions": [
@@ -3608,18 +3635,6 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-second-wind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
-        },
-        {
           "id": "dnd-2024:skill:perception",
           "roles": ["proficiency"]
         },
@@ -3628,16 +3643,33 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feat:savage-attacker"
-        },
-        {
           "id": "dnd-2024:skill:athletics",
           "roles": ["proficiency"]
         },
         {
           "id": "dnd-2024:skill:intimidation",
           "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker",
+          "group": "feats"
         }
+      ],
+      "groups": [
+        { "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
       ],
       "inventory": {
         "armor-chain-mail": {
@@ -4037,27 +4069,12 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:wizard-spellcasting"
-        },
-        {
-          "id": "dnd-2024:feature:spellcasting"
-        },
-        {
-          "id": "dnd-2024:feature:wizard-ritual-adept"
-        },
-        {
-          "id": "dnd-2024:feature:wizard-arcane-recovery"
-        },
-        {
           "id": "dnd-2024:skill:arcana",
           "roles": ["proficiency"]
         },
         {
           "id": "dnd-2024:skill:investigation",
           "roles": ["proficiency"]
-        },
-        {
-          "id": "dnd-2024:feat:magic-initiate-cleric"
         },
         {
           "id": "dnd-2024:skill:insight",
@@ -4070,7 +4087,27 @@
         {
           "id": "dnd-2024:tool:calligraphers-supplies",
           "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:wizard-spellcasting",
+          "group": "class-wizard"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-ritual-adept",
+          "group": "class-wizard"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-arcane-recovery",
+          "group": "class-wizard"
+        },
+        {
+          "id": "dnd-2024:feat:magic-initiate-cleric",
+          "group": "feats"
         }
+      ],
+      "groups": [
+        { "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
       ],
       "inventory": {
         "weapon-dagger": {
@@ -4208,7 +4245,7 @@
         },
         "secondWind": {
           "max": 3,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         },
         "actionSurge": {
           "max": 1,
@@ -4436,9 +4473,6 @@
           "id": "dnd-2024:background:soldier"
         },
         {
-          "id": "dnd-2024:feat:ability-score-improvement"
-        },
-        {
           "id": "dnd-2024:proficiency:save-str",
           "roles": ["proficiency"]
         },
@@ -4471,30 +4505,6 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-second-wind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-action-surge"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-tactical-mind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-extra-attack"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-tactical-shift"
-        },
-        {
           "id": "dnd-2024:skill:perception",
           "roles": ["proficiency"]
         },
@@ -4503,16 +4513,53 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feat:savage-attacker"
-        },
-        {
           "id": "dnd-2024:skill:athletics",
           "roles": ["proficiency"]
         },
         {
           "id": "dnd-2024:skill:intimidation",
           "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feat:ability-score-improvement",
+          "group": "feats"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker",
+          "group": "feats"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-action-surge",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-tactical-mind",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-extra-attack",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-tactical-shift",
+          "group": "class-fighter"
         }
+      ],
+      "groups": [
+        { "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
       ],
       "inventory": {
         "armor-chain-mail": {
@@ -4655,7 +4702,7 @@
         },
         "secondWind": {
           "max": 2,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         }
       },
       "actions": [
@@ -4895,18 +4942,6 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-second-wind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
-        },
-        {
           "id": "dnd-2024:skill:perception",
           "roles": ["proficiency"]
         },
@@ -4915,16 +4950,33 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feat:savage-attacker"
-        },
-        {
           "id": "dnd-2024:skill:athletics",
           "roles": ["proficiency"]
         },
         {
           "id": "dnd-2024:skill:intimidation",
           "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker",
+          "group": "feats"
         }
+      ],
+      "groups": [
+        { "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
       ],
       "inventory": {
         "armor-chain-mail": {
@@ -7607,7 +7659,9 @@
               "types": ["weapon"]
             },
             "grantAs": "mastery",
-            "changeAt": ["long-rest"]
+            "feature": "dnd-2024:feature:fighter-weapon-mastery",
+            "list": "fighter-weapon-mastery",
+            "changes": [{ "at": "long-rest", "count": 1 }]
           }
         },
         {
@@ -8481,7 +8535,7 @@
         },
         "secondWind": {
           "max": 2,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         }
       },
       "actions": [
@@ -8708,18 +8762,6 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-second-wind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
-        },
-        {
           "id": "dnd-2024:skill:history",
           "roles": ["proficiency"]
         },
@@ -8728,16 +8770,33 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feat:savage-attacker"
-        },
-        {
           "id": "dnd-2024:skill:athletics",
           "roles": ["proficiency"]
         },
         {
           "id": "dnd-2024:skill:intimidation",
           "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker",
+          "group": "feats"
         }
+      ],
+      "groups": [
+        { "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
       ],
       "inventory": {}
     }
@@ -8856,7 +8915,7 @@
         },
         "secondWind": {
           "max": 2,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         }
       },
       "actions": [
@@ -9083,18 +9142,6 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-second-wind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
-        },
-        {
           "id": "dnd-2024:skill:history",
           "roles": ["proficiency"]
         },
@@ -9103,16 +9150,33 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feat:savage-attacker"
-        },
-        {
           "id": "dnd-2024:skill:athletics",
           "roles": ["proficiency"]
         },
         {
           "id": "dnd-2024:skill:intimidation",
           "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker",
+          "group": "feats"
         }
+      ],
+      "groups": [
+        { "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
       ],
       "inventory": {}
     }
@@ -9235,7 +9299,7 @@
         },
         "secondWind": {
           "max": 2,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         }
       },
       "actions": [
@@ -9462,18 +9526,6 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-second-wind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
-        },
-        {
           "id": "dnd-2024:skill:history",
           "roles": ["proficiency"]
         },
@@ -9482,16 +9534,33 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feat:savage-attacker"
-        },
-        {
           "id": "dnd-2024:skill:athletics",
           "roles": ["proficiency"]
         },
         {
           "id": "dnd-2024:skill:intimidation",
           "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker",
+          "group": "feats"
         }
+      ],
+      "groups": [
+        { "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
       ],
       "inventory": {}
     }
@@ -9622,7 +9691,7 @@
         },
         "secondWind": {
           "max": 2,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         },
         "adrenalineRush": {
           "max": 2,
@@ -9671,7 +9740,7 @@
             "de": "Führe die Spurt-Aktion aus und erhalte temporäre Trefferpunkte in Höhe deines Übungsbonus."
           },
           "resource": "adrenalineRush",
-          "entry": "dnd-2024:species:orc"
+          "entry": "dnd-2024:feature:orc-adrenaline-rush"
         },
         {
           "id": "orc-relentless-endurance",
@@ -9681,7 +9750,7 @@
             "de": "Wenn deine Trefferpunkte auf 0 sinken, du aber nicht direkt stirbst, behältst du stattdessen 1 Trefferpunkt."
           },
           "resource": "relentlessEndurance",
-          "entry": "dnd-2024:species:orc"
+          "entry": "dnd-2024:feature:orc-relentless-endurance"
         },
         {
           "id": "fighter-second-wind-second-wind",
@@ -9881,18 +9950,6 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-second-wind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
-        },
-        {
           "id": "dnd-2024:skill:history",
           "roles": ["proficiency"]
         },
@@ -9901,16 +9958,37 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feat:savage-attacker"
-        },
-        {
           "id": "dnd-2024:skill:athletics",
           "roles": ["proficiency"]
         },
         {
           "id": "dnd-2024:skill:intimidation",
           "roles": ["proficiency"]
-        }
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker",
+          "group": "feats"
+        },
+        { "id": "dnd-2024:feature:orc-adrenaline-rush", "roles": ["species-trait"], "group": "species-orc" },
+        { "id": "dnd-2024:feature:orc-darkvision", "roles": ["species-trait"], "group": "species-orc" },
+        { "id": "dnd-2024:feature:orc-relentless-endurance", "roles": ["species-trait"], "group": "species-orc" }
+      ],
+      "groups": [
+        { "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } },
+        { "id": "species-orc", "label": { "en": "Species: Orc", "de": "Spezies: Ork" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
       ],
       "inventory": {}
     }
@@ -11055,7 +11133,7 @@
         },
         "secondWind": {
           "max": 2,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         }
       },
       "actions": [
@@ -11279,18 +11357,19 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighting-style"
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-second-wind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
         }
       ],
+      "groups": [{ "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } }],
       "inventory": {
         "armor-chain-mail": {
           "entry": "dnd-2024:armor:chain-mail",
@@ -11412,7 +11491,7 @@
         },
         "secondWind": {
           "max": 2,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         },
         "actionSurge": {
           "max": 1,
@@ -11660,24 +11739,27 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighting-style"
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-second-wind"
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
+          "id": "dnd-2024:feature:fighter-action-surge",
+          "group": "class-fighter"
         },
         {
-          "id": "dnd-2024:feature:fighter-action-surge"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-tactical-mind"
+          "id": "dnd-2024:feature:fighter-tactical-mind",
+          "group": "class-fighter"
         }
       ],
+      "groups": [{ "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } }],
       "inventory": {}
     }
   },
@@ -12331,14 +12413,16 @@
             "type": "pick",
             "count": 3,
             "label": {
-              "en": "Weapon Mastery (Level 1)",
-              "de": "Waffenbeherrschung (Stufe 1)"
+              "en": "Weapon Mastery",
+              "de": "Waffenbeherrschung"
             },
             "from": {
               "types": ["weapon"]
             },
             "grantAs": "mastery",
-            "changeAt": ["long-rest"]
+            "feature": "dnd-2024:feature:fighter-weapon-mastery",
+            "list": "fighter-weapon-mastery",
+            "changes": [{ "at": "long-rest", "count": 1 }]
           }
         },
         {
@@ -12400,7 +12484,9 @@
               "types": ["weapon"]
             },
             "grantAs": "mastery",
-            "changeAt": ["long-rest"]
+            "feature": "dnd-2024:feature:fighter-weapon-mastery",
+            "list": "fighter-weapon-mastery",
+            "changes": [{ "at": "long-rest", "count": 1 }]
           }
         },
         {
@@ -12779,7 +12865,10 @@
         "hitDice": { "max": 3, "recharge": "long-rest" },
         "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
         "deathSaves.failures": { "max": 3, "recharge": "short-rest" },
-        "secondWind": { "max": 2, "recharge": "long-rest" },
+        "secondWind": {
+          "max": 2,
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
+        },
         "actionSurge": { "max": 1, "recharge": "short-rest" }
       },
       "actions": [
@@ -12997,12 +13086,18 @@
         { "id": "dnd-2024:proficiency:medium-armor", "roles": ["proficiency"] },
         { "id": "dnd-2024:proficiency:heavy-armor", "roles": ["proficiency"] },
         { "id": "dnd-2024:proficiency:shields", "roles": ["proficiency"] },
-        { "id": "dnd-2024:feature:fighter-fighting-style" },
-        { "id": "dnd-2024:feature:fighting-style" },
-        { "id": "dnd-2024:feature:fighter-second-wind" },
-        { "id": "dnd-2024:feature:fighter-weapon-mastery" },
-        { "id": "dnd-2024:feature:fighter-action-surge" },
-        { "id": "dnd-2024:feature:fighter-tactical-mind" }
+        { "id": "dnd-2024:feature:fighter-fighting-style", "group": "class-fighter" },
+        { "id": "dnd-2024:feature:fighter-second-wind", "group": "class-fighter" },
+        { "id": "dnd-2024:feature:fighter-weapon-mastery", "group": "class-fighter" },
+        { "id": "dnd-2024:feature:human-resourceful", "roles": ["species-trait"], "group": "species-human" },
+        { "id": "dnd-2024:feature:human-skillful", "roles": ["species-trait"], "group": "species-human" },
+        { "id": "dnd-2024:feature:human-versatile", "roles": ["species-trait"], "group": "species-human" },
+        { "id": "dnd-2024:feature:fighter-action-surge", "group": "class-fighter" },
+        { "id": "dnd-2024:feature:fighter-tactical-mind", "group": "class-fighter" }
+      ],
+      "groups": [
+        { "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } },
+        { "id": "species-human", "label": { "en": "Species: Human", "de": "Spezies: Mensch" } }
       ],
       "inventory": {}
     }
@@ -13277,9 +13372,24 @@
         { "id": "dnd-2024:proficiency:light-armor", "roles": ["proficiency"] },
         { "id": "dnd-2024:proficiency:medium-armor", "roles": ["proficiency"] },
         { "id": "dnd-2024:proficiency:shields", "roles": ["proficiency"] },
-        { "id": "dnd-2024:feature:cleric-spellcasting" },
-        { "id": "dnd-2024:feature:spellcasting" },
-        { "id": "dnd-2024:feature:cleric-divine-order" }
+        { "id": "dnd-2024:feature:cleric-spellcasting", "group": "class-cleric" },
+        { "id": "dnd-2024:feature:cleric-divine-order", "group": "class-cleric" },
+        { "id": "dnd-2024:feature:halfling-brave", "roles": ["species-trait"], "group": "species-halfling" },
+        {
+          "id": "dnd-2024:feature:halfling-halfling-nimbleness",
+          "roles": ["species-trait"],
+          "group": "species-halfling"
+        },
+        { "id": "dnd-2024:feature:halfling-luck", "roles": ["species-trait"], "group": "species-halfling" },
+        {
+          "id": "dnd-2024:feature:halfling-naturally-stealthy",
+          "roles": ["species-trait"],
+          "group": "species-halfling"
+        }
+      ],
+      "groups": [
+        { "id": "class-cleric", "label": { "en": "Class: Cleric", "de": "Klasse: Kleriker" } },
+        { "id": "species-halfling", "label": { "en": "Species: Halfling", "de": "Spezies: Halbling" } }
       ],
       "inventory": {}
     }
@@ -13615,12 +13725,15 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:monk-martial-arts"
+          "id": "dnd-2024:feature:monk-martial-arts",
+          "group": "class-monk"
         },
         {
-          "id": "dnd-2024:feature:monk-unarmored-defense"
+          "id": "dnd-2024:feature:monk-unarmored-defense",
+          "group": "class-monk"
         }
       ],
+      "groups": [{ "id": "class-monk", "label": { "en": "Class: Monk", "de": "Klasse: Mönch" } }],
       "inventory": {
         "weapon-spear": {
           "entry": "dnd-2024:weapon:spear",
@@ -13957,12 +14070,15 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:monk-martial-arts"
+          "id": "dnd-2024:feature:monk-martial-arts",
+          "group": "class-monk"
         },
         {
-          "id": "dnd-2024:feature:monk-unarmored-defense"
+          "id": "dnd-2024:feature:monk-unarmored-defense",
+          "group": "class-monk"
         }
       ],
+      "groups": [{ "id": "class-monk", "label": { "en": "Class: Monk", "de": "Klasse: Mönch" } }],
       "inventory": {
         "weapon-spear": {
           "entry": "dnd-2024:weapon:spear",
@@ -15206,6 +15322,7 @@
                 ]
               }
             ],
+            "feature": "dnd-2024:feature:dragonborn-draconic-ancestry",
             "label": {
               "en": "Draconic Ancestry",
               "de": "Drakonische Abstammung"
@@ -15480,6 +15597,7 @@
               ]
             },
             "grantAs": "expertise",
+            "list": "rogue-expertise",
             "label": {
               "en": "Expertise",
               "de": "Expertise"
@@ -15631,7 +15749,7 @@
         },
         "secondWind": {
           "max": 2,
-          "recharge": "long-rest"
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
         }
       },
       "actions": [
@@ -15885,22 +16003,23 @@
           "roles": ["proficiency"]
         },
         {
-          "id": "dnd-2024:feature:fighter-fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-second-wind"
-        },
-        {
-          "id": "dnd-2024:feature:fighter-weapon-mastery"
-        },
-        {
           "id": "dnd-2024:weapon:greatsword",
           "roles": ["mastery"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
         }
       ],
+      "groups": [{ "id": "class-fighter", "label": { "en": "Class: Fighter", "de": "Klasse: Kämpfer" } }],
       "inventory": {
         "weapon-dagger": {
           "entry": "dnd-2024:weapon:dagger",
@@ -16119,6 +16238,7 @@
               "tags": ["origin"],
               "exceptIds": ["dnd-2024:feat:alert"]
             },
+            "feature": "dnd-2024:feature:human-versatile",
             "label": {
               "en": "Versatile",
               "de": "Vielseitig"
@@ -17513,21 +17633,6 @@
           ]
         },
         {
-          "id": "dnd-2024:feature:druid-spellcasting"
-        },
-        {
-          "id": "dnd-2024:feature:spellcasting"
-        },
-        {
-          "id": "dnd-2024:feature:druid-druidic"
-        },
-        {
-          "id": "dnd-2024:feature:druid-primal-order"
-        },
-        {
-          "id": "dnd-2024:feat:magic-initiate-wizard"
-        },
-        {
           "id": "dnd-2024:skill:arcana",
           "roles": [
             "proficiency"
@@ -17554,7 +17659,31 @@
             "always-prepared"
           ],
           "level": 1
-        }
+        },
+        {
+          "id": "dnd-2024:feature:druid-spellcasting",
+          "group": "class-druid"
+        },
+        {
+          "id": "dnd-2024:feature:druid-druidic",
+          "group": "class-druid"
+        },
+        {
+          "id": "dnd-2024:feature:druid-primal-order",
+          "group": "class-druid"
+        },
+        {
+          "id": "dnd-2024:feat:magic-initiate-wizard",
+          "group": "feats"
+        },
+        { "id": "dnd-2024:feature:human-resourceful", "roles": ["species-trait"], "group": "species-human" },
+        { "id": "dnd-2024:feature:human-skillful", "roles": ["species-trait"], "group": "species-human" },
+        { "id": "dnd-2024:feature:human-versatile", "roles": ["species-trait"], "group": "species-human" }
+      ],
+      "groups": [
+        { "id": "class-druid", "label": { "en": "Class: Druid", "de": "Klasse: Druide" } },
+        { "id": "species-human", "label": { "en": "Species: Human", "de": "Spezies: Mensch" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
       ],
       "inventory": {}
     }
@@ -17971,39 +18100,47 @@
           ]
         },
         {
-          "id": "dnd-2024:feature:ranger-spellcasting"
-        },
-        {
-          "id": "dnd-2024:feature:spellcasting"
-        },
-        {
-          "id": "dnd-2024:feature:ranger-favored-enemy"
-        },
-        {
-          "id": "dnd-2024:feature:ranger-weapon-mastery"
-        },
-        {
-          "id": "dnd-2024:feature:ranger-deft-explorer"
-        },
-        {
-          "id": "dnd-2024:feature:ranger-fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:fighting-style"
-        },
-        {
-          "id": "dnd-2024:feature:ranger-extra-attack"
-        },
-        {
-          "id": "dnd-2024:feature:ranger-roving"
-        },
-        {
           "id": "dnd-2024:spell:hunters-mark",
           "roles": [
             "always-prepared"
           ],
           "level": 1
+        },
+        {
+          "id": "dnd-2024:feature:ranger-spellcasting",
+          "group": "class-ranger"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-favored-enemy",
+          "group": "class-ranger"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-weapon-mastery",
+          "group": "class-ranger"
+        },
+        { "id": "dnd-2024:feature:human-resourceful", "roles": ["species-trait"], "group": "species-human" },
+        { "id": "dnd-2024:feature:human-skillful", "roles": ["species-trait"], "group": "species-human" },
+        { "id": "dnd-2024:feature:human-versatile", "roles": ["species-trait"], "group": "species-human" },
+        {
+          "id": "dnd-2024:feature:ranger-deft-explorer",
+          "group": "class-ranger"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-fighting-style",
+          "group": "class-ranger"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-extra-attack",
+          "group": "class-ranger"
+        },
+        {
+          "id": "dnd-2024:feature:ranger-roving",
+          "group": "class-ranger"
         }
+      ],
+      "groups": [
+        { "id": "class-ranger", "label": { "en": "Class: Ranger", "de": "Klasse: Waldläufer" } },
+        { "id": "species-human", "label": { "en": "Species: Human", "de": "Spezies: Mensch" } }
       ],
       "inventory": {}
     }

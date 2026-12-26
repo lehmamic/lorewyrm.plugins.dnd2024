@@ -32,9 +32,16 @@ export type ActionRule = {
   option?: ChosenOption;
   anyArmor?: boolean;
   partOf?: string;
+  feature?: string;
 };
 
-export type EntryActions = { actions: readonly ActionRule[]; uses: readonly UsesRule[] };
+export type RecoverRule = { resource: string; rest: 'short-rest' | 'long-rest'; amount: number };
+
+export type EntryActions = {
+  actions: readonly ActionRule[];
+  uses: readonly UsesRule[];
+  recovers: readonly RecoverRule[];
+};
 
 export type OfferedAction = { active: ActiveEntry; rule: ActionRule };
 
@@ -77,7 +84,7 @@ function readAction(value: unknown): ActionRule[] {
   if (!isObject(value)) {
     return [];
   }
-  const { id, group, resource, strike, weaponProperty, from, anyArmor, partOf } = value;
+  const { id, group, resource, strike, weaponProperty, from, anyArmor, partOf, feature } = value;
   const text = readText(value.text);
   const label = value.label === undefined ? undefined : readText(value.label, labelLimit);
   const option = value.option === undefined ? undefined : readOption(value.option);
@@ -92,6 +99,7 @@ function readAction(value: unknown): ActionRule[] {
     (from === undefined || isWhole(from)) &&
     (anyArmor === undefined || typeof anyArmor === 'boolean') &&
     (partOf === undefined || isText(partOf)) &&
+    (feature === undefined || isText(feature)) &&
     (value.option === undefined || option !== undefined);
   if (!isRead) {
     return [];
@@ -109,6 +117,7 @@ function readAction(value: unknown): ActionRule[] {
       ...(option ? { option } : {}),
       ...(anyArmor ? { anyArmor } : {}),
       ...(partOf ? { partOf } : {}),
+      ...(feature ? { feature } : {}),
     },
   ];
 }
@@ -175,18 +184,30 @@ function readUses(value: unknown): UsesRule[] {
   return isRead ? [{ resource, max, recharge, ...(option ? { option } : {}) }] : [];
 }
 
+function readRecovery(value: unknown): RecoverRule[] {
+  if (!isObject(value)) {
+    return [];
+  }
+  const { resource, rest, amount } = value;
+  return isResourceKey(resource) && (rest === 'short-rest' || rest === 'long-rest') && isWhole(amount) && amount > 0
+    ? [{ resource, rest, amount }]
+    : [];
+}
+
 const listOf = <T>(value: unknown, read: (item: unknown) => T[]) => (Array.isArray(value) ? value.flatMap(read) : []);
 
 // Why: a book layer replaces an entry with its data, and would lose what only the entry of the SRD says.
 export function actionsOf(entry: Entry): EntryActions {
   if (entry.type === 'monster') {
-    return { actions: [], uses: [] };
+    return { actions: [], uses: [], recovers: [] };
   }
-  const own = entry.data as { actions?: unknown; uses?: unknown } | undefined;
-  const ofTable = (table as Record<string, { actions?: unknown; uses?: unknown }>)[entry.id];
+  type Raw = { actions?: unknown; uses?: unknown; recovers?: unknown };
+  const own = entry.data as Raw | undefined;
+  const ofTable = (table as Record<string, Raw>)[entry.id];
   return {
     actions: listOf(own?.actions ?? ofTable?.actions, readAction),
     uses: listOf(own?.uses ?? ofTable?.uses, readUses),
+    recovers: listOf(own?.recovers ?? ofTable?.recovers, readRecovery),
   };
 }
 

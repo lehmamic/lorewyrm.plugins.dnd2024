@@ -50,13 +50,34 @@ function used(sheet: CharacterSheet, resources: Resources): Resources {
   return resources;
 }
 
+function givesAll(recharge: string | undefined, rest: string): boolean {
+  return recharge === rest || (recharge === shortRest && rest === longRest);
+}
+
+function recovered(sheet: CharacterSheet, resources: Resources): Resources {
+  const rules = sheet.entries.filter(isInUse).flatMap(({ entry }) => actionsOf(entry).recovers);
+  for (const [key, { max, recharge }] of Object.entries(resources)) {
+    const parts = new Map<string, number>();
+    for (const { resource, rest, amount } of rules) {
+      if (resource === key && !givesAll(recharge, rest)) {
+        parts.set(rest, Math.max(parts.get(rest) ?? 0, amount));
+      }
+    }
+    if (parts.size > 0) {
+      const all = recharge ? [{ rest: recharge, amount: 'all' as const }] : [];
+      resources[key] = { max, recharges: [...[...parts].map(([rest, amount]) => ({ rest, amount })), ...all] };
+    }
+  }
+  return resources;
+}
+
 export function resourcesOf(sheet: CharacterSheet): Resources {
-  return {
+  return recovered(sheet, {
     hitPoints: { max: sheet.hitPoints, recharge: longRest },
     hitDice: { max: sheet.level, recharge: longRest },
     'deathSaves.successes': { max: 3, recharge: shortRest },
     'deathSaves.failures': { max: 3, recharge: shortRest },
     ...slots(sheet.values),
     ...used(sheet, granted(sheet)),
-  };
+  });
 }

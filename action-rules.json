@@ -153,6 +153,13 @@
           "de": "Verlängere deinen aktiven Kampfrausch bis zum Ende deines nächsten Zugs. Ein Angriffswurf gegen einen Gegner oder ein erzwungener Rettungswurf eines Gegners verlängert ihn ebenfalls. Er dauert bis zu zehn Minuten; ab der 15. Barbarenstufe musst du ihn nicht mehr verlängern."
         }
       }
+    ],
+    "recovers": [
+      {
+        "resource": "rage",
+        "rest": "short-rest",
+        "amount": 1
+      }
     ]
   },
   "dnd-2024:feature:bard-bardic-inspiration": {
@@ -324,6 +331,13 @@
           "de": "Jeder Untote deiner Wahl im Abstand von bis zu 30 Fuß muss einen Weisheitsrettungswurf gegen deinen Zauberrettungswurf-SG bestehen, oder er ist eine Minute lang verängstigt und kampfunfähig und entfernt sich von dir. Dies endet vorzeitig, wenn er Schaden erleidet oder du kampfunfähig wirst. Eine kurze Rast stellt eine Anwendung von Göttliche Macht fokussieren wieder her."
         },
         "resource": "channelDivinity"
+      }
+    ],
+    "recovers": [
+      {
+        "resource": "channelDivinity",
+        "rest": "short-rest",
+        "amount": 1
       }
     ]
   },
@@ -520,6 +534,13 @@
           "de": "Gib deine Tiergestalt vorzeitig auf."
         }
       }
+    ],
+    "recovers": [
+      {
+        "resource": "wildShape",
+        "rest": "short-rest",
+        "amount": 1
+      }
     ]
   },
   "dnd-2024:feature:evoker-overchannel": {
@@ -623,6 +644,13 @@
           "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
         },
         "resource": "secondWind"
+      }
+    ],
+    "recovers": [
+      {
+        "resource": "secondWind",
+        "rest": "short-rest",
+        "amount": 1
       }
     ]
   },
@@ -906,6 +934,13 @@
           "de": "Zehn Minuten lang oder bis du kampfunfähig wirst, kennst du Ort und Kreaturentyp von celestischen Wesen, Unholden und Untoten im Abstand von bis zu 60 Fuß und erkennst dort geweihte oder entweihte Orte und Gegenstände. Eine kurze Rast stellt eine Anwendung von Göttliche Macht fokussieren wieder her."
         },
         "resource": "channelDivinity"
+      }
+    ],
+    "recovers": [
+      {
+        "resource": "channelDivinity",
+        "rest": "short-rest",
+        "amount": 1
       }
     ]
   },
@@ -1994,7 +2029,8 @@
           "en": "Replace one attack of your Attack action with a 15 ft. Cone or a 30 ft. Line that is 5 ft. wide. Creatures there make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus) and take 1d10 damage of your ancestry’s type, half on a success; 2d10 at level 5, 3d10 at 11, 4d10 at 17.",
           "de": "Ersetze einen Angriff deiner Angriffsaktion durch einen Kegel von 15 Fuß oder eine 30 Fuß lange und 5 Fuß breite Linie. Kreaturen darin führen einen Geschicklichkeitsrettungswurf (SG 8 plus dein Konstitutionsmodifikator plus dein Übungsbonus) aus und erleiden 1W10 Schaden der Art deiner Abstammung, bei einem Erfolg die Hälfte; 2W10 ab der 5. Stufe, 3W10 ab der 11., 4W10 ab der 17."
         },
-        "resource": "breathWeapon"
+        "resource": "breathWeapon",
+        "feature": "dnd-2024:feature:dragonborn-breath-weapon"
       },
       {
         "id": "draconic-flight",
@@ -2008,7 +2044,8 @@
           "de": "Lass dir zehn Minuten lang geisterhafte Flügel wachsen, bis du sie verwirfst oder kampfunfähig wirst. Du hast eine Flugbewegungsrate in Höhe deiner Bewegungsrate."
         },
         "resource": "draconicFlight",
-        "from": 5
+        "from": 5,
+        "feature": "dnd-2024:feature:dragonborn-draconic-flight"
       }
     ],
     "uses": [
@@ -2048,7 +2085,8 @@
           "en": "For 10 minutes, you have Tremorsense with a range of 60 ft. while you are on or touching a stone surface.",
           "de": "Zehn Minuten lang hast du Erschütterungssinn mit einer Reichweite von 60 Fuß, solange du dich auf einer steinernen Oberfläche befindest oder eine berührst."
         },
-        "resource": "stonecunning"
+        "resource": "stonecunning",
+        "feature": "dnd-2024:feature:dwarf-stonecunning"
       }
     ],
     "uses": [
@@ -2080,7 +2118,8 @@
         "option": {
           "choice": "lineage",
           "option": "drow"
-        }
+        },
+        "feature": "dnd-2024:feature:elf-elven-lineage"
       },
       {
         "id": "darkness",
@@ -2098,7 +2137,8 @@
         "option": {
           "choice": "lineage",
           "option": "drow"
-        }
+        },
+        "feature": "dnd-2024:feature:elf-elven-lineage"
       },
       {
         "id": "detect-magic",
@@ -2116,7 +2156,8 @@
         "option": {
           "choice": "lineage",
           "option": "high-elf"
-        }
+        },
+        "feature": "dnd-2024:feature:elf-elven-lineage"
       },
       {
         "id": "misty-step",
@@ -2134,7 +2175,8 @@
         "option": {
           "choice": "lineage",
           "option": "high-elf"
-        }
+        },
+        "feature": "dnd-2024:feature:elf-elven-lineage"
       },
       {
         "id": "longstrider",
@@ -2152,7 +2194,8 @@
         "option": {
           "choice": "lineage",
           "option": "wood-elf"
-        }
+        },
+        "feature": "dnd-2024:feature:elf-elven-lineage"
       },
       {
         "id": "pass-without-trace",
@@ -2170,7 +2213,8 @@
         "option": {
           "choice": "lineage",
           "option": "wood-elf"
-        }
+        },
+        "feature": "dnd-2024:feature:elf-elven-lineage"
       }
     ],
     "uses": [
@@ -2219,7 +2263,8 @@
         "option": {
           "choice": "lineage",
           "option": "forest-gnome"
-        }
+        },
+        "feature": "dnd-2024:feature:gnome-gnomish-lineage"
       },
       {
         "id": "activate-device",
@@ -2235,7 +2280,8 @@
         "option": {
           "choice": "lineage",
           "option": "rock-gnome"
-        }
+        },
+        "feature": "dnd-2024:feature:gnome-gnomish-lineage"
       },
       {
         "id": "dismantle-device",
@@ -2251,7 +2297,8 @@
         "option": {
           "choice": "lineage",
           "option": "rock-gnome"
-        }
+        },
+        "feature": "dnd-2024:feature:gnome-gnomish-lineage"
       }
     ],
     "uses": [
@@ -2286,7 +2333,8 @@
         "option": {
           "choice": "giant-ancestry",
           "option": "clouds-jaunt"
-        }
+        },
+        "feature": "dnd-2024:feature:goliath-giant-ancestry"
       },
       {
         "id": "fires-burn",
@@ -2302,7 +2350,8 @@
         "option": {
           "choice": "giant-ancestry",
           "option": "fires-burn"
-        }
+        },
+        "feature": "dnd-2024:feature:goliath-giant-ancestry"
       },
       {
         "id": "frosts-chill",
@@ -2318,7 +2367,8 @@
         "option": {
           "choice": "giant-ancestry",
           "option": "frosts-chill"
-        }
+        },
+        "feature": "dnd-2024:feature:goliath-giant-ancestry"
       },
       {
         "id": "hills-tumble",
@@ -2334,7 +2384,8 @@
         "option": {
           "choice": "giant-ancestry",
           "option": "hills-tumble"
-        }
+        },
+        "feature": "dnd-2024:feature:goliath-giant-ancestry"
       },
       {
         "id": "stones-endurance",
@@ -2351,7 +2402,8 @@
         "option": {
           "choice": "giant-ancestry",
           "option": "stones-endurance"
-        }
+        },
+        "feature": "dnd-2024:feature:goliath-giant-ancestry"
       },
       {
         "id": "storms-thunder",
@@ -2368,7 +2420,8 @@
         "option": {
           "choice": "giant-ancestry",
           "option": "storms-thunder"
-        }
+        },
+        "feature": "dnd-2024:feature:goliath-giant-ancestry"
       },
       {
         "id": "large-form",
@@ -2382,7 +2435,8 @@
           "de": "Werde bei genügend Platz zehn Minuten lang oder bis du es beendest groß. Du bist bei Stärkewürfen im Vorteil, und deine Bewegungsrate ist um 10 Fuß erhöht."
         },
         "resource": "largeForm",
-        "from": 5
+        "from": 5,
+        "feature": "dnd-2024:feature:goliath-large-form"
       }
     ],
     "uses": [
@@ -2422,7 +2476,8 @@
           "en": "Take the Dash action and gain Temporary Hit Points equal to your Proficiency Bonus.",
           "de": "Führe die Spurt-Aktion aus und erhalte temporäre Trefferpunkte in Höhe deines Übungsbonus."
         },
-        "resource": "adrenalineRush"
+        "resource": "adrenalineRush",
+        "feature": "dnd-2024:feature:orc-adrenaline-rush"
       },
       {
         "id": "relentless-endurance",
@@ -2434,7 +2489,8 @@
           "en": "When you are reduced to 0 Hit Points but not killed outright, drop to 1 Hit Point instead.",
           "de": "Wenn deine Trefferpunkte auf 0 sinken, du aber nicht direkt stirbst, behältst du stattdessen 1 Trefferpunkt."
         },
-        "resource": "relentlessEndurance"
+        "resource": "relentlessEndurance",
+        "feature": "dnd-2024:feature:orc-relentless-endurance"
       }
     ],
     "uses": [
@@ -2474,7 +2530,8 @@
         "option": {
           "choice": "legacy",
           "option": "abyssal"
-        }
+        },
+        "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
       },
       {
         "id": "hold-person",
@@ -2492,7 +2549,8 @@
         "option": {
           "choice": "legacy",
           "option": "abyssal"
-        }
+        },
+        "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
       },
       {
         "id": "false-life",
@@ -2510,7 +2568,8 @@
         "option": {
           "choice": "legacy",
           "option": "chthonic"
-        }
+        },
+        "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
       },
       {
         "id": "ray-of-enfeeblement",
@@ -2528,7 +2587,8 @@
         "option": {
           "choice": "legacy",
           "option": "chthonic"
-        }
+        },
+        "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
       },
       {
         "id": "hellish-rebuke",
@@ -2546,7 +2606,8 @@
         "option": {
           "choice": "legacy",
           "option": "infernal"
-        }
+        },
+        "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
       },
       {
         "id": "darkness",
@@ -2564,7 +2625,8 @@
         "option": {
           "choice": "legacy",
           "option": "infernal"
-        }
+        },
+        "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
       }
     ],
     "uses": [

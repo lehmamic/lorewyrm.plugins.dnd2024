@@ -1,6 +1,6 @@
-import type { EntryOrigin, HostApiV1 } from '@lorewyrm/plugin-api';
+import { choiceKey, type EntryOrigin, type HostApiV1 } from '@lorewyrm/plugin-api';
 
-import type { ActiveCharacter } from './character';
+import type { ActiveCharacter, ActiveEntry } from './character';
 
 const en = {
   kinds: { species: 'Species', class: 'Class', subclass: 'Subclass', feat: 'Feat', background: 'Background' },
@@ -28,23 +28,73 @@ export function isGrant({ from }: EntryOrigin): boolean {
   return !from.includes('#');
 }
 
-export function namedOrigin(source: EntryOrigin, { entries }: ActiveCharacter, host: HostApiV1): string | undefined {
-  const texts = textsOf(host);
+export function ownerWhere(
+  source: EntryOrigin,
+  { entries }: ActiveCharacter,
+  isWanted: (found: ActiveEntry) => boolean,
+): ActiveEntry | undefined {
   const seen = new Set<string>();
   let id = ownerOf(source);
   while (!seen.has(id)) {
     seen.add(id);
     const found = entries.find(({ entry }) => entry.id === id);
     if (!found) {
-      break;
+      return undefined;
     }
-    const { type, name } = found.entry;
-    if (isKind(type)) {
-      return `${texts.kinds[type]} ${host.localize(name)}`;
+    if (isWanted(found)) {
+      return found;
     }
     id = ownerOf(found.sources[0]!);
   }
   return undefined;
+}
+
+type EntryLevels = Map<string, number>;
+
+const entryLevels = new WeakMap<readonly ActiveEntry[], EntryLevels>();
+
+function arrivalOf(source: EntryOrigin, levels: EntryLevels, { find }: ActiveCharacter): number {
+  const ownerId = ownerOf(source);
+  const opensAt = () =>
+    isGrant(source)
+      ? undefined
+      : find(ownerId)?.choices?.find(({ id }) => choiceKey(ownerId, id) === source.from)?.level;
+  return Math.max(source.step?.at ?? opensAt() ?? 1, levels.get(ownerId) ?? 1);
+}
+
+function levelsOf(active: ActiveCharacter): EntryLevels {
+  const known = entryLevels.get(active.entries);
+  if (known) {
+    return known;
+  }
+  const levels: EntryLevels = new Map(active.entries.map(({ entry }) => [entry.id, Infinity]));
+  // Why: entries can grant each other, so the levels go down from Infinity until none changes.
+  let isSettled = false;
+  while (!isSettled) {
+    isSettled = true;
+    for (const { entry, sources } of active.entries) {
+      const level = Math.min(...sources.map((source) => arrivalOf(source, levels, active)));
+      if (level < levels.get(entry.id)!) {
+        levels.set(entry.id, level);
+        isSettled = false;
+      }
+    }
+  }
+  entryLevels.set(active.entries, levels);
+  return levels;
+}
+
+export function levelOf(source: EntryOrigin, active: ActiveCharacter): number {
+  return arrivalOf(source, levelsOf(active), active);
+}
+
+export function namedOrigin(source: EntryOrigin, active: ActiveCharacter, host: HostApiV1): string | undefined {
+  const owner = ownerWhere(source, active, ({ entry }) => isKind(entry.type));
+  if (!owner) {
+    return undefined;
+  }
+  const { type, name } = owner.entry;
+  return isKind(type) ? `${textsOf(host).kinds[type]} ${host.localize(name)}` : undefined;
 }
 
 export function originOf(source: EntryOrigin, active: ActiveCharacter, host: HostApiV1): string {

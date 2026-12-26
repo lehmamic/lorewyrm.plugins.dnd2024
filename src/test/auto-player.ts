@@ -21,6 +21,7 @@ import { LevelUpStep } from '../level-up';
 import { options, validateStep } from '../workflow';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
+type ChoiceState = NonNullable<StepOptions['states']>[string];
 
 export type AutoPlay = {
   classId: string;
@@ -52,13 +53,16 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
   function pickEntries(
     draft: CharacterDraft,
     choice: Extract<Choice, { type: 'pick' }>,
-    limits: readonly OptionLimit[],
+    { limits = [], owned: marked = [] }: ChoiceState,
     preferred: string,
     turn: number,
   ): string[] {
     const owned = asOwned(activeCharacter(draft, host));
     const locked = limits.filter(({ max }) => max === 0).flatMap(({ options }) => options);
-    const offered = entries.filter((entry) => matchesFilter(entry, choice.from) && !locked.includes(entry.id));
+    const offered = entries.filter(
+      (entry) =>
+        matchesFilter(entry, choice.from) && !locked.includes(entry.id) && !marked.some(({ id }) => id === entry.id),
+    );
     if (offered.some(({ id }) => id === preferred)) {
       return [preferred];
     }
@@ -83,13 +87,13 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
   function selectionFor(
     draft: CharacterDraft,
     { key, choice }: StepChoice,
-    limits: readonly OptionLimit[],
+    state: ChoiceState,
     issuesOf: (candidate: CharacterDraft) => (string | undefined)[],
     { subclassId, turn = 0 }: AutoPlay,
   ): ChoiceSelection {
     switch (choice.type) {
       case 'pick': {
-        const picked = choice.from ? pickEntries(draft, choice, limits, subclassId, turn) : [];
+        const picked = choice.from ? pickEntries(draft, choice, state, subclassId, turn) : [];
         return picked.length > 0 || !choice.options
           ? { entries: picked }
           : {
@@ -138,8 +142,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
       if (!open) {
         return draft;
       }
-      const limits = states?.[open.key]?.limits ?? [];
-      draft = select(draft, open.key, selectionFor(draft, open, limits, issuesOf, plan));
+      draft = select(draft, open.key, selectionFor(draft, open, states?.[open.key] ?? {}, issuesOf, plan));
     }
     return draft;
   }

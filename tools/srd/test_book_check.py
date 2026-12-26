@@ -339,6 +339,16 @@ class ContentTest(unittest.TestCase):
         missing = book_check.check_entries(written(), [self.ENTRY])
         self.assertEqual([(p.subject, p.lang) for p in missing], [(self.ENTRY['id'], 'en'), (self.ENTRY['id'], 'de')])
 
+    def test_the_paragraphs_of_a_trait_may_stand_apart_and_behind_a_heading(self):
+        trait = {'id': 'dnd-2024:feature:moth-glow', 'data': {'species': 'moth'},
+                 'description': {'en': 'You glow.\n\nIt is blue.', 'de': 'Du leuchtest.\n\nEs ist blau.'}}
+        content = written()
+        for lang, text in (('en', '***Glow.*** You glow.\n\nRain.\n\nIt is blue.'),
+                           ('de', '***Leuchten:*** Du leuchtest.\n\nRegen.')):
+            content['chapters'][0]['sections'][0]['text'][lang] += f'\n\n{text}'
+        self.assertEqual([(p.subject, p.lang) for p in book_check.check_entries(content, [trait])],
+                         [(trait['id'], 'de')])
+
     def test_links_to_what_does_not_exist(self):
         content = written()
         content['chapters'][0]['sections'][0]['text']['de'] = \

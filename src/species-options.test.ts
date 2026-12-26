@@ -55,13 +55,6 @@ describe('the text of a species option', () => {
       'Stufe 1: Dunkelsicht 120 Fuß, Tanzende Lichter (Zaubertrick). Stufe 3: Feenfeuer (Zauber). Stufe 5: Dunkelheit (Zauber).',
     ],
     [
-      'elf',
-      'lineage',
-      'high-elf',
-      'Level 1: Prestidigitation (cantrip). Level 3: Detect Magic (spell). Level 5: Misty Step (spell). After a Long Rest, you can replace Prestidigitation with another Wizard cantrip.',
-      'Stufe 1: Taschenspielerei (Zaubertrick). Stufe 3: Magie entdecken (Zauber). Stufe 5: Nebelschritt (Zauber). Nach einer langen Rast kannst du Taschenspielerei durch einen anderen Zaubertrick der Klasse Magier ersetzen.',
-    ],
-    [
       'tiefling',
       'legacy',
       'chthonic',
@@ -227,5 +220,18 @@ describe('the text of a language', () => {
 
     expect(subtitleOf('en')).toBe('Spoken by goblins, hobgoblins, bugbears, and worgs.');
     expect(subtitleOf('de')).toBe('Wird von Goblins, Hobgoblins, Grottenschraten und Worgs gesprochen.');
+  });
+});
+
+describe('the option of the High Elf', () => {
+  it('says which cantrip the elf starts with and when it may replace it', () => {
+    const elf = packEntries.find(({ id }) => id === 'dnd-2024:species:elf')!;
+    const lineage = elf.choices!.find(({ id }) => id === 'lineage') as PickChoice;
+    const { description } = lineage.options!.find(({ id }) => id === 'high-elf')!;
+
+    expect(description).toEqual({
+      en: expect.stringMatching(/at first Prestidigitation\. After a Long Rest, you can replace it/),
+      de: expect.stringMatching(/zu Beginn Taschenspielerei\. Nach einer langen Rast/),
+    });
   });
 });

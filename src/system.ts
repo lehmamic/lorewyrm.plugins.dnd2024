@@ -1,7 +1,7 @@
 import { type CharacterDraft, definePlugin, type HostApiV1 } from '@lorewyrm/plugin-api';
 
 import { activeCharacter } from './character';
-import { validateChoices } from './choices';
+import { validateChoices, withInitialPicks, withKeptDoubles } from './choices';
 import { describeRolls } from './describe';
 import { describeOptions } from './describe-options';
 import { describeStatblock } from './describe-statblock';
@@ -13,7 +13,8 @@ import { deriveStats } from './stats';
 import { options, validateStep } from './workflow';
 
 function migrate(character: CharacterDraft, _fromVersion: string, host: HostApiV1): CharacterDraft {
-  return mergeLanguagePicks(character, activeCharacter(character, host, { isTolerant: true }));
+  const active = activeCharacter(character, host, { isTolerant: true });
+  return withKeptDoubles(withInitialPicks(mergeLanguagePicks(character, active), active), active);
 }
 
 export default definePlugin({

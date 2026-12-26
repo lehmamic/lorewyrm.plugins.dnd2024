@@ -26,7 +26,10 @@ export function choicesPerPick(
     const [owner = '', pickId] = pick.split('#');
     return pickId === undefined
       ? []
-      : (entry.choices ?? []).map((choice) => ({ key: choiceKey(owner, `${pickId}-${choice.id}`), choice }));
+      : (entry.choices ?? []).map((choice) => ({
+          key: choiceKey(owner, `${pickId}-${choice.id}`),
+          choice: { ...choice, feature: choice.feature ?? entry.id },
+        }));
   };
   const picks = [...new Set(sources.map(({ from }) => from))];
   const hasOwnSelection = (pick: string) => ownChoices(pick).some(({ key }) => selections[key]);
