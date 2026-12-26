@@ -1,0 +1,468 @@
+{
+  "systemId": "dnd-2024",
+  "level": 20,
+  "values": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+  },
+  "choices": {
+    "create#ability-method": {
+      "options": [
+        "standard-array"
+      ]
+    },
+    "create#standard-array": {
+      "assign": {
+        "str": 10,
+        "dex": 13,
+        "con": 14,
+        "int": 12,
+        "wis": 15,
+        "cha": 8
+      }
+    },
+    "dnd-2024:feature:druid-primal-order#primal-order": {
+      "options": [
+        "magician"
+      ]
+    },
+    "dnd-2024:background:sage#ability-scores": {
+      "assign": {
+        "con": 2,
+        "int": 1
+      }
+    },
+    "dnd-2024:species:human#size": {
+      "options": [
+        "medium"
+      ]
+    },
+    "dnd-2024:species:human#versatile": {
+      "entries": [
+        "dnd-2024:feat:alert"
+      ]
+    },
+    "dnd-2024:class:druid#skills": {
+      "entries": [
+        "dnd-2024:skill:animal-handling",
+        "dnd-2024:skill:insight"
+      ]
+    },
+    "dnd-2024:species:human#skillful": {
+      "entries": [
+        "dnd-2024:skill:acrobatics"
+      ]
+    },
+    "create#languages": {
+      "entries": [
+        "dnd-2024:language:common-sign-language",
+        "dnd-2024:language:draconic"
+      ]
+    },
+    "dnd-2024:class:druid#equipment": {
+      "options": [
+        "a"
+      ]
+    },
+    "dnd-2024:background:sage#equipment": {
+      "options": [
+        "a"
+      ]
+    },
+    "dnd-2024:class:druid#cantrips-1": {
+      "entries": [
+        "dnd-2024:spell:druidcraft",
+        "dnd-2024:spell:elementalism"
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-1": {
+      "entries": [
+        "dnd-2024:spell:animal-friendship",
+        "dnd-2024:spell:charm-person",
+        "dnd-2024:spell:create-or-destroy-water",
+        "dnd-2024:spell:cure-wounds"
+      ]
+    },
+    "dnd-2024:feature:druid-primal-order#magician-cantrip": {
+      "entries": [
+        "dnd-2024:spell:guidance"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-wizard#cantrips": {
+      "entries": [
+        "dnd-2024:spell:acid-splash",
+        "dnd-2024:spell:chill-touch"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-wizard#level-1-spell": {
+      "entries": [
+        "dnd-2024:spell:alarm"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-wizard#spellcasting-ability": {
+      "options": [
+        "int"
+      ]
+    },
+    "level-up@2#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:feature:druid-wild-shape#known-forms": {
+      "entries": [
+        "dnd-2024:monster:ape",
+        "dnd-2024:monster:archelon",
+        "dnd-2024:monster:baboon",
+        "dnd-2024:monster:badger"
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-2": {
+      "entries": [
+        "dnd-2024:spell:entangle"
+      ]
+    },
+    "level-up@3#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@3#hit-points-roll": {
+      "rolls": [
+        4
+      ]
+    },
+    "dnd-2024:class:druid#subclass": {
+      "entries": [
+        "dnd-2024:subclass:circle-of-the-land"
+      ]
+    },
+    "dnd-2024:feature:circle-of-the-land-circle-of-the-land-spells#land": {
+      "options": [
+        "tropical-land"
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-3": {
+      "entries": [
+        "dnd-2024:spell:barkskin"
+      ]
+    },
+    "level-up@4#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:druid#feat-4": {
+      "entries": [
+        "dnd-2024:feat:savage-attacker"
+      ]
+    },
+    "dnd-2024:feature:druid-wild-shape#known-forms-4": {
+      "entries": [
+        "dnd-2024:monster:baboon",
+        "dnd-2024:monster:badger"
+      ]
+    },
+    "dnd-2024:class:druid#cantrips-4": {
+      "entries": [
+        "dnd-2024:spell:resistance"
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-4": {
+      "entries": [
+        "dnd-2024:spell:darkvision"
+      ]
+    },
+    "level-up@5#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@5#hit-points-roll": {
+      "rolls": [
+        6
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-5": {
+      "entries": [
+        "dnd-2024:spell:continual-flame",
+        "dnd-2024:spell:daylight"
+      ]
+    },
+    "level-up@6#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-6": {
+      "entries": [
+        "dnd-2024:spell:detect-poison-and-disease"
+      ]
+    },
+    "level-up@7#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@7#hit-points-roll": {
+      "rolls": [
+        2
+      ]
+    },
+    "dnd-2024:feature:druid-elemental-fury#elemental-fury": {
+      "options": [
+        "primal-strike"
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-7": {
+      "entries": [
+        "dnd-2024:spell:conjure-animals"
+      ]
+    },
+    "level-up@8#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:druid#feat-8": {
+      "entries": [
+        "dnd-2024:feat:magic-initiate-druid"
+      ]
+    },
+    "dnd-2024:feature:druid-wild-shape#known-forms-8": {
+      "entries": [
+        "dnd-2024:monster:blood-hawk",
+        "dnd-2024:monster:boar"
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-8": {
+      "entries": [
+        "dnd-2024:spell:conjure-woodland-beings"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-druid#cantrips": {
+      "entries": [
+        "dnd-2024:spell:shillelagh",
+        "dnd-2024:spell:spare-the-dying"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-druid#level-1-spell": {
+      "entries": [
+        "dnd-2024:spell:protection-from-evil-and-good"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-druid#spellcasting-ability": {
+      "options": [
+        "cha"
+      ]
+    },
+    "level-up@9#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@9#hit-points-roll": {
+      "rolls": [
+        4
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-9": {
+      "entries": [
+        "dnd-2024:spell:cone-of-cold",
+        "dnd-2024:spell:confusion"
+      ]
+    },
+    "level-up@10#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:druid#cantrips-10": {
+      "entries": [
+        "dnd-2024:spell:produce-flame"
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-10": {
+      "entries": [
+        "dnd-2024:spell:conjure-minor-elementals"
+      ]
+    },
+    "level-up@11#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@11#hit-points-roll": {
+      "rolls": [
+        6
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-11": {
+      "entries": [
+        "dnd-2024:spell:contagion"
+      ]
+    },
+    "level-up@12#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:druid#feat-12": {
+      "entries": [
+        "dnd-2024:feat:ability-score-improvement"
+      ]
+    },
+    "dnd-2024:feat:ability-score-improvement#abilities": {
+      "assign": {
+        "str": 2
+      }
+    },
+    "level-up@13#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@13#hit-points-roll": {
+      "rolls": [
+        2
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-13": {
+      "entries": [
+        "dnd-2024:spell:dispel-magic"
+      ]
+    },
+    "level-up@14#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "level-up@15#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@15#hit-points-roll": {
+      "rolls": [
+        4
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-15": {
+      "entries": [
+        "dnd-2024:spell:control-weather"
+      ]
+    },
+    "level-up@16#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:druid#feat-16": {
+      "entries": [
+        "dnd-2024:feat:ability-score-improvement"
+      ]
+    },
+    "dnd-2024:class:druid#feat-16-abilities": {
+      "assign": {
+        "str": 2
+      }
+    },
+    "level-up@17#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@17#hit-points-roll": {
+      "rolls": [
+        6
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-17": {
+      "entries": [
+        "dnd-2024:spell:dominate-beast"
+      ]
+    },
+    "level-up@18#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-18": {
+      "entries": [
+        "dnd-2024:spell:enhance-ability"
+      ]
+    },
+    "level-up@19#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@19#hit-points-roll": {
+      "rolls": [
+        2
+      ]
+    },
+    "dnd-2024:class:druid#feat-19": {
+      "options": [
+        "other-feat"
+      ]
+    },
+    "dnd-2024:class:druid#feat-19-other": {
+      "entries": [
+        "dnd-2024:feat:grappler"
+      ]
+    },
+    "dnd-2024:feat:grappler#ability-score": {
+      "assign": {
+        "str": 1
+      }
+    },
+    "dnd-2024:class:druid#prepared-spells-19": {
+      "entries": [
+        "dnd-2024:spell:faerie-fire"
+      ]
+    },
+    "level-up@20#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:druid#prepared-spells-20": {
+      "entries": [
+        "dnd-2024:spell:find-traps"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:class:druid"
+    },
+    {
+      "id": "dnd-2024:background:sage"
+    },
+    {
+      "id": "dnd-2024:species:human"
+    }
+  ],
+  "data": {
+    "details": {
+      "alignment": "neutral",
+      "appearance": "Moss grows where the cloak touches the ground."
+    }
+  },
+  "play": {
+    "used": {
+      "wildShape": 1,
+      "spellSlots.level9": 1
+    },
+    "values": {
+      "experience": 355000,
+      "platinum": 12
+    },
+    "notes": "Promised the old oak to return in spring."
+  }
+}

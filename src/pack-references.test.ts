@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type CharacterDraft, type EntryFilter, matchesFilter } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, type EntryFilter, layoutSectionIds, matchesFilter } from '@lorewyrm/plugin-api';
 
 import { describeStatblock } from './describe-statblock';
 import { hitPointMethodId, levelUpWorkflow, rollMethod } from './hit-points';
@@ -25,7 +25,10 @@ const statblockEntries = packEntries.filter(({ data }) => data?.abilities);
 
 const isList = ({ widget }: { widget: string }) => widget === 'value-list' || widget === 'resource-list';
 const fieldsOf = (sectionId: string) => sheet.sections.find(({ id }) => id === sectionId)!.fields;
-const headerFields = Object.values(sheet.header!).flat().flatMap(fieldsOf);
+const header = sheet.header!;
+const headerLayout = header.layout!;
+const headerSections = [header.hitPoints!, header.atZero!, ...layoutSectionIds(headerLayout)];
+const headerFields = headerSections.flatMap(fieldsOf);
 
 function shows({ bind, except = [], ...field }: (typeof sheetFields)[number], other: string): boolean {
   if (bind === other) {
@@ -177,32 +180,55 @@ describe('the sheet', () => {
 });
 
 describe('the header of the sheet', () => {
-  it('shows each of its values in its place', () => {
-    const binds = Object.entries(sheet.header!).map(([place, ids]) => [
-      place,
-      [ids]
-        .flat()
-        .flatMap(fieldsOf)
-        .map(({ bind }) => bind),
+  const columns = headerLayout.rows.flatMap((row) => row.columns);
+  const bindsOf = (sectionId: string) => fieldsOf(sectionId).map(({ bind }) => bind);
+
+  it('shows each of its values in its column', () => {
+    const shown = columns.map(({ id, blocks }) => [
+      id,
+      blocks.flatMap((block) => {
+        if ('section' in block) {
+          return bindsOf(block.section);
+        }
+        return block.part === 'hitPoints' ? [header.hitPoints!, header.atZero!].flatMap(bindsOf) : [block.part];
+      }),
     ]);
 
-    expect(Object.fromEntries(binds)).toEqual({
-      identity: ['entries:species', 'entries:class', 'entries:subclass', 'values.level'],
-      progress: ['values.experience'],
-      hitPoints: ['resources.hitPoints', 'resources.hitDice'],
-      atZero: ['resources.deathSaves'],
-      core: [
+    expect(Object.fromEntries(shown)).toEqual({
+      character: [
+        'avatar',
+        'name',
+        'entries:species',
+        'entries:class',
+        'entries:subclass',
+        'values.level',
+        'status',
+        'values.experience',
+      ],
+      rests: ['rests'],
+      values: [
         'values.armorClass',
         'values.initiative',
         'values.proficiencyBonus',
         'values.speed.walk',
         'values.passive.perception',
         'values.heroicInspiration',
-        'conditions',
         'texts.armorTraining',
         'texts.armorStrength',
       ],
+      defenses: ['values.resistance', 'conditions'],
+      'hit-points': ['resources.hitPoints', 'resources.hitDice', 'resources.deathSaves'],
     });
+  });
+
+  it('puts the hit points and the defenses before the rests and the values on a small screen', () => {
+    expect(headerLayout.compact).toEqual(['character', 'hit-points', 'defenses', 'rests', 'values']);
+  });
+
+  it('does not show the abilities', () => {
+    const abilities: string[] = abilityKeys.map((key) => `values.${key}`);
+
+    expect(headerFields.filter(({ bind }) => abilities.includes(bind))).toEqual([]);
   });
 
   it.each(headerFields)('is the only place of the sheet that shows $bind', (field) => {
