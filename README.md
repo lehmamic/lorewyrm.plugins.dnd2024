@@ -227,6 +227,16 @@ A content pack that replaces an SRD entry loses nothing without the following. T
 
 A species in the older form, which grants the cantrip of an option and says with `option` and `replace` in `data.choiceRules` that it can be replaced, still gets the text of the option, but no pencil. In the newer form, the option opens a nested choice whose rule has `change` and `initial`. A character that was created with the older form has no stored pick. It gets one only at a migration, so a pack that moves to the newer form needs a release of this plugin after it.
 
+### The background tab
+
+The tab "Background" shows what the background gives the character: the raised ability scores, the feat, the two skills, and the tool, also a picked one. Below, it shows the alignment, the further details of the person, the size category of the species, and the texts for personality, appearance, and backstory. A line is missing while its pick is open.
+
+A background of a content pack needs nothing that is only for this tab. A line comes from the following, and without it only that line is missing:
+
+- Ability scores: a choice of the type `assign` on the background.
+- Feat: a feat that the background grants, or that a choice of the background picks.
+- Skills and tool: a grant with `as: "proficiency"`, or a pick with `grantAs: "proficiency"`. The role `expertise` counts too. Equipment has no such role and is not listed.
+
 ### The inventory
 
 The tab "Inventory" shows the kind, the price, and short notes of an item. The app reads them from the entry, through `entryViews` in `pack.json`, so an entry of a content pack has to bring them itself. A replaced SRD entry does not inherit them.

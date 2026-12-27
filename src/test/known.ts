@@ -18,6 +18,14 @@ const characters: CharacterDraft[] = [
   ...packEntries
     .filter(({ type }) => type === 'species')
     .map(({ id }) => fighter({ entries: [{ id: 'dnd-2024:class:fighter' }, { id }] })),
+  fighter({
+    entries: [{ id: 'dnd-2024:class:fighter' }, { id: 'dnd-2024:background:soldier' }],
+    choices: {
+      'dnd-2024:background:soldier#ability-scores': { assign: { str: 2, con: 1 } },
+      'dnd-2024:background:soldier#tool': { entries: ['dnd-2024:tool:dice'] },
+    },
+    data: { details: { alignment: 'neutral-good' } },
+  }),
   armored({ classId: 'monk', abilities: { str: 8 }, wear: ['plate', 'shield'] }),
   fighter({
     entries: [{ id: 'dnd-2024:class:rogue' }],
@@ -70,6 +78,6 @@ export function isKnownBind(bind: string): boolean {
     case 'data':
       return known.details.has(key);
     default:
-      return ['name', 'conditions', 'rolls', 'inventory', 'notes', 'actions'].includes(bind);
+      return ['name', 'conditions', 'rolls', 'inventory', 'notes', 'actions', 'aliases'].includes(bind);
   }
 }

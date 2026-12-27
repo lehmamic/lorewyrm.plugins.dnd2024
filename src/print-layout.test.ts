@@ -20,6 +20,13 @@ function isKnown(bind: string): boolean {
   return scope === 'entries' ? entryTypes.has(type) : isKnownBind(bind);
 }
 
+const printedElsewhere = [
+  'texts.backgroundScores',
+  'texts.backgroundFeat',
+  'texts.backgroundSkills',
+  'texts.backgroundTools',
+];
+
 const overlaps = (one: PrintBlock, other: PrintBlock) =>
   one.x < other.x + other.width &&
   other.x < one.x + one.width &&
@@ -46,7 +53,7 @@ describe('the print layout', () => {
     const printed = fields.map(({ bind }) => bind);
 
     expect(hints).toContain('texts.inactiveFeatures');
-    expect(hints.filter((hint) => !printed.includes(hint))).toEqual([]);
+    expect(hints.filter((hint) => !printed.includes(hint))).toEqual(printedElsewhere);
   });
 
   it.each([

@@ -36,6 +36,7 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   locale en|de                          Language of the labels, messages and the sheet
   create [level]                        New character, workflow create, of level 1 or a higher one
   goto <step>                           Opens a step and prints what it offers
+  fill "<field>" "<text>"               Writes a text field of the open step, or picks its option by name, "" empties it
   hidden <step>                         The workflow has this step but does not show it
   select "<entry>"                      Takes a card of the step (class, background, species), replaces the one before
   choose "<choice>" "<option>"…         Picks options or entries, refuses what the app locks or has not asked about
@@ -631,6 +632,10 @@ function createDriver(plugin, folder, state, unpictured) {
         return Object.entries(derived.resources ?? {})
           .filter(([id, { max }]) => isWanted(id) && max > 0)
           .map(([id, { max }]) => `${text(pack.values?.[id]?.label, locale) || id} ${max - (state.character.play?.used?.[id] ?? 0)}/${max}`);
+      case 'data': {
+        const stored = rest.reduce((found, part) => found?.[part], state.character.data);
+        return stored ? [`${label}: ${stored}`] : [];
+      }
       case 'texts':
         return derived.texts?.[key] ? [`${label}: ${text(derived.texts[key], locale)}`] : [];
       case 'entries': {
@@ -716,8 +721,33 @@ function createDriver(plugin, folder, state, unpictured) {
         text(openStep().label),
         ...(cards.length > 0 ? [`cards: ${cards.join(', ')}`] : []),
         ...(gains.length > 0 ? [`gains: ${gains.map((gain) => nameOf(gain)).join(', ')}`] : []),
+        ...(openStep().fields ?? []).map(({ label, section }) => `field: ${text(label)}${section ? ` (${section})` : ''}`),
         ...choices.map(describeChoice),
       ].join('\n');
+    },
+    fill: ([name, value]) => {
+      const fields = openStep().fields ?? [];
+      const field = only(
+        fields.filter((candidate) => isName(text(candidate.label), name) || candidate.id === name),
+        `fields are called ${name}`,
+        fields.map((candidate) => text(candidate.label)),
+      );
+      const picked = String(value);
+      const option =
+        field.options && picked
+          ? only(
+              field.options.filter(({ label }) => isName(text(label), value)),
+              `options are called ${picked}`,
+              field.options.map(({ label }) => text(label)),
+            )
+          : undefined;
+      const stored = option?.id ?? picked;
+      if (stored.length > (field.maxLength ?? Infinity)) {
+        fail(`${text(field.label)} takes at most ${field.maxLength} characters.`);
+      }
+      const { [field.id]: _, ...details } = state.character.data?.details ?? {};
+      state.character.data = { ...state.character.data, details: { ...details, ...(stored ? { [field.id]: stored } : {}) } };
+      return `${field.id} = ${JSON.stringify(stored)}`;
     },
     hidden: ([id]) => {
       const step = workflow().steps.find((candidate) => candidate.id === id) ?? fail(`The workflow has no step ${id}.`);

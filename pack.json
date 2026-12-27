@@ -965,38 +965,168 @@
               "en": "Background",
               "de": "Hintergrund"
             }
+          },
+          {
+            "id": "scores",
+            "widget": "text",
+            "bind": "texts.backgroundScores",
+            "label": {
+              "en": "Ability Scores",
+              "de": "Attributswerte"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "feat",
+            "widget": "text",
+            "bind": "texts.backgroundFeat",
+            "label": {
+              "en": "Feat",
+              "de": "Talent"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "skills",
+            "widget": "text",
+            "bind": "texts.backgroundSkills",
+            "label": {
+              "en": "Skills",
+              "de": "Fertigkeiten"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "tools",
+            "widget": "text",
+            "bind": "texts.backgroundTools",
+            "label": {
+              "en": "Tools",
+              "de": "Werkzeug"
+            },
+            "hideEmpty": true
           }
         ]
       },
       {
-        "id": "details",
+        "id": "person",
         "tab": "background",
         "label": {
-          "en": "Details",
-          "de": "Details"
+          "en": "Person",
+          "de": "Person"
         },
         "layout": "list",
         "fields": [
           {
             "id": "alignment",
             "widget": "text",
-            "bind": "data.details.alignment",
+            "bind": "texts.alignment",
             "label": {
               "en": "Alignment",
               "de": "Gesinnung"
-            },
-            "hideEmpty": true
+            }
           },
           {
-            "id": "appearance",
+            "id": "faith",
             "widget": "text",
-            "bind": "data.details.appearance",
+            "bind": "data.details.faith",
             "label": {
-              "en": "Appearance",
-              "de": "Aussehen"
-            },
-            "hideEmpty": true
+              "en": "Faith",
+              "de": "Glaube"
+            }
           },
+          {
+            "id": "gender",
+            "widget": "text",
+            "bind": "data.details.gender",
+            "label": {
+              "en": "Gender",
+              "de": "Geschlecht"
+            }
+          },
+          {
+            "id": "age",
+            "widget": "text",
+            "bind": "data.details.age",
+            "label": {
+              "en": "Age",
+              "de": "Alter"
+            }
+          },
+          {
+            "id": "height",
+            "widget": "text",
+            "bind": "data.details.height",
+            "label": {
+              "en": "Height",
+              "de": "Körpergröße"
+            }
+          },
+          {
+            "id": "weight",
+            "widget": "text",
+            "bind": "data.details.weight",
+            "label": {
+              "en": "Weight",
+              "de": "Gewicht"
+            }
+          },
+          {
+            "id": "eyes",
+            "widget": "text",
+            "bind": "data.details.eyes",
+            "label": {
+              "en": "Eyes",
+              "de": "Augen"
+            }
+          },
+          {
+            "id": "hair",
+            "widget": "text",
+            "bind": "data.details.hair",
+            "label": {
+              "en": "Hair",
+              "de": "Haare"
+            }
+          },
+          {
+            "id": "skin",
+            "widget": "text",
+            "bind": "data.details.skin",
+            "label": {
+              "en": "Skin",
+              "de": "Haut"
+            }
+          },
+          {
+            "id": "aliases",
+            "widget": "aliases",
+            "bind": "aliases",
+            "label": {
+              "en": "Further Names",
+              "de": "Weitere Namen"
+            }
+          },
+          {
+            "id": "size",
+            "widget": "text",
+            "bind": "texts.size",
+            "label": {
+              "en": "Size Category",
+              "de": "Größenkategorie"
+            }
+          }
+        ]
+      },
+      {
+        "id": "personality",
+        "tab": "background",
+        "label": {
+          "en": "Personality",
+          "de": "Persönlichkeit"
+        },
+        "layout": "list",
+        "fields": [
           {
             "id": "personality",
             "widget": "text",
@@ -1006,7 +1136,39 @@
               "de": "Persönlichkeit"
             },
             "hideEmpty": true
-          },
+          }
+        ]
+      },
+      {
+        "id": "appearance",
+        "tab": "background",
+        "label": {
+          "en": "Appearance",
+          "de": "Aussehen"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "appearance",
+            "widget": "text",
+            "bind": "data.details.appearance",
+            "label": {
+              "en": "Appearance",
+              "de": "Aussehen"
+            },
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
+        "id": "backstory",
+        "tab": "background",
+        "label": {
+          "en": "Backstory",
+          "de": "Hintergrundgeschichte"
+        },
+        "layout": "list",
+        "fields": [
           {
             "id": "backstory",
             "widget": "text",
@@ -2442,11 +2604,84 @@
               ]
             },
             {
+              "id": "faith",
+              "label": {
+                "en": "Faith",
+                "de": "Glaube"
+              },
+              "section": "person",
+              "maxLength": 100
+            },
+            {
+              "id": "gender",
+              "label": {
+                "en": "Gender",
+                "de": "Geschlecht"
+              },
+              "section": "person",
+              "maxLength": 100
+            },
+            {
+              "id": "age",
+              "label": {
+                "en": "Age",
+                "de": "Alter"
+              },
+              "section": "person",
+              "maxLength": 100
+            },
+            {
+              "id": "height",
+              "label": {
+                "en": "Height",
+                "de": "Körpergröße"
+              },
+              "section": "person",
+              "maxLength": 100
+            },
+            {
+              "id": "weight",
+              "label": {
+                "en": "Weight",
+                "de": "Gewicht"
+              },
+              "section": "person",
+              "maxLength": 100
+            },
+            {
+              "id": "eyes",
+              "label": {
+                "en": "Eyes",
+                "de": "Augen"
+              },
+              "section": "person",
+              "maxLength": 100
+            },
+            {
+              "id": "hair",
+              "label": {
+                "en": "Hair",
+                "de": "Haare"
+              },
+              "section": "person",
+              "maxLength": 100
+            },
+            {
+              "id": "skin",
+              "label": {
+                "en": "Skin",
+                "de": "Haut"
+              },
+              "section": "person",
+              "maxLength": 100
+            },
+            {
               "id": "appearance",
               "label": {
                 "en": "Appearance",
                 "de": "Aussehen"
               },
+              "section": "appearance",
               "multiline": true,
               "maxLength": 2000
             },
@@ -2456,6 +2691,7 @@
                 "en": "Personality",
                 "de": "Persönlichkeit"
               },
+              "section": "personality",
               "multiline": true,
               "maxLength": 2000
             },
@@ -2465,6 +2701,7 @@
                 "en": "Backstory",
                 "de": "Hintergrundgeschichte"
               },
+              "section": "backstory",
               "multiline": true,
               "maxLength": 10000
             }
