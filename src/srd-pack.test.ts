@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { ContentPack, Entry, PluginManifest, PluginPack } from '@lorewyrm/plugin-api';
 
+import { withDisplayData } from '../tools/compendium/display-data';
+
 const root = join(import.meta.dirname, '..');
 const read = <T>(path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as T;
 const srdPack = read<ContentPack>('dist/compendium/dnd-2024-srd/pack.json');
@@ -15,9 +17,11 @@ const maintained = readdirSync(join(root, 'srd/entries'))
 const withoutSources = (entries: Entry[]) => entries.map(({ sources: _, ...entry }) => entry);
 
 describe('the SRD pack of the built plugin', () => {
-  it('holds every maintained entry unchanged', () => {
+  it('holds every maintained entry, with the display data derived from it', () => {
     expect(maintained).not.toEqual([]);
-    expect(withoutSources(srdPack.entries)).toEqual(withoutSources(maintained));
+    const built = maintained.map((entry) => withDisplayData(entry, pluginPack.loot!.entryTypes));
+
+    expect(withoutSources(srdPack.entries)).toEqual(withoutSources(built));
   });
 
   it('names the SRD as the only source of every entry', () => {

@@ -169,6 +169,15 @@ describe('the sheet', () => {
     ).toEqual([]);
   });
 
+  it('counts the attunement places in a resource that no list shows', () => {
+    const { limit } = sheetFields.find(({ itemState }) => itemState)!.itemState!;
+    const lists = sheetFields.filter(({ widget, bind }) => widget === 'resource-list' && bind === 'resources');
+
+    expect(known.resources).toContain(limit!.resource);
+    expect(pack.values).toHaveProperty([limit!.resource]);
+    expect(lists.map(({ except }) => except?.includes(limit!.resource))).toEqual([true]);
+  });
+
   it('has rests that give back the resources of a character', () => {
     expect(
       missingFrom(
@@ -314,6 +323,15 @@ describe('the workflows', () => {
   });
 });
 
+const onlyInContentPacks: Record<string, readonly string[]> = {
+  'magic-item': [
+    'cost',
+    'display.rarities.common',
+    'display.rarities.artifact',
+    ...['barbarian', 'fighter', 'monk', 'ranger', 'rogue'].map((name) => `attunementBy.dnd-2024:class:${name}`),
+  ],
+};
+
 describe('the entry views', () => {
   it.each(Object.entries(views).filter(([type]) => entriesOf(type).length > 0))(
     'read only data that a %s has',
@@ -333,7 +351,7 @@ describe('the entry views', () => {
       ];
       const isInData = (path: string) => entriesOf(type).some(({ data }) => valueAt(data, path) !== undefined);
 
-      expect(paths.filter((path) => !isInData(path))).toEqual([]);
+      expect(paths.filter((path) => !isInData(path))).toEqual(onlyInContentPacks[type] ?? []);
     },
   );
 

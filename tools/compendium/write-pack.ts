@@ -14,10 +14,12 @@ import { srdBook } from './book.ts';
 import { parseAliases } from './book-links.ts';
 import { parseChapter } from './book-source.ts';
 import type { BookLocale, SourceChapter } from './book-source.ts';
+import { withDisplayData } from './display-data.ts';
 
 type PackInput = {
   version: ContentPackManifest['version'];
   attribution: string;
+  itemTypes: readonly string[];
   entries: readonly Entry[];
   books: BookContent[];
 };
@@ -26,7 +28,7 @@ const root = join(import.meta.dirname, '../..');
 const srd = 'srd-5-2-1';
 const name = { en: 'SRD 5.2.1', de: 'SRD 5.2.1' };
 
-function compendiumPack({ version, attribution, entries, books }: PackInput): ContentPack {
+function compendiumPack({ version, attribution, itemTypes, entries, books }: PackInput): ContentPack {
   return {
     manifest: {
       id: 'dnd-2024-srd',
@@ -38,7 +40,7 @@ function compendiumPack({ version, attribution, entries, books }: PackInput): Co
       languages: ['en', 'de'],
       sources: [{ id: srd, kind: 'srd', name, license: 'CC-BY-4.0', attribution }],
     },
-    entries: entries.map((entry) => ({ sources: [{ source: srd }], ...entry })),
+    entries: entries.map((entry) => ({ sources: [{ source: srd }], ...withDisplayData(entry, itemTypes) })),
     books,
   };
 }
@@ -65,9 +67,12 @@ const entries = readdirSync(join(root, 'srd/entries'))
   .sort()
   .flatMap((file) => read<Entry[]>(`srd/entries/${file}`));
 
+const { attribution, loot } = read<PluginPack>('pack.json');
+
 const pack = compendiumPack({
   version: read<PluginManifest>('manifest.json').version,
-  attribution: read<PluginPack>('pack.json').attribution!.en,
+  attribution: attribution!.en,
+  itemTypes: loot!.entryTypes,
   entries,
   books: [
     srdBook({

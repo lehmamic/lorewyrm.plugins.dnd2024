@@ -1,6 +1,7 @@
 import type { DerivedStats } from '@lorewyrm/plugin-api';
 
 import { actionsOf, isChosen, maximumAmount } from './action-rules';
+import { attunementPlaces } from './attunement';
 import { isInUse } from './inventory';
 import type { CharacterSheet } from './stats';
 
@@ -75,6 +76,7 @@ export function resourcesOf(sheet: CharacterSheet): Resources {
   return recovered(sheet, {
     hitPoints: { max: sheet.hitPoints, recharge: longRest },
     hitDice: { max: sheet.level, recharge: longRest },
+    attunement: { max: attunementPlaces },
     'deathSaves.successes': { max: 3, recharge: shortRest },
     'deathSaves.failures': { max: 3, recharge: shortRest },
     ...slots(sheet.values),

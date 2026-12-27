@@ -107,7 +107,7 @@ describe('the groups of the features', () => {
     'show every limited use at a row of a group',
     (draft) => {
       const { stats, groupOf } = listed(draft);
-      const elsewhere = /^(hitPoints|hitDice|deathSaves\.|spellSlots\.|pactSlots)/;
+      const elsewhere = /^(hitPoints|hitDice|deathSaves\.|spellSlots\.|pactSlots|attunement)/;
       const shown = new Set(
         stats.actions!.filter(({ entry }) => entry && groupOf.get(entry)).map(({ resource }) => resource),
       );

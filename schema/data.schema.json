@@ -35,6 +35,10 @@
       "then": { "properties": { "data": { "$ref": "#/$defs/ClassData" } }, "required": ["data"] }
     },
     {
+      "if": { "required": ["type"], "properties": { "type": { "const": "subclass" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/SubclassData" } } }
+    },
+    {
       "if": { "required": ["type"], "properties": { "type": { "const": "armor" } } },
       "then": { "properties": { "data": { "$ref": "#/$defs/ArmorData" } }, "required": ["data"] }
     },
@@ -684,6 +688,11 @@
         }
       }
     },
+    "DisplayFlags": {
+      "description": "The keys to show as true flags, or a text that is shown as it is.",
+      "type": ["string", "object"],
+      "additionalProperties": { "const": true }
+    },
     "SharedData": {
       "type": "object",
       "properties": {
@@ -730,6 +739,28 @@
           "type": "array",
           "items": { "type": "string" }
         },
+        "cost": {
+          "description": "The price, which the app shows.",
+          "type": "object",
+          "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
+        },
+        "attunement": { "description": "The entry requires attunement.", "type": "boolean" },
+        "attunementBy": {
+          "description": "Who can attune, when not every creature can. Either a text, which is shown as it is, or what qualifies as keys: ids of classes, species, or items, or spellcaster. One key that the character meets is enough.",
+          "type": ["string", "object"],
+          "additionalProperties": { "const": true },
+          "minProperties": 1
+        },
+        "display": {
+          "description": "What the app shows and cannot read as a list, repeated as flags. The SRD pack derives it from properties, mastery, versatileDice, and rarity.",
+          "type": "object",
+          "properties": {
+            "properties": { "$ref": "#/$defs/DisplayFlags" },
+            "mastery": { "$ref": "#/$defs/DisplayFlags" },
+            "versatileDice": { "$ref": "#/$defs/DisplayFlags" },
+            "rarities": { "$ref": "#/$defs/DisplayFlags" }
+          }
+        },
         "class": { "description": "Not read by the plugin. The class a subclass or a feature belongs to." }
       }
     },
@@ -767,6 +798,15 @@
         }
       },
       "required": ["hitDie", "savingThrows"]
+    },
+    "SubclassData": {
+      "type": "object",
+      "properties": {
+        "spellcastingAbility": {
+          "description": "The subclass makes its character a spellcaster, for items that only spellcasters can attune to.",
+          "$ref": "#/$defs/Ability"
+        }
+      }
     },
     "ArmorData": {
       "type": "object",

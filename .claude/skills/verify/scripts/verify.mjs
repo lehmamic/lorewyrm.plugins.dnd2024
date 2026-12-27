@@ -64,8 +64,11 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   features                              The rows of the tab Features & Traits by group, with their uses and chosen picks
   change "<choice>" "<option>"…         Changes such a choice of a finished character, fails when a step of create reports a problem
   refuses-change "<choice>" "<option>"… This change is not possible, the character stays as it is
-  add "<item>"                          Puts an item into the inventory
-  equip "<item>" | unequip "<item>"     Puts it on or off
+  add "<item>"                          Puts an item into the inventory, a second add of it makes a row of its own
+  add-own "<name>"                      Puts an item of the player's own into the inventory
+  equip "<item>" [row] | unequip …      Puts it on or off, row counts the rows of equal items from 1
+  attune "<item>" [row] | unattune …    Switches the attunement, refuses what the app refuses
+  refuses-attune "<item>" "<why>" [row] The app refuses the attunement, with this reason
   play [<resource>=<used>] [<condition>[=<level>]]…
                                         Sets what the app keeps while playing, replaces both, such as
                                         hitPoints=13 deathSaves.successes=1 prone exhaustion=2
@@ -471,17 +474,53 @@ function createDriver(plugin, folder, state, unpictured) {
     return `${open.key} = ${JSON.stringify(state.character.choices[open.key])}`;
   }
 
-  function wear(name, equipped) {
+  const kindOf = (item) => {
+    const entry = 'entry' in item ? find(item.entry) : null;
+    const view = entry?.data && pack.entryViews?.[entry.type];
+    return view ? api.groupOf(view, entry)?.label : undefined;
+  };
+  const carriedName = (item, locale) => ('entry' in item ? nameOf(item.entry, locale) : item.name);
+  const itemField = () => pack.sheet.sections.flatMap(({ fields }) => fields).find(({ widget }) => widget === 'inventory');
+
+  function carried(name, row) {
     const { inventory } = stats();
-    const [id, item] = only(
-      Object.entries(inventory).filter(([, { entry }]) => isName(nameOf(entry), name)),
-      `carried items are called ${name}`,
-      Object.values(inventory).map(({ entry }) => nameOf(entry)),
-    );
+    const rows = Object.entries(inventory).filter(([, item]) => isName(carriedName(item), name));
+    const offeredRows = Object.values(inventory).map((item) => carriedName(item));
+    const chosen = row === undefined ? rows : rows.slice(Number(row) - 1, Number(row));
+    return [inventory, ...only(chosen, `carried items are called ${name}${row ? `, row ${row}` : ''}`, offeredRows)];
+  }
+
+  function storeInventory(inventory) {
+    const stored = Object.entries(inventory).map(([id, { stateLocks: _, ...item }]) => [id, item]);
+    state.character.play = { ...state.character.play, inventory: Object.fromEntries(stored) };
+  }
+
+  function wear([name, row], equipped) {
+    const [inventory, id, item] = carried(name, row);
     if (item.equipped === undefined) {
       fail(`${name} cannot be put on.`);
     }
-    state.character.play = { ...state.character.play, inventory: { ...inventory, [id]: { ...item, equipped } } };
+    storeInventory({ ...inventory, [id]: { ...item, equipped } });
+  }
+
+  function attune([name, row], isOn) {
+    const [inventory, id, item] = carried(name, row);
+    const itemState = itemField()?.itemState ?? fail('The inventory has no item state.');
+    if (item.states?.[itemState.id] === undefined) {
+      fail(`${name} offers no ${text(itemState.title)}.`);
+    }
+    if (isOn && item.states[itemState.id] !== true) {
+      const others = Object.entries(inventory).filter(([other, { states }]) => other !== id && states?.[itemState.id]);
+      const places = itemState.limit && (stats().resources?.[itemState.limit.resource]?.max ?? 0);
+      const reason =
+        text(item.stateLocks?.[itemState.id]) ||
+        (itemState.single && others.some(([, other]) => other.entry === item.entry) && text(itemState.single)) ||
+        (itemState.limit && others.length >= places && text(itemState.limit.reason));
+      if (reason) {
+        fail(`${name} is refused: ${reason}`);
+      }
+    }
+    storeInventory({ ...inventory, [id]: { ...item, states: { ...item.states, [itemState.id]: isOn } } });
   }
 
   function play(args) {
@@ -589,9 +628,16 @@ function createDriver(plugin, folder, state, unpictured) {
       case 'rolls':
         return rolls.filter(({ entry, type, damage }) => entry && (type === 'attack' || (type === 'save' && damage))).map(rollText);
       case 'inventory':
-        return Object.values(derived.inventory ?? {}).map(
-          ({ entry, quantity, equipped }) => `${nameOf(entry, locale)} ×${quantity}${equipped ? ' (equipped)' : ''}`,
-        );
+        return Object.values(derived.inventory ?? {}).map((item) => {
+          const { quantity, equipped, states, stateLocks } = item;
+          const marks = [
+            ...(equipped ? ['equipped'] : []),
+            ...Object.keys(states ?? {}).filter((id) => states[id]),
+            ...Object.values(stateLocks ?? {}).map((reason) => `locked: ${text(reason, locale)}`),
+          ];
+          const kind = text(kindOf(item), locale);
+          return `${carriedName(item, locale)} ×${quantity}${marks.map((mark) => ` (${mark})`).join('')}${kind ? ` [${kind}]` : ''}`;
+        });
       default:
         return [];
     }
@@ -855,14 +901,36 @@ function createDriver(plugin, folder, state, unpictured) {
     add: ([name]) => {
       const entry = entryNamed(name, pack.loot.entryTypes);
       const inventory = { ...stats().inventory };
-      const id = entry.id.split(':').slice(1).join('-');
+      const base = entry.id.split(':').slice(1).join('-');
+      const rows = Object.values(inventory).filter((item) => item.entry === entry.id).length;
+      const id = rows === 0 ? base : `${base}-${rows + 1}`;
       inventory[id] = { entry: entry.id, quantity: 1, ...(equippedTypes.includes(entry.type) ? { equipped: false } : {}) };
-      state.character.play = { ...state.character.play, inventory };
+      storeInventory(inventory);
       return entry.id;
     },
+    'add-own': ([name]) => {
+      const inventory = { ...stats().inventory };
+      const id = `own-${Object.keys(inventory).length + 1}`;
+      inventory[id] = { name, quantity: 1 };
+      storeInventory(inventory);
+      return name;
+    },
     play,
-    equip: ([name]) => wear(name, true),
-    unequip: ([name]) => wear(name, false),
+    equip: (args) => wear(args, true),
+    unequip: (args) => wear(args, false),
+    attune: (args) => attune(args, true),
+    unattune: (args) => attune(args, false),
+    'refuses-attune': ([name, why, row]) => {
+      try {
+        attune([name, row], true);
+      } catch (error) {
+        if (error instanceof VerifyError && contains(error.message, why)) {
+          return `refused: ${error.message}`;
+        }
+        throw error;
+      }
+      return fail('The attunement was accepted.');
+    },
     value: ([path, expected]) => {
       const derived = stats();
       const [scope, ...rest] = path.split('.');
