@@ -183,6 +183,15 @@ see "Abyssal" "Dwarvish" "Giant"
 surface rogue abilities skills
 ```
 
+- **With a book, only on your machine.** `journey` cannot play this, because the repository holds no book. When a change touches subclasses, backgrounds, tools
+  or how a content pack is read, drive one character with a subclass and a background with a tool of choice, both of the book. Take the names from
+  the output of `goto`, change one choice after a rest, and look at the pictures. In the report write "a subclass of the book", never its name.
+
+```sh
+$V do book 'pack "/path/to/the/book"' create 'goto class' 'select "…"' 'goto background' 'select "…"' 'goto skills' 'choose "…" "<tool>"' …
+$V do book finish level-up … level-up 'goto features' 'choose "… Subclass" "…"' finish 'change "…" "…"' 'surface book skills features change'
+```
+
 ## Gotchas
 
 - `surface` creates at level 1 with the default rule options, see the skill.
