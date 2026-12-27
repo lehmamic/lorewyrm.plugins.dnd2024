@@ -23,7 +23,7 @@ npm run check:engine
 | `npm run build` | Writes the SRD pack with its entries and its book to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
 | `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths, and the `data` of the SRD entries against `schema/data.schema.json` |
 | `npm run snapshots` | Builds, then writes the characters of the version in `manifest.json` to `migrations/fixtures/` |
-| `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs. The check `trait` compares the species traits with the text of their species, see [Species traits](#species-traits) |
+| `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs. It also fails when an entry or an option has no texts, see [The texts of entries and options](#the-texts-of-entries-and-options). The check `trait` compares the species traits with the text of their species, see [Species traits](#species-traits) |
 | `npm run check:engine` | Builds, then measures how much memory each step of a workflow needs in the engine of the server. See [The memory limit of the server](#the-memory-limit-of-the-server) |
 
 GitHub Actions runs `npm ci`, `typecheck`, `build`, `test`, `check:srd`, and `check:engine` on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
@@ -440,12 +440,39 @@ The files `srd/entries/*.json` are the maintained source of the entries. You edi
 
 If an entry and the PDF differ, the PDF wins. Correct the entry.
 
+### The texts of entries and options
+
+Every entry has a `description` and a `summary` in English and German, and so has every fixed option of a choice (in `options`, also of a nested choice). An option of a species needs no `description`, because the plugin writes its text, see [The texts of species options and languages](#the-texts-of-species-options-and-languages).
+
+| Text | Where it comes from |
+|---|---|
+| `description` of an entry with a section in the SRD | The SRD text, word for word. The book takes it from the entry with `{{entry <id>}}` or `{{text <id>}}` |
+| `description` of an entry that the SRD has only as a row of a table or a list, such as weapons, armor, skills, and languages | Written for this plugin. A paragraph without a label says in own words what the table says. A paragraph with a label in bold, such as `**Finesse.**`, quotes the rule of the SRD |
+| `description` of an option | The part of the text of its entry that describes the option, or written for this plugin when the SRD has only one sentence or a table for all options |
+| `summary` | Written for this plugin. It is plain text in one line, with at most 300 characters |
+
+The descriptions that are written for this plugin, and all summaries, are not SRD text. They say only what the SRD says.
+
+`npm run check:srd` reports these problems:
+
+| Check | Problem |
+|---|---|
+| `missing` | An entry or an option has no `description` or no `summary` in a language |
+| `summary` | A summary is too long, has Markdown or a line break, has a number that the description and the `data` in that language do not have, or names other dice than in the other language |
+| `own` | A description is not a text of the book, or that of an option is not a part of the text of its entry. A text that is written for this plugin needs an exception with the reason, so a `{{text <id>}}` that is lost does not go unnoticed |
+| `book` | A sentence in a labelled paragraph of such a description is not in the book |
+| `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost is compared |
+
+The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. It does not compare weights, because the `data` has none, and it does not notice a wrong statement without a number in own words.
+
+### Exceptions
+
 Add an exception to `srd/exceptions.yaml` only when the difference has to stay, for example when the PDF reader puts the table of one item into the text of the next. Each exception has these fields:
 
 | Field | Content |
 |---|---|
-| `check` | The check that reports the difference, such as `list`, `text`, or `name` |
-| `entry`, `name`, or `pattern` | Exactly one of them: the entry id, the name when there is no entry, or a regular expression for the whole id or name. A name is `<list>/<name>` for the name lists and `<type>/<heading>` for a PDF heading. A class feature has its class or subclass and level in between, such as `feature/<class>/<level>/<name>` |
+| `check` | The check that reports the difference, such as `list`, `text`, `name`, or `own` |
+| `entry`, `name`, or `pattern` | Exactly one of them: the entry id, the name when there is no entry, or a regular expression for the whole id or name. A name is `<list>/<name>` for the name lists and `<type>/<heading>` for a PDF heading. A class feature has its class or subclass and level in between, such as `feature/<class>/<level>/<name>`. An option is `<id of the entry>#<choice>.<option>` |
 | `lang` | `en` or `de`, if the difference is in one language |
 | `reason` | Why the difference stays |
 | `extra` | For `text`, `pairing`, `data`, and `book`: copied from the message of the check. For `text`, what the PDF has and the entry does not |
@@ -508,7 +535,7 @@ A title after "see" that leads nowhere stops the build, and so does an alias tha
 
 ### Check the book
 
-`npm run check:srd` compares the built book with both PDFs: the chapters, the order and the levels of the headings, the words of the text, the cells of the tables, and that every description of an entry is there. It reports the chapter or the section, and the language. An exception in `srd/exceptions.yaml` has the check `book`, the place from the message as its `name`, and the fields `extra` and `missing`.
+`npm run check:srd` compares the built book with both PDFs: the chapters, the order and the levels of the headings, the words of the text, the cells of the tables, and that every description of an entry is there, apart from those that are [written for this plugin](#the-texts-of-entries-and-options). It reports the chapter or the section, and the language. An exception in `srd/exceptions.yaml` has the check `book`, the place from the message as its `name`, and the fields `extra` and `missing`.
 
 In the descriptions of the entries, the check also compares the paragraphs and the list items with the pages.
 
@@ -519,6 +546,8 @@ The check does not see everything. It compares the table cells of a chapter as a
 ## Rule for contributions: never book text
 
 This repository is public. It may contain text from the SRD 5.2.1 only. Do not add text, names, lists, or images from the rule books. The rule also applies to tests, commits, pull requests, and logs. Use invented content in tests.
+
+The summaries, and the descriptions of entries that the SRD has only in a table, are written for this plugin. They too may say only what the SRD says.
 
 ## Licences
 
