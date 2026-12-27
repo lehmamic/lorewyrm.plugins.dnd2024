@@ -9,6 +9,7 @@ import heads
 from problem import LANGS, Problem
 
 SUMMARY_LIMIT = 300
+OPTIONS_DESCRIBED_BY_THE_PLUGIN = ('species',)
 NUMBER = re.compile(r'\d*[dW]\d+|\d+(?:[.,]\d+)*')
 MARKUP = re.compile(r'[*_`#|\[\]<>\n]|  |^\s|\s$')
 MASTERY = 'dnd-2024:rule:weapon-mastery-'
@@ -86,8 +87,7 @@ def options_of(entry):
 def check_missing(entries):
     problems = []
     for entry in entries:
-        # The plugin writes the text of a species option itself. A test asks it for every one of them.
-        in_option = ('summary',) if entry['type'] == 'species' else ('description', 'summary')
+        in_option = ('summary',) if entry['type'] in OPTIONS_DESCRIBED_BY_THE_PLUGIN else ('description', 'summary')
         rows = [(entry['id'], entry, ('description', 'summary'))]
         rows += [(subject, option, in_option) for subject, option in options_of(entry)]
         problems += [Problem('missing', subject, lang, f'has no {field}')
@@ -96,15 +96,16 @@ def check_missing(entries):
     return problems
 
 
+def in_lang(text, lang):
+    return text if lang == 'en' else re.sub(r'(\d)d(\d)', r'\1W\2', text)
+
+
 def numbers(text):
     return set(NUMBER.findall(text))
 
 
 def numbers_of(entry, lang):
-    """The numbers of the description and the data. The dice of the data are written as in English."""
-    data = json.dumps(entry.get('data', {}))
-    if lang == 'de':
-        data = re.sub(r'(\d)d(\d)', r'\1W\2', data)
+    data = in_lang(json.dumps(entry.get('data', {})), lang)
     return numbers(f'{text_of(entry, "description", lang) or ""} {data}')
 
 
@@ -140,7 +141,6 @@ def check_summaries(entries):
 
 
 def check_options(entries):
-    """The description of an option is a part of the text of its entry, or needs an exception with a reason."""
     problems = []
     for entry in entries:
         whole = {lang: book.fold(text_of(entry, 'description', lang) or '') for lang in LANGS}
@@ -182,10 +182,6 @@ def weapon_facts(entry, lang, by_id):
             'versatile die': versatile and in_lang(versatile, lang),
             'mastery': mastery and mastery['name'][lang].rsplit(': ', 1)[-1],
             'properties': ', '.join(sorted(PROPERTIES[lang][key] for key in data['properties']))}
-
-
-def in_lang(dice, lang):
-    return dice if lang == 'en' else dice.replace('d', 'W')
 
 
 def armor_facts(entry, lang, _):
