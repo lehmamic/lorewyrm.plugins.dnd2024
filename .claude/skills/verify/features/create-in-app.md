@@ -185,6 +185,6 @@ surface rogue abilities skills
 
 - `surface` creates at level 1 with the default rule options, see the skill.
 - A choice with the same name twice on a step is told apart by its owner, `from "Fighter"` in the flow.
-- The notice of a rest stays on the pictures of the dialog that follows, and keeps the language it was made in.
+- The pictures of `change` show the dialog at the height of a window. A long list goes on below its edge, so read the picks in the flow or on the sheet.
 - Not driven: a subclass, a feat at a level-up and `Change choices` here. [Level up](level-up.md) and [Choices of feats](feat-choices.md) play the first
   two in the surface.

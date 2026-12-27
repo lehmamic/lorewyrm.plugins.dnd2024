@@ -356,12 +356,12 @@ function createDriver(plugin, folder, state, unpictured) {
   const startTrail = (run) => {
     state.trail = { start: run ? null : structuredClone(state.character), runs: run ? [run] : [] };
   };
-  const addRun = (id, before) => {
+  const addRun = (kind, before) => {
     if (!state.trail) {
       return;
     }
-    const taken = state.trail.runs.filter((run) => run.id === id || run.id.startsWith(`${id}-`)).length;
-    state.trail.runs.push({ id: taken > 0 ? `${id}-${taken + 1}` : id, before, steps: [], after: [] });
+    const taken = state.trail.runs.filter((run) => run.kind === kind).length;
+    state.trail.runs.push({ kind, id: taken > 0 ? `${kind}-${taken + 1}` : kind, before, steps: [], after: [] });
   };
   const record = (...lines) => state.trail?.runs.at(-1)?.steps.at(-1)?.lines.push(...lines);
   const visit = (step, ...lines) => state.trail?.runs.at(-1)?.steps.push({ step, lines });
@@ -370,24 +370,15 @@ function createDriver(plugin, folder, state, unpictured) {
   const ownerOf = (key) => key.slice(0, key.lastIndexOf('#'));
 
   // Why: the app heads a choice with the entry that owns it, not with its feature, such as From Warlock for Pact Magic.
-  function originOf(open, choices) {
-    const owner = ownerOf(open.key);
-    if (!owner.includes(':')) {
-      return open.choice.feature ?? owner;
-    }
-    const parent = choices.find(
-      (other) =>
-        other.key !== open.key &&
-        ownerOf(other.key) === owner &&
-        other.choice.options?.some((option) => option.grants?.some((grant) => grant.type === 'choice' && grant.choice.id === open.choice.id)),
-    );
-    return parent ? originOf(parent, choices) : owner;
+  function originOf({ key, choice }) {
+    const owner = ownerOf(key);
+    return owner.includes(':') ? owner : (choice.feature ?? owner);
   }
 
   function lineNameOf(open, choices = optionsOf(openStep().id).choices ?? []) {
     const label = text(open.choice.label);
     const isUnique = choices.filter(({ choice }) => text(choice.label) === label).length === 1;
-    return isUnique ? flowText(label) : `${flowText(label)} from ${flowText(nameOf(originOf(open, choices)))}`;
+    return isUnique ? flowText(label) : `${flowText(label)} from ${flowText(nameOf(originOf(open)))}`;
   }
 
   function resetValues(targets) {
@@ -410,10 +401,9 @@ function createDriver(plugin, folder, state, unpictured) {
     }
   }
 
-  // Why: picks of send never reached the app, so they do not count for its order.
   function inAppOrder(key, picked) {
-    const before = state.sent?.[key] ?? picksOf(key);
-    delete state.sent?.[key];
+    const before = state.picksBeforeSend?.[key] ?? picksOf(key);
+    delete state.picksBeforeSend?.[key];
     const kept = before.flatMap((id) => picked.find((candidate) => candidate.id === id) ?? []);
     return [...kept, ...picked.filter(({ id }) => !before.includes(id))];
   }
@@ -694,7 +684,7 @@ function createDriver(plugin, folder, state, unpictured) {
     const names = members.flatMap(({ key }) => (key === open.key ? picked.map(({ id }) => id) : picksOf(key))).map(optionName);
     return {
       // Why: a rest that spends a resource asks how much before it happens.
-      open: [`click ${flowText(text(rest.label))}`, ...(rest.spend ? ['click "Rest"'] : []), `click ${flowText(`Change ${title}`)}`],
+      open: [`click ${flowText(text(rest.label))}`, ...(rest.spend ? ['click "Rest"'] : []), 'click "Dismiss"', `click ${flowText(`Change ${title}`)}`],
       choose: `choose ${name} ${names.join(' ')}`,
     };
   }
@@ -1044,8 +1034,8 @@ function createDriver(plugin, folder, state, unpictured) {
       state.step = undefined;
       delete state.kept;
       delete state.agreed;
-      delete state.sent;
-      startTrail({ id: 'create', before: ['create'], steps: [], after: [] });
+      delete state.picksBeforeSend;
+      startTrail({ kind: 'create', id: 'create', before: ['create'], steps: [], after: [] });
       if (state.character.level > 1) {
         state.trail.blocked = `it creates at level 1, this character starts at level ${level}`;
       }
@@ -1138,7 +1128,7 @@ function createDriver(plugin, folder, state, unpictured) {
     },
     send: ([name, ...picks]) => {
       const open = choiceNamed(name);
-      state.sent = { ...state.sent, [open.key]: state.sent?.[open.key] ?? picksOf(open.key) };
+      state.picksBeforeSend = { ...state.picksBeforeSend, [open.key]: state.picksBeforeSend?.[open.key] ?? picksOf(open.key) };
       const stored = store(open.key, picks.map((wanted) => offered(open, wanted)));
       dropOrphans();
       return stored;
@@ -1157,11 +1147,11 @@ function createDriver(plugin, folder, state, unpictured) {
     },
     locked: ([name, wanted, why]) => {
       const open = choiceNamed(name);
-      const reason = lockOf(open, offered(open, wanted).id);
+      const { id } = offered(open, wanted);
+      const reason = lockOf(open, id);
       if (!reason || (why && !contains(reason, why))) {
         fail(reason ? `Locked for another reason: ${reason}` : `${wanted} is not locked.`);
       }
-      const { id } = offered(open, wanted);
       english(() => {
         const option = offersOf(open).find((offer) => offer.id === id).name;
         record(`locked ${lineNameOf(open)} ${flowText(option)} ${flowText(lockOf(open, id))}`);
