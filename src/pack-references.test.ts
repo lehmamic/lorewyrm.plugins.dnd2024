@@ -5,6 +5,7 @@ import { type CharacterDraft, type EntryFilter, layoutSectionIds, matchesFilter 
 import { describeStatblock } from './describe-statblock';
 import { hitPointMethodId, levelUpWorkflow, rollMethod } from './hit-points';
 import { isItem } from './inventory';
+import { originKinds } from './origins';
 import { readStatblock } from './read-statblock';
 import { lineIds, sectionIds, sizes } from './statblock-texts';
 import { abilityKeys, skills, xpByChallengeRating } from './tables';
@@ -136,6 +137,24 @@ describe('the sheet', () => {
     for (const { groupLabels } of sheetFields.filter((field) => field.groupLabels)) {
       expect(Object.keys(groupLabels!).sort()).toEqual([...new Set(levels)].sort());
     }
+  });
+
+  it('shows the spells as a table that rolls the spell attack and explains its badges', () => {
+    const [table, ...others] = sheetFields.filter((field) => field.table);
+    const ids = new Set(packEntries.map(({ id }) => id));
+    const badges = views.spell!.badges!.filter((badge) => badge.entry);
+
+    expect([table!.bind, others]).toEqual(['entries:spell', []]);
+    expect([table!.facts, table!.groupLabels]).toEqual([undefined, undefined]);
+    expect(missingFrom([...known.roles, ...originKinds.map((kind) => `from-${kind}`)], Object.keys(table!.roleLabels!))).toEqual([]);
+    expect(
+      missingFrom(
+        known.rolls,
+        sheetFields.flatMap(({ roll }) => roll ?? []),
+      ),
+    ).toEqual([]);
+    expect(badges.map(({ id }) => id)).toEqual(['concentration', 'ritual']);
+    expect(badges.filter(({ entry }) => !ids.has(entry!))).toEqual([]);
   });
 
   it('has its own icon for every condition and for nothing else', () => {
@@ -442,5 +461,22 @@ describe('the value rules of the SRD entries', () => {
     });
 
     expect(empty).toEqual([]);
+  });
+});
+
+describe('the head of a spell description', () => {
+  // Why: the app reads time, range, components and duration from the head, and reads none of it at markup in a value.
+  const labelled = /\*\*[^*\n]{1,40}?:?\*\*[ \t]*[^*\s][^*\n]*/g;
+
+  it.each(['en', 'de'] as const)('has no markup in a value in %s', (locale) => {
+    const unreadable = packEntries
+      .filter(({ type }) => type === 'spell')
+      .filter(({ description }) => {
+        const head = (description as Record<'en' | 'de', string>)[locale].split('\n\n').slice(1, 5).join('\n');
+        return head.split('\n').some((line) => /^\*\*[^*]/.test(line) && line.replace(labelled, '') !== '');
+      })
+      .map(({ id }) => id);
+
+    expect(unreadable).toEqual([]);
   });
 });

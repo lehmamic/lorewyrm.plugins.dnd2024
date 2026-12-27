@@ -104,6 +104,8 @@ type Texts = {
   save: (abbreviation: string) => string;
   saveLabel: (ability: string) => string;
   initiative: string;
+  spellAttack: string;
+  attacks: (count: number) => string;
   damageTypes: Record<string, string>;
 };
 
@@ -121,6 +123,8 @@ const texts: Record<Language, Texts> = {
     save: (abbreviation) => `${abbreviation} save`,
     saveLabel: (ability) => `${ability} Save`,
     initiative: 'Initiative',
+    spellAttack: 'Spell Attack',
+    attacks: (count) => `${count} attacks`,
     damageTypes: {},
   },
   de: {
@@ -136,7 +140,10 @@ const texts: Record<Language, Texts> = {
     save: (abbreviation) => `Rettungswurf ${abbreviation}`,
     saveLabel: (ability) => `Rettungswurf ${ability}`,
     initiative: 'Initiative',
+    spellAttack: 'Zauberangriff',
+    attacks: (count) => `${count} Angriffe`,
     damageTypes: {
+      healing: 'Heilung',
       acid: 'Säure',
       bludgeoning: 'Wucht',
       cold: 'Kälte',

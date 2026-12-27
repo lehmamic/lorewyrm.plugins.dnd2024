@@ -31,7 +31,9 @@ export type Hindrance = { kind: HindranceKind; armor: Worn } | { kind: 'conditio
 
 export type DiceExpression = { count: number; sides: number; modifier: number };
 
-type ScalingData = { kind: 'cantrip' | 'slot'; dice: string; levels?: number[]; baseLevel?: number };
+type ScalingData =
+  | { kind: 'cantrip' | 'slot'; dice: string; levels?: number[]; baseLevel?: number }
+  | { kind: 'cantrip-attacks'; levels: number[] };
 
 type RollData = {
   finesse?: boolean;
@@ -220,8 +222,18 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
   return { modifier, ability, difficulty, ...(roll.skill ? { skill: roll.skill } : {}) };
 }
 
+function cantripSteps(levels: readonly number[], context: RollContext) {
+  const level = context.sheet?.level ?? Number(context.options.characterLevel ?? 1);
+  return levels.filter((threshold) => level >= threshold).length;
+}
+
+export function attackCount(roll: { data?: object }, context: RollContext): number {
+  const { scaling } = dataOf(roll);
+  return scaling?.kind === 'cantrip-attacks' ? 1 + cantripSteps(scaling.levels, context) : 1;
+}
+
 function scalingDice(scaling: ScalingData | undefined, sides: number, context: RollContext) {
-  if (!scaling) {
+  if (!scaling || scaling.kind === 'cantrip-attacks') {
     return 0;
   }
   const extra = parseDice(scaling.dice);
@@ -229,8 +241,7 @@ function scalingDice(scaling: ScalingData | undefined, sides: number, context: R
     return 0;
   }
   if (scaling.kind === 'cantrip') {
-    const level = context.sheet?.level ?? Number(context.options.characterLevel ?? 1);
-    return (scaling.levels ?? []).filter((threshold) => level >= threshold).length * extra.count;
+    return cantripSteps(scaling.levels ?? [], context) * extra.count;
   }
   const slotLevel = Number(context.options.slotLevel ?? scaling.baseLevel ?? 0);
   return Math.max(0, slotLevel - (scaling.baseLevel ?? slotLevel)) * extra.count;

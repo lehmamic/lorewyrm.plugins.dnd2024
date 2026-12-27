@@ -131,6 +131,7 @@ describe('the groups of the features', () => {
       { id: 'class-paladin', label: { en: 'Class: Paladin', de: 'Klasse: Paladin' } },
       { id: 'species-dwarf', label: { en: 'Species: Dwarf', de: 'Spezies: Zwerg' } },
       { id: 'feats', label: { en: 'Feats', de: 'Talente' } },
+      { id: 'spell-level-1', label: { en: 'Level 1', de: '1. Grad' }, resources: ['spellSlots.level1'] },
     ]);
   });
 
@@ -282,12 +283,35 @@ describe('the choices of a feat', () => {
   });
 });
 
-type Rule = { rests: string[]; count?: number };
+type Rule = Partial<Record<string, number | 'all'>>;
 
-const long = (count?: number): Rule => ({ rests: ['long-rest'], ...(count ? { count } : {}) });
-const either: Rule = { rests: ['short-rest', 'long-rest'] };
+const long = (count: number | 'all' = 'all'): Rule => ({ 'long-rest': count });
+const either: Rule = { 'short-rest': 'all', 'long-rest': 'all' };
+const memorize: Rule = { 'short-rest': 1, 'long-rest': 'all' };
+
+const preparedAt = {
+  cleric: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 18, 19, 20],
+  druid: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 18, 19, 20],
+  paladin: [1, 2, 3, 4, 5, 7, 9, 11, 13, 15, 17, 19],
+  ranger: [1, 2, 3, 4, 5, 7, 9, 11, 13, 15, 17, 19],
+  wizard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20],
+};
+const preparedRules: [keyof typeof preparedAt, Rule][] = [
+  ['cleric', long()],
+  ['druid', long()],
+  ['paladin', long(1)],
+  ['ranger', long(1)],
+  ['wizard', memorize],
+];
+const preparedChanges = Object.fromEntries(
+  preparedRules.flatMap(([classId, rule]) =>
+    preparedAt[classId].map((level) => [`${classId}#prepared-spells-${level}`, rule]),
+  ),
+);
 
 const changeable: Record<string, Rule> = {
+  ...preparedChanges,
+  ...Object.fromEntries([1, 4, 10].map((level) => [`wizard#cantrips-${level}`, long(1)])),
   ...Object.fromEntries([1, 4, 10].map((level) => [`barbarian#weapon-mastery-${level}`, long(1)])),
   ...Object.fromEntries([1, 4, 10, 16].map((level) => [`fighter#weapon-mastery-${level}`, long(1)])),
   'paladin-weapon-mastery#weapon-mastery': long(),
@@ -327,15 +351,87 @@ describe('the choices of the SRD that can change at a rest', () => {
         .filter(({ key }) => key.startsWith(`${entry.id}#`))
         .flatMap(({ key, choice }) => {
           const changes = choice.type === 'pick' ? changesOf(choice) : [];
-          const rule = {
-            rests: changes.map(({ at }) => at),
-            ...(changes[0]?.count ? { count: changes[0].count } : {}),
-          };
+          const rule = Object.fromEntries(changes.map(({ at, count = 'all' }) => [at, count]));
           return changes.length > 0 ? [[local(key), rule] as const] : [];
         });
     });
 
     expect(Object.fromEntries(found)).toEqual(changeable);
+  });
+
+  const preparedOfWizard = (level: number) =>
+    offersOf({ ...of('wizard'), level }).find(({ key }) => key === 'dnd-2024:class:wizard#prepared-spells-1')!
+      .choice as PickChoice;
+
+  it('let a wizard swap one prepared spell after a short rest from level 5 on', () => {
+    expect(changesOf(preparedOfWizard(4))).toEqual([{ at: 'long-rest' }]);
+    expect(changesOf(preparedOfWizard(5))).toEqual([
+      { at: 'short-rest', count: 1, feature: 'dnd-2024:feature:wizard-memorize-spell' },
+      { at: 'long-rest' },
+    ]);
+  });
+
+  const glassClass: Entry = {
+    id: 'dnd-2024:class:glassmage',
+    type: 'class',
+    name: text('glassmage'),
+    data: { hitDie: 6, savingThrows: ['int', 'wis'], choiceRules: [{ choice: 'listed', change: 'long-rest' }] },
+    grants: [{ type: 'entry', entry: 'dnd-2024:feature:glass-study' }],
+    choices: [
+      {
+        id: 'listed',
+        type: 'pick',
+        count: 1,
+        list: 'glassmage-prepared-spells',
+        grantAs: 'prepared',
+        from: { types: ['spell'], tags: ['wizard', 'level-1'] },
+      },
+      { id: 'loose', type: 'pick', count: 1, grantAs: 'prepared', from: { types: ['spell'], tags: ['wizard'] } },
+    ],
+  };
+  const glassStudy: Entry = {
+    id: 'dnd-2024:feature:glass-study',
+    type: 'feature',
+    name: text('glass-study'),
+    data: { listChanges: [{ list: 'glassmage-prepared-spells', change: 'short-rest', changeCount: 2 }] },
+  };
+
+  it('come to the list that a feature of a content pack names, and not to a class choice without a list', () => {
+    const book = testHost({ extra: [glassClass, glassStudy] });
+    const offered = offeredChoices(activeCharacter(fighter({ entries: [{ id: glassClass.id }] }), book));
+    const changesAt = (choice: string) =>
+      changesOf(offered.find(({ key }) => key === `${glassClass.id}#${choice}`)!.choice as PickChoice);
+
+    expect(changesAt('listed')).toEqual([{ at: 'short-rest', count: 2, feature: glassStudy.id }, { at: 'long-rest' }]);
+    expect(changesAt('loose')).toEqual([]);
+  });
+
+  it.each(characters)('take one swap in each list of a $classId and pass every step', ({ draft }) => {
+    const swapped = new Set<string>();
+    let changed = draft;
+    for (const { key, choice } of offersOf(draft)) {
+      if (choice.type !== 'pick' || !choice.from?.types?.includes('spell') || changesOf(choice).length === 0) {
+        continue;
+      }
+      const name = choice.list ?? key;
+      if (swapped.has(name)) {
+        continue;
+      }
+      const offer = offersOf(changed).find((found) => found.key === key)!.choice as PickChoice;
+      const next = packEntries.find(
+        (entry) =>
+          matchesFilter(entry, offer.from) &&
+          !picksOf(changed, key).includes(entry.id) &&
+          issuesOf(withPick(changed, key, 0, entry.id)).length === 0,
+      );
+
+      expect(next, key).toBeDefined();
+      changed = withPick(changed, key, 0, next!.id);
+      swapped.add(name);
+    }
+
+    expect(issuesOf(draft)).toEqual([]);
+    expect(issuesOf(changed)).toEqual([]);
   });
 });
 
@@ -365,6 +461,43 @@ function withPick(draft: CharacterDraft, key: string, index: number, id: string)
 }
 
 describe('the choices of one list', () => {
+  const spellLists: [string, string[]][] = [
+    ['bard', ['cantrips', 'prepared-spells']],
+    ['cleric', ['cantrips', 'prepared-spells']],
+    ['druid', ['cantrips', 'prepared-spells']],
+    ['paladin', ['prepared-spells']],
+    ['ranger', ['prepared-spells']],
+    ['sorcerer', ['cantrips', 'prepared-spells']],
+    ['warlock', ['cantrips', 'prepared-spells']],
+    ['wizard', ['cantrips', 'prepared-spells', 'spellbook']],
+  ];
+
+  it.each(spellLists)('are one per kind of spell for a %s, with its feature', (classId, kinds) => {
+    const ofClass = offersOf(of(classId)).flatMap(({ key, choice }) =>
+      key.startsWith('dnd-2024:class:') && choice.type === 'pick' && choice.from?.types?.includes('spell')
+        ? [choice]
+        : [],
+    );
+    const feature = `dnd-2024:feature:${classId}-${classId === 'warlock' ? 'pact-magic' : 'spellcasting'}`;
+
+    expect(new Set(ofClass.map(({ list }) => list))).toEqual(new Set(kinds.map((kind) => `${classId}-${kind}`)));
+    expect(new Set(ofClass.map((choice) => choice.feature))).toEqual(new Set([feature]));
+  });
+
+  it.each([
+    ['cleric', 'divine-order', 'thaumaturge'],
+    ['druid', 'primal-order', 'magician'],
+  ])('put the extra cantrip of a %s to the cantrips of the class', (classId, choiceId, option) => {
+    const order = `dnd-2024:feature:${classId}-${choiceId}`;
+    const draft = fighter({
+      entries: [{ id: `dnd-2024:class:${classId}` }],
+      choices: { [`${order}#${choiceId}`]: { options: [option] } },
+    });
+    const extra = offersOf(draft).find(({ key }) => key === `${order}#${option}-cantrip`)!.choice as PickChoice;
+
+    expect(extra.list).toBe(`${classId}-cantrips`);
+  });
+
   it.each(listClasses)('of a %s have equal offers in create, with the picks of the others marked', (classId) => {
     const draft = of(classId);
     const lists = listsOf(draft);
@@ -373,7 +506,8 @@ describe('the choices of one list', () => {
     expect(lists.length).toBeGreaterThan(0);
     for (const members of lists) {
       expect(members.length).toBeGreaterThan(1);
-      expect(new Set(members.map(({ choice }) => JSON.stringify(choice.from))).size).toBe(1);
+      const isWidened = members[0]!.choice.list === 'bard-prepared-spells';
+      expect(new Set(members.map(({ choice }) => JSON.stringify(choice.from))).size).toBe(isWidened ? 2 : 1);
       for (const { key } of members) {
         const others = members.filter((member) => member.key !== key).flatMap((member) => picksOf(draft, member.key));
 
@@ -587,11 +721,11 @@ describe('a spell that a change after a rest gives too', () => {
     expect(matchesFilter(byId(spell), (other.choice as PickChoice).from)).toBe(false);
   });
 
-  it('is refused in the later one of two choices without a change', () => {
+  it('is refused in both choices of one list that hold it', () => {
     const { draft, from, spell } = takingAPreparedSpell(masteryKey);
     const other = preparing(draft).find(({ key }) => key !== from)!.key;
 
-    expect(issuesOf(withPick(draft, other, 0, spell)).map(({ choice }) => choice)).toEqual([other]);
+    expect(issuesOf(withPick(draft, other, 0, spell)).map(({ choice }) => choice)).toEqual([from, other]);
   });
 
   const paladinSpells = (level: number) => `dnd-2024:class:paladin#prepared-spells-${level}`;
@@ -625,6 +759,44 @@ describe('a spell that a change after a rest gives too', () => {
     expect(heldButNotOffered(draft)).toEqual([]);
   });
 
+  const signatureKey = 'dnd-2024:feature:wizard-signature-spells#signature-spells';
+
+  it.each([
+    { takingKey: masteryKey, level: 19 },
+    { takingKey: masteryKey, level: 20 },
+    { takingKey: signatureKey, level: 20 },
+  ])('stays prepared in the choice of level $level when $takingKey takes it', ({ takingKey, level }) => {
+    const { draft, from, spell } = takingAPreparedSpell(takingKey);
+    const holder = `dnd-2024:class:wizard#prepared-spells-${level}`;
+    const freed = withPick(draft, from, picksOf(draft, from).indexOf(spell), picksOf(draft, holder)[0]!);
+    const held = withPick(freed, holder, 0, spell);
+    const others = preparing(held).filter(({ key }) => key !== holder);
+
+    expect(issuesOf(held)).toEqual([]);
+    expect(heldButNotOffered(held)).toEqual([]);
+    expect(others.filter(({ choice }) => matchesFilter(byId(spell), (choice as PickChoice).from))).toEqual([]);
+  });
+
+  it('is refused when two choices that draw from the spellbook always prepare it', () => {
+    const glass: Entry = {
+      id: 'dnd-2024:feature:glass-mastery',
+      type: 'feature',
+      name: text('Glass Mastery'),
+      data: { choiceRules: [{ choice: 'spell', requiresRole: 'spellbook' }] },
+      choices: [{ id: 'spell', type: 'pick', count: 1, from: { types: ['spell'] }, grantAs: 'always-prepared' }],
+    };
+    const { draft, spell } = takingAPreparedSpell(masteryKey);
+    const both: CharacterDraft = {
+      ...draft,
+      entries: [...draft.entries, { id: glass.id }],
+      choices: { ...draft.choices, [`${glass.id}#spell`]: { entries: [spell] } },
+    };
+
+    expect(issuesOf(both, testHost({ extra: [glass] }))).toContainEqual(
+      expect.objectContaining({ choice: masteryKey, code: 'not-allowed' }),
+    );
+  });
+
   it.each([3, 4])('is refused in a choice of level %i when the subclass gives it at level 3', (level) => {
     const draft = paladin(level, { [level]: ['shield-of-faith'] });
 
@@ -633,10 +805,10 @@ describe('a spell that a change after a rest gives too', () => {
     );
   });
 
-  it('is refused in the later one of two choices of a class', () => {
+  it('is refused in both of two choices of a class', () => {
     const refused = issuesOf(paladin(3, { 2: ['cure-wounds'] })).filter(({ code }) => code === 'not-allowed');
 
-    expect(refused.map(({ choice }) => choice)).toEqual([paladinSpells(2)]);
+    expect(refused.map(({ choice }) => choice)).toEqual([paladinSpells(1), paladinSpells(2)]);
   });
 
   const refusedCantrip = (character: CharacterDraft, key: string) =>

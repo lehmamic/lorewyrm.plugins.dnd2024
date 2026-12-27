@@ -22,13 +22,12 @@ import {
   type ActiveCharacter,
   activeCharacter,
   type ActiveEntry,
-  fromsById,
   holdersOf,
   linkedChoices,
   maxScoreOf,
   progressionValue,
 } from './character';
-import { changesOfRules } from './choice-changes';
+import { changesFor, type ListChange } from './choice-changes';
 import { choiceLabel } from './choice-labels';
 import {
   type ChoiceStep,
@@ -89,9 +88,32 @@ const exclusiveRoles: Record<string, string[]> = {
 
 const exclusiveTypes = ['feat', 'feature', 'language', 'subclass'];
 
+type Known<V, K extends object = ActiveCharacter> = WeakMap<K, Map<string, V>>;
+
+function remembered<V, K extends object>(known: Known<V, K>, owner: K, place: string, calculate: () => V): V {
+  const found = known.get(owner) ?? new Map<string, V>();
+  known.set(owner, found);
+  if (!found.has(place)) {
+    found.set(place, calculate());
+  }
+  return found.get(place)!;
+}
+
+const rulesOfEntry = new WeakMap<Entry, Map<string, ChoiceRule[]>>();
+const noRules: ChoiceRule[] = [];
+
 function rulesOf(entry: Entry, choiceId: string): ChoiceRule[] {
-  const rules = (entry.data as { choiceRules?: ChoiceRule[] } | undefined)?.choiceRules ?? [];
-  return rules.filter(({ choice }) => choice === choiceId);
+  let rules = rulesOfEntry.get(entry);
+  if (!rules) {
+    rules = new Map();
+    for (const rule of (entry.data as { choiceRules?: ChoiceRule[] } | undefined)?.choiceRules ?? []) {
+      const found = rules.get(rule.choice) ?? [];
+      found.push(rule);
+      rules.set(rule.choice, found);
+    }
+    rulesOfEntry.set(entry, rules);
+  }
+  return rules.get(choiceId) ?? noRules;
 }
 
 export function asOwned(active: ActiveCharacter): CharacterDraft {
@@ -153,16 +175,33 @@ function listMembers(active: ActiveCharacter, list: string): OpenChoice[] {
   return lists.get(list) ?? [];
 }
 
+const picksOfList = new WeakMap<ActiveCharacter, Map<string, { id: string; key: string }[]>>();
+
+export function listPicks(active: ActiveCharacter, list: string): { id: string; key: string }[] {
+  const lists = picksOfList.get(active) ?? new Map<string, { id: string; key: string }[]>();
+  picksOfList.set(active, lists);
+  let picks = lists.get(list);
+  if (!picks) {
+    picks = listMembers(active, list).flatMap(({ key }) => {
+      const selection = active.character.choices[key];
+      return [...(selection?.entries ?? []), ...(selection?.options ?? [])]
+        .filter((id) => {
+          const entry = active.find(id);
+          return !entry || !isRepeatable(entry);
+        })
+        .map((id) => ({ id, key }));
+    });
+    lists.set(list, picks);
+  }
+  return picks;
+}
+
 export function picksOfOthers(active: ActiveCharacter, { key, choice }: OpenChoice): Map<string, string> {
   const picks = new Map<string, string>();
   const list = listOf(choice);
-  for (const member of list === undefined ? [] : listMembers(active, list)) {
-    const selection = member.key === key ? undefined : active.character.choices[member.key];
-    for (const id of [...(selection?.entries ?? []), ...(selection?.options ?? [])]) {
-      const entry = active.find(id);
-      if (!entry || !isRepeatable(entry)) {
-        picks.set(id, member.key);
-      }
+  for (const pick of list === undefined ? [] : listPicks(active, list)) {
+    if (pick.key !== key) {
+      picks.set(pick.id, pick.key);
     }
   }
   return picks;
@@ -188,37 +227,113 @@ export function withKeptDoubles(character: CharacterDraft, active: ActiveCharact
     : character;
 }
 
-function refusedDoubles(active: ActiveCharacter, open: OpenChoice): string[] {
+function refusedDoubles(active: ActiveCharacter, { key, choice }: OpenChoice): string[] {
+  const list = listOf(choice);
+  const refused: string[] = [];
+  if (list === undefined) {
+    return refused;
+  }
   const kept = keptDoubles(active.character);
-  return [...picksOfOthers(active, open).keys()].filter((id) => !kept.includes(id));
+  for (const pick of listPicks(active, list)) {
+    if (pick.key !== key && !kept.includes(pick.id)) {
+      refused.push(pick.id);
+    }
+  }
+  return refused;
 }
 
-function changesAfterRest({ entry, choices }: ActiveEntry, choice: Choice): boolean {
+type AllowedChange = { by: Entry['id']; change: ListChange };
+
+const changingOf: Known<boolean> = new WeakMap();
+const listChangesOfActive = new WeakMap<ActiveCharacter, AllowedChange[]>();
+
+function listChanges(active: ActiveCharacter): AllowedChange[] {
+  let found = listChangesOfActive.get(active);
+  if (!found) {
+    found = active.entries.flatMap(({ entry }) =>
+      ((entry.data as { listChanges?: ListChange[] } | undefined)?.listChanges ?? []).map((change) => ({
+        by: entry.id,
+        change,
+      })),
+    );
+    listChangesOfActive.set(active, found);
+  }
+  return found;
+}
+
+function changesAfterRest(active: ActiveCharacter, { entry, choices }: ActiveEntry, choice: Choice): boolean {
   const source = linkedChoices(entry).find((link) => link.choice === choice.id)?.sameAs;
   const asked = choices.find((open) => open.choice.id === source)?.choice ?? choice;
-  return changesOf({ ...asked, ...changesAtRest(asked, entry) }).length > 0;
+  return changesOf({ ...asked, ...changesAtRest(active, asked, entry) }).length > 0;
 }
 
 function isGivenByChange(active: ActiveCharacter, id: string, from: string): boolean {
-  const found = active.entries.find(({ entry }) => entry.id === from.split('#')[0]);
+  const owner = from.split('#')[0];
+  const found = active.entries.find(({ entry }) => entry.id === owner);
   if (!found) {
     return false;
   }
-  const changing = found.choices.filter(({ choice }) => changesAfterRest(found, choice));
+  const changes = ({ key, choice }: OpenChoice) =>
+    remembered(changingOf, active, key, () => changesAfterRest(active, found, choice));
   if (isChoiceKey(from)) {
-    return changing.some(({ key }) => key === from);
+    return found.choices.some((open) => open.key === from && changes(open));
   }
+  const changing = found.choices.filter(changes);
   const changingGrants = changing.flatMap(({ choice }) =>
     choice.type === 'pick' ? (choice.options ?? []).flatMap(({ grants = [] }) => grants) : [],
   );
   return found.grants.every((grant) => grant.type !== 'entry' || grant.entry !== id || changingGrants.includes(grant));
 }
 
+function isFromSpellbook(rules: ChoiceRule[]): boolean {
+  return rules.some(({ requiresRole }) => requiresRole === 'spellbook');
+}
+
+function mayTakeFromRole(active: ActiveCharacter, from: string, role: string | undefined): boolean {
+  const owner = from.split('#')[0];
+  const found = active.entries.find(({ entry }) => entry.id === owner);
+  const choice = found?.choices.find(({ key }) => key === from)?.choice;
+  return (
+    !!found && choice?.type === 'pick' && choice.grantAs !== role && isFromSpellbook(rulesOf(found.entry, choice.id))
+  );
+}
+
+const heldFor: Known<string[], ReadonlySet<string>> = new WeakMap();
+const arrivalsOf: Known<{ from: string; level: number }[]> = new WeakMap();
+
 function comesLater(active: ActiveCharacter, id: string, from: string, isOwn: (from: string) => boolean): boolean {
-  const sources = active.entries.find(({ entry }) => entry.id === id)?.sources ?? [];
-  const levelsOf = (isWanted: (from: string) => boolean) =>
-    sources.filter((source) => isWanted(source.from)).map((source) => levelOf(source, active));
-  return Math.min(...levelsOf((other) => other === from)) > Math.max(...levelsOf(isOwn));
+  const arrivals = remembered(arrivalsOf, active, id, () =>
+    (active.entries.find(({ entry }) => entry.id === id)?.sources ?? []).map((source) => ({
+      from: source.from,
+      level: levelOf(source, active),
+    })),
+  );
+  let theirs = Infinity;
+  let own = -Infinity;
+  for (const arrival of arrivals) {
+    if (arrival.from === from) {
+      theirs = Math.min(theirs, arrival.level);
+    }
+    if (isOwn(arrival.from)) {
+      own = Math.max(own, arrival.level);
+    }
+  }
+  return theirs > own;
+}
+
+const picksOfShared = new WeakMap<ReadonlySet<string>, string[]>();
+
+function picksIn(active: ActiveCharacter, key: string, shared: ReadonlySet<string> | undefined): string[] {
+  const own = (member: string) => active.character.choices[member]?.entries ?? [];
+  if (!shared) {
+    return own(key);
+  }
+  let picks = picksOfShared.get(shared);
+  if (!picks) {
+    picks = [...shared].flatMap(own);
+    picksOfShared.set(shared, picks);
+  }
+  return picks;
 }
 
 function takenElsewhere(
@@ -229,20 +344,23 @@ function takenElsewhere(
   rules: ChoiceRule[],
 ): string[] {
   const isElsewhereInList = (from: string) => (shared ? !shared.has(from) : from !== key);
-  const picked = [...(shared ?? [key])].flatMap((member) => active.character.choices[member]?.entries ?? []);
+  const picked = picksIn(active, key, shared);
   const isFixed = changesOf(choice).length === 0;
-  const staysValid = (id: string, froms: readonly string[]) =>
+  const isOwn = (from: string) => !isElsewhereInList(from);
+  const staysValid = (id: string, froms: readonly string[], counts: (from: string) => boolean) =>
     froms.every(
       (from) =>
+        !counts(from) ||
         ((isFixed || !isChoiceKey(from)) && isGivenByChange(active, id, from)) ||
-        (isFixed && comesLater(active, id, from, (own) => !isElsewhereInList(own))),
+        mayTakeFromRole(active, from, choice.grantAs) ||
+        comesLater(active, id, from, isOwn),
     );
   if (choice.grantAs === 'cantrip') {
     // Why: a class and a feat may teach the same cantrip. The SRD has too few cleric cantrips to forbid it.
     const counts = (from: string) => isElsewhereInList(from) && isFromFeat(from) === isFromFeat(key);
     return holdersOf(active.entries, ['cantrip'])
       .filter(({ froms }) => froms.some(counts))
-      .filter(({ entry, froms }) => !picked.includes(entry.id) || !staysValid(entry.id, froms.filter(counts)))
+      .filter(({ entry, froms }) => !picked.includes(entry.id) || !staysValid(entry.id, froms, counts))
       .map(({ entry }) => entry.id);
   }
   if (choice.grantAs === 'proficiency') {
@@ -254,16 +372,19 @@ function takenElsewhere(
       .map(({ entry }) => entry.id);
   }
   if (choice.grantAs) {
-    const isFromSpellbook = rules.some(({ requiresRole }) => requiresRole === 'spellbook');
-    const roles = isFromSpellbook ? [choice.grantAs] : (exclusiveRoles[choice.grantAs] ?? []);
-    const froms = fromsById(active.entries, roles);
-    const held = new Set(froms.keys());
-    for (const id of picked) {
-      if (staysValid(id, froms.get(id)?.filter(isElsewhereInList) ?? [])) {
-        held.delete(id);
+    const roles = isFromSpellbook(rules) ? [choice.grantAs] : (exclusiveRoles[choice.grantAs] ?? []);
+    const heldElsewhere = () => {
+      const held: string[] = [];
+      for (const { entry, froms } of holdersOf(active.entries, roles)) {
+        if (!picked.includes(entry.id) || !staysValid(entry.id, froms, isElsewhereInList)) {
+          held.push(entry.id);
+        }
       }
-    }
-    return [...held];
+      return held;
+    };
+    return shared
+      ? remembered(heldFor, shared, `${roles.join()} ${choice.grantAs} ${isFixed}`, heldElsewhere)
+      : heldElsewhere();
   }
   const types = (choice.from?.types ?? []).filter((type) => exclusiveTypes.includes(type));
   return active.entries
@@ -278,17 +399,6 @@ function hasRollOfType(roll: Roll, type: string): boolean {
 
 function rangeFeetOf(entry: Entry): number {
   return (entry.data as { rangeFeet?: number } | undefined)?.rangeFeet ?? 0;
-}
-
-type Known<V> = WeakMap<ActiveCharacter, Map<string, V>>;
-
-function remembered<V>(known: Known<V>, active: ActiveCharacter, place: string, calculate: () => V): V {
-  const found = known.get(active) ?? new Map<string, V>();
-  known.set(active, found);
-  if (!found.has(place)) {
-    found.set(place, calculate());
-  }
-  return found.get(place)!;
 }
 
 const requiredOf: Known<string[]> = new WeakMap();
@@ -330,7 +440,7 @@ function hopelessPicks(
   if (!from.types?.includes('feature') || !from.tags?.includes('eldritch-invocation')) {
     return [];
   }
-  const picked = [...(shared ?? [key])].flatMap((member) => active.character.choices[member]?.entries ?? []);
+  const picked = picksIn(active, key, shared);
   return cantripInvocations.filter((id) => {
     const entry = picked.includes(id) ? null : active.find(id);
     return entry?.choices?.some(
@@ -350,20 +460,24 @@ function narrowedFilter(
   const from = choice.from ?? {};
   const types = from.types ?? [];
   const rules = rulesOf(owner, choice.id);
-  const elsewhere = takenElsewhere(active, key, shared, choice, rules).filter(
-    (id) => !rules.some(({ ifAlready }) => ifAlready) || choice.grantAs !== 'proficiency' || !id.includes(':skill:'),
-  );
+  const held = takenElsewhere(active, key, shared, choice, rules);
+  const keepsSkills = choice.grantAs === 'proficiency' && rules.some(({ ifAlready }) => ifAlready);
+  const elsewhere = keepsSkills ? held.filter((id) => !id.includes(':skill:')) : held;
   const doubles = shared ? [] : refusedDoubles(active, { key, choice }).filter((id) => !elsewhere.includes(id));
-  const taken = [...elsewhere, ...doubles, ...(types.includes('language') ? [ruleEntryIds.common] : [])];
+  const others = types.includes('language') ? doubles.concat(ruleEntryIds.common) : doubles;
+  const taken = others.length > 0 ? elsewhere.concat(others) : elsewhere;
   const isWeapon = types.length === 1 && types[0] === 'weapon';
   const required = isWeapon ? undefined : requiredIds(active, rules);
   const fixed = [from.ids, required].filter((ids) => ids !== undefined);
   const ids = fixed.length > 0 ? fixed.reduce((left, right) => left.filter((id) => right.includes(id))) : undefined;
-  const left = ids?.filter((id) => {
+  const mayBeLanguage = types.length === 0 || types.includes('language');
+  const isUnpickable = (id: string) => {
     const entry = active.find(id);
-    return !taken.includes(id) && !(entry && isUnpickableLanguage(entry));
-  });
-  const hidden = [...taken, ...hopelessPicks(active, key, shared, from)];
+    return !!entry && isUnpickableLanguage(entry);
+  };
+  const left = ids?.filter((id) => !taken.includes(id) && !(mayBeLanguage && isUnpickable(id)));
+  const hopeless = hopelessPicks(active, key, shared, from);
+  const hidden = hopeless.length > 0 ? taken.concat(hopeless) : taken;
   const levels = from.tags?.includes('leveled') ? spellLevelTags(active, owner) : undefined;
   const proficient = isWeapon && rules.some(({ requiresRole }) => requiresRole) ? weaponTags(active) : undefined;
   const tagged = types.length === 1 && types[0] === 'language' ? pickableLanguages.anyTags : undefined;
@@ -393,25 +507,30 @@ function isMasteryPick(choice: Choice): choice is PickChoice {
 function labelOf(choice: Choice, { choices }: ActiveEntry): LocalizedText {
   const label = choiceLabel(choice);
   const level = /-(\d+)$/.exec(choice.id)?.[1];
-  const isOneOfSeveral = choices.filter((found) => isMasteryPick(found.choice)).length > 1;
+  const isOneOfSeveral = isMasteryPick(choice) && choices.filter((found) => isMasteryPick(found.choice)).length > 1;
+  if (!level || !isMasteryPick(choice) || !isOneOfSeveral) {
+    return label;
+  }
   const namesTheList =
     listOf(choice) !== undefined && choices.find((found) => listOf(found.choice) === listOf(choice))?.choice === choice;
-  if (!level || !isMasteryPick(choice) || !isOneOfSeveral || namesTheList) {
+  if (namesTheList) {
     return label;
   }
   return { en: `${label.en} (Level ${level})`, ...(label.de ? { de: `${label.de} (Stufe ${level})` } : {}) };
 }
 
-// Why: the spells of a class change on the tab of the spells, which has no pencil yet.
-function isChoiceOfClassSpells(choice: PickChoice, { type }: Entry): boolean {
-  return (type === 'class' || type === 'subclass') && !!choice.from?.types?.includes('spell');
+// Why: a pick without a list is a pencil of its own, so a class would get one for every level.
+function isClassSpellsWithoutList(choice: PickChoice, { type }: Entry): boolean {
+  return (type === 'class' || type === 'subclass') && !!choice.from?.types?.includes('spell') && !choice.list;
 }
 
-function changesAtRest(choice: Choice, entry: Entry): Pick<PickChoice, 'changes'> {
-  if (choice.type !== 'pick' || choice.changes || choice.changeAt || isChoiceOfClassSpells(choice, entry)) {
+function changesAtRest(active: ActiveCharacter, choice: Choice, entry: Entry): Pick<PickChoice, 'changes'> {
+  if (choice.type !== 'pick' || choice.changes || choice.changeAt || isClassSpellsWithoutList(choice, entry)) {
     return {};
   }
-  const changes = changesOfRules(rulesOf(entry, choice.id));
+  const allowed =
+    choice.list === undefined ? [] : listChanges(active).filter(({ change }) => change.list === choice.list);
+  const changes = changesFor(rulesOf(entry, choice.id), allowed);
   return changes.length > 0 ? { changes } : {};
 }
 
@@ -432,7 +551,7 @@ function offerOf(
 ): OfferedChoice {
   const { entry } = found;
   const { key, choice } = place;
-  const labelled = { ...choice, ...changesAtRest(choice, entry), label: labelOf(choice, found) };
+  const labelled = { ...choice, ...changesAtRest(active, choice, entry), label: labelOf(choice, found) };
   const maxScore = maxScoreOf(entry);
   if (labelled.type !== 'pick' || !labelled.from) {
     const scoreCap = maxScore === undefined ? {} : { maxScore };
@@ -444,7 +563,8 @@ function offerOf(
 
 export function applicableChoices(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {
   let owned: CharacterDraft | undefined;
-  return active.entries.flatMap((found) =>
+  const withChoices = active.entries.filter(({ choices }) => choices.length > 0);
+  return withChoices.flatMap((found) =>
     found.choices
       .filter(({ key }) => !active.linkedKeys.has(key))
       .filter(({ choice }) =>

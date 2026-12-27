@@ -62,6 +62,9 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   gains "<entry>"…                      The open step lists these as gained
   changeable                            Lists the choices of a finished character that can be changed, what was picked, and the rests
   features                              The rows of the tab Features & Traits by group, with their uses and chosen picks
+  spells                                The values and rows of the tab Spells by group, with slots, marks, facts and rolls
+  pencils                               The spell lists of a finished character that have a pencil, one per list as the app
+                                        shows them, with their feature, their rests and amounts
   change "<choice>" "<option>"…         Changes such a choice of a finished character, fails when a step of create reports a problem
   refuses-change "<choice>" "<option>"… This change is not possible, the character stays as it is
   add "<item>"                          Puts an item into the inventory
@@ -455,6 +458,76 @@ function createDriver(plugin, folder, state, unpictured) {
       .join('\n');
   }
 
+  const factText = (data, { path, format, flags }) => {
+    const value = path.split('.').reduce((found, key) => found?.[key], data);
+    return format === 'flags' ? flags.filter(({ key }) => value?.[key]).map(({ label }) => text(label)).join(', ') : text(value);
+  };
+
+  function spells() {
+    const { values, texts = {}, groups = [], entries = [], resources = {} } = stats();
+    const rolls = run('describeRolls', { character: state.character });
+    const fields = pack.sheet.sections.flatMap(({ fields }) => fields).filter(({ bind }) => bind === 'entries:spell');
+    const { exceptRoles, roleLabels = {} } = fields.find(({ table }) => table);
+    const { facts, badges } = pack.entryViews.spell;
+    const used = state.character.play?.used ?? {};
+    const own = rolls.find(({ id }) => id === 'spell-attack');
+    const top = [
+      ...(texts.spellcastingModifier ? [`Spellcasting Modifier: ${text(texts.spellcastingModifier)}`] : []),
+      ...(own ? [`Spell Attack: ${values.spellAttack}, rolls ${own.stat} ${outcomeText(own)}`] : []),
+      ...(values.spellSaveDc === undefined ? [] : [`Spell Save DC: ${values.spellSaveDc}`]),
+    ].join(' | ');
+    const slotText = (id) => {
+      const { max, recharge, recharges } = resources[id];
+      const rests = recharges?.map(({ rest }) => rest).join(', ') ?? recharge;
+      return `${text(pack.values[id]?.label)} ${max - (used[id] ?? 0)}/${max} (${rests})`;
+    };
+    const rowText = ({ id, roles = [] }) => {
+      const { data } = find(id);
+      const marks = [
+        ...roles.filter((role) => roleLabels[role]).map((role) => text(roleLabels[role])),
+        ...badges.filter(({ entry, path }) => entry && data[path]).map(({ label }) => text(label)),
+      ];
+      const described = rolls.filter((roll) => roll.entry === id);
+      return [
+        `- ${nameOf(id)}`,
+        ...facts.filter(({ listOnly }) => !listOnly).map((fact) => `${text(fact.label)} ${factText(data, fact)}`),
+        ...(marks.length > 0 ? [marks.join(', ')] : []),
+        ...(described.length > 0 ? [described.map((roll) => `${roll.label}: ${roll.type === 'attack' && roll.stat ? `${roll.stat} ` : ''}${outcomeText(roll)}`).join('; ')] : []),
+      ].join(' | ');
+    };
+    const spellEntries = entries.filter(({ id }) => find(id)?.type === 'spell');
+    const rows = spellEntries.filter(({ roles }) => !roles?.every((role) => exceptRoles.includes(role)));
+    const book = spellEntries.filter(({ roles }) => roles?.includes('spellbook'));
+    const tables = groups
+      .filter(({ id }) => id.startsWith('spell-level-'))
+      .flatMap(({ id, label, resources: slots = [] }) => [
+        [`### ${text(label)}`, ...slots.map(slotText)].join(' | '),
+        ...rows.filter(({ group }) => group === id).map(rowText),
+      ]);
+    const bookLines = Map.groupBy(book, ({ id }) => find(id).data.level);
+    return [
+      top,
+      ...tables,
+      ...(book.length > 0 ? [`### Spellbook (${book.length})`] : []),
+      ...[...bookLines].sort(([a], [b]) => a - b).map(([level, list]) => `level ${level}: ${list.map(({ id }) => nameOf(id)).join(', ')}`),
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  function pencils() {
+    const spellChoices = changeableChoices().filter(({ choice }) => choice.from?.types?.includes('spell'));
+    return (
+      joinedLists(spellChoices)
+        .map((members) => {
+          const [{ key, choice }] = members;
+          const picks = members.map((member) => picksText(member.key)).join(', ');
+          return `${text(choice.label)} (${choice.list ?? key}) under ${nameOf(rowOf(members[0]))}: ${picks} [${changesText(choice)}]`;
+        })
+        .join('\n') || 'nothing'
+    );
+  }
+
   function change([name, ...picks]) {
     const choices = changeableChoices();
     const found = choices.filter(({ key, choice }) => isName(text(choice.label), name) || key.endsWith(`:${name}`));
@@ -770,6 +843,14 @@ function createDriver(plugin, folder, state, unpictured) {
     features: () => {
       finished();
       return features();
+    },
+    spells: () => {
+      finished();
+      return spells();
+    },
+    pencils: () => {
+      finished();
+      return pencils();
     },
     change,
     'refuses-change': (args) => {
