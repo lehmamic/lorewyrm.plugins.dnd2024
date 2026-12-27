@@ -633,15 +633,19 @@ function createDriver(plugin, folder, state, unpictured) {
     return `used = ${JSON.stringify(used)}, conditions = ${JSON.stringify(active)}`;
   }
 
-  function note([name, value]) {
+  function note(args) {
     finished();
+    if (args.length !== 2) {
+      fail(`Expected a group and a text, both in quotes, got ${args.length} arguments`);
+    }
+    const [name, value] = args;
     const groups = pack.sheet.sections.flatMap(({ fields }) => fields).filter(({ widget }) => widget === 'notes');
     const { bind } = only(
       groups.filter(({ label }) => isName(text(label), name)),
       `groups of notes are called ${name}`,
       groups.map(({ label }) => text(label)),
     );
-    const stored = String(value);
+    const stored = String(value).trim();
     const play = { ...state.character.play };
     const [, id] = bind.split('.');
     if (id) {
