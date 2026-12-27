@@ -1061,6 +1061,10 @@
       "properties": {
         "species": { "description": "Not read by the plugin. The species that a trait belongs to." },
         "level": { "description": "Not read by the plugin. The level from which a class or species gives the feature." },
+        "prerequisiteOnly": {
+          "description": "The character has the feature only so that prerequisites can ask for it, such as Spellcasting, which several classes have in a form of their own. The sheet does not list it.",
+          "const": true
+        },
         "spellcastingAbility": {
           "description": "The spellcasting ability for the spells that the entry gives, and on the values of the sheet when the class has none.",
           "$ref": "#/$defs/Ability"

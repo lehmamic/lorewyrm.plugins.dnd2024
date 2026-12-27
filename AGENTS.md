@@ -9,7 +9,7 @@ Rule plugin `dnd-2024` (D&D 2024 with the SRD 5.2.1) for Lorewyrm, built against
 | `npm run typecheck` | The types of `src/`, `tools/compendium/`, `tools/engine/`, and `tools/release/` are correct |
 | `npm run build` | The SRD pack is written to `compendium/`, the references of the book lead somewhere, manifest, both packs, and golden cases match their schemas, the tabs and preview sections that the sheet and the workflows name exist, and the theme has enough contrast |
 | `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every other reference in `pack.json` resolves, such as values, resources, rolls, entry ids, and data paths, the SRD entries match `schema/data.schema.json`, the schema describes every `data` field that the plugin reads, and the other unit tests pass |
-| `npm run check:srd` | The entries in `srd/entries/` match the SRD name lists and both PDFs, and the book of the pack matches both PDFs. It needs `uv` |
+| `npm run check:srd` | The entries in `srd/entries/` match the SRD name lists and both PDFs, every entry and fixed option has a description and a summary that agree with its data, and the book of the pack matches both PDFs. It needs `uv` |
 | `npm run check:engine` | Every step of the workflows stays within 16 MB per call in the engine of the server, for characters of every class. It needs the .NET 10 SDK and takes about a minute |
 | `npx lorewyrm pack check-options <pack> --plugin .` | The plugin offers every class and option of a content pack |
 
@@ -35,6 +35,7 @@ The unit tests read `dist/`. After a change, run `npm run build` before you call
 - Change the English and the German chapter together. Do not change section ids: links lead to them.
 - `npm run check:srd` compares the table cells of a chapter as a set, and the paragraphs only in the descriptions of the entries. Look at the PDF page when you change a table, a list, or a paragraph break of the book.
 - Keep one entry per line, sorted by id, with English and German text.
+- Give every entry and every fixed option a `description` and a `summary` in both languages. `README.md` says which texts are SRD text, word for word, and which are written for the plugin.
 - If an entry and the SRD PDF differ, the PDF wins.
 - Add an exception to `srd/exceptions.yaml` only for a difference that has to stay. `README.md` lists the fields.
 - Do not change entry ids. Stored characters refer to them.
