@@ -350,6 +350,20 @@ def check_pairing(entries):
     return problems
 
 
+def check_spells(entries):
+    problems = []
+    for entry in entries:
+        if entry['type'] != 'spell':
+            continue
+        for lang in LANGS:
+            text = text_of(entry, 'description', lang)
+            if text is not None and (wrong := heads.malformed_spell_details(text, lang)):
+                problems.append(Problem('spell', entry['id'], lang,
+                                        'casting time, range, components and duration are not one paragraph each after the '
+                                        f'first line: {wrong[0]!r}'))
+    return problems
+
+
 def number(text):
     try:
         return int(text.replace('−', '-').replace('–', '-'))
@@ -480,7 +494,7 @@ def run(root):
     problems = (check_found(entries) + check_checksums(root) + check_attribution(root) + check_source(entries)
                 + check_references(entries) + check_lists(entries, names) + check_headings(entries, books)
                 + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
-                + check_traits(entries) + texts.check(entries, book_check.own_texts(root, entries))
+                + check_spells(entries) + check_traits(entries) + texts.check(entries, book_check.own_texts(root, entries))
                 + book_check.check(root, entries, {lang: path for lang, (path, _) in sources(root).items()}, tokens))
     rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     return entries, broken + exceptions.apply(problems, rules), len(rules)
