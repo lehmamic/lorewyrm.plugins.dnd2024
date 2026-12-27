@@ -280,10 +280,11 @@
           "$ref": "#/$defs/Prerequisite"
         },
         "change": {
-          "description": "When the pick may be changed: level (with a new level), long-rest, short-rest (short or long), turn, or new-picks (when the same entry gives further picks). The plugin reads long-rest and short-rest: a finished character can then change the pick after that rest, except for the spells that a class or subclass offers in a choice without list. A rule with option is about one option and marks no choice; with replace and long-rest it says that a species option can replace its entry."
+          "description": "When the pick may be changed: level (with a new level), long-rest, short-rest (short or long), turn, or new-picks (with a new level at which the same list or entry gives further picks). With long-rest and short-rest, a finished character can change the pick after that rest, except for the spells that a class or subclass offers in a choice without list. With level and new-picks, a level-up can replace picks; without changeCount one new pick. turn changes no choice. A rule with option is about one option and marks no choice; with replace and long-rest it says that a species option can replace its entry.",
+          "enum": ["level", "long-rest", "short-rest", "turn", "new-picks"]
         },
         "changeCount": {
-          "description": "The most new picks per rest, counted for all choices of the same list together. Without it, all picks may change.",
+          "description": "The most new picks per rest or level, counted for all choices of the same list together. Without a list, the choices of the same entry count together, except those of a class or subclass. Without changeCount, a rest allows all picks and a level one.",
           "type": "integer",
           "minimum": 1
         },
@@ -292,28 +293,50 @@
           "type": "string"
         },
         "lacksRole": {
-          "description": "Not read by the plugin. Entries that the character has with this role cannot be picked."
+          "description": "Entries that the character has with this role from another choice or grant are locked. prepared includes always-prepared. For fixed options: an option whose granted entry the character has with that role.",
+          "$ref": "#/$defs/Role"
         },
-        "castingTime": { "description": "Not read by the plugin. A filter on the casting time, on top of from." },
+        "castingTime": {
+          "description": "Only spells with exactly this casting time can be picked.",
+          "type": "string",
+          "minLength": 1
+        },
         "minRangeFeet": {
           "description": "Only spells with at least this range in feet can be picked. It counts together with fromRole or requiresRole.",
           "type": "number"
         },
         "maxSpellLevel": {
-          "description": "Not read by the plugin. true means cantrips and spells up to the current value maxSpellLevel of the class."
+          "description": "Only cantrips and spells up to the current value maxSpellLevel of the class can be picked.",
+          "const": true
         },
         "byLevel": {
-          "description": "Not read by the plugin. A map from class level to filters such as maxChallengeRating. The highest level reached counts for all picks."
+          "description": "A map from class level to limits of the picks. The highest level reached counts for all picks of the choice.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[0-9]+$" },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "maxChallengeRating": {
+                "description": "The highest challenge rating, such as 1/4 or 1.",
+                "type": "string",
+                "pattern": "^[0-9]+(/[1-9][0-9]*)?$"
+              },
+              "flySpeed": { "description": "false locks creatures with a Fly Speed.", "type": "boolean" }
+            },
+            "additionalProperties": false
+          }
         },
         "from": {
           "description": "A filter of the entries, as in a choice. The plugin reads only the tags, to name the spell list of a replacement.",
           "type": "object",
-          "properties": { "tags": { "type": "array", "items": { "type": "string" } } }
+          "properties": { "tags": { "type": "array", "items": { "type": "string" } } },
+          "additionalProperties": false
         },
         "option": { "description": "The option of the choice that the rule is for.", "type": "string" },
         "replace": { "description": "The entry that the pick replaces.", "type": "string" }
       },
-      "required": ["choice"]
+      "required": ["choice"],
+      "additionalProperties": false
     },
     "ListChange": {
       "type": "object",

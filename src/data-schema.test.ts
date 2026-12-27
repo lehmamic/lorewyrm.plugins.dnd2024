@@ -74,6 +74,11 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/data/actions/0/resource',
   ],
   [
+    'a choice rule that the plugin does not know',
+    entry('feature', { choiceRules: [{ choice: 'a', needsMoonlight: true }] }),
+    '/data/choiceRules/0',
+  ],
+  [
     'an unknown ability of a class',
     entry('class', { ...classData, primaryAbilities: ['luck'] }),
     '/data/primaryAbilities/0',
@@ -338,7 +343,6 @@ const valid: [name: string, entry: Entry][] = [
   ],
   ['a trait of a species', entry('feature', { species: 'glass', level: 5 })],
   ['fields the plugin does not read', entry('class', { ...classData, glass: { any: 1 }, multiclass: { grants: 1 } })],
-  ['unread fields of a choice rule', entry('feature', { choiceRules: [{ choice: 'a', change: 2, byLevel: 'x' }] })],
   ['an unknown role', entry('feature', undefined, { choices: [{ id: 'a', type: 'pick', grantAs: 'glass' }] })],
   ['an unknown type', entry('glass', { hitDie: 'none' })],
   ['a breath weapon of a species', entry('species', { breathWeapon: { choice: 'a' } })],

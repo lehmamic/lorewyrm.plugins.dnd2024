@@ -13,6 +13,7 @@ import type {
 import { srdBook } from './book.ts';
 import { parseAliases } from './book-links.ts';
 import { parseChapter } from './book-source.ts';
+import { checkData } from './check-data.ts';
 import type { BookLocale, SourceChapter } from './book-source.ts';
 import { withDisplayData } from './display-data.ts';
 
@@ -66,6 +67,8 @@ const entries = readdirSync(join(root, 'srd/entries'))
   .filter((file) => file.endsWith('.json'))
   .sort()
   .flatMap((file) => read<Entry[]>(`srd/entries/${file}`));
+
+checkData(entries, read('schema/data.schema.json'));
 
 const { attribution, loot } = read<PluginPack>('pack.json');
 
