@@ -3,7 +3,7 @@ import type { Entry, Explanation, Inventory, InventoryItem } from '@lorewyrm/plu
 import { withinLimit } from './armor-texts';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isItem } from './inventory';
-import { ownerOf } from './origins';
+import { ownerEntryOf, ownerOf } from './origins';
 
 export const attunedState = 'attuned';
 export const attunementPlaces = 3;
@@ -51,7 +51,7 @@ function ownEntries(active: ActiveCharacter, entries: readonly ActiveEntry[]) {
     if (seen.has(id)) {
       return false;
     }
-    const owner = active.find(id);
+    const owner = ownerEntryOf(source, active);
     if (!owner) {
       return true;
     }
