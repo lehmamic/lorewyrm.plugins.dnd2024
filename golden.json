@@ -16379,24 +16379,9 @@
         "dnd-2024:class:sorcerer#cantrips-1": {
           "owned": [
             {
-              "id": "owned:dnd-2024:spell:thaumaturgy",
-              "label": "Thaumaturgy",
-              "origin": "Species Tiefling"
-            },
-            {
               "id": "owned:dnd-2024:spell:poison-spray",
               "label": "Poison Spray",
               "origin": "Species Tiefling"
-            },
-            {
-              "id": "owned:dnd-2024:spell:ray-of-sickness",
-              "label": "Ray of Sickness",
-              "origin": "Species Tiefling, from level 3"
-            },
-            {
-              "id": "owned:dnd-2024:spell:hold-person",
-              "label": "Hold Person",
-              "origin": "Species Tiefling, from level 5"
             }
           ],
           "limits": [
@@ -16942,7 +16927,7 @@
     "expected": []
   },
   {
-    "name": "shows a Druid the spells of its species, feature, and feat, and those of later levels",
+    "name": "shows a Druid the spells of its species and feature at the choice that could pick them",
     "operation": "options",
     "seed": 0,
     "input": {
@@ -17071,44 +17056,9 @@
         "dnd-2024:class:druid#cantrips-1": {
           "owned": [
             {
-              "id": "owned:dnd-2024:spell:thaumaturgy",
-              "label": "Thaumaturgy",
-              "origin": "Species Tiefling"
-            },
-            {
               "id": "owned:dnd-2024:spell:poison-spray",
               "label": "Poison Spray",
               "origin": "Species Tiefling"
-            },
-            {
-              "id": "owned:dnd-2024:spell:speak-with-animals",
-              "label": "Speak with Animals",
-              "origin": "Class Druid"
-            },
-            {
-              "id": "owned:dnd-2024:spell:light",
-              "label": "Light",
-              "origin": "Feat Magic Initiate (Wizard)"
-            },
-            {
-              "id": "owned:dnd-2024:spell:mage-hand",
-              "label": "Mage Hand",
-              "origin": "Feat Magic Initiate (Wizard)"
-            },
-            {
-              "id": "owned:dnd-2024:spell:magic-missile",
-              "label": "Magic Missile",
-              "origin": "Feat Magic Initiate (Wizard)"
-            },
-            {
-              "id": "owned:dnd-2024:spell:ray-of-sickness",
-              "label": "Ray of Sickness",
-              "origin": "Species Tiefling, from level 3"
-            },
-            {
-              "id": "owned:dnd-2024:spell:hold-person",
-              "label": "Hold Person",
-              "origin": "Species Tiefling, from level 5"
             },
             {
               "id": "dnd-2024:spell:shillelagh",
@@ -17125,7 +17075,13 @@
           ]
         },
         "dnd-2024:class:druid#prepared-spells-1": {
-          "owned": [],
+          "owned": [
+            {
+              "id": "owned:dnd-2024:spell:speak-with-animals",
+              "label": "Speak with Animals",
+              "origin": "Class Druid"
+            }
+          ],
           "limits": [
             {
               "options": ["dnd-2024:spell:speak-with-animals"],
@@ -17355,21 +17311,6 @@
               "id": "owned:dnd-2024:spell:thaumaturgy",
               "label": "Thaumaturgy",
               "origin": "Species Tiefling"
-            },
-            {
-              "id": "owned:dnd-2024:spell:fire-bolt",
-              "label": "Fire Bolt",
-              "origin": "Species Tiefling"
-            },
-            {
-              "id": "owned:dnd-2024:spell:hellish-rebuke",
-              "label": "Hellish Rebuke",
-              "origin": "Species Tiefling, from level 3"
-            },
-            {
-              "id": "owned:dnd-2024:spell:darkness",
-              "label": "Darkness",
-              "origin": "Species Tiefling, from level 5"
             }
           ],
           "description": "You have the feat Magic Initiate (Cleric) from Background Acolyte. You learn the cantrips you pick. Choose 2 cantrips."

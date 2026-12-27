@@ -49,6 +49,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   dice "<choice>" 6 …                   Enters the numbers that were rolled
   offers "<choice>" "<option>"…         The choice offers these
   withholds "<choice>" "<option>"…      The choice does not offer these
+  knows "<choice>" ["<spell> (<origin>)"]…
+                                        The choice lists exactly these as already known, none without names
   issue <code> ["<message>"]            The open step reports this problem
   clean                                 The open step reports no problem
   finish                                Ends the workflow, fails when a step has a problem
@@ -934,6 +936,11 @@ function createDriver(plugin, folder, state, unpictured) {
     withholds: ([name, ...names]) => {
       const offers = offersOf(choiceNamed(name));
       return expectAll(names, (wanted) => !offers.some((offer) => isName(offer.name, wanted)), 'Offered');
+    },
+    knows: ([name, ...names]) => {
+      const known = (stateOf(choiceNamed(name).key)?.owned ?? []).map(({ label, origin }) => `${label} (${origin})`);
+      const isSame = known.length === names.length && names.every((wanted) => known.includes(wanted));
+      return isSame ? known.join(', ') || 'nothing known' : fail(`The choice lists: ${known.join(', ') || 'nothing'}`);
     },
     issue: ([code, message]) => {
       const issues = issuesOf(openStep().id);

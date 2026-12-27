@@ -1,33 +1,19 @@
-import {
-  type Choice,
-  choiceKey,
-  type Entry,
-  type EntryFilter,
-  type EntryOrigin,
-  type Grant,
-  type HostApiV1,
-  type StepOptions,
-  sum,
-} from '@lorewyrm/plugin-api';
+import type { Entry, EntryFilter, HostApiV1, StepOptions } from '@lorewyrm/plugin-api';
 
-import { type ActiveCharacter, type ActiveEntry, atLevel } from './character';
-import type { OfferedChoice } from './choices';
+import type { ActiveCharacter } from './character';
+import { admits, type OfferedChoice } from './choices';
 import { isGrant, originOf } from './origins';
 
-type KnownSpell = { entry: Entry; origin: string; isGranted: boolean; fromLevel?: number };
+type KnownSpell = { entry: Entry; origin: string; isGranted: boolean };
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 type ChoiceState = NonNullable<StepOptions['states']>[string];
 
-const highestLevel = 20;
-
 const en = {
-  fromLevel: (origin: string, level: number) => `${origin}, from level ${level}`,
   owned: (origin: string) => `You already have this spell: ${origin}.`,
 };
 
 const de: typeof en = {
-  fromLevel: (origin, level) => `${origin}, ab Stufe ${level}`,
   owned: (origin) => `Du hast diesen Zauber schon: ${origin}.`,
 };
 
@@ -35,13 +21,17 @@ function textsOf({ locale }: HostApiV1) {
   return locale.split('-')[0] === 'de' ? de : en;
 }
 
-function spellsOf({ entries }: ActiveCharacter): ActiveEntry[] {
-  return entries.filter(({ entry }) => entry.type === 'spell');
-}
-
-function spellsNow(active: ActiveCharacter, shown: ReadonlySet<string>, host: HostApiV1): KnownSpell[] {
-  const spells = spellsOf(active).flatMap(({ entry, sources }) => {
-    const elsewhere = sources.filter(({ from, role }) => role && !shown.has(from));
+function knownSpells(
+  active: ActiveCharacter,
+  shown: ReadonlySet<string>,
+  host: HostApiV1,
+  exceptRoles: readonly string[] = [],
+): KnownSpell[] {
+  const spells = active.entries.flatMap(({ entry, sources }) => {
+    if (entry.type !== 'spell') {
+      return [];
+    }
+    const elsewhere = sources.filter(({ from, role }) => role && !exceptRoles.includes(role) && !shown.has(from));
     const grant = elsewhere.find(isGrant);
     const source = grant ?? elsewhere[0];
     return source ? [{ entry, origin: originOf(source, active, host), isGranted: grant !== undefined }] : [];
@@ -49,99 +39,43 @@ function spellsNow(active: ActiveCharacter, shown: ReadonlySet<string>, host: Ho
   return [...spells.filter(({ isGranted }) => isGranted), ...spells.filter(({ isGranted }) => !isGranted)];
 }
 
-function givesSpell(source: EntryOrigin): boolean {
-  return !!source.role && isGrant(source);
-}
-
-function everyLevelOf({ choices = [], progression }: Entry): number[] {
-  return [...(progression?.steps ?? []).map(({ at }) => at), ...choices.map(({ level = 0 }) => level)];
-}
-
-function levelsOfGrant({ entry, grants }: ActiveEntry, given: string): number[] {
-  const steps = entry.progression?.steps ?? [];
-  const countIn = (found: readonly Grant[] = []) =>
-    found.filter((grant) => grant.type === 'entry' && grant.entry === given).length;
-  const named = countIn(entry.grants) + sum(steps.map((step) => countIn(step.grants)));
-  return countIn(grants) > named
-    ? everyLevelOf(entry)
-    : steps.filter((step) => countIn(step.grants) > 0).map(({ at }) => at);
-}
-
-function levelsOfChoice({ entry, grants }: ActiveEntry, key: string): number[] {
-  const isPicked = ({ id }: Choice) => choiceKey(entry.id, id) === key;
-  if (grants.some((grant) => grant.type === 'choice' && isPicked(grant.choice))) {
-    return everyLevelOf(entry);
-  }
-  return [
-    ...(entry.choices ?? []).filter(isPicked).map(({ level = 0 }) => level),
-    ...(entry.progression?.steps ?? []).filter(({ choices }) => choices?.some(isPicked)).map(({ at }) => at),
-  ];
-}
-
-// Why: a trace per level is what makes a step too expensive for the server.
-function levelsThatMayGive(spells: ReadonlySet<string>, active: ActiveCharacter, highest: ActiveCharacter): number[] {
-  const byId = new Map(highest.entries.map((found) => [found.entry.id, found]));
-  const levels = new Set<number>();
-  const pending = new Set(spells);
-  for (const id of pending) {
-    for (const { from } of byId.get(id)?.sources ?? []) {
-      const [ownerId = '', choiceId] = from.split('#');
-      const owner = byId.get(ownerId);
-      if (owner) {
-        const found = choiceId === undefined ? levelsOfGrant(owner, id) : levelsOfChoice(owner, from);
-        for (const level of found) {
-          levels.add(level);
-        }
-        pending.add(ownerId);
-      }
-    }
-  }
-  return [...levels].filter((level) => level > active.level && level <= highestLevel).sort((a, b) => a - b);
-}
-
-function laterSpells(active: ActiveCharacter, now: readonly KnownSpell[], host: HostApiV1): KnownSpell[] {
-  const listed = new Set(now.filter(({ isGranted }) => isGranted).map(({ entry }) => entry.id));
-  const later: KnownSpell[] = [];
-  if (active.level >= highestLevel) {
-    return later;
-  }
-  const highest = atLevel(active, highestLevel);
-  const missing = new Set(
-    spellsOf(highest)
-      .filter(({ entry, sources }) => !listed.has(entry.id) && sources.some(givesSpell))
-      .map(({ entry }) => entry.id),
-  );
-  for (const level of missing.size > 0 ? levelsThatMayGive(missing, active, highest) : []) {
-    if (missing.size === 0) {
-      break;
-    }
-    const then = level === highestLevel ? highest : atLevel(active, level);
-    for (const { entry, sources } of spellsOf(then)) {
-      const grant = sources.find(givesSpell);
-      if (grant && missing.delete(entry.id)) {
-        later.push({ entry, origin: originOf(grant, then, host), isGranted: true, fromLevel: level });
-      }
-    }
-  }
-  return later;
-}
-
 function ownedList(known: readonly KnownSpell[], host: HostApiV1): NonNullable<ChoiceState['owned']> {
-  const rows = new Map<string, { entry: Entry; origins: string[] }>();
-  for (const { entry, origin, fromLevel } of known) {
-    const row = rows.get(entry.id) ?? { entry, origins: [] };
-    row.origins.push(fromLevel === undefined ? origin : textsOf(host).fromLevel(origin, fromLevel));
-    rows.set(entry.id, row);
-  }
-  return [...rows.values()].map(({ entry, origins }) => ({
-    id: `owned:${entry.id}`,
-    label: host.localize(entry.name),
-    origin: origins.join('; '),
-  }));
+  return known.map(({ entry, origin }) => ({ id: `owned:${entry.id}`, label: host.localize(entry.name), origin }));
+}
+
+function picksSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
+  return choice.type === 'pick' && !!choice.from?.types?.includes('spell');
 }
 
 export function teachesSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
-  return choice.type === 'pick' && !!choice.grantAs && !!choice.from?.types?.includes('spell');
+  return choice.type === 'pick' && !!choice.grantAs && picksSpells({ choice });
+}
+
+function ownedByChoice(
+  active: ActiveCharacter,
+  offers: readonly OfferedChoice[],
+  now: readonly KnownSpell[],
+  shown: ReadonlySet<string>,
+  host: HostApiV1,
+): Map<string, NonNullable<ChoiceState['owned']>> {
+  const teaching = offers.filter(teachesSpells);
+  if (teaching.length === 0) {
+    const first = offers.find((offer) => !picksSpells(offer));
+    return new Map(first && now.length > 0 ? [[first.key, ownedList(now, host)]] : []);
+  }
+  const listed = new Map<string, Set<string>>();
+  return new Map(
+    teaching.map((offer) => {
+      const { key, choice, fromRoles = [] } = offer;
+      const place = (choice.type === 'pick' && choice.list) || key;
+      const before = listed.get(place) ?? new Set<string>();
+      listed.set(place, before);
+      const known = fromRoles.length > 0 ? knownSpells(active, shown, host, fromRoles) : now;
+      const own = known.filter(({ entry }) => !before.has(entry.id) && admits(offer, entry));
+      own.forEach(({ entry }) => before.add(entry.id));
+      return [key, ownedList(own, host)];
+    }),
+  );
 }
 
 function withOptionsOf(from: EntryFilter, locked: readonly string[]): EntryFilter {
@@ -160,18 +94,17 @@ export function withKnownSpells(
   host: HostApiV1,
 ): StepOptions {
   const texts = textsOf(host);
-  const now = spellsNow(active, new Set(offers.map(({ key }) => key)), host);
+  const shown = new Set(offers.map(({ key }) => key));
+  const now = knownSpells(active, shown, host);
   if (offers.length === 0) {
     const gains = now.filter(({ isGranted }) => isGranted).map(({ entry }) => entry.id);
     return gains.length > 0 ? { ...options, gains } : options;
   }
 
-  const owned = ownedList([...now, ...laterSpells(active, now, host)], host);
-  const teaching = (options.choices ?? []).filter(teachesSpells);
-  if (teaching.length === 0 && owned.length === 0) {
+  const ownedOf = ownedByChoice(active, offers, now, shown, host);
+  if (ownedOf.size === 0) {
     return options;
   }
-  const listing = teaching.length > 0 ? teaching : (options.choices ?? []).slice(0, 1);
 
   const granted = now.filter(({ isGranted }) => isGranted);
   const lockedIn = new Map(
@@ -184,11 +117,11 @@ export function withKnownSpells(
     return lock;
   };
   const states: Record<string, ChoiceState> = { ...options.states };
-  for (const [index, { key }] of listing.entries()) {
+  for (const [key, owned] of ownedOf) {
     const limits = (lockedIn.get(key) ?? []).map(lockOf);
     states[key] = {
       ...states[key],
-      owned: index === 0 ? owned : [],
+      owned,
       ...(limits.length > 0 ? { limits: (states[key]?.limits ?? []).concat(limits) } : {}),
     };
   }

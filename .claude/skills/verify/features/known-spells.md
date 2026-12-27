@@ -1,11 +1,12 @@
 # Known spells
 
-The step `Spells`, and the spell choice of a feat, first show the spells the character already has, with where each comes from and the level of those that come later. A granted spell on the class list is shown there, locked.
+Each spell choice, also that of a feat, shows the spells the character already has and that this choice could offer, with where each comes from. A granted spell on the class list is shown there, locked.
 
 ## Sub-features
 
-- `known-list` lists granted spells and earlier picks with their origin, once, above the first spell choice.
-- `known-later` names the level of a spell that comes later.
+- `known-list` lists granted spells and earlier picks with their origin, once per list, at the choice that could offer them: cantrips at cantrips, spells of a level at prepared spells.
+- `known-later` leaves out a spell until the level that gives it.
+- `known-spellbook` lists the spellbook of a Wizard at new spells of the book, not at cantrips.
 - `known-locked` shows a granted spell on the class list as locked and refuses it.
 - `known-allowed` keeps a spell open where another source may teach it again.
 - `known-gains` shows the granted spells of a character without a spell choice.
@@ -19,7 +20,7 @@ The step `Spells`, and the spell choice of a feat, first show the spells the cha
 
 Preconditions: launched, nothing else.
 
-- **A Tiefling Sorcerer.** The abyssal legacy gives Poison Spray now, Ray of Sickness at level 3 and Hold Person at level 5. Thaumaturgy comes with every Tiefling.
+- **A Tiefling Sorcerer.** The abyssal legacy gives Poison Spray now, Ray of Sickness at level 3 and Hold Person at level 5. Thaumaturgy comes with every Tiefling, but is not on the list of the Sorcerer.
 
 ```steps
 create
@@ -31,14 +32,14 @@ assign "Ability Scores" con=2 dex=1
 goto species
 select "Tiefling"
 goto spells
-answer "known: Thaumaturgy (Species Tiefling)"
-lacks "known: Poison Spray" "from level"
+lacks "known: "
 goto species
 choose "Size" "Medium"
 choose "Fiendish Legacy" "Abyssal"
 choose "species:tiefling#spellcasting-ability" "Charisma"
 goto spells
-answer "known: Poison Spray (Species Tiefling)" "known: Thaumaturgy (Species Tiefling)" "known: Ray of Sickness (Species Tiefling, from level 3)" "known: Hold Person (Species Tiefling, from level 5)"
+answer "known: Poison Spray (Species Tiefling)"
+lacks "known: Thaumaturgy" "known: Ray of Sickness" "known: Hold Person"
 answer "count: 4" "count: 2"
 locked "Cantrips" "Poison Spray" "You already have this spell: Species Tiefling."
 unlocked "Prepared Spells" "Magic Missile"
@@ -50,7 +51,7 @@ choose "Prepared Spells" "Magic Missile" "Shield"
 clean
 locale de
 goto spells
-answer "known: Gift versprühen (Spezies Tiefling)" "known: Strahl der Übelkeit (Spezies Tiefling, ab Stufe 3)" "Du hast diesen Zauber schon: Spezies Tiefling."
+answer "known: Gift versprühen (Spezies Tiefling)" "Du hast diesen Zauber schon: Spezies Tiefling."
 locale en
 goto abilities
 choose "Method" "Standard array"
@@ -65,7 +66,7 @@ choose "background:soldier#equipment" "50 GP"
 finish
 ```
 
-- **Level up to 3.** Earlier picks are known with the class, and Ray of Sickness has no level any more.
+- **Level up to 3.** At level 2 only prepared spells are chosen, so no cantrip is known there. Ray of Sickness is known from level 3.
 
 ```steps
 level-up
@@ -74,7 +75,8 @@ choose "Hit Points" "Average (4)"
 goto features
 choose "Metamagic" "Careful Spell" "Distant Spell"
 goto spells
-answer "known: Fire Bolt (Class Sorcerer)" "known: Magic Missile (Class Sorcerer)" "known: Poison Spray (Species Tiefling)"
+answer "known: Magic Missile (Class Sorcerer)" "known: Shield (Class Sorcerer)"
+lacks "known: Fire Bolt" "known: Poison Spray" "known: Ray of Sickness"
 choose "Prepared Spells" "Sleep" "Burning Hands"
 clean
 finish
@@ -85,7 +87,8 @@ goto features
 gains "Ray of Sickness"
 choose "Sorcerer Subclass" "Draconic Sorcery"
 goto spells
-answer "known: Ray of Sickness (Species Tiefling)" "known: Hold Person (Species Tiefling, from level 5)" "known: Chromatic Orb (Subclass Draconic Sorcery)" "known: Sleep (Class Sorcerer)"
+answer "known: Ray of Sickness (Species Tiefling)" "known: Chromatic Orb (Subclass Draconic Sorcery)" "known: Sleep (Class Sorcerer)"
+lacks "known: Hold Person" "known: Poison Spray"
 choose "Prepared Spells" "Misty Step" "Scorching Ray"
 clean
 finish
@@ -108,6 +111,41 @@ goto background
 answer "known: Poison Spray (Species Tiefling)"
 unlocked "feat:magic-initiate-wizard#cantrips" "Poison Spray"
 choose "feat:magic-initiate-wizard#cantrips" "Poison Spray" "Light"
+```
+
+- **A Druid and a Warlock.** The Druid always has Speak with Animals, a level 1 spell, so it is known at the prepared spells. The Warlock gets Contact Other Plane at level 9, so it is not known at level 1.
+
+```steps
+create
+goto class
+select "Druid"
+goto spells
+knows "Cantrips"
+knows "Prepared Spells" "Speak with Animals (Class Druid)"
+locked "Prepared Spells" "Speak with Animals" "You already have this spell: Class Druid."
+create
+goto class
+select "Warlock"
+goto spells
+knows "Cantrips"
+knows "Prepared Spells"
+```
+
+- **A Wizard with the Sage.** The spells of the book stand at the level 1 spell of Magic Initiate, not at its cantrips.
+
+```steps
+create
+goto class
+select "Wizard"
+goto background
+select "Sage"
+goto spells
+choose "Cantrips" "Light" "Mage Hand" "Fire Bolt"
+choose "Spellbook" "Shield" "Sleep" "Magic Missile" "Alarm" "Identify" "Mage Armor"
+choose "Prepared Spells" "Shield" "Sleep" "Magic Missile" "Mage Armor"
+goto background
+knows "feat:magic-initiate-wizard#cantrips" "Light (Class Wizard)" "Mage Hand (Class Wizard)" "Fire Bolt (Class Wizard)"
+knows "feat:magic-initiate-wizard#level-1-spell" "Shield (Class Wizard)" "Sleep (Class Wizard)" "Magic Missile (Class Wizard)" "Alarm (Class Wizard)" "Identify (Class Wizard)" "Mage Armor (Class Wizard)"
 ```
 
 - **Without a spell choice.** A Tiefling Fighter still sees its cantrips, also as a Fighter at level 3. A Dwarf has no step.
@@ -137,4 +175,4 @@ gains "Poison Spray" "Ray of Sickness"
 
 - The review of the app reads the same known list and gains. The driver has no review page.
 - The level-up of a Fighter is covered by `src/known-spells.test.ts`.
-- Not driven: levels above 3, a Wizard with the spellbook, and `change-choices`.
+- Not driven: levels above 3 and `change-choices`. `src/known-spells.test.ts` checks every class at every level in `create` and `level-up`.

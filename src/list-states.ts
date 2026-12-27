@@ -1,7 +1,7 @@
 import type { HostApiV1, StepOptions } from '@lorewyrm/plugin-api';
 
 import type { ActiveCharacter } from './character';
-import { listPicks, type OfferedChoice } from './choices';
+import { admits, listPicks, type OfferedChoice } from './choices';
 import { originOf } from './origins';
 
 type Mark = NonNullable<NonNullable<StepOptions['states']>[string]['owned']>[number];
@@ -46,7 +46,8 @@ export function withListPicks(
 ): StepOptions {
   const states = { ...options.states };
   const lists = new Map<string, ListMarks>();
-  for (const { key, choice } of offers) {
+  for (const offer of offers) {
+    const { key, choice } = offer;
     const list = choice.type === 'pick' ? choice.list : undefined;
     if (list === undefined) {
       continue;
@@ -54,7 +55,10 @@ export function withListPicks(
     const found = lists.get(list) ?? marksOfList(active, list, host);
     lists.set(list, found);
     const known = states[key]?.owned ?? [];
-    let others = marksOfOtherMembers(found, key);
+    let others = marksOfOtherMembers(found, key).filter(({ id }) => {
+      const entry = active.find(id);
+      return !!entry && admits(offer, entry);
+    });
     if (known.length > 0) {
       const knownIds = known.map(({ id }) => id);
       others = others.filter(({ id }) => !knownIds.includes(id));

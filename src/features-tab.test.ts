@@ -508,8 +508,11 @@ describe('the choices of one list', () => {
       expect(members.length).toBeGreaterThan(1);
       const isWidened = members[0]!.choice.list === 'bard-prepared-spells';
       expect(new Set(members.map(({ choice }) => JSON.stringify(choice.from))).size).toBe(isWidened ? 2 : 1);
-      for (const { key } of members) {
-        const others = members.filter((member) => member.key !== key).flatMap((member) => picksOf(draft, member.key));
+      for (const { key, choice } of members) {
+        const others = members
+          .filter((member) => member.key !== key)
+          .flatMap((member) => picksOf(draft, member.key))
+          .filter((id) => matchesFilter(packEntries.find((entry) => entry.id === id)!, (choice as PickChoice).from));
 
         expect(states[key]!.owned!.map(({ id }) => id)).toEqual(expect.arrayContaining(others));
       }

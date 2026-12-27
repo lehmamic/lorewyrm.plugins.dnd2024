@@ -64,8 +64,13 @@ export type OfferedChoice = {
   isBlocked: boolean;
   maxScore?: number;
   isTaken?: (id: string) => boolean;
+  fromRoles?: string[];
   pickedIn?: string;
 };
+
+export function admits({ choice, isTaken }: OfferedChoice, entry: Entry): boolean {
+  return !!isTaken?.(entry.id) || (choice.type === 'pick' && !!choice.from && matchesFilter(entry, choice.from));
+}
 
 type LocatedChoice = Pick<OfferedChoice, 'key' | 'choice' | 'step' | 'pickedIn'> & { found: ActiveEntry };
 
@@ -404,8 +409,12 @@ function rangeFeetOf(entry: Entry): number {
 const requiredOf: Known<string[]> = new WeakMap();
 const highestSpellLevelOf: Known<number> = new WeakMap();
 
+function requiredRoles(rules: ChoiceRule[]): string[] {
+  return rules.flatMap(({ fromRole, requiresRole }) => fromRole ?? requiresRole ?? []);
+}
+
 function requiredIds(active: ActiveCharacter, rules: ChoiceRule[]): string[] | undefined {
-  const roles = rules.flatMap(({ fromRole, requiresRole }) => fromRole ?? requiresRole ?? []);
+  const roles = requiredRoles(rules);
   if (roles.length === 0) {
     return undefined;
   }
@@ -558,7 +567,8 @@ function offerOf(
     return { ...place, choice: labelled, isBlocked: false, ...scoreCap };
   }
   const { from, isBlocked, isTaken } = narrowedFilter(active, entry, key, labelled, keys);
-  return { ...place, choice: { ...labelled, from }, isBlocked, isTaken };
+  const fromRoles = requiredRoles(rulesOf(entry, choice.id));
+  return { ...place, choice: { ...labelled, from }, isBlocked, isTaken, fromRoles };
 }
 
 export function applicableChoices(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {
