@@ -64,12 +64,26 @@ export type OfferedChoice = {
   isBlocked: boolean;
   maxScore?: number;
   isTaken?: (id: string) => boolean;
+  wholeFilter?: EntryFilter;
   fromRoles?: string[];
   pickedIn?: string;
 };
 
-export function admits({ choice, isTaken }: OfferedChoice, entry: Entry): boolean {
-  return !!isTaken?.(entry.id) || (choice.type === 'pick' && !!choice.from && matchesFilter(entry, choice.from));
+// Why: a key with every id, such as a whole spellbook, for each choice is too expensive for the server.
+export function rememberedByFilter<V>(): (offer: OfferedChoice, calculate: () => V) => V {
+  const known = new Map<string, { ids: EntryFilter['ids']; value: V }[]>();
+  return ({ choice, wholeFilter = {}, fromRoles = [] }, calculate) => {
+    const { types = [], tags = [], anyTags = [], exceptIds = [], ids } = wholeFilter;
+    const key = `${listOf(choice)} ${types.join()} ${tags.join()} ${anyTags.join()} ${exceptIds.join()} ${fromRoles.join()}`;
+    const sameKey = known.get(key) ?? [];
+    const found = sameKey.find((other) => other.ids === ids);
+    if (found) {
+      return found.value;
+    }
+    const value = calculate();
+    known.set(key, [...sameKey, { ids, value }]);
+    return value;
+  };
 }
 
 type LocatedChoice = Pick<OfferedChoice, 'key' | 'choice' | 'step' | 'pickedIn'> & { found: ActiveEntry };
@@ -413,8 +427,7 @@ function requiredRoles(rules: ChoiceRule[]): string[] {
   return rules.flatMap(({ fromRole, requiresRole }) => fromRole ?? requiresRole ?? []);
 }
 
-function requiredIds(active: ActiveCharacter, rules: ChoiceRule[]): string[] | undefined {
-  const roles = requiredRoles(rules);
+function requiredIds(active: ActiveCharacter, rules: ChoiceRule[], roles: string[]): string[] | undefined {
   if (roles.length === 0) {
     return undefined;
   }
@@ -465,7 +478,7 @@ function narrowedFilter(
   key: string,
   choice: PickChoice,
   shared?: ReadonlySet<string>,
-): { from: EntryFilter; isBlocked: boolean; isTaken: (id: string) => boolean } {
+): { from: EntryFilter; isBlocked: boolean } & Required<Pick<OfferedChoice, 'isTaken' | 'wholeFilter' | 'fromRoles'>> {
   const from = choice.from ?? {};
   const types = from.types ?? [];
   const rules = rulesOf(owner, choice.id);
@@ -476,7 +489,8 @@ function narrowedFilter(
   const others = types.includes('language') ? doubles.concat(ruleEntryIds.common) : doubles;
   const taken = others.length > 0 ? elsewhere.concat(others) : elsewhere;
   const isWeapon = types.length === 1 && types[0] === 'weapon';
-  const required = isWeapon ? undefined : requiredIds(active, rules);
+  const fromRoles = requiredRoles(rules);
+  const required = isWeapon ? undefined : requiredIds(active, rules, fromRoles);
   const fixed = [from.ids, required].filter((ids) => ids !== undefined);
   const ids = fixed.length > 0 ? fixed.reduce((left, right) => left.filter((id) => right.includes(id))) : undefined;
   const mayBeLanguage = types.length === 0 || types.includes('language');
@@ -492,19 +506,19 @@ function narrowedFilter(
   const tagged = types.length === 1 && types[0] === 'language' ? pickableLanguages.anyTags : undefined;
   const anyTags = levels ?? proficient ?? from.anyTags ?? tagged;
 
-  const { ids: _, anyTags: __, ...rest } = from;
-  const matching = { ...rest, ...(anyTags ? { anyTags } : {}) };
+  const wholeFilter = anyTags || ids ? { ...from, ...(anyTags ? { anyTags } : {}), ...(ids ? { ids } : {}) } : from;
   return {
+    wholeFilter,
+    fromRoles,
     isTaken: (id) => {
-      const entry = taken.includes(id) && (!ids || ids.includes(id)) ? active.find(id) : null;
-      return !!entry && matchesFilter(entry, matching);
+      const entry = taken.includes(id) ? active.find(id) : null;
+      return !!entry && matchesFilter(entry, wholeFilter);
     },
-    from: {
-      ...rest,
-      ...(anyTags ? { anyTags } : {}),
-      ...(left && left.length > 0 ? { ids: left } : {}),
-      ...(!left && hidden.length > 0 ? { exceptIds: hidden } : {}),
-    },
+    from: left
+      ? { ...wholeFilter, ids: left }
+      : hidden.length > 0
+        ? { ...wholeFilter, exceptIds: hidden }
+        : wholeFilter,
     isBlocked: left?.length === 0,
   };
 }
@@ -566,9 +580,8 @@ function offerOf(
     const scoreCap = maxScore === undefined ? {} : { maxScore };
     return { ...place, choice: labelled, isBlocked: false, ...scoreCap };
   }
-  const { from, isBlocked, isTaken } = narrowedFilter(active, entry, key, labelled, keys);
-  const fromRoles = requiredRoles(rulesOf(entry, choice.id));
-  return { ...place, choice: { ...labelled, from }, isBlocked, isTaken, fromRoles };
+  const { from, wholeFilter, fromRoles, isBlocked, isTaken } = narrowedFilter(active, entry, key, labelled, keys);
+  return { ...place, choice: { ...labelled, from }, wholeFilter, fromRoles, isBlocked, isTaken };
 }
 
 export function applicableChoices(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {

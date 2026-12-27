@@ -20,9 +20,7 @@ def dice(markdown, lang):
     return {f'{a or 1}d{b}' for a, b in DICE[lang].findall(markdown) if b != '20'}
 
 
-def spell_details(markdown, lang):
-    """The paragraphs with the casting time, range, components and duration of a spell that do not hold exactly one of them,
-    in this order."""
+def malformed_spell_details(markdown, lang):
     labels = SPELL_LABELS[lang]
     rows = markdown.split('\n\n')[1:len(labels) + 1]
     rows += [''] * (len(labels) - len(rows))

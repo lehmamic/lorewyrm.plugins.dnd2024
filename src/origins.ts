@@ -1,6 +1,6 @@
 import type { Entry, EntryOrigin, HostApiV1 } from '@lorewyrm/plugin-api';
 
-import type { ActiveCharacter, ActiveEntry } from './character';
+import { type ActiveCharacter, type ActiveEntry, entriesById } from './character';
 
 const en = {
   kinds: { species: 'Species', class: 'Class', subclass: 'Subclass', feat: 'Feat', background: 'Background' },
@@ -48,7 +48,7 @@ export function ownerWhere(
   let id = ownerOf(source);
   while (!seen.has(id)) {
     seen.add(id);
-    const found = entries.find(({ entry }) => entry.id === id);
+    const found = entriesById(entries).get(id);
     if (!found) {
       return undefined;
     }

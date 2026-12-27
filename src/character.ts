@@ -193,6 +193,14 @@ export function holdersOf(entries: readonly ActiveEntry[], roles: readonly strin
   return found;
 }
 
+const activeById = new WeakMap<readonly ActiveEntry[], ReadonlyMap<string, ActiveEntry>>();
+
+export function entriesById(entries: readonly ActiveEntry[]): ReadonlyMap<string, ActiveEntry> {
+  const byId = activeById.get(entries) ?? new Map(entries.map((found) => [found.entry.id, found]));
+  activeById.set(entries, byId);
+  return byId;
+}
+
 const fromsOfHolders = new WeakMap<readonly RoleHolder[], Map<string, string[]>>();
 
 export function fromsById(entries: readonly ActiveEntry[], roles: readonly string[]): ReadonlyMap<string, string[]> {

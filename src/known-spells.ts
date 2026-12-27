@@ -1,13 +1,16 @@
-import type { Entry, EntryFilter, HostApiV1, StepOptions } from '@lorewyrm/plugin-api';
+import { type Entry, type EntryFilter, type EntryOrigin, type HostApiV1, matchesFilter, type StepOptions } from '@lorewyrm/plugin-api';
 
 import type { ActiveCharacter } from './character';
-import { admits, type OfferedChoice } from './choices';
+import { type OfferedChoice, rememberedByFilter } from './choices';
 import { isGrant, originOf } from './origins';
 
-type KnownSpell = { entry: Entry; origin: string; isGranted: boolean };
+type SpellSources = { entry: Entry; sources: EntryOrigin[] };
+type KnownSpell = { entry: Entry; source: EntryOrigin };
+type OriginText = (source: EntryOrigin) => string;
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 type ChoiceState = NonNullable<StepOptions['states']>[string];
+type OwnedList = NonNullable<ChoiceState['owned']>;
 
 const en = {
   owned: (origin: string) => `You already have this spell: ${origin}.`,
@@ -21,26 +24,37 @@ function textsOf({ locale }: HostApiV1) {
   return locale.split('-')[0] === 'de' ? de : en;
 }
 
-function knownSpells(
-  active: ActiveCharacter,
-  shown: ReadonlySet<string>,
-  host: HostApiV1,
-  exceptRoles: readonly string[] = [],
-): KnownSpell[] {
-  const spells = active.entries.flatMap(({ entry, sources }) => {
-    if (entry.type !== 'spell') {
-      return [];
-    }
-    const elsewhere = sources.filter(({ from, role }) => role && !exceptRoles.includes(role) && !shown.has(from));
-    const grant = elsewhere.find(isGrant);
-    const source = grant ?? elsewhere[0];
-    return source ? [{ entry, origin: originOf(source, active, host), isGranted: grant !== undefined }] : [];
-  });
-  return [...spells.filter(({ isGranted }) => isGranted), ...spells.filter(({ isGranted }) => !isGranted)];
+function spellsElsewhere({ entries }: ActiveCharacter, shown: ReadonlySet<string>): SpellSources[] {
+  return entries
+    .filter(({ entry }) => entry.type === 'spell')
+    .map(({ entry, sources }) => ({ entry, sources: sources.filter(({ from, role }) => role && !shown.has(from)) }))
+    .filter(({ sources }) => sources.length > 0);
 }
 
-function ownedList(known: readonly KnownSpell[], host: HostApiV1): NonNullable<ChoiceState['owned']> {
-  return known.map(({ entry, origin }) => ({ id: `owned:${entry.id}`, label: host.localize(entry.name), origin }));
+function originTexts(active: ActiveCharacter, host: HostApiV1): OriginText {
+  const texts = new Map<EntryOrigin, string>();
+  return (source) => {
+    const text = texts.get(source) ?? originOf(source, active, host);
+    texts.set(source, text);
+    return text;
+  };
+}
+
+function knownSpells(spells: readonly SpellSources[], exceptRoles: readonly string[]): KnownSpell[] {
+  const known = spells.flatMap(({ entry, sources }) => {
+    const others = exceptRoles.length > 0 ? sources.filter(({ role }) => !exceptRoles.includes(role!)) : sources;
+    const source = others.find(isGrant) ?? others[0];
+    return source ? [{ entry, source }] : [];
+  });
+  return [...known.filter(({ source }) => isGrant(source)), ...known.filter(({ source }) => !isGrant(source))];
+}
+
+function ownedList(known: readonly KnownSpell[], originText: OriginText, host: HostApiV1): OwnedList {
+  return known.map(({ entry, source }) => ({
+    id: `owned:${entry.id}`,
+    label: host.localize(entry.name),
+    origin: originText(source),
+  }));
 }
 
 function picksSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
@@ -52,30 +66,36 @@ export function teachesSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
 }
 
 function ownedByChoice(
-  active: ActiveCharacter,
   offers: readonly OfferedChoice[],
+  spells: readonly SpellSources[],
   now: readonly KnownSpell[],
-  shown: ReadonlySet<string>,
+  originText: OriginText,
   host: HostApiV1,
-): Map<string, NonNullable<ChoiceState['owned']>> {
+): Map<string, OwnedList> {
   const teaching = offers.filter(teachesSpells);
   if (teaching.length === 0) {
     const first = offers.find((offer) => !picksSpells(offer));
-    return new Map(first && now.length > 0 ? [[first.key, ownedList(now, host)]] : []);
+    return new Map(first && now.length > 0 ? [[first.key, ownedList(now, originText, host)]] : []);
   }
-  const listed = new Map<string, Set<string>>();
-  return new Map(
-    teaching.map((offer) => {
-      const { key, choice, fromRoles = [] } = offer;
-      const place = (choice.type === 'pick' && choice.list) || key;
-      const before = listed.get(place) ?? new Set<string>();
-      listed.set(place, before);
-      const known = fromRoles.length > 0 ? knownSpells(active, shown, host, fromRoles) : now;
-      const own = known.filter(({ entry }) => !before.has(entry.id) && admits(offer, entry));
-      own.forEach(({ entry }) => before.add(entry.id));
-      return [key, ownedList(own, host)];
-    }),
-  );
+  const owned = new Map<string, OwnedList>();
+  const firstWithFilter = rememberedByFilter<string>();
+  const listed = new Set<string>();
+  for (const offer of teaching) {
+    const { key, choice, wholeFilter, fromRoles = [] } = offer;
+    const place = (choice.type === 'pick' && choice.list) || key;
+    const own: KnownSpell[] = [];
+    if (place === key || firstWithFilter(offer, () => key) === key) {
+      for (const spell of fromRoles.length > 0 ? knownSpells(spells, fromRoles) : now) {
+        const { id } = spell.entry;
+        if (!listed.has(`${place} ${id}`) && matchesFilter(spell.entry, wholeFilter)) {
+          listed.add(`${place} ${id}`);
+          own.push(spell);
+        }
+      }
+    }
+    owned.set(key, ownedList(own, originText, host));
+  }
+  return owned;
 }
 
 function withOptionsOf(from: EntryFilter, locked: readonly string[]): EntryFilter {
@@ -94,25 +114,30 @@ export function withKnownSpells(
   host: HostApiV1,
 ): StepOptions {
   const texts = textsOf(host);
-  const shown = new Set(offers.map(({ key }) => key));
-  const now = knownSpells(active, shown, host);
+  const spells = spellsElsewhere(active, new Set(offers.map(({ key }) => key)));
+  const now = knownSpells(spells, []);
   if (offers.length === 0) {
-    const gains = now.filter(({ isGranted }) => isGranted).map(({ entry }) => entry.id);
+    const gains = now.filter(({ source }) => isGrant(source)).map(({ entry }) => entry.id);
     return gains.length > 0 ? { ...options, gains } : options;
   }
 
-  const ownedOf = ownedByChoice(active, offers, now, shown, host);
+  const originText = originTexts(active, host);
+  const ownedOf = ownedByChoice(offers, spells, now, originText, host);
   if (ownedOf.size === 0) {
     return options;
   }
 
-  const granted = now.filter(({ isGranted }) => isGranted);
-  const lockedIn = new Map(
-    offers.map(({ key, isTaken }) => [key, isTaken ? granted.filter(({ entry }) => isTaken(entry.id)) : []]),
-  );
+  const granted = now.filter(({ source }) => isGrant(source));
+  const lockedIn = new Map<string, KnownSpell[]>();
+  for (const { key, isTaken } of granted.length > 0 ? offers : []) {
+    const locked = isTaken ? granted.filter(({ entry }) => isTaken(entry.id)) : [];
+    if (locked.length > 0) {
+      lockedIn.set(key, locked);
+    }
+  }
   const locks = new Map<string, NonNullable<ChoiceState['limits']>[number]>();
-  const lockOf = ({ entry, origin }: KnownSpell) => {
-    const lock = locks.get(entry.id) ?? { options: [entry.id], max: 0, reason: texts.owned(origin) };
+  const lockOf = ({ entry, source }: KnownSpell) => {
+    const lock = locks.get(entry.id) ?? { options: [entry.id], max: 0, reason: texts.owned(originText(source)) };
     locks.set(entry.id, lock);
     return lock;
   };
@@ -124,6 +149,9 @@ export function withKnownSpells(
       owned,
       ...(limits.length > 0 ? { limits: (states[key]?.limits ?? []).concat(limits) } : {}),
     };
+  }
+  if (lockedIn.size === 0) {
+    return { ...options, states };
   }
   const choices = (options.choices ?? []).map(({ key, choice }) => {
     const locked = (lockedIn.get(key) ?? []).map(({ entry }) => entry.id);

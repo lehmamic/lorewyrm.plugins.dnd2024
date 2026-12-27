@@ -368,7 +368,7 @@ def check_spells(entries):
             continue
         for lang in LANGS:
             text = text_of(entry, 'description', lang)
-            if text is not None and (wrong := heads.spell_details(text, lang)):
+            if text is not None and (wrong := heads.malformed_spell_details(text, lang)):
                 problems.append(Problem('spell', entry['id'], lang,
                                         'casting time, range, components and duration are not one paragraph each after the '
                                         f'first line: {wrong[0]!r}'))
