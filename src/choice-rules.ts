@@ -78,7 +78,7 @@ function missingReason(role: string, type: string | undefined): LocalizedText {
   if (role === 'cantrip') {
     return lockReasons.cantripUnknown;
   }
-  return role === 'spellbook' ? lockReasons.notInSpellbook : lockReasons.missing;
+  return lockReasons.missing;
 }
 
 export function takenReason(role: string): LocalizedText {
@@ -117,6 +117,9 @@ function ratingOf(text: string): number {
 
 const checks: { [K in LockRule]: (value: NonNullable<ChoiceRule[K]>, context: Context) => Check | undefined } = {
   requiresRole: (role, { active, type }) => {
+    if (isSourceRole(role)) {
+      return undefined;
+    }
     const reason = missingReason(role, type);
     if (type === 'weapon') {
       const proficient = weaponTags(active);
@@ -179,8 +182,20 @@ const checks: { [K in LockRule]: (value: NonNullable<ChoiceRule[K]>, context: Co
 
 const lockRules = Object.keys(checks) as LockRule[];
 
+// Why: the spellbook is where a choice picks from, so what is not in it is no option, and no lock.
+export function isSourceRole(role: ChoiceRule['requiresRole']): boolean {
+  return role === 'spellbook';
+}
+
 export function locksOptions(rules: readonly ChoiceRule[]): boolean {
-  return rules.some((rule) => lockRules.some((key) => rule[key] !== undefined));
+  for (const rule of rules) {
+    for (const key of lockRules) {
+      if (rule[key] !== undefined && !(key === 'requiresRole' && isSourceRole(rule[key]))) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 function checkOf<K extends LockRule>(key: K, rules: readonly ChoiceRule[], context: Context) {
@@ -197,19 +212,18 @@ export function locksOf(rules: readonly ChoiceRule[], ids: readonly string[], co
   const { active } = context;
   const held = entriesById(active.entries);
   const locks = new Map<LocalizedText, Lock>();
+  let current = '';
+  // Why: one function for all ids, so that a long list of candidates costs little memory in the engine.
+  const facts = (): Facts | undefined => {
+    const entry = held.get(current)?.entry;
+    const known = entry ? undefined : factsOfCandidate(current);
+    const loaded = entry ?? (known ? undefined : active.find(current));
+    return known ?? (loaded ? factsOfEntry(loaded) : undefined);
+  };
   for (const id of ids) {
-    let facts: Facts | undefined;
-    const factsOfId = () => {
-      if (!facts) {
-        const entry = held.get(id)?.entry;
-        const known = entry ? undefined : factsOfCandidate(id);
-        const loaded = entry ?? (known ? undefined : active.find(id));
-        facts = known ?? (loaded ? factsOfEntry(loaded) : undefined);
-      }
-      return facts;
-    };
+    current = id;
     for (const { rule, check } of found) {
-      const reason = check(id, factsOfId);
+      const reason = check(id, facts);
       if (reason) {
         const lock = locks.get(reason) ?? { rule, ids: [], reason };
         lock.ids.push(id);

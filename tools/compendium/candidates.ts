@@ -1,6 +1,6 @@
 import type { Entry } from '@lorewyrm/plugin-api';
 
-type Row = [id: string, tags: string, facts?: { castingTime?: string; cr?: number; fly?: true }];
+type TableFacts = { castingTime?: string; cr?: number; fly?: true };
 
 const swappableFeatures = ['metamagic', 'eldritch-invocation'];
 
@@ -13,7 +13,7 @@ const isCandidate: Record<string, (entry: Entry) => boolean> = {
   weapon: () => true,
 };
 
-function factsOf({ type, data }: Entry): Row[2] {
+function factsOf({ type, data }: Entry): TableFacts | undefined {
   const found = data as { castingTime?: string; cr?: number; speed?: { fly?: number } } | undefined;
   if (type === 'spell') {
     return found?.castingTime === 'Action' ? undefined : { castingTime: found?.castingTime };
@@ -21,17 +21,20 @@ function factsOf({ type, data }: Entry): Row[2] {
   return type === 'monster' ? { cr: found?.cr, ...(found?.speed?.fly ? { fly: true } : {}) } : undefined;
 }
 
+// Why: one line per entry, so that the engine of the server builds a row only for the types that a call needs.
+function lineOf(entry: Entry): string {
+  const facts = factsOf(entry);
+  const slug = entry.id.split(':')[2]!;
+  return `${slug}| ${(entry.tags ?? []).join(' ')} |${facts ? JSON.stringify(facts) : ''}`;
+}
+
 export function candidateTable(entries: readonly Entry[]): string {
   const types = Object.keys(isCandidate).map((type) => {
-    const rows = entries
+    const lines = entries
       .filter((entry) => entry.type === type && isCandidate[type]!(entry))
       .sort((left, right) => (left.id < right.id ? -1 : 1))
-      .map((entry): string => {
-        const facts = factsOf(entry);
-        const row: Row = [entry.id, (entry.tags ?? []).join(' ')];
-        return `    ${JSON.stringify(facts ? [...row, facts] : row)}`;
-      });
-    return `  "${type}": [\n${rows.join(',\n')}\n  ]`;
+      .map(lineOf);
+    return `  "${type}": ${JSON.stringify(lines.join('\n'))}`;
   });
   return `{\n${types.join(',\n')}\n}\n`;
 }

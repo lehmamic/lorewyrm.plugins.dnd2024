@@ -1,4 +1,4 @@
-import { type Entry, type EntryFilter, matchesFilter, type Roll } from '@lorewyrm/plugin-api';
+import type { Entry, EntryFilter, Roll } from '@lorewyrm/plugin-api';
 
 import table from './candidates.json';
 
@@ -13,9 +13,8 @@ export type Facts = {
 
 type EntryData = { castingTime?: string; rangeFeet?: number; cr?: number; speed?: { fly?: number } };
 
-type Row = [id: string, tags: string, facts?: { castingTime?: string; cr?: number; fly?: boolean }];
-
-const rowsOfType = table as unknown as Record<string, Row[]>;
+const tableOfType: Record<string, string> = table;
+const systemPrefix = 'dnd-2024:';
 
 export function factsOfEntry({ type, tags = [], data, rolls }: Entry): Facts {
   const found = (data ?? {}) as EntryData;
@@ -25,34 +24,44 @@ export function factsOfEntry({ type, tags = [], data, rolls }: Entry): Facts {
   return type === 'monster' ? { tags, rolls, cr: found.cr, fly: !!found.speed?.fly } : { tags, rolls };
 }
 
-let factsOfRows: Map<string, Facts> | undefined;
-
 export function factsOfCandidate(id: string): Facts | undefined {
-  factsOfRows ??= new Map(
-    Object.entries(rowsOfType).flatMap(([type, rows]) =>
-      rows.map(([row, tags, facts]): [string, Facts] => [
-        row,
-        { tags: tags.split(' '), ...(type === 'spell' ? { castingTime: 'Action' } : {}), ...facts },
-      ]),
-    ),
-  );
-  return factsOfRows.get(id);
+  const [, type = '', slug] = id.split(':');
+  const found = new RegExp(`^${slug}\\|([^|]*)\\|(.*)$`, 'm').exec(tableOfType[type] ?? '');
+  if (!found) {
+    return undefined;
+  }
+  const [, tags = '', facts] = found;
+  return {
+    tags: tags.trim().split(' '),
+    ...(type === 'spell' ? { castingTime: 'Action' } : {}),
+    ...(facts ? (JSON.parse(facts) as Partial<Facts>) : {}),
+  };
 }
 
 const matching = new Map<string, readonly string[]>();
 
-export function candidateIds({ exceptIds, ...filter }: EntryFilter): readonly string[] {
-  if (filter.ids) {
-    return filter.ids;
+// Why: one expression per filter, because the engine of the server pays for every line that is split off the table.
+function linesWith(tags: readonly string[], anyTags: readonly string[] | undefined): RegExp {
+  const has = (tag: string) => `(?=[^|\\n]* ${tag} )`;
+  const any = anyTags ? has(`(?:${anyTags.join('|')})`) : '';
+  return new RegExp(`^([^|\\n]*)\\|${tags.map(has).join('')}${any}`, 'gm');
+}
+
+export function candidateIds({ types, tags = [], anyTags, ids }: EntryFilter): readonly string[] {
+  if (ids) {
+    return ids;
   }
-  const key = JSON.stringify(filter);
+  const key = `${types?.join()} ${tags.join()} ${anyTags?.join()}`;
   let found = matching.get(key);
   if (!found) {
-    found = (filter.types ?? Object.keys(rowsOfType)).flatMap((type) =>
-      (rowsOfType[type] ?? [])
-        .filter(([id, tags]) => matchesFilter({ id, type, name: { en: id }, tags: tags.split(' ') } as Entry, filter))
-        .map(([id]) => id),
-    );
+    const matches: string[] = [];
+    const lines = linesWith(tags, anyTags);
+    for (const type of types ?? Object.keys(tableOfType)) {
+      for (const [, slug] of (tableOfType[type] ?? '').matchAll(lines)) {
+        matches.push(`${systemPrefix}${type}:${slug}`);
+      }
+    }
+    found = matches;
     matching.set(key, found);
   }
   return found;

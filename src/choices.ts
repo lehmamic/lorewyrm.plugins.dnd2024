@@ -2,6 +2,7 @@ import {
   type CharacterDraft,
   changesOf,
   type Choice,
+  type ChoiceChange,
   type ChoiceIssue,
   choiceKey,
   type ChoiceSelection,
@@ -21,6 +22,7 @@ import {
   type ActiveCharacter,
   activeCharacter,
   type ActiveEntry,
+  entriesById,
   holdersOf,
   linkedChoices,
   maxScoreOf,
@@ -34,6 +36,7 @@ import {
   type ChoiceRule,
   exclusiveRoles,
   fitsRolls,
+  isSourceRole,
   lackedIds,
   type Lock,
   type LockRule,
@@ -287,18 +290,36 @@ function changesAfterRest(active: ActiveCharacter, { entry, choices }: ActiveEnt
   return changesOf({ ...asked, ...changesAtRest(active, asked, entry) }).length > 0;
 }
 
+function changesOpen(active: ActiveCharacter, found: ActiveEntry, { key, choice }: OpenChoice): boolean {
+  let known = changingOf.get(active);
+  if (!known) {
+    known = new Map();
+    changingOf.set(active, known);
+  }
+  let changes = known.get(key);
+  if (changes === undefined) {
+    changes = changesAfterRest(active, found, choice);
+    known.set(key, changes);
+  }
+  return changes;
+}
+
+// Why: loops without callbacks, because this runs for every held spell of a wizard and the engine pays for each.
 function isGivenByChange(active: ActiveCharacter, id: string, from: string): boolean {
-  const owner = from.split('#')[0];
-  const found = active.entries.find(({ entry }) => entry.id === owner);
+  const mark = from.indexOf('#');
+  const found = entriesById(active.entries).get(mark < 0 ? from : from.slice(0, mark));
   if (!found) {
     return false;
   }
-  const changes = ({ key, choice }: OpenChoice) =>
-    remembered(changingOf, active, key, () => changesAfterRest(active, found, choice));
-  if (isChoiceKey(from)) {
-    return found.choices.some((open) => open.key === from && changes(open));
+  if (mark >= 0) {
+    for (const open of found.choices) {
+      if (open.key === from && changesOpen(active, found, open)) {
+        return true;
+      }
+    }
+    return false;
   }
-  const changing = found.choices.filter(changes);
+  const changing = found.choices.filter((open) => changesOpen(active, found, open));
   const changingGrants = changing.flatMap(({ choice }) =>
     choice.type === 'pick' ? (choice.options ?? []).flatMap(({ grants = [] }) => grants) : [],
   );
@@ -312,7 +333,7 @@ function isFromSpellbook(rules: ChoiceRule[]): boolean {
 const takesFromRole: Known<boolean> = new WeakMap();
 
 function mayTakeFromRole(active: ActiveCharacter, from: string, role: string | undefined): boolean {
-  return remembered(takesFromRole, active, `${from} ${role}`, () => {
+  return isChoiceKey(from) && remembered(takesFromRole, active, `${from} ${role}`, () => {
     const owner = from.split('#')[0];
     const found = active.entries.find(({ entry }) => entry.id === owner);
     const choice = found?.choices.find(({ key }) => key === from)?.choice;
@@ -325,13 +346,25 @@ function mayTakeFromRole(active: ActiveCharacter, from: string, role: string | u
 const heldFor: Known<string[], ReadonlySet<string>> = new WeakMap();
 const arrivalsOf: Known<{ from: string; level: number }[]> = new WeakMap();
 
-function comesLater(active: ActiveCharacter, id: string, from: string, isOwn: (from: string) => boolean): boolean {
-  const arrivals = remembered(arrivalsOf, active, id, () =>
-    (active.entries.find(({ entry }) => entry.id === id)?.sources ?? []).map((source) => ({
+function arrivalsIn(active: ActiveCharacter, id: string): { from: string; level: number }[] {
+  let known = arrivalsOf.get(active);
+  if (!known) {
+    known = new Map();
+    arrivalsOf.set(active, known);
+  }
+  let arrivals = known.get(id);
+  if (!arrivals) {
+    arrivals = (entriesById(active.entries).get(id)?.sources ?? []).map((source) => ({
       from: source.from,
       level: levelOf(source, active),
-    })),
-  );
+    }));
+    known.set(id, arrivals);
+  }
+  return arrivals;
+}
+
+function comesLater(active: ActiveCharacter, id: string, from: string, isOwn: (from: string) => boolean): boolean {
+  const arrivals = arrivalsIn(active, id);
   let theirs = Infinity;
   let own = -Infinity;
   for (const arrival of arrivals) {
@@ -371,14 +404,19 @@ function takenElsewhere(
   const picked = picksIn(active, key, shared);
   const isFixed = changesOf(choice).length === 0;
   const isOwn = (from: string) => !isElsewhereInList(from);
-  const staysValid = (id: string, froms: readonly string[], counts: (from: string) => boolean) =>
-    froms.every(
-      (from) =>
-        !counts(from) ||
-        ((isFixed || !isChoiceKey(from)) && isGivenByChange(active, id, from)) ||
-        mayTakeFromRole(active, from, choice.grantAs) ||
-        comesLater(active, id, from, isOwn),
-    );
+  const staysValid = (id: string, froms: readonly string[], counts: (from: string) => boolean) => {
+    for (const from of froms) {
+      if (
+        counts(from) &&
+        !((isFixed || !isChoiceKey(from)) && isGivenByChange(active, id, from)) &&
+        !mayTakeFromRole(active, from, choice.grantAs) &&
+        !comesLater(active, id, from, isOwn)
+      ) {
+        return false;
+      }
+    }
+    return true;
+  };
   if (choice.grantAs === 'cantrip') {
     // Why: a class and a feat may teach the same cantrip. The SRD has too few cleric cantrips to forbid it.
     const counts = (from: string) => isElsewhereInList(from) && isFromFeat(from) === isFromFeat(key);
@@ -438,7 +476,7 @@ function requiredIds(
   return remembered(requiredOf, active, [roles, rolls, minRange].join(' '), () =>
     holdersOf(active.entries, roles)
       .filter(({ entry }) => minRange === 0 || (factsOfEntry(entry).rangeFeet ?? 0) >= minRange)
-      .filter(({ entry }) => fitsRolls(factsOfEntry(entry), rolls))
+      .filter(({ entry }) => rolls.length === 0 || fitsRolls(factsOfEntry(entry), rolls))
       .map(({ entry }) => entry.id),
   );
 }
@@ -475,8 +513,6 @@ function idsInBoth(left: string[] | undefined, right: string[] | undefined): str
   return left && right ? left.filter((id) => right.includes(id)) : (left ?? right);
 }
 
-const sourceRoles = (rules: ChoiceRule[]) => rules.flatMap(({ fromRole }) => fromRole ?? []);
-
 // Why: what the choice itself or its list holds must not lock itself.
 function isOwnChoice(active: ActiveCharacter, key: string, choice: Choice): (from: string) => boolean {
   const list = listOf(choice);
@@ -484,9 +520,17 @@ function isOwnChoice(active: ActiveCharacter, key: string, choice: Choice): (fro
   return (from) => from === key || members.some((member) => member.key === from);
 }
 
-function lacksRoleIds(active: ActiveCharacter, rules: ChoiceRule[], isOwn: (from: string) => boolean): Set<string> {
-  return new Set(rules.flatMap(({ lacksRole }) => (lacksRole ? lackedIds(active, lacksRole, isOwn) : [])));
+const noIds: ReadonlySet<string> = new Set();
+
+type Locking = { isOwn: (from: string) => boolean; lacked: ReadonlySet<string> };
+
+function lockingOf(active: ActiveCharacter, key: string, choice: Choice, rules: ChoiceRule[]): Locking {
+  const isOwn = isOwnChoice(active, key, choice);
+  const role = rules.find((rule) => rule.lacksRole !== undefined)?.lacksRole;
+  return { isOwn, lacked: role === undefined ? noIds : new Set(lackedIds(active, role, isOwn)) };
 }
+
+const unlocked: { locks: Lock[]; isAllLocked: boolean } = { locks: [], isAllLocked: false };
 
 const locksOfActive: Known<Lock[]> = new WeakMap();
 
@@ -497,11 +541,9 @@ function locked(
   choice: PickChoice,
   rules: ChoiceRule[],
   filter: EntryFilter,
-  { isOwn, hidden, picked }: { isOwn: (from: string) => boolean; hidden: string[]; picked: string[] },
+  { isOwn, lacked }: Locking,
+  hidden: string[],
 ): { locks: Lock[]; isAllLocked: boolean } {
-  if (!locksOptions(rules)) {
-    return { locks: [], isAllLocked: false };
-  }
   const context = {
     active,
     type: filter.types?.length === 1 ? filter.types[0] : undefined,
@@ -510,9 +552,8 @@ function locked(
     spellLevelTags: () => spellLevelTags(active, owner),
   };
   if (choice.options) {
-    const held = lacksRoleIds(active, rules, isOwn);
     const ids = choice.options
-      .filter(({ grants = [] }) => grants.some((grant) => grant.type === 'entry' && held.has(grant.entry)))
+      .filter(({ grants = [] }) => grants.some((grant) => grant.type === 'entry' && lacked.has(grant.entry)))
       .map(({ id }) => id);
     const lacksRole = rules.find((rule) => rule.lacksRole !== undefined)?.lacksRole;
     return {
@@ -525,6 +566,7 @@ function locked(
   const place = JSON.stringify([listOf(choice) ?? key, whole]);
   const candidates = candidatesOf(active, rules, whole);
   const ofCandidates = remembered(locksOfActive, active, place, () => locksOf(rules, candidates, context));
+  const picked = picksIn(active, key, undefined);
   const known = picked.length > 0 ? new Set(candidates) : undefined;
   const extras = picked.filter((id) => {
     const entry = known?.has(id) ? null : active.find(id);
@@ -552,16 +594,17 @@ function narrowedFilter(
   const elsewhere = keepsSkills ? held.filter((id) => !id.includes(':skill:')) : held;
   const doubles = shared ? [] : refusedDoubles(active, { key, choice }).filter((id) => !elsewhere.includes(id));
   const others = types.includes('language') ? doubles.concat(ruleEntryIds.common) : doubles;
-  const isOwn = isOwnChoice(active, key, choice);
-  const lacked = lacksRoleIds(active, rules, isOwn);
+  // Why: only a choice with a rule that locks pays for it, because a character can have dozens of choices.
+  const locking = locksOptions(rules) ? lockingOf(active, key, choice, rules) : undefined;
   const all = others.length > 0 ? elsewhere.concat(others) : elsewhere;
-  const taken = lacked.size > 0 ? all.filter((id) => !lacked.has(id)) : all;
+  const taken = locking && locking.lacked.size > 0 ? all.filter((id) => !locking.lacked.has(id)) : all;
   const isWeapon = types.length === 1 && types[0] === 'weapon';
   const fromRoles = requiredRoles(rules);
   const required = isWeapon ? undefined : requiredIds(active, rules, fromRoles);
   const ids = idsInBoth(from.ids, required);
-  const isSourced = rules.some(({ fromRole }) => fromRole !== undefined);
-  const offeredIds = idsInBoth(from.ids, isSourced ? requiredIds(active, rules, sourceRoles(rules), false) : undefined);
+  // Why: the spellbook is where such a choice picks from, like the role of fromRole.
+  const isLockedByRole = rules.some(({ requiresRole }) => requiresRole !== undefined && !isSourceRole(requiresRole));
+  const offeredIds = isLockedByRole ? from.ids : ids;
   const mayBeLanguage = types.length === 0 || types.includes('language');
   const isUnpickable = (id: string) => {
     const entry = active.find(id);
@@ -576,14 +619,14 @@ function narrowedFilter(
 
   const wholeFilter = anyTags || ids ? { ...from, ...(anyTags ? { anyTags } : {}), ...(ids ? { ids } : {}) } : from;
   const offeredFilter =
-    anyTags || offeredIds
-      ? { ...from, ...(anyTags ? { anyTags } : {}), ...(offeredIds ? { ids: offeredIds } : {}) }
-      : from;
-  const { locks, isAllLocked } = locked(active, owner, key, choice, rules, offeredFilter, {
-    isOwn,
-    hidden,
-    picked: picksIn(active, key, undefined),
-  });
+    offeredIds === ids
+      ? wholeFilter
+      : anyTags || offeredIds
+        ? { ...from, ...(anyTags ? { anyTags } : {}), ...(offeredIds ? { ids: offeredIds } : {}) }
+        : from;
+  const { locks, isAllLocked } = locking
+    ? locked(active, owner, key, choice, rules, offeredFilter, locking, hidden)
+    : unlocked;
   return {
     locks,
     wholeFilter,
@@ -628,13 +671,19 @@ function isClassSpellsWithoutList(choice: PickChoice, { type }: Entry): boolean 
   return (type === 'class' || type === 'subclass') && !!choice.from?.types?.includes('spell') && !choice.list;
 }
 
+const changesOfList: Known<ChoiceChange[]> = new WeakMap();
+
 function changesAtRest(active: ActiveCharacter, choice: Choice, entry: Entry): Pick<PickChoice, 'changes'> {
   if (choice.type !== 'pick' || choice.changes || choice.changeAt || isClassSpellsWithoutList(choice, entry)) {
     return {};
   }
-  const allowed =
-    choice.list === undefined ? [] : listChanges(active).filter(({ change }) => change.list === choice.list);
-  const changes = changesFor(rulesOf(entry, choice.id), allowed);
+  const rules = rulesOf(entry, choice.id);
+  const list = choice.list;
+  // Why: a wizard has dozens of choices of one list with the same rules, and the engine pays for each calculation.
+  const calculate = () =>
+    changesFor(rules, list === undefined ? [] : listChanges(active).filter(({ change }) => change.list === list));
+  const changes =
+    list === undefined ? calculate() : remembered(changesOfList, active, `${list} ${rules[0]?.change}`, calculate);
   return changes.length > 0 ? { changes } : {};
 }
 
@@ -659,18 +708,15 @@ function offerOf(
   const maxScore = maxScoreOf(entry);
   if (labelled.type !== 'pick' || !labelled.from) {
     const scoreCap = maxScore === undefined ? {} : { maxScore };
+    const rules = labelled.type === 'pick' ? rulesOf(entry, choice.id) : [];
     const { locks, isAllLocked } =
-      labelled.type === 'pick'
-        ? locked(active, entry, key, labelled, rulesOf(entry, choice.id), {}, {
-            isOwn: isOwnChoice(active, key, labelled),
-            hidden: [],
-            picked: [],
-          })
-        : { locks: [], isAllLocked: false };
+      labelled.type === 'pick' && locksOptions(rules)
+        ? locked(active, entry, key, labelled, rules, {}, lockingOf(active, key, labelled, rules), [])
+        : unlocked;
     return { ...place, choice: labelled, isBlocked: isAllLocked, locks, ...scoreCap };
   }
-  const { from, ...narrowed } = narrowedFilter(active, entry, key, labelled, keys);
-  return { ...place, choice: { ...labelled, from }, ...narrowed };
+  const { from, wholeFilter, fromRoles, isBlocked, isTaken, locks } = narrowedFilter(active, entry, key, labelled, keys);
+  return { ...place, choice: { ...labelled, from }, wholeFilter, fromRoles, isBlocked, isTaken, locks };
 }
 
 export function applicableChoices(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {
@@ -824,7 +870,10 @@ function refusedByRules(
   { key, locks = [] }: OfferedChoice,
   { kept, isStep }: IssueContext,
   character: CharacterDraft,
-): Set<string> {
+): ReadonlySet<string> {
+  if (locks.length === 0) {
+    return noIds;
+  }
   const spared = new Set([...keptPicks(kept, key), ...storedPicks(character, key)]);
   return new Set(
     locks
@@ -835,8 +884,11 @@ function refusedByRules(
 }
 
 function isStuck({ isBlocked, key }: OfferedChoice, active: ActiveCharacter, kept: Kept | undefined): boolean {
+  if (!isBlocked) {
+    return false;
+  }
   const spared = [...keptPicks(kept, key), ...storedPicks(active.character, key)];
-  return isBlocked && !selectedIds(active.character.choices[key]).some((id) => spared.includes(id));
+  return !selectedIds(active.character.choices[key]).some((id) => spared.includes(id));
 }
 
 // Why: a choice that only rules block stays in the step, so that the player sees the reasons.

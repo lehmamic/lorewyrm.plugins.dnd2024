@@ -39,7 +39,11 @@ function marksOfList(
 }
 
 function marksOfOtherMembers({ marks, rangeOf, hasDoubles }: ListMarks, key: string): Mark[] {
-  const [start, end] = rangeOf.get(key) ?? [0, 0];
+  const range = rangeOf.get(key);
+  if (!range && !hasDoubles) {
+    return marks;
+  }
+  const [start, end] = range ?? [0, 0];
   const others = marks.slice(0, start).concat(marks.slice(end));
   return hasDoubles ? [...new Set(others)] : others;
 }

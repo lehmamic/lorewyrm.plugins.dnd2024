@@ -6,7 +6,6 @@ export const lockReasons = {
   notProficient: { en: 'You are not proficient in this skill.', de: 'Du bist in dieser Fertigkeit nicht geübt.' },
   weaponNotProficient: { en: 'You are not proficient with this weapon.', de: 'Du bist im Umgang mit dieser Waffe nicht geübt.' },
   cantripUnknown: { en: 'You don’t know this cantrip.', de: 'Du beherrschst diesen Zaubertrick nicht.' },
-  notInSpellbook: { en: 'This spell is not in your spellbook.', de: 'Dieser Zauber steht nicht in deinem Zauberbuch.' },
   missing: { en: 'You don’t have this.', de: 'Das hast du nicht.' },
   prepared: { en: 'You already have this spell prepared.', de: 'Du hast diesen Zauber schon vorbereitet.' },
   cantripKnown: { en: 'You already know this cantrip.', de: 'Du beherrschst diesen Zaubertrick schon.' },
