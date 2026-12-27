@@ -1207,8 +1207,35 @@
             "widget": "notes",
             "bind": "notes",
             "label": {
-              "en": "Notes",
-              "de": "Notizen"
+              "en": "General",
+              "de": "Allgemein"
+            }
+          },
+          {
+            "id": "organizations",
+            "widget": "notes",
+            "bind": "notes.organizations",
+            "label": {
+              "en": "Organizations",
+              "de": "Organisationen"
+            }
+          },
+          {
+            "id": "allies",
+            "widget": "notes",
+            "bind": "notes.allies",
+            "label": {
+              "en": "Allies",
+              "de": "Verbündete"
+            }
+          },
+          {
+            "id": "enemies",
+            "widget": "notes",
+            "bind": "notes.enemies",
+            "label": {
+              "en": "Enemies",
+              "de": "Feinde"
             }
           }
         ]
