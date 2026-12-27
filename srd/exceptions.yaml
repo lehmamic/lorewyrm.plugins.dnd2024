@@ -100,6 +100,9 @@
   pattern: 'dnd-2024:background:.+#equipment\.b|dnd-2024:class:(?!fighter#).+#equipment\.b|dnd-2024:class:fighter#equipment\.c'
   reason: The SRD has only the amount of money.
 - check: own
+  pattern: 'dnd-2024:(background:soldier|class:monk)#equipment\.a'
+  reason: The SRD refers to the tool proficiency above, which an option on its own does not show.
+- check: own
   pattern: 'dnd-2024:class:.+#feat-19\.(epic-boon|other-feat)'
   reason: The SRD has one sentence for both options, in the text of the class features.
 - check: own
