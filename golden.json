@@ -19737,8 +19737,8 @@
           },
           "group": "bonus-action",
           "properties": {
-            "en": "Level 1: after a melee or unarmed hit; burns until a CON save succeeds",
-            "de": "1. Grad: nach Nahkampf-/waffenlosem Treffer; brennt bis zum KON-Erfolg"
+            "en": "Level 1: immediately after a melee or unarmed hit; burns until a CON save succeeds",
+            "de": "1. Grad: sofort nach einem Treffer im Nahkampf oder waffenlos; brennt bis zum KON-Erfolg"
           },
           "description": {
             "en": "Right after you hit with a Melee weapon or an Unarmed Strike, the target takes extra Fire damage. At the start of each of its turns it takes Fire damage and then makes a Constitution saving throw that ends the spell on a success.",
@@ -19787,8 +19787,8 @@
           },
           "group": "bonus-action",
           "properties": {
-            "en": "Level 1: after a melee or unarmed hit; +1d8 vs. Fiends and Undead",
-            "de": "1. Grad: nach Nahkampf- oder waffenlosem Treffer; +1W8 gegen Unholde und Untote"
+            "en": "Level 1: immediately after a melee or unarmed hit; +1d8 vs. Fiends and Undead",
+            "de": "1. Grad: sofort nach einem Treffer im Nahkampf oder waffenlos; +1W8 gegen Unholde und Untote"
           },
           "description": {
             "en": "Right after you hit a target with a Melee weapon or an Unarmed Strike, it takes extra Radiant damage, 1d8 more if it is a Fiend or an Undead. Each slot level above 1 adds 1d8. Cast Divine Smite without expending a spell slot.",
@@ -20057,7 +20057,13 @@
         "weapon-longsword": { "entry": "dnd-2024:weapon:longsword", "quantity": 1, "equipped": true },
         "weapon-javelin": { "entry": "dnd-2024:weapon:javelin", "quantity": 6, "equipped": true },
         "item-holy-symbol": { "entry": "dnd-2024:item:holy-symbol", "quantity": 1 },
-        "item-priests-pack": { "entry": "dnd-2024:item:priests-pack", "quantity": 1 }
+        "item-backpack": { "entry": "dnd-2024:item:backpack", "quantity": 1 },
+        "item-blanket": { "entry": "dnd-2024:item:blanket", "quantity": 1 },
+        "item-holy-water": { "entry": "dnd-2024:item:holy-water", "quantity": 1 },
+        "item-lamp": { "entry": "dnd-2024:item:lamp", "quantity": 1 },
+        "item-rations": { "entry": "dnd-2024:item:rations", "quantity": 7 },
+        "item-robe": { "entry": "dnd-2024:item:robe", "quantity": 1 },
+        "item-tinderbox": { "entry": "dnd-2024:item:tinderbox", "quantity": 1 }
       }
     }
   },
@@ -20692,7 +20698,14 @@
         "weapon-dagger": { "entry": "dnd-2024:weapon:dagger", "quantity": 2, "equipped": true },
         "item-arcane-focus-orb": { "entry": "dnd-2024:item:arcane-focus-orb", "quantity": 1 },
         "item-book-occult-lore": { "entry": "dnd-2024:item:book-occult-lore", "quantity": 1 },
-        "item-scholars-pack": { "entry": "dnd-2024:item:scholars-pack", "quantity": 1 }
+        "item-backpack": { "entry": "dnd-2024:item:backpack", "quantity": 1 },
+        "item-book": { "entry": "dnd-2024:item:book", "quantity": 1 },
+        "item-ink": { "entry": "dnd-2024:item:ink", "quantity": 1 },
+        "item-ink-pen": { "entry": "dnd-2024:item:ink-pen", "quantity": 1 },
+        "item-lamp": { "entry": "dnd-2024:item:lamp", "quantity": 1 },
+        "item-oil": { "entry": "dnd-2024:item:oil", "quantity": 10 },
+        "item-parchment": { "entry": "dnd-2024:item:parchment", "quantity": 10 },
+        "item-tinderbox": { "entry": "dnd-2024:item:tinderbox", "quantity": 1 }
       }
     }
   },
@@ -21283,7 +21296,14 @@
         "item-arcane-focus-quarterstaff": { "entry": "dnd-2024:item:arcane-focus-quarterstaff", "quantity": 1 },
         "item-robe": { "entry": "dnd-2024:item:robe", "quantity": 1 },
         "item-spellbook": { "entry": "dnd-2024:item:spellbook", "quantity": 1 },
-        "item-scholars-pack": { "entry": "dnd-2024:item:scholars-pack", "quantity": 1 }
+        "item-backpack": { "entry": "dnd-2024:item:backpack", "quantity": 1 },
+        "item-book": { "entry": "dnd-2024:item:book", "quantity": 1 },
+        "item-ink": { "entry": "dnd-2024:item:ink", "quantity": 1 },
+        "item-ink-pen": { "entry": "dnd-2024:item:ink-pen", "quantity": 1 },
+        "item-lamp": { "entry": "dnd-2024:item:lamp", "quantity": 1 },
+        "item-oil": { "entry": "dnd-2024:item:oil", "quantity": 10 },
+        "item-parchment": { "entry": "dnd-2024:item:parchment", "quantity": 10 },
+        "item-tinderbox": { "entry": "dnd-2024:item:tinderbox", "quantity": 1 }
       }
     }
   },

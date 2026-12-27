@@ -1,6 +1,7 @@
 import {
   type CharacterDraft,
   type Entry,
+  type FindEntry,
   type Inventory,
   type InventoryItem,
   ownedSource,
@@ -10,6 +11,7 @@ import {
 import { type ActiveCharacter, type ActiveEntry, ownedEntries } from './character';
 
 type CompendiumItem = Extract<InventoryItem, { entry: string }>;
+type StartingRow = { entry: string; quantity: number; equipped: boolean };
 
 const itemTypes = ['armor', 'weapon', 'item', 'tool', 'magic-item'];
 const equippableTypes = ['armor', 'weapon', 'magic-item'];
@@ -71,12 +73,34 @@ function startingItems(active: ActiveCharacter): ActiveEntry[] {
 }
 
 function startingInventory(active: ActiveCharacter): Inventory {
-  return Object.fromEntries(
-    startingItems(active).map((item) => [
-      itemId(item.entry.id),
-      { entry: item.entry.id, quantity: quantityOf(item, active, active.character), equipped: item.equipped },
-    ]),
-  );
+  const rows = startingItems(active).map((item) => ({
+    entry: item.entry.id,
+    quantity: quantityOf(item, active, active.character),
+    equipped: item.equipped,
+  }));
+  return Object.fromEntries(unpacked(rows, active.find).map((row) => [itemId(row.entry), row]));
+}
+
+function unpacked(rows: StartingRow[], find: FindEntry): StartingRow[] {
+  const all = rows.flatMap((row) => {
+    const contents = find(row.entry)?.contents;
+    const parts = contents?.map(({ entry }) => find(entry)) ?? [];
+    if (!contents?.length || !parts.every(Boolean)) {
+      return [{ ...row, isPart: false }];
+    }
+    return contents.map(({ entry, quantity }) => ({
+      entry,
+      quantity: quantity * row.quantity,
+      equipped: false,
+      isPart: true,
+    }));
+  });
+  const own = new Set(all.filter(({ isPart }) => !isPart).map(({ entry }) => entry));
+  const places = all.filter(({ entry, isPart }) => !isPart || !own.has(entry));
+  return [...new Set(places.map(({ entry }) => entry))].map((entry) => {
+    const same = all.filter((row) => row.entry === entry);
+    return { entry, quantity: sum(same.map((row) => row.quantity)), equipped: same.some((row) => row.equipped) };
+  });
 }
 
 function withSlots(inventory: Inventory, { find }: ActiveCharacter): Inventory {

@@ -3173,8 +3173,8 @@
           "de": "Sofort nach einem Treffer mit einer Nahkampfwaffe oder einem waffenlosen Angriff erleidet das Ziel zusätzlichen gleißenden Schaden, als Unhold oder Untoter 1W8 mehr. Jeder Zauberplatzgrad über 1 bringt 1W8 dazu."
         },
         "condition": {
-          "en": "after a melee or unarmed hit; +1d8 vs. Fiends and Undead",
-          "de": "nach Nahkampf- oder waffenlosem Treffer; +1W8 gegen Unholde und Untote"
+          "en": "immediately after a melee or unarmed hit; +1d8 vs. Fiends and Undead",
+          "de": "sofort nach einem Treffer im Nahkampf oder waffenlos; +1W8 gegen Unholde und Untote"
         }
       }
     ]
@@ -3189,8 +3189,8 @@
           "de": "Sofort nach einem Waffentreffer muss die Kreatur einen Stärkerettungswurf bestehen (ab großer Größe mit Vorteil), oder sie ist festgesetzt und erleidet zu Beginn jedes ihrer Züge Stichschaden. Konzentration, bis zu eine Minute."
         },
         "condition": {
-          "en": "after a weapon hit; damage each turn while Restrained",
-          "de": "nach Waffentreffer; Schaden je Zug, solange festgesetzt"
+          "en": "immediately after a weapon hit; damage each turn while Restrained",
+          "de": "sofort nach einem Waffentreffer; Schaden je Zug, solange festgesetzt"
         }
       }
     ]
@@ -3259,8 +3259,8 @@
           "de": "Sofort nach einem Treffer mit einer Nahkampfwaffe oder einem waffenlosen Angriff erleidet das Ziel zusätzlichen Feuerschaden. Zu Beginn jedes seiner Züge erleidet es Feuerschaden und führt dann einen Konstitutionsrettungswurf aus, der den Zauber bei Erfolg beendet."
         },
         "condition": {
-          "en": "after a melee or unarmed hit; burns until a CON save succeeds",
-          "de": "nach Nahkampf-/waffenlosem Treffer; brennt bis zum KON-Erfolg"
+          "en": "immediately after a melee or unarmed hit; burns until a CON save succeeds",
+          "de": "sofort nach einem Treffer im Nahkampf oder waffenlos; brennt bis zum KON-Erfolg"
         }
       }
     ]
@@ -3275,8 +3275,8 @@
           "de": "Sofort nach einem Treffer mit einer Nahkampfwaffe oder einem waffenlosen Angriff erleidet die Kreatur zusätzlichen gleißenden Schaden und leuchtet, Angriffswürfe gegen sie sind im Vorteil, und sie kann nicht unsichtbar sein. Konzentration, bis zu eine Minute."
         },
         "condition": {
-          "en": "after a melee or unarmed hit; attacks on it have Advantage",
-          "de": "nach Nahkampf-/waffenlosem Treffer; Angriffe dagegen im Vorteil"
+          "en": "immediately after a melee or unarmed hit; attacks on it have Advantage",
+          "de": "sofort nach einem Treffer im Nahkampf oder waffenlos; Angriffe dagegen im Vorteil"
         }
       }
     ]
