@@ -556,13 +556,19 @@ describe('a feat choice that depends on proficiencies', () => {
       'create#languages',
     ]);
     expect(codesOf(human(feat), `${feat}#expertise`)).toEqual([]);
-    expect(codesOf(human(feat), `${feat}#expertise`, 'skills')).toEqual(['missing']);
+    expect(codesOf(human(feat), `${feat}#expertise`, 'skills')).toEqual([feat === master ? 'blocked' : 'missing']);
   });
 
   it('offers and takes the skills picked in the same step', () => {
     const picked = { ...trained, [id(`${master}#expertise`)]: picks('skill:athletics') };
 
-    expect(groupsOf(human(master, trained), `${master}#expertise`, { step: 'skills' })).toEqual([
+    const { limits = [] } = stateOf(human(master, trained), `${master}#expertise`, { step: 'skills' }) ?? {};
+    const locked = limits.flatMap((limit) => (limit.max === 0 ? limit.options : [])).map((option) => option.split(':')[2]);
+    const free = groupsOf(human(master, trained), `${master}#expertise`, { step: 'skills' })
+      .map(([label, slugs]) => [label, slugs.filter((slug) => !locked.includes(slug))] as const)
+      .filter(([, slugs]) => slugs.length > 0);
+
+    expect(free).toEqual([
       ['Skills: Strength', ['athletics']],
       ['Skills: Wisdom', ['perception']],
     ]);

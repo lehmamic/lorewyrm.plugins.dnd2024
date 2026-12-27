@@ -669,10 +669,12 @@ describe('the locks of finished characters', () => {
       }) as StepOptions;
       for (const offered of choices) {
         const { key } = offered;
-        const limits = states[key]?.limits ?? [];
-        for (const locked of limits.filter(({ max }) => max === 0).flatMap((limit) => limit.options)) {
+        const limits = (states[key]?.limits ?? []).filter(({ max }) => max === 0);
+        const byRule = limits.filter(({ sparesKept }) => sparesKept).flatMap((limit) => limit.options);
+        for (const locked of limits.flatMap((limit) => limit.options)) {
           const picked = { ...draft, choices: { ...draft.choices, [key]: { entries: [locked] } } };
-          const expected = isPickedInList(choices, key, locked) ? 'refused' : lockOf(offered, locked);
+          const expected =
+            byRule.includes(locked) || isPickedInList(choices, key, locked) ? 'refused' : lockOf(offered, locked);
           count[expected] += 1;
           if (codesOf(picked, key, request).includes('not-allowed') !== (expected === 'refused')) {
             wrong.push(`${workflow} ${draft.level} ${key} ${locked} is not ${expected}`);

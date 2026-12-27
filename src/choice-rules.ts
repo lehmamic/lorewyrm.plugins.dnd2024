@@ -1,0 +1,240 @@
+import { type Entry, type LocalizedText, matchesFilter, type Prerequisite, type Roll } from '@lorewyrm/plugin-api';
+
+import { candidateIds, type Facts, factsOfCandidate, factsOfEntry } from './candidates';
+import { type ActiveCharacter, entriesById, fromsById, idsWithRole } from './character';
+import { castingTimeReason, challengeRatingReason, lockReasons } from './rule-texts';
+import { weaponTags } from './stats';
+
+type LevelLimit = { maxChallengeRating?: string; flySpeed?: boolean };
+
+export type ChoiceRule = {
+  choice: string;
+  fromRole?: string;
+  requiresRole?: string;
+  lacksRole?: string;
+  requiresRoll?: string;
+  minRangeFeet?: number;
+  castingTime?: string;
+  maxSpellLevel?: boolean;
+  byLevel?: Record<string, LevelLimit>;
+  ifAlready?: string;
+  onlyIf?: Prerequisite;
+  option?: string;
+  change?: string;
+  changeCount?: number;
+  initial?: string;
+};
+
+export type LockRule =
+  | 'requiresRole'
+  | 'lacksRole'
+  | 'requiresRoll'
+  | 'minRangeFeet'
+  | 'castingTime'
+  | 'maxSpellLevel'
+  | 'byLevel';
+
+export type Lock = { rule: LockRule; ids: string[]; reason: LocalizedText };
+
+export const exclusiveRoles: Record<string, string[]> = {
+  expertise: ['expertise'],
+  mastery: ['mastery'],
+  spellbook: ['spellbook'],
+  prepared: ['prepared', 'always-prepared'],
+  'always-prepared': ['prepared', 'always-prepared'],
+};
+
+const rulesOfEntry = new WeakMap<Entry, Map<string, ChoiceRule[]>>();
+const noRules: ChoiceRule[] = [];
+
+export function rulesOf(entry: Entry, choiceId: string): ChoiceRule[] {
+  let rules = rulesOfEntry.get(entry);
+  if (!rules) {
+    rules = new Map();
+    for (const rule of (entry.data as { choiceRules?: ChoiceRule[] } | undefined)?.choiceRules ?? []) {
+      const found = rules.get(rule.choice) ?? [];
+      found.push(rule);
+      rules.set(rule.choice, found);
+    }
+    rulesOfEntry.set(entry, rules);
+  }
+  return rules.get(choiceId) ?? noRules;
+}
+
+type Context = {
+  active: ActiveCharacter;
+  type: string | undefined;
+  isSourced: boolean;
+  isOwn: (from: string) => boolean;
+  spellLevelTags: () => readonly string[] | undefined;
+};
+
+type Check = (id: string, facts: () => Facts | undefined) => LocalizedText | undefined;
+
+function missingReason(role: string, type: string | undefined): LocalizedText {
+  if (role === 'proficiency') {
+    return type === 'weapon' ? lockReasons.weaponNotProficient : lockReasons.notProficient;
+  }
+  if (role === 'cantrip') {
+    return lockReasons.cantripUnknown;
+  }
+  return role === 'spellbook' ? lockReasons.notInSpellbook : lockReasons.missing;
+}
+
+export function takenReason(role: string): LocalizedText {
+  const reasons: Record<string, LocalizedText> = {
+    prepared: lockReasons.prepared,
+    'always-prepared': lockReasons.prepared,
+    cantrip: lockReasons.cantripKnown,
+    expertise: lockReasons.expertise,
+  };
+  return reasons[role] ?? lockReasons.taken;
+}
+
+export function lackedIds(active: ActiveCharacter, role: string, isOwn: (from: string) => boolean): string[] {
+  const roles = exclusiveRoles[role] ?? [role];
+  return [...fromsById(active.entries, roles)]
+    .filter(([, froms]) => froms.some((from) => !isOwn(from)))
+    .map(([id]) => id);
+}
+
+function rollReason(type: string): LocalizedText {
+  return type === 'damage' ? lockReasons.noDamage : type === 'attack' ? lockReasons.noAttack : lockReasons.noRoll;
+}
+
+function hasRollOfType(roll: Roll, type: string): boolean {
+  return roll.type === type || (roll.type === 'attack' && !!roll.damage?.some((part) => part.type === type));
+}
+
+export function fitsRolls({ rolls }: Facts, types: readonly string[]): boolean {
+  return types.every((type) => rolls?.some((roll) => hasRollOfType(roll, type)));
+}
+
+function ratingOf(text: string): number {
+  const [top, bottom = '1'] = text.split('/');
+  return Number(top) / Number(bottom);
+}
+
+const checks: { [K in LockRule]: (value: NonNullable<ChoiceRule[K]>, context: Context) => Check | undefined } = {
+  requiresRole: (role, { active, type }) => {
+    const reason = missingReason(role, type);
+    if (type === 'weapon') {
+      const proficient = weaponTags(active);
+      return (_, facts) => (facts()?.tags.some((tag) => proficient.includes(tag)) ? undefined : reason);
+    }
+    const held = new Set(idsWithRole(active.entries, [role]));
+    return (id) => (held.has(id) ? undefined : reason);
+  },
+  lacksRole: (role, { active, isOwn }) => {
+    const lacked = new Set(lackedIds(active, role, isOwn));
+    const reason = takenReason(role);
+    return (id) => (lacked.has(id) ? reason : undefined);
+  },
+  requiresRoll: (roll, { isSourced }) =>
+    isSourced
+      ? (_, facts) => {
+          const found = facts();
+          return found && !fitsRolls(found, [roll]) ? rollReason(roll) : undefined;
+        }
+      : undefined,
+  minRangeFeet: (feet, { isSourced }) =>
+    isSourced ? (_, facts) => ((facts()?.rangeFeet ?? 0) < feet ? lockReasons.rangeTooShort : undefined) : undefined,
+  castingTime: (castingTime) => {
+    const reason = castingTimeReason(castingTime);
+    return (_, facts) => {
+      const found = facts();
+      return found && found.castingTime !== castingTime ? reason : undefined;
+    };
+  },
+  maxSpellLevel: (_, { spellLevelTags }) => {
+    const levels = spellLevelTags();
+    return levels
+      ? (_, facts) => {
+          const tags = facts()?.tags;
+          return tags && !tags.includes('cantrip') && !levels.some((level) => tags.includes(level))
+            ? lockReasons.spellLevel
+            : undefined;
+        }
+      : undefined;
+  },
+  byLevel: (limits, { active }) => {
+    const reached = Object.keys(limits)
+      .map(Number)
+      .filter((level) => level <= active.level);
+    if (reached.length === 0) {
+      return undefined;
+    }
+    const { maxChallengeRating, flySpeed } = limits[Math.max(...reached)]!;
+    const highest = maxChallengeRating === undefined ? Infinity : ratingOf(maxChallengeRating);
+    const tooStrong = challengeRatingReason(maxChallengeRating ?? '');
+    return (_, facts) => {
+      const found = facts();
+      if (found?.cr !== undefined && found.cr > highest) {
+        return tooStrong;
+      }
+      return flySpeed === false && found?.fly ? lockReasons.noFlySpeed : undefined;
+    };
+  },
+};
+
+const lockRules = Object.keys(checks) as LockRule[];
+
+export function locksOptions(rules: readonly ChoiceRule[]): boolean {
+  return rules.some((rule) => lockRules.some((key) => rule[key] !== undefined));
+}
+
+function checkOf<K extends LockRule>(key: K, rules: readonly ChoiceRule[], context: Context) {
+  const value = rules.find((rule) => rule[key] !== undefined)?.[key];
+  const check = value === undefined ? undefined : checks[key](value as NonNullable<ChoiceRule[K]>, context);
+  return check ? [{ rule: key, check }] : [];
+}
+
+export function locksOf(rules: readonly ChoiceRule[], ids: readonly string[], context: Context): Lock[] {
+  const found = lockRules.flatMap((key) => checkOf(key, rules, context));
+  if (found.length === 0) {
+    return [];
+  }
+  const { active } = context;
+  const held = entriesById(active.entries);
+  const locks = new Map<LocalizedText, Lock>();
+  for (const id of ids) {
+    let facts: Facts | undefined;
+    const factsOfId = () => {
+      if (!facts) {
+        const entry = held.get(id)?.entry;
+        const known = entry ? undefined : factsOfCandidate(id);
+        const loaded = entry ?? (known ? undefined : active.find(id));
+        facts = known ?? (loaded ? factsOfEntry(loaded) : undefined);
+      }
+      return facts;
+    };
+    for (const { rule, check } of found) {
+      const reason = check(id, factsOfId);
+      if (reason) {
+        const lock = locks.get(reason) ?? { rule, ids: [], reason };
+        lock.ids.push(id);
+        locks.set(reason, lock);
+        break;
+      }
+    }
+  }
+  return [...locks.values()];
+}
+
+export function candidatesOf(
+  active: ActiveCharacter,
+  rules: readonly ChoiceRule[],
+  filter: Parameters<typeof candidateIds>[0],
+): readonly string[] {
+  const table = candidateIds(filter);
+  const role = rules.find(({ requiresRole }) => requiresRole !== undefined)?.requiresRole;
+  if (role === undefined || filter.ids) {
+    return table;
+  }
+  const known = new Set(table);
+  const held = idsWithRole(active.entries, [role]).filter((id) => {
+    const entry = known.has(id) ? undefined : entriesById(active.entries).get(id)?.entry;
+    return entry && matchesFilter(entry, filter);
+  });
+  return held.length > 0 ? table.concat(held) : table;
+}

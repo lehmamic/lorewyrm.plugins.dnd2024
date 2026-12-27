@@ -8,6 +8,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import type { ActiveCharacter, ClassData } from './character';
+import { isHidden } from './choices';
 import { withFeatChoices } from './feat-choices';
 import {
   averageHitPoints,
@@ -20,6 +21,7 @@ import {
 import { isItem } from './inventory';
 import { teachesSpells, withKnownSpells } from './known-spells';
 import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
+import { withLocks } from './lock-states';
 import { choiceStates } from './species-options';
 import { levelBefore, stepOffers } from './step-character';
 
@@ -116,7 +118,9 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
   if (!isLevelUpStep(step)) {
     return {};
   }
-  const offers = stepOffers(active, { workflow: levelUpWorkflow, step }).filter(({ isBlocked }) => !isBlocked);
+  const offers = stepOffers(active, { workflow: levelUpWorkflow, step }).filter(
+    (offer) => !isHidden(offer, active, request.kept?.choices),
+  );
   const shown = {
     choices: offers.map(({ key, choice }) => ({ key, choice })),
     ...choiceStates(active, offers, host),
@@ -124,5 +128,6 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
   };
   const listsSpells = (step === LevelUpStep.Spells && offers.length > 0) || offers.some(teachesSpells);
   const listed = listsSpells ? withKnownSpells(shown, active, offers, host) : shown;
-  return withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
+  const withFeats = withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
+  return withLocks(withFeats, active, offers, host);
 }

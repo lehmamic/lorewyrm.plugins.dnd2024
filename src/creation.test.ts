@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, Choice, ChoiceSelection, Entry } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, type Choice, type ChoiceSelection, type Entry, matchesFilter } from '@lorewyrm/plugin-api';
 
 import { describeRolls } from './describe';
 import { deriveStats } from './stats';
 import { skills } from './tables';
 import { testHost } from './test/characters';
 import { compendium } from './test/compendium';
+import { packEntries } from './test/pack';
 import { options, validateStep } from './workflow';
 
 type PickChoice = Extract<Choice, { type: 'pick' }>;
@@ -37,6 +38,15 @@ const offered = (step: string, draft: CharacterDraft) =>
   options({ workflow: 'create', step, character: draft }, host).choices!;
 const filterOf = (step: string, draft: CharacterDraft, key: string) =>
   (offered(step, draft).find((open) => open.key === id(key))!.choice as PickChoice).from!;
+const pickable = (step: string, draft: CharacterDraft, key: string) => {
+  const { states } = options({ workflow: 'create', step, character: draft }, host);
+  const locked = (states?.[id(key)]?.limits ?? []).filter(({ max }) => max === 0).flatMap((limit) => limit.options);
+  const filter = filterOf(step, draft, key);
+  return packEntries
+    .filter((entry) => matchesFilter(entry, filter) && !locked.includes(entry.id))
+    .map((entry) => entry.id)
+    .sort();
+};
 const codes = (step: string, draft: CharacterDraft) =>
   validateStep({ workflow: 'create', step, character: draft }, host).map(({ code, choice }) => [choice, code]);
 
@@ -133,7 +143,12 @@ describe('steps of the choices', () => {
       'feat:magic-initiate-wizard#spellcasting-ability',
     ]);
     expect(keys('species')).toEqual(['species:versatile-folk#versatile']);
-    expect(keys('skills')).toEqual(['class:guard#skills', 'species:versatile-folk#skillful', 'create#languages']);
+    expect(keys('skills')).toEqual([
+      'class:guard#skills',
+      'species:versatile-folk#skillful',
+      'feature:guard-expertise#expertise',
+      'create#languages',
+    ]);
     expect(keys('equipment')).toEqual(['class:guard#equipment']);
     expect(keys('class')).toEqual(['class:guard#weapon-mastery-1', 'feature:guard-style#fighting-style']);
   });
@@ -267,9 +282,9 @@ describe('narrowed picks', () => {
       'class:wizard#prepared-spells-1': { entries: [id('spell:shield'), id('spell:sleep')] },
     });
 
-    expect(
-      filterOf('spells', { ...draft, level: 18 }, 'feature:wizard-spell-mastery#level-1-spell').ids?.sort(),
-    ).toEqual([id('spell:shield'), id('spell:sleep')]);
+    expect(pickable('spells', { ...draft, level: 18 }, 'feature:wizard-spell-mastery#level-1-spell')).toEqual([
+      id('spell:sleep'),
+    ]);
   });
 
   it('offers expertise only for proficient skills and keeps the skill picks valid', () => {
@@ -278,9 +293,9 @@ describe('narrowed picks', () => {
       'feature:guard-expertise#expertise': { entries: [id('skill:stealth')] },
     });
 
-    expect(filterOf('skills', draft, 'feature:guard-expertise#expertise').ids).toEqual([
-      id('skill:stealth'),
+    expect(pickable('skills', draft, 'feature:guard-expertise#expertise')).toEqual([
       id('skill:history'),
+      id('skill:stealth'),
     ]);
     expect(codes('skills', draft)).toEqual([['create#languages', 'missing']]);
     expect(valuesOf(draft)['skill.stealth']).toBe(2 + 4);
@@ -300,11 +315,11 @@ describe('narrowed picks', () => {
     expect(withheld(['eldritch-blast', 'mage-hand'])).not.toContain(id('feature:warlock-agonizing-blast'));
     expect(withheld(['minor-illusion', 'mage-hand'])).toContain(id('feature:warlock-agonizing-blast'));
     expect(
-      filterOf(
+      pickable(
         'spells',
         warlock(['eldritch-blast', 'mage-hand'], 'warlock-agonizing-blast'),
         'feature:warlock-agonizing-blast#cantrip',
-      ).ids,
+      ),
     ).toEqual([id('spell:eldritch-blast')]);
   });
 
@@ -313,7 +328,7 @@ describe('narrowed picks', () => {
       'class:warlock#cantrips-1': { entries: [id('spell:chill-touch'), id('spell:eldritch-blast')] },
     });
 
-    expect(filterOf('spells', { ...draft, level: 2 }, 'feature:warlock-eldritch-spear#cantrip').ids).toEqual([
+    expect(pickable('spells', { ...draft, level: 2 }, 'feature:warlock-eldritch-spear#cantrip')).toEqual([
       id('spell:eldritch-blast'),
     ]);
   });

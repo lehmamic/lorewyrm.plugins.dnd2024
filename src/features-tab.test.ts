@@ -730,10 +730,11 @@ describe('a spell that a change after a rest gives too', () => {
   function takingAPreparedSpell(takingKey: string) {
     const draft = of('wizard');
     const taking = offersOf(draft).find(({ key }) => key === takingKey)!.choice as PickChoice;
-    const from = preparing(draft).find(({ key }) =>
-      picksOf(draft, key).some((id) => matchesFilter(byId(id), taking.from)),
-    )!;
-    const spell = picksOf(draft, from.key).find((id) => matchesFilter(byId(id), taking.from))!;
+    // Why: Spell Mastery takes only a spell with the casting time of an action.
+    const canBeTaken = (id: string) =>
+      matchesFilter(byId(id), taking.from) && (takingKey !== masteryKey || byId(id).data?.castingTime === 'Action');
+    const from = preparing(draft).find(({ key }) => picksOf(draft, key).some(canBeTaken))!;
+    const spell = picksOf(draft, from.key).find(canBeTaken)!;
     return { draft: withPick(draft, takingKey, 0, spell), from: from.key, spell };
   }
 
