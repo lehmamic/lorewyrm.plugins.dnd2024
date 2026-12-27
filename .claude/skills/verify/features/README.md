@@ -17,11 +17,14 @@ How a player or game master reaches each feature of the plugin, and what proves 
 - Use invented names, and rules content from the SRD 5.2.1 only.
 - `shot` in the map names the tabs that show the subject of the feature, and only tabs that the character has. The header of the sheet is on every picture.
   `shot sheet` in [Create a character](create-character.md) names none and so takes the whole sheet.
+- `surface` in the map stands where a character is finished, and names the steps that show the subject of the feature. `change` is the dialog of a choice
+  changed after a rest.
 
 ## Proof and skip reporting
 
 - Name the feature, the sub-features you drove and the folder of the evidence.
-- Name the entry points you did not drive. The pictures of `shot` show the sheet only, the rest of the app was not driven.
+- Name the entry points you did not drive. The pictures of `shot` show the sheet, the ones of `surface` the steps of the workflows and the dialog after a
+  rest. The rest of the app was not driven.
 - Name the pictures that you looked at, and the ones that are missing.
 - A step that cannot be reached is reported with the step and the precondition that is missing.
 
@@ -34,6 +37,7 @@ An H1, a paragraph about what the user gets, then exactly four sections: `Sub-fe
 | Feature | What it covers | Drive it after a change in |
 |---|---|---|
 | [Create a character](create-character.md) | class to sheet, three ways to get ability scores, open points, German | `workflow.ts`, `choices.ts`, `ability-methods.ts`, `stats.ts`, `choice-steps.ts`, `choice-labels.ts`, `describe-options.ts`, `option-texts.ts`, workflows in `pack.json`, `srd/entries/` |
+| [Create a character in the app](create-in-app.md) | creation, level-up and a change after a rest in the workflow surface, with pictures | `workflow.ts`, `choice-steps.ts`, `choice-labels.ts`, `describe-options.ts`, `option-texts.ts`, `choice-changes.ts`, `level-up.ts`, workflows and `rests` in `pack.json` |
 | [Create a spellcaster](create-spellcaster.md) | spells of class and feat, slots, save DC | `choices.ts`, `stats.ts`, `resources.ts`, `choice-steps.ts`, `workflow.ts`, `step-character.ts`, workflows in `pack.json`, `srd/entries/` |
 | [Choices of feats](feat-choices.md) | where the choices of a feat stand, the explanation, groups of skills and tools, what is known already, level-up, German | `feat-choices.ts`, `choice-steps.ts`, `choices.ts`, `origins.ts`, `repeated-feats.ts`, `workflow.ts`, `level-up.ts`, `srd/entries/` feats, skills and tools |
 | [Known spells](known-spells.md) | what the character already has, origin, later levels, locks, level-up | `known-spells.ts`, `step-character.ts`, `choices.ts`, `workflow.ts`, `level-up.ts`, `species-options.ts`, `srd/entries/` |
