@@ -1,13 +1,15 @@
 import type { DerivedStats, Entry, LocalizedText } from '@lorewyrm/plugin-api';
 
-import { type ActionGroupId, type ActionRule, generalActions, offeredActions } from './action-rules';
+import { actionDamageRolls, actionId, damageKey, shownEntry } from './action-damage';
+import { type ActionGroupId, type ActionRule, generalActions, type OfferedAction, offeredActions } from './action-rules';
 import type { WornCondition } from './armor-rules';
 import { armorTexts, conditionText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
 import { type EntryRolls, entryRolls, slugOf } from './entry-rolls';
 import { isInUse, isItem } from './inventory';
+import { optionTexts } from './option-texts';
 import { spellRange, unarmedRange, weaponRange } from './ranges';
-import type { Resources } from './resources';
+import { isShownElsewhere, type Resources, resourceSources } from './resources';
 import type { CharacterSheet } from './stats';
 import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
@@ -17,7 +19,11 @@ import { unmetConditions } from './worn-armor';
 
 type Action = NonNullable<DerivedStats['actions']>[number];
 
-type Listed = { action: Action; rank: number; spellLevel?: number };
+type Listed = { action: Action; rank: number; spellLevel?: number; castBy?: CastBy };
+
+type Casting = Listed & { castBy: CastBy };
+
+type CastBy = { spell: string; resource?: string; text: LocalizedText };
 
 type SpellData = { level?: number; castingTime?: unknown };
 
@@ -27,6 +33,7 @@ const actionLimit = 100;
 const rollLimit = 20;
 const markLimit = 5;
 const labelLimit = 300;
+const descriptionLimit = 1000;
 
 const castingGroups: readonly (readonly [start: string, group: ActionGroupId])[] = [
   ['Bonus Action', 'bonus-action'],
@@ -43,11 +50,6 @@ function unavailable(conditions: readonly WornCondition[]): LocalizedText {
     const reasons = [...new Set(conditions.map((condition) => conditionText(condition, locale)))];
     return `${armorTexts(locale).unavailable}: ${reasons.join(', ')}`;
   });
-}
-
-function actionId(entryId: string, ruleId: string): string {
-  const slug = slugOf(entryId);
-  return slug === ruleId ? slug : `${slug}-${ruleId}`;
 }
 
 function strikeRoll({ strike }: ActionRule, owner: ActiveEntry | undefined): string | undefined {
@@ -85,6 +87,13 @@ function marksOf(entry: Entry, parts: readonly ActionRule[]): NonNullable<Action
     .slice(0, markLimit);
 }
 
+function conditionOf({ condition }: ActionRule, spellLevel = 0): LocalizedText | undefined {
+  if (!condition || spellLevel === 0) {
+    return condition;
+  }
+  return inBoth((locale) => `${optionTexts(locale).spellLevel(spellLevel)}: ${condition[locale] ?? condition.en}`);
+}
+
 type RuleAction = {
   sheet: CharacterSheet;
   entry: Entry;
@@ -93,24 +102,26 @@ type RuleAction = {
   resources: Resources;
   rolls: readonly string[];
   unmet: readonly WornCondition[];
+  spellLevel?: number;
 };
 
-function ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet }: RuleAction): Action {
+function ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellLevel }: RuleAction): Action {
   const { group, resource, text } = rule;
   const shown = [...new Set(rolls)].slice(0, rollLimit);
   const isStrike = [rule, ...parts].some(({ strike }) => strike !== undefined);
   const marks = marksOf(entry, parts);
+  const properties = unmet.length > 0 ? unavailable(unmet) : conditionOf(rule, spellLevel);
   return {
     id: actionId(entry.id, rule.id),
     label: rule.label ?? entry.name,
     ...(group ? { group } : {}),
     ...(isStrike ? { range: unarmedRange(sheet) } : {}),
-    ...(unmet.length > 0 ? { properties: unavailable(unmet) } : {}),
+    ...(properties ? { properties } : {}),
     ...(marks.length > 0 ? { marks } : {}),
     description: text,
     ...(shown.length > 0 ? { rolls: shown } : {}),
     ...(resource && resources[resource] ? { resource } : {}),
-    entry: rule.feature && sheet.entries.some((found) => found.entry.id === rule.feature) ? rule.feature : entry.id,
+    entry: shownEntry(entry.id, rule, sheet),
   };
 }
 
@@ -142,8 +153,12 @@ function isAttackSpell({ entry }: ActiveEntry): boolean {
   return types.includes('attack') || (types.includes('save') && types.includes('damage'));
 }
 
+function spellData({ entry }: ActiveEntry): SpellData {
+  return (entry.data ?? {}) as SpellData;
+}
+
 function spellAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Listed {
-  const { level = 0, castingTime } = (active.entry.data ?? {}) as SpellData;
+  const { level = 0, castingTime } = spellData(active);
   const group =
     typeof castingTime === 'string' ? castingGroups.find(([start]) => castingTime.startsWith(start))?.[1] : undefined;
   const range = spellRange(sheet, active);
@@ -151,24 +166,97 @@ function spellAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): List
   return { action, rank: ranks.spell, spellLevel: level };
 }
 
+type OwnAction = {
+  sheet: CharacterSheet;
+  resources: Resources;
+  joined: Joined<OfferedAction>;
+  ofEntry: readonly string[];
+  damage: ReturnType<typeof actionDamageRolls>;
+  unmarked: readonly string[];
+};
+
+function ownAction({ sheet, resources, joined, ofEntry, damage, unmarked }: OwnAction): Listed {
+  const { found, parts } = joined;
+  const { active, rule } = found;
+  const { entry } = active;
+  const marked = [...strikeRolls([rule], active), ...ofEntry, ...strikeRolls(parts, active)];
+  const ofDamage = [rule, ...parts].flatMap((part) => damage.get(damageKey({ active, rule: part }))?.roll.id ?? []);
+  const isMarkedOnRoll = marked.length > 0 && !marked.some((id) => unmarked.includes(id));
+  const unmet = isItem(entry) || rule.anyArmor || isMarkedOnRoll ? [] : unmetConditions(active, sheet.worn);
+  const isSpell = entry.type === 'spell';
+  const spellLevel = isSpell ? (spellData(active).level ?? 0) : undefined;
+  const range = isSpell ? spellRange(sheet, active) : undefined;
+  const rolls = [...marked, ...ofDamage];
+  const action = ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellLevel });
+  return {
+    action: { ...action, ...(range ? { range } : {}) },
+    ...(isSpell ? { rank: ranks.spell, spellLevel } : { rank: ranks.own }),
+    ...(rule.spell ? { castBy: { spell: rule.spell, resource: rule.resource, text: rule.text } } : {}),
+  };
+}
+
+function joinedText(first: LocalizedText | undefined, second: LocalizedText): LocalizedText {
+  if (!first) {
+    return second;
+  }
+  const locales = Object.keys({ ...first, ...second });
+  return Object.fromEntries(
+    locales.map((locale) => [
+      locale,
+      withinLimit(`${first[locale] ?? first.en} ${second[locale] ?? second.en}`, descriptionLimit),
+    ]),
+  ) as LocalizedText;
+}
+
+function isCasting(row: Listed): row is Casting {
+  return row.castBy !== undefined;
+}
+
+function withCasting(row: Listed, { action, castBy }: Casting, resources: Resources): Listed {
+  const { resource, text } = castBy;
+  const rolls = [...new Set([...(row.action.rolls ?? []), ...(action.rolls ?? [])])].slice(0, rollLimit);
+  return {
+    ...row,
+    action: {
+      ...row.action,
+      description: joinedText(row.action.description, text),
+      ...(rolls.length > 0 ? { rolls } : {}),
+      ...(resource && resources[resource] ? { resource } : {}),
+    },
+  };
+}
+
+function mergedIntoSpells(listed: readonly Listed[], resources: Resources): Listed[] {
+  const merged = [...listed];
+  for (const casting of listed.filter(isCasting)) {
+    const { spell, resource } = casting.castBy;
+    const at = merged.findIndex(
+      (row) =>
+        row !== casting && row.rank === ranks.spell && row.action.entry === spell && (!resource || (row.action.resource ?? resource) === resource),
+    );
+    if (at >= 0) {
+      merged[at] = withCasting(merged[at]!, casting, resources);
+      merged.splice(merged.indexOf(casting), 1);
+    }
+  }
+  return merged;
+}
+
 function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
   const rolled = new Map(entryRolls(sheet).map((found) => [found.active.entry.id, found]));
   const offered = offeredActions(sheet);
+  const damage = actionDamageRolls(sheet);
   const withRules = new Set<string>();
   const unmarked: string[] = [
     unarmedRollIds.save,
     ...(isBonusStrikeAvailable(sheet) ? [unarmedRollIds.bonusAttack] : []),
   ];
-  const own = withParts(offered, ({ active }) => active.entry).map(({ found, parts }): Listed => {
-    const { active, rule } = found;
-    const { entry } = active;
+  const own = withParts(offered, ({ active }) => active.entry).map((joined): Listed => {
+    const { entry } = joined.found.active;
     const isFirst = !withRules.has(entry.id);
     withRules.add(entry.id);
-    const ofEntry = isFirst && entry.type !== 'weapon' ? (rolled.get(entry.id)?.rolls ?? []) : [];
-    const rolls = [...strikeRolls([rule], active), ...ofEntry.map(({ id }) => id), ...strikeRolls(parts, active)];
-    const isMarkedOnRoll = rolls.length > 0 && !rolls.some((id) => unmarked.includes(id));
-    const unmet = isItem(entry) || rule.anyArmor || isMarkedOnRoll ? [] : unmetConditions(active, sheet.worn);
-    return { action: ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet }), rank: ranks.own };
+    const ofEntry = (isFirst && entry.type !== 'weapon' && rolled.get(entry.id)?.rolls) || [];
+    return ownAction({ sheet, resources, joined, ofEntry: ofEntry.map(({ id }) => id), damage, unmarked });
   });
   const others = [...rolled.values()].flatMap((found): Listed[] => {
     if (!isInUse(found.active)) {
@@ -186,7 +274,20 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
     }
     return [{ action: entryAction(found.active, found.rolls), rank: ranks.own }];
   });
-  return [...own, ...others];
+  return mergedIntoSpells([...own, ...others], resources);
+}
+
+function unnamedResources(sheet: CharacterSheet, resources: Resources, listed: readonly Listed[]): Listed[] {
+  const named = new Set(listed.map(({ action }) => action.resource));
+  const sources = resourceSources(sheet);
+  return Object.keys(resources)
+    .filter((resource) => !named.has(resource) && !isShownElsewhere(resource))
+    .flatMap((resource) => {
+      const entry = sources.get(resource);
+      return entry
+        ? [{ action: { id: slugOf(entry.id), label: entry.name, resource, entry: entry.id }, rank: ranks.own }]
+        : [];
+    });
 }
 
 function generalList(sheet: CharacterSheet, resources: Resources): Listed[] {
@@ -222,8 +323,7 @@ function withinActionLimit(listed: readonly Listed[]): Listed[] {
 }
 
 export function actionList(sheet: CharacterSheet, resources: Resources): Action[] {
-  const listed = [...entryActions(sheet, resources), ...generalList(sheet, resources)].sort(
-    (left, right) => left.rank - right.rank,
-  );
+  const named = [...entryActions(sheet, resources), ...generalList(sheet, resources)];
+  const listed = [...named, ...unnamedResources(sheet, resources, named)].sort((left, right) => left.rank - right.rank);
   return withinActionLimit(withUniqueIds(listed)).map(({ action }) => action);
 }

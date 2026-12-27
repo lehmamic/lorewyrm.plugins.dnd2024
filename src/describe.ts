@@ -8,6 +8,7 @@ import type {
   RollDescriptionRequest,
 } from '@lorewyrm/plugin-api';
 
+import { actionDamageRolls } from './action-damage';
 import { offeredActions } from './action-rules';
 import { armorTexts, conditionText, withinLimit } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
@@ -85,6 +86,19 @@ function describeDamage(roll: DamageRoll, describer: Describer, weapon?: string)
     ...(damageType ? { damageType } : {}),
     text: damageType ? `${amount} ${damageType}` : amount,
   };
+}
+
+function withDamageTypes(
+  described: RollDescription,
+  types: readonly string[],
+  { texts, host }: Describer,
+): RollDescription {
+  if (types.length < 2) {
+    return described;
+  }
+  const names = types.map((type) => damageTypeText(texts, type));
+  const damageType = `${names.slice(0, -1).join(', ')} ${optionTexts(host.locale).or} ${names.at(-1)}`;
+  return { ...described, damageType, text: `${described.text} ${damageType}` };
 }
 
 function entryName(describer: Describer, id: string) {
@@ -301,6 +315,10 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   rolls.push(...unarmedStrikeRolls(sheet, describer));
   rolls.push(...spellAttackRoll(sheet, describer));
   const ofSpells = spellCircumstance(sheet, host);
+  for (const { roll, types, entry, isSpell } of actionDamageRolls(sheet).values()) {
+    const described = withDamageTypes(describeDamage(roll, describer), types, describer);
+    rolls.push({ ...described, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
+  }
   for (const { active, sheet: ownSheet, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };

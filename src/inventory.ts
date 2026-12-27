@@ -1,6 +1,7 @@
 import {
   type CharacterDraft,
   type Entry,
+  type FindEntry,
   type Inventory,
   type InventoryItem,
   ownedSource,
@@ -10,6 +11,7 @@ import {
 import { type ActiveCharacter, type ActiveEntry, ownedEntries } from './character';
 
 type CompendiumItem = Extract<InventoryItem, { entry: string }>;
+type StartingRow = { entry: string; quantity: number; equipped: boolean };
 
 const itemTypes = ['armor', 'weapon', 'item', 'tool', 'magic-item'];
 const equippableTypes = ['armor', 'weapon', 'magic-item'];
@@ -71,12 +73,34 @@ function startingItems(active: ActiveCharacter): ActiveEntry[] {
 }
 
 function startingInventory(active: ActiveCharacter): Inventory {
-  return Object.fromEntries(
-    startingItems(active).map((item) => [
-      itemId(item.entry.id),
-      { entry: item.entry.id, quantity: quantityOf(item, active, active.character), equipped: item.equipped },
-    ]),
-  );
+  const rows = startingItems(active).map((item) => ({
+    entry: item.entry.id,
+    quantity: quantityOf(item, active, active.character),
+    equipped: item.equipped,
+  }));
+  return Object.fromEntries(unpacked(rows, active.find).map((row) => [itemId(row.entry), row]));
+}
+
+function unpacked(rows: readonly StartingRow[], find: FindEntry): StartingRow[] {
+  const found = new Map<string, StartingRow>();
+  const add = ({ entry, quantity, equipped }: StartingRow) => {
+    const same = found.get(entry);
+    found.set(entry, {
+      entry,
+      quantity: quantity + (same?.quantity ?? 0),
+      equipped: equipped || same?.equipped === true,
+    });
+  };
+  for (const row of rows) {
+    const contents = find(row.entry)?.contents ?? [];
+    const parts = contents.map(({ entry }) => find(entry));
+    if (parts.length > 0 && parts.every(Boolean)) {
+      contents.forEach(({ entry, quantity }) => add({ entry, quantity: quantity * row.quantity, equipped: false }));
+    } else {
+      add(row);
+    }
+  }
+  return [...found.values()];
 }
 
 function withSlots(inventory: Inventory, { find }: ActiveCharacter): Inventory {

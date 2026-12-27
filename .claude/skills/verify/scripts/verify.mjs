@@ -71,6 +71,7 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   refuses-change "<choice>" "<option>"… This change is not possible, the character stays as it is
   add "<item>"                          Puts an item into the inventory, a second add of it makes a row of its own
   add-own "<name>"                      Puts an item of the player's own into the inventory
+  unpack "<item>" [row]                 Takes one pack out of the inventory and adds its parts, as the app's button Unpack does
   equip "<item>" [row] | unequip …      Puts it on or off, row counts the rows of equal items from 1
   attune "<item>" [row] | unattune …    Switches the attunement, refuses what the app refuses
   refuses-attune "<item>" "<why>" [row] The app refuses the attunement, with this reason
@@ -571,6 +572,25 @@ function createDriver(plugin, folder, state, unpictured) {
   function storeInventory(inventory) {
     const stored = Object.entries(inventory).map(([id, { stateLocks: _, ...item }]) => [id, item]);
     state.character.play = { ...state.character.play, inventory: Object.fromEntries(stored) };
+  }
+
+  function unpack([name, row]) {
+    const [inventory, id, item] = carried(name, row);
+    const contents = ('entry' in item && find(item.entry)?.contents) || fail(`${name} offers no Unpack.`);
+    const next = { ...inventory };
+    if (item.quantity > 1) {
+      next[id] = { ...item, quantity: item.quantity - 1 };
+    } else {
+      delete next[id];
+    }
+    for (const { entry, quantity } of contents) {
+      const part = find(entry) ?? fail(`${name} cannot be unpacked, ${entry} is unknown.`);
+      const held = Object.entries(next).find(([, other]) => other.entry === entry && !other.note);
+      const [key, row] = held ?? [`${id}-${entry.split(':').at(-1)}`, { entry, quantity: 0, ...(equippedTypes.includes(part.type) ? { equipped: false } : {}) }];
+      next[key] = { ...row, quantity: row.quantity + quantity };
+    }
+    storeInventory(next);
+    return contents.map(({ entry, quantity }) => `${nameOf(entry)} ×${quantity}`).join(', ');
   }
 
   function wear([name, row], equipped) {
@@ -1077,6 +1097,7 @@ function createDriver(plugin, folder, state, unpictured) {
       storeInventory(inventory);
       return name;
     },
+    unpack,
     play,
     note,
     equip: (args) => wear(args, true),

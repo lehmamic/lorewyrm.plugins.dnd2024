@@ -43,6 +43,7 @@ import {
   bonusGrants,
   hasHalfProficiency,
   spellDamageBonus,
+  spellDieSides,
 } from './value-rules';
 import { armorClass, grantsWhileWorn, speedPenalty, type WornArmor, wornArmor } from './worn-armor';
 
@@ -58,6 +59,7 @@ export type CharacterSheet = {
   weaponProficiencies: string[];
   valueRules: ActiveValueRule[];
   spellDamageBonus?: number;
+  spellDieSides?: number;
 };
 
 const hitPointTarget = 'hitPoints.max';
@@ -204,7 +206,15 @@ function sheetWithAbility(sheet: CharacterSheet, { sources }: ActiveEntry): Char
 export function sheetForSpell(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | undefined {
   const own = sheetWithAbility(sheet, spell);
   const damageBonus = own ? spellDamageBonus(own, spell) : 0;
-  return own && damageBonus !== 0 ? { ...own, spellDamageBonus: damageBonus } : own;
+  if (!own) {
+    return undefined;
+  }
+  const sides = spellDieSides(own, spell);
+  return {
+    ...own,
+    ...(damageBonus !== 0 ? { spellDamageBonus: damageBonus } : {}),
+    ...(sides ? { spellDieSides: sides } : {}),
+  };
 }
 
 function rangeRank({ mode = 'add' }: ValueGrant) {

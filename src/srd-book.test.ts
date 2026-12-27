@@ -200,7 +200,7 @@ describe('the book of the built SRD pack', () => {
       'magic-item': 258,
       monster: 329,
       proficiency: 15,
-      rule: 163,
+      rule: 173,
       skill: 18,
       species: 9,
       spell: 339,

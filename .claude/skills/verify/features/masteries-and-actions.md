@@ -9,6 +9,8 @@ A player finds everything the character can do in one list, reads what each chos
 - `actions-general` lists the actions of the rules under their group, marked as general.
 - `actions-ranges` shows the range of spells, longer with Eldritch Spear and Potent Spellcasting.
 - `actions-uses` shows the limited actions of class and species with their uses.
+- `actions-damage` lists every feature and spell that adds damage to a hit, with the damage of the level as a roll and a short condition.
+- `actions-casting` shows the free cast of a class at the row of the spell, not as a row of its own.
 - `mastery-list` lists every chosen weapon among the features, also one that is not carried.
 - `mastery-change` swaps the weapons of a finished character and refuses what the rules do not allow.
 - `mastery-levels` tells the later mastery choices apart by their level.
@@ -147,9 +149,47 @@ see "Range 360 Fuß" "Range Selbst"
 locale en
 ```
 
+- **Extra damage of a rogue and a barbarian.** Sneak Attack has one d6 per two Rogue levels, rounded up: 3d6 at level 5. At level 9, Rage Damage is +3, Frenzy rolls that many d6, and Brutal Strike 1d10.
+
+```steps
+create 5
+goto class
+select "Rogue"
+see "- Sneak Attack: 3d6 | Once per turn: Finesse or Ranged weapon" /### Other[^#]*- Sneak Attack: /
+create 9
+goto class
+select "Barbarian"
+choose "Barbarian Subclass" "Path of the Berserker"
+see /- Rage: 3 \| Each hit that deals damage with Strength while raging/ "- Frenzy: 3d6 | First Strength hit" "- Brutal Strike: 1d10 | Reckless Attack"
+shot barbarian actions
+locale de
+see "- Raserei: 3d6 | Erster Stärketreffer"
+locale en
+```
+
+- **Smites and marks.** A level 11 paladin has Radiant Strikes, 1d8. Divine Smite is 2d8, is a Bonus Action and takes the free cast of Paladin's Smite, so that the feature has no row of its own. Hunter's Mark is 1d6, at Ranger level 20 1d10.
+
+```steps
+create 11
+goto class
+select "Paladin"
+see "- Radiant Strikes: 1d8 radiant | Always: each hit with a Melee weapon or Unarmed Strike" /### Bonus Action[^#]*- Divine Smite: 2d8 radiant \| Range Self \| Level 1: immediately after a melee or unarmed hit; \+1d8 vs\. Fiends and Undead \| Paladin’s Smite 1\/1 /
+gone "- Paladin’s Smite: "
+shot paladin actions
+create
+goto class
+select "Ranger"
+see /### Bonus Action[^#]*- Hunter’s Mark: 1d6 force \| Range 90 ft\. \| Level 1: each attack roll hit/ "Favored Enemy 2/2"
+gone "- Favored Enemy: "
+create 20
+goto class
+select "Ranger"
+see "- Hunter’s Mark: 1d10 force | "
+```
+
 ## Gotchas
 
 - `change` takes all weapons of the choice, not only the new one.
 - Only a choice that the app offers to change is accepted, and only on a finished character.
 - A new item of a weapon keeps the mastery of the weapon, but the action is there only while it is equipped.
-- Not driven: barbarian, paladin, monk, ranger and rogue, species options, a mastery of a content pack, and the printed sheet.
+- Not driven: monk, extra damage of clerics, druids, warlocks, species options and feats, a mastery of a content pack, and the printed sheet.

@@ -4,8 +4,8 @@ A player reads below the abilities how far the special senses reach, and in the 
 
 ## Sub-features
 
-- `senses-ranges` shows each special sense with its range, then Passive Investigation and Passive Insight.
-- `senses-none` shows only the two passive values for a character without special senses.
+- `senses-ranges` shows each special sense with its range, without a list of passive values.
+- `senses-none` has no section `Senses` for a character without special senses.
 - `senses-rule` names the rule that a value opens.
 - `defenses-kinds` shows resistances and immunities to conditions, each under its name.
 - `defenses-level` shows an immunity from its level on, not earlier.
@@ -59,9 +59,9 @@ finish
 value values.passive.insight 14
 value values.passive.investigation 9
 value values.passive.perception 11
-see /## Senses\nDarkvision 120 ft\. \[rule: Darkvision\]\nPassive Investigation 9\nPassive Insight 14\n\n/
+see /## Senses\nDarkvision 120 ft\. \[rule: Darkvision\]\n\n/
 see /## Defenses\nResistances: Resistance to Poison \[rule: Resistance\]\n\n/
-gone "Immunity to Charmed" "## Passive Values" "## Other Speeds"
+gone "Immunity to Charmed" "Passive Investigation" "Passive Insight" "## Other Speeds"
 see /## Proficiencies\nArmor: [^\n]+\nWeapons: [^\n]+\nTools: Dice\nLanguages: Common, Dwarvish, Giant\n\n/
 gone /(Armor|Weapons|Tools): [^\n]*Sav/
 level-up
@@ -124,7 +124,7 @@ play prone poisoned
 value values.senses.darkvision 120
 value values.senses.truesight 60
 value values.passive.insight 17
-see "Darkvision 120 ft. [rule: Darkvision]" "Truesight 60 ft. [rule: Truesight]" "Passive Investigation 9" "Passive Insight 17"
+see "Darkvision 120 ft. [rule: Darkvision]" "Truesight 60 ft. [rule: Truesight]"
 see "Resistances: Resistance to Poison" "Immunity to Charmed [rule: Charmed]" "Immunity to Frightened [rule: Frightened]"
 gone "Damage Immunities"
 shot several _start features
@@ -156,9 +156,8 @@ goto equipment
 choose "class:barbarian#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
 finish
-see /## Senses\nPassive Investigation 9\nPassive Insight 12\n\n/
 see /Dexterity Save: 1d20\+2\n/ /Initiative 2 \[rule: Initiative\]\n  Initiative: 1d20\+2\n/ /Dexterity 15\n  Dexterity: 1d20\+2\n/
-gone "Darkvision" "## Defenses" "## Other Speeds"
+gone "Darkvision" "## Senses" "Passive Insight" "## Defenses" "## Other Speeds"
 shot nothing-special _start features
 level-up
 goto hit-points
@@ -195,6 +194,6 @@ see /Languages: Common(, (?!Common\b)[^,\n]+)*\n/
 
 ## Gotchas
 
-- The sheet as text prints the label of a field only for groups. In the app, `Other Speeds` and `Passive Values` are names for screen readers.
+- The sheet as text prints the label of a field only for groups. In the app, `Other Speeds` is a name for screen readers. The passive values are still derived, and `value` checks them.
 - The brackets with the rule are of the driver. In the app the name of the value is the link. The app also shows ranges in meters in German, the driver in feet.
 - Not driven: immunity to damage, because no class, species or feat of the SRD gives one, sources that add to a range, Feral Instinct, Remarkable Athlete, Aura of Courage and Nature's Ward one level before, and advantage on a passive value. `src/defenses.test.ts`, `src/senses.test.ts` and `src/value-rules.test.ts` cover them.
