@@ -111,6 +111,7 @@ The plugin also knows some things by name:
 |---|---|---|
 | `bonus` | `targets`, `amount` | Adds the amount to each target, a derived value such as `skill.arcana` or `save.wis`, not an ability. Passive values follow their skill, so do not name both |
 | `half-proficiency` | | Half the Proficiency Bonus, rounded down, on skills without proficiency. It counts once |
+| `advantage` | `targets` | Advantage that always applies on each target: `initiative`, `save.<ability>`, or `skill.<name>`, such as `skill.sleightOfHand`. The roll uses two dice and names the entry, and a disadvantage at the same time cancels it. On Perception, Investigation, and Insight it also adds 5 to the passive value |
 | `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
 | `speed` | `movements` | The `climb`, `swim`, `fly`, or `burrow` speed equals the Speed. A higher speed stays |
 | `spell-range` | `spells`, `feet`, `minRangeFeet` | Adds the feet to the range of these spells. With `minRangeFeet`, only to spells whose range is at least this long. A spell without `rangeFeet`, such as a Touch or Self spell, never changes |
@@ -124,12 +125,26 @@ A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike 
 
 The damage of a spell has the bonus only in `describeRolls` with a character. A single damage roll in `resolveRoll` does not name its spell.
 
+### Senses, defenses, and proficiencies
+
+The sheet reads these from the values and entries of the character:
+
+| What | How an entry gives it |
+|---|---|
+| A sense | A grant of the value `senses.<sense>` in feet: `darkvision`, `blindsight`, `truesight`, or `tremorsense`. With `mode: "set"` it is a range, and the longest range counts. With `mode: "add"`, the default, it adds to the range |
+| Resistance | A grant of the value `resistance.<damage type>` with `amount: 1` and `mode: "set"` |
+| Immunity to damage | The same with `immunity.<damage type>` |
+| Immunity to a condition | The same with `conditionImmunity.<condition>`, such as `conditionImmunity.poisoned` |
+| A proficiency | An entry of the type `proficiency` with the tag `armor` or `weapon`. A saving throw shows at its ability. Without one of these tags, the sheet does not list the proficiency |
+
+The damage types are `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, and `thunder`. Give a resistance or an immunity only when it always applies. What applies only for a time stays text.
+
 ### The texts of species options and languages
 
 The plugin says on each option of a species what it does, in the language of the reader. A `description` that a pack writes on an option wins. Otherwise the plugin uses the first of these, and adds what the data says about the Breath Weapon, the spells of later levels, and a replacement after a Long Rest:
 
 1. The paragraph of the species description that starts with the name of the option in bold, such as `**Name.**` or `**Name (addition).**`. In German a colon can end the heading instead of the full stop. The paragraphs after it belong to the text up to the next bold heading, table, or section heading.
-2. The grants of the option: Resistance, senses, speeds, and granted entries by name.
+2. The grants of the option: Resistance, immunity, senses, speeds, and granted entries by name.
 
 | Field | Meaning |
 |---|---|
@@ -231,6 +246,45 @@ A content pack that replaces an SRD entry loses nothing without the following. T
 - `feature` on its `data.actions`, and `data.recovers`, when it has its own.
 
 A species in the older form, which grants the cantrip of an option and says with `option` and `replace` in `data.choiceRules` that it can be replaced, still gets the text of the option, but no pencil. In the newer form, the option opens a nested choice whose rule has `change` and `initial`. A character that was created with the older form has no stored pick. It gets one only at a migration, so a pack that moves to the newer form needs a release of this plugin after it.
+
+### The inventory
+
+The tab "Inventory" shows the kind, the price, and short notes of an item. The app reads them from the entry, through `entryViews` in `pack.json`, so an entry of a content pack has to bring them itself. A replaced SRD entry does not inherit them.
+
+The app shows the kind, the price, and the notes only for an entry with `data`, at least `{}`. The build adds an empty `data` to the items of the SRD pack that have none. A content pack has to write it itself.
+
+The kind comes from the tags:
+
+| Type | Tags, one of them |
+|---|---|
+| `armor` | `light`, `medium`, `heavy`, `shield` |
+| `weapon` | `simple`, `martial` |
+| `item` | `ammunition`, `gear` |
+| `tool` | `artisan-tools`, `musical-instrument`, `gaming-set`, `other-tools` |
+| `magic-item` | `armor`, `potion`, `ring`, `rod`, `scroll`, `staff`, `wand`, `weapon`, `wondrous-item` |
+
+| Field of `data` | Meaning |
+|---|---|
+| `cost` | The price as `{ "amount", "currency" }` with `cp`, `sp`, `ep`, `gp`, or `pp`. Without it, no price is shown |
+| `baseArmorClass`, `armorClassBonus`, `strength`, `stealthDisadvantage` | The notes of armor |
+| `range` | The notes of a weapon: normal and long range |
+| `display.properties`, `display.mastery` | The same as `properties` and `mastery` of a weapon, as flags such as `{ "light": true }`. The app cannot show a list. A property or mastery without a label in the view can be given as a text, which is shown as it is |
+| `display.versatileDice` | `versatileDice` as a flag, so that German shows `1W10`. The view has labels for `1d8` and `1d10`, other dice can be given as a text |
+| `display.rarities` | Only for an item with several rarities or with `rarity-varies`: all of them as flags |
+| `attunement` | `true` if the item requires attunement |
+| `attunementBy` | Who can attune, when not every creature can. As flags, the keys are ids of classes, species, or items, or `spellcaster`, and one that the character meets is enough. A text is shown as it is |
+
+The view has labels for `attunementBy` keys of the classes of the SRD, `spellcaster`, the Dwarf, and the Belt of Dwarvenkind.
+
+The plugin locks attunement while the character meets none of the keys:
+
+- The id of a class, species, or other entry that is not an item is met if the character has that entry from something other than an item.
+- The id of an item is met while another item of that id in the inventory requires attunement and is attuned.
+- `spellcaster` is met by a class or subclass with `spellcastingAbility` that the character has, or by a spell that a trait or feature lets the character cast. A spell from an item, or one that is only written in a spellbook, does not count. A subclass of a content pack that casts spells needs `spellcastingAbility`, unless its features grant spells that the character can cast.
+
+A text, or an object without a key set to `true`, gives no lock.
+
+The build derives `display` of the SRD pack from the entries in `srd/entries/`, so they do not hold it. A content pack writes it into its entries, derived from the other fields.
 
 ### Languages
 

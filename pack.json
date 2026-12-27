@@ -252,6 +252,7 @@
             "id": "initiative",
             "widget": "number",
             "bind": "values.initiative",
+            "roll": "initiative",
             "edit": "override"
           },
           {
@@ -404,6 +405,7 @@
             "id": "str",
             "widget": "ability",
             "bind": "values.str",
+            "roll": "check-str",
             "rolls": ["save-str", "skill-athletics"],
             "edit": "override"
           },
@@ -411,6 +413,7 @@
             "id": "dex",
             "widget": "ability",
             "bind": "values.dex",
+            "roll": "check-dex",
             "rolls": ["save-dex", "skill-acrobatics", "skill-sleight-of-hand", "skill-stealth"],
             "edit": "override"
           },
@@ -418,6 +421,7 @@
             "id": "con",
             "widget": "ability",
             "bind": "values.con",
+            "roll": "check-con",
             "rolls": ["save-con"],
             "edit": "override"
           },
@@ -425,6 +429,7 @@
             "id": "int",
             "widget": "ability",
             "bind": "values.int",
+            "roll": "check-int",
             "rolls": [
               "save-int",
               "skill-arcana",
@@ -439,6 +444,7 @@
             "id": "wis",
             "widget": "ability",
             "bind": "values.wis",
+            "roll": "check-wis",
             "rolls": [
               "save-wis",
               "skill-animal-handling",
@@ -453,11 +459,65 @@
             "id": "cha",
             "widget": "ability",
             "bind": "values.cha",
+            "roll": "check-cha",
             "rolls": ["save-cha", "skill-deception", "skill-intimidation", "skill-performance", "skill-persuasion"],
             "edit": "override"
           }
         ],
         "area": "start"
+      },
+      {
+        "id": "senses",
+        "area": "start",
+        "label": {
+          "en": "Senses",
+          "de": "Sinne"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "senses",
+            "widget": "value-list",
+            "bind": "values.senses",
+            "label": {
+              "en": "Senses",
+              "de": "Sinne"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "passive",
+            "widget": "value-list",
+            "bind": "values.passive",
+            "label": {
+              "en": "Passive Values",
+              "de": "Passive Werte"
+            },
+            "except": ["passive.perception"]
+          }
+        ]
+      },
+      {
+        "id": "speeds",
+        "area": "start",
+        "label": {
+          "en": "Other Speeds",
+          "de": "Weitere Bewegungsraten"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "speeds",
+            "widget": "value-list",
+            "bind": "values.speed",
+            "label": {
+              "en": "Other Speeds",
+              "de": "Weitere Bewegungsraten"
+            },
+            "except": ["speed.walk"],
+            "hideEmpty": true
+          }
+        ]
       },
       {
         "id": "proficiencies",
@@ -469,13 +529,25 @@
         "layout": "list",
         "fields": [
           {
-            "id": "proficiency",
+            "id": "armor",
             "widget": "entries",
             "bind": "entries:proficiency",
             "label": {
-              "en": "Weapons, armor and saves",
-              "de": "Waffen, Rüstungen und Rettungswürfe"
+              "en": "Armor",
+              "de": "Rüstungen"
             },
+            "from": { "tags": ["armor"] },
+            "hideEmpty": true
+          },
+          {
+            "id": "weapons",
+            "widget": "entries",
+            "bind": "entries:proficiency",
+            "label": {
+              "en": "Weapons",
+              "de": "Waffen"
+            },
+            "from": { "tags": ["weapon"] },
             "hideEmpty": true
           },
           {
@@ -494,9 +566,10 @@
             "widget": "entries",
             "bind": "entries:language",
             "label": {
-              "en": "Languages besides Common",
-              "de": "Sprachen neben der Gemeinsprache"
-            }
+              "en": "Languages",
+              "de": "Sprachen"
+            },
+            "hideEmpty": true
           },
           {
             "id": "open-languages",
@@ -507,58 +580,6 @@
               "de": "Offene Wahl"
             },
             "hideEmpty": true
-          }
-        ]
-      },
-      {
-        "id": "senses",
-        "area": "side",
-        "label": {
-          "en": "Senses",
-          "de": "Sinne"
-        },
-        "layout": "list",
-        "fields": [
-          {
-            "id": "senses",
-            "widget": "value-list",
-            "bind": "values.senses",
-            "label": {
-              "en": "Senses",
-              "de": "Sinne"
-            }
-          },
-          {
-            "id": "speeds",
-            "widget": "value-list",
-            "bind": "values.speed",
-            "label": {
-              "en": "Speed",
-              "de": "Bewegungsrate"
-            },
-            "except": ["speed.walk"],
-            "hideEmpty": true
-          }
-        ]
-      },
-      {
-        "id": "passive",
-        "area": "side",
-        "label": {
-          "en": "Passive Values",
-          "de": "Passive Werte"
-        },
-        "layout": "list",
-        "fields": [
-          {
-            "id": "passive",
-            "widget": "value-list",
-            "bind": "values.passive",
-            "label": {
-              "en": "Passive Values",
-              "de": "Passive Werte"
-            },
-            "except": ["passive.perception"]
           }
         ]
       },
@@ -577,6 +598,28 @@
             "label": {
               "en": "Resistances",
               "de": "Resistenzen"
+            },
+            "flags": true,
+            "hideEmpty": true
+          },
+          {
+            "id": "immunities",
+            "widget": "value-list",
+            "bind": "values.immunity",
+            "label": {
+              "en": "Damage Immunities",
+              "de": "Schadensimmunitäten"
+            },
+            "flags": true,
+            "hideEmpty": true
+          },
+          {
+            "id": "condition-immunities",
+            "widget": "value-list",
+            "bind": "values.conditionImmunity",
+            "label": {
+              "en": "Condition Immunities",
+              "de": "Zustandsimmunitäten"
             },
             "flags": true,
             "hideEmpty": true
@@ -620,7 +663,7 @@
               "en": "Resources",
               "de": "Ressourcen"
             },
-            "except": ["hitPoints", "spellSlots", "pactSlots", "hitDice", "deathSaves"]
+            "except": ["hitPoints", "spellSlots", "pactSlots", "hitDice", "deathSaves", "attunement"]
           }
         ]
       },
@@ -838,6 +881,32 @@
             },
             "from": {
               "types": ["weapon", "armor", "item", "tool", "magic-item"]
+            },
+            "itemState": {
+              "id": "attuned",
+              "label": {
+                "en": "Attuned",
+                "de": "Eingestimmt"
+              },
+              "title": {
+                "en": "Attunement",
+                "de": "Einstimmung"
+              },
+              "description": {
+                "en": "To attune to an item, spend a Short Rest focused on it.",
+                "de": "Um dich auf einen Gegenstand einzustimmen, befasse dich eine Kurze Rast lang mit ihm."
+              },
+              "limit": {
+                "resource": "attunement",
+                "reason": {
+                  "en": "You are already attuned to as many items as you can be.",
+                  "de": "Du bist schon auf so viele Gegenstände eingestimmt, wie du kannst."
+                }
+              },
+              "single": {
+                "en": "You cannot attune to two copies of the same item.",
+                "de": "Du kannst dich nicht auf zwei Exemplare desselben Gegenstands einstimmen."
+              }
             }
           }
         ]
@@ -1990,11 +2059,7 @@
               "parts": [
                 {
                   "kind": "entries",
-                  "bind": "entries:language",
-                  "prefix": {
-                    "en": "Common",
-                    "de": "Gemeinsprache"
-                  }
+                  "bind": "entries:language"
                 },
                 {
                   "kind": "text",
@@ -2736,13 +2801,15 @@
       "abbreviation": {
         "en": "AC",
         "de": "RK"
-      }
+      },
+      "entry": "dnd-2024:rule:armor-class"
     },
     "initiative": {
       "label": {
         "en": "Initiative",
         "de": "Initiative"
-      }
+      },
+      "entry": "dnd-2024:rule:initiative"
     },
     "proficiencyBonus": {
       "label": {
@@ -2835,31 +2902,36 @@
       "label": {
         "en": "Speed (ft.)",
         "de": "Bewegungsrate (Fuß)"
-      }
+      },
+      "entry": "dnd-2024:rule:speed"
     },
     "speed.climb": {
       "label": {
         "en": "Climb Speed (ft.)",
         "de": "Kletterbewegungsrate (Fuß)"
-      }
+      },
+      "entry": "dnd-2024:rule:climb-speed"
     },
     "speed.swim": {
       "label": {
         "en": "Swim Speed (ft.)",
         "de": "Schwimmbewegungsrate (Fuß)"
-      }
+      },
+      "entry": "dnd-2024:rule:swim-speed"
     },
     "speed.fly": {
       "label": {
         "en": "Fly Speed (ft.)",
         "de": "Flugbewegungsrate (Fuß)"
-      }
+      },
+      "entry": "dnd-2024:rule:fly-speed"
     },
     "speed.burrow": {
       "label": {
         "en": "Burrow Speed (ft.)",
         "de": "Grabbewegungsrate (Fuß)"
-      }
+      },
+      "entry": "dnd-2024:rule:burrow-speed"
     },
     "hitPoints.temp": {
       "label": {
@@ -2873,6 +2945,13 @@
         "en": "Hit Dice",
         "de": "Trefferwürfel"
       }
+    },
+    "attunement": {
+      "label": {
+        "en": "Attunement",
+        "de": "Einstimmung"
+      },
+      "entry": "dnd-2024:rule:attunement"
     },
     "hitDie.sides": {
       "label": {
@@ -2987,7 +3066,8 @@
       "label": {
         "en": "Passive Perception",
         "de": "Passive Wahrnehmung"
-      }
+      },
+      "entry": "dnd-2024:rule:passive-perception"
     },
     "passive.investigation": {
       "label": {
@@ -3005,103 +3085,316 @@
       "label": {
         "en": "Darkvision (ft.)",
         "de": "Dunkelsicht (Fuß)"
-      }
+      },
+      "entry": "dnd-2024:rule:darkvision"
     },
     "senses.blindsight": {
       "label": {
         "en": "Blindsight (ft.)",
         "de": "Blindsicht (Fuß)"
-      }
+      },
+      "entry": "dnd-2024:rule:blindsight"
     },
     "senses.truesight": {
       "label": {
         "en": "Truesight (ft.)",
         "de": "Wahrer Blick (Fuß)"
-      }
+      },
+      "entry": "dnd-2024:rule:truesight"
     },
     "senses.tremorsense": {
       "label": {
         "en": "Tremorsense (ft.)",
         "de": "Erschütterungssinn (Fuß)"
-      }
+      },
+      "entry": "dnd-2024:rule:tremorsense"
     },
     "resistance.acid": {
       "label": {
         "en": "Resistance to Acid",
         "de": "Resistenz gegen Säure"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.bludgeoning": {
       "label": {
         "en": "Resistance to Bludgeoning",
         "de": "Resistenz gegen Wucht"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.cold": {
       "label": {
         "en": "Resistance to Cold",
         "de": "Resistenz gegen Kälte"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.fire": {
       "label": {
         "en": "Resistance to Fire",
         "de": "Resistenz gegen Feuer"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.force": {
       "label": {
         "en": "Resistance to Force",
         "de": "Resistenz gegen Energie"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.lightning": {
       "label": {
         "en": "Resistance to Lightning",
         "de": "Resistenz gegen Blitz"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.necrotic": {
       "label": {
         "en": "Resistance to Necrotic",
         "de": "Resistenz gegen Nekrotisch"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.piercing": {
       "label": {
         "en": "Resistance to Piercing",
         "de": "Resistenz gegen Stich"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.poison": {
       "label": {
         "en": "Resistance to Poison",
         "de": "Resistenz gegen Gift"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.psychic": {
       "label": {
         "en": "Resistance to Psychic",
         "de": "Resistenz gegen Psychisch"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.radiant": {
       "label": {
         "en": "Resistance to Radiant",
         "de": "Resistenz gegen Gleißend"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.slashing": {
       "label": {
         "en": "Resistance to Slashing",
         "de": "Resistenz gegen Hieb"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
     },
     "resistance.thunder": {
       "label": {
         "en": "Resistance to Thunder",
         "de": "Resistenz gegen Schall"
-      }
+      },
+      "entry": "dnd-2024:rule:resistance"
+    },
+    "immunity.acid": {
+      "label": {
+        "en": "Immunity to Acid",
+        "de": "Immunität gegen Säure"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.bludgeoning": {
+      "label": {
+        "en": "Immunity to Bludgeoning",
+        "de": "Immunität gegen Wucht"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.cold": {
+      "label": {
+        "en": "Immunity to Cold",
+        "de": "Immunität gegen Kälte"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.fire": {
+      "label": {
+        "en": "Immunity to Fire",
+        "de": "Immunität gegen Feuer"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.force": {
+      "label": {
+        "en": "Immunity to Force",
+        "de": "Immunität gegen Energie"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.lightning": {
+      "label": {
+        "en": "Immunity to Lightning",
+        "de": "Immunität gegen Blitz"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.necrotic": {
+      "label": {
+        "en": "Immunity to Necrotic",
+        "de": "Immunität gegen Nekrotisch"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.piercing": {
+      "label": {
+        "en": "Immunity to Piercing",
+        "de": "Immunität gegen Stich"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.poison": {
+      "label": {
+        "en": "Immunity to Poison",
+        "de": "Immunität gegen Gift"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.psychic": {
+      "label": {
+        "en": "Immunity to Psychic",
+        "de": "Immunität gegen Psychisch"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.radiant": {
+      "label": {
+        "en": "Immunity to Radiant",
+        "de": "Immunität gegen Gleißend"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.slashing": {
+      "label": {
+        "en": "Immunity to Slashing",
+        "de": "Immunität gegen Hieb"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "immunity.thunder": {
+      "label": {
+        "en": "Immunity to Thunder",
+        "de": "Immunität gegen Schall"
+      },
+      "entry": "dnd-2024:rule:immunity"
+    },
+    "conditionImmunity.blinded": {
+      "label": {
+        "en": "Immunity to Blinded",
+        "de": "Immunität gegen Blind"
+      },
+      "entry": "dnd-2024:rule:blinded"
+    },
+    "conditionImmunity.charmed": {
+      "label": {
+        "en": "Immunity to Charmed",
+        "de": "Immunität gegen Bezaubert"
+      },
+      "entry": "dnd-2024:rule:charmed"
+    },
+    "conditionImmunity.deafened": {
+      "label": {
+        "en": "Immunity to Deafened",
+        "de": "Immunität gegen Taub"
+      },
+      "entry": "dnd-2024:rule:deafened"
+    },
+    "conditionImmunity.exhaustion": {
+      "label": {
+        "en": "Immunity to Exhaustion",
+        "de": "Immunität gegen Erschöpfung"
+      },
+      "entry": "dnd-2024:rule:exhaustion"
+    },
+    "conditionImmunity.frightened": {
+      "label": {
+        "en": "Immunity to Frightened",
+        "de": "Immunität gegen Verängstigt"
+      },
+      "entry": "dnd-2024:rule:frightened"
+    },
+    "conditionImmunity.grappled": {
+      "label": {
+        "en": "Immunity to Grappled",
+        "de": "Immunität gegen Gepackt"
+      },
+      "entry": "dnd-2024:rule:grappled"
+    },
+    "conditionImmunity.incapacitated": {
+      "label": {
+        "en": "Immunity to Incapacitated",
+        "de": "Immunität gegen Kampfunfähig"
+      },
+      "entry": "dnd-2024:rule:incapacitated"
+    },
+    "conditionImmunity.invisible": {
+      "label": {
+        "en": "Immunity to Invisible",
+        "de": "Immunität gegen Unsichtbar"
+      },
+      "entry": "dnd-2024:rule:invisible"
+    },
+    "conditionImmunity.paralyzed": {
+      "label": {
+        "en": "Immunity to Paralyzed",
+        "de": "Immunität gegen Gelähmt"
+      },
+      "entry": "dnd-2024:rule:paralyzed"
+    },
+    "conditionImmunity.petrified": {
+      "label": {
+        "en": "Immunity to Petrified",
+        "de": "Immunität gegen Versteinert"
+      },
+      "entry": "dnd-2024:rule:petrified"
+    },
+    "conditionImmunity.poisoned": {
+      "label": {
+        "en": "Immunity to Poisoned",
+        "de": "Immunität gegen Vergiftet"
+      },
+      "entry": "dnd-2024:rule:poisoned"
+    },
+    "conditionImmunity.prone": {
+      "label": {
+        "en": "Immunity to Prone",
+        "de": "Immunität gegen Liegend"
+      },
+      "entry": "dnd-2024:rule:prone"
+    },
+    "conditionImmunity.restrained": {
+      "label": {
+        "en": "Immunity to Restrained",
+        "de": "Immunität gegen Festgesetzt"
+      },
+      "entry": "dnd-2024:rule:restrained"
+    },
+    "conditionImmunity.stunned": {
+      "label": {
+        "en": "Immunity to Stunned",
+        "de": "Immunität gegen Betäubt"
+      },
+      "entry": "dnd-2024:rule:stunned"
+    },
+    "conditionImmunity.unconscious": {
+      "label": {
+        "en": "Immunity to Unconscious",
+        "de": "Immunität gegen Bewusstlos"
+      },
+      "entry": "dnd-2024:rule:unconscious"
     },
     "rage": {
       "label": {
@@ -3562,6 +3855,256 @@
           "score": "abilities.cha.score",
           "modifier": "abilities.cha.mod",
           "save": "abilities.cha.save"
+        }
+      ]
+    },
+    "armor": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        },
+        { "id": "baseArmorClass", "label": { "en": "Armor class", "de": "Rüstungsklasse" }, "path": "baseArmorClass" },
+        {
+          "id": "armorClassBonus",
+          "label": { "en": "Armor class", "de": "Rüstungsklasse" },
+          "path": "armorClassBonus",
+          "format": "signed"
+        },
+        { "id": "strength", "label": { "en": "Strength", "de": "Stärke" }, "path": "strength" }
+      ],
+      "badges": [
+        {
+          "id": "stealthDisadvantage",
+          "label": { "en": "Disadvantage on Stealth", "de": "Nachteil bei Heimlichkeit" },
+          "path": "stealthDisadvantage"
+        }
+      ],
+      "groups": [
+        { "id": "light", "label": { "en": "Light armor", "de": "Leichte Rüstung" }, "tags": ["light"] },
+        { "id": "medium", "label": { "en": "Medium armor", "de": "Mittelschwere Rüstung" }, "tags": ["medium"] },
+        { "id": "heavy", "label": { "en": "Heavy armor", "de": "Schwere Rüstung" }, "tags": ["heavy"] },
+        { "id": "shield", "label": { "en": "Shield", "de": "Schild" }, "tags": ["shield"] }
+      ]
+    },
+    "weapon": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        },
+        {
+          "id": "properties",
+          "label": { "en": "Properties", "de": "Eigenschaften" },
+          "path": "display.properties",
+          "format": "flags",
+          "flags": [
+            { "key": "ammunition", "label": { "en": "Ammunition", "de": "Geschosse" } },
+            { "key": "finesse", "label": { "en": "Finesse", "de": "Finesse" } },
+            { "key": "heavy", "label": { "en": "Heavy", "de": "Schwer" } },
+            { "key": "light", "label": { "en": "Light", "de": "Leicht" } },
+            { "key": "loading", "label": { "en": "Loading", "de": "Laden" } },
+            { "key": "reach", "label": { "en": "Reach", "de": "Weitreichend" } },
+            { "key": "thrown", "label": { "en": "Thrown", "de": "Wurfwaffe" } },
+            { "key": "two-handed", "label": { "en": "Two-Handed", "de": "Zweihändig" } },
+            { "key": "versatile", "label": { "en": "Versatile", "de": "Vielseitig" } }
+          ]
+        },
+        {
+          "id": "normalRange",
+          "label": { "en": "Normal range (ft.)", "de": "Grundreichweite (Fuß)" },
+          "path": "range.normal"
+        },
+        {
+          "id": "longRange",
+          "label": { "en": "Long range (ft.)", "de": "Maximalreichweite (Fuß)" },
+          "path": "range.long"
+        },
+        {
+          "id": "versatileDice",
+          "label": { "en": "Two-handed damage", "de": "Schaden zweihändig" },
+          "path": "display.versatileDice",
+          "format": "flags",
+          "flags": [
+            { "key": "1d8", "label": { "en": "1d8", "de": "1W8" } },
+            { "key": "1d10", "label": { "en": "1d10", "de": "1W10" } }
+          ]
+        },
+        {
+          "id": "mastery",
+          "label": { "en": "Mastery", "de": "Beherrschung" },
+          "path": "display.mastery",
+          "format": "flags",
+          "flags": [
+            { "key": "cleave", "label": { "en": "Cleave", "de": "Spalten" } },
+            { "key": "graze", "label": { "en": "Graze", "de": "Streifen" } },
+            { "key": "nick", "label": { "en": "Nick", "de": "Einkerben" } },
+            { "key": "push", "label": { "en": "Push", "de": "Stoßen" } },
+            { "key": "sap", "label": { "en": "Sap", "de": "Auslaugen" } },
+            { "key": "slow", "label": { "en": "Slow", "de": "Verlangsamen" } },
+            { "key": "topple", "label": { "en": "Topple", "de": "Umstoßen" } },
+            { "key": "vex", "label": { "en": "Vex", "de": "Plagen" } }
+          ]
+        }
+      ],
+      "groups": [
+        { "id": "simple", "label": { "en": "Simple weapon", "de": "Einfache Waffe" }, "tags": ["simple"] },
+        { "id": "martial", "label": { "en": "Martial weapon", "de": "Kriegswaffe" }, "tags": ["martial"] }
+      ]
+    },
+    "item": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        }
+      ],
+      "groups": [
+        { "id": "ammunition", "label": { "en": "Ammunition", "de": "Munition" }, "tags": ["ammunition"] },
+        { "id": "gear", "label": { "en": "Adventuring gear", "de": "Abenteuerausrüstung" }, "tags": ["gear"] }
+      ]
+    },
+    "tool": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "artisan-tools",
+          "label": { "en": "Artisan's tools", "de": "Handwerkszeug" },
+          "tags": ["artisan-tools"]
+        },
+        {
+          "id": "musical-instrument",
+          "label": { "en": "Musical instrument", "de": "Musikinstrument" },
+          "tags": ["musical-instrument"]
+        },
+        { "id": "gaming-set", "label": { "en": "Gaming set", "de": "Spielset" }, "tags": ["gaming-set"] },
+        { "id": "other-tools", "label": { "en": "Other tool", "de": "Anderes Werkzeug" }, "tags": ["other-tools"] }
+      ]
+    },
+    "magic-item": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        },
+        {
+          "id": "rarities",
+          "label": { "en": "Rarity", "de": "Seltenheit" },
+          "path": "display.rarities",
+          "format": "flags",
+          "flags": [
+            { "key": "common", "label": { "en": "Common", "de": "Gewöhnlich" } },
+            { "key": "uncommon", "label": { "en": "Uncommon", "de": "Ungewöhnlich" } },
+            { "key": "rare", "label": { "en": "Rare", "de": "Selten" } },
+            { "key": "very-rare", "label": { "en": "Very Rare", "de": "Sehr selten" } },
+            { "key": "legendary", "label": { "en": "Legendary", "de": "Legendär" } },
+            { "key": "artifact", "label": { "en": "Artifact", "de": "Artefakt" } },
+            { "key": "rarity-varies", "label": { "en": "Rarity varies", "de": "Seltenheit variiert" } }
+          ],
+          "listOnly": true
+        },
+        {
+          "id": "attunementBy",
+          "label": { "en": "Attunement by", "de": "Einstimmung durch" },
+          "path": "attunementBy",
+          "format": "flags",
+          "flags": [
+            { "key": "dnd-2024:class:barbarian", "label": { "en": "Barbarian", "de": "Barbar" } },
+            { "key": "dnd-2024:class:bard", "label": { "en": "Bard", "de": "Barde" } },
+            { "key": "dnd-2024:class:cleric", "label": { "en": "Cleric", "de": "Kleriker" } },
+            { "key": "dnd-2024:class:druid", "label": { "en": "Druid", "de": "Druide" } },
+            { "key": "dnd-2024:class:fighter", "label": { "en": "Fighter", "de": "Kämpfer" } },
+            { "key": "dnd-2024:class:monk", "label": { "en": "Monk", "de": "Mönch" } },
+            { "key": "dnd-2024:class:paladin", "label": { "en": "Paladin", "de": "Paladin" } },
+            { "key": "dnd-2024:class:ranger", "label": { "en": "Ranger", "de": "Waldläufer" } },
+            { "key": "dnd-2024:class:rogue", "label": { "en": "Rogue", "de": "Schurke" } },
+            { "key": "dnd-2024:class:sorcerer", "label": { "en": "Sorcerer", "de": "Zauberer" } },
+            { "key": "dnd-2024:class:warlock", "label": { "en": "Warlock", "de": "Hexenmeister" } },
+            { "key": "dnd-2024:class:wizard", "label": { "en": "Wizard", "de": "Magier" } },
+            { "key": "spellcaster", "label": { "en": "Spellcaster", "de": "Zauberwirker" } },
+            { "key": "dnd-2024:species:dwarf", "label": { "en": "Dwarf", "de": "Zwerg" } },
+            {
+              "key": "dnd-2024:magic-item:belt-of-dwarvenkind",
+              "label": {
+                "en": "Creature attuned to a Belt of Dwarvenkind",
+                "de": "Wesen, das auf einen Zwergischen Gürtel eingestimmt ist"
+              }
+            }
+          ],
+          "listOnly": true
+        }
+      ],
+      "badges": [
+        {
+          "id": "attunement",
+          "label": { "en": "Requires attunement", "de": "Erfordert Einstimmung" },
+          "path": "attunement",
+          "listOnly": true
+        }
+      ],
+      "groups": [
+        { "id": "armor", "label": { "en": "Armor", "de": "Rüstung" }, "tags": ["armor"] },
+        { "id": "potion", "label": { "en": "Potion", "de": "Trank" }, "tags": ["potion"] },
+        { "id": "ring", "label": { "en": "Ring", "de": "Ring" }, "tags": ["ring"] },
+        { "id": "rod", "label": { "en": "Rod", "de": "Zepter" }, "tags": ["rod"] },
+        { "id": "scroll", "label": { "en": "Scroll", "de": "Schriftrolle" }, "tags": ["scroll"] },
+        { "id": "staff", "label": { "en": "Staff", "de": "Stab" }, "tags": ["staff"] },
+        { "id": "wand", "label": { "en": "Wand", "de": "Zauberstab" }, "tags": ["wand"] },
+        { "id": "weapon", "label": { "en": "Weapon", "de": "Waffe" }, "tags": ["weapon"] },
+        {
+          "id": "wondrous-item",
+          "label": { "en": "Wondrous item", "de": "Wundersamer Gegenstand" },
+          "tags": ["wondrous-item"]
         }
       ]
     }

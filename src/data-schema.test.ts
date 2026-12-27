@@ -44,6 +44,12 @@ const rollData = (data: object) =>
   });
 
 const invalid: [name: string, entry: Entry, path: string][] = [
+  [
+    'advantage on a whole ability check',
+    entry('feature', { valueRules: [{ kind: 'advantage', targets: ['check.str'] }] }),
+    '/data/valueRules/0/targets/0',
+  ],
+  ['advantage without targets', entry('feature', { valueRules: [{ kind: 'advantage' }] }), '/data/valueRules/0'],
   ['a class without a hit die', entry('class', { savingThrows: ['str'] }), '/data'],
   ['a class without data', entry('class'), ''],
   ['an action without a text', entry('feature', { actions: [{ id: 'use' }] }), '/data/actions/0'],
@@ -83,6 +89,17 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ['a range without a long range', entry('weapon', { range: { normal: 20 } }), '/data/range'],
   ['weapon properties that are no list', entry('weapon', { properties: 'light' }), '/data/properties'],
   ['properties of a magic item that are no list', entry('magic-item', { properties: 'light' }), '/data/properties'],
+  ['a price that is a text', entry('item', { cost: '1 GP' }), '/data/cost'],
+  ['an attunement that is a text', entry('magic-item', { attunement: 'yes' }), '/data/attunement'],
+  ['a prerequisite of attunement that is a number', entry('magic-item', { attunementBy: 1 }), '/data/attunementBy'],
+  [
+    'a prerequisite of attunement that is not true',
+    entry('magic-item', { attunementBy: { spellcaster: false } }),
+    '/data/attunementBy/spellcaster',
+  ],
+  ['a prerequisite of attunement without a key', entry('magic-item', { attunementBy: {} }), '/data/attunementBy'],
+  ['properties to show that are a list', entry('weapon', { display: { properties: ['light'] } }), '/data/display/properties'],
+  ['a rarity to show that is not true', entry('magic-item', { display: { rarities: { rare: 1 } } }), '/data/display/rarities/rare'],
   ['a spell level above 9', entry('spell', { level: 10 }), '/data/level'],
   ['a component that is a text', entry('spell', { components: { verbal: 'yes' } }), '/data/components/verbal'],
   ['a monster without XP and challenge rating', entry('monster', { ac: 12 }), '/data'],
@@ -283,6 +300,13 @@ const valid: [name: string, entry: Entry][] = [
     'a change of a list that a feature allows',
     entry('feature', { listChanges: [{ list: 'glassmage-prepared-spells', change: 'short-rest', changeCount: 1 }] }),
   ],
+  ['a prerequisite of attunement as a text', entry('magic-item', { attunement: true, attunementBy: 'a glazier' })],
+  [
+    'a prerequisite of attunement as keys',
+    entry('magic-item', { attunement: true, attunementBy: { spellcaster: true, 'dnd-2024:class:glazier': true } }),
+  ],
+  ['a property and a mastery to show as texts', entry('weapon', { display: { properties: 'Glass', mastery: 'Glaze' } })],
+  ['rarities to show as flags', entry('magic-item', { display: { rarities: { rare: true } } })],
   [
     'a longer reach and a part of an action',
     entry('feature', {

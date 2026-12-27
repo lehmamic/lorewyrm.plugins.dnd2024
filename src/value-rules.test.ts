@@ -468,3 +468,115 @@ describe('a rule that cannot be read', () => {
     expect([values['skill.stealth'], values['skill.history']]).toEqual([0, 2]);
   });
 });
+
+describe('permanent advantage', () => {
+  const barbarian = (level: number): Built => ({ classId: 'barbarian', level });
+  const champion = (level: number): Built => ({ classId: 'fighter', level, owned: ['subclass:champion'] });
+  const gnome: Built = { classId: 'fighter', species: 'species:gnome' };
+
+  const favored = ({ draft, host }: ReturnType<typeof play>, options: Record<string, string> = {}) =>
+    describeRolls({ character: draft, options }, host)
+      .filter((roll) => roll.circumstance?.tone === 'favorable')
+      .map((roll) => roll.id);
+
+  it.each([
+    { name: 'Danger Sense', character: barbarian, level: 2, ids: ['save-dex'] },
+    { name: 'Feral Instinct', character: barbarian, level: 7, ids: ['initiative'] },
+    { name: 'Remarkable Athlete', character: champion, level: 3, ids: ['initiative', 'skill-athletics'] },
+  ])('comes with $name at level $level', ({ name, character, level, ids }) => {
+    const before = play(character(level - 1));
+    const after = play(character(level));
+
+    for (const rollId of ids) {
+      expect(before.roll(rollId).dice).toMatch(/^1d20/);
+      expect(after.roll(rollId).dice).toMatch(/^2d20kh1/);
+      expect(after.roll(rollId).circumstance).toEqual({
+        tone: 'favorable',
+        label: 'Advantage',
+        short: 'A',
+        reason: name,
+      });
+    }
+    expect(favored(after)).toEqual(expect.arrayContaining(ids));
+  });
+
+  it('comes with Gnomish Cunning on three saving throws', () => {
+    expect(favored(play(gnome))).toEqual(['save-int', 'save-wis', 'save-cha']);
+  });
+
+  it('says it in German', () => {
+    const { draft } = play(barbarian(7));
+    const [initiative] = describeRolls({ character: draft }, testHost({ locale: 'de' }));
+
+    expect(initiative!.circumstance).toEqual({
+      tone: 'favorable',
+      label: 'Vorteil',
+      short: 'V',
+      reason: 'Wilder Instinkt',
+    });
+  });
+
+  it('cancels out with untrained armor', () => {
+    const { draft, host, roll } = play({ classId: 'barbarian', level: 7, wear: ['chain-mail'] });
+    const save: Roll = { id: 'save-dex', type: 'save', stat: 'dex' };
+
+    for (const rollId of ['initiative', 'save-dex']) {
+      expect(roll(rollId).dice).toMatch(/^1d20/);
+      expect(roll(rollId)).not.toHaveProperty('circumstance');
+    }
+    expect(resolveRoll({ roll: save, character: draft }, host).dice).toHaveLength(1);
+  });
+
+  it.each<{ name: string; roll: Roll }>([
+    { name: 'a saving throw', roll: { id: 'save-dex', type: 'save', stat: 'dex' } },
+    { name: 'initiative', roll: { id: 'initiative', type: 'check', stat: 'dex' } },
+    { name: 'a skill check', roll: { id: 'climb', type: 'check', stat: 'str', skill: skill('athletics') } },
+  ])('counts when $name is rolled', ({ roll }) => {
+    const { draft, host } = play({
+      classId: 'barbarian',
+      level: 7,
+      owned: ['feature:champion-remarkable-athlete'],
+    });
+    const diceOf = (advantage?: string) =>
+      resolveRoll({ roll, character: draft, ...(advantage ? { options: { advantage } } : {}) }, host).dice.length;
+
+    expect([diceOf(), diceOf('advantage'), diceOf('disadvantage')]).toEqual([2, 2, 1]);
+  });
+
+  it('is no longer marked with a disadvantage of the player', () => {
+    const built = play(barbarian(7));
+    const rolls = describeRolls({ character: built.draft, options: { advantage: 'disadvantage' } }, built.host);
+    const initiative = rolls.find((roll) => roll.id === 'initiative')!;
+
+    expect(initiative.dice).toMatch(/^1d20/);
+    expect(initiative).not.toHaveProperty('circumstance');
+    expect(favored(built, { advantage: 'advantage' })).toContain('initiative');
+  });
+
+  const eye = (targets: string[], rest: object = {}) =>
+    invented('eye', { valueRules: [{ kind: 'advantage', targets, ...rest }] });
+  const watcher = (entry: Entry, more: Partial<Built> = {}) =>
+    play({ classId: 'fighter', owned: ['feature:glass-eye'], extra: [entry], ...more });
+
+  it.each(['perception', 'investigation', 'insight'])('adds 5 to passive %s', (slug) => {
+    const plain = watcher(eye(['initiative']));
+    const sharp = watcher(eye([`skill.${slug}`]));
+
+    expect(sharp.values[`passive.${slug}`]).toBe(plain.values[`passive.${slug}`]! + 5);
+  });
+
+  it('holds only from its level and with its option', () => {
+    const entry: Entry = {
+      ...eye(['save.con'], { from: 3, option: { choice: 'gift', option: 'glass' } }),
+      choices: [{ id: 'gift', type: 'pick', count: 1, options: [{ id: 'glass' }, { id: 'sand' }] }],
+    };
+    const diceOf = (level: number, option: string) =>
+      watcher(entry, { level, choices: picked('glass-eye#gift', option) }).roll('save-con').dice!.split('+')[0];
+
+    expect([diceOf(2, 'glass'), diceOf(3, 'sand'), diceOf(3, 'glass')]).toEqual(['1d20', '1d20', '2d20kh1']);
+  });
+
+  it('ignores a rule with a target it does not know', () => {
+    expect(favored(watcher(eye(['initiative', 'skill.glass-blowing'])))).toEqual([]);
+  });
+});

@@ -7,7 +7,7 @@ A player sees at the top of every tab who the character is, the rests, the most 
 - `header-arrangement` places character, rests, values, defenses with conditions, and hit points at each width.
 - `header-zero` replaces the hit points with the death saving throws at 0.
 - `header-conditions` shows the conditions below the defenses.
-- `header-no-defenses` leaves the defenses out of a character without a resistance.
+- `header-no-defenses` leaves the defenses out of a character without a resistance or immunity.
 - `header-armor` shows the armor hints with the values only when they apply.
 
 ## How to get to it (user POV)
@@ -104,4 +104,5 @@ shot heavy-armor features
 
 - `play` replaces the used resources and the conditions. It needs a finished character.
 - The sheet as text does not list conditions. Only the pictures show them.
+- Immunities are in [Senses, proficiencies and defenses](senses-and-defenses.md).
 - Not driven: the override of a value, the toggle of Heroic Inspiration, the hit dice and the rests.

@@ -84,6 +84,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -283,6 +286,9 @@
       ],
       "entries": [
         {
+          "id": "dnd-2024:language:common"
+        },
+        {
           "id": "dnd-2024:class:fighter"
         },
         {
@@ -429,6 +435,9 @@
         "hitDice": {
           "max": 5,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -653,6 +662,9 @@
       ],
       "entries": [
         {
+          "id": "dnd-2024:language:common"
+        },
+        {
           "id": "dnd-2024:class:fighter"
         },
         {
@@ -816,6 +828,9 @@
         "hitDice": {
           "max": 20,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -1054,6 +1069,9 @@
       ],
       "entries": [
         {
+          "id": "dnd-2024:language:common"
+        },
+        {
           "id": "dnd-2024:class:fighter"
         },
         {
@@ -1246,6 +1264,9 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -1449,6 +1470,9 @@
       ],
       "entries": [
         {
+          "id": "dnd-2024:language:common"
+        },
+        {
           "id": "dnd-2024:class:wizard"
         },
         {
@@ -1589,6 +1613,9 @@
         "hitDice": {
           "max": 9,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -1808,6 +1835,9 @@
       ],
       "entries": [
         {
+          "id": "dnd-2024:language:common"
+        },
+        {
           "id": "dnd-2024:class:wizard"
         },
         {
@@ -1959,6 +1989,9 @@
         "hitDice": {
           "max": 4,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -2166,6 +2199,9 @@
       ],
       "entries": [
         {
+          "id": "dnd-2024:language:common"
+        },
+        {
           "id": "dnd-2024:class:wizard"
         },
         {
@@ -2263,6 +2299,59 @@
       "outcome": "success",
       "details": {
         "natural": 14
+      }
+    }
+  },
+  {
+    "name": "initiative with Feral Instinct rolls with advantage",
+    "operation": "resolveRoll",
+    "seed": 3,
+    "input": {
+      "roll": {
+        "id": "initiative",
+        "type": "check",
+        "stat": "dex"
+      },
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 7,
+        "values": {
+          "str": 16,
+          "dex": 14,
+          "con": 14,
+          "int": 8,
+          "wis": 10,
+          "cha": 10
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:barbarian"
+          }
+        ]
+      },
+      "options": {
+        "advantage": "none"
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 18,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 3,
+          "kept": false
+        },
+        {
+          "sides": 20,
+          "value": 16,
+          "kept": true
+        }
+      ],
+      "outcome": null,
+      "details": {
+        "natural": 16
       }
     }
   },
@@ -2812,6 +2901,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -3027,6 +3119,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:wizard"
         },
@@ -3408,6 +3503,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -3615,6 +3713,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:fighter"
         },
@@ -3834,6 +3935,9 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -4071,6 +4175,9 @@
       ],
       "entries": [
         {
+          "id": "dnd-2024:language:common"
+        },
+        {
           "id": "dnd-2024:class:wizard"
         },
         {
@@ -4255,6 +4362,9 @@
         "hitDice": {
           "max": 8,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -4488,6 +4598,9 @@
       ],
       "entries": [
         {
+          "id": "dnd-2024:language:common"
+        },
+        {
           "id": "dnd-2024:class:fighter"
         },
         {
@@ -4713,6 +4826,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -4920,6 +5036,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:fighter"
         },
@@ -8555,6 +8674,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -8753,6 +8875,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:fighter"
         },
@@ -8935,6 +9060,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -9133,6 +9261,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:fighter"
         },
@@ -9319,6 +9450,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -9517,6 +9651,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:fighter"
         },
@@ -9710,6 +9847,9 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -9938,6 +10078,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:fighter"
         },
@@ -11153,6 +11296,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -11352,6 +11498,9 @@
       ],
       "entries": [
         {
+          "id": "dnd-2024:language:common"
+        },
+        {
           "id": "dnd-2024:class:fighter"
         },
         {
@@ -11510,6 +11659,9 @@
         "hitDice": {
           "max": 3,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -11733,6 +11885,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:fighter"
         },
@@ -12893,6 +13048,7 @@
       "resources": {
         "hitPoints": { "max": 25, "recharge": "long-rest" },
         "hitDice": { "max": 3, "recharge": "long-rest" },
+        "attunement": { "max": 3 },
         "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
         "deathSaves.failures": { "max": 3, "recharge": "short-rest" },
         "secondWind": {
@@ -13106,6 +13262,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         { "id": "dnd-2024:class:fighter" },
         { "id": "dnd-2024:species:human" },
         { "id": "dnd-2024:proficiency:save-str", "roles": ["proficiency"] },
@@ -13217,6 +13376,7 @@
       "resources": {
         "hitPoints": { "max": 9, "recharge": "long-rest" },
         "hitDice": { "max": 1, "recharge": "long-rest" },
+        "attunement": { "max": 3 },
         "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
         "deathSaves.failures": { "max": 3, "recharge": "short-rest" },
         "spellSlots.level1": { "max": 2, "recharge": "long-rest" }
@@ -13395,6 +13555,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         { "id": "dnd-2024:class:cleric" },
         { "id": "dnd-2024:species:halfling" },
         { "id": "dnd-2024:proficiency:save-wis", "roles": ["proficiency"] },
@@ -13532,6 +13695,9 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -13737,6 +13903,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:monk"
         },
@@ -13878,6 +14047,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -14082,6 +14254,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:monk"
         },
@@ -15771,6 +15946,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -15995,6 +16173,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:fighter"
         },
@@ -17393,6 +17574,9 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "attunement": {
+          "max": 3
+        },
         "deathSaves.successes": {
           "max": 3,
           "recharge": "short-rest"
@@ -17643,6 +17827,9 @@
       ],
       "entries": [
         {
+          "id": "dnd-2024:language:common"
+        },
+        {
           "id": "dnd-2024:class:druid"
         },
         {
@@ -17854,6 +18041,9 @@
         "hitDice": {
           "max": 6,
           "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
         },
         "deathSaves.successes": {
           "max": 3,
@@ -18109,6 +18299,9 @@
         }
       ],
       "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
         {
           "id": "dnd-2024:class:ranger"
         },
@@ -18647,6 +18840,562 @@
     ]
   },
   {
+    "name": "inventory: two equal armors and weapons, an attuned item, a locked item and an own item",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 1,
+      "values": {
+        "str": 16,
+        "dex": 12,
+        "con": 14,
+        "int": 10,
+        "wis": 12,
+        "cha": 8
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        }
+      ],
+      "play": {
+        "inventory": {
+          "leather-1": {
+            "entry": "dnd-2024:armor:leather",
+            "quantity": 1,
+            "equipped": true
+          },
+          "leather-2": {
+            "entry": "dnd-2024:armor:leather",
+            "quantity": 1,
+            "equipped": false
+          },
+          "dagger-1": {
+            "entry": "dnd-2024:weapon:dagger",
+            "quantity": 1,
+            "equipped": true
+          },
+          "dagger-2": {
+            "entry": "dnd-2024:weapon:dagger",
+            "quantity": 1,
+            "equipped": true
+          },
+          "cloak": {
+            "entry": "dnd-2024:magic-item:cloak-of-protection",
+            "quantity": 1,
+            "equipped": false,
+            "states": {
+              "attuned": true
+            }
+          },
+          "thrower": {
+            "entry": "dnd-2024:magic-item:dwarven-thrower",
+            "quantity": 1,
+            "equipped": false
+          },
+          "coin": {
+            "name": "Lucky coin",
+            "quantity": 1
+          }
+        }
+      }
+    },
+    "expected": {
+      "values": {
+        "str": 16,
+        "strModifier": 3,
+        "dex": 12,
+        "dexModifier": 1,
+        "con": 14,
+        "conModifier": 2,
+        "int": 10,
+        "intModifier": 0,
+        "wis": 12,
+        "wisModifier": 1,
+        "cha": 8,
+        "chaModifier": -1,
+        "proficiencyBonus": 2,
+        "armorClass": 12,
+        "initiative": 1,
+        "save.str": 5,
+        "save.dex": 1,
+        "save.con": 4,
+        "save.int": 0,
+        "save.wis": 1,
+        "save.cha": -1,
+        "skill.acrobatics": 1,
+        "skill.animalHandling": 1,
+        "skill.arcana": 0,
+        "skill.athletics": 3,
+        "skill.deception": -1,
+        "skill.history": 0,
+        "skill.insight": 1,
+        "skill.intimidation": -1,
+        "skill.investigation": 0,
+        "skill.medicine": 1,
+        "skill.nature": 0,
+        "skill.perception": 1,
+        "skill.performance": -1,
+        "skill.persuasion": -1,
+        "skill.religion": 0,
+        "skill.sleightOfHand": 1,
+        "skill.stealth": 1,
+        "skill.survival": 1,
+        "weaponMasteries": 3,
+        "passive.perception": 11,
+        "passive.investigation": 10,
+        "passive.insight": 11,
+        "hitDie.sides": 10,
+        "experience.current": 0,
+        "experience.next": 300
+      },
+      "texts": {
+        "hitDice": {
+          "en": "1d10",
+          "de": "1W10"
+        }
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 12,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
+        },
+        "attunement": {
+          "max": 3
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "secondWind": {
+          "max": 2,
+          "recharges": [
+            {
+              "rest": "short-rest",
+              "amount": 1
+            },
+            {
+              "rest": "long-rest",
+              "amount": "all"
+            }
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "dagger",
+          "label": {
+            "en": "Dagger",
+            "de": "Dolch"
+          },
+          "group": "action",
+          "rolls": [
+            "dagger-attack"
+          ],
+          "entry": "dnd-2024:weapon:dagger",
+          "range": {
+            "en": "5 ft. or 20/60 ft.",
+            "de": "5 Fuß oder 20/60 Fuß"
+          },
+          "properties": {
+            "en": "Finesse, Light, Thrown",
+            "de": "Finesse, Leicht, Wurfwaffe"
+          }
+        },
+        {
+          "id": "unarmed-strike-strike",
+          "label": {
+            "en": "Unarmed Strike",
+            "de": "Waffenloser Angriff"
+          },
+          "group": "action",
+          "range": {
+            "en": "5 ft.",
+            "de": "5 Fuß"
+          },
+          "marks": [
+            {
+              "label": {
+                "en": "Grapple",
+                "de": "Packen"
+              },
+              "description": {
+                "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice) or is Grappled. You need a free hand. The same DC applies to escape attempts.",
+                "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder es wird gepackt. Du brauchst eine freie Hand. Der SG gilt auch für Befreiungsversuche."
+              }
+            },
+            {
+              "label": {
+                "en": "Shove",
+                "de": "Stoßen"
+              },
+              "description": {
+                "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice), or you push it 5 ft. away or knock it Prone.",
+                "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder du stößt es 5 Fuß weit weg oder stößt es um, sodass es liegt."
+              }
+            }
+          ],
+          "description": {
+            "en": "Melee attack with your body against a target within 5 ft. On a hit, it deals Bludgeoning damage equal to 1 plus your Strength modifier.",
+            "de": "Nahkampfangriff mit deinem Körper gegen ein Ziel im Abstand von bis zu 5 Fuß. Bei einem Treffer bewirkt er Wuchtschaden in Höhe von 1 plus deinem Stärkemodifikator."
+          },
+          "rolls": [
+            "unarmed-strike",
+            "unarmed-strike-save"
+          ],
+          "entry": "dnd-2024:rule:unarmed-strike"
+        },
+        {
+          "id": "fighter-second-wind-second-wind",
+          "label": {
+            "en": "Second Wind",
+            "de": "Durchschnaufen"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
+            "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
+          },
+          "resource": "secondWind",
+          "entry": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "attack",
+          "label": {
+            "en": "Attack",
+            "de": "Angriff"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make one attack roll with a weapon or an Unarmed Strike. With each attack, you can equip or unequip one weapon.",
+            "de": "Führe einen Angriffswurf mit einer Waffe oder einem waffenlosen Angriff aus. Bei jedem Angriff kannst du eine Waffe an- oder ablegen."
+          },
+          "entry": "dnd-2024:rule:attack",
+          "general": true
+        },
+        {
+          "id": "attack-light-attack",
+          "label": {
+            "en": "Extra Attack (Light)",
+            "de": "Zusätzlicher Angriff (Leicht)"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "After you attack with a Light weapon as part of the Attack action, make one extra attack later on the same turn with a different Light weapon. Its damage doesn’t include your ability modifier unless that modifier is negative.",
+            "de": "Nachdem du bei der Angriffsaktion mit einer leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit einer anderen leichten Waffe aus. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
+          },
+          "entry": "dnd-2024:rule:attack",
+          "general": true
+        },
+        {
+          "id": "dash",
+          "label": {
+            "en": "Dash",
+            "de": "Spurt"
+          },
+          "group": "action",
+          "description": {
+            "en": "You gain extra movement for this turn equal to your Speed.",
+            "de": "Du erhältst für diesen Zug zusätzliche Bewegung in Höhe deiner Bewegungsrate."
+          },
+          "entry": "dnd-2024:rule:dash",
+          "general": true
+        },
+        {
+          "id": "disengage",
+          "label": {
+            "en": "Disengage",
+            "de": "Rückzug"
+          },
+          "group": "action",
+          "description": {
+            "en": "Your movement doesn’t provoke Opportunity Attacks for the rest of this turn.",
+            "de": "Deine Bewegung provoziert in diesem Zug keine Gelegenheitsangriffe."
+          },
+          "entry": "dnd-2024:rule:disengage",
+          "general": true
+        },
+        {
+          "id": "dodge",
+          "label": {
+            "en": "Dodge",
+            "de": "Ausweichen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Until the start of your next turn, attack rolls against you have Disadvantage if you can see the attacker, and you make Dexterity saving throws with Advantage. You lose this if you are Incapacitated or your Speed is 0.",
+            "de": "Bis zum Beginn deines nächsten Zugs sind Angriffswürfe gegen dich im Nachteil, sofern du den Angreifer sehen kannst, und du bist bei Geschicklichkeitsrettungswürfen im Vorteil. Dies endet, wenn du kampfunfähig bist oder deine Bewegungsrate 0 beträgt."
+          },
+          "entry": "dnd-2024:rule:dodge",
+          "general": true
+        },
+        {
+          "id": "help",
+          "label": {
+            "en": "Help",
+            "de": "Helfen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Give an ally Advantage on the next ability check with a skill or tool in which you are proficient, or give an ally Advantage on the next attack roll against an enemy within 5 ft. of you. Both end at the start of your next turn.",
+            "de": "Ein Verbündeter ist beim nächsten Attributswurf mit einer Fertigkeit oder einem Werkzeug im Vorteil, in der oder mit dem du geübt bist, oder der nächste Angriffswurf eines Verbündeten gegen einen Gegner im Abstand von bis zu 5 Fuß von dir ist im Vorteil. Beides gilt bis zum Beginn deines nächsten Zugs."
+          },
+          "entry": "dnd-2024:rule:help",
+          "general": true
+        },
+        {
+          "id": "hide",
+          "label": {
+            "en": "Hide",
+            "de": "Verstecken"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make a DC 15 Dexterity (Stealth) check while you are Heavily Obscured or behind Three-Quarters or Total Cover and out of every enemy’s line of sight. On a success, you are Invisible while hidden, and your total is the DC to find you.",
+            "de": "Führe einen SG-15-Geschicklichkeitswurf (Heimlichkeit) aus, während du komplett verschleiert bist oder dich hinter Dreivierteldeckung oder vollständiger Deckung und außerhalb der Sichtlinie aller Gegner befindest. Bei einem Erfolg bist du unsichtbar, solange du versteckt bist, und dein Ergebnis ist der SG, um dich aufzuspüren."
+          },
+          "entry": "dnd-2024:rule:hide",
+          "general": true
+        },
+        {
+          "id": "influence",
+          "label": {
+            "en": "Influence",
+            "de": "Beeinflussen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Urge a monster to do something. If it is hesitant, make a Charisma check (Deception, Intimidation, Performance, or Persuasion) or a Wisdom (Animal Handling) check against DC 15 or the monster’s Intelligence score, whichever is higher.",
+            "de": "Dränge ein Monster zu etwas. Ist es zögerlich, führst du einen Charismawurf (Auftreten, Einschüchtern, Täuschen oder Überzeugen) oder einen Weisheitswurf (Mit Tieren umgehen) gegen SG 15 oder den Intelligenzwert des Monsters aus, je nachdem, welcher Wert höher ist."
+          },
+          "entry": "dnd-2024:rule:influence",
+          "general": true
+        },
+        {
+          "id": "magic",
+          "label": {
+            "en": "Magic",
+            "de": "Magie"
+          },
+          "group": "action",
+          "description": {
+            "en": "Cast a spell with a casting time of an action, or use a feature or magic item that requires a Magic action.",
+            "de": "Wirke einen Zauber mit dem Zeitaufwand von einer Aktion, oder verwende ein Merkmal oder einen magischen Gegenstand, für den eine magische Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:magic",
+          "general": true
+        },
+        {
+          "id": "opportunity-attacks-opportunity-attack",
+          "label": {
+            "en": "Opportunity Attack",
+            "de": "Gelegenheitsangriff"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "When a creature that you can see leaves your reach, make one melee attack against it with a weapon or an Unarmed Strike, right before it leaves.",
+            "de": "Wenn eine Kreatur, die du sehen kannst, deine Reichweite verlässt, führst du unmittelbar davor einen Nahkampfangriff mit einer Waffe oder einen waffenlosen Angriff gegen sie aus."
+          },
+          "entry": "dnd-2024:rule:opportunity-attacks",
+          "general": true
+        },
+        {
+          "id": "ready",
+          "label": {
+            "en": "Ready",
+            "de": "Vorbereiten"
+          },
+          "group": "action",
+          "description": {
+            "en": "Choose a trigger you can perceive and an action or a move up to your Speed. When the trigger occurs before the start of your next turn, you can take your Reaction to do it. A readied spell requires Concentration.",
+            "de": "Wähle einen wahrnehmbaren Auslöser und eine Aktion oder eine Bewegung bis zu deiner Bewegungsrate. Tritt der Auslöser vor Beginn deines nächsten Zugs ein, kannst du dies mit deiner Reaktion ausführen. Ein vorbereiteter Zauber erfordert Konzentration."
+          },
+          "entry": "dnd-2024:rule:ready",
+          "general": true
+        },
+        {
+          "id": "search",
+          "label": {
+            "en": "Search",
+            "de": "Suchen"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make a Wisdom check to discern something that isn’t obvious: Insight for a state of mind, Medicine for an ailment, Perception for something concealed, Survival for tracks or food.",
+            "de": "Führe einen Weisheitswurf aus, um etwas zu bemerken, was nicht offenkundig ist: Motiv erkennen für den Geisteszustand, Heilkunde für Krankheiten, Wahrnehmung für Verborgenes, Überlebenskunst für Spuren oder Nahrung."
+          },
+          "entry": "dnd-2024:rule:search",
+          "general": true
+        },
+        {
+          "id": "study",
+          "label": {
+            "en": "Study",
+            "de": "Studieren"
+          },
+          "group": "action",
+          "description": {
+            "en": "Make an Intelligence check (Arcana, History, Investigation, Nature, or Religion) to recall or find an important piece of information in your memory, a book, a clue, or another source.",
+            "de": "Führe einen Intelligenzwurf (Arkane Kunde, Geschichte, Nachforschungen, Naturkunde oder Religion) aus, um aus deiner Erinnerung, einem Buch, einem Hinweis oder einer anderen Quelle eine wichtige Information zu gewinnen."
+          },
+          "entry": "dnd-2024:rule:study",
+          "general": true
+        },
+        {
+          "id": "utilize",
+          "label": {
+            "en": "Utilize",
+            "de": "Verwenden"
+          },
+          "group": "action",
+          "description": {
+            "en": "Use an object that requires an action for its use.",
+            "de": "Verwende einen Gegenstand, für dessen Verwendung eine Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:utilize",
+          "general": true
+        }
+      ],
+      "entries": [
+        {
+          "id": "dnd-2024:language:common"
+        },
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": [
+            "proficiency"
+          ]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind",
+          "group": "class-fighter"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery",
+          "group": "class-fighter"
+        }
+      ],
+      "groups": [
+        {
+          "id": "class-fighter",
+          "label": {
+            "en": "Class: Fighter",
+            "de": "Klasse: Kämpfer"
+          }
+        }
+      ],
+      "inventory": {
+        "leather-1": {
+          "entry": "dnd-2024:armor:leather",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "armor"
+        },
+        "leather-2": {
+          "entry": "dnd-2024:armor:leather",
+          "quantity": 1,
+          "equipped": false,
+          "slot": "armor"
+        },
+        "dagger-1": {
+          "entry": "dnd-2024:weapon:dagger",
+          "quantity": 1,
+          "equipped": true
+        },
+        "dagger-2": {
+          "entry": "dnd-2024:weapon:dagger",
+          "quantity": 1,
+          "equipped": true
+        },
+        "cloak": {
+          "entry": "dnd-2024:magic-item:cloak-of-protection",
+          "quantity": 1,
+          "equipped": false,
+          "states": {
+            "attuned": true
+          }
+        },
+        "thrower": {
+          "entry": "dnd-2024:magic-item:dwarven-thrower",
+          "quantity": 1,
+          "equipped": false,
+          "states": {
+            "attuned": false
+          },
+          "stateLocks": {
+            "attuned": {
+              "en": "Attunement only by: Dwarf or a creature attuned to “Belt of Dwarvenkind”.",
+              "de": "Einstimmung nur durch: Zwerg oder ein Wesen, das auf „Zwergischer Gürtel“ eingestimmt ist."
+            }
+          }
+        },
+        "coin": {
+          "name": "Lucky coin",
+          "quantity": 1
+        }
+      }
+    }
+  },
+  {
     "name": "a paladin of level 5 casts with charisma and has the slots of a half caster at the levels",
     "operation": "deriveStats",
     "seed": 0,
@@ -18766,6 +19515,7 @@
         "spellcastingModifier": { "en": "+3 (CHA)", "de": "+3 (CHA)" }
       },
       "resources": {
+        "attunement": { "max": 3 },
         "hitPoints": { "max": 44, "recharge": "long-rest" },
         "hitDice": { "max": 5, "recharge": "long-rest" },
         "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
@@ -19087,6 +19837,7 @@
         }
       ],
       "entries": [
+        { "id": "dnd-2024:language:common" },
         { "id": "dnd-2024:class:paladin" },
         { "id": "dnd-2024:background:soldier" },
         { "id": "dnd-2024:species:tiefling" },
@@ -19306,6 +20057,7 @@
         "spellcastingModifier": { "en": "+4 (CHA)", "de": "+4 (CHA)" }
       },
       "resources": {
+        "attunement": { "max": 3 },
         "hitPoints": { "max": 80, "recharge": "long-rest" },
         "hitDice": { "max": 11, "recharge": "long-rest" },
         "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
@@ -19668,6 +20420,7 @@
         }
       ],
       "entries": [
+        { "id": "dnd-2024:language:common" },
         { "id": "dnd-2024:class:warlock" },
         { "id": "dnd-2024:background:acolyte" },
         { "id": "dnd-2024:species:dwarf" },
@@ -19927,6 +20680,7 @@
         "spellcastingModifier": { "en": "+4 (INT)", "de": "+4 (INT)" }
       },
       "resources": {
+        "attunement": { "max": 3 },
         "hitPoints": { "max": 32, "recharge": "long-rest" },
         "hitDice": { "max": 5, "recharge": "long-rest" },
         "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
@@ -20263,6 +21017,7 @@
         }
       ],
       "entries": [
+        { "id": "dnd-2024:language:common" },
         { "id": "dnd-2024:class:wizard" },
         { "id": "dnd-2024:background:acolyte" },
         { "id": "dnd-2024:species:elf" },

@@ -13,7 +13,7 @@ import type { ClassData } from './character';
 import { featCategories, optionTexts, schools } from './option-texts';
 import { clamp, plainText } from './plain-text';
 import { type Size, statblockTexts } from './statblock-texts';
-import { type Ability, isAbility, textsFor } from './tables';
+import { type Ability, damageTypeText, isAbility, textsFor } from './tables';
 import { weaponNotes } from './weapon-notes';
 
 type Describer = { host: HostApiV1; texts: ReturnType<typeof optionTexts> };
@@ -211,7 +211,7 @@ function describeLanguage(entry: Entry, { host, texts }: Describer): OptionDescr
 function describeWeapon(entry: Entry, { host }: Describer): OptionDescription {
   const attack = entry.rolls?.find(({ type }) => type === 'attack');
   const damage = attack?.type === 'attack' ? attack.damage?.[0] : undefined;
-  const type = damage?.damageType && (textsFor(host.locale).damageTypes[damage.damageType] ?? damage.damageType);
+  const type = damage?.damageType && damageTypeText(textsFor(host.locale), damage.damageType);
   const subtitle = [[damage?.dice, type].filter(Boolean).join(' '), weaponNotes(entry, true, host)].filter(Boolean);
   return subtitle.length > 0 ? { subtitle: subtitle.join(' · ') } : {};
 }

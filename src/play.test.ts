@@ -63,6 +63,7 @@ describe('resources', () => {
     expect(at(1)).toEqual({
       hitPoints: { max: 9, recharge: 'long-rest' },
       hitDice: { max: 1, recharge: 'long-rest' },
+      attunement: { max: 3 },
       'deathSaves.successes': { max: 3, recharge: 'short-rest' },
       'deathSaves.failures': { max: 3, recharge: 'short-rest' },
       pactSlots: { max: 1, recharge: 'short-rest' },
@@ -153,6 +154,36 @@ describe('inventory', () => {
     expect(deriveStats(bearer(false), host).values.armorClass).toBe(12);
   });
 
+  it.each([
+    ['the first', [true, false]],
+    ['the second', [false, true]],
+    ['both', [true, true]],
+    ['none', [false, false]],
+  ])('counts two equal items in rows of their own once, with %s equipped', (_, [first, second]) => {
+    const rows = (local: string) => ({
+      [`${local}-1`]: item(local, first),
+      [`${local}-2`]: item(local, second),
+    });
+    const play = { inventory: { ...rows('armor:leather'), ...rows('armor:shield'), ...rows('weapon:longbow') } };
+    const isAny = first || second;
+    const { inventory, values } = deriveStats(guard(play), host);
+    const equipped = Object.values(inventory!).filter((found) => 'entry' in found && found.equipped);
+    const attacks = describeRolls({ character: guard(play) }, host).filter(({ entry, type }) => entry && type === 'attack');
+
+    expect(values.armorClass).toBe(isAny ? 11 + 2 + 2 : 12);
+    expect(equipped.map((found) => 'entry' in found && found.entry).sort()).toEqual(
+      isAny
+        ? [
+            id('armor:leather'),
+            id('armor:shield'),
+            id('weapon:longbow'),
+            ...(first && second ? [id('weapon:longbow')] : []),
+          ]
+        : [],
+    );
+    expect(attacks.map(({ entry }) => entry)).toEqual(isAny ? [id('weapon:longbow')] : []);
+  });
+
   it('describes the attacks of equipped weapons with their entry', () => {
     const attacks = (play?: CharacterPlay) =>
       describeRolls({ character: guard(play) }, host).flatMap(({ entry, type }) =>
@@ -188,7 +219,11 @@ describe('derived details', () => {
       host,
     );
 
-    expect(entries).toEqual([{ id: id('class:scribe-mage') }, { id: id('spell:mist'), roles: ['spellbook'] }]);
+    expect(entries).toEqual([
+      { id: id('language:common') },
+      { id: id('class:scribe-mage') },
+      { id: id('spell:mist'), roles: ['spellbook'] },
+    ]);
     expect(values).toMatchObject({ 'experience.current': 300, 'experience.next': 900, 'hitDie.sides': 6 });
     expect(deriveStats(fighter({ level: 20 }), host).values).not.toHaveProperty(['experience.next']);
   });

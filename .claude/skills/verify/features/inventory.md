@@ -1,0 +1,154 @@
+# The inventory
+
+A player carries items, puts them on, attunes to magic items, and reads kind, price and short notes for each of them.
+
+## Sub-features
+
+- `inventory-rows` counts equal items in rows of their own once.
+- `inventory-attune` offers attunement only for items that require it, with three places and no two of the same item.
+- `inventory-lock` names who can attune when the character does not qualify, also while the item is attuned.
+- `inventory-views` shows kind, price and notes in English and German.
+
+## How to get to it (user POV)
+
+- Sheet, tab `Inventory`: `Add an item`, the switch `Equip <item>`, and the attunement switch of an item.
+- The attacks are in the tab `Actions`.
+
+## Driving it with verify.mjs
+
+Preconditions: launched. The first block builds a level 1 orc fighter with Strength 17 and Dexterity 14, who takes only gold, so the inventory is empty.
+
+- **Character.**
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Defense"
+goto background
+select "Soldier"
+assign "Ability Scores" str=2 dex=1
+goto species
+select "Orc"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
+goto skills
+choose "Skills" "Perception" "Survival"
+choose "Gaming Set" "Dice"
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "155 GP"
+choose "background:soldier#equipment" "50 GP"
+finish
+value values.armorClass 12
+```
+
+- **Two equal armors.** Without armor the Armor Class is 10 + 2 = 12. Leather armor gives 11 + 2, and `Defense` adds 1: 14. Two rows are never on together: of the rows
+  that are switched on, the plugin keeps the first.
+
+```steps
+add "Leather Armor"
+add "Leather Armor"
+value values.armorClass 12
+equip "Leather Armor" 1
+value values.armorClass 14
+unequip "Leather Armor" 1
+equip "Leather Armor" 2
+value values.armorClass 14
+equip "Leather Armor" 1
+value values.armorClass 14
+unequip "Leather Armor" 1
+unequip "Leather Armor" 2
+value values.armorClass 12
+equip "Leather Armor" 1
+value values.armorClass 14
+```
+
+- **Two equal weapons.** The dagger hits with Strength 3 + 2 proficiency and does 1d4 + 3. Its attack is there once, with one or both equipped.
+
+```steps
+add "Dagger"
+add "Dagger"
+gone /Dagger: 1d20/
+equip "Dagger" 1
+see /Dagger: 1d20\+5, 1d4\+3 piercing/
+gone /Dagger: 1d20[\s\S]*Dagger: 1d20/
+unequip "Dagger" 1
+equip "Dagger" 2
+see /Dagger: 1d20\+5, 1d4\+3 piercing/
+equip "Dagger" 1
+see /Dagger: 1d20\+5, 1d4\+3 piercing/
+gone /Dagger: 1d20[\s\S]*Dagger: 1d20/
+```
+
+- **Attunement.** Three places, no two of the same, and nothing for an item that does not ask for it. The Cloak of Protection changes no values yet.
+
+```steps
+add "Cloak of Protection"
+add "Cloak of Protection"
+add "Ring of Protection"
+add "Belt of Dwarvenkind"
+add "Amulet of Health"
+add "Bag of Holding"
+add "Dwarven Thrower"
+add "Staff of the Magi"
+value resources.attunement.max 3
+refuses-attune "Dwarven Thrower" "Attunement only by: Dwarf or a creature attuned to “Belt of Dwarvenkind”."
+refuses-attune "Staff of the Magi" "Attunement only by: Sorcerer, Warlock or Wizard."
+refuses-attune "Bag of Holding" "offers no Attunement"
+attune "Cloak of Protection" 1
+refuses-attune "Cloak of Protection" "You cannot attune to two copies of the same item." 2
+attune "Ring of Protection"
+attune "Belt of Dwarvenkind"
+refuses-attune "Amulet of Health" "You are already attuned to as many items as you can be."
+value values.armorClass 14
+value values.save.str 5
+see "Cloak of Protection ×1 (attuned)" "Belt of Dwarvenkind ×1 (attuned)"
+gone "Dwarf or a creature"
+```
+
+- **The other item.** With the belt attuned the thrower is open. Without it the lock is back, also on the attuned thrower.
+
+```steps
+unattune "Ring of Protection"
+attune "Dwarven Thrower"
+see "Dwarven Thrower ×1 (attuned)"
+unattune "Belt of Dwarvenkind"
+see "Dwarven Thrower ×1 (attuned) (locked: Attunement only by: Dwarf or a creature attuned to “Belt of Dwarvenkind”.)"
+unattune "Dwarven Thrower"
+refuses-attune "Dwarven Thrower" "Belt of Dwarvenkind"
+attune "Ring of Protection"
+```
+
+- **The rows and notes.** The picture shows kind, price and notes of armor, weapons, gear, tools and magic items, the attunement and the lock.
+  Every row except the own item has a kind, in the text sheet in brackets. The Arrow and the Holy Symbol have no price. The wand names its three rarities.
+
+```steps
+add "Chain Mail"
+add "Shield"
+add "Longsword"
+add "Longbow"
+add "Thieves’ Tools"
+add "Potion of Healing"
+add "Arrow"
+add "Holy Symbol"
+add "Wand of the War Mage, +1, +2, or +3"
+add-own "Lucky coin"
+see "Lucky coin ×1" "Leather Armor ×1 (equipped)" "Arrow ×1 [Ammunition]" "Holy Symbol ×1 [Adventuring gear]" "Wand of the War Mage, +1, +2, or +3 ×1 (locked: Attunement only by: spellcaster.) [Wand]"
+shot inventory inventory
+locale de
+see "Zwergischer Wurfhammer ×1 (locked: Einstimmung nur durch: Zwerg oder ein Wesen, das auf „Zwergischer Gürtel“ eingestimmt ist.)" "Stab der Magier ×1 (locked: Einstimmung nur durch: Zauberer, Hexenmeister oder Magier.)" "Pfeil ×1 [Munition]" "Heiliges Symbol ×1 [Abenteuerausrüstung]"
+locale en
+```
+
+## Gotchas
+
+- `add` does not put an item on and does not attune. A second `add` of an item makes a row of its own. The app may raise the quantity instead.
+- `equip` and `attune` need the row, counted from 1, when two rows carry the same item.
+- `equip` only switches its row. The plugin then keeps one armor and one shield, the first row in the inventory. So with one on, `equip` of a later row changes
+  nothing, take the first one off before. The app swaps: it takes off what is in the slot and puts the new one on.
+- The kind in brackets repeats the rule of the app: an entry without `data` shows no kind, price or notes. Price and notes are only in the picture.
+- The app counts the places and the copies, the plugin does not. The driver repeats that with the reasons of the pack.
+- Not driven: quantities above 1, spellcasters, a Dwarf, a content pack, and the compendium cards of the views.

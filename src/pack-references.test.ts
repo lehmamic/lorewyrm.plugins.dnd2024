@@ -8,7 +8,7 @@ import { isItem } from './inventory';
 import { originKinds } from './origins';
 import { readStatblock } from './read-statblock';
 import { lineIds, sectionIds, sizes } from './statblock-texts';
-import { abilityKeys, skills, xpByChallengeRating } from './tables';
+import { abilityKeys, skills, textsFor, xpByChallengeRating } from './tables';
 import { fighter, testHost } from './test/characters';
 import { isBelow, isKnownBind, known, knownEntries } from './test/known';
 import { pack, packEntries } from './test/pack';
@@ -23,6 +23,8 @@ const parts = sheet.print!.pages.flatMap((page) => page.blocks.flatMap((block) =
 const conditions = sheetFields.find(({ widget }) => widget === 'conditions')!;
 const offeredConditions = packEntries.filter((entry) => matchesFilter(entry, conditions.from)).map(({ id }) => id);
 const statblockEntries = packEntries.filter(({ data }) => data?.abilities);
+const damageTypes = Object.keys(textsFor('de').damageTypes);
+const immunitiesOfContentPacks = damageTypes.map((type) => `immunity.${type}`);
 
 const isList = ({ widget }: { widget: string }) => widget === 'value-list' || widget === 'resource-list';
 const fieldsOf = (sectionId: string) => sheet.sections.find(({ id }) => id === sectionId)!.fields;
@@ -62,7 +64,7 @@ describe('the sheet', () => {
   const granted = (type: string, key: string) =>
     grants.filter((grant) => grant.type === type).flatMap((grant) => (grant[key] as string | undefined) ?? []);
   const keys: Record<string, string[]> = {
-    values: [...known.values, ...granted('value', 'target')],
+    values: [...known.values, ...granted('value', 'target'), ...immunitiesOfContentPacks],
     resources: [...known.resources, ...granted('resource', 'resource')],
   };
 
@@ -131,6 +133,52 @@ describe('the sheet', () => {
     }
   });
 
+  it('rolls only what a character can roll', () => {
+    const rolls = sheetFields.flatMap(({ roll }) => roll ?? []);
+
+    expect(rolls).not.toEqual([]);
+    expect(missingFrom(known.rolls, rolls)).toEqual([]);
+  });
+
+  it('explains values only with entries that exist', () => {
+    const explained = Object.values(pack.values!).flatMap(({ entry }) => entry ?? []);
+
+    expect(explained).not.toEqual([]);
+    expect(
+      missingFrom(
+        packEntries.map(({ id }) => id),
+        explained,
+      ),
+    ).toEqual([]);
+  });
+
+  it('puts every proficiency in one group, except a saving throw, which the abilities show', () => {
+    const groups = sheetFields.filter(({ bind }) => bind === 'entries:proficiency');
+    const proficiencies = entriesOf('proficiency');
+    const wrong = proficiencies.filter(
+      (entry) =>
+        groups.filter(({ from }) => matchesFilter(entry, from)).length !==
+        (entry.tags?.includes('saving-throw') ? 0 : 1),
+    );
+
+    expect(proficiencies).not.toEqual([]);
+    expect(wrong.map(({ id }) => id)).toEqual([]);
+  });
+
+  it.each([
+    ['immunity', damageTypes],
+    ['resistance', damageTypes],
+    ['conditionImmunity', offeredConditions.map((id) => id.split(':')[2]!)],
+  ])('has a label in both languages for every %s', (kind, keys) => {
+    const unlabelled = keys.filter((key) => {
+      const label = pack.values![`${kind}.${key}`]?.label;
+      return !label?.en || !label.de;
+    });
+
+    expect(keys).not.toEqual([]);
+    expect(unlabelled).toEqual([]);
+  });
+
   it('has a label for every level of a spell', () => {
     const levels = entriesOf('spell').map(({ data }) => String(data!.level));
 
@@ -188,6 +236,15 @@ describe('the sheet', () => {
     ).toEqual([]);
   });
 
+  it('counts the attunement places in a resource that no list shows', () => {
+    const { limit } = sheetFields.find(({ itemState }) => itemState)!.itemState!;
+    const lists = sheetFields.filter(({ widget, bind }) => widget === 'resource-list' && bind === 'resources');
+
+    expect(known.resources).toContain(limit!.resource);
+    expect(pack.values).toHaveProperty([limit!.resource]);
+    expect(lists.map(({ except }) => except?.includes(limit!.resource))).toEqual([true]);
+  });
+
   it('has rests that give back the resources of a character', () => {
     expect(
       missingFrom(
@@ -235,7 +292,7 @@ describe('the header of the sheet', () => {
         'texts.armorTraining',
         'texts.armorStrength',
       ],
-      defenses: ['values.resistance', 'conditions'],
+      defenses: ['values.resistance', 'values.immunity', 'values.conditionImmunity', 'conditions'],
       'hit-points': ['resources.hitPoints', 'resources.hitDice', 'resources.deathSaves'],
     });
   });
@@ -333,6 +390,15 @@ describe('the workflows', () => {
   });
 });
 
+const onlyInContentPacks: Record<string, readonly string[]> = {
+  'magic-item': [
+    'cost',
+    'display.rarities.common',
+    'display.rarities.artifact',
+    ...['barbarian', 'fighter', 'monk', 'ranger', 'rogue'].map((name) => `attunementBy.dnd-2024:class:${name}`),
+  ],
+};
+
 describe('the entry views', () => {
   it.each(Object.entries(views).filter(([type]) => entriesOf(type).length > 0))(
     'read only data that a %s has',
@@ -352,7 +418,7 @@ describe('the entry views', () => {
       ];
       const isInData = (path: string) => entriesOf(type).some(({ data }) => valueAt(data, path) !== undefined);
 
-      expect(paths.filter((path) => !isInData(path))).toEqual([]);
+      expect(paths.filter((path) => !isInData(path))).toEqual(onlyInContentPacks[type] ?? []);
     },
   );
 

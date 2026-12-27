@@ -57,6 +57,7 @@ $V do try 'choose "Fighting Style" "Defense"' 'see "Defense"'
 ```
 
 Rule options, game master additions, `change-choices`, content packs and characters of earlier versions have steps of their own, see `--help`.
+So does the inventory: `add` and `add-own` put items in, `equip` and `attune` switch them per row, and `refuses-attune` shows that the app says no.
 
 When a step is missing, add it to `scripts/verify.mjs` and its help. Do not write a second driver.
 
@@ -85,6 +86,8 @@ stats, actions, rolls, labels and descriptions. Open every picture that you rely
 
 **Tabs.** Name the tabs that show what you changed: `actions`, `spells`, `inventory`, `features`, `background` or `notes`, as in `shot fighter actions features`.
 The header of the sheet is on every picture. Without a tab, `shot` takes every tab that the character has.
+Abilities, senses and proficiencies stand beside every tab on wide pictures. On narrow and medium ones they are the tab `_start`, so name it with one
+of the others: `shot sage _start features`.
 
 **What to look for.** Cut or overlapping text, bad line breaks, missing text or English text in German, empty sections, unreadable colors, and the values
 that you expect. A very tall picture is scaled down when it is opened. Name fewer tabs, or cut the picture into parts in a temporary folder, until the text

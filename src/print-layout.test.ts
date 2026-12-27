@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { PrintBlock, PrintField, PrintPart } from '@lorewyrm/plugin-api';
 
+import { deriveStats } from './stats';
+import { fighter, testHost } from './test/characters';
 import { isKnownBind } from './test/known';
 import { pack, packEntries } from './test/pack';
 
@@ -47,6 +49,25 @@ describe('the print layout', () => {
     const isPrinted = (hint: string) => printed.includes(hint) || printed.includes(hint.replace('texts.', 'values.'));
 
     expect(hints.filter((hint) => !isPrinted(hint))).toEqual([]);
+  });
+
+  it.each([
+    ['a new character', fighter()],
+    [
+      'a character that picked Common',
+      fighter({
+        entries: [{ id: 'dnd-2024:class:rogue' }],
+        choices: { 'dnd-2024:feature:rogue-thieves-cant#language': { entries: ['dnd-2024:language:common'] } },
+      }),
+    ],
+  ])('prints Common once for %s', (_, character) => {
+    const printed = parts.filter(({ bind }) => bind === 'entries:language');
+    const languages = deriveStats(character, testHost())
+      .entries!.map(({ id }) => id)
+      .filter((id) => id.startsWith('dnd-2024:language:'));
+
+    expect(printed.map(({ prefix }) => prefix)).toEqual([undefined]);
+    expect(languages.filter((id) => id === 'dnd-2024:language:common')).toEqual([languages[0]]);
   });
 
   it('names only rolls and entries that exist', () => {

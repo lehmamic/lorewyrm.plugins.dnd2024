@@ -159,6 +159,29 @@ function issuesOf(draft: CharacterDraft, request: Partial<StepRequest> = {}): St
 const codesOf = (draft: CharacterDraft, request: Partial<StepRequest> = {}) =>
   issuesOf(draft, request).map(({ code }) => code);
 
+describe('Common', () => {
+  const languagesOf = (draft: CharacterDraft) =>
+    deriveStats(draft, testHost())
+      .entries!.map((entry) => entry.id)
+      .filter((entryId) => entryId.startsWith(id('language:')));
+
+  it.each([
+    { name: 'a new character', draft: character(['class:fighter']), rest: [] },
+    {
+      name: 'a character who picked another language',
+      draft: character(['class:fighter'], { [createKey]: languages('elvish') }),
+      rest: [language('elvish')],
+    },
+    {
+      name: 'a character who picked Common before',
+      draft: character(['class:fighter'], { [createKey]: languages('elvish', 'common') }),
+      rest: [language('elvish')],
+    },
+  ])('is the first language of $name, once', ({ draft, rest }) => {
+    expect(languagesOf(draft)).toEqual([language('common'), ...rest]);
+  });
+});
+
 describe('the language choice', () => {
   it.each([
     { name: 'a fighter', entries: ['class:fighter'], level: 1, count: 2, without: 0, within: 1 },

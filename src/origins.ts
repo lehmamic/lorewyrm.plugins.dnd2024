@@ -1,4 +1,4 @@
-import type { EntryOrigin, HostApiV1 } from '@lorewyrm/plugin-api';
+import type { Entry, EntryOrigin, HostApiV1 } from '@lorewyrm/plugin-api';
 
 import type { ActiveCharacter, ActiveEntry } from './character';
 
@@ -24,9 +24,15 @@ function isKind(type: string): type is OriginKind {
 
 export const originKinds = Object.keys(en.kinds).filter(isKind);
 
-function ownerOf({ from }: EntryOrigin): string {
+export function ownerOf({ from }: EntryOrigin): string {
   const end = from.indexOf('#');
   return end < 0 ? from : from.slice(0, end);
+}
+
+// An origin such as `owned` or `create#languages` names no entry, and the server refuses to look it up.
+export function ownerEntryOf(source: EntryOrigin, { find }: Pick<ActiveCharacter, 'find'>): Entry | null {
+  const id = ownerOf(source);
+  return id.includes(':') ? find(id) : null;
 }
 
 export function isGrant({ from }: EntryOrigin): boolean {
@@ -58,12 +64,12 @@ type EntryLevels = Map<string, number>;
 
 const entryLevels = new WeakMap<readonly ActiveEntry[], EntryLevels>();
 
-function arrivalOf(source: EntryOrigin, levels: EntryLevels, { find }: ActiveCharacter): number {
+function arrivalOf(source: EntryOrigin, levels: EntryLevels, active: ActiveCharacter): number {
   const ownerId = ownerOf(source);
   let at = source.step?.at;
   if (at === undefined && !isGrant(source)) {
     const choiceId = source.from.slice(ownerId.length + 1);
-    at = find(ownerId)?.choices?.find(({ id }) => id === choiceId)?.level;
+    at = ownerEntryOf(source, active)?.choices?.find(({ id }) => id === choiceId)?.level;
   }
   return Math.max(at ?? 1, levels.get(ownerId) ?? 1);
 }

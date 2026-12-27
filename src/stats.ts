@@ -5,10 +5,12 @@ import {
   type HostApiV1,
   type Inventory,
   sum,
+  type ValueGrant,
 } from '@lorewyrm/plugin-api';
 
 import { baseScore } from './ability-methods';
 import { actionList } from './actions';
+import { withAttunement } from './attunement';
 import {
   type ActiveCharacter,
   activeCharacter,
@@ -27,6 +29,7 @@ import {
 import { groupsOf } from './feature-groups';
 import { hitPointMaximum } from './hit-points';
 import { carryInventory, isItem } from './inventory';
+import { withCommon } from './languages';
 import { originKindOf, ownerWhere } from './origins';
 import { resourcesOf } from './resources';
 import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
@@ -35,6 +38,7 @@ import { type Ability, abilityKeys, experienceByLevel, isAbility, ruleEntryIds, 
 import {
   type ActiveValueRule,
   activeValueRules,
+  advantageSources,
   applySpeeds,
   bonusGrants,
   hasHalfProficiency,
@@ -59,6 +63,7 @@ export type CharacterSheet = {
 const hitPointTarget = 'hitPoints.max';
 const passiveSkills = ['perception', 'investigation', 'insight'];
 const passivePrefix = 'passive.';
+const sensePrefix = 'senses.';
 const coins = { platinum: 'pp', gold: 'gp', electrum: 'ep', silver: 'sp', copper: 'cp' };
 
 export function modifier(score: number) {
@@ -202,6 +207,18 @@ export function sheetForSpell(sheet: CharacterSheet, spell: ActiveEntry): Charac
   return own && damageBonus !== 0 ? { ...own, spellDamageBonus: damageBonus } : own;
 }
 
+function rangeRank({ mode = 'add' }: ValueGrant) {
+  return mode === 'add' ? 1 : mode === 'max' ? 2 : 0;
+}
+
+function longestRangeFirstThenAdditions(grants: readonly ValueGrant[]): ValueGrant[] {
+  const ranges = grants.filter(({ target }) => target.startsWith(sensePrefix));
+  return [
+    ...grants.filter(({ target }) => !target.startsWith(sensePrefix)),
+    ...ranges.sort((left, right) => rangeRank(left) - rangeRank(right) || left.amount - right.amount),
+  ];
+}
+
 export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
   const active = activeCharacter(character, host);
   const { level } = active;
@@ -252,7 +269,8 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   for (const grant of grants.filter(({ target }) => target === hitPointTarget)) {
     applyValue(total, grant);
   }
-  for (const grant of grants.filter(({ target }) => target !== hitPointTarget && !target.startsWith(passivePrefix))) {
+  const direct = grants.filter(({ target }) => target !== hitPointTarget && !target.startsWith(passivePrefix));
+  for (const grant of longestRangeFirstThenAdditions(direct)) {
     applyValue(values, grant);
   }
   const penalty = speedPenalty(worn, values.str!);
@@ -261,7 +279,8 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   }
   applyOverrides(values, character);
   for (const skill of passiveSkills) {
-    values[`${passivePrefix}${skill}`] = 10 + values[`skill.${skill}`]!;
+    const advantage = advantageSources(valueRules, `skill.${skill}`).length > 0 ? 5 : 0;
+    values[`${passivePrefix}${skill}`] = 10 + values[`skill.${skill}`]! + advantage;
   }
   for (const grant of grants.filter(({ target }) => target.startsWith(passivePrefix))) {
     applyValue(values, grant);
@@ -290,7 +309,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
 
 const ownedRole = 'owned';
 
-type ListedEntry = NonNullable<DerivedStats['entries']>[number];
+export type ListedEntry = NonNullable<DerivedStats['entries']>[number];
 
 function isGivenByLink(id: string, from: string, { entries, linkedKeys }: ActiveCharacter): boolean {
   if (from.includes('#')) {
@@ -355,8 +374,8 @@ export function deriveStats(character: CharacterDraft, host: HostApiV1): Derived
     texts: derivedTexts(sheet, host),
     resources,
     actions: actionList(sheet, resources),
-    entries: listedEntries(sheet, placeOf),
+    entries: withCommon(listedEntries(sheet, placeOf), sheet.active),
     ...(groups.length > 0 ? { groups } : {}),
-    inventory: sheet.inventory,
+    inventory: withAttunement(sheet.inventory, sheet.active, sheet.entries),
   };
 }

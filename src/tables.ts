@@ -107,6 +107,7 @@ type Texts = {
   spellAttack: string;
   attacks: (count: number) => string;
   damageTypes: Record<string, string>;
+  healing: string;
 };
 
 const texts: Record<Language, Texts> = {
@@ -126,6 +127,7 @@ const texts: Record<Language, Texts> = {
     spellAttack: 'Spell Attack',
     attacks: (count) => `${count} attacks`,
     damageTypes: {},
+    healing: 'healing',
   },
   de: {
     abilities: {
@@ -142,8 +144,8 @@ const texts: Record<Language, Texts> = {
     initiative: 'Initiative',
     spellAttack: 'Zauberangriff',
     attacks: (count) => `${count} Angriffe`,
+    healing: 'Heilung',
     damageTypes: {
-      healing: 'Heilung',
       acid: 'Säure',
       bludgeoning: 'Wucht',
       cold: 'Kälte',
@@ -163,6 +165,10 @@ const texts: Record<Language, Texts> = {
 
 export function textsFor(locale: string): Texts {
   return locale.split('-')[0] === 'de' ? texts.de : texts.en;
+}
+
+export function damageTypeText({ damageTypes, healing }: Texts, type: string): string {
+  return type === 'healing' ? healing : (damageTypes[type] ?? type);
 }
 
 export function isAbility(key: string): key is Ability {

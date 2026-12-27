@@ -4,7 +4,7 @@ import type { ActiveCharacter } from './character';
 import { optionTexts } from './option-texts';
 import { clamp, plainText } from './plain-text';
 import { isSize, type Size, sizes, statblockTexts } from './statblock-texts';
-import { isAbility, textsFor } from './tables';
+import { isAbility, systemId, textsFor } from './tables';
 
 type PickChoice = Extract<Choice, { type: 'pick' }>;
 type ValueGrant = Extract<Grant, { type: 'value' }>;
@@ -29,6 +29,7 @@ type OptionTextRequest = { species: Entry; choice: PickChoice; option: ChoiceOpt
 
 const stateLimit = 2000;
 const resistancePrefix = 'resistance.';
+const immunityPrefix = 'immunity.';
 const traitHeading = /^\*{2,3}([^*]+?)[.:]\*{2,3}\s+([\s\S]+)$/;
 const traitEnd = /^(?:#|\||\*{2,3}[^*]+(?:[.:]\*{2,3}|\*{2,3}[.:]?\s*(?:\n|$)))/;
 const spaces: Record<OneSize, string> = {
@@ -49,13 +50,13 @@ function nameOf(id: string, host: HostApiV1): string | undefined {
   return entry ? host.localize(entry.name) : undefined;
 }
 
-function damageTypesOf(grants: readonly Grant[], host: HostApiV1): string[] {
+function damageTypesOf(grants: readonly Grant[], host: HostApiV1, prefix = resistancePrefix): string[] {
   const { damage } = optionTexts(host.locale);
   return grants.flatMap((grant) => {
-    if (grant.type !== 'value' || !grant.target.startsWith(resistancePrefix)) {
+    if (grant.type !== 'value' || !grant.target.startsWith(prefix)) {
       return [];
     }
-    const name = damage[grant.target.slice(resistancePrefix.length)];
+    const name = damage[grant.target.slice(prefix.length)];
     return name ? [name] : [];
   });
 }
@@ -78,6 +79,14 @@ function grantText(grant: Grant, host: HostApiV1): string | undefined {
     if (kind === 'resistance') {
       const [name] = damageTypesOf([grant], host);
       return name && texts.resistance(name);
+    }
+    if (kind === 'immunity') {
+      const [name] = damageTypesOf([grant], host, immunityPrefix);
+      return name && texts.immunity(name);
+    }
+    if (kind === 'conditionImmunity') {
+      const name = nameOf(`${systemId}:rule:${key}`, host);
+      return name && texts.conditionImmunity(name);
     }
     const names = kind === 'senses' ? texts.senses : kind === 'speed' ? texts.speeds : undefined;
     const name = names?.[key];

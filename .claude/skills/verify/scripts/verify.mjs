@@ -56,7 +56,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   rule <id> on|off                      The game master switches a rule option of the campaign
   give "<entry>" | take "<entry>"       The game master gives a finished character an entry, or takes it away
   cannot-give "<entry>"                 No addition kind of the pack allows this entry
-  pack <folder>                         Also knows the entries of this content pack, such as fixtures/content-packs/<id>
+  pack <folder>                         Also knows the entries of this content pack, such as fixtures/content-packs/<id>. They
+                                        replace entries of the plugin with the same id
   load <file>                           Finished character of an earlier version, migrated by the plugin, such as
                                         migrations/fixtures/1.4.0/rogue-level-4.json
   gains "<entry>"…                      The open step lists these as gained
@@ -67,15 +68,20 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
                                         shows them, with their feature, their rests and amounts
   change "<choice>" "<option>"…         Changes such a choice of a finished character, fails when a step of create reports a problem
   refuses-change "<choice>" "<option>"… This change is not possible, the character stays as it is
-  add "<item>"                          Puts an item into the inventory
-  equip "<item>" | unequip "<item>"     Puts it on or off
+  add "<item>"                          Puts an item into the inventory, a second add of it makes a row of its own
+  add-own "<name>"                      Puts an item of the player's own into the inventory
+  equip "<item>" [row] | unequip …      Puts it on or off, row counts the rows of equal items from 1
+  attune "<item>" [row] | unattune …    Switches the attunement, refuses what the app refuses
+  refuses-attune "<item>" "<why>" [row] The app refuses the attunement, with this reason
   play [<resource>=<used>] [<condition>[=<level>]]…
                                         Sets what the app keeps while playing, replaces both, such as
                                         hitPoints=13 deathSaves.successes=1 prone exhaustion=2
   value <path> <number>                 A derived stat, such as values.armorClass or resources.hitPoints.max
-  see "<text>"… | gone "<text>"…        The rendered sheet contains it or not
+  see "<text>"… | gone "<text>"…        The rendered sheet contains it or not. A value that opens a rule names it, such as
+                                        Darkvision 60 ft. [rule: Darkvision]
   shot <name> [<tab>…]                  Writes the sheet in both languages, the character and its stats, and takes pictures of the
-                                        sheet of the app, of every tab or only these, into <name>.pictures/
+                                        sheet of the app, of every tab or only these, into <name>.pictures/. The tab _start
+                                        holds abilities, senses and proficiencies on narrow and medium
   describe "<entry>"                    What a player reads on the card before choosing
   browse <type> [key=value]…            Entries of a type, filtered by their data
   roll "<entry>" [seed=1]               Rolls the dice of an entry
@@ -257,8 +263,8 @@ function createDriver(plugin, folder, state, unpictured) {
     }
     return packs.get(folder);
   };
-  const known = () => [...plugin.entries, ...(state.packs ?? []).flatMap(packEntries)];
-  const find = (id) => plugin.find(id) ?? known().find((entry) => entry.id === id) ?? null;
+  const find = (id) => (state.packs ?? []).flatMap(packEntries).findLast((entry) => entry.id === id) ?? plugin.find(id);
+  const known = () => [...new Map([...plugin.entries, ...(state.packs ?? []).flatMap(packEntries)].map((entry) => [entry.id, entry])).values()];
   const text = (localized, locale = state.locale) =>
     !localized ? '' : typeof localized === 'string' ? localized : (localized[locale] ?? localized.en);
   const nameOf = (id, locale) => text(find(id)?.name, locale) || id;
@@ -544,17 +550,53 @@ function createDriver(plugin, folder, state, unpictured) {
     return `${open.key} = ${JSON.stringify(state.character.choices[open.key])}`;
   }
 
-  function wear(name, equipped) {
+  const kindOf = (item) => {
+    const entry = 'entry' in item ? find(item.entry) : null;
+    const view = entry?.data && pack.entryViews?.[entry.type];
+    return view ? api.groupOf(view, entry)?.label : undefined;
+  };
+  const carriedName = (item, locale) => ('entry' in item ? nameOf(item.entry, locale) : item.name);
+  const itemField = () => pack.sheet.sections.flatMap(({ fields }) => fields).find(({ widget }) => widget === 'inventory');
+
+  function carried(name, row) {
     const { inventory } = stats();
-    const [id, item] = only(
-      Object.entries(inventory).filter(([, { entry }]) => isName(nameOf(entry), name)),
-      `carried items are called ${name}`,
-      Object.values(inventory).map(({ entry }) => nameOf(entry)),
-    );
+    const rows = Object.entries(inventory).filter(([, item]) => isName(carriedName(item), name));
+    const offeredRows = Object.values(inventory).map((item) => carriedName(item));
+    const chosen = row === undefined ? rows : rows.slice(Number(row) - 1, Number(row));
+    return [inventory, ...only(chosen, `carried items are called ${name}${row ? `, row ${row}` : ''}`, offeredRows)];
+  }
+
+  function storeInventory(inventory) {
+    const stored = Object.entries(inventory).map(([id, { stateLocks: _, ...item }]) => [id, item]);
+    state.character.play = { ...state.character.play, inventory: Object.fromEntries(stored) };
+  }
+
+  function wear([name, row], equipped) {
+    const [inventory, id, item] = carried(name, row);
     if (item.equipped === undefined) {
       fail(`${name} cannot be put on.`);
     }
-    state.character.play = { ...state.character.play, inventory: { ...inventory, [id]: { ...item, equipped } } };
+    storeInventory({ ...inventory, [id]: { ...item, equipped } });
+  }
+
+  function attune([name, row], isOn) {
+    const [inventory, id, item] = carried(name, row);
+    const itemState = itemField()?.itemState ?? fail('The inventory has no item state.');
+    if (item.states?.[itemState.id] === undefined) {
+      fail(`${name} offers no ${text(itemState.title)}.`);
+    }
+    if (isOn && item.states[itemState.id] !== true) {
+      const others = Object.entries(inventory).filter(([other, { states }]) => other !== id && states?.[itemState.id]);
+      const places = itemState.limit && (stats().resources?.[itemState.limit.resource]?.max ?? 0);
+      const reason =
+        text(item.stateLocks?.[itemState.id]) ||
+        (itemState.single && others.some(([, other]) => other.entry === item.entry) && text(itemState.single)) ||
+        (itemState.limit && others.length >= places && text(itemState.limit.reason));
+      if (reason) {
+        fail(`${name} is refused: ${reason}`);
+      }
+    }
+    storeInventory({ ...inventory, [id]: { ...item, states: { ...item.states, [itemState.id]: isOn } } });
   }
 
   function play(args) {
@@ -629,18 +671,33 @@ function createDriver(plugin, folder, state, unpictured) {
     });
   }
 
-  function fieldLines(field, { derived, rolls, locale }) {
+  const linkText = (id, locale) => {
+    const rule = find(pack.values?.[id]?.entry);
+    return rule ? ` [rule: ${text(rule.name, locale)}]` : '';
+  };
+
+  function valueText(id, value, layout, locale) {
+    const label = text(pack.values?.[id]?.label, locale) || id;
+    const [, name, unit] = (layout === 'list' && /^(.+?)\s*\(([^()]+)\)$/.exec(label)) || [];
+    return `${name ?? label} ${value}${unit ? ` ${unit}` : ''}${linkText(id, locale)}`;
+  }
+
+  function fieldLines(field, layout, { derived, rolls, locale }) {
     const [scope, ...rest] = field.bind.split(/[.:]/);
     const key = rest.join('.');
     const label = text(field.label ?? pack.values?.[key]?.label, locale) || key;
     const isWanted = (id) => (!key || isBelow(id, key)) && !field.except?.some((except) => isBelow(id, except));
     switch (scope) {
       case 'values': {
-        const lines = Object.entries(derived.values)
+        const shown = Object.entries(derived.values)
           .filter(([id]) => (['value-list', 'ability'].includes(field.widget) ? isWanted(id) : id === key))
-          .filter(([, value]) => value !== 0 || !(field.flags || field.hideEmpty))
-          .map(([id, value]) => `${text(pack.values?.[id]?.label, locale) || id} ${value}`);
-        const fieldRolls = rolls.filter(({ id }) => field.rolls?.includes(id)).map((roll) => `  ${rollText(roll)}`);
+          .filter(([, value]) => value !== 0 || !(field.flags || field.hideEmpty));
+        if (field.flags) {
+          const names = shown.map(([id]) => `${text(pack.values?.[id]?.label, locale) || id}${linkText(id, locale)}`);
+          return names.length > 0 ? [`${label}: ${names.join(', ')}`] : [];
+        }
+        const lines = shown.map(([id, value]) => valueText(id, value, field.widget === 'value-list' ? layout : undefined, locale));
+        const fieldRolls = rolls.filter(({ id }) => id === field.roll || field.rolls?.includes(id)).map((roll) => `  ${rollText(roll)}`);
         return [...lines, ...fieldRolls];
       }
       case 'resources':
@@ -652,6 +709,7 @@ function createDriver(plugin, folder, state, unpictured) {
       case 'entries': {
         const isShown = ({ id, roles }) =>
           find(id)?.type === key &&
+          (!field.from || api.matchesFilter(find(id), field.from)) &&
           (!field.roles || (roles ?? []).some((role) => field.roles.includes(role))) &&
           !(roles && roles.every((role) => field.exceptRoles?.includes(role)));
         const names = (derived.entries ?? []).filter(isShown).map(({ id }) => nameOf(id, locale));
@@ -662,9 +720,16 @@ function createDriver(plugin, folder, state, unpictured) {
       case 'rolls':
         return rolls.filter(({ entry, type, damage }) => entry && (type === 'attack' || (type === 'save' && damage))).map(rollText);
       case 'inventory':
-        return Object.values(derived.inventory ?? {}).map(
-          ({ entry, quantity, equipped }) => `${nameOf(entry, locale)} ×${quantity}${equipped ? ' (equipped)' : ''}`,
-        );
+        return Object.values(derived.inventory ?? {}).map((item) => {
+          const { quantity, equipped, states, stateLocks } = item;
+          const marks = [
+            ...(equipped ? ['equipped'] : []),
+            ...Object.keys(states ?? {}).filter((id) => states[id]),
+            ...Object.values(stateLocks ?? {}).map((reason) => `locked: ${text(reason, locale)}`),
+          ];
+          const kind = text(kindOf(item), locale);
+          return `${carriedName(item, locale)} ×${quantity}${marks.map((mark) => ` (${mark})`).join('')}${kind ? ` [${kind}]` : ''}`;
+        });
       default:
         return [];
     }
@@ -674,7 +739,7 @@ function createDriver(plugin, folder, state, unpictured) {
     const derived = run('deriveStats', state.character, locale);
     const rolls = run('describeRolls', { character: state.character }, locale);
     const sections = pack.sheet.sections.map((section) => {
-      const lines = section.fields.flatMap((field) => fieldLines(field, { derived, rolls, locale }));
+      const lines = section.fields.flatMap((field) => fieldLines(field, section.layout, { derived, rolls, locale }));
       return lines.length > 0 ? `## ${text(section.label, locale)}\n${lines.join('\n')}\n` : '';
     });
     return `# ${manifest.name.en}, level ${state.character.level}\n\n${sections.filter(Boolean).join('\n')}`;
@@ -936,14 +1001,36 @@ function createDriver(plugin, folder, state, unpictured) {
     add: ([name]) => {
       const entry = entryNamed(name, pack.loot.entryTypes);
       const inventory = { ...stats().inventory };
-      const id = entry.id.split(':').slice(1).join('-');
+      const base = entry.id.split(':').slice(1).join('-');
+      const rows = Object.values(inventory).filter((item) => item.entry === entry.id).length;
+      const id = rows === 0 ? base : `${base}-${rows + 1}`;
       inventory[id] = { entry: entry.id, quantity: 1, ...(equippedTypes.includes(entry.type) ? { equipped: false } : {}) };
-      state.character.play = { ...state.character.play, inventory };
+      storeInventory(inventory);
       return entry.id;
     },
+    'add-own': ([name]) => {
+      const inventory = { ...stats().inventory };
+      const id = `own-${Object.keys(inventory).length + 1}`;
+      inventory[id] = { name, quantity: 1 };
+      storeInventory(inventory);
+      return name;
+    },
     play,
-    equip: ([name]) => wear(name, true),
-    unequip: ([name]) => wear(name, false),
+    equip: (args) => wear(args, true),
+    unequip: (args) => wear(args, false),
+    attune: (args) => attune(args, true),
+    unattune: (args) => attune(args, false),
+    'refuses-attune': ([name, why, row]) => {
+      try {
+        attune([name, row], true);
+      } catch (error) {
+        if (error instanceof VerifyError && contains(error.message, why)) {
+          return `refused: ${error.message}`;
+        }
+        throw error;
+      }
+      return fail('The attunement was accepted.');
+    },
     value: ([path, expected]) => {
       const derived = stats();
       const [scope, ...rest] = path.split('.');
@@ -962,7 +1049,7 @@ function createDriver(plugin, folder, state, unpictured) {
     shot: ([name, ...tabs]) => {
       const out = join(folder, `${name}.pictures`);
       rmSync(out, { recursive: true, force: true });
-      const known = (pack.sheet?.tabs ?? []).map(({ id }) => id);
+      const known = [...(pack.sheet?.tabs ?? []).map(({ id }) => id), '_start'];
       const unknown = tabs.filter((tab) => !known.includes(tab));
       if (unknown.length > 0) {
         fail(`The sheet has no tab ${unknown.join(', ')}. Tabs: ${known.join(', ')}`);
