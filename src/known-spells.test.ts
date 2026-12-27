@@ -329,6 +329,21 @@ describe('a granted spell on the class list', () => {
     expect(codesOf(wizard, prepared)).toContain('not-allowed');
   });
 
+  it('shows a spell once when an earlier pick of the list is granted later', () => {
+    const [first, second] = [1, 2].map((number) => id(`class:sorcerer#prepared-spells-${number}`));
+    const lineage = { [id('species:elf#lineage')]: { options: ['high-elf'] } };
+    const elf = character(
+      ['class:sorcerer', 'species:elf'],
+      { ...lineage, [second!]: picks('detect-magic', 'magic-missile') },
+      { level: 3 },
+    );
+
+    expect(stepOf(elf).states?.[first!]?.owned?.map(({ id: shown, origin }) => [shown, origin])).toEqual([
+      [spell('detect-magic'), 'Species Elf'],
+      [spell('magic-missile'), 'Class Sorcerer'],
+    ]);
+  });
+
   it('does not show a spell of another pick', () => {
     const sorcerer = tiefling(
       'sorcerer',
@@ -594,9 +609,9 @@ describe('the locks of finished characters', () => {
         const { exceptIds: _, ids: __, ...filter } = from ?? {};
         return (result.states?.[key]?.owned ?? [])
           .map((owned) => host.entries.get<Entry>(owned.id.replace(/^owned:/, ''))!)
-          .filter((found) => {
+          .filter((found, index, shown) => {
             const { level } = found.data as { level: number };
-            return !held.has(found.id) || !matchesFilter(found, filter) || levels?.includes(level) === false;
+            return shown.indexOf(found) !== index || !held.has(found.id) || !matchesFilter(found, filter) || levels?.includes(level) === false;
           })
           .map((found) => `${request.workflow} ${draft.level} ${key} ${found.id}`);
       });

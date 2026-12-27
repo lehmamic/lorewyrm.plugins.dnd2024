@@ -2,6 +2,7 @@ import { type EntryFilter, type HostApiV1, matchesFilter, type StepOptions } fro
 
 import { type ActiveCharacter, entriesById } from './character';
 import { listPicks, type OfferedChoice, rememberedByFilter } from './choices';
+import { informationId } from './known-spells';
 import { originOf } from './origins';
 
 type Mark = NonNullable<NonNullable<StepOptions['states']>[string]['owned']>[number];
@@ -47,6 +48,13 @@ function marksOfOtherMembers({ byMember, hasDoubles }: ListMarks, key: string): 
   return hasDoubles ? [...new Set(marks)] : marks;
 }
 
+function joined(known: readonly Mark[], marks: readonly Mark[]): Mark[] {
+  const marked = new Map(marks.map((mark) => [informationId(mark.id), mark.id]));
+  const rows = known.map((row) => ({ ...row, id: marked.get(row.id) ?? row.id }));
+  const shown = new Set(rows.map(({ id }) => id));
+  return rows.concat(marks.filter(({ id }) => !shown.has(id)));
+}
+
 export function withListPicks(
   options: StepOptions,
   active: ActiveCharacter,
@@ -62,14 +70,10 @@ export function withListPicks(
       continue;
     }
     const found = marksByFilter(offer, () => marksOfList(active, list, wholeFilter, host));
-    const known = states[key]?.owned ?? [];
-    let others = marksOfOtherMembers(found, key);
-    if (known.length > 0) {
-      const knownIds = known.map(({ id }) => id);
-      others = others.filter(({ id }) => !knownIds.includes(id));
-    }
+    const others = marksOfOtherMembers(found, key);
     if (others.length > 0) {
-      states[key] = { ...states[key], owned: known.length > 0 ? known.concat(others) : others };
+      const known = states[key]?.owned ?? [];
+      states[key] = { ...states[key], owned: known.length > 0 ? joined(known, others) : others };
     }
   }
   return Object.keys(states).length > 0 ? { ...options, states } : options;

@@ -49,9 +49,13 @@ function knownSpells(spells: readonly SpellSources[], exceptRoles: readonly stri
   return [...known.filter(({ source }) => isGrant(source)), ...known.filter(({ source }) => !isGrant(source))];
 }
 
+export function informationId(id: string): string {
+  return `owned:${id}`;
+}
+
 function ownedList(known: readonly KnownSpell[], originText: OriginText, host: HostApiV1): OwnedList {
   return known.map(({ entry, source }) => ({
-    id: `owned:${entry.id}`,
+    id: informationId(entry.id),
     label: host.localize(entry.name),
     origin: originText(source),
   }));

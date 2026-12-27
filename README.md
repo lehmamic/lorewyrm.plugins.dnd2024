@@ -357,6 +357,7 @@ Each spell choice lists the spells that the character already has and that it co
 - A choice that picks from the spells of a role, such as the prepared spells from the `spellbook`, does not list the spells of that role. They are its options.
 - A step without a spell choice lists all spells of the character above its first choice, such as `spellcasting-ability`.
 - A granted spell that a spell choice does not offer for this reason is shown there, locked.
+- A granted spell that no spell choice of the step could offer, such as Thaumaturgy for a Tiefling Paladin, is not shown in that step. The step of its source and the sheet show it.
 
 ### Choices of feats
 
