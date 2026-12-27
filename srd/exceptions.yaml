@@ -5,9 +5,11 @@
 #   name:    '<list>/<name>' of a name list or '<type>/<heading>' of a PDF, for a name or heading without entry.
 #            A class feature is '<list or type>/<class or subclass>/<level>/<name>'
 #   pattern: a regular expression that matches the whole of such an id or name
+# A fixed option of an entry is '<id of the entry>#<choice>.<option>'.
 # `lang: en` or `lang: de` is given when the problem is one of one language.
 # The checks text, pairing, data and book also need `extra` and `missing`, copied from the message of the check, so that
-# any other difference in the same entry still fails. An exception that no problem needs is a problem itself.
+# any other difference in the same entry still fails. `own` allows a description that is written for this plugin, because
+# the SRD has only a row of a table or no text of its own. An exception that no problem needs is a problem itself.
 - check: list
   pattern: 'features/[^/]+/\d+/(.+ Subclass|Ability Score Improvement|Epic Boon)'
   reason: These rows of the class tables are choices of the class, not features.
@@ -30,6 +32,17 @@
   pattern: 'dnd-2024:rule:weapon-mastery-.+'
   lang: de
   reason: The names of the entries start with Waffenmeisterung, the headings of the PDF do not. The book check compares their texts.
+- check: list
+  pattern: 'dnd-2024:rule:weapon-property-.+'
+  reason: The entries of the weapon properties are named after their property. No name list has these names.
+- check: name
+  pattern: 'dnd-2024:rule:weapon-property-.+'
+  lang: en
+  reason: The names of the entries start with Weapon Property, the headings of the PDF do not. The book check compares their texts.
+- check: name
+  pattern: 'dnd-2024:rule:weapon-property-.+'
+  lang: de
+  reason: The names of the entries start with Waffeneigenschaft, the headings of the PDF do not. The book check compares their texts.
 - check: list
   name: items/Ammunition
   reason: A heading above the kinds of ammunition, which have their own entries.
@@ -70,3 +83,48 @@
   reason: The PDF breaks the line at the hyphen of the word, and the PDF reader takes it for a word break.
   extra: 'ninecourse'
   missing: 'nine - course'
+- check: own
+  pattern: 'dnd-2024:(armor|weapon):.+'
+  reason: The SRD has only a row of a table and the rules of the category, the properties and the mastery.
+- check: own
+  pattern: 'dnd-2024:(skill|language|proficiency):.+'
+  reason: The SRD has only a row of a table or a list and the general rules.
+- check: own
+  pattern: 'dnd-2024:item:((arcane|druidic)-focus|book)-.+'
+  reason: A form of an item. The SRD describes only the item.
+- check: own
+  pattern: 'dnd-2024:item:(arrow|bolt|bullet|needle)'
+  reason: The SRD has only a row of the table of ammunition and the rules of the property.
+- check: own
+  entry: dnd-2024:item:spellbook
+  reason: The SRD describes it only in the features of the Wizard.
+- check: own
+  pattern: 'dnd-2024:tool:(dice|dragonchess|playing-cards|three-dragon-ante)'
+  reason: The SRD describes only the Gaming Set and lists its variants.
+- check: own
+  pattern: 'dnd-2024:tool:(bagpipes|drum|dulcimer|flute|horn|lute|lyre|pan-flute|shawm|viol)'
+  reason: The SRD describes only the Musical Instrument and lists its variants.
+- check: own
+  pattern: 'dnd-2024:feature:(fighting-style|pact-magic|spellcasting)'
+  reason: Several classes have the feature in a form of their own. The text says what they share.
+- check: own
+  pattern: 'dnd-2024:background:.+#equipment\.b|dnd-2024:class:(?!fighter#).+#equipment\.b|dnd-2024:class:fighter#equipment\.c'
+  reason: The SRD has only the amount of money.
+- check: own
+  pattern: 'dnd-2024:(background:soldier|class:monk)#equipment\.a'
+  reason: The SRD refers to the tool proficiency above, which an option on its own does not show.
+- check: own
+  pattern: 'dnd-2024:class:.+#feat-19\.(epic-boon|other-feat)'
+  reason: The SRD has one sentence for both options, in the text of the class features.
+- check: own
+  pattern: 'dnd-2024:feat:magic-initiate-.+#spellcasting-ability\.(int|wis|cha)'
+  reason: The SRD has one sentence for the three abilities.
+- check: own
+  pattern: 'dnd-2024:feature:circle-of-the-land-circle-of-the-land-spells#land(-\d+)?\..+'
+  reason: The SRD has the spells and the Resistance of a land only in tables.
+- check: own
+  pattern: 'dnd-2024:feature:(draconic-sorcery-elemental-affinity#elemental-affinity|fiend-patron-fiendish-resilience#fiendish-resilience)\..+'
+  reason: The SRD has one sentence for all damage types.
+- check: own
+  entry: dnd-2024:species:elf#lineage.high-elf
+  reason: The SRD has the lineages only as rows of a table.

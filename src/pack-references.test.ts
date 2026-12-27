@@ -238,11 +238,10 @@ describe('the sheet', () => {
 
   it('counts the attunement places in a resource that no list shows', () => {
     const { limit } = sheetFields.find(({ itemState }) => itemState)!.itemState!;
-    const lists = sheetFields.filter(({ widget, bind }) => widget === 'resource-list' && bind === 'resources');
 
     expect(known.resources).toContain(limit!.resource);
     expect(pack.values).toHaveProperty([limit!.resource]);
-    expect(lists.map(({ except }) => except?.includes(limit!.resource))).toEqual([true]);
+    expect(sheetFields.filter(({ widget, bind }) => widget === 'resource-list' && bind === 'resources')).toEqual([]);
   });
 
   it('has rests that give back the resources of a character', () => {

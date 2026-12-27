@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 LANGS = ('en', 'de')
 PINNED = ('text', 'pairing', 'data', 'book')
-UNPINNED = ('list', 'name', 'source', 'reference', 'attribution', 'checksum')
+UNPINNED = ('list', 'name', 'source', 'reference', 'attribution', 'checksum', 'missing', 'summary', 'own')
 
 
 @dataclass(frozen=True)

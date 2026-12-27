@@ -95,6 +95,28 @@ describe('the text of a species option', () => {
   });
 });
 
+describe('the options of the species of the SRD', () => {
+  const srdSpecies = packEntries.filter(({ type }) => type === 'species');
+
+  it.each(['en', 'de'])('have a text of their own or one from the plugin in %s', (locale) => {
+    const host = testHost({ locale });
+    const texts = srdSpecies.flatMap((species) =>
+      [...(species.choices ?? []), ...(species.progression?.steps.flatMap((step) => step.choices ?? []) ?? [])].flatMap(
+        (choice) =>
+          choice.type === 'pick'
+            ? (choice.options ?? []).map((option) => ({
+                id: `${species.id}#${choice.id}.${option.id}`,
+                text: option.description?.[locale] ?? speciesOptionText({ species, choice, option }, host),
+              }))
+            : [],
+      ),
+    );
+
+    expect(texts.length).toBeGreaterThan(40);
+    expect(texts.filter(({ text }) => !text)).toEqual([]);
+  });
+});
+
 describe('the text of an option of a content pack', () => {
   it('derives breath weapon and linked spells from the data', () => {
     expect(textOf('tidekin', 'current', 'cold', 'en')).toBe(

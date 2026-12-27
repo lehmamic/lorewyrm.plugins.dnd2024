@@ -6,13 +6,14 @@ type Text = { en: string; de: string };
 
 type Grant = { type: string; resource?: string };
 
-type Choice = { id: string; options?: { id: string }[] };
+type Choice = { id: string; options?: { id: string }[]; targets?: string[] };
 
 type SrdEntry = {
   id: string;
   description?: Text;
   data?: { species?: string; class?: string };
   choices?: Choice[];
+  rolls?: { type: string }[];
   grants?: Grant[];
   progression?: { steps: { at: number; grants?: Grant[]; choices?: Choice[] }[] };
 };
@@ -27,6 +28,9 @@ type Action = {
   label?: Text;
   group?: string;
   text: Text;
+  condition?: Text;
+  damage?: object;
+  spell?: string;
   resource?: string;
   from?: number;
   option?: { choice: string; option: string };
@@ -43,9 +47,10 @@ const entriesOf = (type: string): SrdEntry[] =>
 
 const candidateEntries = ['feature', 'feat', 'species'].flatMap(entriesOf);
 const classes = entriesOf('class');
-const entries = new Map([...candidateEntries, ...entriesOf('rule')].map((entry) => [entry.id, entry]));
+const spells = entriesOf('spell');
+const entries = new Map([...candidateEntries, ...spells, ...entriesOf('rule')].map((entry) => [entry.id, entry]));
 const rows = Object.entries(table);
-const rowsOfCharacterOptions = rows.filter(([id]) => !id.startsWith('dnd-2024:rule:'));
+const rowsOfCharacterOptions = rows.filter(([id]) => !/^dnd-2024:(rule|spell):/.test(id));
 const short = (id: string) => id.replace('dnd-2024:', '');
 
 const wording = new RegExp(
@@ -53,6 +58,7 @@ const wording = new RegExp(
     /\b(actions?|reactions?|uses|a use|use this|use it|once|rest|times|again|per turn)\b/,
     /\b(expend|regain|restore|spend)/,
     /each of your turns|without (expending )?a spell slot|roll initiative/,
+    /\bextra\b[^.]{0,60}\bdamage/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),
@@ -70,15 +76,15 @@ const exceptions: Record<string, string[]> = {
     'feature:ranger-extra-attack',
     'feature:warlock-thirsting-blade',
   ],
-  'adds an effect to a hit, at most once per turn and without uses that a rest restores': [
-    'feature:cleric-blessed-strikes',
-    'feature:druid-elemental-fury',
-    'feature:hunter-hunters-prey',
-    'feature:hunter-superior-hunters-prey',
-    'feature:rogue-sneak-attack',
+  'adds an effect to a hit and has no damage of its own': [
     'feat:boon-of-combat-prowess',
     'feat:grappler',
     'feat:savage-attacker',
+  ],
+  'raises the damage, which the row of the first version shows': [
+    'feature:barbarian-improved-brutal-strike-17',
+    'feature:cleric-improved-blessed-strikes',
+    'feature:druid-improved-elemental-fury',
   ],
   'is an option of Sneak Attack, paid with its dice': [
     'feature:rogue-cunning-strike',
@@ -132,9 +138,11 @@ const exceptions: Record<string, string[]> = {
     'feature:bard-spellcasting',
     'feature:cleric-spellcasting',
     'feature:druid-spellcasting',
+    'feature:pact-magic',
     'feature:paladin-spellcasting',
     'feature:ranger-spellcasting',
     'feature:sorcerer-spellcasting',
+    'feature:spellcasting',
     'feature:warlock-pact-magic',
     'feature:wizard-spellcasting',
   ],
@@ -291,10 +299,11 @@ describe('the table of actions', () => {
   it('has short texts in both languages', () => {
     const wrong = rows.flatMap(([id, { actions }]) =>
       actions
-        .filter(({ text, label }) =>
+        .filter(({ text, label, condition }) =>
           [
             [text, 1000] as const,
             ...(label ? [[label, 300] as const] : []),
+            ...(condition ? [[condition, 100] as const] : []),
           ].some(([{ en, de }, limit]) => [en, de].some((part) => !part || part.length > limit)),
         )
         .map((action) => `${id} ${action.id}`),
@@ -311,9 +320,11 @@ describe('the table of actions', () => {
       return [...compared.matchAll(/\d+d\d+|\d+/g)].map((match) => match[0]).sort();
     };
     const different = rows.flatMap(([id, { actions }]) =>
-      actions
-        .filter(({ text }) => numbersOf(text.en).join() !== numbersOf(text.de).join())
-        .map((action) => `${short(id)} ${action.id}: ${numbersOf(action.text.en)} | ${numbersOf(action.text.de)}`),
+      actions.flatMap(({ id: actionId, text, condition }) =>
+        [text, ...(condition ? [condition] : [])]
+          .filter(({ en, de }) => numbersOf(en).join() !== numbersOf(de).join())
+          .map(({ en, de }) => `${short(id)} ${actionId}: ${numbersOf(en)} | ${numbersOf(de)}`),
+      ),
     );
 
     expect(different).toEqual([]);
@@ -324,7 +335,8 @@ describe('the table of actions', () => {
       [...actions, ...uses]
         .filter(({ option }) => {
           const choice = option && choicesOf(entries.get(id)!).find((candidate) => candidate.id === option.choice);
-          return option && !choice?.options?.some((candidate) => candidate.id === option.option);
+          const offered = [...(choice?.options ?? []).map((candidate) => candidate.id), ...(choice?.targets ?? [])];
+          return option && !offered.includes(option.option);
         })
         .map((rule) => `${id} ${'id' in rule ? rule.id : rule.resource}`),
     );
@@ -420,6 +432,76 @@ describe('the entries of the SRD that give an action or limited uses', () => {
     );
 
     expect(missing).toEqual([]);
+  });
+});
+
+const extraDamage = new RegExp(
+  [
+    /\bextra\b[^.]{0,60}\bdamage/,
+    /\balso deal \d+d\d+/,
+    /\bto (the |its |that spell’s )?damage\b/,
+    /\bdamage (die|rolls)\b|\badd\b[^.]{0,60}\bdamage roll\b/,
+    /when you hit[\s\S]{0,400}\btakes \d+d\d+/,
+  ]
+    .map((pattern) => pattern.source)
+    .join('|'),
+  'i',
+);
+
+const withoutDamageRow: Record<string, string[]> = {
+  'raises the damage, which the row of the first version shows': [
+    'feature:barbarian-improved-brutal-strike-17',
+    'feature:cleric-improved-blessed-strikes',
+    'feature:druid-improved-elemental-fury',
+  ],
+  'has its rows on the species': ['feature:goliath-giant-ancestry'],
+  'changes the die of Hunter’s Mark, whose row shows it': ['feature:ranger-foe-slayer'],
+  'adds the modifier that the weapon row already has': ['feat:two-weapon-fighting'],
+  'changes the dice of the weapon and adds no damage': ['feat:great-weapon-fighting'],
+  'adds to the damage of spells, without a hit that triggers it': [
+    'feature:draconic-sorcery-elemental-affinity',
+    'feature:evoker-empowered-evocation',
+    'feature:warlock-agonizing-blast',
+    'spell:sorcerous-burst',
+  ],
+  'replaces the damage of an attack or is an attack of its own': [
+    'feature:monk-martial-arts',
+    'feature:warlock-pact-of-the-blade',
+    'spell:alter-self',
+    'spell:shillelagh',
+    'spell:true-strike',
+  ],
+  'is cast with an action and only then raises the damage': [
+    'spell:bestow-curse',
+    'spell:conjure-minor-elementals',
+    'spell:enlarge-reduce',
+  ],
+  'lowers damage': ['spell:ray-of-enfeeblement'],
+  'names a damage type or a Breath Weapon, which no hit adds to': [
+    'feature:dragonborn-damage-resistance',
+    'species:dragonborn',
+  ],
+};
+
+describe('the entries of the SRD whose hits deal extra damage', () => {
+  const found = [...candidateEntries, ...spells].filter((entry) => extraDamage.test(englishOf(entry)));
+  const hasDamage = ({ id, rolls = [] }: SrdEntry) => {
+    const actions = table[id]?.actions ?? [];
+    const hasOwnRoll = id.startsWith('dnd-2024:spell:') && rolls.some(({ type }) => type === 'damage');
+    return actions.some((action) => action.damage) || (actions.length > 0 && hasOwnRoll);
+  };
+  const reasoned = Object.values(withoutDamageRow).flat();
+
+  it('have a row with damage or are an exception with a reason', () => {
+    const missing = found.filter((entry) => !hasDamage(entry) && !reasoned.includes(short(entry.id)));
+
+    expect(missing.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('are exceptions only when the search finds them without such a row', () => {
+    const without = new Set(found.filter((entry) => !hasDamage(entry)).map((entry) => short(entry.id)));
+
+    expect(reasoned.filter((id) => !without.has(id))).toEqual([]);
   });
 });
 

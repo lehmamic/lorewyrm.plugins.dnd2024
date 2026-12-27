@@ -12543,6 +12543,14 @@
                   "en": "Package A",
                   "de": "Paket A"
                 },
+                "description": {
+                  "en": "Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer’s Pack, and 4 GP.",
+                  "de": "Kettenpanzer, Zweihandschwert, Flegel, acht Wurfspeere, Gewölbeforscherausrüstung und 4 GM."
+                },
+                "summary": {
+                  "en": "Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer’s Pack, and 4 GP.",
+                  "de": "Kettenpanzer, Zweihandschwert, Flegel, acht Wurfspeere, Gewölbeforscherausrüstung und 4 GM."
+                },
                 "grants": [
                   {
                     "type": "entry",
@@ -12577,6 +12585,14 @@
                 "label": {
                   "en": "Package B",
                   "de": "Paket B"
+                },
+                "description": {
+                  "en": "Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer’s Pack, and 11 GP.",
+                  "de": "Beschlagene Lederrüstung, Krummsäbel, Kurzschwert, Langbogen, 20 Pfeile, Köcher, Gewölbeforscherausrüstung und 11 GM."
+                },
+                "summary": {
+                  "en": "Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer’s Pack, and 11 GP.",
+                  "de": "Beschlagene Lederrüstung, Krummsäbel, Kurzschwert, Langbogen, 20 Pfeile, Köcher, Gewölbeforscherausrüstung und 11 GM."
                 },
                 "grants": [
                   {
@@ -12620,6 +12636,14 @@
                 "label": {
                   "en": "155 GP",
                   "de": "155 GM"
+                },
+                "description": {
+                  "en": "You take 155 GP instead of equipment.",
+                  "de": "Du nimmst 155 GM statt Ausrüstung."
+                },
+                "summary": {
+                  "en": "You take 155 GP instead of equipment.",
+                  "de": "Du nimmst 155 GM statt Ausrüstung."
                 },
                 "grants": [
                   {
@@ -15425,6 +15449,10 @@
                   "en": "Black",
                   "de": "Schwarz"
                 },
+                "summary": {
+                  "en": "Resistance to Acid damage, and your Breath Weapon deals Acid damage.",
+                  "de": "Resistenz gegen Säureschaden, und deine Odemwaffe bewirkt Säureschaden."
+                },
                 "grants": [
                   {
                     "type": "value",
@@ -15439,6 +15467,10 @@
                 "label": {
                   "en": "Blue",
                   "de": "Blau"
+                },
+                "summary": {
+                  "en": "Resistance to Lightning damage, and your Breath Weapon deals Lightning damage.",
+                  "de": "Resistenz gegen Blitzschaden, und deine Odemwaffe bewirkt Blitzschaden."
                 },
                 "grants": [
                   {
@@ -15455,6 +15487,10 @@
                   "en": "Brass",
                   "de": "Messing"
                 },
+                "summary": {
+                  "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
+                  "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
+                },
                 "grants": [
                   {
                     "type": "value",
@@ -15469,6 +15505,10 @@
                 "label": {
                   "en": "Bronze",
                   "de": "Bronze"
+                },
+                "summary": {
+                  "en": "Resistance to Lightning damage, and your Breath Weapon deals Lightning damage.",
+                  "de": "Resistenz gegen Blitzschaden, und deine Odemwaffe bewirkt Blitzschaden."
                 },
                 "grants": [
                   {
@@ -15485,6 +15525,10 @@
                   "en": "Copper",
                   "de": "Kupfer"
                 },
+                "summary": {
+                  "en": "Resistance to Acid damage, and your Breath Weapon deals Acid damage.",
+                  "de": "Resistenz gegen Säureschaden, und deine Odemwaffe bewirkt Säureschaden."
+                },
                 "grants": [
                   {
                     "type": "value",
@@ -15499,6 +15543,10 @@
                 "label": {
                   "en": "Gold",
                   "de": "Gold"
+                },
+                "summary": {
+                  "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
+                  "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
                 },
                 "grants": [
                   {
@@ -15515,6 +15563,10 @@
                   "en": "Green",
                   "de": "Grün"
                 },
+                "summary": {
+                  "en": "Resistance to Poison damage, and your Breath Weapon deals Poison damage.",
+                  "de": "Resistenz gegen Giftschaden, und deine Odemwaffe bewirkt Giftschaden."
+                },
                 "grants": [
                   {
                     "type": "value",
@@ -15529,6 +15581,10 @@
                 "label": {
                   "en": "Red",
                   "de": "Rot"
+                },
+                "summary": {
+                  "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
+                  "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
                 },
                 "grants": [
                   {
@@ -15545,6 +15601,10 @@
                   "en": "Silver",
                   "de": "Silber"
                 },
+                "summary": {
+                  "en": "Resistance to Cold damage, and your Breath Weapon deals Cold damage.",
+                  "de": "Resistenz gegen Kälteschaden, und deine Odemwaffe bewirkt Kälteschaden."
+                },
                 "grants": [
                   {
                     "type": "value",
@@ -15559,6 +15619,10 @@
                 "label": {
                   "en": "White",
                   "de": "Weiß"
+                },
+                "summary": {
+                  "en": "Resistance to Cold damage, and your Breath Weapon deals Cold damage.",
+                  "de": "Resistenz gegen Kälteschaden, und deine Odemwaffe bewirkt Kälteschaden."
                 },
                 "grants": [
                   {
@@ -16458,6 +16522,10 @@
                 "label": {
                   "en": "Medium",
                   "de": "Mittelgroß"
+                },
+                "summary": {
+                  "en": "You are about 4–7 feet tall.",
+                  "de": "Du bist 120–210 cm groß."
                 }
               },
               {
@@ -16465,6 +16533,10 @@
                 "label": {
                   "en": "Small",
                   "de": "Klein"
+                },
+                "summary": {
+                  "en": "You are about 2–4 feet tall.",
+                  "de": "Du bist 60–120 cm groß."
                 }
               }
             ]
@@ -17284,6 +17356,14 @@
                 "label": {
                   "en": "Intelligence",
                   "de": "Intelligenz"
+                },
+                "description": {
+                  "en": "Intelligence is your spellcasting ability for this feat’s spells.",
+                  "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Intelligenz."
+                },
+                "summary": {
+                  "en": "You cast this feat’s spells with Intelligence.",
+                  "de": "Du wirkst die Zauber dieses Talents mit Intelligenz."
                 }
               },
               {
@@ -17291,6 +17371,14 @@
                 "label": {
                   "en": "Wisdom",
                   "de": "Weisheit"
+                },
+                "description": {
+                  "en": "Wisdom is your spellcasting ability for this feat’s spells.",
+                  "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Weisheit."
+                },
+                "summary": {
+                  "en": "You cast this feat’s spells with Wisdom.",
+                  "de": "Du wirkst die Zauber dieses Talents mit Weisheit."
                 }
               },
               {
@@ -17298,6 +17386,14 @@
                 "label": {
                   "en": "Charisma",
                   "de": "Charisma"
+                },
+                "description": {
+                  "en": "Charisma is your spellcasting ability for this feat’s spells.",
+                  "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Charisma."
+                },
+                "summary": {
+                  "en": "You cast this feat’s spells with Charisma.",
+                  "de": "Du wirkst die Zauber dieses Talents mit Charisma."
                 }
               }
             ]
@@ -18087,18 +18183,29 @@
           "entry": "dnd-2024:rule:unarmed-strike"
         },
         {
-          "id": "ranger-favored-enemy-hunters-mark",
+          "id": "hunters-mark",
           "label": {
-            "en": "Favored Enemy",
-            "de": "Erzfeind"
+            "en": "Hunter’s Mark",
+            "de": "Zeichen des Jägers"
           },
           "group": "bonus-action",
-          "description": {
-            "en": "Cast Hunter’s Mark without expending a spell slot.",
-            "de": "Wirke Zeichen des Jägers, ohne einen Zauberplatz zu verbrauchen."
+          "properties": {
+            "en": "Level 1: each attack roll hit on the marked creature",
+            "de": "1. Grad: jeder Treffer per Angriffswurf gegen das markierte Ziel"
           },
-          "resource": "favoredEnemy",
-          "entry": "dnd-2024:feature:ranger-favored-enemy"
+          "description": {
+            "en": "Mark a creature you can see within 90 ft. for up to an hour (Concentration): it takes extra Force damage whenever you hit it with an attack roll, and you have Advantage on checks to find it. Cast Hunter’s Mark without expending a spell slot.",
+            "de": "Markiere bis zu eine Stunde lang eine sichtbare Kreatur im Abstand von bis zu 90 Fuß (Konzentration): Sie erleidet bei jedem deiner Treffer mit einem Angriffswurf zusätzlichen Energieschaden, und du bist bei Würfen, um sie zu finden, im Vorteil. Wirke Zeichen des Jägers, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "rolls": [
+            "hunters-mark-force"
+          ],
+          "entry": "dnd-2024:spell:hunters-mark",
+          "range": {
+            "en": "90 ft.",
+            "de": "90 Fuß"
+          },
+          "resource": "favoredEnemy"
         },
         {
           "id": "attack",
@@ -19581,17 +19688,6 @@
           "entry": "dnd-2024:rule:unarmed-strike"
         },
         {
-          "id": "tiefling-hellish-rebuke",
-          "label": { "en": "Hellish Rebuke", "de": "Höllischer Tadel" },
-          "group": "reaction",
-          "description": {
-            "en": "Cast Hellish Rebuke without expending a spell slot.",
-            "de": "Wirke Höllischer Tadel, ohne einen Zauberplatz zu verbrauchen."
-          },
-          "resource": "fiendishLegacy3",
-          "entry": "dnd-2024:feature:tiefling-fiendish-legacy"
-        },
-        {
           "id": "tiefling-darkness",
           "label": { "en": "Darkness", "de": "Dunkelheit" },
           "group": "action",
@@ -19612,17 +19708,6 @@
           },
           "resource": "layOnHands",
           "entry": "dnd-2024:feature:paladin-lay-on-hands"
-        },
-        {
-          "id": "paladin-paladins-smite-divine-smite",
-          "label": { "en": "Paladin’s Smite", "de": "Paladin-Niederstrecken" },
-          "group": "bonus-action",
-          "description": {
-            "en": "Cast Divine Smite without expending a spell slot, immediately after you hit a target with a Melee weapon or an Unarmed Strike.",
-            "de": "Wirke Göttliches Niederstrecken, ohne einen Zauberplatz zu verbrauchen, sofort nachdem du ein Ziel mit einer Nahkampfwaffe oder einem waffenlosen Angriff getroffen hast."
-          },
-          "resource": "paladinsSmite",
-          "entry": "dnd-2024:feature:paladin-paladins-smite"
         },
         {
           "id": "paladin-channel-divinity-divine-sense",
@@ -19658,12 +19743,103 @@
           "entry": "dnd-2024:feature:oath-of-devotion-sacred-weapon"
         },
         {
-          "id": "searing-smite",
-          "label": { "en": "Searing Smite", "de": "Sengendes Niederstrecken" },
+          "id": "divine-favor",
+          "label": {
+            "en": "Divine Favor",
+            "de": "Göttliche Gunst"
+          },
           "group": "bonus-action",
-          "rolls": ["searing-smite-save", "searing-smite-fire", "searing-smite-fire-2"],
+          "properties": {
+            "en": "Level 1: each weapon hit, for a minute",
+            "de": "1. Grad: jeder Waffentreffer, eine Minute lang"
+          },
+          "description": {
+            "en": "For a minute, your attacks with weapons deal extra Radiant damage on a hit.",
+            "de": "Eine Minute lang bewirken deine Angriffe mit Waffen bei jedem Treffer zusätzlichen gleißenden Schaden."
+          },
+          "rolls": [
+            "divine-favor-radiant"
+          ],
+          "entry": "dnd-2024:spell:divine-favor",
+          "range": {
+            "en": "Self",
+            "de": "Selbst"
+          }
+        },
+        {
+          "id": "searing-smite",
+          "label": {
+            "en": "Searing Smite",
+            "de": "Sengendes Niederstrecken"
+          },
+          "group": "bonus-action",
+          "properties": {
+            "en": "Level 1: immediately after a melee or unarmed hit; burns until a CON save succeeds",
+            "de": "1. Grad: sofort nach einem Treffer im Nahkampf oder waffenlos; brennt bis zum KON-Erfolg"
+          },
+          "description": {
+            "en": "Right after you hit with a Melee weapon or an Unarmed Strike, the target takes extra Fire damage. At the start of each of its turns it takes Fire damage and then makes a Constitution saving throw that ends the spell on a success. Each slot level above 1 adds 1d6 to all this damage.",
+            "de": "Sofort nach einem Treffer mit einer Nahkampfwaffe oder einem waffenlosen Angriff erleidet das Ziel zusätzlichen Feuerschaden. Zu Beginn jedes seiner Züge erleidet es Feuerschaden und führt dann einen Konstitutionsrettungswurf aus, der den Zauber bei Erfolg beendet. Jeder Zauberplatzgrad über 1 bringt bei jedem dieser Schäden 1W6 dazu."
+          },
+          "rolls": [
+            "searing-smite-save",
+            "searing-smite-fire",
+            "searing-smite-fire-2"
+          ],
           "entry": "dnd-2024:spell:searing-smite",
-          "range": { "en": "Self", "de": "Selbst" }
+          "range": {
+            "en": "Self",
+            "de": "Selbst"
+          }
+        },
+        {
+          "id": "magic-weapon",
+          "label": {
+            "en": "Magic Weapon",
+            "de": "Magische Waffe"
+          },
+          "group": "bonus-action",
+          "properties": {
+            "en": "Level 2: one weapon, +1 to attack and damage (+2 from slot 3, +3 from slot 6)",
+            "de": "2. Grad: eine Waffe, +1 auf Angriff und Schaden (+2 ab Grad 3, +3 ab Grad 6)"
+          },
+          "description": {
+            "en": "Touch a nonmagical weapon: for an hour it is magic with +1 to attack and damage rolls, +2 with a level 3–5 slot and +3 with a level 6+ slot.",
+            "de": "Berühre eine nichtmagische Waffe: Eine Stunde lang ist sie magisch mit +1 auf Angriffs- und Schadenswürfe, mit +2 bei einem Zauberplatz des 3. bis 5. Grades und +3 ab dem 6. Grad."
+          },
+          "rolls": [
+            "magic-weapon-damage"
+          ],
+          "entry": "dnd-2024:spell:magic-weapon",
+          "range": {
+            "en": "Touch",
+            "de": "Berührung"
+          }
+        },
+        {
+          "id": "divine-smite",
+          "label": {
+            "en": "Divine Smite",
+            "de": "Göttliches Niederstrecken"
+          },
+          "group": "bonus-action",
+          "properties": {
+            "en": "Level 1: immediately after a melee or unarmed hit; +1d8 vs. Fiends and Undead",
+            "de": "1. Grad: sofort nach einem Treffer im Nahkampf oder waffenlos; +1W8 gegen Unholde und Untote"
+          },
+          "description": {
+            "en": "Right after you hit a target with a Melee weapon or an Unarmed Strike, it takes extra Radiant damage, 1d8 more if it is a Fiend or an Undead. Each slot level above 1 adds 1d8. Cast Divine Smite without expending a spell slot.",
+            "de": "Sofort nach einem Treffer mit einer Nahkampfwaffe oder einem waffenlosen Angriff erleidet das Ziel zusätzlichen gleißenden Schaden, als Unhold oder Untoter 1W8 mehr. Jeder Zauberplatzgrad über 1 bringt 1W8 dazu. Wirke Göttliches Niederstrecken, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "rolls": [
+            "divine-smite-radiant"
+          ],
+          "entry": "dnd-2024:spell:divine-smite",
+          "range": {
+            "en": "Self",
+            "de": "Selbst"
+          },
+          "resource": "paladinsSmite"
         },
         {
           "id": "fire-bolt",
@@ -19675,11 +19851,25 @@
         },
         {
           "id": "hellish-rebuke",
-          "label": { "en": "Hellish Rebuke", "de": "Höllischer Tadel" },
+          "label": {
+            "en": "Hellish Rebuke",
+            "de": "Höllischer Tadel"
+          },
           "group": "reaction",
-          "rolls": ["hellish-rebuke-save", "hellish-rebuke-fire"],
+          "rolls": [
+            "hellish-rebuke-save",
+            "hellish-rebuke-fire"
+          ],
           "entry": "dnd-2024:spell:hellish-rebuke",
-          "range": { "en": "60 ft.", "de": "60 Fuß" }
+          "range": {
+            "en": "60 ft.",
+            "de": "60 Fuß"
+          },
+          "description": {
+            "en": "Cast Hellish Rebuke without expending a spell slot.",
+            "de": "Wirke Höllischer Tadel, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "fiendishLegacy3"
         },
         {
           "id": "attack",
@@ -19904,7 +20094,13 @@
         "weapon-longsword": { "entry": "dnd-2024:weapon:longsword", "quantity": 1, "equipped": true },
         "weapon-javelin": { "entry": "dnd-2024:weapon:javelin", "quantity": 6, "equipped": true },
         "item-holy-symbol": { "entry": "dnd-2024:item:holy-symbol", "quantity": 1 },
-        "item-priests-pack": { "entry": "dnd-2024:item:priests-pack", "quantity": 1 }
+        "item-backpack": { "entry": "dnd-2024:item:backpack", "quantity": 1 },
+        "item-blanket": { "entry": "dnd-2024:item:blanket", "quantity": 1 },
+        "item-holy-water": { "entry": "dnd-2024:item:holy-water", "quantity": 1 },
+        "item-lamp": { "entry": "dnd-2024:item:lamp", "quantity": 1 },
+        "item-rations": { "entry": "dnd-2024:item:rations", "quantity": 7 },
+        "item-robe": { "entry": "dnd-2024:item:robe", "quantity": 1 },
+        "item-tinderbox": { "entry": "dnd-2024:item:tinderbox", "quantity": 1 }
       }
     }
   },
@@ -20170,6 +20366,30 @@
           },
           "resource": "darkOnesOwnLuck",
           "entry": "dnd-2024:feature:fiend-patron-dark-ones-own-luck"
+        },
+        {
+          "id": "hex",
+          "label": {
+            "en": "Hex",
+            "de": "Verwünschung"
+          },
+          "group": "bonus-action",
+          "properties": {
+            "en": "Level 1: each attack roll hit on the cursed creature",
+            "de": "1. Grad: jeder Treffer per Angriffswurf gegen das verfluchte Ziel"
+          },
+          "description": {
+            "en": "Curse a creature within 90 ft. for up to an hour (Concentration): it takes extra Necrotic damage whenever you hit it with an attack roll, and has Disadvantage on ability checks with one ability you choose.",
+            "de": "Verfluche bis zu eine Stunde lang eine Kreatur im Abstand von bis zu 90 Fuß (Konzentration): Sie erleidet bei jedem deiner Treffer mit einem Angriffswurf zusätzlichen nekrotischen Schaden und ist bei Attributswürfen mit einem Attribut deiner Wahl im Nachteil."
+          },
+          "rolls": [
+            "hex-necrotic"
+          ],
+          "entry": "dnd-2024:spell:hex",
+          "range": {
+            "en": "90 ft.",
+            "de": "90 Fuß"
+          }
         },
         {
           "id": "eldritch-blast",
@@ -20515,7 +20735,14 @@
         "weapon-dagger": { "entry": "dnd-2024:weapon:dagger", "quantity": 2, "equipped": true },
         "item-arcane-focus-orb": { "entry": "dnd-2024:item:arcane-focus-orb", "quantity": 1 },
         "item-book-occult-lore": { "entry": "dnd-2024:item:book-occult-lore", "quantity": 1 },
-        "item-scholars-pack": { "entry": "dnd-2024:item:scholars-pack", "quantity": 1 }
+        "item-backpack": { "entry": "dnd-2024:item:backpack", "quantity": 1 },
+        "item-book": { "entry": "dnd-2024:item:book", "quantity": 1 },
+        "item-ink": { "entry": "dnd-2024:item:ink", "quantity": 1 },
+        "item-ink-pen": { "entry": "dnd-2024:item:ink-pen", "quantity": 1 },
+        "item-lamp": { "entry": "dnd-2024:item:lamp", "quantity": 1 },
+        "item-oil": { "entry": "dnd-2024:item:oil", "quantity": 10 },
+        "item-parchment": { "entry": "dnd-2024:item:parchment", "quantity": 10 },
+        "item-tinderbox": { "entry": "dnd-2024:item:tinderbox", "quantity": 1 }
       }
     }
   },
@@ -21106,7 +21333,14 @@
         "item-arcane-focus-quarterstaff": { "entry": "dnd-2024:item:arcane-focus-quarterstaff", "quantity": 1 },
         "item-robe": { "entry": "dnd-2024:item:robe", "quantity": 1 },
         "item-spellbook": { "entry": "dnd-2024:item:spellbook", "quantity": 1 },
-        "item-scholars-pack": { "entry": "dnd-2024:item:scholars-pack", "quantity": 1 }
+        "item-backpack": { "entry": "dnd-2024:item:backpack", "quantity": 1 },
+        "item-book": { "entry": "dnd-2024:item:book", "quantity": 1 },
+        "item-ink": { "entry": "dnd-2024:item:ink", "quantity": 1 },
+        "item-ink-pen": { "entry": "dnd-2024:item:ink-pen", "quantity": 1 },
+        "item-lamp": { "entry": "dnd-2024:item:lamp", "quantity": 1 },
+        "item-oil": { "entry": "dnd-2024:item:oil", "quantity": 10 },
+        "item-parchment": { "entry": "dnd-2024:item:parchment", "quantity": 10 },
+        "item-tinderbox": { "entry": "dnd-2024:item:tinderbox", "quantity": 1 }
       }
     }
   },

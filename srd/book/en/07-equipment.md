@@ -44,43 +44,43 @@ Here are definitions of the properties in the Properties column of the Weapons t
 
 #### Ammunition
 
-You can use a weapon that has the Ammunition property to make a ranged attack only if you have ammunition to fire from it. The type of ammunition required is specified with the weapon’s range. Each attack expends one piece of ammunition. Drawing the ammunition is part of the attack (you need a free hand to load a one-handed weapon). After a fight, you can spend 1 minute to recover half the ammunition (round down) you used in the fight; the rest is lost.
+{{text dnd-2024:rule:weapon-property-ammunition}}
 
 #### Finesse
 
-When making an attack with a Finesse weapon, use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls.
+{{text dnd-2024:rule:weapon-property-finesse}}
 
 #### Heavy
 
-You have Disadvantage on attack rolls with a Heavy weapon if it’s a Melee weapon and your Strength score isn’t at least 13 or if it’s a Ranged weapon and your Dexterity score isn’t at least 13.
+{{text dnd-2024:rule:weapon-property-heavy}}
 
 #### Light
 
-When you take the Attack action on your turn and attack with a Light weapon, you can make one extra attack as a Bonus Action later on the same turn. That extra attack must be made with a different Light weapon, and you don’t add your ability modifier to the extra attack’s damage unless that modifier is negative. For example, you can attack with a Shortsword in one hand and a Dagger in the other using the Attack action and a Bonus Action, but you don’t add your Strength or Dexterity modifier to the damage roll of the Bonus Action unless that modifier is negative.
+{{text dnd-2024:rule:weapon-property-light}}
 
 #### Loading
 
-You can fire only one piece of ammunition from a Loading weapon when you use an action, a Bonus Action, or a Reaction to fire it, regardless of the number of attacks you can normally make.
+{{text dnd-2024:rule:weapon-property-loading}}
 
 #### Range
 
-A Range weapon has a range in parentheses after the Ammunition or Thrown property. The range lists two numbers. The first is the weapon’s normal range in feet, and the second is the weapon’s long range. When attacking a target beyond normal range, you have Disadvantage on the attack roll. You can’t attack a target beyond the long range.
+{{text dnd-2024:rule:weapon-property-range}}
 
 #### Reach
 
-A Reach weapon adds 5 feet to your reach when you attack with it, as well as when determining your reach for Opportunity Attacks with it.
+{{text dnd-2024:rule:weapon-property-reach}}
 
 #### Thrown
 
-If a weapon has the Thrown property, you can throw the weapon to make a ranged attack, and you can draw that weapon as part of the attack. If the weapon is a Melee weapon, use the same ability modifier for the attack and damage rolls that you use for a melee attack with that weapon.
+{{text dnd-2024:rule:weapon-property-thrown}}
 
 #### Two-Handed
 
-A Two-Handed weapon requires two hands when you attack with it.
+{{text dnd-2024:rule:weapon-property-two-handed}}
 
 #### Versatile
 
-A Versatile weapon can be used with one or two hands. A damage value in parentheses appears with the property. The weapon deals that damage when used with two hands to make a melee attack.
+{{text dnd-2024:rule:weapon-property-versatile}}
 
 ### Mastery Properties
 
@@ -243,155 +243,81 @@ Artisan’s Tools are each focused on crafting items and pursuing a trade. Each 
 
 #### Alchemist’s Supplies (50 GP)
 
-**Ability:** Intelligence **Weight:** 8 lb.
-
-**Utilize:** Identify a substance (DC 15), or start a fire (DC 15)
-
-**Craft:** Acid, Alchemist’s Fire, Component Pouch, Oil, Paper, Perfume
+{{text dnd-2024:tool:alchemists-supplies}}
 
 #### Brewer’s Supplies (20 GP)
 
-**Ability:** Intelligence **Weight:** 9 lb.
-
-**Utilize:** Detect poisoned drink (DC 15), or identify alcohol (DC 10)
-
-**Craft:** Antitoxin
+{{text dnd-2024:tool:brewers-supplies}}
 
 #### Calligrapher’s Supplies (10 GP)
 
-**Ability:** Dexterity **Weight:** 5 lb.
-
-**Utilize:** Write text with impressive flourishes that guard against forgery (DC 15)
-
-**Craft:** Ink, *Spell Scroll*
+{{text dnd-2024:tool:calligraphers-supplies}}
 
 #### Carpenter’s Tools (8 GP)
 
-**Ability:** Strength **Weight:** 6 lb.
-
-**Utilize:** Seal or pry open a door or container (DC 20)
-
-**Craft:** Club, Greatclub, Quarterstaff, Barrel, Chest, Ladder, Pole, Portable Ram, Torch
+{{text dnd-2024:tool:carpenters-tools}}
 
 #### Cartographer’s Tools (15 GP)
 
-**Ability:** Wisdom **Weight:** 6 lb.
-
-**Utilize:** Draft a map of a small area (DC 15)
-
-**Craft:** Map
+{{text dnd-2024:tool:cartographers-tools}}
 
 #### Cobbler’s Tools (5 GP)
 
-**Ability:** Dexterity **Weight:** 5 lb.
-
-**Utilize:** Modify footwear to give Advantage on the wearer’s next Dexterity (Acrobatics) check (DC 10)
-
-**Craft:** Climber’s Kit
+{{text dnd-2024:tool:cobblers-tools}}
 
 #### Cook’s Utensils (1 GP)
 
-**Ability:** Wisdom **Weight:** 8 lb.
-
-**Utilize:** Improve food’s flavor (DC 10), or detect spoiled or poisoned food (DC 15)
-
-**Craft:** Rations
+{{text dnd-2024:tool:cooks-utensils}}
 
 #### Glassblower’s Tools (30 GP)
 
-**Ability:** Intelligence **Weight:** 5 lb.
-
-**Utilize:** Discern what a glass object held in the past 24 hours (DC 15)
-
-**Craft:** Glass Bottle, Magnifying Glass, Spyglass, Vial
+{{text dnd-2024:tool:glassblowers-tools}}
 
 #### Jeweler’s Tools (25 GP)
 
-**Ability:** Intelligence **Weight:** 2 lb.
-
-**Utilize:** Discern a gem’s value (DC 15)
-
-**Craft:** Arcane Focus, Holy Symbol
+{{text dnd-2024:tool:jewelers-tools}}
 
 #### Leatherworker’s Tools (5 GP)
 
-**Ability:** Dexterity **Weight:** 5 lb.
-
-**Utilize:** Add a design to a leather item (DC 10)
-
-**Craft:** Sling, Whip, Hide Armor, Leather Armor, Studded Leather Armor, Backpack, Crossbow Bolt Case, Map or Scroll Case, Parchment, Pouch, Quiver, Waterskin
+{{text dnd-2024:tool:leatherworkers-tools}}
 
 #### Mason’s Tools (10 GP)
 
-**Ability:** Strength **Weight:** 8 lb.
-
-**Utilize:** Chisel a symbol or hole in stone (DC 10)
-
-**Craft:** Block and Tackle
+{{text dnd-2024:tool:masons-tools}}
 
 #### Painter’s Supplies (10 GP)
 
-**Ability:** Wisdom **Weight:** 5 lb.
-
-**Utilize:** Paint a recognizable image of something you’ve seen (DC 10)
-
-**Craft:** Druidic Focus, Holy Symbol
+{{text dnd-2024:tool:painters-supplies}}
 
 #### Potter’s Tools (10 GP)
 
-**Ability:** Intelligence **Weight:** 3 lb.
-
-**Utilize:** Discern what a ceramic object held in the past 24 hours (DC 15)
-
-**Craft:** Jug, Lamp
+{{text dnd-2024:tool:potters-tools}}
 
 #### Smith’s Tools (20 GP)
 
-**Ability:** Strength **Weight:** 8 lb.
-
-**Utilize:** Pry open a door or container (DC 20)
-
-**Craft:** Any Melee weapon (except Club, Greatclub, Quarterstaff, and Whip), Medium armor (except Hide), Heavy armor, Ball Bearings, Bucket, Caltrops, Chain, Crowbar, Firearm Bullets, Grappling Hook, Iron Pot, Iron Spikes, Sling Bullets
+{{text dnd-2024:tool:smiths-tools}}
 
 #### Tinker’s Tools (50 GP)
 
-**Ability:** Dexterity **Weight:** 10 lb.
-
-**Utilize:** Assemble a Tiny item composed of scrap, which falls apart in 1 minute (DC 20)
-
-**Craft:** Musket, Pistol, Bell, Bullseye Lantern, Flask, Hooded Lantern, Hunting Trap, Lock, Manacles, Mirror, Shovel, Signal Whistle, Tinderbox
+{{text dnd-2024:tool:tinkers-tools}}
 
 #### Weaver’s Tools (1 GP)
 
-**Ability:** Dexterity **Weight:** 5 lb.
-
-**Utilize:** Mend a tear in clothing (DC 10), or sew a Tiny design (DC 10)
-
-**Craft:** Padded Armor, Basket, Bedroll, Blanket, Fine Clothes, Net, Robe, Rope, Sack, String, Tent, Traveler’s Clothes
+{{text dnd-2024:tool:weavers-tools}}
 
 #### Woodcarver’s Tools (1 GP)
 
-**Ability:** Dexterity **Weight:** 5 lb.
-
-**Utilize:** Carve a pattern in wood (DC 10)
-
-**Craft:** Club, Greatclub, Quarterstaff, Ranged weapons (except Pistol, Musket, and Sling), Arcane Focus, Arrows, Bolts, Druidic Focus, Ink Pen, Needles
+{{text dnd-2024:tool:woodcarvers-tools}}
 
 ### Other Tools
 
 #### Disguise Kit (25 GP)
 
-**Ability:** Charisma **Weight:** 3 lb.
-
-**Utilize:** Apply makeup (DC 10)
-
-**Craft:** Costume
+{{text dnd-2024:tool:disguise-kit}}
 
 #### Forgery Kit (15 GP)
 
-**Ability:** Dexterity **Weight:** 5 lb.
-
-**Utilize:** Mimic 10 or fewer words of someone else’s handwriting (DC 15), or duplicate a wax seal (DC 20)
+{{text dnd-2024:tool:forgery-kit}}
 
 #### Gaming Set (Varies)
 
@@ -403,11 +329,7 @@ Artisan’s Tools are each focused on crafting items and pursuing a trade. Each 
 
 #### Herbalism Kit (5 GP)
 
-**Ability:** Intelligence **Weight:** 3 lb.
-
-**Utilize:** Identify a plant (DC 10)
-
-**Craft:** Antitoxin, Candle, Healer’s Kit, *Potion of Healing*
+{{text dnd-2024:tool:herbalism-kit}}
 
 #### Musical Instrument (Varies)
 
@@ -419,23 +341,15 @@ Artisan’s Tools are each focused on crafting items and pursuing a trade. Each 
 
 #### Navigator’s Tools (25 GP)
 
-**Ability:** Wisdom **Weight:** 2 lb.
-
-**Utilize:** Plot a course (DC 10), or determine position by stargazing (DC 15)
+{{text dnd-2024:tool:navigators-tools}}
 
 #### Poisoner’s Kit (50 GP)
 
-**Ability:** Intelligence **Weight:** 2 lb.
-
-**Utilize:** Detect a poisoned object (DC 10)
-
-**Craft:** Basic Poison
+{{text dnd-2024:tool:poisoners-kit}}
 
 #### Thieves’ Tools (25 GP)
 
-**Ability:** Dexterity **Weight:** 1 lb.
-
-**Utilize:** Pick a lock (DC 15), or disarm a trap (DC 15)
+{{text dnd-2024:tool:thieves-tools}}
 
 ## Adventuring Gear {#adventuring-gear}
 
@@ -443,11 +357,11 @@ The Adventuring Gear table in this section includes gear that adventurers often 
 
 #### Acid (25 GP)
 
-When you take the Attack action, you can replace one of your attacks with throwing a vial of Acid. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d6 Acid damage.
+{{text dnd-2024:item:acid}}
 
 #### Alchemist’s Fire (50 GP)
 
-When you take the Attack action, you can replace one of your attacks with throwing a flask of Alchemist’s Fire. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 1d4 Fire damage and start burning (see “Rules Glossary”).
+{{text dnd-2024:item:alchemists-fire}}
 
 #### Ammunition (Varies)
 
@@ -552,319 +466,279 @@ Ammunition is required by a weapon that has the Ammunition property. A weapon’
 
 #### Antitoxin (50 GP)
 
-As a Bonus Action, you can drink a vial of Antitoxin to gain Advantage on saving throws to avoid or end the Poisoned condition for 1 hour.
+{{text dnd-2024:item:antitoxin}}
 
 #### Arcane Focus (Varies)
 
-An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.
-
-**Arcane Focuses**
-
-| Focus | Weight | Cost |
-|---|---|---|
-| Crystal | 1 lb. | 10 GP |
-| Orb | 3 lb. | 20 GP |
-| Rod | 2 lb. | 10 GP |
-| Staff (also a Quarterstaff) | 4 lb. | 5 GP |
-| Wand | 1 lb. | 10 GP |
+{{text dnd-2024:item:arcane-focus}}
 
 #### Backpack (2 GP)
 
-A Backpack holds up to 30 pounds within 1 cubic foot. It can also serve as a saddlebag.
+{{text dnd-2024:item:backpack}}
 
 #### Ball Bearings (1 GP)
 
-As a Utilize action, you can spill Ball Bearings from their pouch. They spread to cover a level, 10-foot-square area within 10 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 10 Dexterity saving throw or have the Prone condition. It takes 10 minutes to recover the Ball Bearings.
+{{text dnd-2024:item:ball-bearings}}
 
 #### Barrel (2 GP)
 
-A Barrel holds up to 40 gallons of liquid or up to 4 cubic feet of dry goods.
+{{text dnd-2024:item:barrel}}
 
 #### Basket (4 SP)
 
-A Basket holds up to 40 pounds within 2 cubic feet.
+{{text dnd-2024:item:basket}}
 
 #### Bedroll (1 GP)
 
-A Bedroll sleeps one Small or Medium creature. While in a Bedroll, you automatically succeed on saving throws against extreme cold (see “Gameplay Toolbox”).
+{{text dnd-2024:item:bedroll}}
 
 #### Bell (1 GP)
 
-When rung as a Utilize action, a Bell produces a sound that can be heard up to 60 feet away.
+{{text dnd-2024:item:bell}}
 
 #### Blanket (5 SP)
 
-While wrapped in a blanket, you have Advantage on saving throws against extreme cold (see “Gameplay Toolbox”).
+{{text dnd-2024:item:blanket}}
 
 #### Block and Tackle (1 GP)
 
-A Block and Tackle allows you to hoist up to four times the weight you can normally lift.
+{{text dnd-2024:item:block-and-tackle}}
 
 #### Book (25 GP)
 
-A Book contains fiction or nonfiction. If you consult an accurate nonfiction Book about its topic, you gain a +5 bonus to Intelligence (Arcana, History, Nature, or Religion) checks you make about that topic.
+{{text dnd-2024:item:book}}
 
 #### Bottle, Glass (2 GP)
 
-A Glass Bottle holds up to 1½ pints.
+{{text dnd-2024:item:bottle-glass}}
 
 #### Bucket (5 CP)
 
-A Bucket holds up to half a cubic foot of contents.
+{{text dnd-2024:item:bucket}}
 
 #### Burglar’s Pack (16 GP)
 
-A Burglar’s Pack contains the following items: Backpack, Ball Bearings, Bell, 10 Candles, Crowbar, Hooded Lantern, 7 flasks of Oil, 5 days of Rations, Rope, Tinderbox, and Waterskin.
+{{text dnd-2024:item:burglars-pack}}
 
 #### Caltrops (1 GP)
 
-As a Utilize action, you can spread Caltrops from their bag to cover a 5-foot-square area within 5 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 15 Dexterity saving throw or take 1 Piercing damage and have its Speed reduced to 0 until the start of its next turn. It takes 10 minutes to recover the Caltrops.
+{{text dnd-2024:item:caltrops}}
 
 #### Candle (1 CP)
 
-For 1 hour, a lit Candle sheds Bright Light in a 5-foot radius and Dim Light for an additional 5 feet.
+{{text dnd-2024:item:candle}}
 
 #### Case, Crossbow Bolt (1 GP)
 
-A Crossbow Bolt Case holds up to 20 Bolts.
+{{text dnd-2024:item:case-crossbow-bolt}}
 
 #### Case, Map or Scroll (1 GP)
 
-A Map or Scroll Case holds up to 10 sheets of paper or 5 sheets of parchment.
+{{text dnd-2024:item:case-map-or-scroll}}
 
 #### Chain (5 GP)
 
-As a Utilize action, you can wrap a Chain around an unwilling creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Strength (Athletics) check. If the creature’s legs are bound, the creature has the Restrained condition until it escapes. Escaping the Chain requires the creature to make a successful DC 18 Dexterity (Acrobatics) check as an action. Bursting the Chain requires a successful DC 20 Strength (Athletics) check as an action.
+{{text dnd-2024:item:chain}}
 
 #### Chest (5 GP)
 
-A Chest holds up to 12 cubic feet of contents.
+{{text dnd-2024:item:chest}}
 
 #### Climber’s Kit (25 GP)
 
-A Climber’s Kit includes boot tips, gloves, pitons, and a harness. As a Utilize action, you can use the Climber’s Kit to anchor yourself; when you do, you can’t fall more than 25 feet from the anchor point, and you can’t move more than 25 feet from there without undoing the anchor as a Bonus Action.
+{{text dnd-2024:item:climbers-kit}}
 
 #### Clothes, Fine (15 GP)
 
-Fine Clothes are made of expensive fabrics and adorned with expertly crafted details. Some events and locations admit only people wearing these clothes.
+{{text dnd-2024:item:clothes-fine}}
 
 #### Clothes, Traveler’s (2 GP)
 
-Traveler’s Clothes are resilient garments designed for travel in various environments.
+{{text dnd-2024:item:clothes-travelers}}
 
 #### Component Pouch (25 GP)
 
-A Component Pouch is watertight and filled with compartments that hold all the free Material components of your spells.
+{{text dnd-2024:item:component-pouch}}
 
 #### Costume (5 GP)
 
-While wearing a Costume, you have Advantage on any ability check you make to impersonate the person or type of person it represents.
+{{text dnd-2024:item:costume}}
 
 #### Crowbar (2 GP)
 
-Using a Crowbar gives you Advantage on Strength checks where the Crowbar’s leverage can be applied.
+{{text dnd-2024:item:crowbar}}
 
 #### Diplomat’s Pack (39 GP)
 
-A Diplomat’s Pack contains the following items: Chest, Fine Clothes, Ink, 5 Ink Pens, Lamp, 2 Map or Scroll Cases, 4 flasks of Oil, 5 sheets of Paper, 5 sheets of Parchment, Perfume, and Tinderbox.
+{{text dnd-2024:item:diplomats-pack}}
 
 #### Druidic Focus (Varies)
 
-A Druidic Focus takes one of the forms in the Druidic Focuses table and is carved, tied with ribbon, or painted to channel primal magic. A Druid or Ranger can use such an object as a Spellcasting Focus.
-
-**Druidic Focuses**
-
-| Focus | Weight | Cost |
-|---|---|---|
-| Sprig of mistletoe | — | 1 GP |
-| Wooden staff (also a Quarterstaff) | 4 lb. | 5 GP |
-| Yew wand | 1 lb. | 10 GP |
+{{text dnd-2024:item:druidic-focus}}
 
 #### Dungeoneer’s Pack (12 GP)
 
-A Dungeoneer’s Pack contains the following items: Backpack, Caltrops, Crowbar, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin.
+{{text dnd-2024:item:dungeoneers-pack}}
 
 #### Entertainer’s Pack (40 GP)
 
-An Entertainer’s Pack contains the following items: Backpack, Bedroll, Bell, Bullseye Lantern, 3 Costumes, Mirror, 8 flasks of Oil, 9 days of Rations, Tinderbox, and Waterskin.
+{{text dnd-2024:item:entertainers-pack}}
 
 #### Explorer’s Pack (10 GP)
 
-An Explorer’s Pack contains the following items: Backpack, Bedroll, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin.
+{{text dnd-2024:item:explorers-pack}}
 
 #### Flask (2 CP)
 
-A Flask holds up to 1 pint.
+{{text dnd-2024:item:flask}}
 
 #### Grappling Hook (2 GP)
 
-As a Utilize action, you can throw the Grappling Hook at a railing, a ledge, or another catch within 50 feet of yourself, and the hook catches on if you succeed on a DC 13 Dexterity (Acrobatics) check. If you tied a Rope to the hook, you can then climb it.
+{{text dnd-2024:item:grappling-hook}}
 
 #### Healer’s Kit (5 GP)
 
-A Healer’s Kit has ten uses. As a Utilize action, you can expend one of its uses to stabilize an Unconscious creature that has 0 Hit Points without needing to make a Wisdom (Medicine) check.
+{{text dnd-2024:item:healers-kit}}
 
 #### Holy Symbol (Varies)
 
-A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.
-
-The table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.
-
-**Holy Symbols**
-
-| Symbol | Weight | Cost |
-|---|---|---|
-| Amulet (worn or held) | 1 lb. | 5 GP |
-| Emblem (borne on fabric or a Shield) | — | 5 GP |
-| Reliquary (held) | 2 lb. | 5 GP |
+{{text dnd-2024:item:holy-symbol}}
 
 #### Holy Water (25 GP)
 
-When you take the Attack action, you can replace one of your attacks with throwing a flask of Holy Water. Target one creature you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d8 Radiant damage if it is a Fiend or an Undead.
+{{text dnd-2024:item:holy-water}}
 
 #### Hunting Trap (5 GP)
 
-As a Utilize action, you can set a Hunting Trap, which is a sawtooth steel ring that snaps shut when a creature steps on a pressure plate in the center. The trap is affixed by a heavy chain to an immobile object, such as a tree or a spike driven into the ground. A creature that steps on the plate must succeed on a DC 13 Dexterity saving throw or take 1d4 Piercing damage and have its Speed reduced to 0 until the start of its next turn. Thereafter, until the creature breaks free of the trap, its movement is limited by the length of the chain (typically 3 feet). A creature can use its action to make a DC 13 Strength (Athletics) check, freeing itself or another creature within its reach on a success. Each failed check deals 1 Piercing damage to the trapped creature.
+{{text dnd-2024:item:hunting-trap}}
 
 #### Ink (10 GP)
 
-Ink comes in a 1-ounce bottle, which provides enough ink to write about 500 pages.
+{{text dnd-2024:item:ink}}
 
 #### Ink Pen (2 CP)
 
-Using Ink, an Ink Pen is used to write or draw.
+{{text dnd-2024:item:ink-pen}}
 
 #### Jug (2 CP)
 
-A Jug holds up to 1 gallon.
+{{text dnd-2024:item:jug}}
 
 #### Ladder (1 SP)
 
-A Ladder is 10 feet tall. You must climb to move up or down it.
+{{text dnd-2024:item:ladder}}
 
 #### Lamp (5 SP)
 
-A Lamp burns Oil as fuel to cast Bright Light in a 15-foot radius and Dim Light for an additional 30 feet.
+{{text dnd-2024:item:lamp}}
 
 #### Lantern, Bullseye (10 GP)
 
-A Bullseye Lantern burns Oil as fuel to cast Bright Light in a 60-foot Cone and Dim Light for an additional 60 feet.
+{{text dnd-2024:item:lantern-bullseye}}
 
 #### Lantern, Hooded (5 GP)
 
-A Hooded Lantern burns Oil as fuel to cast Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. As a Bonus Action, you can lower the hood, reducing the light to Dim Light in a 5-foot radius, or raise it again.
+{{text dnd-2024:item:lantern-hooded}}
 
 #### Lock (10 GP)
 
-A Lock comes with a key. Without the key, a creature can use Thieves’ Tools to pick this Lock with a successful DC 15 Dexterity (Sleight of Hand) check.
+{{text dnd-2024:item:lock}}
 
 #### Magnifying Glass (100 GP)
 
-A Magnifying Glass grants Advantage on any ability check made to appraise or inspect a highly detailed item. Lighting a fire with a Magnifying Glass requires light as bright as sunlight to focus, tinder to ignite, and about 5 minutes for the fire to ignite.
+{{text dnd-2024:item:magnifying-glass}}
 
 #### Manacles (2 GP)
 
-As a Utilize action, you can use Manacles to bind an unwilling Small or Medium creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Dexterity (Sleight of Hand) check. While bound, a creature has Disadvantage on attack rolls, and the creature is Restrained if the Manacles are attached to a chain or hook that is fixed in place. Escaping the Manacles requires a successful DC 20 Dexterity (Sleight of Hand) check as an action. Bursting them requires a successful DC 25 Strength (Athletics) check as an action.
-
-Each set of Manacles comes with a key. Without the key, a creature can use Thieves’ Tools to pick the Manacles’ lock with a successful DC 15 Dexterity (Sleight of Hand) check.
+{{text dnd-2024:item:manacles}}
 
 #### Map (1 GP)
 
-If you consult an accurate Map, you gain a +5 bonus to Wisdom (Survival) checks you make to find your way in the place represented on it.
+{{text dnd-2024:item:map}}
 
 #### Mirror (5 GP)
 
-A handheld steel Mirror is useful for personal cosmetics but also for peeking around corners and reflecting light as a signal.
+{{text dnd-2024:item:mirror}}
 
 #### Net (1 GP)
 
-When you take the Attack action, you can replace one of your attacks with throwing a Net. Target a creature you can see within 15 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or have the Restrained condition until it escapes. The target succeeds automatically if it is Huge or larger.
-
-To escape, the target or a creature within 5 feet of it must take an action to make a DC 10 Strength (Athletics) check, freeing the Restrained creature on a success. Destroying the Net (AC 10; 5 HP; Immunity to Bludgeoning, Poison, and Psychic damage) also frees the target, ending the effect.
+{{text dnd-2024:item:net}}
 
 #### Oil (1 SP)
 
-You can douse a creature, object, or space with Oil or use it as fuel, as detailed below.
-
-***Dousing a Creature or an Object.*** When you take the Attack action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or be covered in oil. If the target takes Fire damage before the oil dries (after 1 minute), the target takes an extra 5 Fire damage from burning oil.
-
-***Dousing a Space.*** You can take the Utilize action to pour an Oil flask on level ground to cover a 5-foot-square area within 5 feet of yourself. If lit, the oil burns until the end of the turn 2 rounds from when the oil was lit (or 12 seconds) and deals 5 Fire damage to any creature that enters the area or ends its turn there. A creature can take this damage only once per turn.
-
-***Fuel.*** Oil serves as fuel for Lamps and Lanterns. Once lit, a flask of Oil burns for 6 hours in a Lamp or Lantern. That duration doesn’t need to be consecutive; you can extinguish the burning Oil (as a Utilize action) and rekindle it again until it has burned for a total of 6 hours.
+{{text dnd-2024:item:oil}}
 
 #### Paper (2 SP)
 
-One sheet of Paper can hold about 250 handwritten words.
+{{text dnd-2024:item:paper}}
 
 #### Parchment (1 SP)
 
-One sheet of Parchment can hold about 250 handwritten words.
+{{text dnd-2024:item:parchment}}
 
 #### Perfume (5 GP)
 
-Perfume comes in a 4-ounce vial. For 1 hour after applying Perfume to yourself, you have Advantage on Charisma (Persuasion) checks made to influence an Indifferent Humanoid within 5 feet of yourself.
+{{text dnd-2024:item:perfume}}
 
 #### Poison, Basic (100 GP)
 
-As a Bonus Action, you can use a vial of Basic Poison to coat one weapon or up to three pieces of ammunition. A creature that takes Piercing or Slashing damage from the poisoned weapon or ammunition takes an extra 1d4 Poison damage. Once applied, the poison retains potency for 1 minute or until its damage is dealt, whichever comes first.
+{{text dnd-2024:item:poison-basic}}
 
 #### Pole (5 CP)
 
-A Pole is 10 feet long. You can use it to touch something up to 10 feet away. If you must make a Strength (Athletics) check as part of a High or Long Jump, you can use the Pole to vault, giving yourself Advantage on the check.
+{{text dnd-2024:item:pole}}
 
 #### Pot, Iron (2 GP)
 
-An Iron Pot holds up to 1 gallon.
+{{text dnd-2024:item:pot-iron}}
 
 #### Potion of Healing (50 GP)
 
-This potion is a magic item. As a Bonus Action, you can drink it or administer it to another creature within 5 feet of yourself. The creature that drinks the magical red fluid in this vial regains 2d4 + 2 Hit Points.
+{{text dnd-2024:item:potion-of-healing}}
 
 #### Pouch (5 SP)
 
-A Pouch holds up to 6 pounds within one-fifth of a cubic foot.
+{{text dnd-2024:item:pouch}}
 
 #### Priest’s Pack (33 GP)
 
-A Priest’s Pack contains the following items: Backpack, Blanket, Holy Water, Lamp, 7 days of Rations, Robe, and Tinderbox.
+{{text dnd-2024:item:priests-pack}}
 
 #### Quiver (1 GP)
 
-A Quiver holds up to 20 Arrows.
+{{text dnd-2024:item:quiver}}
 
 #### Ram, Portable (4 GP)
 
-You can use a Portable Ram to break down doors. When doing so, you gain a +4 bonus to the Strength check. One other character can help you use the ram, giving you Advantage on this check.
+{{text dnd-2024:item:ram-portable}}
 
 #### Rations (5 SP)
 
-Rations consist of travel-ready food, including jerky, dried fruit, hardtack, and nuts. See “Malnutrition” in “Rules Glossary” for the risks of not eating.
+{{text dnd-2024:item:rations}}
 
 #### Robe (1 GP)
 
-A Robe has vocational or ceremonial significance. Some events and locations admit only people wearing a Robe bearing certain colors or symbols.
+{{text dnd-2024:item:robe}}
 
 #### Rope (1 GP)
 
-As a Utilize action, you can tie a knot with Rope if you succeed on a DC 10 Dexterity (Sleight of Hand) check. The Rope can be burst with a successful DC 20 Strength (Athletics) check.
-
-You can bind an unwilling creature with the Rope only if the creature has the Grappled, Incapacitated, or Restrained condition. If the creature’s legs are bound, the creature has the Restrained condition until it escapes. Escaping the Rope requires the creature to make a successful DC 15 Dexterity (Acrobatics) check as an action.
+{{text dnd-2024:item:rope}}
 
 #### Sack (1 CP)
 
-A Sack holds up to 30 pounds within 1 cubic foot.
+{{text dnd-2024:item:sack}}
 
 #### Scholar’s Pack (40 GP)
 
-A Scholar’s Pack contains the following items: Backpack, Book, Ink, Ink Pen, Lamp, 10 flasks of Oil, 10 sheets of Parchment, and Tinderbox.
+{{text dnd-2024:item:scholars-pack}}
 
 #### Shovel (2 GP)
 
-Working for 1 hour, you can use a Shovel to dig a hole that is 5 feet on each side in soil or similar material.
+{{text dnd-2024:item:shovel}}
 
 #### Signal Whistle (5 CP)
 
-When blown as a Utilize action, a Signal Whistle produces a sound that can be heard up to 600 feet away.
+{{text dnd-2024:item:signal-whistle}}
 
 #### Spell Scroll (Cantrip, 30 GP; Level 1, 50 GP)
 
@@ -874,35 +748,35 @@ If the spell requires a saving throw or an attack roll, the spell save DC is 13,
 
 #### Spikes, Iron (1 GP)
 
-Iron Spikes come in bundles of ten. As a Utilize action, you can use a blunt object, such as a Light Hammer, to hammer a spike into wood, earth, or a similar material. You can do so to jam a door shut or to then tie a Rope or Chain to the Spike.
+{{text dnd-2024:item:spikes-iron}}
 
 #### Spyglass (1,000 GP)
 
-Objects viewed through a Spyglass are magnified to twice their size.
+{{text dnd-2024:item:spyglass}}
 
 #### String (1 SP)
 
-String is 10 feet long. You can tie a knot in it as a Utilize action.
+{{text dnd-2024:item:string}}
 
 #### Tent (2 GP)
 
-A Tent sleeps up to two Small or Medium creatures.
+{{text dnd-2024:item:tent}}
 
 #### Tinderbox (5 SP)
 
-A Tinderbox is a small container holding flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a Candle, Lamp, Lantern, or Torch—or anything else with exposed fuel—takes a Bonus Action. Lighting any other fire takes 1 minute.
+{{text dnd-2024:item:tinderbox}}
 
 #### Torch (1 CP)
 
-A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. When you take the Attack action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage.
+{{text dnd-2024:item:torch}}
 
 #### Vial (1 GP)
 
-A Vial holds up to 4 ounces.
+{{text dnd-2024:item:vial}}
 
 #### Waterskin (2 SP)
 
-A Waterskin holds up to 4 pints. If you don’t drink sufficient water, you risk dehydration (see “Rules Glossary”).
+{{text dnd-2024:item:waterskin}}
 
 ## Mounts and Vehicles {#mounts-and-vehicles}
 

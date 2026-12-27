@@ -91,43 +91,43 @@ Im Folgenden werden die Eigenschaften in der Spalte „Eigenschaften“ der Tabe
 
 #### Fernkampfreichweite
 
-Die Reichweite von Fernkampfwaffen ist nach den Eigenschaften Geschosse oder Wurfwaffe aufgeführt. Sie umfasst zwei Werte: Der erste ist die Grundreichweite der Waffe in Metern, der zweite die Maximalreichweite. Wenn du ein Ziel außerhalb der Grundreichweite angreifst, bist du beim Angriffswurf im Nachteil. Du kannst keine Ziele außerhalb der Maximalreichweite angreifen.
+{{text dnd-2024:rule:weapon-property-range}}
 
 #### Finesse
 
-Wenn du mit Finesse-Waffen angreifst, hast du bei Angriffs- und Schadenswürfen die Wahl zwischen deinem Stärke- und deinem Geschicklichkeitsmodifikator. Du musst allerdings bei beiden Würfen denselben Modifikator verwenden.
+{{text dnd-2024:rule:weapon-property-finesse}}
 
 #### Geschosse
 
-Du kannst Waffen mit der Eigenschaft Geschosse nur für Fernkampfangriffe verwenden, wenn du über entsprechende Geschosse verfügst. Die Art der erforderlichen Geschosse ist jeweils bei der Reichweite der Waffe angegeben. Jeder Angriff verbraucht ein Geschoss. Es ist Teil des Angriffs, die Waffe mit Geschossen zu laden (bei Einhandwaffen muss dazu eine Hand frei sein). Nach einem Kampf kannst du eine Minute damit verbringen, die Hälfte der Geschosse (abgerundet) zu bergen, die du im Kampf verbraucht hast. Der Rest geht verloren.
+{{text dnd-2024:rule:weapon-property-ammunition}}
 
 #### Laden
 
-Du kannst mit einer Aktion, Bonusaktion oder Reaktion immer nur ein Geschoss aus einer Waffe mit der Eigenschaft Laden abfeuern, egal, wie viele Angriffe dir zur Verfügung stehen.
+{{text dnd-2024:rule:weapon-property-loading}}
 
 #### Leicht
 
-Wenn du in deinem Zug die Angriffsaktion ausführst und mit einer leichten Waffe angreifst, kannst du später im selben Zug als Bonusaktion einen zusätzlichen Angriff ausführen. Dieser zusätzliche Angriff muss mit einer anderen leichten Waffe ausgeführt werden, und du kannst dem Schaden des zusätzlichen Angriffs nicht deinen Attributsmodifikator hinzufügen, sofern dieser Modifikator nicht negativ ist. Beispiel: Du kannst mit einem Kurzschwert in der einen Hand und einem Dolch in der anderen angreifen, indem du die Angriffsaktion und eine Bonusaktion ausführst. Du fügst dem Schadenswurf der Bonusaktion jedoch nicht deinen Stärke- oder Geschicklichkeitsmodifikator hinzu, sofern dieser Modifikator nicht negativ ist.
+{{text dnd-2024:rule:weapon-property-light}}
 
 #### Nahkampfreichweite
 
-Bei Waffen mit der Eigenschaft Weitreichend ist die normale Angriffsreichweite um 1,5 Meter erhöht. Dies gilt auch bei Gelegenheitsangriffen.
+{{text dnd-2024:rule:weapon-property-reach}}
 
 #### Schwer
 
-Du bist bei Angriffswürfen mit schweren Waffen im Nachteil, wenn du bei Nahkampfwaffen einen Stärkewert von weniger als 13 und bei Fernkampfwaffen einen Geschicklichkeitswert von weniger als 13 hast.
+{{text dnd-2024:rule:weapon-property-heavy}}
 
 #### Vielseitig
 
-Waffen mit der Eigenschaft Vielseitig können mit einer Hand oder mit zwei Händen geführt werden. Mit der Eigenschaft wird ein Schadenswert in Klammern genannt. Diesen Schaden bewirkt die Waffe, wenn sie mit zwei Händen geführt wird, um einen Nahkampfangriff auszuführen.
+{{text dnd-2024:rule:weapon-property-versatile}}
 
 #### Wurfwaffe
 
-Waffen mit der Eigenschaft Wurfwaffe können geworfen werden, um Fernkampfangriffe auszuführen, und sie können als Teil des Angriffs gezogen werden. Wenn es sich um eine Nahkampfwaffe handelt, die du wirfst, verwendest du bei Angriffs- und Schadenswürfen den gleichen Attributsmodifikator wie bei Nahkampfangriffen mit der Waffe.
+{{text dnd-2024:rule:weapon-property-thrown}}
 
 #### Zweihändig
 
-Waffen mit der Eigenschaft Zweihändig müssen mit zwei Händen geführt werden.
+{{text dnd-2024:rule:weapon-property-two-handed}}
 
 #### Improvisierte Waffen
 
@@ -243,169 +243,89 @@ Handwerkszeug ist dazu da, bestimmte Gegenstände im Rahmen eines Handwerks herz
 
 #### Alchemistenausrüstung (50 GM)
 
-**Attribut:** Intelligenz **Gewicht:** 4 kg
-
-**Verwenden:** Eine Substanz identifizieren (SG 15) oder ein Feuer entfachen (SG 15)
-
-**Herstellen:** Alchemistenfeuer, Materialkomponentenbeutel, Öl, Papier, Parfüm, Säure
+{{text dnd-2024:tool:alchemists-supplies}}
 
 #### Brauereizubehör (20 GM)
 
-**Attribut:** Intelligenz **Gewicht:** 4,5 kg
-
-**Verwenden:** Ein vergiftetes Getränk erkennen (SG 15) oder Alkohol identifizieren (SG 10)
-
-**Herstellen:** Gegengift
+{{text dnd-2024:tool:brewers-supplies}}
 
 #### Glasbläserwerkzeug (30 GM)
 
-**Attribut:** Intelligenz **Gewicht:** 2,5 kg
-
-**Verwenden:** Bestimmen, was ein Glasbehälter in den letzten 24 Stunden enthalten hat (SG 15)
-
-**Herstellen:** Fernrohr, Glasflasche, Lupe, Phiole
+{{text dnd-2024:tool:glassblowers-tools}}
 
 #### Holzschnitzwerkzeug (1 GM)
 
-**Attribut:** Geschicklichkeit **Gewicht:** 2,5 kg
-
-**Verwenden:** Muster in Holz schnitzen (SG 10)
-
-**Herstellen:** Fernkampfwaffen (außer Muskete, Pistole und Schleuder), Kampfstab, Knüppel, Zweihandknüppel, Arkaner Fokus, Blasrohrpfeile, Bolzen, Druidischer Fokus, Pfeile, Tintenfüller
+{{text dnd-2024:tool:woodcarvers-tools}}
 
 #### Juwelierwerkzeug (25 GM)
 
-**Attribut:** Intelligenz **Gewicht:** 1 kg
-
-**Verwenden:** Den Wert eines Edelsteins bestimmen (SG 15)
-
-**Herstellen:** Arkaner Fokus, Heiliges Symbol
+{{text dnd-2024:tool:jewelers-tools}}
 
 #### Kalligrafiewerkzeug (10 GM)
 
-**Attribut:** Geschicklichkeit **Gewicht:** 2,5 kg
-
-**Verwenden:** Ästhetischen und fälschungssicheren Text notieren (SG 15)
-
-**Herstellen:** Tinte, *Zauberschriftrolle*
+{{text dnd-2024:tool:calligraphers-supplies}}
 
 #### Kartografenwerkzeug (15 GM)
 
-**Attribut:** Weisheit **Gewicht:** 3 kg
-
-**Verwenden:** Die Karte eines kleinen Gebiets zeichnen (SG 15)
-
-**Herstellen:** Karte
+{{text dnd-2024:tool:cartographers-tools}}
 
 #### Kochutensilien (1 GM)
 
-**Attribut:** Weisheit **Gewicht:** 4 kg
-
-**Verwenden:** Geschmack von Nahrung verbessern (SG 10), verdorbene oder vergiftete Nahrung erkennen (SG 15)
-
-**Herstellen:** Rationen
+{{text dnd-2024:tool:cooks-utensils}}
 
 #### Ledererwerkzeug (5 GM)
 
-**Attribut:** Geschicklichkeit **Gewicht:** 2,5 kg
-
-**Verwenden:** Einem Ledergegenstand Verzierungen hinzufügen (SG 10)
-
-**Herstellen:** Peitsche, Schleuder, Fellrüstung, beschlagene Lederrüstung, Lederrüstung, Armbrustbolzen-Beutel, Beutel, Karten- oder Schriftrollenbehälter, Köcher, Pergament, Rucksack, Trinkschlauch
+{{text dnd-2024:tool:leatherworkers-tools}}
 
 #### Malutensilien (10 GM)
 
-**Attribut:** Weisheit **Gewicht:** 2,5 kg
-
-**Verwenden:** Ein erkennbares Bild von etwas anfertigen, was du gesehen hast (SG 10)
-
-**Herstellen:** Druidischer Fokus, Heiliges Symbol
+{{text dnd-2024:tool:painters-supplies}}
 
 #### Maurerwerkzeug (10 GM)
 
-**Attribut:** Stärke **Gewicht:** 4 kg
-
-**Verwenden:** Einen Stein mit einem Symbol oder einem Loch versehen (SG 10)
-
-**Herstellen:** Flaschenzug
+{{text dnd-2024:tool:masons-tools}}
 
 #### Schmiedewerkzeug (20 GM)
 
-**Attribut:** Stärke **Gewicht:** 4 kg
-
-**Verwenden:** Eine Tür oder einen Behälter aufbrechen (SG 20)
-
-**Herstellen:** Jede Nahkampfwaffe (außer Kampfstab, Knüppel, Peitsche und Zweihandknüppel), mittelschwere Rüstung (außer Fellrüstung), schwere Rüstung, Brechstange, Eimer, Eisenstachel, Eisentopf, Enterhaken, Feuerwaffenmunition, Kette, Krähenfüße, Metallkügelchen, Schleudermunition
+{{text dnd-2024:tool:smiths-tools}}
 
 #### Schreinerwerkzeug (8 GM)
 
-**Attribut:** Stärke **Gewicht:** 3 kg
-
-**Verwenden:** Eine Tür oder einen Behälter versiegeln oder aufbrechen (SG 20)
-
-**Herstellen:** Kampfstab, Knüppel, Zweihandknüppel, Fackel, Fass, Leiter, Stange, tragbarer Rammbock, Truhe
+{{text dnd-2024:tool:carpenters-tools}}
 
 #### Schusterwerkzeug (5 GM)
 
-**Attribut:** Geschicklichkeit **Gewicht:** 2,5 kg
-
-**Verwenden:** Schuhe bearbeiten, sodass der nächste Geschicklichkeitswurf (Akrobatik) des Trägers im Vorteil ist (SG 10)
-
-**Herstellen:** Kletterausrüstung
+{{text dnd-2024:tool:cobblers-tools}}
 
 #### Töpferwerkzeug (10 GM)
 
-**Attribut:** Intelligenz **Gewicht:** 1,5 kg
-
-**Verwenden:** Bestimmen, was ein Keramikbehälter in den letzten 24 Stunden enthalten hat (SG 15)
-
-**Herstellen:** Krug, Lampe
+{{text dnd-2024:tool:potters-tools}}
 
 #### Tüftlerwerkzeug (50 GM)
 
-**Attribut:** Geschicklichkeit **Gewicht:** 5 kg
-
-**Verwenden:** Einen winzigen Gegenstand aus Abfällen herstellen, der nach einer Minute zerfällt (SG 20)
-
-**Herstellen:** Muskete, Pistole, Glocke, abdeckbare Laterne, Blendlaterne, Flasche, Handschellen, Jagdfalle, Schaufel, Schloss, Signalpfeife, Spiegel, Zunderkästchen
+{{text dnd-2024:tool:tinkers-tools}}
 
 #### Weberwerkzeug (1 GM)
 
-**Attribut:** Geschicklichkeit **Gewicht:** 2,5 kg
-
-**Verwenden:** Einen Riss in Kleidung flicken (SG 10) oder eine winzige Näharbeit anfertigen (SG 10)
-
-**Herstellen:** Gepolsterte Rüstung, feine Kleidung, Decke, Netz, Korb, Reisekleidung, Robe, Sack, Seil, Schlafsack, Schnur, Zelt
+{{text dnd-2024:tool:weavers-tools}}
 
 ### Anderes Werkzeug
 
 #### Diebeswerkzeug (25 GM)
 
-**Attribut:** Geschicklichkeit **Gewicht:** 0,5 kg
-
-**Verwenden:** Ein Schloss knacken (SG 15) oder eine Falle entschärfen (SG 15)
+{{text dnd-2024:tool:thieves-tools}}
 
 #### Fälscherausrüstung (15 GM)
 
-**Attribut:** Geschicklichkeit **Gewicht:** 2,5 kg
-
-**Verwenden:** Höchstens zehn Wörter in der Handschrift eines anderen verfassen (SG 15) oder ein Wachssiegel duplizieren (SG 20)
+{{text dnd-2024:tool:forgery-kit}}
 
 #### Giftmischerausrüstung (50 GM)
 
-**Attribut:** Intelligenz **Gewicht:** 1 kg
-
-**Verwenden:** Einen vergifteten Gegenstand erkennen (SG 10)
-
-**Herstellen:** Einfaches Gift
+{{text dnd-2024:tool:poisoners-kit}}
 
 #### Kräuterkundeausrüstung (5 GM)
 
-**Attribut:** Intelligenz **Gewicht:** 1,5 kg
-
-**Verwenden:** Eine Pflanze identifizieren (SG 10)
-
-**Herstellen:** Gegengift, Heilerausrüstung, *Heiltrank*, Kerze
+{{text dnd-2024:tool:herbalism-kit}}
 
 #### Musikinstrument (Preis variiert)
 
@@ -417,9 +337,7 @@ Handwerkszeug ist dazu da, bestimmte Gegenstände im Rahmen eines Handwerks herz
 
 #### Navigationswerkzeug (25 GM)
 
-**Attribut:** Weisheit **Gewicht:** 1 kg
-
-**Verwenden:** Einen Kurs festlegen (SG 10) oder die Position durch Sternbeobachtung bestimmen (SG 15)
+{{text dnd-2024:tool:navigators-tools}}
 
 #### Spielset (Preis variiert)
 
@@ -431,11 +349,7 @@ Handwerkszeug ist dazu da, bestimmte Gegenstände im Rahmen eines Handwerks herz
 
 #### Verkleidungsausrüstung (25 GM)
 
-**Attribut:** Charisma **Gewicht:** 1,5 kg
-
-**Verwenden:** Schminke auftragen (SG 10)
-
-**Herstellen:** Kostüm
+{{text dnd-2024:tool:disguise-kit}}
 
 ## Abenteurerausrüstung {#adventuring-gear}
 
@@ -530,113 +444,95 @@ Die Tabelle „Abenteurerausrüstung“ in diesem Abschnitt enthält Ausrüstung
 
 #### Alchemistenfeuer (50 GM)
 
-Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Flasche mit Alchemistenfeuer wirfst. Wähle ein Ziel (Kreatur oder Gegenstand) im Abstand von bis zu sechs Metern von dir aus, das du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es erleidet 1W4 Feuerschaden und beginnt zu brennen (siehe „Regelglossar“).
+{{text dnd-2024:item:alchemists-fire}}
 
 #### Arkaner Fokus (Preis variiert)
 
-Ein Arkaner Fokus hat eine der Formen, die in der Tabelle „Arkane Fokusse“ aufgeführt sind. Er ist mit Juwelen besetzt oder mit Schnitzereien versehen, um arkane Magie zu kanalisieren. Hexenmeister, Magier und Zauberer können diese Gegenstände als Zauberfokus verwenden.
-
-**Arkane Fokusse**
-
-| Fokus | Gewicht | Kosten |
-|---|---|---|
-| Kristall | 0,5 kg | 10 GM |
-| Kugel | 1,5 kg | 20 GM |
-| Rute | 1 kg | 10 GM |
-| Stab (auch Kampfstab) | 2 kg | 5 GM |
-| Zauberstab | 0,5 kg | 10 GM |
+{{text dnd-2024:item:arcane-focus}}
 
 #### Behälter, Armbrustbolzen (1 GM)
 
-Ein Behälter für Armbrustbolzen fasst bis zu 20 Bolzen.
+{{text dnd-2024:item:case-crossbow-bolt}}
 
 #### Behälter, Karten oder Schriftrollen (1 GM)
 
-Ein Karten- oder Schriftrollenbehälter fasst bis zu zehn Papierbögen oder fünf Pergamentbögen.
+{{text dnd-2024:item:case-map-or-scroll}}
 
 #### Beutel (5 SM)
 
-Ein Beutel fasst bis zu drei Kilogramm in einem Volumen von 5,6 Litern.
+{{text dnd-2024:item:pouch}}
 
 #### Blendlaterne (10 GM)
 
-Eine Blendlaterne spendet in einem Kegel von 18 Metern helles Licht und in weiteren 18 Metern dämmriges Licht.
+{{text dnd-2024:item:lantern-bullseye}}
 
 #### Brechstange (2 GM)
 
-Wenn du eine Brechstange verwendest, bist du bei Stärkewürfen im Vorteil, bei denen sich die Hebelwirkung der Brechstange anwenden lässt.
+{{text dnd-2024:item:crowbar}}
 
 #### Buch (25 GM)
 
-Ein Buch enthält Belletristik oder Sachtexte. Wenn du ein korrektes Sachbuch zu einem Thema liest, erhältst du einen Bonus von +5 auf Intelligenzwürfe (Arkane Kunde, Geschichte, Naturkunde oder Religion) zu diesem Thema.
+{{text dnd-2024:item:book}}
 
 #### Decke (5 SM)
 
-In eine Decke gewickelt bist du bei Rettungswürfen gegen extreme Kälte (siehe „Werkzeugkasten fürs Spiel“) im Vorteil.
+{{text dnd-2024:item:blanket}}
 
 #### Diplomatenausrüstung (39 GM)
 
-Eine Diplomatenausrüstung enthält folgende Gegenstände: zwei Karten- oder Schriftrollenbehälter, feine Kleidung, Lampe, vier Flaschen Öl, fünf Bögen Papier, Parfüm, fünf Bögen Pergament, Tinte, fünf Tintenfüller, Truhe und Zunderkästchen.
+{{text dnd-2024:item:diplomats-pack}}
 
 #### Druidischer Fokus (Preis variiert)
 
-Ein Druidischer Fokus hat eine der Formen, die in der Tabelle „Druidische Fokusse“ aufgeführt sind. Er ist mit Schnitzereien, Bändern oder Malereien versehen, um Urmagie zu kanalisieren. Ein Druide oder Waldläufer kann einen solchen Gegenstand als Zauberfokus verwenden.
-
-**Druidische Fokusse**
-
-| Fokus | Gewicht | Kosten |
-|---|---|---|
-| Holzstab (auch Kampfstab) | 2 kg | 5 GM |
-| Mistelzweig | − | 1 GM |
-| Zauberstab aus Eibe | 0,5 kg | 10 GM |
+{{text dnd-2024:item:druidic-focus}}
 
 #### Eimer (5 KM)
 
-Ein Eimer fasst bis zu 14 Liter.
+{{text dnd-2024:item:bucket}}
 
 #### Einbrecherausrüstung (16 GM)
 
-Eine Einbrecherausrüstung enthält folgende Gegenstände: Abdeckbare Laterne, Brechstange, Glocke, zehn Kerzen, Metallkügelchen, sieben Flaschen Öl, Rucksack, Seil, fünf Tagesrationen, Trinkschlauch und Zunderkästchen.
+{{text dnd-2024:item:burglars-pack}}
 
 #### Entdeckerausrüstung (10 GM)
 
-Eine Entdeckerausrüstung enthält folgende Gegenstände: zehn Fackeln, zwei Flaschen Öl, Rucksack, Schlafsack, Seil, zehn Tagesrationen, Trinkschlauch und Zunderkästchen.
+{{text dnd-2024:item:explorers-pack}}
 
 #### Enterhaken (2 GM)
 
-Als Verwenden-Aktion kannst du den Enterhaken nach einer Reling, einem Sims oder einem anderen geeigneten Gegenstand im Abstand von bis zu 15 Metern von dir werfen. Er greift, wenn du einen SG-13-Geschicklichkeitswurf (Akrobatik) bestehst. Wenn du ein Seil am Haken befestigt hast, kannst du daran hochklettern.
+{{text dnd-2024:item:grappling-hook}}
 
 #### Fackel (1 KM)
 
-Eine Fackel brennt eine Stunde lang. Sie spendet in einem Radius von sechs Metern helles Licht und in einem Radius von weiteren sechs Metern dämmriges Licht. Mithilfe der Angriffsaktion kannst du mit der Fackel angreifen, wobei du sie als einfache Nahkampfwaffe verwendest. Bei einem Treffer erleidet das Ziel 1 Feuerschaden.
+{{text dnd-2024:item:torch}}
 
 #### Fass (2 GM)
 
-Ein Fass bietet ein Volumen von 112 Litern und kann Flüssigkeiten oder trockene Güter fassen.
+{{text dnd-2024:item:barrel}}
 
 #### Fernrohr (1.000 GM)
 
-Durch ein Fernrohr erscheint alles doppelt so groß.
+{{text dnd-2024:item:spyglass}}
 
 #### Flasche (2 KM)
 
-Eine Flasche fasst bis zu 0,5 Liter.
+{{text dnd-2024:item:flask}}
 
 #### Flasche, Glas (2 GM)
 
-Eine Glasflasche fasst bis zu 0,75 Liter.
+{{text dnd-2024:item:bottle-glass}}
 
 #### Flaschenzug (1 GM)
 
-Mit einem Flaschenzug kannst du das Vierfache des Gewichts anheben, das du auf normale Weise heben könntest.
+{{text dnd-2024:item:block-and-tackle}}
 
 #### Gegengift (50 GM)
 
-Als Bonusaktion kannst du eine Phiole mit Gegengift zu dir nehmen, damit deine Rettungswürfe zum Vermeiden oder Beenden des Zustands Vergiftet eine Stunde lang im Vorteil sind.
+{{text dnd-2024:item:antitoxin}}
 
 #### Gelehrtenausrüstung (40 GM)
 
-Eine Gelehrtenausrüstung enthält folgende Gegenstände: Buch, Lampe, zehn Flaschen Öl, zehn Bögen Pergament, Rucksack, Tinte, Tintenfüller und Zunderkästchen.
+{{text dnd-2024:item:scholars-pack}}
 
 #### Geschosse (Preis variiert)
 
@@ -654,241 +550,219 @@ Geschosse werden für Waffen mit der Eigenschaft Geschosse benötigt. Die jeweil
 
 #### Gewölbeforscherausrüstung (12 GM)
 
-Eine Gewölbeforscherausrüstung enthält folgende Gegenstände: Brechstange, zehn Fackeln, Krähenfüße, zwei Flaschen Öl, Rucksack, Seil, zehn Tagesrationen, Trinkschlauch und Zunderkästchen.
+{{text dnd-2024:item:dungeoneers-pack}}
 
 #### Gift, einfach (100 GM)
 
-Als Bonusaktion kannst du mit einer Phiole einfachen Gifts eine Waffe oder bis zu drei Geschosse behandeln. Eine Kreatur, die durch die vergiftete Waffe oder ein vergiftetes Geschoss Hieb- oder Stichschaden erleidet, erleidet zusätzlich 1W4 Giftschaden. Wenn das Gift aufgetragen wurde, bleibt es wirksam, bis eine Minute vergangen ist oder sein Schaden bewirkt wurde, je nachdem, was zuerst eintritt.
+{{text dnd-2024:item:poison-basic}}
 
 #### Glocke (1 GM)
 
-Wenn eine Glocke mit der Verwenden-Aktion geläutet wird, ist ihr Läuten bis zu 18 Meter weit zu hören.
+{{text dnd-2024:item:bell}}
 
 #### Handschellen (2 GM)
 
-Als Verwenden-Aktion kannst du mit Handschellen eine nicht bereitwillige, kleine oder mittelgroße Kreatur im Abstand von bis zu 1,5 Metern von dir fesseln, die gepackt, kampfunfähig oder festgesetzt ist, sofern du einen SG-13-Geschicklichkeitswurf (Fingerfertigkeit) bestehst. Eine auf diese Art gefesselte Kreatur ist bei Angriffswürfen im Nachteil. Außerdem ist sie festgesetzt, sofern die Handschellen an einem fixierten Gegenstand wie einer Kette oder einem Haken befestigt sind. Aus den Handschellen zu entkommen erfordert einen erfolgreichen SG-20-Geschicklichkeitswurf (Fingerfertigkeit) als Aktion. Die Handschellen zu sprengen erfordert einen erfolgreichen SG-25-Stärkewurf (Athletik) als Aktion.
-
-Zu jedem Paar Handschellen gehört ein Schlüssel. Ohne den Schlüssel kann eine Kreatur versuchen, das Schloss der Handschellen mit Diebeswerkzeug und einem erfolgreichen SG-15-Geschicklichkeitswurf (Fingerfertigkeit) zu knacken.
+{{text dnd-2024:item:manacles}}
 
 #### Heilerausrüstung (5 GM)
 
-Eine Heilerausrüstung reicht für zehn Anwendungen. Als Verwenden-Aktion kannst du eine der Anwendungen verbrauchen, um eine bewusstlose Kreatur mit 0 Trefferpunkten zu stabilisieren, ohne dass du dazu einen Weisheitswurf (Heilkunde) ausführen musst.
+{{text dnd-2024:item:healers-kit}}
 
 #### Heiliges Symbol (Preis variiert)
 
-Ein heiliges Symbol hat eine der Formen, die in der Tabelle „Heilige Symbole“ aufgeführt sind. Es ist mit Juwelen besetzt oder mit Malereien versehen, um göttliche Magie zu kanalisieren. Kleriker und Paladine können ein heiliges Symbol als Zauberfokus verwenden.
-
-In der Tabelle ist angegeben, ob ein heiliges Symbol gehalten oder getragen werden oder sich auf Stoff (wie ein Wappenrock oder Banner) oder einem Schild befinden muss.
-
-**Heilige Symbole**
-
-| Symbol | Gewicht | Kosten |
-|---|---|---|
-| Amulett (getragen oder gehalten) | 0,5 kg | 5 GM |
-| Emblem (auf Stoff oder Schild) | − | 5 GM |
-| Reliquie (gehalten) | 1 kg | 5 GM |
+{{text dnd-2024:item:holy-symbol}}
 
 #### Heiltrank (50 GM)
 
-Dieser Trank ist ein magischer Gegenstand. Als Bonusaktion kannst du ihn zu dir nehmen oder einer anderen Kreatur im Abstand von bis zu 1,5 Metern von dir verabreichen. Eine Kreatur, die die magische rote Flüssigkeit in dieser Phiole trinkt, erhält 2W4+2 Trefferpunkte zurück.
+{{text dnd-2024:item:potion-of-healing}}
 
 #### Jagdfalle (5 GM)
 
-Als Verwenden-Aktion kannst du eine Jagdfalle stellen – einen gezahnten Stahlring, der zuschnappt, wenn eine Kreatur auf die Druckplatte in der Mitte tritt. Die Falle ist mit einer schweren Kette an einem Fixpunkt wie einem Baum oder einem in den Boden gerammten Pfahl befestigt. Eine Kreatur, die auf die Platte tritt, muss einen SG-13-Geschicklichkeitsrettungswurf bestehen, oder sie erleidet 1W4 Stichschaden, und ihre Bewegungsrate ist bis zum Beginn ihres nächsten Zugs auf 0 verringert. Anschließend ist die Bewegung der Kreatur durch die Länge der Kette (üblicherweise ein Meter) begrenzt, bis die Kreatur sich aus der Falle befreien kann. Eine Kreatur kann ihre Aktion verwenden, um einen SG-13-Stärkewurf (Athletik) auszuführen. Bei einem Erfolg befreit es sich selbst oder eine andere Kreatur in Reichweite aus der Falle. Jeder misslungene Wurf fügt der Kreatur in der Falle 1 Stichschaden zu.
+{{text dnd-2024:item:hunting-trap}}
 
 #### Karte (1 GM)
 
-Wenn du eine korrekte Karte konsultierst, hast du einen Bonus von +5 auf Weisheitswürfe (Überlebenskunst), die du ausführst, um dich im auf der Karte dargestellten Gebiet zurechtzufinden.
+{{text dnd-2024:item:map}}
 
 #### Kerze (1 KM)
 
-Eine brennende Kerze spendet eine Stunde lang in einem Radius von 1,5 Metern helles Licht und in einem Radius von weiteren 1,5 Metern dämmriges Licht.
+{{text dnd-2024:item:candle}}
 
 #### Kette (5 GM)
 
-Als Verwenden-Aktion kannst du eine Kette um eine nicht bereitwillige Kreatur im Abstand von bis zu 1,5 Metern von dir schlingen, die gepackt, kampfunfähig oder festgesetzt ist, sofern du einen SG-13-Stärkewurf (Athletik) bestehst. Werden die Beine der Kreatur gefesselt, so ist die Kreatur festgesetzt, bis sie entkommt. Um die Kette abzustreifen, muss die Kreatur als Aktion einen SG-18-Geschicklichkeitswurf (Akrobatik) bestehen. Die Kette zu sprengen erfordert einen erfolgreichen SG-20-Stärkewurf (Athletik) als Aktion.
+{{text dnd-2024:item:chain}}
 
 #### Kleidung, fein (15 GM)
 
-Feine Kleidung besteht aus teuren Stoffen und ist mit kunstvollen Details verziert. Manche Veranstaltungen und Orte können nur in feiner Kleidung besucht werden.
+{{text dnd-2024:item:clothes-fine}}
 
 #### Kleidung, Reise (2 GM)
 
-Reisekleidung besteht aus belastbarem Material und eignet sich zum Reisen durch verschiedene Umgebungen.
+{{text dnd-2024:item:clothes-travelers}}
 
 #### Kletterausrüstung (25 GM)
 
-Zur Kletterausrüstung gehören Gurtzeug, Handschuhe, Kletterhaken und Steigeisen. Als Verwenden-Aktion kannst du dich mit der Kletterausrüstung durch Verankern sichern, um vom Ankerpunkt nicht tiefer als 7,5 Meter stürzen zu können. In diesem Fall kannst du dich höchstens 7,5 Meter weit bewegen, ohne den Anker als Bonusaktion zu lösen.
+{{text dnd-2024:item:climbers-kit}}
 
 #### Köcher (1 GM)
 
-Ein Köcher fasst bis zu 20 Pfeile.
+{{text dnd-2024:item:quiver}}
 
 #### Korb (4 SM)
 
-Ein Korb fasst bis zu 20 Kilogramm in einem Volumen von 56 Litern.
+{{text dnd-2024:item:basket}}
 
 #### Kostüm (5 GM)
 
-Wenn du ein Kostüm trägst, bist du bei allen Attributswürfen im Vorteil, die du ausführst, um dich als die entsprechende Person oder Art von Person zu tarnen.
+{{text dnd-2024:item:costume}}
 
 #### Krähenfüße (1 GM)
 
-Als Verwenden-Aktion kannst du Krähenfüße aus ihrem Beutel nehmen und in einem Bereich von 2,3 Quadratmetern im Abstand von bis zu 1,5 Metern von dir auslegen. Eine Kreatur, die diesen Bereich erstmals in einem Zug betritt, muss einen SG-15-Geschicklichkeitsrettungswurf bestehen, oder sie erleidet 1 Stichschaden, und ihre Bewegungsrate ist bis zum Beginn ihres nächsten Zugs auf 0 verringert. Es dauert zehn Minuten, die Krähenfüße wieder einzusammeln.
+{{text dnd-2024:item:caltrops}}
 
 #### Krug (2 KM)
 
-Ein Krug fasst bis zu 4 Liter.
+{{text dnd-2024:item:jug}}
 
 #### Lampe (5 SM)
 
-Eine Lampe brennt mit Öl und spendet in einem Radius von 4,5 Metern helles Licht und in einem Radius von weiteren neun Metern dämmriges Licht.
+{{text dnd-2024:item:lamp}}
 
 #### Laterne, abdeckbar (5 GM)
 
-Eine abdeckbare Laterne spendet in einem Radius von neun Metern helles Licht und in einem Radius von weiteren neun Metern dämmriges Licht. Als Bonusaktion kannst du die Haube entweder absenken und so das Licht auf dämmriges Licht in einem Radius von 1,5 Metern verringern, oder du kannst die Haube wieder anheben.
+{{text dnd-2024:item:lantern-hooded}}
 
 #### Leiter (1 SM)
 
-Eine Leiter ist drei Meter lang. Du musst klettern, um dich an ihr hinauf- oder hinabzubewegen.
+{{text dnd-2024:item:ladder}}
 
 #### Lupe (100 GM)
 
-Mit einer Lupe bist du bei allen Attributswürfen zum Einschätzen oder Untersuchen kleiner oder detailreicher Gegenstände im Vorteil. Wenn du mit einer Lupe ein Feuer entfachen willst, benötigst du Sonnenlicht oder vergleichbar helles Licht zum Bündeln, Zunder zum Anzünden und etwa fünf Minuten Zeit.
+{{text dnd-2024:item:magnifying-glass}}
 
 #### Materialkomponentenbeutel (25 GM)
 
-Ein Materialkomponentenbeutel ist wasserdicht und so unterteilt, dass er alle kostenlosen Materialkomponenten deiner Zauber aufnehmen kann.
+{{text dnd-2024:item:component-pouch}}
 
 #### Metallkügelchen (1 GM)
 
-Als Verwenden-Aktion kannst du Metallkügelchen aus ihrem Beutel schütten. Sie verteilen sich und bedecken einen 1 Quadratmeter großen ebenen Bereich im Abstand von bis zu drei Metern von dir. Eine Kreatur, die diesen Bereich erstmals in einem Zug betritt, muss einen SG-10-Geschicklichkeitsrettungswurf bestehen, oder sie stürzt und hat den Zustand Liegend. Es dauert zehn Minuten, die Metallkügelchen wieder einzusammeln.
+{{text dnd-2024:item:ball-bearings}}
 
 #### Netz (1 GM)
 
-Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du ein Netz wirfst. Ziele auf eine Kreatur im Abstand von bis zu 4,5 Metern von dir, die du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es ist festgesetzt, bis es entkommt. Es besteht den Rettungswurf automatisch, wenn es von mindestens riesiger Größe ist.
-
-Zum Entkommen muss das Ziel eine Aktion ausführen und einen SG-10-Stärkewurf (Athletik) bestehen. Alternativ kann eine andere Kreatur im Abstand von bis zu 1,5 Metern vom Ziel auf die gleiche Weise versuchen, das festgesetzte Ziel zu befreien. Durch Zerstören des Netzes (RK 10, 5 TP, Immunität gegen Gift-, psychischen und Wuchtschaden) wird das Ziel ebenfalls befreit, und der Effekt endet.
+{{text dnd-2024:item:net}}
 
 #### Öl (1 SM)
 
-Du kannst eine Kreatur, einen Gegenstand oder einen Bereich mit Öl bedecken oder das Öl als Brennstoff verwenden wie unten beschrieben.
-
-***Eine Kreatur oder einen Gegenstand bedecken:*** Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Flasche Öl wirfst. Wähle ein Ziel (Kreatur oder Gegenstand) im Abstand von bis zu sechs Metern von dir aus. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es wird mit Öl bedeckt. Wenn das Ziel Feuerschaden erleidet, bevor das Öl (nach einer Minute) getrocknet ist, bewirkt das brennende Öl zusätzlich 5 Feuerschaden.
-
-***Einen Bereich bedecken:*** Als Verwenden-Aktion kannst du eine Ölflasche auf ebenem Boden ausgießen. Das Öl bedeckt einen Bereich von 2,3 Quadratmetern im Abstand von bis zu 1,5 Metern von dir. Wenn das Öl angezündet wird, brennt es bis zum Ende des Zugs zwei Runden nach dem Entzünden (oder zwölf Sekunden lang) und fügt jeder Kreatur, die den Bereich betritt oder ihren Zug darin beendet, 5 Feuerschaden zu. Eine Kreatur kann diesen Schaden nur einmal pro Zug erleiden.
-
-***Brennstoff:*** Öl dient als Brennstoff für Lampen und Laternen. Eine Flasche Öl brennt sechs Stunden lang in einer Lampe oder Laterne. Diese Brenndauer muss nicht am Stück erfolgen. Das brennende Öl kann (als Verwenden-Aktion) gelöscht und später erneut entzündet werden, bis es insgesamt sechs Stunden lang gebrannt hat.
+{{text dnd-2024:item:oil}}
 
 #### Papier (2 SM)
 
-Ein Bogen Papier bietet Platz für etwa 250 handgeschriebene Wörter.
+{{text dnd-2024:item:paper}}
 
 #### Parfüm (5 GM)
 
-Parfüm gibt es in Phiolen zu je 120 ml. Wenn du dich parfümierst, bist du eine Stunde lang bei Charismawürfen (Überzeugen) zum Beeinflussen von Humanoiden im Vorteil, die sich im Abstand von bis zu 1,5 Metern von dir befinden und dir gegenüber gleichgültig sind.
+{{text dnd-2024:item:perfume}}
 
 #### Pergament (1 SM)
 
-Ein Bogen Pergament bietet Platz für etwa 250 handgeschriebene Wörter.
+{{text dnd-2024:item:parchment}}
 
 #### Phiole (1 GM)
 
-Eine Phiole fasst bis zu 120 Milliliter.
+{{text dnd-2024:item:vial}}
 
 #### Priesterausrüstung (33 GM)
 
-Eine Priesterausrüstung enthält folgende Gegenstände: Decke, Lampe, Rucksack, Robe, sieben Tagesrationen, Weihwasser und Zunderkästchen.
+{{text dnd-2024:item:priests-pack}}
 
 #### Rammbock, tragbar (4 GM)
 
-Mit einem tragbaren Rammbock kannst du Türen aufbrechen. Dabei erhältst du einen Bonus von +4 auf den Stärkewurf. Wenn ein anderer Charakter dir hilft, den Rammbock zu verwenden, bist du bei diesem Wurf im Vorteil.
+{{text dnd-2024:item:ram-portable}}
 
 #### Rationen (5 SM)
 
-Rationen enthalten reisetaugliche Nahrung wie Trockenfleisch, Trockenfrüchte, Zwieback und Nüsse. Nahrungsmangel führt zu Risiken, die unter „Unterernährung“ unter „Regelglossar“ aufgeführt sind.
+{{text dnd-2024:item:rations}}
 
 #### Robe (1 GM)
 
-Eine Robe hat eine berufliche oder zeremonielle Bedeutung. Manche Veranstaltungen und Orte können nur in Roben von bestimmter Farbe oder mit bestimmten Symbolen besucht werden.
+{{text dnd-2024:item:robe}}
 
 #### Rucksack (2 GM)
 
-Ein Rucksack fasst bis zu 15 Kilogramm in einem Volumen von 28 Litern. Kann auch als Satteltasche dienen.
+{{text dnd-2024:item:backpack}}
 
 #### Sack (1 KM)
 
-Ein Sack fasst bis zu 15 Kilogramm in einem Volumen von 28 Litern.
+{{text dnd-2024:item:sack}}
 
 #### Säure (25 GM)
 
-Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Phiole mit Säure wirfst. Wähle ein Ziel (Kreatur oder Gegenstand) im Abstand von bis zu sechs Metern von dir aus, das du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es erleidet 2W6 Säureschaden.
+{{text dnd-2024:item:acid}}
 
 #### Schaufel (2 GM)
 
-Mit der Schaufel kannst du in einer Stunde Arbeit ein Loch von 1,5 Metern Kantenlänge in die Erde (oder vergleichbares Material) graben.
+{{text dnd-2024:item:shovel}}
 
 #### Schlafsack (1 GM)
 
-In einem Schlafsack kann eine kleine oder mittelgroße Kreatur schlafen. Im Schlafsack bestehst du Rettungswürfe gegen extreme Kälte (siehe „Werkzeugkasten fürs Spiel“) automatisch.
+{{text dnd-2024:item:bedroll}}
 
 #### Schloss (10 GM)
 
-Zu einem Schloss gehört ein Schlüssel. Ohne den Schlüssel kann eine Kreatur versuchen, das Schloss mit Diebeswerkzeug und einem erfolgreichen SG-15-Geschicklichkeitswurf (Fingerfertigkeit) zu knacken.
+{{text dnd-2024:item:lock}}
 
 #### Schnur (1 SM)
 
-Ein Stück Schnur misst drei Meter. Du kannst als Verwenden-Aktion einen Knoten in die Schnur knüpfen.
+{{text dnd-2024:item:string}}
 
 #### Seil (1 GM)
 
-Als Verwenden-Aktion kannst du mit einem erfolgreichen SG-10-Geschicklichkeitswurf (Fingerfertigkeit) einen Knoten in ein Seil knüpfen. Das Seil kann mit einem erfolgreichen SG-20-Stärkewurf (Athletik) zerrissen werden.
-
-Du kannst eine Kreatur, die nicht bereitwillig ist, nur dann mit dem Seil fesseln, wenn die Kreatur gepackt, kampfunfähig oder festgesetzt ist. Werden die Beine der Kreatur gefesselt, so ist die Kreatur festgesetzt, bis sie entkommt. Um das Seil abzustreifen, muss die Kreatur als Aktion einen SG-15-Geschicklichkeitswurf (Akrobatik) bestehen.
+{{text dnd-2024:item:rope}}
 
 #### Signalpfeife (5 KM)
 
-Wenn eine Signalpfeife mit der Verwenden-Aktion geblasen wird, erzeugt sie einen Ton, der 180 Meter weit zu hören ist.
+{{text dnd-2024:item:signal-whistle}}
 
 #### Spiegel (5 GM)
 
-Ein stählerner Handspiegel ist nicht nur zu kosmetischen Zwecken nützlich, sondern auch zum Spähen um Ecken und zum Übermitteln von Lichtsignalen.
+{{text dnd-2024:item:mirror}}
 
 #### Stachel, Eisen (1 GM)
 
-Eisenstachel gibt es in Bündeln zu je zehn Stück. Als Verwenden-Aktion kannst du einen Eisenstachel mit einem stumpfen Gegenstand wie einem leichten Hammer in Holz, Erde oder ähnliches Material treiben. So kannst du eine Tür verrammeln, oder du kannst ein Seil oder eine Kette am Stachel befestigen.
+{{text dnd-2024:item:spikes-iron}}
 
 #### Stange (5 KM)
 
-Eine Stange ist drei Meter lang. Du kannst sie verwenden, um etwas zu berühren, das bis zu drei Meter weit entfernt ist. Wenn du im Rahmen eines Hoch- oder Weitsprungs einen Stärkewurf (Athletik) ausführen musst und beim Springen die Stange verwenden kannst, bist du beim Wurf im Vorteil.
+{{text dnd-2024:item:pole}}
 
 #### Tinte (10 GM)
 
-Tinte gibt es in Flaschen zu je 30 ml (ausreichend für etwa 500 Seiten).
+{{text dnd-2024:item:ink}}
 
 #### Tintenfüller (2 KM)
 
-Um mit Tinte zu schreiben oder zu zeichnen, ist ein Tintenfüller erforderlich.
+{{text dnd-2024:item:ink-pen}}
 
 #### Topf, Eisen (2 GM)
 
-Ein Eisentopf fasst bis zu 4 Liter.
+{{text dnd-2024:item:pot-iron}}
 
 #### Trinkschlauch (2 SM)
 
-Ein Trinkschlauch fasst bis zu zwei Liter. Wenn du nicht genügend Wasser trinkst, riskierst du Dehydrierung (siehe „Regelglossar“).
+{{text dnd-2024:item:waterskin}}
 
 #### Truhe (5 GM)
 
-Eine Truhe bietet ein Volumen von 324 Litern.
+{{text dnd-2024:item:chest}}
 
 #### Unterhaltungskünstler-Ausrüstung (40 GM)
 
-Eine Unterhaltungskünstler-Ausrüstung enthält folgende Gegenstände: Blendlaterne, Glocke, drei Kostüme, acht Flaschen Öl, Rucksack, Schlafsack, Spiegel, neun Tagesrationen, Trinkschlauch und Zunderkästchen.
+{{text dnd-2024:item:entertainers-pack}}
 
 #### Weihwasser (25 GM)
 
-Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Flasche mit Weihwasser wirfst. Ziele auf eine Kreatur im Abstand von bis zu sechs Metern von dir, die du sehen kannst. Wenn das Ziel ein Unhold oder ein Untoter ist, muss es einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es erleidet 2W8 gleißenden Schaden.
+{{text dnd-2024:item:holy-water}}
 
 #### Zauberschriftrolle (Zaubertrick: 30 GM, 1. Grad: 50 GM)
 
@@ -898,11 +772,11 @@ Wenn der Zauber einen Rettungs- oder Angriffswurf erfordert, beträgt der Zauber
 
 #### Zelt (2 GM)
 
-In einem Zelt können bis zu zwei kleine oder mittelgroße Kreaturen schlafen.
+{{text dnd-2024:item:tent}}
 
 #### Zunderkästchen (5 SM)
 
-Ein Zunderkästchen ist ein kleiner Behälter mit Feuerstahl, Feuerstein und Zunder (meist ein ölgetränktes Stoffstück), um ein Feuer zu entfachen. Soll damit eine Fackel, eine Kerze, eine Lampe, eine Laterne oder ein anderer Gegenstand mit freiliegendem Brennstoff entzündet werden, so ist dafür eine Bonusaktion erforderlich. Das Entfachen jedes anderen Feuers dauert eine Minute.
+{{text dnd-2024:item:tinderbox}}
 
 ## Reittiere und Fahrzeuge {#mounts-and-vehicles}
 

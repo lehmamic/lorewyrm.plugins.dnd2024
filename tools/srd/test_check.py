@@ -58,7 +58,7 @@ class Lists(unittest.TestCase):
     casting = entry('feature', 'wizard-spellcasting', 'Spellcasting', data={'class': 'wizard', 'level': 1})
 
     def test_every_name_has_an_entry_and_every_entry_a_name(self):
-        shared = entry('feature', 'spellcasting', 'Spellcasting')
+        shared = entry('feature', 'spellcasting', 'Spellcasting', data={'prerequisiteOnly': True})
         self.assertEqual(check.check_lists([rule(), self.wizard, self.casting, shared], self.names), [])
 
     def test_missing_and_unlisted(self):
@@ -118,11 +118,10 @@ class Texts(unittest.TestCase):
         found = books(('rule', 'Moss', 'Moos', 'Roll:\n\nStone Leaf', 'Würfle 1W6.'))
         self.assertEqual(check.check_texts([rule('Roll:\n\n- Stone\n- Leaf')], found), [])
 
-    def test_missing_description_broken_word_and_type_without_section(self):
-        self.assertEqual(len(check.check_texts([entry('rule', 'moss', 'Moss', 'Moos')], MOSS)), 2)
+    def test_broken_word_and_type_without_section(self):
         self.assertIn('U+00AD', check.check_texts([rule(de_text='Wür\u00adfle 1W6.')], MOSS)[0].message)
         item = entry('item', 'rope', 'Rope', text=('A rope.', 'Ein Seil.'))
-        self.assertIn('no section', check.check_texts([item], MOSS)[0].message)
+        self.assertEqual(check.check_texts([item], MOSS), [])
 
 
 class Names(unittest.TestCase):

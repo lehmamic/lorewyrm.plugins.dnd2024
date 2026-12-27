@@ -43,6 +43,7 @@ import {
   bonusGrants,
   hasHalfProficiency,
   spellDamageBonus,
+  spellDieSides,
 } from './value-rules';
 import { armorClass, grantsWhileWorn, speedPenalty, type WornArmor, wornArmor } from './worn-armor';
 
@@ -58,6 +59,7 @@ export type CharacterSheet = {
   weaponProficiencies: string[];
   valueRules: ActiveValueRule[];
   spellDamageBonus?: number;
+  spellDieSides?: number;
 };
 
 const hitPointTarget = 'hitPoints.max';
@@ -204,7 +206,15 @@ function sheetWithAbility(sheet: CharacterSheet, { sources }: ActiveEntry): Char
 export function sheetForSpell(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | undefined {
   const own = sheetWithAbility(sheet, spell);
   const damageBonus = own ? spellDamageBonus(own, spell) : 0;
-  return own && damageBonus !== 0 ? { ...own, spellDamageBonus: damageBonus } : own;
+  if (!own) {
+    return undefined;
+  }
+  const sides = spellDieSides(own, spell);
+  return {
+    ...own,
+    ...(damageBonus !== 0 ? { spellDamageBonus: damageBonus } : {}),
+    ...(sides ? { spellDieSides: sides } : {}),
+  };
 }
 
 function rangeRank({ mode = 'add' }: ValueGrant) {
@@ -339,6 +349,10 @@ function originRoles(spell: ActiveEntry, active: ActiveCharacter): string[] {
   return [...new Set(kinds)].map((kind) => `from-${kind}`);
 }
 
+function isUnlistedFeature({ description, data }: Entry): boolean {
+  return !description || data?.prerequisiteOnly === true;
+}
+
 function listedEntries(
   { entries, active: character }: CharacterSheet,
   placeOf: ReturnType<typeof groupsOf>['placeOf'],
@@ -348,7 +362,7 @@ function listedEntries(
     const roles = [...new Set(sources.map(({ role }) => role ?? ownedRole))].filter(
       (role) => !isItem(entry) || (role !== ownedRole && role !== 'equipped'),
     );
-    if (roles.length === 0 || (entry.type === 'feature' && !entry.description)) {
+    if (roles.length === 0 || (entry.type === 'feature' && isUnlistedFeature(entry))) {
       return [];
     }
     const spellLevel = entry.type === 'spell' ? (entry.data as { level?: number } | undefined)?.level : undefined;

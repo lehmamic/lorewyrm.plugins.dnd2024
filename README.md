@@ -23,7 +23,7 @@ npm run check:engine
 | `npm run build` | Writes the SRD pack with its entries and its book to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
 | `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths, and the `data` of the SRD entries against `schema/data.schema.json` |
 | `npm run snapshots` | Builds, then writes the characters of the version in `manifest.json` to `migrations/fixtures/` |
-| `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs. The check `trait` compares the species traits with the text of their species, see [Species traits](#species-traits). The check `spell` requires that the casting time, range, components, and duration of each spell are a paragraph each |
+| `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs. It also fails when an entry or an option has no texts, see [The texts of entries and options](#the-texts-of-entries-and-options). The check `trait` compares the species traits with the text of their species, see [Species traits](#species-traits) The check `spell` requires that the casting time, range, components, and duration of each spell are a paragraph each |
 | `npm run check:engine` | Builds, then measures how much memory each step of a workflow needs in the engine of the server. See [The memory limit of the server](#the-memory-limit-of-the-server) |
 
 GitHub Actions runs `npm ci`, `typecheck`, `build`, `test`, `check:srd`, and `check:engine` on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
@@ -114,16 +114,17 @@ The plugin also knows some things by name:
 | `advantage` | `targets` | Advantage that always applies on each target: `initiative`, `save.<ability>`, or `skill.<name>`, such as `skill.sleightOfHand`. The roll uses two dice and names the entry, and a disadvantage at the same time cancels it. On Perception, Investigation, and Insight it also adds 5 to the passive value |
 | `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
 | `speed` | `movements` | The `climb`, `swim`, `fly`, or `burrow` speed equals the Speed. A higher speed stays |
+| `spell-die` | `spells`, `sides` | The damage dice of these spells have this many sides, not those of healing. Of several rules the most sides count |
 | `spell-range` | `spells`, `feet`, `minRangeFeet` | Adds the feet to the range of these spells. With `minRangeFeet`, only to spells whose range is at least this long. A spell without `rangeFeet`, such as a Touch or Self spell, never changes |
 | `reach` | `attacks`, `feet`, `during` | Adds the feet to the reach. `attacks` is `{ "by": "unarmed" }` for the Unarmed Strike, or `{ "by": "weapons", "properties" }` for the melee weapons with any of these properties, without `properties` for every melee weapon. With `during: "own-turn"`, the action shows both distances |
 
-`spells` can also be `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
+`spells` can also be `{ "by": "ids", "ids" }` for the spells with one of these ids, or `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
 
 `amount` is `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. The plugin ignores a rule that it cannot read.
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
-The damage of a spell has the bonus only in `describeRolls` with a character. A single damage roll in `resolveRoll` does not name its spell.
+The damage of a spell has the bonus and the other die only in `describeRolls` with a character. A single damage roll in `resolveRoll` does not name its spell.
 
 ### Senses, defenses, and proficiencies
 
@@ -160,7 +161,11 @@ The plugin derives texts only for choices on the species entry itself, in `choic
 
 ### Actions and uses
 
-The tab "Actions" lists the equipped weapons, the Unarmed Strike, the actions of class, species, and feats, the attack spells, and the general actions such as Dash or the Opportunity Attack. A general action without a roll is marked as `general`. Weapons, spells, and strikes have a range. `action-rules.json` holds the actions and uses of the SRD by entry id. The SRD entries do not repeat them, so a content pack that replaces an entry does not lose them. The keys of the type `rule` are the general actions, which every character has. The texts of the actions, and those of the weapon masteries in the list under "Features & Traits", are written for this plugin from the SRD 5.2.1, in one or two sentences. They are not SRD text.
+The tab "Actions" lists the equipped weapons, the Unarmed Strike, the actions of class, species, and feats, the attack spells, the spells that add damage to a hit, and the general actions such as Dash or the Opportunity Attack. Every feature that adds damage to a hit has a row with this damage as a roll and a short condition. There is no list of resources beside it: a limited use is ticked at its action. A general action without a roll is marked as `general`. Weapons, spells, and strikes have a range. `action-rules.json` holds the actions and uses of the SRD by entry id. The SRD entries do not repeat them, so a content pack that replaces an entry does not lose them. The keys of the type `rule` are the general actions, which every character has. The texts of the actions, and those of the weapon masteries in the list under "Features & Traits", are written for this plugin from the SRD 5.2.1, in one or two sentences. They are not SRD text.
+
+An entry of the type `spell` can have actions too. Its action is a row of the spell, with the rolls of the entry and the range and level of the spell. A spell that is only in the spellbook has no such row.
+
+A resource that no action names, such as one of a content pack with only `data.uses` or a `resource` grant, gets a row without a group under the name of its entry. The hit points, Hit Dice, spell slots, pact slots, death saves, and attunement places have places of their own.
 
 The properties of a weapon action are only their names. Its range is a field of its own, and a Versatile weapon has its two-handed damage as an alternative of its attack. A chosen mastery is a mark of the action that points to the entry `dnd-2024:rule:weapon-mastery-<slug>`, where `<slug>` is `data.mastery` of the weapon. The SRD pack has the eight entries with the SRD text. A content pack with a mastery of its own brings an entry of the type `rule` with such an id. Its name is the label of the mark. Without the entry there is no mark, and the properties name the mastery.
 
@@ -171,20 +176,23 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `data.actions[].id`, `text` | Required. The id is unique within the entry, and the text has each language of the pack |
 | `label` | Without it, the name of the entry |
 | `group` | `action`, `bonus-action`, or `reaction`. Without it, the action is under "Other" |
+| `condition` | A short text on when the action applies, shown beside it. For a spell of level 1 or higher, the plugin puts the level in front. An armor rule that is not met is shown instead |
+| `damage` | `{ "count", "die", "types" }`: damage that the action adds, rolled at the row. `count` and `die` are maxima as below: `count` dice with `die` sides, or without `die` the flat number `count`. One type is the type of the roll, several are joined with "or", and without `types` the damage has the type of the weapon |
+| `spell` | The id of a spell that the action casts without a spell slot. When the spell has a row of its own, that row gets the `resource` and the `text`, and this action is not listed. The uses are then ticked at the spell under "Actions", not at the feature under "Features & Traits" |
 | `resource` | The resource whose uses the action spends, from `data.uses` or from a grant |
 | `strike` | `attack` or `save`: the action shows this roll of the Unarmed Strike |
 | `partOf` | The id of another action of the same entry. This action is not listed: it is a mark of that action, with its label and text, and its strike roll is one of its rolls. Without that action it is listed on its own. Grapple and Shove are parts of the Unarmed Strike |
 | `weaponProperty` | Only for the general actions: the action is there while a weapon with this property is equipped |
 | `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
-| `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action |
+| `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action. It has no effect while `spell` puts the action into the row of a spell |
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
-| `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "min" }` with a derived value or `level`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
+| `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
 | `unarmed` of an armor rule of the kind `weapon-style` | The rule also holds for the Unarmed Strike: its ability, when better, and its die. Without the field, what `armor-rules.json` says for the id of the entry counts |
 
 ### Groups of the features
 
-The tab "Features & Traits" shows the features and feats in groups: the class with its subclass, the species, and the feats. An entry belongs to the nearest entry of the type `class`, `species`, or `feat` that leads to it, and a feat is always with the feats. An entry that none of them leads to, such as an addition of the game master, has no group. Within a group, the entries are ordered by the level that gives them. A feature without a `description` is not listed.
+The tab "Features & Traits" shows the features and feats in groups: the class with its subclass, the species, and the feats. An entry belongs to the nearest entry of the type `class`, `species`, or `feat` that leads to it, and a feat is always with the feats. An entry that none of them leads to, such as an addition of the game master, has no group. Within a group, the entries are ordered by the level that gives them. A feature without a `description` is not listed, and neither is one with `data.prerequisiteOnly: true`. The SRD has three of those: Spellcasting, Pact Magic, and Fighting Style. Prerequisites ask for them, and each class has its own feature with the text for the player.
 
 A choice stands under the entry that its field `feature` names. It is a field of the choice in the plugin API, not of `data`. Without it, the choice stands under its own entry, and a choice of a repeated feat under that feat each time.
 
@@ -268,6 +276,10 @@ Notes change no value and are not printed.
 ### The inventory
 
 The tab "Inventory" shows the kind, the price, and short notes of an item. The app reads them from the entry, through `entryViews` in `pack.json`, so an entry of a content pack has to bring them itself. A replaced SRD entry does not inherit them.
+
+An equipment pack names its parts in `contents`, a field of the entry in the plugin API (1.36), and the app offers "Unpack" at it. The starting inventory of a character holds the parts instead of the pack, times the number of packs, added to the same item from class and background. It goes one level deep, like "Unpack": a part that is a pack stays one item. A pack with a part that the plugin does not find stays one item too. An inventory that the app has stored is never changed. An entry of a content pack with `contents` works the same way, and one that replaces an SRD pack needs `contents` of its own.
+
+The SRD pack has an entry of the type `rule` with the SRD text for each weapon property, `dnd-2024:rule:weapon-property-<slug>`, and one for the range. The book shows them in the chapter on equipment.
 
 The app shows the kind, the price, and the notes only for an entry with `data`, at least `{}`. The build adds an empty `data` to the items of the SRD pack that have none. A content pack has to write it itself.
 
@@ -445,12 +457,39 @@ The files `srd/entries/*.json` are the maintained source of the entries. You edi
 
 If an entry and the PDF differ, the PDF wins. Correct the entry.
 
+### The texts of entries and options
+
+Every entry has a `description` and a `summary` in English and German, and so has every fixed option of a choice (in `options`, also of a nested choice). An option of a species needs no `description`, because the plugin writes its text, see [The texts of species options and languages](#the-texts-of-species-options-and-languages).
+
+| Text | Where it comes from |
+|---|---|
+| `description` of an entry with a section in the SRD | The SRD text, word for word. The book takes it from the entry with `{{entry <id>}}` or `{{text <id>}}` |
+| `description` of an entry that the SRD has only as a row of a table or a list, such as weapons, armor, skills, and languages | Written for this plugin. A paragraph without a label says in own words what the table says. A paragraph with a label in bold, such as `**Finesse.**`, quotes the rule of the SRD |
+| `description` of an option | The part of the text of its entry that describes the option, or written for this plugin when the SRD has only one sentence or a table for all options |
+| `summary` | Written for this plugin. It is plain text in one line, with at most 300 characters |
+
+The descriptions that are written for this plugin, and all summaries, are not SRD text. They say only what the SRD says.
+
+`npm run check:srd` reports these problems:
+
+| Check | Problem |
+|---|---|
+| `missing` | An entry or an option has no `description` or no `summary` in a language |
+| `summary` | A summary is too long, has Markdown or a line break, has a number that the description and the `data` in that language do not have, or names other dice than in the other language |
+| `own` | A description is not a text of the book, or that of an option is not a part of the text of its entry. A text that is written for this plugin needs an exception with the reason, so a `{{text <id>}}` that is lost does not go unnoticed |
+| `book` | A sentence in a labelled paragraph of such a description is not in the book, or the label is not written like `**Label.**` or `**Label:**` |
+| `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives |
+
+The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. It compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as a weight, how much Speed heavy armor costs, or the price of ammunition, which the `data` does not have. Compare these with the PDF yourself.
+
+### Exceptions
+
 Add an exception to `srd/exceptions.yaml` only when the difference has to stay, for example when the PDF reader puts the table of one item into the text of the next. Each exception has these fields:
 
 | Field | Content |
 |---|---|
-| `check` | The check that reports the difference, such as `list`, `text`, or `name` |
-| `entry`, `name`, or `pattern` | Exactly one of them: the entry id, the name when there is no entry, or a regular expression for the whole id or name. A name is `<list>/<name>` for the name lists and `<type>/<heading>` for a PDF heading. A class feature has its class or subclass and level in between, such as `feature/<class>/<level>/<name>` |
+| `check` | The check that reports the difference, such as `list`, `text`, `name`, or `own` |
+| `entry`, `name`, or `pattern` | Exactly one of them: the entry id, the name when there is no entry, or a regular expression for the whole id or name. A name is `<list>/<name>` for the name lists and `<type>/<heading>` for a PDF heading. A class feature has its class or subclass and level in between, such as `feature/<class>/<level>/<name>`. An option is `<id of the entry>#<choice>.<option>` |
 | `lang` | `en` or `de`, if the difference is in one language |
 | `reason` | Why the difference stays |
 | `extra` | For `text`, `pairing`, `data`, and `book`: copied from the message of the check. For `text`, what the PDF has and the entry does not |
@@ -513,7 +552,7 @@ A title after "see" that leads nowhere stops the build, and so does an alias tha
 
 ### Check the book
 
-`npm run check:srd` compares the built book with both PDFs: the chapters, the order and the levels of the headings, the words of the text, the cells of the tables, and that every description of an entry is there. It reports the chapter or the section, and the language. An exception in `srd/exceptions.yaml` has the check `book`, the place from the message as its `name`, and the fields `extra` and `missing`.
+`npm run check:srd` compares the built book with both PDFs: the chapters, the order and the levels of the headings, the words of the text, the cells of the tables, and that every description of an entry is there, apart from those that are [written for this plugin](#the-texts-of-entries-and-options). It reports the chapter or the section, and the language. An exception in `srd/exceptions.yaml` has the check `book`, the place from the message as its `name`, and the fields `extra` and `missing`.
 
 In the descriptions of the entries, the check also compares the paragraphs and the list items with the pages.
 
@@ -524,6 +563,8 @@ The check does not see everything. It compares the table cells of a chapter as a
 ## Rule for contributions: never book text
 
 This repository is public. It may contain text from the SRD 5.2.1 only. Do not add text, names, lists, or images from the rule books. The rule also applies to tests, commits, pull requests, and logs. Use invented content in tests.
+
+The summaries, and the descriptions of entries that the SRD has only in a table, are written for this plugin. They too may say only what the SRD says.
 
 ## Licences
 
