@@ -19741,8 +19741,8 @@
             "de": "1. Grad: sofort nach einem Treffer im Nahkampf oder waffenlos; brennt bis zum KON-Erfolg"
           },
           "description": {
-            "en": "Right after you hit with a Melee weapon or an Unarmed Strike, the target takes extra Fire damage. At the start of each of its turns it takes Fire damage and then makes a Constitution saving throw that ends the spell on a success.",
-            "de": "Sofort nach einem Treffer mit einer Nahkampfwaffe oder einem waffenlosen Angriff erleidet das Ziel zusätzlichen Feuerschaden. Zu Beginn jedes seiner Züge erleidet es Feuerschaden und führt dann einen Konstitutionsrettungswurf aus, der den Zauber bei Erfolg beendet."
+            "en": "Right after you hit with a Melee weapon or an Unarmed Strike, the target takes extra Fire damage. At the start of each of its turns it takes Fire damage and then makes a Constitution saving throw that ends the spell on a success. Each slot level above 1 adds 1d6 to all this damage.",
+            "de": "Sofort nach einem Treffer mit einer Nahkampfwaffe oder einem waffenlosen Angriff erleidet das Ziel zusätzlichen Feuerschaden. Zu Beginn jedes seiner Züge erleidet es Feuerschaden und führt dann einen Konstitutionsrettungswurf aus, der den Zauber bei Erfolg beendet. Jeder Zauberplatzgrad über 1 bringt bei jedem dieser Schäden 1W6 dazu."
           },
           "rolls": [
             "searing-smite-save",
