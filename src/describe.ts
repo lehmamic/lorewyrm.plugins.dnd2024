@@ -13,6 +13,7 @@ import { armorTexts, conditionText, withinLimit } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
 import { entryRolls } from './entry-rolls';
 import {
+  attackCount,
   type D20Expression,
   d20Expression,
   type D20State,
@@ -27,7 +28,7 @@ import {
 import { isItem } from './inventory';
 import { optionTexts, weaponProperties } from './option-texts';
 import { camelCase, type CharacterSheet, isSaveProficient, skillId } from './stats';
-import { type Ability, abilityKeys, ruleEntryIds, skills, textsFor } from './tables';
+import { type Ability, abilityKeys, damageTypeText, ruleEntryIds, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
 import { hasHalfProficiency } from './value-rules';
 import { attackNotes } from './weapon-notes';
@@ -74,7 +75,7 @@ function describeDamage(roll: DamageRoll, describer: Describer, weapon?: string)
   const isFlat = expression.sides === 1;
   const dice = `${expression.count}d${expression.sides}${formatModifier(expression.modifier)}`;
   const amount = isFlat ? `${Math.max(0, expression.count + expression.modifier)}` : dice;
-  const damageType = roll.damageType ? (describer.texts.damageTypes[roll.damageType] ?? roll.damageType) : undefined;
+  const damageType = roll.damageType ? damageTypeText(describer.texts, roll.damageType) : undefined;
   return {
     id: roll.id ?? roll.type,
     type: 'damage',
@@ -235,6 +236,23 @@ function withTwoHandedDamage(
   };
 }
 
+function spellAttackRoll({ values, spellcastingAbility }: CharacterSheet, describer: Describer): RollDescription[] {
+  const modifier = values.spellAttack;
+  if (modifier === undefined) {
+    return [];
+  }
+  const stat = abbreviation(describer, spellcastingAbility);
+  return [
+    {
+      id: 'spell-attack',
+      type: 'attack',
+      label: describer.texts.spellAttack,
+      ...(stat ? { stat } : {}),
+      ...d20Roll(describer, { modifier, isSpellAttack: true }),
+    },
+  ];
+}
+
 function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescription[] {
   const { texts, host } = describer;
   const values = sheet.values;
@@ -281,6 +299,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     );
   }
   rolls.push(...unarmedStrikeRolls(sheet, describer));
+  rolls.push(...spellAttackRoll(sheet, describer));
   const ofSpells = spellCircumstance(sheet, host);
   for (const { active, sheet: ownSheet, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;
@@ -289,11 +308,13 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host);
     for (const { id, roll } of own) {
       const described = withTwoHandedDamage(describeRoll(roll, entryDescriber), roll, active, entryDescriber);
+      const label = described.label ?? host.localize(entry.name);
+      const attacks = attackCount(roll, describer.context);
       rolls.push({
         ...described,
         id,
         entry: entry.id,
-        label: described.label ?? host.localize(entry.name),
+        label: attacks > 1 ? `${label} (${texts.attacks(attacks)})` : label,
         ...(circumstance ? { circumstance } : {}),
         ...(notes && roll.type === 'attack' ? { notes } : {}),
       });

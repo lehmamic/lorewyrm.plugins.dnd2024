@@ -1,4 +1,4 @@
-import { choiceKey, type Entry, type EntryOrigin, type HostApiV1 } from '@lorewyrm/plugin-api';
+import type { Entry, EntryOrigin, HostApiV1 } from '@lorewyrm/plugin-api';
 
 import type { ActiveCharacter, ActiveEntry } from './character';
 
@@ -16,12 +16,17 @@ function textsOf({ locale }: HostApiV1) {
   return locale.split('-')[0] === 'de' ? de : en;
 }
 
-function isKind(type: string): type is keyof typeof en.kinds {
+type OriginKind = keyof typeof en.kinds;
+
+function isKind(type: string): type is OriginKind {
   return Object.hasOwn(en.kinds, type);
 }
 
+export const originKinds = Object.keys(en.kinds).filter(isKind);
+
 export function ownerOf({ from }: EntryOrigin): string {
-  return from.split('#')[0]!;
+  const end = from.indexOf('#');
+  return end < 0 ? from : from.slice(0, end);
 }
 
 // An origin such as `owned` or `create#languages` names no entry, and the server refuses to look it up.
@@ -61,11 +66,12 @@ const entryLevels = new WeakMap<readonly ActiveEntry[], EntryLevels>();
 
 function arrivalOf(source: EntryOrigin, levels: EntryLevels, active: ActiveCharacter): number {
   const ownerId = ownerOf(source);
-  const opensAt = () =>
-    isGrant(source)
-      ? undefined
-      : ownerEntryOf(source, active)?.choices?.find(({ id }) => choiceKey(ownerId, id) === source.from)?.level;
-  return Math.max(source.step?.at ?? opensAt() ?? 1, levels.get(ownerId) ?? 1);
+  let at = source.step?.at;
+  if (at === undefined && !isGrant(source)) {
+    const choiceId = source.from.slice(ownerId.length + 1);
+    at = ownerEntryOf(source, active)?.choices?.find(({ id }) => id === choiceId)?.level;
+  }
+  return Math.max(at ?? 1, levels.get(ownerId) ?? 1);
 }
 
 function levelsOf(active: ActiveCharacter): EntryLevels {
@@ -79,7 +85,10 @@ function levelsOf(active: ActiveCharacter): EntryLevels {
   while (!isSettled) {
     isSettled = true;
     for (const { entry, sources } of active.entries) {
-      const level = Math.min(...sources.map((source) => arrivalOf(source, levels, active)));
+      let level = Infinity;
+      for (const source of sources) {
+        level = Math.min(level, arrivalOf(source, levels, active));
+      }
       if (level < levels.get(entry.id)!) {
         levels.set(entry.id, level);
         isSettled = false;
@@ -92,6 +101,11 @@ function levelsOf(active: ActiveCharacter): EntryLevels {
 
 export function levelOf(source: EntryOrigin, active: ActiveCharacter): number {
   return arrivalOf(source, levelsOf(active), active);
+}
+
+export function originKindOf(source: EntryOrigin, active: ActiveCharacter): OriginKind | undefined {
+  const type = ownerWhere(source, active, ({ entry }) => isKind(entry.type))?.entry.type;
+  return type !== undefined && isKind(type) ? type : undefined;
 }
 
 export function namedOrigin(source: EntryOrigin, active: ActiveCharacter, host: HostApiV1): string | undefined {

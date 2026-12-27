@@ -255,7 +255,7 @@ describe('untrained armor', () => {
 
   it('gives disadvantage on Strength and Dexterity only', () => {
     const { rolls } = sheetOf(wizard);
-    const hindered = rolls.filter(({ circumstance }) => circumstance);
+    const hindered = rolls.filter(({ circumstance }) => circumstance?.tone === 'unfavorable');
 
     expect([...new Set(hindered.map(({ stat }) => stat))].sort()).toEqual(['DEX', 'STR']);
     expect(hindered.map(({ id }) => id)).toEqual(

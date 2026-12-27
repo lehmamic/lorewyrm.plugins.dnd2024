@@ -3,6 +3,7 @@ import type { HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 import { alignmentText } from './alignments';
 import { armorTexts, conditionText } from './armor-texts';
 import { backgroundTexts } from './background-texts';
+import { formatModifier } from './expressions';
 import { openLanguageCount } from './languages';
 import { isSize, type Size, statblockTexts } from './statblock-texts';
 import type { CharacterSheet } from './stats';
@@ -90,7 +91,13 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
       ? {}
       : { hitDice: { en: `${level}${hitDieLetters.en}${sides}`, de: `${level}${hitDieLetters.de}${sides}` } }),
     ...(spellcastingAbility
-      ? { spellcastingAbility: inEveryLanguage((locale) => textsFor(locale).abilities[spellcastingAbility].name) }
+      ? {
+          spellcastingAbility: inEveryLanguage((locale) => textsFor(locale).abilities[spellcastingAbility].name),
+          spellcastingModifier: inEveryLanguage((locale) => {
+            const bonus = formatModifier(values.spellcastingModifier!) || '+0';
+            return `${bonus} (${textsFor(locale).abilities[spellcastingAbility].abbreviation})`;
+          }),
+        }
       : {}),
   };
 }

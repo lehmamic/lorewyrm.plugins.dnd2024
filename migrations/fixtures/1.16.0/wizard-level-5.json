@@ -1,0 +1,253 @@
+{
+  "systemId": "dnd-2024",
+  "level": 5,
+  "values": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+  },
+  "choices": {
+    "create#ability-method": {
+      "options": [
+        "standard-array"
+      ]
+    },
+    "create#standard-array": {
+      "assign": {
+        "str": 8,
+        "dex": 14,
+        "con": 13,
+        "int": 15,
+        "wis": 12,
+        "cha": 10
+      }
+    },
+    "dnd-2024:background:sage#ability-scores": {
+      "assign": {
+        "con": 1,
+        "int": 1,
+        "wis": 1
+      }
+    },
+    "dnd-2024:species:elf#lineage": {
+      "options": [
+        "drow"
+      ]
+    },
+    "dnd-2024:species:elf#spellcasting-ability": {
+      "options": [
+        "int"
+      ]
+    },
+    "dnd-2024:class:wizard#skills": {
+      "entries": [
+        "dnd-2024:skill:nature",
+        "dnd-2024:skill:religion"
+      ]
+    },
+    "dnd-2024:species:elf#keen-senses": {
+      "entries": [
+        "dnd-2024:skill:insight"
+      ]
+    },
+    "create#languages": {
+      "entries": [
+        "dnd-2024:language:elvish",
+        "dnd-2024:language:giant"
+      ]
+    },
+    "dnd-2024:class:wizard#equipment": {
+      "options": [
+        "b"
+      ]
+    },
+    "dnd-2024:background:sage#equipment": {
+      "options": [
+        "b"
+      ]
+    },
+    "dnd-2024:class:wizard#cantrips-1": {
+      "entries": [
+        "dnd-2024:spell:fire-bolt",
+        "dnd-2024:spell:light",
+        "dnd-2024:spell:mage-hand"
+      ]
+    },
+    "dnd-2024:class:wizard#spellbook-1": {
+      "entries": [
+        "dnd-2024:spell:chromatic-orb",
+        "dnd-2024:spell:color-spray",
+        "dnd-2024:spell:comprehend-languages",
+        "dnd-2024:spell:detect-magic",
+        "dnd-2024:spell:disguise-self",
+        "dnd-2024:spell:expeditious-retreat"
+      ]
+    },
+    "dnd-2024:class:wizard#prepared-spells-1": {
+      "entries": [
+        "dnd-2024:spell:detect-magic",
+        "dnd-2024:spell:disguise-self",
+        "dnd-2024:spell:expeditious-retreat",
+        "dnd-2024:spell:chromatic-orb"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-wizard#cantrips": {
+      "entries": [
+        "dnd-2024:spell:elementalism",
+        "dnd-2024:spell:fire-bolt"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-wizard#level-1-spell": {
+      "entries": [
+        "dnd-2024:spell:color-spray"
+      ]
+    },
+    "dnd-2024:feat:magic-initiate-wizard#spellcasting-ability": {
+      "options": [
+        "int"
+      ]
+    },
+    "level-up@2#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@2#hit-points-roll": {
+      "rolls": [
+        6
+      ]
+    },
+    "dnd-2024:feature:wizard-scholar#scholar": {
+      "entries": [
+        "dnd-2024:skill:history"
+      ]
+    },
+    "dnd-2024:class:wizard#spellbook-2": {
+      "entries": [
+        "dnd-2024:spell:find-familiar",
+        "dnd-2024:spell:fog-cloud"
+      ]
+    },
+    "dnd-2024:class:wizard#prepared-spells-2": {
+      "entries": [
+        "dnd-2024:spell:fog-cloud"
+      ]
+    },
+    "level-up@3#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:wizard#subclass": {
+      "entries": [
+        "dnd-2024:subclass:evoker"
+      ]
+    },
+    "dnd-2024:class:wizard#spellbook-3": {
+      "entries": [
+        "dnd-2024:spell:burning-hands",
+        "dnd-2024:spell:charm-person"
+      ]
+    },
+    "dnd-2024:class:wizard#prepared-spells-3": {
+      "entries": [
+        "dnd-2024:spell:comprehend-languages"
+      ]
+    },
+    "dnd-2024:feature:evoker-evocation-savant#savant-spells": {
+      "entries": [
+        "dnd-2024:spell:shatter",
+        "dnd-2024:spell:thunderwave"
+      ]
+    },
+    "level-up@4#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@4#hit-points-roll": {
+      "rolls": [
+        2
+      ]
+    },
+    "dnd-2024:class:wizard#feat-4": {
+      "entries": [
+        "dnd-2024:feat:ability-score-improvement"
+      ]
+    },
+    "dnd-2024:feat:ability-score-improvement#abilities": {
+      "assign": {
+        "str": 1,
+        "dex": 1
+      }
+    },
+    "dnd-2024:class:wizard#cantrips-4": {
+      "entries": [
+        "dnd-2024:spell:prestidigitation"
+      ]
+    },
+    "dnd-2024:class:wizard#spellbook-4": {
+      "entries": [
+        "dnd-2024:spell:darkness",
+        "dnd-2024:spell:darkvision"
+      ]
+    },
+    "dnd-2024:class:wizard#prepared-spells-4": {
+      "entries": [
+        "dnd-2024:spell:burning-hands"
+      ]
+    },
+    "level-up@5#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:wizard#spellbook-5": {
+      "entries": [
+        "dnd-2024:spell:blur",
+        "dnd-2024:spell:clairvoyance"
+      ]
+    },
+    "dnd-2024:class:wizard#prepared-spells-5": {
+      "entries": [
+        "dnd-2024:spell:charm-person",
+        "dnd-2024:spell:clairvoyance"
+      ]
+    },
+    "dnd-2024:feature:evoker-evocation-savant#savant-spells-5": {
+      "entries": [
+        "dnd-2024:spell:continual-flame"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:class:wizard"
+    },
+    {
+      "id": "dnd-2024:background:sage"
+    },
+    {
+      "id": "dnd-2024:species:elf"
+    }
+  ],
+  "data": {
+    "details": {
+      "alignment": "neutral",
+      "backstory": "Copied maps in a library that no longer stands."
+    }
+  },
+  "play": {
+    "used": {
+      "spellSlots.level1": 3,
+      "spellSlots.level3": 1
+    },
+    "values": {
+      "experience": 7000,
+      "hitPoints.temp": 5
+    }
+  }
+}

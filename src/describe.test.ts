@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Entry } from '@lorewyrm/plugin-api';
+import type { Entry, Roll } from '@lorewyrm/plugin-api';
 
 import { describeRolls } from './describe';
 import { armored } from './test/armored';
@@ -264,4 +264,63 @@ describe('damage with two hands', () => {
       );
     },
   );
+});
+
+describe('the rolls of the spells', () => {
+  const cantrips = packEntries.filter(
+    ({ type, data, rolls }) => type === 'spell' && data?.level === 0 && rolls?.some(hasDamage),
+  );
+
+  function hasDamage(roll: Roll) {
+    return roll.type === 'damage' || (roll.type === 'attack' && roll.damage !== undefined);
+  }
+
+  function rollsOf(level: number, slugs: string[], locale?: string) {
+    const entries = slugs.map((slug) => ({ id: `dnd-2024:spell:${slug}`, as: 'cantrip' }));
+    const character = wizard({ level, entries: [{ id: 'dnd-2024:class:wizard' }, ...entries] });
+    return describeRolls({ character }, testHost({ locale }));
+  }
+
+  it.each([
+    { level: 1, count: 1 },
+    { level: 5, count: 2 },
+    { level: 11, count: 3 },
+    { level: 17, count: 4 },
+  ])('give each cantrip the dice of level $level', ({ level, count }) => {
+    const slugs = cantrips.map(({ id }) => id.split(':').pop()!);
+    const dice = rollsOf(level, slugs)
+      .filter(({ entry }) => entry?.startsWith('dnd-2024:spell:'))
+      .flatMap((roll) => (roll.type === 'damage' ? [roll] : (roll.damage ?? [])))
+      .map((roll) => [roll.dice!.split('d')[0], roll.dice!.match(/d\d+/)![0]]);
+    const beams = rollsOf(level, ['eldritch-blast']).find(({ id }) => id === 'eldritch-blast-attack')!;
+
+    expect(cantrips.length).toBeGreaterThan(5);
+    expect(new Set(dice.map(([found]) => found))).toEqual(new Set(['1', String(count)]));
+    expect(beams.damage).toMatchObject([{ dice: '1d10' }]);
+    expect(beams.label).toBe(count === 1 ? 'Eldritch Blast' : `Eldritch Blast (${count} attacks)`);
+  });
+
+  it('name the attacks and the healing in German', () => {
+    const [beams] = rollsOf(5, ['eldritch-blast'], 'de').filter(({ id }) => id === 'eldritch-blast-attack');
+    const healing = rollsOf(5, ['cure-wounds'], 'de').find(({ id }) => id.startsWith('cure-wounds-'))!;
+
+    expect(beams!.label).toBe('Schauriger Strahl (2 Angriffe)');
+    expect(healing.damageType).toBe('Heilung');
+    expect(healing.text).toMatch(/Heilung$/);
+  });
+
+  it('have the spell attack of the character without an entry', () => {
+    const found = describeRolls({ character: wizard() }, testHost()).find(({ id }) => id === 'spell-attack')!;
+
+    expect(found).toMatchObject({ type: 'attack', label: 'Spell Attack', stat: 'INT', modifier: 5, dice: '1d20+5' });
+    expect(found).not.toHaveProperty('entry');
+    expect(describeRolls({ character: fighter() }, testHost()).map(({ id }) => id)).not.toContain('spell-attack');
+  });
+
+  it('say that the spell attack is impossible in armor without training', () => {
+    const character = armored({ classId: 'wizard', wear: ['plate'] });
+    const found = describeRolls({ character }, testHost()).find(({ id }) => id === 'spell-attack')!;
+
+    expect(found.circumstance).toMatchObject({ tone: 'impossible' });
+  });
 });

@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import {
-  changesOf,
   type CharacterDraft,
   type Choice,
   type Entry,
@@ -64,6 +63,9 @@ const invented: Entry[] = [
     choices: [
       { id: 'spell', type: 'pick', count: 1, level: 5, grantAs: 'prepared', from: { types: ['spell'], tags: ['level-1'] } },
     ],
+  }),
+  entry('feature:early-study', {
+    choices: [{ id: 'spell', type: 'pick', count: 1, grantAs: 'prepared', from: { types: ['spell'], tags: ['level-1'] } }],
   }),
   entry('feature:third-oath', {
     progression: { track: 'level', steps: [{ at: 3, grants: [grants('spell:bless', 'always-prepared')] }] },
@@ -220,7 +222,7 @@ describe('a granted spell on the class list', () => {
     expect(reasonsAgainst(result, prepared, 'ray-of-sickness')).toEqual([]);
   });
 
-  it('keeps a held cantrip that comes later, but not in a choice of that level or one that changes after a rest', () => {
+  it('keeps a held cantrip that comes later, also in a choice that changes after a rest, but not in a choice of that level', () => {
     const highElf = id('species:elf#high-elf-cantrip');
     const refused = (key: string) =>
       codesOf(
@@ -235,7 +237,7 @@ describe('a granted spell on the class list', () => {
     expect([id('class:sorcerer#cantrips-1'), id('class:sorcerer#cantrips-4'), highElf].map(refused)).toEqual([
       false,
       true,
-      true,
+      false,
     ]);
   });
 
@@ -269,7 +271,13 @@ describe('a granted spell on the class list', () => {
     });
 
     it('refuses the later of two choices when the later one opens by its own level', () => {
-      expect(refusedKeys(5, ['late-study'], [paladinAt(2), lateStudy])).toEqual([lateStudy]);
+      const earlyStudy = id('feature:early-study#spell');
+
+      expect(refusedKeys(5, ['early-study', 'late-study'], [earlyStudy, lateStudy])).toEqual([lateStudy]);
+    });
+
+    it('keeps a held pick that comes later when the earlier choice changes after a rest', () => {
+      expect(refusedKeys(5, ['late-study'], [paladinAt(2), lateStudy])).toEqual([]);
     });
 
     it.each([[['gives-at-7', 'gives-at-1']], [['gives-at-1', 'gives-at-7']]])(
@@ -546,7 +554,18 @@ describe('the locks of finished characters', () => {
     const wrong: string[] = [];
     const fromLand = givenOnlyByTheLand(draft);
     const whenItOpens = playedLevels(draft);
-    const lockOf = ({ key, choice }: { key: string; choice: Choice }, locked: string): Lock => {
+    const isPickedInList = (offered: readonly { key: string; choice: Choice }[], key: string, locked: string) => {
+      const listOf = (choice?: Choice) => (choice?.type === 'pick' ? choice.list : undefined);
+      const list = listOf(offered.find((found) => found.key === key)?.choice);
+      return offered.some(
+        (other) =>
+          list !== undefined &&
+          other.key !== key &&
+          listOf(other.choice) === list &&
+          draft.choices[other.key]?.entries?.includes(locked),
+      );
+    };
+    const lockOf = ({ key }: { key: string }, locked: string): Lock => {
       if (fromLand.has(locked)) {
         return 'givenByTheLand';
       }
@@ -555,7 +574,7 @@ describe('the locks of finished characters', () => {
           id === locked &&
           sources.some(({ from, role }) => role && role !== 'spellbook' && from !== key && from !== landFeature),
       );
-      return isGivenThen || changesOf(choice).length > 0 ? 'refused' : 'givenLater';
+      return isGivenThen ? 'refused' : 'givenLater';
     };
     const requests = [
       ...['class', 'background', 'species', 'spells'].map((step) => ({ workflow: 'create', step })),
@@ -572,7 +591,7 @@ describe('the locks of finished characters', () => {
         const limits = states[key]?.limits ?? [];
         for (const locked of limits.filter(({ max }) => max === 0).flatMap((limit) => limit.options)) {
           const picked = { ...draft, choices: { ...draft.choices, [key]: { entries: [locked] } } };
-          const expected = lockOf(offered, locked);
+          const expected = isPickedInList(choices, key, locked) ? 'refused' : lockOf(offered, locked);
           count[expected] += 1;
           if (codesOf(picked, key, request).includes('not-allowed') !== (expected === 'refused')) {
             wrong.push(`${workflow} ${draft.level} ${key} ${locked} is not ${expected}`);

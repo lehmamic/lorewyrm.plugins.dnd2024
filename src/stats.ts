@@ -1,6 +1,7 @@
 import {
   type CharacterDraft,
   type DerivedStats,
+  type Entry,
   type HostApiV1,
   type Inventory,
   sum,
@@ -29,7 +30,9 @@ import { groupsOf } from './feature-groups';
 import { hitPointMaximum } from './hit-points';
 import { carryInventory, isItem } from './inventory';
 import { withCommon } from './languages';
+import { originKindOf, ownerWhere } from './origins';
 import { resourcesOf } from './resources';
+import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
 import { derivedTexts } from './stat-texts';
 import { type Ability, abilityKeys, experienceByLevel, isAbility, ruleEntryIds, skills, systemId } from './tables';
 import {
@@ -156,17 +159,34 @@ function spellcastingValues(values: Record<string, number>, ability: Ability) {
   return { spellcastingModifier, spellSaveDc: 8 + attack, spellAttack: attack };
 }
 
+const abilityNamers = ['class', 'subclass', 'feature'];
+
+function namedAbility(entry: Entry): Ability | undefined {
+  if (!abilityNamers.includes(entry.type)) {
+    return undefined;
+  }
+  const named = (entry.data as { spellcastingAbility?: string } | undefined)?.spellcastingAbility;
+  return named !== undefined && isAbility(named) ? named : undefined;
+}
+
+function abilityOfClass(entries: readonly ActiveEntry[]): Ability | undefined {
+  const named = classData(entries).spellcastingAbility;
+  return named !== undefined && isAbility(named) ? named : undefined;
+}
+
 export function skillBonus(factor: number, bonus: number, isHalf: boolean) {
   return factor === 0 && isHalf ? Math.floor(bonus / 2) : bonus * factor;
 }
 
 function sheetWithAbility(sheet: CharacterSheet, { sources }: ActiveEntry): CharacterSheet | undefined {
-  const ofClass = classData(sheet.entries).spellcastingAbility;
-  const picked = sources.map(({ from }) => pickedSpellcastingAbility(sheet.active, from.split('#')[0]));
-  const ability = picked
-    .map((found) => found ?? ofClass)
+  const ofClass = abilityOfClass(sheet.entries);
+  const ability = sources
+    .map((source) => {
+      const picked = pickedSpellcastingAbility(sheet.active, source.from.split('#')[0]);
+      const owner = ownerWhere(source, sheet.active, ({ entry }) => namedAbility(entry) !== undefined);
+      return picked ?? (owner ? namedAbility(owner.entry) : ofClass);
+    })
     .filter((found) => found !== undefined)
-    .filter(isAbility)
     .reduce<Ability | undefined>((best, found) => {
       const isBetter = !best || sheet.values[`${found}Modifier`]! > sheet.values[`${best}Modifier`]!;
       return isBetter ? found : best;
@@ -225,9 +245,8 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     const factor = proficiencyFactor(entries, skillId(slug));
     values[`skill.${camelCase(slug)}`] = values[`${ability}Modifier`]! + skillBonus(factor, bonus, isHalfProficient);
   }
-  const ofClass =
-    data.spellcastingAbility && isAbility(data.spellcastingAbility) ? data.spellcastingAbility : undefined;
-  const spellcastingAbility = ofClass ?? pickedSpellcastingAbility(active);
+  const ofPart = entries.map(({ entry }) => namedAbility(entry)).find((found) => found !== undefined);
+  const spellcastingAbility = abilityOfClass(entries) ?? ofPart ?? pickedSpellcastingAbility(active);
   if (spellcastingAbility) {
     Object.assign(values, spellcastingValues(values, spellcastingAbility));
   }
@@ -292,8 +311,36 @@ const ownedRole = 'owned';
 
 export type ListedEntry = NonNullable<DerivedStats['entries']>[number];
 
+function isGivenByLink(id: string, from: string, { entries, linkedKeys }: ActiveCharacter): boolean {
+  if (from.includes('#')) {
+    return linkedKeys.has(from);
+  }
+  const owner = entries.find(({ entry }) => entry.id === from);
+  const linked = owner?.choices.filter(({ key }) => linkedKeys.has(key)) ?? [];
+  if (!owner || linked.length === 0) {
+    return false;
+  }
+  const grants = linked.flatMap(({ choice }) =>
+    choice.type === 'pick' ? (choice.options ?? []).flatMap((option) => option.grants ?? []) : [],
+  );
+  return owner.grants.every((grant) => grant.type !== 'entry' || grant.entry !== id || grants.includes(grant));
+}
+
+// Why: the app reads the origin from the stored picks, and a linked choice has none.
+function originRoles(spell: ActiveEntry, active: ActiveCharacter): string[] {
+  const { entry, sources } = spell;
+  if (entry.type !== 'spell' || !isMoreThanListed(spell)) {
+    return [];
+  }
+  if (!sources.every(({ from }) => isGivenByLink(entry.id, from, active))) {
+    return [];
+  }
+  const kinds = sources.flatMap((source) => originKindOf(source, active) ?? []);
+  return [...new Set(kinds)].map((kind) => `from-${kind}`);
+}
+
 function listedEntries(
-  entries: readonly ActiveEntry[],
+  { entries, active: character }: CharacterSheet,
   placeOf: ReturnType<typeof groupsOf>['placeOf'],
 ): ListedEntry[] {
   const listed = entries.flatMap((active): { found: ListedEntry; order: number }[] => {
@@ -305,10 +352,10 @@ function listedEntries(
       return [];
     }
     const spellLevel = entry.type === 'spell' ? (entry.data as { level?: number } | undefined)?.level : undefined;
-    const { group, level = 0 } = placeOf(active) ?? {};
+    const { group = spellGroupOf(entry), level = 0 } = placeOf(active) ?? {};
     const found = {
       id: entry.id,
-      ...(roles.join() === ownedRole ? {} : { roles }),
+      ...(roles.join() === ownedRole ? {} : { roles: [...originRoles(active, character), ...roles] }),
       ...(spellLevel === undefined ? {} : { level: spellLevel }),
       ...(group ? { group } : {}),
     };
@@ -320,13 +367,14 @@ function listedEntries(
 export function deriveStats(character: CharacterDraft, host: HostApiV1): DerivedStats {
   const sheet = buildSheet(character, host);
   const resources = resourcesOf(sheet);
-  const { groups, placeOf } = groupsOf(sheet, host);
+  const { groups: ofFeatures, placeOf } = groupsOf(sheet, host);
+  const groups = [...ofFeatures, ...spellGroups(sheet, resources)];
   return {
     values: sheet.values,
     texts: derivedTexts(sheet, host),
     resources,
     actions: actionList(sheet, resources),
-    entries: withCommon(listedEntries(sheet.entries, placeOf), sheet.active),
+    entries: withCommon(listedEntries(sheet, placeOf), sheet.active),
     ...(groups.length > 0 ? { groups } : {}),
     inventory: withAttunement(sheet.inventory, sheet.active, sheet.entries),
   };
