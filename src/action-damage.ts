@@ -8,6 +8,7 @@ export type ActionDamageRoll = {
   roll: DamageRoll & { id: string };
   types: readonly string[];
   entry: string;
+  isSpell: boolean;
 };
 
 export function actionId(entryId: string, ruleId: string): string {
@@ -62,6 +63,7 @@ export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDama
       },
       types,
       entry: shownEntry(active.entry.id, rule, sheet),
+      isSpell: active.entry.type === 'spell',
     });
   }
   return found;

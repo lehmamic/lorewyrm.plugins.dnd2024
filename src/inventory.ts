@@ -81,26 +81,26 @@ function startingInventory(active: ActiveCharacter): Inventory {
   return Object.fromEntries(unpacked(rows, active.find).map((row) => [itemId(row.entry), row]));
 }
 
-function unpacked(rows: StartingRow[], find: FindEntry): StartingRow[] {
-  const all = rows.flatMap((row) => {
-    const contents = find(row.entry)?.contents;
-    const parts = contents?.map(({ entry }) => find(entry)) ?? [];
-    if (!contents?.length || !parts.every(Boolean)) {
-      return [{ ...row, isPart: false }];
-    }
-    return contents.map(({ entry, quantity }) => ({
+function unpacked(rows: readonly StartingRow[], find: FindEntry): StartingRow[] {
+  const found = new Map<string, StartingRow>();
+  const add = ({ entry, quantity, equipped }: StartingRow) => {
+    const same = found.get(entry);
+    found.set(entry, {
       entry,
-      quantity: quantity * row.quantity,
-      equipped: false,
-      isPart: true,
-    }));
-  });
-  const own = new Set(all.filter(({ isPart }) => !isPart).map(({ entry }) => entry));
-  const places = all.filter(({ entry, isPart }) => !isPart || !own.has(entry));
-  return [...new Set(places.map(({ entry }) => entry))].map((entry) => {
-    const same = all.filter((row) => row.entry === entry);
-    return { entry, quantity: sum(same.map((row) => row.quantity)), equipped: same.some((row) => row.equipped) };
-  });
+      quantity: quantity + (same?.quantity ?? 0),
+      equipped: equipped || same?.equipped === true,
+    });
+  };
+  for (const row of rows) {
+    const contents = find(row.entry)?.contents ?? [];
+    const parts = contents.map(({ entry }) => find(entry));
+    if (parts.length > 0 && parts.every(Boolean)) {
+      contents.forEach(({ entry, quantity }) => add({ entry, quantity: quantity * row.quantity, equipped: false }));
+    } else {
+      add(row);
+    }
+  }
+  return [...found.values()];
 }
 
 function withSlots(inventory: Inventory, { find }: ActiveCharacter): Inventory {

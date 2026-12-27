@@ -35,7 +35,7 @@
         },
         "text": {
           "en": "When you roll a 20 on the d20 for an attack roll, you can deal extra damage of the attack’s type equal to the ability score that this feat increased.",
-          "de": "Wenn du bei einem Angriffswurf mit dem W20 eine 20 würfelst, kannst du zusätzlichen Schaden der Angriffsart in Höhe des durch dieses Talent erhöhten Attributswerts zufügen."
+          "de": "Wenn du bei einem Angriffswurf mit dem W20 eine 20 würfelst, kannst du zusätzlichen Schaden von der Art des Angriffsschadens in Höhe des durch dieses Talent erhöhten Attributswerts zufügen."
         },
         "condition": {
           "en": "Natural 20 on an attack roll",
@@ -60,7 +60,7 @@
         },
         "text": {
           "en": "When you roll a 20 on the d20 for an attack roll, you can deal extra damage of the attack’s type equal to the ability score that this feat increased.",
-          "de": "Wenn du bei einem Angriffswurf mit dem W20 eine 20 würfelst, kannst du zusätzlichen Schaden der Angriffsart in Höhe des durch dieses Talent erhöhten Attributswerts zufügen."
+          "de": "Wenn du bei einem Angriffswurf mit dem W20 eine 20 würfelst, kannst du zusätzlichen Schaden von der Art des Angriffsschadens in Höhe des durch dieses Talent erhöhten Attributswerts zufügen."
         },
         "condition": {
           "en": "Natural 20 on an attack roll",
@@ -167,7 +167,7 @@
         "id": "brutal-strike",
         "text": {
           "en": "If you use Reckless Attack, you can forgo Advantage on one Strength-based attack roll on your turn that doesn’t have Disadvantage. On a hit, deal extra damage of the weapon’s or Unarmed Strike’s type and cause a Brutal Strike effect, from Barbarian level 17 two different ones.",
-          "de": "Wenn du Rücksichtsloser Angriff einsetzt, kannst du bei einem stärkebasierten Angriffswurf in deinem Zug, der nicht im Nachteil ist, auf den Vorteil verzichten. Bei einem Treffer fügst du zusätzlichen Schaden der Waffenart oder des waffenlosen Angriffs zu und bewirkst einen Effekt des Brutalen Hiebs, ab der 17. Barbarenstufe zwei verschiedene."
+          "de": "Wenn du deinen Rücksichtslosen Angriff einsetzt, kannst du bei einem stärkebasierten Angriffswurf in deinem Zug, der nicht im Nachteil ist, auf den Vorteil verzichten. Bei einem Treffer fügst du zusätzlichen Schaden von der Art des Waffenschadens oder des waffenlosen Angriffs zu und bewirkst einen Effekt des Brutalen Hiebs, ab der 17. Barbarenstufe zwei verschiedene."
         },
         "condition": {
           "en": "Reckless Attack: forgo Advantage on one Strength attack without Disadvantage",
@@ -1385,7 +1385,7 @@
         "id": "frenzy",
         "text": {
           "en": "If you use Reckless Attack while your Rage is active, the first target you hit on your turn with a Strength-based attack takes extra damage of the weapon’s or Unarmed Strike’s type.",
-          "de": "Wenn du im Kampfrausch Rücksichtsloser Angriff einsetzt, erleidet das erste Ziel, das du in deinem Zug mit einem stärkebasierten Angriff triffst, zusätzlichen Schaden der Art der Waffe oder des waffenlosen Angriffs."
+          "de": "Wenn du im Kampfrausch deinen Rücksichtslosen Angriff einsetzt, erleidet das erste Ziel, das du in deinem Zug mit einem stärkebasierten Angriff triffst, zusätzlichen Schaden von der Art des Waffenschadens oder des waffenlosen Angriffs."
         },
         "condition": {
           "en": "First Strength hit of your turn with Reckless Attack while raging",
@@ -1519,7 +1519,7 @@
         "id": "sneak-attack",
         "text": {
           "en": "Once per turn, deal extra damage of the weapon’s type to a creature you hit with a Finesse or Ranged weapon if you have Advantage on the attack roll, or if an ally who isn’t Incapacitated is within 5 ft. of it and you don’t have Disadvantage.",
-          "de": "Einmal pro Zug fügst du einer Kreatur, die du mit einer Finesse- oder Fernkampfwaffe triffst, zusätzlichen Schaden der Waffenart zu, wenn du beim Angriffswurf im Vorteil bist oder ein nicht kampfunfähiger Verbündeter höchstens 5 Fuß von ihr entfernt ist und du nicht im Nachteil bist."
+          "de": "Einmal pro Zug fügst du einer Kreatur, die du mit einer Finesse- oder Fernkampfwaffe triffst, zusätzlichen Schaden von der Art des Waffenschadens zu, wenn du beim Angriffswurf im Vorteil bist oder ein nicht kampfunfähiger Verbündeter höchstens 5 Fuß von ihr entfernt ist und du nicht im Nachteil bist."
         },
         "condition": {
           "en": "Once per turn: Finesse or Ranged weapon, with Advantage or an ally within 5 ft. (no Disadvantage)",

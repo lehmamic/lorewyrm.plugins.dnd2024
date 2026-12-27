@@ -178,13 +178,13 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `group` | `action`, `bonus-action`, or `reaction`. Without it, the action is under "Other" |
 | `condition` | A short text on when the action applies, shown beside it. For a spell of level 1 or higher, the plugin puts the level in front. An armor rule that is not met is shown instead |
 | `damage` | `{ "count", "die", "types" }`: damage that the action adds, rolled at the row. `count` and `die` are maxima as below: `count` dice with `die` sides, or without `die` the flat number `count`. One type is the type of the roll, several are joined with "or", and without `types` the damage has the type of the weapon |
-| `spell` | The id of a spell that the action casts without a spell slot. When the spell has a row of its own, that row gets the `resource` and the `text`, and this action is not listed |
+| `spell` | The id of a spell that the action casts without a spell slot. When the spell has a row of its own, that row gets the `resource` and the `text`, and this action is not listed. The uses are then ticked at the spell under "Actions", not at the feature under "Features & Traits" |
 | `resource` | The resource whose uses the action spends, from `data.uses` or from a grant |
 | `strike` | `attack` or `save`: the action shows this roll of the Unarmed Strike |
 | `partOf` | The id of another action of the same entry. This action is not listed: it is a mark of that action, with its label and text, and its strike roll is one of its rolls. Without that action it is listed on its own. Grapple and Shove are parts of the Unarmed Strike |
 | `weaponProperty` | Only for the general actions: the action is there while a weapon with this property is equipped |
 | `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
-| `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action |
+| `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action. It has no effect while `spell` puts the action into the row of a spell |
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
 | `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |

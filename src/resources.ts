@@ -72,6 +72,12 @@ function recovered(sheet: CharacterSheet, resources: Resources): Resources {
   return resources;
 }
 
+const elsewhere = /^(hitPoints|hitDice|attunement|pactSlots|spellSlots\..+|deathSaves\..+)$/;
+
+export function isShownElsewhere(resource: string): boolean {
+  return elsewhere.test(resource);
+}
+
 export function resourceSources(sheet: CharacterSheet): Map<string, Entry> {
   const sources = new Map<string, Entry>();
   for (const active of sheet.entries) {

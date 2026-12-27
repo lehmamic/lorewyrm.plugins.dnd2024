@@ -99,8 +99,8 @@ describe('the starting inventory', () => {
   it('holds the parts of a pack instead of the pack, added to what the character has anyway', () => {
     expect(rows(owned({ id: issue.id }), [kit, issue])).toEqual([
       ['rope', 1],
-      ['bell', 1],
       ['torch', 12],
+      ['bell', 1],
     ]);
   });
 

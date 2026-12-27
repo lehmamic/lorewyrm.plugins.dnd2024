@@ -9,7 +9,7 @@ import { type EntryRolls, entryRolls, slugOf } from './entry-rolls';
 import { isInUse, isItem } from './inventory';
 import { optionTexts } from './option-texts';
 import { spellRange, unarmedRange, weaponRange } from './ranges';
-import { type Resources, resourceSources } from './resources';
+import { isShownElsewhere, type Resources, resourceSources } from './resources';
 import type { CharacterSheet } from './stats';
 import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
@@ -20,6 +20,8 @@ import { unmetConditions } from './worn-armor';
 type Action = NonNullable<DerivedStats['actions']>[number];
 
 type Listed = { action: Action; rank: number; spellLevel?: number; castBy?: CastBy };
+
+type Casting = Listed & { castBy: CastBy };
 
 type CastBy = { spell: string; resource?: string; text: LocalizedText };
 
@@ -206,8 +208,12 @@ function joinedText(first: LocalizedText | undefined, second: LocalizedText): Lo
   ) as LocalizedText;
 }
 
-function withCasting(row: Listed, { action, castBy }: Listed, resources: Resources): Listed {
-  const { resource, text } = castBy!;
+function isCasting(row: Listed): row is Casting {
+  return row.castBy !== undefined;
+}
+
+function withCasting(row: Listed, { action, castBy }: Casting, resources: Resources): Listed {
+  const { resource, text } = castBy;
   const rolls = [...new Set([...(row.action.rolls ?? []), ...(action.rolls ?? [])])].slice(0, rollLimit);
   return {
     ...row,
@@ -222,11 +228,11 @@ function withCasting(row: Listed, { action, castBy }: Listed, resources: Resourc
 
 function mergedIntoSpells(listed: readonly Listed[], resources: Resources): Listed[] {
   const merged = [...listed];
-  for (const casting of listed.filter(({ castBy }) => castBy)) {
-    const { spell, resource } = casting.castBy!;
+  for (const casting of listed.filter(isCasting)) {
+    const { spell, resource } = casting.castBy;
     const at = merged.findIndex(
-      ({ action, rank }) =>
-        rank === ranks.spell && action.entry === spell && (!resource || (action.resource ?? resource) === resource),
+      (row) =>
+        row !== casting && row.rank === ranks.spell && row.action.entry === spell && (!resource || (row.action.resource ?? resource) === resource),
     );
     if (at >= 0) {
       merged[at] = withCasting(merged[at]!, casting, resources);
@@ -271,13 +277,11 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
   return mergedIntoSpells([...own, ...others], resources);
 }
 
-const shownElsewhere = /^(hitPoints|hitDice|attunement|pactSlots|spellSlots\.|deathSaves\.)/;
-
 function unnamedResources(sheet: CharacterSheet, resources: Resources, listed: readonly Listed[]): Listed[] {
   const named = new Set(listed.map(({ action }) => action.resource));
   const sources = resourceSources(sheet);
   return Object.keys(resources)
-    .filter((resource) => !named.has(resource) && !shownElsewhere.test(resource))
+    .filter((resource) => !named.has(resource) && !isShownElsewhere(resource))
     .flatMap((resource) => {
       const entry = sources.get(resource);
       return entry

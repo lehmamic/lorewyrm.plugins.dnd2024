@@ -314,10 +314,11 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   }
   rolls.push(...unarmedStrikeRolls(sheet, describer));
   rolls.push(...spellAttackRoll(sheet, describer));
-  for (const { roll, types, entry } of actionDamageRolls(sheet).values()) {
-    rolls.push({ ...withDamageTypes(describeDamage(roll, describer), types, describer), entry });
-  }
   const ofSpells = spellCircumstance(sheet, host);
+  for (const { roll, types, entry, isSpell } of actionDamageRolls(sheet).values()) {
+    const described = withDamageTypes(describeDamage(roll, describer), types, describer);
+    rolls.push({ ...described, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
+  }
   for (const { active, sheet: ownSheet, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };

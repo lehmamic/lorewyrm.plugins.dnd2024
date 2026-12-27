@@ -48,7 +48,7 @@ function derive(hero: Hero, extra: Entry[] = []) {
       const found = rolls.get(roll)!;
       return found.type === 'damage' ? [found.text] : [];
     });
-  return { stats, actions: stats.actions!, action, damage };
+  return { stats, actions: stats.actions!, action, damage, rolls };
 }
 
 const pick = (entry: string, choice: string, option: string) => ({
@@ -255,10 +255,41 @@ describe('the extra damage of a content pack', () => {
     expect(without.action('glass-caster-free')!.resource).toBe('glass');
   });
 
+  it('keeps every row when a spell names itself as the spell that it casts', () => {
+    const own: Entry = {
+      ...bolt,
+      data: { ...(bolt.data as object), actions: [{ id: 'glass-bolt', text: text('Again.'), spell: bolt.id }] },
+    };
+    const ids = (extra: Entry[]) => derive({ classId: 'wizard' }, extra).actions.map(({ id }) => id);
+
+    expect(ids([own])).toEqual(ids([bolt]));
+  });
+
   it('changes the die of the spells that a value rule names', () => {
     const die = feature('glass-die', { valueRules: [{ kind: 'spell-die', spells: { by: 'ids', ids: [bolt.id] }, sides: 12 }] });
 
     expect(derive({ classId: 'wizard' }, [bolt, die]).damage('glass-bolt')).toEqual(['1d12 force']);
+  });
+
+  it('lists a resource whose key only starts like one of the plugin', () => {
+    const entry = feature('glass-uses', { uses: [{ resource: 'hitDiceBonus', max: fixed(2), recharge: 'long-rest' }] });
+
+    expect(derive({ classId: 'fighter' }, [entry]).action('glass-uses')!.resource).toBe('hitDiceBonus');
+  });
+
+  it('marks the flat damage of a spell as not possible in armor without training', () => {
+    const blade: Entry = {
+      ...bolt,
+      id: 'dnd-2024:spell:glass-blade',
+      data: { level: 1, ...action({ damage: { count: fixed(1) } }) },
+      rolls: [],
+    };
+    const inArmor = derive({ classId: 'wizard', wear: ['chain-mail'] }, [blade]);
+    const without = derive({ classId: 'wizard' }, [blade]);
+    const id = without.action('glass-blade-glass-edge')!.rolls![0]!;
+
+    expect(inArmor.rolls.get(id)!.circumstance?.tone).toBe('impossible');
+    expect(without.rolls.get(id)!.circumstance).toBeUndefined();
   });
 
   it('lists a resource that no action names under its entry, so that its uses can be ticked', () => {
@@ -271,7 +302,7 @@ describe('the extra damage of a content pack', () => {
 });
 
 describe('the limited uses of the SRD', () => {
-  const elsewhere = /^(hitPoints|hitDice|attunement|pactSlots|spellSlots\.|deathSaves\.)/;
+  const elsewhere = /^(hitPoints|hitDice|attunement|pactSlots|spellSlots\..+|deathSaves\..+)$/;
   const levels = Array.from({ length: 20 }, (_, index) => index + 1);
   const host = testHost();
   const unticked = (hero: Hero) =>
