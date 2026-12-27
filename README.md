@@ -114,16 +114,17 @@ The plugin also knows some things by name:
 | `advantage` | `targets` | Advantage that always applies on each target: `initiative`, `save.<ability>`, or `skill.<name>`, such as `skill.sleightOfHand`. The roll uses two dice and names the entry, and a disadvantage at the same time cancels it. On Perception, Investigation, and Insight it also adds 5 to the passive value |
 | `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
 | `speed` | `movements` | The `climb`, `swim`, `fly`, or `burrow` speed equals the Speed. A higher speed stays |
+| `spell-die` | `spells`, `sides` | The damage dice of these spells have this many sides, not those of healing. Of several rules the most sides count |
 | `spell-range` | `spells`, `feet`, `minRangeFeet` | Adds the feet to the range of these spells. With `minRangeFeet`, only to spells whose range is at least this long. A spell without `rangeFeet`, such as a Touch or Self spell, never changes |
 | `reach` | `attacks`, `feet`, `during` | Adds the feet to the reach. `attacks` is `{ "by": "unarmed" }` for the Unarmed Strike, or `{ "by": "weapons", "properties" }` for the melee weapons with any of these properties, without `properties` for every melee weapon. With `during: "own-turn"`, the action shows both distances |
 
-`spells` can also be `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
+`spells` can also be `{ "by": "ids", "ids" }` for the spells with one of these ids, or `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
 
 `amount` is `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. The plugin ignores a rule that it cannot read.
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
-The damage of a spell has the bonus only in `describeRolls` with a character. A single damage roll in `resolveRoll` does not name its spell.
+The damage of a spell has the bonus and the other die only in `describeRolls` with a character. A single damage roll in `resolveRoll` does not name its spell.
 
 ### Senses, defenses, and proficiencies
 
@@ -160,7 +161,11 @@ The plugin derives texts only for choices on the species entry itself, in `choic
 
 ### Actions and uses
 
-The tab "Actions" lists the equipped weapons, the Unarmed Strike, the actions of class, species, and feats, the attack spells, and the general actions such as Dash or the Opportunity Attack. A general action without a roll is marked as `general`. Weapons, spells, and strikes have a range. `action-rules.json` holds the actions and uses of the SRD by entry id. The SRD entries do not repeat them, so a content pack that replaces an entry does not lose them. The keys of the type `rule` are the general actions, which every character has. The texts of the actions, and those of the weapon masteries in the list under "Features & Traits", are written for this plugin from the SRD 5.2.1, in one or two sentences. They are not SRD text.
+The tab "Actions" lists the equipped weapons, the Unarmed Strike, the actions of class, species, and feats, the attack spells, the spells that add damage to a hit, and the general actions such as Dash or the Opportunity Attack. Every feature that adds damage to a hit has a row with this damage as a roll and a short condition. There is no list of resources beside it: a limited use is ticked at its action. A general action without a roll is marked as `general`. Weapons, spells, and strikes have a range. `action-rules.json` holds the actions and uses of the SRD by entry id. The SRD entries do not repeat them, so a content pack that replaces an entry does not lose them. The keys of the type `rule` are the general actions, which every character has. The texts of the actions, and those of the weapon masteries in the list under "Features & Traits", are written for this plugin from the SRD 5.2.1, in one or two sentences. They are not SRD text.
+
+An entry of the type `spell` can have actions too. Its action is a row of the spell, with the rolls of the entry and the range and level of the spell. A spell that is only in the spellbook has no such row.
+
+A resource that no action names, such as one of a content pack with only `data.uses` or a `resource` grant, gets a row without a group under the name of its entry. The hit points, Hit Dice, spell slots, pact slots, death saves, and attunement places have places of their own.
 
 The properties of a weapon action are only their names. Its range is a field of its own, and a Versatile weapon has its two-handed damage as an alternative of its attack. A chosen mastery is a mark of the action that points to the entry `dnd-2024:rule:weapon-mastery-<slug>`, where `<slug>` is `data.mastery` of the weapon. The SRD pack has the eight entries with the SRD text. A content pack with a mastery of its own brings an entry of the type `rule` with such an id. Its name is the label of the mark. Without the entry there is no mark, and the properties name the mastery.
 
@@ -171,6 +176,9 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `data.actions[].id`, `text` | Required. The id is unique within the entry, and the text has each language of the pack |
 | `label` | Without it, the name of the entry |
 | `group` | `action`, `bonus-action`, or `reaction`. Without it, the action is under "Other" |
+| `condition` | A short text on when the action applies, shown beside it. For a spell of level 1 or higher, the plugin puts the level in front. An armor rule that is not met is shown instead |
+| `damage` | `{ "count", "die", "types" }`: damage that the action adds, rolled at the row. `count` and `die` are maxima as below: `count` dice with `die` sides, or without `die` the flat number `count`. One type is the type of the roll, several are joined with "or", and without `types` the damage has the type of the weapon |
+| `spell` | The id of a spell that the action casts without a spell slot. When the spell has a row of its own, that row gets the `resource` and the `text`, and this action is not listed |
 | `resource` | The resource whose uses the action spends, from `data.uses` or from a grant |
 | `strike` | `attack` or `save`: the action shows this roll of the Unarmed Strike |
 | `partOf` | The id of another action of the same entry. This action is not listed: it is a mark of that action, with its label and text, and its strike roll is one of its rolls. Without that action it is listed on its own. Grapple and Shove are parts of the Unarmed Strike |
@@ -178,7 +186,7 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
 | `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action |
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
-| `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "min" }` with a derived value or `level`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
+| `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
 | `unarmed` of an armor rule of the kind `weapon-style` | The rule also holds for the Unarmed Strike: its ability, when better, and its die. Without the field, what `armor-rules.json` says for the id of the entry counts |
 
