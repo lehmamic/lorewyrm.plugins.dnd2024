@@ -16,7 +16,7 @@ const equippableTypes = ['armor', 'weapon', 'magic-item'];
 const equippedRole = 'equipped';
 const inventorySource = 'inventory';
 
-export function isItem({ type }: Entry): boolean {
+export function isItem({ type }: Pick<Entry, 'type'>): boolean {
   return itemTypes.includes(type);
 }
 

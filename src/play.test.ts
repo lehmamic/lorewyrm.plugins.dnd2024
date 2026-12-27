@@ -63,6 +63,7 @@ describe('resources', () => {
     expect(at(1)).toEqual({
       hitPoints: { max: 9, recharge: 'long-rest' },
       hitDice: { max: 1, recharge: 'long-rest' },
+      attunement: { max: 3 },
       'deathSaves.successes': { max: 3, recharge: 'short-rest' },
       'deathSaves.failures': { max: 3, recharge: 'short-rest' },
       pactSlots: { max: 1, recharge: 'short-rest' },
@@ -151,6 +152,36 @@ describe('inventory', () => {
 
     expect(deriveStats(bearer(true), host).values.armorClass).toBe(13);
     expect(deriveStats(bearer(false), host).values.armorClass).toBe(12);
+  });
+
+  it.each([
+    ['the first', [true, false]],
+    ['the second', [false, true]],
+    ['both', [true, true]],
+    ['none', [false, false]],
+  ])('counts two equal items in rows of their own once, with %s equipped', (_, [first, second]) => {
+    const rows = (local: string) => ({
+      [`${local}-1`]: item(local, first),
+      [`${local}-2`]: item(local, second),
+    });
+    const play = { inventory: { ...rows('armor:leather'), ...rows('armor:shield'), ...rows('weapon:longbow') } };
+    const isAny = first || second;
+    const { inventory, values } = deriveStats(guard(play), host);
+    const equipped = Object.values(inventory!).filter((found) => 'entry' in found && found.equipped);
+    const attacks = describeRolls({ character: guard(play) }, host).filter(({ entry, type }) => entry && type === 'attack');
+
+    expect(values.armorClass).toBe(isAny ? 11 + 2 + 2 : 12);
+    expect(equipped.map((found) => 'entry' in found && found.entry).sort()).toEqual(
+      isAny
+        ? [
+            id('armor:leather'),
+            id('armor:shield'),
+            id('weapon:longbow'),
+            ...(first && second ? [id('weapon:longbow')] : []),
+          ]
+        : [],
+    );
+    expect(attacks.map(({ entry }) => entry)).toEqual(isAny ? [id('weapon:longbow')] : []);
   });
 
   it('describes the attacks of equipped weapons with their entry', () => {

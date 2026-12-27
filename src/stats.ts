@@ -2,6 +2,7 @@ import { type CharacterDraft, type DerivedStats, type HostApiV1, type Inventory,
 
 import { baseScore } from './ability-methods';
 import { actionList } from './actions';
+import { withAttunement } from './attunement';
 import {
   type ActiveCharacter,
   activeCharacter,
@@ -303,6 +304,6 @@ export function deriveStats(character: CharacterDraft, host: HostApiV1): Derived
     actions: actionList(sheet, resources),
     entries: listedEntries(sheet.entries, placeOf),
     ...(groups.length > 0 ? { groups } : {}),
-    inventory: sheet.inventory,
+    inventory: withAttunement(sheet.inventory, sheet.active, sheet.entries),
   };
 }

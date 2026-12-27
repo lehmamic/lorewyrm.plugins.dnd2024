@@ -620,7 +620,7 @@
               "en": "Resources",
               "de": "Ressourcen"
             },
-            "except": ["hitPoints", "spellSlots", "pactSlots", "hitDice", "deathSaves"]
+            "except": ["hitPoints", "spellSlots", "pactSlots", "hitDice", "deathSaves", "attunement"]
           }
         ]
       },
@@ -826,6 +826,32 @@
             },
             "from": {
               "types": ["weapon", "armor", "item", "tool", "magic-item"]
+            },
+            "itemState": {
+              "id": "attuned",
+              "label": {
+                "en": "Attuned",
+                "de": "Eingestimmt"
+              },
+              "title": {
+                "en": "Attunement",
+                "de": "Einstimmung"
+              },
+              "description": {
+                "en": "To attune to an item, spend a Short Rest focused on it.",
+                "de": "Um dich auf einen Gegenstand einzustimmen, befasse dich eine Kurze Rast lang mit ihm."
+              },
+              "limit": {
+                "resource": "attunement",
+                "reason": {
+                  "en": "You are already attuned to as many items as you can be.",
+                  "de": "Du bist schon auf so viele Gegenstände eingestimmt, wie du kannst."
+                }
+              },
+              "single": {
+                "en": "You cannot attune to two copies of the same item.",
+                "de": "Du kannst dich nicht auf zwei Exemplare desselben Gegenstands einstimmen."
+              }
             }
           }
         ]
@@ -2862,6 +2888,13 @@
         "de": "Trefferwürfel"
       }
     },
+    "attunement": {
+      "label": {
+        "en": "Attunement",
+        "de": "Einstimmung"
+      },
+      "entry": "dnd-2024:rule:attunement"
+    },
     "hitDie.sides": {
       "label": {
         "en": "Hit Die",
@@ -3550,6 +3583,256 @@
           "score": "abilities.cha.score",
           "modifier": "abilities.cha.mod",
           "save": "abilities.cha.save"
+        }
+      ]
+    },
+    "armor": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        },
+        { "id": "baseArmorClass", "label": { "en": "Armor class", "de": "Rüstungsklasse" }, "path": "baseArmorClass" },
+        {
+          "id": "armorClassBonus",
+          "label": { "en": "Armor class", "de": "Rüstungsklasse" },
+          "path": "armorClassBonus",
+          "format": "signed"
+        },
+        { "id": "strength", "label": { "en": "Strength", "de": "Stärke" }, "path": "strength" }
+      ],
+      "badges": [
+        {
+          "id": "stealthDisadvantage",
+          "label": { "en": "Disadvantage on Stealth", "de": "Nachteil bei Heimlichkeit" },
+          "path": "stealthDisadvantage"
+        }
+      ],
+      "groups": [
+        { "id": "light", "label": { "en": "Light armor", "de": "Leichte Rüstung" }, "tags": ["light"] },
+        { "id": "medium", "label": { "en": "Medium armor", "de": "Mittelschwere Rüstung" }, "tags": ["medium"] },
+        { "id": "heavy", "label": { "en": "Heavy armor", "de": "Schwere Rüstung" }, "tags": ["heavy"] },
+        { "id": "shield", "label": { "en": "Shield", "de": "Schild" }, "tags": ["shield"] }
+      ]
+    },
+    "weapon": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        },
+        {
+          "id": "properties",
+          "label": { "en": "Properties", "de": "Eigenschaften" },
+          "path": "display.properties",
+          "format": "flags",
+          "flags": [
+            { "key": "ammunition", "label": { "en": "Ammunition", "de": "Geschosse" } },
+            { "key": "finesse", "label": { "en": "Finesse", "de": "Finesse" } },
+            { "key": "heavy", "label": { "en": "Heavy", "de": "Schwer" } },
+            { "key": "light", "label": { "en": "Light", "de": "Leicht" } },
+            { "key": "loading", "label": { "en": "Loading", "de": "Laden" } },
+            { "key": "reach", "label": { "en": "Reach", "de": "Weitreichend" } },
+            { "key": "thrown", "label": { "en": "Thrown", "de": "Wurfwaffe" } },
+            { "key": "two-handed", "label": { "en": "Two-Handed", "de": "Zweihändig" } },
+            { "key": "versatile", "label": { "en": "Versatile", "de": "Vielseitig" } }
+          ]
+        },
+        {
+          "id": "normalRange",
+          "label": { "en": "Normal range (ft.)", "de": "Grundreichweite (Fuß)" },
+          "path": "range.normal"
+        },
+        {
+          "id": "longRange",
+          "label": { "en": "Long range (ft.)", "de": "Maximalreichweite (Fuß)" },
+          "path": "range.long"
+        },
+        {
+          "id": "versatileDice",
+          "label": { "en": "Two-handed damage", "de": "Schaden zweihändig" },
+          "path": "display.versatileDice",
+          "format": "flags",
+          "flags": [
+            { "key": "1d8", "label": { "en": "1d8", "de": "1W8" } },
+            { "key": "1d10", "label": { "en": "1d10", "de": "1W10" } }
+          ]
+        },
+        {
+          "id": "mastery",
+          "label": { "en": "Mastery", "de": "Beherrschung" },
+          "path": "display.mastery",
+          "format": "flags",
+          "flags": [
+            { "key": "cleave", "label": { "en": "Cleave", "de": "Spalten" } },
+            { "key": "graze", "label": { "en": "Graze", "de": "Streifen" } },
+            { "key": "nick", "label": { "en": "Nick", "de": "Einkerben" } },
+            { "key": "push", "label": { "en": "Push", "de": "Stoßen" } },
+            { "key": "sap", "label": { "en": "Sap", "de": "Auslaugen" } },
+            { "key": "slow", "label": { "en": "Slow", "de": "Verlangsamen" } },
+            { "key": "topple", "label": { "en": "Topple", "de": "Umstoßen" } },
+            { "key": "vex", "label": { "en": "Vex", "de": "Plagen" } }
+          ]
+        }
+      ],
+      "groups": [
+        { "id": "simple", "label": { "en": "Simple weapon", "de": "Einfache Waffe" }, "tags": ["simple"] },
+        { "id": "martial", "label": { "en": "Martial weapon", "de": "Kriegswaffe" }, "tags": ["martial"] }
+      ]
+    },
+    "item": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        }
+      ],
+      "groups": [
+        { "id": "ammunition", "label": { "en": "Ammunition", "de": "Munition" }, "tags": ["ammunition"] },
+        { "id": "gear", "label": { "en": "Adventuring gear", "de": "Abenteuerausrüstung" }, "tags": ["gear"] }
+      ]
+    },
+    "tool": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "artisan-tools",
+          "label": { "en": "Artisan's tools", "de": "Handwerkszeug" },
+          "tags": ["artisan-tools"]
+        },
+        {
+          "id": "musical-instrument",
+          "label": { "en": "Musical instrument", "de": "Musikinstrument" },
+          "tags": ["musical-instrument"]
+        },
+        { "id": "gaming-set", "label": { "en": "Gaming set", "de": "Spielset" }, "tags": ["gaming-set"] },
+        { "id": "other-tools", "label": { "en": "Other tool", "de": "Anderes Werkzeug" }, "tags": ["other-tools"] }
+      ]
+    },
+    "magic-item": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        },
+        {
+          "id": "rarities",
+          "label": { "en": "Rarity", "de": "Seltenheit" },
+          "path": "display.rarities",
+          "format": "flags",
+          "flags": [
+            { "key": "common", "label": { "en": "Common", "de": "Gewöhnlich" } },
+            { "key": "uncommon", "label": { "en": "Uncommon", "de": "Ungewöhnlich" } },
+            { "key": "rare", "label": { "en": "Rare", "de": "Selten" } },
+            { "key": "very-rare", "label": { "en": "Very Rare", "de": "Sehr selten" } },
+            { "key": "legendary", "label": { "en": "Legendary", "de": "Legendär" } },
+            { "key": "artifact", "label": { "en": "Artifact", "de": "Artefakt" } },
+            { "key": "rarity-varies", "label": { "en": "Rarity varies", "de": "Seltenheit variiert" } }
+          ],
+          "listOnly": true
+        },
+        {
+          "id": "attunementBy",
+          "label": { "en": "Attunement by", "de": "Einstimmung durch" },
+          "path": "attunementBy",
+          "format": "flags",
+          "flags": [
+            { "key": "dnd-2024:class:barbarian", "label": { "en": "Barbarian", "de": "Barbar" } },
+            { "key": "dnd-2024:class:bard", "label": { "en": "Bard", "de": "Barde" } },
+            { "key": "dnd-2024:class:cleric", "label": { "en": "Cleric", "de": "Kleriker" } },
+            { "key": "dnd-2024:class:druid", "label": { "en": "Druid", "de": "Druide" } },
+            { "key": "dnd-2024:class:fighter", "label": { "en": "Fighter", "de": "Kämpfer" } },
+            { "key": "dnd-2024:class:monk", "label": { "en": "Monk", "de": "Mönch" } },
+            { "key": "dnd-2024:class:paladin", "label": { "en": "Paladin", "de": "Paladin" } },
+            { "key": "dnd-2024:class:ranger", "label": { "en": "Ranger", "de": "Waldläufer" } },
+            { "key": "dnd-2024:class:rogue", "label": { "en": "Rogue", "de": "Schurke" } },
+            { "key": "dnd-2024:class:sorcerer", "label": { "en": "Sorcerer", "de": "Zauberer" } },
+            { "key": "dnd-2024:class:warlock", "label": { "en": "Warlock", "de": "Hexenmeister" } },
+            { "key": "dnd-2024:class:wizard", "label": { "en": "Wizard", "de": "Magier" } },
+            { "key": "spellcaster", "label": { "en": "Spellcaster", "de": "Zauberwirker" } },
+            { "key": "dnd-2024:species:dwarf", "label": { "en": "Dwarf", "de": "Zwerg" } },
+            {
+              "key": "dnd-2024:magic-item:belt-of-dwarvenkind",
+              "label": {
+                "en": "Creature attuned to a Belt of Dwarvenkind",
+                "de": "Wesen, das auf einen Zwergischen Gürtel eingestimmt ist"
+              }
+            }
+          ],
+          "listOnly": true
+        }
+      ],
+      "badges": [
+        {
+          "id": "attunement",
+          "label": { "en": "Requires attunement", "de": "Erfordert Einstimmung" },
+          "path": "attunement",
+          "listOnly": true
+        }
+      ],
+      "groups": [
+        { "id": "armor", "label": { "en": "Armor", "de": "Rüstung" }, "tags": ["armor"] },
+        { "id": "potion", "label": { "en": "Potion", "de": "Trank" }, "tags": ["potion"] },
+        { "id": "ring", "label": { "en": "Ring", "de": "Ring" }, "tags": ["ring"] },
+        { "id": "rod", "label": { "en": "Rod", "de": "Zepter" }, "tags": ["rod"] },
+        { "id": "scroll", "label": { "en": "Scroll", "de": "Schriftrolle" }, "tags": ["scroll"] },
+        { "id": "staff", "label": { "en": "Staff", "de": "Stab" }, "tags": ["staff"] },
+        { "id": "wand", "label": { "en": "Wand", "de": "Zauberstab" }, "tags": ["wand"] },
+        { "id": "weapon", "label": { "en": "Weapon", "de": "Waffe" }, "tags": ["weapon"] },
+        {
+          "id": "wondrous-item",
+          "label": { "en": "Wondrous item", "de": "Wundersamer Gegenstand" },
+          "tags": ["wondrous-item"]
         }
       ]
     }

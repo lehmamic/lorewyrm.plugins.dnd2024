@@ -20,7 +20,7 @@ function isKind(type: string): type is keyof typeof en.kinds {
   return Object.hasOwn(en.kinds, type);
 }
 
-function ownerOf({ from }: EntryOrigin): string {
+export function ownerOf({ from }: EntryOrigin): string {
   return from.split('#')[0]!;
 }
 
