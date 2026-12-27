@@ -31,6 +31,17 @@
   lang: de
   reason: The names of the entries start with Waffenmeisterung, the headings of the PDF do not. The book check compares their texts.
 - check: list
+  pattern: 'dnd-2024:rule:weapon-property-.+'
+  reason: The entries of the weapon properties are named after their property. No name list has these names.
+- check: name
+  pattern: 'dnd-2024:rule:weapon-property-.+'
+  lang: en
+  reason: The names of the entries start with Weapon Property, the headings of the PDF do not. The book check compares their texts.
+- check: name
+  pattern: 'dnd-2024:rule:weapon-property-.+'
+  lang: de
+  reason: The names of the entries start with Waffeneigenschaft, the headings of the PDF do not. The book check compares their texts.
+- check: list
   name: items/Ammunition
   reason: A heading above the kinds of ammunition, which have their own entries.
 - check: list
