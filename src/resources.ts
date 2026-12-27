@@ -1,4 +1,4 @@
-import type { DerivedStats } from '@lorewyrm/plugin-api';
+import type { DerivedStats, Entry } from '@lorewyrm/plugin-api';
 
 import { actionsOf, isChosen, maximumAmount } from './action-rules';
 import { attunementPlaces } from './attunement';
@@ -70,6 +70,24 @@ function recovered(sheet: CharacterSheet, resources: Resources): Resources {
     }
   }
   return resources;
+}
+
+export function resourceSources(sheet: CharacterSheet): Map<string, Entry> {
+  const sources = new Map<string, Entry>();
+  for (const active of sheet.entries) {
+    const ofGrants = active.grants.flatMap((grant) => (grant.type === 'resource' ? [grant.resource] : []));
+    const ofUses = isInUse(active)
+      ? actionsOf(active.entry)
+          .uses.filter((rule) => isChosen(rule, active, sheet))
+          .map(({ resource }) => resource)
+      : [];
+    for (const resource of [...ofGrants, ...ofUses]) {
+      if (!sources.has(resource)) {
+        sources.set(resource, active.entry);
+      }
+    }
+  }
+  return sources;
 }
 
 export function resourcesOf(sheet: CharacterSheet): Resources {

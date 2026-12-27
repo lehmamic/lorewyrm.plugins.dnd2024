@@ -242,7 +242,7 @@ describe('the sheet', () => {
 
     expect(known.resources).toContain(limit!.resource);
     expect(pack.values).toHaveProperty([limit!.resource]);
-    expect(lists.map(({ except }) => except?.includes(limit!.resource))).toEqual([true]);
+    expect(lists.filter(({ except }) => !except?.includes(limit!.resource))).toEqual([]);
   });
 
   it('has rests that give back the resources of a character', () => {

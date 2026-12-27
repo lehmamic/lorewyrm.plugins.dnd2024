@@ -291,7 +291,8 @@ export function damageExpression(roll: DamageRoll, context: RollContext, attackW
   if (context.options.critical === true && die.sides > 1) {
     count *= 2;
   }
-  return { count, sides: die.sides, modifier };
+  const isReplaced = die.sides > 1 && roll.damageType !== 'healing';
+  return { count, sides: (isReplaced && sheet?.spellDieSides) || die.sides, modifier };
 }
 
 export function weaponOf(roll: { data?: object }): string | undefined {

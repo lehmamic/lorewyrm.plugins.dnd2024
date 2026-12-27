@@ -436,7 +436,7 @@
     },
     "SpellSelection": {
       "type": "object",
-      "properties": { "by": { "enum": ["tags", "choice", "roll"] } },
+      "properties": { "by": { "enum": ["tags", "choice", "ids", "roll"] } },
       "required": ["by"],
       "allOf": [
         {
@@ -460,6 +460,20 @@
               "choice": { "description": "The spells picked in this choice of the entry.", "type": "string", "minLength": 1 }
             },
             "required": ["choice"]
+          }
+        },
+        {
+          "if": { "required": ["by"], "properties": { "by": { "const": "ids" } } },
+          "then": {
+            "properties": {
+              "ids": {
+                "description": "The spells with one of these ids.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            },
+            "required": ["ids"]
           }
         },
         {
@@ -494,7 +508,7 @@
     "ValueRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "spell-damage", "speed", "spell-range", "reach"] },
+        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach"] },
         "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
@@ -573,6 +587,20 @@
           }
         },
         {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "spell-die" } } },
+          "then": {
+            "properties": {
+              "spells": { "$ref": "#/$defs/SpellSelection" },
+              "sides": {
+                "description": "The sides of the damage dice of the spells.",
+                "type": "integer",
+                "minimum": 2
+              }
+            },
+            "required": ["spells", "sides"]
+          }
+        },
+        {
           "if": { "required": ["kind"], "properties": { "kind": { "const": "speed" } } },
           "then": {
             "properties": {
@@ -623,6 +651,15 @@
         "label": { "description": "Without it, the name of the entry. At most 300 characters.", "$ref": "#/$defs/LocalizedText" },
         "group": { "description": "Without it, the action is under Other.", "enum": ["action", "bonus-action", "reaction"] },
         "text": { "description": "At most 1000 characters.", "$ref": "#/$defs/LocalizedText" },
+        "condition": {
+          "description": "When the action applies, shown beside it. At most 300 characters. For a spell of level 1 or higher, the plugin puts the level in front.",
+          "$ref": "#/$defs/LocalizedText"
+        },
+        "damage": { "$ref": "#/$defs/ActionDamage" },
+        "spell": {
+          "description": "The id of a spell that the action casts without a spell slot. When the spell has a row of its own, that row gets the resource and the text, and the action is not listed.",
+          "type": "string"
+        },
         "resource": {
           "description": "The resource whose uses the action spends. An action with a key that the app does not allow is not read.",
           "type": "string",
@@ -664,6 +701,20 @@
       },
       "required": ["id", "text"]
     },
+    "ActionDamage": {
+      "description": "Damage that the action adds. Without die, count is a flat number.",
+      "type": "object",
+      "properties": {
+        "count": { "description": "The number of dice, or the flat damage.", "$ref": "#/$defs/Maximum" },
+        "die": { "description": "The sides of the dice.", "$ref": "#/$defs/Maximum" },
+        "types": {
+          "description": "The damage types, joined with or. Without them, the damage has the type of the weapon.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "required": ["count"]
+    },
     "Maximum": {
       "type": "object",
       "properties": { "kind": { "enum": ["fixed", "value", "steps"] } },
@@ -679,6 +730,7 @@
             "properties": {
               "value": { "description": "level, or a derived value such as proficiencyBonus or chaModifier.", "type": "string", "minLength": 1 },
               "times": { "type": "integer" },
+              "plus": { "description": "Added after times.", "type": "integer" },
               "min": { "type": "integer" }
             },
             "required": ["value"]

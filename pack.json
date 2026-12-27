@@ -484,16 +484,6 @@
               "de": "Sinne"
             },
             "hideEmpty": true
-          },
-          {
-            "id": "passive",
-            "widget": "value-list",
-            "bind": "values.passive",
-            "label": {
-              "en": "Passive Values",
-              "de": "Passive Werte"
-            },
-            "except": ["passive.perception"]
           }
         ]
       },
@@ -643,27 +633,6 @@
               "en": "Actions",
               "de": "Aktionen"
             }
-          }
-        ]
-      },
-      {
-        "id": "resources",
-        "tab": "actions",
-        "label": {
-          "en": "Resources",
-          "de": "Ressourcen"
-        },
-        "layout": "list",
-        "fields": [
-          {
-            "id": "resources",
-            "widget": "resource-list",
-            "bind": "resources",
-            "label": {
-              "en": "Resources",
-              "de": "Ressourcen"
-            },
-            "except": ["hitPoints", "spellSlots", "pactSlots", "hitDice", "deathSaves", "attunement"]
           }
         ]
       },

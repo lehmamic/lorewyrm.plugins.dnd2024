@@ -25,6 +25,7 @@ type DerivedAmount = { value: string; min?: number };
 type SpellSelection =
   | { by: 'tags'; tags: readonly string[] }
   | { by: 'choice'; choice: string }
+  | { by: 'ids'; ids: readonly string[] }
   | { by: 'roll'; roll: 'attack' };
 
 export type ReachSelection = { by: 'unarmed' } | { by: 'weapons'; properties?: readonly string[] };
@@ -36,6 +37,7 @@ export type ValueRule = { option?: ChosenOption; from?: number } & (
   | { kind: 'half-proficiency' }
   | { kind: 'advantage'; targets: readonly AdvantageTarget[] }
   | { kind: 'spell-damage'; spells: SpellSelection; amount: DerivedAmount }
+  | { kind: 'spell-die'; spells: SpellSelection; sides: number }
   | { kind: 'speed'; movements: readonly Movement[] }
   | { kind: 'spell-range'; spells: SpellSelection; feet: Maximum; minRangeFeet?: number }
   | { kind: 'reach'; attacks: ReachSelection; feet: Maximum; during?: 'own-turn' }
@@ -87,6 +89,10 @@ function readSpells(value: unknown): SpellSelection | undefined {
     }
     case 'choice':
       return isText(value.choice) ? { by: 'choice', choice: value.choice } : undefined;
+    case 'ids': {
+      const ids = listOf(value.ids, isText);
+      return ids ? { by: 'ids', ids } : undefined;
+    }
     case 'roll':
       return value.roll === 'attack' ? { by: 'roll', roll: 'attack' } : undefined;
     default:
@@ -139,6 +145,11 @@ function readRule(value: unknown): ValueRule[] {
       const spells = readSpells(value.spells);
       const amount = readAmount(value.amount);
       return spells && amount ? [{ kind: 'spell-damage', spells, amount, ...chosen }] : [];
+    }
+    case 'spell-die': {
+      const spells = readSpells(value.spells);
+      const { sides } = value;
+      return spells && isWhole(sides) && sides > 1 ? [{ kind: 'spell-die', spells, sides, ...chosen }] : [];
     }
     case 'speed': {
       const movements = listOf(value.movements, isMovement);
@@ -216,6 +227,8 @@ export function selectsSpell(
       return spells.tags.every((tag) => spell.entry.tags?.includes(tag));
     case 'choice':
       return pickedIn(spells.choice, source, active).includes(spell.entry.id);
+    case 'ids':
+      return spells.ids.includes(spell.entry.id);
     case 'roll':
       return spell.entry.rolls?.some(({ type }) => type === spells.roll) ?? false;
     default: {
@@ -236,6 +249,16 @@ export function spellDamageBonus(
     const isSelected = selectsSpell(rule.spells, spell, source, active);
     return isSelected ? total + (amountOf(rule.amount, { ...values, level }) ?? 0) : total;
   }, 0);
+}
+
+export function spellDieSides(
+  { valueRules, active }: Pick<CharacterSheet, 'valueRules' | 'active'>,
+  spell: ActiveEntry,
+): number | undefined {
+  const sides = valueRules.flatMap(({ rule, source }) =>
+    rule.kind === 'spell-die' && selectsSpell(rule.spells, spell, source, active) ? [rule.sides] : [],
+  );
+  return sides.length > 0 ? Math.max(...sides) : undefined;
 }
 
 export function applySpeeds(rules: readonly ActiveValueRule[], values: Record<string, number>): void {

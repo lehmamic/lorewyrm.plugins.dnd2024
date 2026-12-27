@@ -25,6 +25,60 @@
       }
     ]
   },
+  "dnd-2024:feat:boon-of-irresistible-offense": {
+    "actions": [
+      {
+        "id": "overwhelming-strike",
+        "label": {
+          "en": "Overwhelming Strike",
+          "de": "Überwältigender Schlag"
+        },
+        "text": {
+          "en": "When you roll a 20 on the d20 for an attack roll, you can deal extra damage of the attack’s type equal to the ability score that this feat increased.",
+          "de": "Wenn du bei einem Angriffswurf mit dem W20 eine 20 würfelst, kannst du zusätzlichen Schaden der Angriffsart in Höhe des durch dieses Talent erhöhten Attributswerts zufügen."
+        },
+        "condition": {
+          "en": "Natural 20 on an attack roll",
+          "de": "Natürliche 20 beim Angriffswurf"
+        },
+        "damage": {
+          "count": {
+            "kind": "value",
+            "value": "str"
+          }
+        },
+        "option": {
+          "choice": "ability-score",
+          "option": "str"
+        }
+      },
+      {
+        "id": "overwhelming-strike-dex",
+        "label": {
+          "en": "Overwhelming Strike",
+          "de": "Überwältigender Schlag"
+        },
+        "text": {
+          "en": "When you roll a 20 on the d20 for an attack roll, you can deal extra damage of the attack’s type equal to the ability score that this feat increased.",
+          "de": "Wenn du bei einem Angriffswurf mit dem W20 eine 20 würfelst, kannst du zusätzlichen Schaden der Angriffsart in Höhe des durch dieses Talent erhöhten Attributswerts zufügen."
+        },
+        "condition": {
+          "en": "Natural 20 on an attack roll",
+          "de": "Natürliche 20 beim Angriffswurf"
+        },
+        "damage": {
+          "count": {
+            "kind": "value",
+            "value": "dex"
+          }
+        },
+        "option": {
+          "choice": "ability-score",
+          "option": "dex"
+        }
+      }
+    ]
+  },
   "dnd-2024:feat:boon-of-the-night-spirit": {
     "actions": [
       {
@@ -107,6 +161,40 @@
       }
     ]
   },
+  "dnd-2024:feature:barbarian-brutal-strike": {
+    "actions": [
+      {
+        "id": "brutal-strike",
+        "text": {
+          "en": "If you use Reckless Attack, you can forgo Advantage on one Strength-based attack roll on your turn that doesn’t have Disadvantage. On a hit, deal extra damage of the weapon’s or Unarmed Strike’s type and cause a Brutal Strike effect, from Barbarian level 17 two different ones.",
+          "de": "Wenn du Rücksichtsloser Angriff einsetzt, kannst du bei einem stärkebasierten Angriffswurf in deinem Zug, der nicht im Nachteil ist, auf den Vorteil verzichten. Bei einem Treffer fügst du zusätzlichen Schaden der Waffenart oder des waffenlosen Angriffs zu und bewirkst einen Effekt des Brutalen Hiebs, ab der 17. Barbarenstufe zwei verschiedene."
+        },
+        "condition": {
+          "en": "Reckless Attack: forgo Advantage on one Strength attack without Disadvantage",
+          "de": "Rücksichtsloser Angriff: Vorteil bei einem Stärkeangriff ohne Nachteil aufgeben"
+        },
+        "damage": {
+          "count": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 9,
+                "amount": 1
+              },
+              {
+                "at": 17,
+                "amount": 2
+              }
+            ]
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 10
+          }
+        }
+      }
+    ]
+  },
   "dnd-2024:feature:barbarian-persistent-rage": {
     "actions": [
       {
@@ -138,6 +226,16 @@
         "text": {
           "en": "You have Resistance to Bludgeoning, Piercing, and Slashing damage, Advantage on Strength checks and Strength saving throws, and bonus damage on attacks using Strength. You can’t cast spells or maintain Concentration. A Short Rest restores one use.",
           "de": "Du bist gegen Hieb-, Stich- und Wuchtschaden resistent, bei Stärkewürfen und Stärkerettungswürfen im Vorteil und erhältst bei Angriffen mit Stärke einen Schadensbonus. Du kannst keine Zauber wirken und keine Konzentration aufrechterhalten. Eine kurze Rast stellt eine Anwendung wieder her."
+        },
+        "condition": {
+          "en": "Each hit that deals damage with Strength while raging",
+          "de": "Jeder Stärketreffer mit Schaden im Kampfrausch"
+        },
+        "damage": {
+          "count": {
+            "kind": "value",
+            "value": "rageDamage"
+          }
         },
         "resource": "rage"
       },
@@ -304,6 +402,71 @@
       }
     ]
   },
+  "dnd-2024:feature:cleric-blessed-strikes": {
+    "actions": [
+      {
+        "id": "divine-strike",
+        "label": {
+          "en": "Divine Strike",
+          "de": "Göttlicher Schlag"
+        },
+        "text": {
+          "en": "Once on each of your turns when you hit a creature with an attack roll using a weapon, it takes extra Necrotic or Radiant damage (your choice).",
+          "de": "Einmal in jedem deiner Züge erleidet eine Kreatur, die du bei einem Angriffswurf mit einer Waffe triffst, zusätzlichen nekrotischen oder gleißenden Schaden (nach deiner Wahl)."
+        },
+        "condition": {
+          "en": "Once on each of your turns: hit with a weapon",
+          "de": "Einmal in jedem deiner Züge: Treffer mit einer Waffe"
+        },
+        "damage": {
+          "count": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 7,
+                "amount": 1
+              },
+              {
+                "at": 14,
+                "amount": 2
+              }
+            ]
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 8
+          },
+          "types": [
+            "necrotic",
+            "radiant"
+          ]
+        },
+        "option": {
+          "choice": "blessed-strikes",
+          "option": "divine-strike"
+        }
+      },
+      {
+        "id": "potent-spellcasting",
+        "label": {
+          "en": "Potent Spellcasting",
+          "de": "Verstärkte Zaubertricks"
+        },
+        "text": {
+          "en": "Add your Wisdom modifier to the damage of your Cleric cantrips. From Cleric level 14, damaging a creature with one lets you give yourself or another creature within 60 ft. Temporary Hit Points equal to twice your Wisdom modifier.",
+          "de": "Addiere deinen Weisheitsmodifikator zum Schaden deiner Klerikerzaubertricks. Ab der 14. Klerikerstufe kannst du, wenn du damit einer Kreatur Schaden zufügst, dir oder einer anderen Kreatur im Abstand von bis zu 60 Fuß temporäre Trefferpunkte in doppelter Höhe deines Weisheitsmodifikators geben."
+        },
+        "condition": {
+          "en": "Always: already in the damage of your Cleric cantrips",
+          "de": "Immer: schon im Schaden deiner Klerikerzaubertricks enthalten"
+        },
+        "option": {
+          "choice": "blessed-strikes",
+          "option": "potent-spellcasting"
+        }
+      }
+    ]
+  },
   "dnd-2024:feature:cleric-channel-divinity": {
     "actions": [
       {
@@ -461,6 +624,73 @@
       }
     ]
   },
+  "dnd-2024:feature:druid-elemental-fury": {
+    "actions": [
+      {
+        "id": "potent-spellcasting",
+        "label": {
+          "en": "Potent Spellcasting",
+          "de": "Verstärkte Zaubertricks"
+        },
+        "text": {
+          "en": "Add your Wisdom modifier to the damage of your Druid cantrips. From Druid level 15, your Druid cantrips with a range of 10 ft. or more reach 300 ft. farther.",
+          "de": "Addiere deinen Weisheitsmodifikator zum Schaden deiner Druidenzaubertricks. Ab der 15. Druidenstufe reichen deine Druidenzaubertricks mit mindestens 10 Fuß Reichweite 300 Fuß weiter."
+        },
+        "condition": {
+          "en": "Always: already in the damage of your Druid cantrips",
+          "de": "Immer: schon im Schaden deiner Druidenzaubertricks enthalten"
+        },
+        "option": {
+          "choice": "elemental-fury",
+          "option": "potent-spellcasting"
+        }
+      },
+      {
+        "id": "primal-strike",
+        "label": {
+          "en": "Primal Strike",
+          "de": "Urschlag"
+        },
+        "text": {
+          "en": "Once on each of your turns when you hit a creature with a weapon or a Beast form’s attack in Wild Shape, it takes extra Cold, Fire, Lightning, or Thunder damage, chosen when you hit.",
+          "de": "Einmal in jedem deiner Züge erleidet eine Kreatur, die du mit einer Waffe oder in Tiergestalt mit dem Angriff des Tieres triffst, zusätzlichen Kälte-, Feuer-, Blitz- oder Schallschaden, den du beim Treffer wählst."
+        },
+        "condition": {
+          "en": "Once on each of your turns: weapon or Beast form hit",
+          "de": "Einmal in jedem deiner Züge: Treffer mit Waffe oder Tiergestalt"
+        },
+        "damage": {
+          "count": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 7,
+                "amount": 1
+              },
+              {
+                "at": 15,
+                "amount": 2
+              }
+            ]
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 8
+          },
+          "types": [
+            "cold",
+            "fire",
+            "lightning",
+            "thunder"
+          ]
+        },
+        "option": {
+          "choice": "elemental-fury",
+          "option": "primal-strike"
+        }
+      }
+    ]
+  },
   "dnd-2024:feature:druid-wild-companion": {
     "actions": [
       {
@@ -596,6 +826,23 @@
           "en": "Once per turn when you hit a creature with an attack roll, it makes a Charisma saving throw against your spell save DC or disappears until the end of your next turn, is Incapacitated, and takes 8d10 Psychic damage if it isn’t a Fiend. You can expend a Pact Magic spell slot to restore your use.",
           "de": "Einmal pro Zug, wenn du eine Kreatur mit einem Angriffswurf triffst, muss sie einen Charismarettungswurf gegen deinen Zauberrettungswurf-SG bestehen, oder sie verschwindet bis zum Ende deines nächsten Zugs, ist kampfunfähig und erleidet 8W10 psychischen Schaden, sofern sie kein Unhold ist. Du kannst einen Paktmagie-Zauberplatz verbrauchen, um die Anwendung wiederherzustellen."
         },
+        "condition": {
+          "en": "Once per turn on a hit: failed Charisma save, not a Fiend",
+          "de": "Einmal pro Zug bei Treffer: Charismarettungswurf misslungen, kein Unhold"
+        },
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 8
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 10
+          },
+          "types": [
+            "psychic"
+          ]
+        },
         "resource": "hurlThroughHell"
       }
     ],
@@ -666,6 +913,58 @@
       }
     ]
   },
+  "dnd-2024:feature:hunter-hunters-prey": {
+    "actions": [
+      {
+        "id": "colossus-slayer",
+        "label": {
+          "en": "Colossus Slayer",
+          "de": "Kolossschlächter"
+        },
+        "text": {
+          "en": "Once per turn when you hit a creature with a weapon, the weapon deals extra damage if the creature is missing any of its Hit Points.",
+          "de": "Einmal pro Zug bewirkt deine Waffe bei einem Treffer zusätzlichen Schaden, wenn die Kreatur nicht mehr all ihre Trefferpunkte hat."
+        },
+        "condition": {
+          "en": "Once per turn: weapon hit on a creature missing Hit Points",
+          "de": "Einmal pro Zug: Waffentreffer, dem Ziel fehlen Trefferpunkte"
+        },
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 8
+          }
+        },
+        "option": {
+          "choice": "hunters-prey",
+          "option": "colossus-slayer"
+        }
+      },
+      {
+        "id": "horde-breaker",
+        "label": {
+          "en": "Horde Breaker",
+          "de": "Hordenbrecher"
+        },
+        "text": {
+          "en": "Once on each of your turns when you attack with a weapon, make another attack with it against a different creature within 5 ft. of the first target, within its range, that you haven’t attacked this turn.",
+          "de": "Einmal in jedem deiner Züge kannst du bei einem Waffenangriff einen weiteren Angriff mit derselben Waffe gegen eine andere Kreatur in Reichweite ausführen, die höchstens 5 Fuß vom ersten Ziel entfernt ist und die du in diesem Zug noch nicht angegriffen hast."
+        },
+        "condition": {
+          "en": "Once on each of your turns: second attack within 5 ft. of the first target",
+          "de": "Einmal in jedem deiner Züge: zweiter Angriff in 5 Fuß um das erste Ziel"
+        },
+        "option": {
+          "choice": "hunters-prey",
+          "option": "horde-breaker"
+        }
+      }
+    ]
+  },
   "dnd-2024:feature:hunter-superior-hunters-defense": {
     "actions": [
       {
@@ -674,6 +973,43 @@
         "text": {
           "en": "When you take damage, you have Resistance to that damage and to other damage of the same type until the end of the current turn.",
           "de": "Wenn du Schaden erleidest, bist du bis zum Ende des aktuellen Zugs gegen diesen und jeden anderen Schaden der gleichen Art resistent."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:hunter-superior-hunters-prey": {
+    "actions": [
+      {
+        "id": "superior-hunters-prey",
+        "text": {
+          "en": "Once per turn when you deal damage to a creature marked by your Hunter’s Mark, you can also deal that spell’s extra damage to a different creature that you can see within 30 ft. of it.",
+          "de": "Einmal pro Zug kannst du, wenn du einer mit deinem Zeichen des Jägers markierten Kreatur Schaden zufügst, den zusätzlichen Schaden des Zaubers auch einer anderen Kreatur im Abstand von bis zu 30 Fuß von ihr zufügen, die du sehen kannst."
+        },
+        "condition": {
+          "en": "Once per turn: damage your marked target, hit another within 30 ft. of it",
+          "de": "Einmal pro Zug: Schaden am markierten Ziel, auch auf ein zweites in 30 Fuß"
+        },
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 1,
+                "amount": 6
+              },
+              {
+                "at": 20,
+                "amount": 10
+              }
+            ]
+          },
+          "types": [
+            "force"
+          ]
         }
       }
     ]
@@ -997,10 +1333,11 @@
         "id": "divine-smite",
         "group": "bonus-action",
         "text": {
-          "en": "Cast Divine Smite without expending a spell slot, immediately after you hit a target with a Melee weapon or an Unarmed Strike.",
-          "de": "Wirke Göttliches Niederstrecken, ohne einen Zauberplatz zu verbrauchen, sofort nachdem du ein Ziel mit einer Nahkampfwaffe oder einem waffenlosen Angriff getroffen hast."
+          "en": "Cast Divine Smite without expending a spell slot.",
+          "de": "Wirke Göttliches Niederstrecken, ohne einen Zauberplatz zu verbrauchen."
         },
-        "resource": "paladinsSmite"
+        "resource": "paladinsSmite",
+        "spell": "dnd-2024:spell:divine-smite"
       }
     ],
     "uses": [
@@ -1011,6 +1348,59 @@
           "amount": 1
         },
         "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:paladin-radiant-strikes": {
+    "actions": [
+      {
+        "id": "radiant-strikes",
+        "text": {
+          "en": "When you hit a target with an attack roll using a Melee weapon or an Unarmed Strike, it takes extra Radiant damage.",
+          "de": "Wenn du ein Ziel bei einem Angriffswurf mit einer Nahkampfwaffe oder einem waffenlosen Angriff triffst, erleidet es zusätzlichen gleißenden Schaden."
+        },
+        "condition": {
+          "en": "Always: each hit with a Melee weapon or Unarmed Strike",
+          "de": "Immer: jeder Treffer mit Nahkampfwaffe oder waffenlosem Angriff"
+        },
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 8
+          },
+          "types": [
+            "radiant"
+          ]
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:path-of-the-berserker-frenzy": {
+    "actions": [
+      {
+        "id": "frenzy",
+        "text": {
+          "en": "If you use Reckless Attack while your Rage is active, the first target you hit on your turn with a Strength-based attack takes extra damage of the weapon’s or Unarmed Strike’s type.",
+          "de": "Wenn du im Kampfrausch Rücksichtsloser Angriff einsetzt, erleidet das erste Ziel, das du in deinem Zug mit einem stärkebasierten Angriff triffst, zusätzlichen Schaden der Art der Waffe oder des waffenlosen Angriffs."
+        },
+        "condition": {
+          "en": "First Strength hit of your turn with Reckless Attack while raging",
+          "de": "Erster Stärketreffer im Zug mit Rücksichtslosem Angriff im Kampfrausch"
+        },
+        "damage": {
+          "count": {
+            "kind": "value",
+            "value": "rageDamage"
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 6
+          }
+        }
       }
     ]
   },
@@ -1058,7 +1448,8 @@
           "en": "Cast Hunter’s Mark without expending a spell slot.",
           "de": "Wirke Zeichen des Jägers, ohne einen Zauberplatz zu verbrauchen."
         },
-        "resource": "favoredEnemy"
+        "resource": "favoredEnemy",
+        "spell": "dnd-2024:spell:hunters-mark"
       }
     ]
   },
@@ -1118,6 +1509,31 @@
         "text": {
           "en": "Take the Dash, Disengage, or Hide action.",
           "de": "Führe die Rückzug-, die Spurt- oder die Verstecken-Aktion aus."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:rogue-sneak-attack": {
+    "actions": [
+      {
+        "id": "sneak-attack",
+        "text": {
+          "en": "Once per turn, deal extra damage of the weapon’s type to a creature you hit with a Finesse or Ranged weapon if you have Advantage on the attack roll, or if an ally who isn’t Incapacitated is within 5 ft. of it and you don’t have Disadvantage.",
+          "de": "Einmal pro Zug fügst du einer Kreatur, die du mit einer Finesse- oder Fernkampfwaffe triffst, zusätzlichen Schaden der Waffenart zu, wenn du beim Angriffswurf im Vorteil bist oder ein nicht kampfunfähiger Verbündeter höchstens 5 Fuß von ihr entfernt ist und du nicht im Nachteil bist."
+        },
+        "condition": {
+          "en": "Once per turn: Finesse or Ranged weapon, with Advantage or an ally within 5 ft. (no Disadvantage)",
+          "de": "Einmal pro Zug: Finesse- oder Fernkampfwaffe, Vorteil oder Verbündeter in 5 Fuß (kein Nachteil)"
+        },
+        "damage": {
+          "count": {
+            "kind": "value",
+            "value": "sneakAttackDice"
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 6
+          }
         }
       }
     ]
@@ -1421,6 +1837,24 @@
           "en": "Once per turn when you hit a creature with your pact weapon, expend a Pact Magic spell slot to deal an extra 1d8 Force damage plus 1d8 per level of the slot. You can knock the target Prone if it is Huge or smaller.",
           "de": "Einmal pro Zug, wenn du eine Kreatur mit deiner Paktwaffe triffst, kannst du einen Paktmagie-Zauberplatz verbrauchen, um zusätzlich 1W8 Energieschaden plus 1W8 pro Zauberplatzgrad zuzufügen. Ein höchstens riesiges Ziel kannst du außerdem umstoßen."
         },
+        "condition": {
+          "en": "Once per turn: pact weapon hit, expend a Pact Magic slot",
+          "de": "Einmal pro Zug: Treffer mit Paktwaffe, Paktmagie-Zauberplatz verbrauchen"
+        },
+        "damage": {
+          "count": {
+            "kind": "value",
+            "value": "pactSlotLevel",
+            "plus": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 8
+          },
+          "types": [
+            "force"
+          ]
+        },
         "resource": "pactSlots"
       }
     ]
@@ -1529,6 +1963,25 @@
         "text": {
           "en": "Once per turn when you hit a creature with your pact weapon, you can deal an extra 1d6 Necrotic, Psychic, or Radiant damage, and you can expend one Hit Point Die to regain Hit Points equal to its roll plus your Constitution modifier (minimum of 1).",
           "de": "Einmal pro Zug, wenn du eine Kreatur mit deiner Paktwaffe triffst, kannst du zusätzlich 1W6 gleißenden, nekrotischen oder psychischen Schaden zufügen und einen Trefferpunktewürfel verbrauchen, um Trefferpunkte in Höhe seines Ergebnisses plus deines Konstitutionsmodifikators (mindestens 1) zurückzuerhalten."
+        },
+        "condition": {
+          "en": "Once per turn: pact weapon hit",
+          "de": "Einmal pro Zug: Treffer mit der Paktwaffe"
+        },
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 6
+          },
+          "types": [
+            "necrotic",
+            "psychic",
+            "radiant"
+          ]
         },
         "resource": "hitDice"
       }
@@ -2346,6 +2799,23 @@
           "en": "When you hit a target with an attack roll and deal damage to it, deal an extra 1d10 Fire damage.",
           "de": "Wenn du ein Ziel mit einem Angriffswurf triffst und ihm Schaden zufügst, fügst du ihm zusätzlich 1W10 Feuerschaden zu."
         },
+        "condition": {
+          "en": "A hit with an attack roll that deals damage",
+          "de": "Treffer beim Angriffswurf, der Schaden zufügt"
+        },
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 10
+          },
+          "types": [
+            "fire"
+          ]
+        },
         "resource": "giantAncestry",
         "option": {
           "choice": "giant-ancestry",
@@ -2362,6 +2832,23 @@
         "text": {
           "en": "When you hit a target with an attack roll and deal damage to it, deal an extra 1d6 Cold damage and reduce its Speed by 10 ft. until the start of your next turn.",
           "de": "Wenn du ein Ziel mit einem Angriffswurf triffst und ihm Schaden zufügst, fügst du ihm zusätzlich 1W6 Kälteschaden zu und verringerst seine Bewegungsrate bis zum Beginn deines nächsten Zugs um 10 Fuß."
+        },
+        "condition": {
+          "en": "A hit with an attack roll that deals damage; also slows by 10 ft.",
+          "de": "Treffer beim Angriffswurf mit Schaden; bremst auch um 10 Fuß"
+        },
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 6
+          },
+          "types": [
+            "cold"
+          ]
         },
         "resource": "giantAncestry",
         "option": {
@@ -2531,7 +3018,8 @@
           "choice": "legacy",
           "option": "abyssal"
         },
-        "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
+        "feature": "dnd-2024:feature:tiefling-fiendish-legacy",
+        "spell": "dnd-2024:spell:ray-of-sickness"
       },
       {
         "id": "hold-person",
@@ -2607,7 +3095,8 @@
           "choice": "legacy",
           "option": "infernal"
         },
-        "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
+        "feature": "dnd-2024:feature:tiefling-fiendish-legacy",
+        "spell": "dnd-2024:spell:hellish-rebuke"
       },
       {
         "id": "darkness",
@@ -2655,6 +3144,140 @@
           ]
         },
         "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:spell:divine-favor": {
+    "actions": [
+      {
+        "id": "divine-favor",
+        "group": "bonus-action",
+        "text": {
+          "en": "For a minute, your attacks with weapons deal extra Radiant damage on a hit.",
+          "de": "Eine Minute lang bewirken deine Angriffe mit Waffen bei jedem Treffer zusätzlichen gleißenden Schaden."
+        },
+        "condition": {
+          "en": "each weapon hit, for a minute",
+          "de": "jeder Waffentreffer, eine Minute lang"
+        }
+      }
+    ]
+  },
+  "dnd-2024:spell:divine-smite": {
+    "actions": [
+      {
+        "id": "divine-smite",
+        "group": "bonus-action",
+        "text": {
+          "en": "Right after you hit a target with a Melee weapon or an Unarmed Strike, it takes extra Radiant damage, 1d8 more if it is a Fiend or an Undead. Each slot level above 1 adds 1d8.",
+          "de": "Sofort nach einem Treffer mit einer Nahkampfwaffe oder einem waffenlosen Angriff erleidet das Ziel zusätzlichen gleißenden Schaden, als Unhold oder Untoter 1W8 mehr. Jeder Zauberplatzgrad über 1 bringt 1W8 dazu."
+        },
+        "condition": {
+          "en": "after a melee or unarmed hit; +1d8 vs. Fiends and Undead",
+          "de": "nach Nahkampf- oder waffenlosem Treffer; +1W8 gegen Unholde und Untote"
+        }
+      }
+    ]
+  },
+  "dnd-2024:spell:ensnaring-strike": {
+    "actions": [
+      {
+        "id": "ensnaring-strike",
+        "group": "bonus-action",
+        "text": {
+          "en": "Right after you hit a creature with a weapon, it makes a Strength saving throw (with Advantage if Large or larger) or is Restrained and takes Piercing damage at the start of each of its turns. Concentration, up to a minute.",
+          "de": "Sofort nach einem Waffentreffer muss die Kreatur einen Stärkerettungswurf bestehen (ab großer Größe mit Vorteil), oder sie ist festgesetzt und erleidet zu Beginn jedes ihrer Züge Stichschaden. Konzentration, bis zu eine Minute."
+        },
+        "condition": {
+          "en": "after a weapon hit; damage each turn while Restrained",
+          "de": "nach Waffentreffer; Schaden je Zug, solange festgesetzt"
+        }
+      }
+    ]
+  },
+  "dnd-2024:spell:hex": {
+    "actions": [
+      {
+        "id": "hex",
+        "group": "bonus-action",
+        "text": {
+          "en": "Curse a creature within 90 ft. for up to an hour (Concentration): it takes extra Necrotic damage whenever you hit it with an attack roll, and has Disadvantage on ability checks with one ability you choose.",
+          "de": "Verfluche bis zu eine Stunde lang eine Kreatur im Abstand von bis zu 90 Fuß (Konzentration): Sie erleidet bei jedem deiner Treffer mit einem Angriffswurf zusätzlichen nekrotischen Schaden und ist bei Attributswürfen mit einem Attribut deiner Wahl im Nachteil."
+        },
+        "condition": {
+          "en": "each attack roll hit on the cursed creature",
+          "de": "jeder Treffer per Angriffswurf gegen das verfluchte Ziel"
+        }
+      }
+    ]
+  },
+  "dnd-2024:spell:hunters-mark": {
+    "actions": [
+      {
+        "id": "hunters-mark",
+        "group": "bonus-action",
+        "text": {
+          "en": "Mark a creature you can see within 90 ft. for up to an hour (Concentration): it takes extra Force damage whenever you hit it with an attack roll, and you have Advantage on checks to find it.",
+          "de": "Markiere bis zu eine Stunde lang eine sichtbare Kreatur im Abstand von bis zu 90 Fuß (Konzentration): Sie erleidet bei jedem deiner Treffer mit einem Angriffswurf zusätzlichen Energieschaden, und du bist bei Würfen, um sie zu finden, im Vorteil."
+        },
+        "condition": {
+          "en": "each attack roll hit on the marked creature",
+          "de": "jeder Treffer per Angriffswurf gegen das markierte Ziel"
+        }
+      }
+    ]
+  },
+  "dnd-2024:spell:magic-weapon": {
+    "actions": [
+      {
+        "id": "magic-weapon",
+        "group": "bonus-action",
+        "text": {
+          "en": "Touch a nonmagical weapon: for an hour it is magic with +1 to attack and damage rolls, +2 with a level 3–5 slot and +3 with a level 6+ slot.",
+          "de": "Berühre eine nichtmagische Waffe: Eine Stunde lang ist sie magisch mit +1 auf Angriffs- und Schadenswürfe, mit +2 bei einem Zauberplatz des 3. bis 5. Grades und +3 ab dem 6. Grad."
+        },
+        "condition": {
+          "en": "one weapon, +1 to attack and damage (+2 from slot 3, +3 from slot 6)",
+          "de": "eine Waffe, +1 auf Angriff und Schaden (+2 ab Grad 3, +3 ab Grad 6)"
+        },
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          }
+        }
+      }
+    ]
+  },
+  "dnd-2024:spell:searing-smite": {
+    "actions": [
+      {
+        "id": "searing-smite",
+        "group": "bonus-action",
+        "text": {
+          "en": "Right after you hit with a Melee weapon or an Unarmed Strike, the target takes extra Fire damage. At the start of each of its turns it takes Fire damage and then makes a Constitution saving throw that ends the spell on a success.",
+          "de": "Sofort nach einem Treffer mit einer Nahkampfwaffe oder einem waffenlosen Angriff erleidet das Ziel zusätzlichen Feuerschaden. Zu Beginn jedes seiner Züge erleidet es Feuerschaden und führt dann einen Konstitutionsrettungswurf aus, der den Zauber bei Erfolg beendet."
+        },
+        "condition": {
+          "en": "after a melee or unarmed hit; burns until a CON save succeeds",
+          "de": "nach Nahkampf-/waffenlosem Treffer; brennt bis zum KON-Erfolg"
+        }
+      }
+    ]
+  },
+  "dnd-2024:spell:shining-smite": {
+    "actions": [
+      {
+        "id": "shining-smite",
+        "group": "bonus-action",
+        "text": {
+          "en": "Right after you hit a creature with a Melee weapon or an Unarmed Strike, it takes extra Radiant damage and sheds light, attack rolls against it have Advantage, and it can’t be Invisible. Concentration, up to a minute.",
+          "de": "Sofort nach einem Treffer mit einer Nahkampfwaffe oder einem waffenlosen Angriff erleidet die Kreatur zusätzlichen gleißenden Schaden und leuchtet, Angriffswürfe gegen sie sind im Vorteil, und sie kann nicht unsichtbar sein. Konzentration, bis zu eine Minute."
+        },
+        "condition": {
+          "en": "after a melee or unarmed hit; attacks on it have Advantage",
+          "de": "nach Nahkampf-/waffenlosem Treffer; Angriffe dagegen im Vorteil"
+        }
       }
     ]
   }
