@@ -349,6 +349,10 @@ function originRoles(spell: ActiveEntry, active: ActiveCharacter): string[] {
   return [...new Set(kinds)].map((kind) => `from-${kind}`);
 }
 
+function isUnlistedFeature({ description, data }: Entry): boolean {
+  return !description || data?.prerequisiteOnly === true;
+}
+
 function listedEntries(
   { entries, active: character }: CharacterSheet,
   placeOf: ReturnType<typeof groupsOf>['placeOf'],
@@ -358,7 +362,7 @@ function listedEntries(
     const roles = [...new Set(sources.map(({ role }) => role ?? ownedRole))].filter(
       (role) => !isItem(entry) || (role !== ownedRole && role !== 'equipped'),
     );
-    if (roles.length === 0 || (entry.type === 'feature' && !entry.description)) {
+    if (roles.length === 0 || (entry.type === 'feature' && isUnlistedFeature(entry))) {
       return [];
     }
     const spellLevel = entry.type === 'spell' ? (entry.data as { level?: number } | undefined)?.level : undefined;

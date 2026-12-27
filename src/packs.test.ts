@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-
 import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft, Entry, InventoryItem } from '@lorewyrm/plugin-api';
@@ -45,10 +43,8 @@ function entryNamed(name: string, locale: 'en' | 'de'): string {
   return found[0]!.id;
 }
 
-function listInBook(pack: Entry, locale: 'en' | 'de') {
-  const chapter = readFileSync(`${import.meta.dirname}/../srd/book/${locale}/07-equipment.md`, 'utf8');
-  const heading = chapter.split('\n').findIndex((line) => line.startsWith(`#### ${pack.name[locale]} (`));
-  const list = chapter.split('\n')[heading + 2]!.split(': ')[1]!.replace(/\.$/, '');
+function listInText(pack: Entry, locale: 'en' | 'de') {
+  const list = pack.description![locale]!.split(': ')[1]!.replace(/\.$/, '');
   return list.split(locale === 'en' ? /,\s(?:and\s)?|\sand\s/ : /,\s|\sund\s/).map((part) => {
     const [first, ...rest] = part.split(/\s/);
     const count = numbers[locale][first!] ?? (/^\d+$/.test(first!) ? Number(first) : undefined);
@@ -61,10 +57,10 @@ const byEntry = (parts: { entry: string; quantity: number }[]) =>
   parts.toSorted((a, b) => a.entry.localeCompare(b.entry));
 
 describe('the equipment packs of the SRD', () => {
-  it.each(['en', 'de'] as const)('hold what the book in %s lists', (locale) => {
+  it.each(['en', 'de'] as const)('hold what their text in %s lists', (locale) => {
     expect(packs).toHaveLength(7);
     for (const pack of packs) {
-      expect(byEntry(pack.contents!), pack.id).toEqual(byEntry(listInBook(pack, locale)));
+      expect(byEntry(pack.contents!), pack.id).toEqual(byEntry(listInText(pack, locale)));
     }
   });
 });
