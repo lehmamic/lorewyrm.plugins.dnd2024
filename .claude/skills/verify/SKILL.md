@@ -125,9 +125,10 @@ option can be read and used, and the German picture is German.
 each path with both values. Find out what the app does and let the driver do the same, do not compare less. Only what a player can do is played: `send`,
 `refuses`, `issue` and numbers that the app does not offer leave no line.
 
-**What it cannot play.** A character that starts above level 1, rule options away from their default, and a book that the preview does not get: a content
-pack is only known with the step `pack`, which also takes a local folder outside the repository, as `pack "/path/to/folder"`. Pictures and messages then hold book text:
-never put them into a commit, a pull request or a log.
+**What it cannot play.** A character that starts above level 1, rule options away from their default, and a `change` while `play` has set damage or
+conditions, because the rest of the app restores them. `surface` then fails with the reason. A content pack is only known with the step `pack`, which also
+takes a local folder outside the repository, as `pack "/path/to/folder"`. Pictures and messages then hold book text: never put them into a commit, a pull
+request or a log.
 
 ## Cleanup
 

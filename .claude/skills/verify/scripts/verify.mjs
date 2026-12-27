@@ -354,6 +354,7 @@ function createDriver(plugin, folder, state, unpictured) {
   };
 
   const startTrail = (run) => {
+    delete state.picksBeforeSend;
     state.trail = { start: run ? null : structuredClone(state.character), runs: run ? [run] : [] };
   };
   const addRun = (kind, before) => {
@@ -392,11 +393,16 @@ function createDriver(plugin, folder, state, unpictured) {
     }
   }
 
+  function dropChoice(key) {
+    delete state.character.choices[key];
+    delete state.picksBeforeSend?.[key];
+  }
+
   function dropGranted(owner, options) {
     for (const { choice } of options.flatMap((option) => option.grants ?? []).filter((grant) => grant.type === 'choice')) {
       const key = `${owner}#${choice.id}`;
       dropGranted(owner, (choice.options ?? []).filter(({ id }) => picksOf(key).includes(id)));
-      delete state.character.choices[key];
+      dropChoice(key);
       resetValues(choice.targets ?? choice.items?.map(({ target }) => target) ?? []);
     }
   }
@@ -512,9 +518,8 @@ function createDriver(plugin, folder, state, unpictured) {
 
   function dropOrphans() {
     const ids = new Set(api.traceEntries(state.character, find).map(({ id }) => id));
-    const ownerOf = (key) => key.slice(0, key.lastIndexOf('#'));
     const orphans = Object.keys(state.character.choices).filter((key) => ownerOf(key).includes(':') && !ids.has(ownerOf(key)));
-    orphans.forEach((key) => delete state.character.choices[key]);
+    orphans.forEach((key) => dropChoice(key));
     if (orphans.length > 0) {
       dropOrphans();
     }
@@ -666,7 +671,11 @@ function createDriver(plugin, folder, state, unpictured) {
     }
     addRun('change', lines.open);
     visit('change', lines.choose);
-    endRun('click "Save"');
+    endRun('click "Save"', 'click "Dismiss"');
+    const { used = {}, conditions = {} } = state.character.play ?? {};
+    if (state.trail && Object.keys({ ...used, ...conditions }).length > 0) {
+      state.trail.blocked = 'the rest before a change restores what play has set, the driver only changes the choice';
+    }
     return `${open.key} = ${JSON.stringify(state.character.choices[open.key])}`;
   }
 
@@ -736,7 +745,7 @@ function createDriver(plugin, folder, state, unpictured) {
     const args = ['--flow', flow, '--output', played, ...(start ? ['--character', start] : [])];
     const { count, missing } = preview(args, out, state.packs ?? [], 'The surface did not take the drive');
     if (missing) {
-      unpictured.push(name);
+      unpictured.push(`surface of ${name}`);
       return [
         `${relative(root, out)}/`,
         `MISSING surface of ${name}: steps ${wanted.join(', ') || 'every step'}, not played and not compared – ${missing}`,
@@ -1034,7 +1043,6 @@ function createDriver(plugin, folder, state, unpictured) {
       state.step = undefined;
       delete state.kept;
       delete state.agreed;
-      delete state.picksBeforeSend;
       startTrail({ kind: 'create', id: 'create', before: ['create'], steps: [], after: [] });
       if (state.character.level > 1) {
         state.trail.blocked = `it creates at level 1, this character starts at level ${level}`;
@@ -1420,7 +1428,7 @@ function createDriver(plugin, folder, state, unpictured) {
       const args = ['--character', character, ...tabs.flatMap((id) => ['--tab', id])];
       const { count, missing } = preview(args, out, state.packs ?? [], 'No pictures');
       if (missing) {
-        unpictured.push(name);
+        unpictured.push(`pictures of ${name}`);
       } else {
         removeOnOtherPackage(out);
       }
@@ -1588,7 +1596,7 @@ async function runJourneys(names) {
   });
   console.log('');
   for (const { feature, steps, passed, unpictured } of results) {
-    const missing = unpictured.length > 0 ? `, MISSING pictures of ${unpictured.join(', ')}` : '';
+    const missing = unpictured.length > 0 ? `, MISSING ${unpictured.join(', ')}` : '';
     console.log(`${passed ? 'PASS' : 'FAIL'}  ${feature} (${steps} steps) → ${instance.evidence}/${feature}/${missing}`);
   }
   process.exitCode = results.every(({ passed, steps }) => passed && steps > 0) ? 0 : 1;

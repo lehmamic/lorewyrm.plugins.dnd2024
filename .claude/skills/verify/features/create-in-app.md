@@ -67,7 +67,7 @@ value resources.spellSlots.level1.max 2
 see "Shillelagh" "Produce Flame" "Goodberry" "Shield"
 ```
 
-- **Level 2 and a long rest.** 11 + 5 + 2 + 1 hit points and a third slot of level 1. After the rest a prepared spell is swapped, the one of level 2 stays.
+- **Level 2 and a long rest.** 11 + 5 + 2 + 1 hit points and a third slot of level 1. After the rest a prepared spell is swapped, after the next rest another one. The one of level 2 stays.
 
 ```steps
 level-up
@@ -83,6 +83,8 @@ value resources.spellSlots.level1.max 3
 change "class:druid#prepared-spells-1" "Cure Wounds" "Healing Word" "Faerie Fire" "Goodberry"
 see "Healing Word" "Thunderwave"
 gone "Entangle"
+change "class:druid#prepared-spells-1" "Cure Wounds" "Healing Word" "Faerie Fire" "Entangle"
+gone "Goodberry"
 surface druid class spells change
 ```
 
