@@ -77,6 +77,7 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   play [<resource>=<used>] [<condition>[=<level>]]…
                                         Sets what the app keeps while playing, replaces both, such as
                                         hitPoints=13 deathSaves.successes=1 prone exhaustion=2
+  note "<group>" "<text>"               Writes a group of the tab Notes by its label, as the app stores it, "" empties it
   value <path> <number>                 A derived stat, such as values.armorClass or resources.hitPoints.max
   see "<text>"… | gone "<text>"…        The rendered sheet contains it or not. A value that opens a rule names it, such as
                                         Darkvision 60 ft. [rule: Darkvision]
@@ -632,6 +633,29 @@ function createDriver(plugin, folder, state, unpictured) {
     return `used = ${JSON.stringify(used)}, conditions = ${JSON.stringify(active)}`;
   }
 
+  function note([name, value]) {
+    finished();
+    const groups = pack.sheet.sections.flatMap(({ fields }) => fields).filter(({ widget }) => widget === 'notes');
+    const { bind } = only(
+      groups.filter(({ label }) => isName(text(label), name)),
+      `groups of notes are called ${name}`,
+      groups.map(({ label }) => text(label)),
+    );
+    const stored = String(value);
+    const play = { ...state.character.play };
+    const [, id] = bind.split('.');
+    if (id) {
+      const { [id]: _, ...others } = play.noteGroups ?? {};
+      play.noteGroups = { ...others, ...(stored ? { [id]: stored } : {}) };
+    } else if (stored) {
+      play.notes = stored;
+    } else {
+      delete play.notes;
+    }
+    state.character.play = play;
+    return `${bind} = ${JSON.stringify(stored)}`;
+  }
+
   const damageText = ({ text, label, alternative }) => (alternative ? `or ${label}: ${text}` : text);
   const diceOf = (roll) => (roll.circumstance?.tone === 'impossible' ? ['—'] : [roll.text, ...(roll.damage ?? []).map(damageText)]);
   const outcomeText = (roll) =>
@@ -708,6 +732,10 @@ function createDriver(plugin, folder, state, unpictured) {
       case 'data': {
         const stored = rest.reduce((found, part) => found?.[part], state.character.data);
         return stored ? [`${label}: ${stored}`] : [];
+      }
+      case 'notes': {
+        const written = key ? state.character.play?.noteGroups?.[key] : state.character.play?.notes;
+        return written ? [`${label}: ${written}`] : [];
       }
       case 'texts':
         return derived.texts?.[key] ? [`${label}: ${text(derived.texts[key], locale)}`] : [];
@@ -1046,6 +1074,7 @@ function createDriver(plugin, folder, state, unpictured) {
       return name;
     },
     play,
+    note,
     equip: (args) => wear(args, true),
     unequip: (args) => wear(args, false),
     attune: (args) => attune(args, true),

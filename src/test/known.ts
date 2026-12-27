@@ -77,7 +77,9 @@ export function isKnownBind(bind: string): boolean {
       return known[scope].has(key);
     case 'data':
       return known.details.has(key);
+    case 'notes':
+      return true;
     default:
-      return ['name', 'conditions', 'rolls', 'inventory', 'notes', 'actions', 'aliases'].includes(bind);
+      return ['name', 'conditions', 'rolls', 'inventory', 'actions', 'aliases'].includes(bind);
   }
 }

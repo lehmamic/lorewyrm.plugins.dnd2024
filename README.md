@@ -257,6 +257,14 @@ A background of a content pack needs nothing that is only for this tab. A line c
 - Feat: a feat that the background grants, or that a choice of the background picks.
 - Skills and tool: a grant with `as: "proficiency"`, or a pick with `grantAs: "proficiency"`. The role `expertise` counts too. Equipment has no such role and is not listed.
 
+### The notes tab
+
+The tab "Notes" has the groups General, Organizations, Allies, and Enemies, each a text of its own. All are optional.
+
+General is the bind `notes`, the one text that characters already had, so it stands there unchanged. The other groups are bound as `notes.organizations`, `notes.allies`, and `notes.enemies`. These ids are stored with the character and must not change.
+
+Notes change no value and are not printed.
+
 ### The inventory
 
 The tab "Inventory" shows the kind, the price, and short notes of an item. The app reads them from the entry, through `entryViews` in `pack.json`, so an entry of a content pack has to bring them itself. A replaced SRD entry does not inherit them.
