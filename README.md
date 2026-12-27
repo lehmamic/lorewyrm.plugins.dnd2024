@@ -111,6 +111,7 @@ The plugin also knows some things by name:
 |---|---|---|
 | `bonus` | `targets`, `amount` | Adds the amount to each target, a derived value such as `skill.arcana` or `save.wis`, not an ability. Passive values follow their skill, so do not name both |
 | `half-proficiency` | | Half the Proficiency Bonus, rounded down, on skills without proficiency. It counts once |
+| `advantage` | `targets` | Advantage that always applies on each target: `initiative`, `save.<ability>`, or `skill.<name>`, such as `skill.sleightOfHand`. The roll uses two dice and names the entry, and a disadvantage at the same time cancels it. On Perception, Investigation, and Insight it also adds 5 to the passive value |
 | `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
 | `speed` | `movements` | The `climb`, `swim`, `fly`, or `burrow` speed equals the Speed. A higher speed stays |
 | `spell-range` | `spells`, `feet`, `minRangeFeet` | Adds the feet to the range of these spells. With `minRangeFeet`, only to spells whose range is at least this long. A spell without `rangeFeet`, such as a Touch or Self spell, never changes |
@@ -124,12 +125,26 @@ A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike 
 
 The damage of a spell has the bonus only in `describeRolls` with a character. A single damage roll in `resolveRoll` does not name its spell.
 
+### Senses, defenses, and proficiencies
+
+The sheet reads these from the values and entries of the character:
+
+| What | How an entry gives it |
+|---|---|
+| A sense | A grant of the value `senses.<sense>` in feet: `darkvision`, `blindsight`, `truesight`, or `tremorsense`. With `mode: "set"` it is a range, and the longest range counts. With `mode: "add"`, the default, it adds to the range |
+| Resistance | A grant of the value `resistance.<damage type>` with `amount: 1` and `mode: "set"` |
+| Immunity to damage | The same with `immunity.<damage type>` |
+| Immunity to a condition | The same with `conditionImmunity.<condition>`, such as `conditionImmunity.poisoned` |
+| A proficiency | An entry of the type `proficiency` with the tag `armor` or `weapon`. A saving throw shows at its ability. Without one of these tags, the sheet does not list the proficiency |
+
+The damage types are `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, and `thunder`. Give a resistance or an immunity only when it always applies. What applies only for a time stays text.
+
 ### The texts of species options and languages
 
 The plugin says on each option of a species what it does, in the language of the reader. A `description` that a pack writes on an option wins. Otherwise the plugin uses the first of these, and adds what the data says about the Breath Weapon, the spells of later levels, and a replacement after a Long Rest:
 
 1. The paragraph of the species description that starts with the name of the option in bold, such as `**Name.**` or `**Name (addition).**`. In German a colon can end the heading instead of the full stop. The paragraphs after it belong to the text up to the next bold heading, table, or section heading.
-2. The grants of the option: Resistance, senses, speeds, and granted entries by name.
+2. The grants of the option: Resistance, immunity, senses, speeds, and granted entries by name.
 
 | Field | Meaning |
 |---|---|

@@ -44,6 +44,12 @@ const rollData = (data: object) =>
   });
 
 const invalid: [name: string, entry: Entry, path: string][] = [
+  [
+    'advantage on a whole ability check',
+    entry('feature', { valueRules: [{ kind: 'advantage', targets: ['check.str'] }] }),
+    '/data/valueRules/0/targets/0',
+  ],
+  ['advantage without targets', entry('feature', { valueRules: [{ kind: 'advantage' }] }), '/data/valueRules/0'],
   ['a class without a hit die', entry('class', { savingThrows: ['str'] }), '/data'],
   ['a class without data', entry('class'), ''],
   ['an action without a text', entry('feature', { actions: [{ id: 'use' }] }), '/data/actions/0'],

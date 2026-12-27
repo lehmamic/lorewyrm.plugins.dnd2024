@@ -1,11 +1,11 @@
+import type { RollCircumstance } from '@lorewyrm/plugin-api';
+
 import type { WornCondition, WornKind } from './armor-rules';
 
 export type HindranceKind = 'no-training' | 'stealth';
 
-type Tone = 'unfavorable' | 'impossible';
-
 type ArmorTexts = {
-  marks: Record<Tone, { label: string; short: string }>;
+  marks: Record<RollCircumstance['tone'], { label: string; short: string }>;
   reasons: Record<HindranceKind, (armor: string) => string>;
   armorTraining: (armor: string) => string;
   shieldTraining: (shield: string) => string;
@@ -27,6 +27,7 @@ type ArmorTexts = {
 const texts: Record<'en' | 'de', ArmorTexts> = {
   en: {
     marks: {
+      favorable: { label: 'Advantage', short: 'A' },
       unfavorable: { label: 'Disadvantage', short: 'D' },
       impossible: { label: 'Not possible', short: 'X' },
     },
@@ -53,6 +54,7 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
   },
   de: {
     marks: {
+      favorable: { label: 'Vorteil', short: 'V' },
       unfavorable: { label: 'Nachteil', short: 'N' },
       impossible: { label: 'Nicht möglich', short: 'X' },
     },

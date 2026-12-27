@@ -11,7 +11,7 @@ A player sees bonuses that depend on another value of the character already coun
 
 ## How to get to it (user POV)
 
-- Sheet, the skills, the tab `Actions` for the damage of a cantrip, and the section `Senses` for the speeds.
+- Sheet, the skills, the tab `Actions` for the damage of a cantrip, and the section `Other Speeds` for the climb and swim speeds.
 
 ## Driving it with verify.mjs
 
@@ -170,8 +170,8 @@ assign "Standard array" str=8 dex=15 con=14 int=10 wis=13 cha=12
 value values.speed.walk 40
 value values.speed.climb 40
 value values.speed.swim 40
-see "Climb Speed" "Swim Speed"
-shot roving features
+see "## Other Speeds" "Climb Speed 40 ft." "Swim Speed 40 ft."
+shot roving _start features
 add "Chain Mail"
 equip "Chain Mail"
 value values.speed.walk 20

@@ -7,7 +7,7 @@ import { hitPointMethodId, levelUpWorkflow, rollMethod } from './hit-points';
 import { isItem } from './inventory';
 import { readStatblock } from './read-statblock';
 import { lineIds, sectionIds, sizes } from './statblock-texts';
-import { abilityKeys, skills, xpByChallengeRating } from './tables';
+import { abilityKeys, skills, textsFor, xpByChallengeRating } from './tables';
 import { fighter, testHost } from './test/characters';
 import { isBelow, isKnownBind, known, knownEntries } from './test/known';
 import { pack, packEntries } from './test/pack';
@@ -22,6 +22,8 @@ const parts = sheet.print!.pages.flatMap((page) => page.blocks.flatMap((block) =
 const conditions = sheetFields.find(({ widget }) => widget === 'conditions')!;
 const offeredConditions = packEntries.filter((entry) => matchesFilter(entry, conditions.from)).map(({ id }) => id);
 const statblockEntries = packEntries.filter(({ data }) => data?.abilities);
+const damageTypes = Object.keys(textsFor('de').damageTypes);
+const immunitiesOfContentPacks = damageTypes.map((type) => `immunity.${type}`);
 
 const isList = ({ widget }: { widget: string }) => widget === 'value-list' || widget === 'resource-list';
 const fieldsOf = (sectionId: string) => sheet.sections.find(({ id }) => id === sectionId)!.fields;
@@ -61,7 +63,7 @@ describe('the sheet', () => {
   const granted = (type: string, key: string) =>
     grants.filter((grant) => grant.type === type).flatMap((grant) => (grant[key] as string | undefined) ?? []);
   const keys: Record<string, string[]> = {
-    values: [...known.values, ...granted('value', 'target')],
+    values: [...known.values, ...granted('value', 'target'), ...immunitiesOfContentPacks],
     resources: [...known.resources, ...granted('resource', 'resource')],
   };
 
@@ -128,6 +130,52 @@ describe('the sheet', () => {
       const offered = entriesOf(typeOf(bind!)).flatMap((entry) => entry.tags ?? []);
       expect(missingFrom(offered, tags!)).toEqual([]);
     }
+  });
+
+  it('rolls only what a character can roll', () => {
+    const rolls = sheetFields.flatMap(({ roll }) => roll ?? []);
+
+    expect(rolls).not.toEqual([]);
+    expect(missingFrom(known.rolls, rolls)).toEqual([]);
+  });
+
+  it('explains values only with entries that exist', () => {
+    const explained = Object.values(pack.values!).flatMap(({ entry }) => entry ?? []);
+
+    expect(explained).not.toEqual([]);
+    expect(
+      missingFrom(
+        packEntries.map(({ id }) => id),
+        explained,
+      ),
+    ).toEqual([]);
+  });
+
+  it('puts every proficiency in one group, except a saving throw, which the abilities show', () => {
+    const groups = sheetFields.filter(({ bind }) => bind === 'entries:proficiency');
+    const proficiencies = entriesOf('proficiency');
+    const wrong = proficiencies.filter(
+      (entry) =>
+        groups.filter(({ from }) => matchesFilter(entry, from)).length !==
+        (entry.tags?.includes('saving-throw') ? 0 : 1),
+    );
+
+    expect(proficiencies).not.toEqual([]);
+    expect(wrong.map(({ id }) => id)).toEqual([]);
+  });
+
+  it.each([
+    ['immunity', damageTypes],
+    ['resistance', damageTypes],
+    ['conditionImmunity', offeredConditions.map((id) => id.split(':')[2]!)],
+  ])('has a label in both languages for every %s', (kind, keys) => {
+    const unlabelled = keys.filter((key) => {
+      const label = pack.values![`${kind}.${key}`]?.label;
+      return !label?.en || !label.de;
+    });
+
+    expect(keys).not.toEqual([]);
+    expect(unlabelled).toEqual([]);
   });
 
   it('has a label for every level of a spell', () => {
@@ -225,7 +273,7 @@ describe('the header of the sheet', () => {
         'texts.armorTraining',
         'texts.armorStrength',
       ],
-      defenses: ['values.resistance', 'conditions'],
+      defenses: ['values.resistance', 'values.immunity', 'values.conditionImmunity', 'conditions'],
       'hit-points': ['resources.hitPoints', 'resources.hitDice', 'resources.deathSaves'],
     });
   });

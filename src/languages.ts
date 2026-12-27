@@ -19,6 +19,7 @@ import { createWorkflow } from './ability-methods';
 import type { ActiveCharacter } from './character';
 import { isFreeLanguageChoice, isUnpickableLanguage, type PickChoice, pickableLanguages } from './choice-steps';
 import { applicableChoices, type OfferedChoice } from './choices';
+import type { ListedEntry } from './stats';
 import { ruleEntryIds } from './tables';
 
 type ChoiceState = NonNullable<StepOptions['states']>[string];
@@ -467,4 +468,12 @@ export function mergeLanguagePicks(character: CharacterDraft, active: ActiveChar
   const merged = [...(choices[createKey]?.entries ?? []), ...moving.flatMap(({ picks }) => picks)];
   choices[createKey] = { ...choices[createKey], entries: [...new Set(merged)] };
   return { ...character, choices };
+}
+
+export function withCommon(listed: readonly ListedEntry[], active: ActiveCharacter): ListedEntry[] {
+  if (!active.find(commonId)) {
+    return [...listed];
+  }
+  const common = listed.find(({ id }) => id === commonId) ?? { id: commonId };
+  return [common, ...listed.filter(({ id }) => id !== commonId)];
 }
