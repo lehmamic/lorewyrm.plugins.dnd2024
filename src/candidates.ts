@@ -24,18 +24,28 @@ export function factsOfEntry({ type, tags = [], data, rolls }: Entry): Facts {
   return type === 'monster' ? { tags, rolls, cr: found.cr, fly: !!found.speed?.fly } : { tags, rolls };
 }
 
+// Why: no expression and no copies here, because the engine of the server pays for them for every candidate.
 export function factsOfCandidate(id: string): Facts | undefined {
-  const [, type = '', slug] = id.split(':');
-  const found = new RegExp(`^${slug}\\|([^|]*)\\|(.*)$`, 'm').exec(tableOfType[type] ?? '');
-  if (!found) {
+  const mark = id.indexOf(':', systemPrefix.length);
+  const type = id.slice(systemPrefix.length, mark);
+  const table = tableOfType[type] ?? '';
+  const slug = `${id.slice(mark + 1)}|`;
+  const start = table.startsWith(slug) ? 0 : table.indexOf(`\n${slug}`) + 1 || -1;
+  if (start < 0) {
     return undefined;
   }
-  const [, tags = '', facts] = found;
-  return {
-    tags: tags.trim().split(' '),
-    ...(type === 'spell' ? { castingTime: 'Action' } : {}),
-    ...(facts ? (JSON.parse(facts) as Partial<Facts>) : {}),
-  };
+  const end = table.indexOf('\n', start);
+  const tagsEnd = table.indexOf('|', start + slug.length);
+  const stored = table.slice(tagsEnd + 1, end < 0 ? undefined : end);
+  const facts = (stored ? JSON.parse(stored) : {}) as Facts;
+  facts.tags = table
+    .slice(start + slug.length, tagsEnd)
+    .trim()
+    .split(' ');
+  if (type === 'spell') {
+    facts.castingTime ??= 'Action';
+  }
+  return facts;
 }
 
 const matching = new Map<string, readonly string[]>();

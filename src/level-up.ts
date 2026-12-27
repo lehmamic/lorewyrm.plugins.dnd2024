@@ -21,9 +21,11 @@ import {
 import { isItem } from './inventory';
 import { teachesSpells, withKnownSpells } from './known-spells';
 import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
+import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
 import { choiceStates } from './species-options';
-import { levelBefore, stepOffers } from './step-character';
+import { levelBefore, levelUpOffers } from './step-character';
+import { withSwaps } from './swaps';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 
@@ -118,16 +120,22 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
   if (!isLevelUpStep(step)) {
     return {};
   }
-  const offers = stepOffers(active, { workflow: levelUpWorkflow, step }).filter(
-    (offer) => !isHidden(offer, active, request.kept?.choices),
-  );
+  const kept = request.kept?.choices;
+  const offers = levelUpOffers(active, step, kept).filter((offer) => !isHidden(offer, active, kept));
   const shown = {
     choices: offers.map(({ key, choice }) => ({ key, choice })),
     ...choiceStates(active, offers, host),
     ...(step === LevelUpStep.Features ? { gains: gains(active) } : {}),
   };
   const listsSpells = (step === LevelUpStep.Spells && offers.length > 0) || offers.some(teachesSpells);
-  const listed = listsSpells ? withKnownSpells(shown, active, offers, host) : shown;
+  const known = listsSpells ? withKnownSpells(shown, active, offers, host) : shown;
+  const isSwapping = offers.some(({ earlier }) => earlier);
+  // Why: a step that only offers earlier choices still shows what the level brings.
+  const onlyEarlier = step === LevelUpStep.Spells && offers.length > 0 && offers.every(({ earlier }) => earlier);
+  const listed = {
+    ...(isSwapping ? withListPicks(known, active, offers, host) : known),
+    ...(onlyEarlier ? withKnownSpells({}, active, [], host) : {}),
+  };
   const withFeats = withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
-  return withLocks(withFeats, active, offers, host);
+  return withSwaps(withLocks(withFeats, active, offers, host), active, offers, host);
 }

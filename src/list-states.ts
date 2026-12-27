@@ -44,15 +44,38 @@ function marksOfOtherMembers({ marks, rangeOf, hasDoubles }: ListMarks, key: str
     return marks;
   }
   const [start, end] = range ?? [0, 0];
-  const others = marks.slice(0, start).concat(marks.slice(end));
+  // Why: one array per choice instead of three, because the engine pays for each and a wizard has dozens of choices.
+  const others = marks.slice(0, start);
+  for (let index = end; index < marks.length; index++) {
+    others.push(marks[index]!);
+  }
   return hasDoubles ? [...new Set(others)] : others;
 }
 
+// Why: no map, set, or copied string per choice, because the engine pays for them and a wizard has dozens of choices.
 function joined(known: readonly Mark[], marks: readonly Mark[]): Mark[] {
-  const marked = new Map(marks.map((mark) => [informationId(mark.id), mark.id]));
-  const rows = known.map((row) => ({ ...row, id: marked.get(row.id) ?? row.id }));
-  const shown = new Set(rows.map(({ id }) => id));
-  return rows.concat(marks.filter(({ id }) => !shown.has(id)));
+  const prefix = informationId('');
+  const rows = known.slice();
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index]!;
+    for (const { id } of marks) {
+      if (row.id.length === prefix.length + id.length && row.id.startsWith(prefix) && row.id.endsWith(id)) {
+        rows[index] = { ...row, id };
+        break;
+      }
+    }
+  }
+  const replaced = rows.length;
+  for (const mark of marks) {
+    let isShown = false;
+    for (let index = 0; index < replaced && !isShown; index++) {
+      isShown = rows[index]!.id === mark.id;
+    }
+    if (!isShown) {
+      rows.push(mark);
+    }
+  }
+  return rows;
 }
 
 export function withListPicks(

@@ -7839,6 +7839,7 @@
         {
           "key": "dnd-2024:feature:fighter-fighting-style#fighting-style",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "fighting-style",
             "type": "pick",
             "count": 1,
@@ -12742,6 +12743,7 @@
         {
           "key": "dnd-2024:feature:fighter-fighting-style#fighting-style",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "fighting-style",
             "type": "pick",
             "count": 1,
@@ -16408,6 +16410,7 @@
         {
           "key": "dnd-2024:class:sorcerer#cantrips-1",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "cantrips-1",
             "type": "pick",
             "count": 4,
@@ -16435,6 +16438,7 @@
         {
           "key": "dnd-2024:class:sorcerer#prepared-spells-1",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "prepared-spells-1",
             "type": "pick",
             "count": 2,
@@ -17086,6 +17090,7 @@
         {
           "key": "dnd-2024:class:druid#cantrips-1",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "cantrips-1",
             "type": "pick",
             "count": 2,
@@ -17330,6 +17335,7 @@
         {
           "key": "dnd-2024:feat:magic-initiate-cleric#cantrips",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "cantrips",
             "type": "pick",
             "count": 2,
@@ -17347,6 +17353,7 @@
         {
           "key": "dnd-2024:feat:magic-initiate-cleric#level-1-spell",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "level-1-spell",
             "type": "pick",
             "count": 1,

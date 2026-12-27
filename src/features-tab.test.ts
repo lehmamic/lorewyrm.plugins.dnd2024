@@ -372,7 +372,7 @@ describe('the choices of the SRD that can change at a rest', () => {
       return offeredChoices(activeCharacter(draft, host))
         .filter(({ key }) => key.startsWith(`${entry.id}#`))
         .flatMap(({ key, choice }) => {
-          const changes = choice.type === 'pick' ? changesOf(choice) : [];
+          const changes = choice.type === 'pick' ? changesOf(choice).filter(({ at }) => at !== 'level-up') : [];
           const rule = Object.fromEntries(changes.map(({ at, count = 'all' }) => [at, count]));
           return changes.length > 0 ? [[local(key), rule] as const] : [];
         });
@@ -528,8 +528,7 @@ describe('the choices of one list', () => {
     expect(lists.length).toBeGreaterThan(0);
     for (const members of lists) {
       expect(members.length).toBeGreaterThan(1);
-      const isWidened = members[0]!.choice.list === 'bard-prepared-spells';
-      expect(new Set(members.map(({ choice }) => JSON.stringify(choice.from))).size).toBe(isWidened ? 2 : 1);
+      expect(new Set(members.map(({ choice }) => JSON.stringify(choice.from))).size).toBe(1);
       for (const { key, choice } of members) {
         const others = members
           .filter((member) => member.key !== key)

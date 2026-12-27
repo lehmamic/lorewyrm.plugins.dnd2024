@@ -32,7 +32,8 @@ import {
 import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
 import { choiceStates } from './species-options';
-import { changeWorkflow, type OfferScope, stepCharacter, stepOffers } from './step-character';
+import { changeWorkflow, levelUpOffers, type OfferScope, stepCharacter, stepOffers } from './step-character';
+import { swapIssues } from './swaps';
 import { withMasteryTexts } from './weapon-masteries';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
@@ -48,6 +49,7 @@ const messages = {
     'count-mismatch': (label: string) => `${label}: the number of picks does not fit.`,
     'pattern-mismatch': (label: string) => `${label}: assign every bonus of one pattern.`,
     'not-allowed': (label: string) => `${label}: one of the picks is not available or you already have it.`,
+    'too-many-changes': (label: string) => `${label}: you replace more picks than this level allows.`,
     'prerequisite-unmet': (label: string) => `${label}: you do not meet the prerequisites of one of the picks.`,
     'points-mismatch': (label: string) => `${label}: spend exactly 27 points on scores from 8 to 15.`,
     'scores-unassigned': (label: string) => `${label}: assign every number to one ability.`,
@@ -64,6 +66,7 @@ const messages = {
     'count-mismatch': (label: string) => `${label}: Die Anzahl der Auswahlen passt nicht.`,
     'pattern-mismatch': (label: string) => `${label}: Verteile alle Boni eines Musters.`,
     'not-allowed': (label: string) => `${label}: Eine der Auswahlen ist nicht verfügbar oder du hast sie schon.`,
+    'too-many-changes': (label: string) => `${label}: Du ersetzt mehr Auswahlen, als diese Stufe erlaubt.`,
     'prerequisite-unmet': (label: string) => `${label}: Du erfüllst die Voraussetzungen einer der Auswahlen nicht.`,
     'points-mismatch': (label: string) => `${label}: Gib genau 27 Punkte für Werte von 8 bis 15 aus.`,
     'scores-unassigned': (label: string) => `${label}: Verteile jede Zahl auf ein Attribut.`,
@@ -156,10 +159,11 @@ function levelUpIssues(
     return [];
   }
   const offers = [
-    ...stepOffers(active, { workflow: levelUpWorkflow, step }),
+    ...levelUpOffers(active, step, kept?.choices),
     ...offeredLanguages(newLanguages(active, step, rules, host)),
   ];
-  return toStepIssues(choiceIssues(active, offers, { kept: kept?.choices, isStep: true }), offers, host);
+  const issues = choiceIssues(active, offers, { kept: kept?.choices, isStep: true });
+  return toStepIssues(issues.concat(swapIssues(active, offers)), offers, host);
 }
 
 export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[] {
