@@ -58,7 +58,7 @@ class Lists(unittest.TestCase):
     casting = entry('feature', 'wizard-spellcasting', 'Spellcasting', data={'class': 'wizard', 'level': 1})
 
     def test_every_name_has_an_entry_and_every_entry_a_name(self):
-        shared = entry('feature', 'spellcasting', 'Spellcasting')
+        shared = entry('feature', 'spellcasting', 'Spellcasting', data={'prerequisiteOnly': True})
         self.assertEqual(check.check_lists([rule(), self.wizard, self.casting, shared], self.names), [])
 
     def test_missing_and_unlisted(self):

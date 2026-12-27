@@ -245,6 +245,7 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     entry('feature', { actions: [{ id: 'use', text: { en: 'x' }, partOf: 1 }] }),
     '/data/actions/0/partOf',
   ],
+  ['a feature for prerequisites that says yes', entry('feature', { prerequisiteOnly: 'yes' }), '/data/prerequisiteOnly'],
   ['a repeatable entry that says yes', entry('feat', { repeatable: 'yes' }), '/data/repeatable'],
   [
     'a cantrip scaling without levels',

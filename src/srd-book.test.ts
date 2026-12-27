@@ -185,29 +185,41 @@ describe('the book of the built SRD pack', () => {
 
   const described = srdPack.entries.filter(({ description }) => description);
 
-  it('describes every kind of entry that the PDF has as text', () => {
+  it('describes every entry', () => {
     const kinds: Record<string, number> = {};
     for (const { type } of described) kinds[type] = (kinds[type] ?? 0) + 1;
 
     expect(kinds).toEqual({
+      armor: 13,
       background: 4,
       class: 12,
       feat: 19,
-      feature: 267,
+      feature: 270,
+      item: 92,
+      language: 19,
       'magic-item': 258,
       monster: 329,
+      proficiency: 15,
       rule: 163,
+      skill: 18,
       species: 9,
       spell: 339,
       subclass: 12,
+      tool: 37,
+      weapon: 38,
     });
   });
 
-  it.each(['en', 'de'])('holds the text of every entry in %s', (locale) => {
+  const kindsWithoutSection = ['armor', 'item', 'language', 'proficiency', 'skill', 'tool', 'weapon'];
+  const withSection = described.filter(
+    ({ type, data }) => !kindsWithoutSection.includes(type) && !data?.prerequisiteOnly,
+  );
+
+  it.each(['en', 'de'])('holds the text of every entry with a section in the PDF in %s', (locale) => {
     const book = sections.map(({ text }) => withoutLinksAndLevels(text[locale] ?? '')).join('\n\n');
     const partsOf = ({ data }: (typeof described)[number], text: string) =>
       data && 'species' in data ? text.split('\n\n') : [text];
-    const missing = described.filter((entry) => {
+    const missing = withSection.filter((entry) => {
       const text = entry.description?.[locale];
       return !text || !partsOf(entry, text).every((part) => book.includes(withoutLinksAndLevels(part)));
     });

@@ -62,7 +62,7 @@ def is_trait(entry):
 
 
 def is_shared_feature(entry):
-    return entry['type'] == 'feature' and not entry.get('data', {}).get('class') and 'description' not in entry
+    return entry['type'] == 'feature' and entry.get('data', {}).get('prerequisiteOnly') is True
 
 
 def split_feat(entry):

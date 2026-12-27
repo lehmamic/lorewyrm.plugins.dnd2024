@@ -184,7 +184,7 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 
 ### Groups of the features
 
-The tab "Features & Traits" shows the features and feats in groups: the class with its subclass, the species, and the feats. An entry belongs to the nearest entry of the type `class`, `species`, or `feat` that leads to it, and a feat is always with the feats. An entry that none of them leads to, such as an addition of the game master, has no group. Within a group, the entries are ordered by the level that gives them. A feature without a `description` is not listed.
+The tab "Features & Traits" shows the features and feats in groups: the class with its subclass, the species, and the feats. An entry belongs to the nearest entry of the type `class`, `species`, or `feat` that leads to it, and a feat is always with the feats. An entry that none of them leads to, such as an addition of the game master, has no group. Within a group, the entries are ordered by the level that gives them. A feature without a `description` is not listed, and neither is one with `data.prerequisiteOnly: true`. The SRD has three of those: Spellcasting, Pact Magic, and Fighting Style. Prerequisites ask for them, and each class has its own feature with the text for the player.
 
 A choice stands under the entry that its field `feature` names. It is a field of the choice in the plugin API, not of `data`. Without it, the choice stands under its own entry, and a choice of a repeated feat under that feat each time.
 

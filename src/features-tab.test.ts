@@ -89,16 +89,20 @@ function createOptions(character: CharacterDraft, on = host) {
 
 describe('the groups of the features', () => {
   it.each([...characters.map(({ draft }) => draft), ...speciesAtLevel20])(
-    'put every feature with a text into exactly one group, and no other',
+    'put every feature with a text into exactly one group, and leave out those only for prerequisites',
     (draft) => {
       const { stats, groupOf, ids } = listed(draft);
       const groups = stats.groups!.map(({ id }) => id);
       const features = featuresOf(draft).map(({ entry }) => entry);
 
+      const unlisted = features.filter(({ data }) => data?.prerequisiteOnly);
+
       expect(
-        features.filter(({ description }) => description).filter(({ id }) => !groups.includes(groupOf.get(id)!)),
+        features
+          .filter((entry) => entry.description && !unlisted.includes(entry))
+          .filter(({ id }) => !groups.includes(groupOf.get(id)!)),
       ).toEqual([]);
-      expect(features.filter(({ description, id }) => !description && ids.includes(id))).toEqual([]);
+      expect(unlisted.filter(({ id }) => ids.includes(id))).toEqual([]);
       expect(new Set(ids).size).toBe(ids.length);
     },
   );
@@ -207,6 +211,24 @@ describe('the groups of the features', () => {
     expect([groupOf.get(feat.id), groupOf.get(brought.id)]).toEqual(['feats', 'feats']);
     expect(ids).toContain(added.id);
     expect(groupOf.get(added.id)).toBeUndefined();
+  });
+
+  it('leave out a feature without a text and one that only prerequisites ask for', () => {
+    const feature = (slug: string, rest: Partial<Entry>): Entry => ({
+      id: `dnd-2024:feature:${slug}`,
+      type: 'feature',
+      name: text(slug),
+      ...rest,
+    });
+    const shown = feature('glass-shown', { description: text('a') });
+    const extra = [
+      shown,
+      feature('glass-bare', {}),
+      feature('glass-asked', { description: text('b'), data: { prerequisiteOnly: true } }),
+    ];
+    const { ids } = listed(hero('fighter', 'human', 1, { additions: extra.map(({ id }) => ({ id })) }), extra);
+
+    expect(ids.filter((id) => id.includes('glass'))).toEqual([shown.id]);
   });
 
   it('keep an inactive feature listed and name it', () => {
