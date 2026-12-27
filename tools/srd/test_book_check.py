@@ -337,7 +337,23 @@ class ContentTest(unittest.TestCase):
     def test_the_description_of_every_entry_is_in_both_languages(self):
         self.assertEqual(book_check.check_entries(self.content(), [self.ENTRY]), [])
         missing = book_check.check_entries(written(), [self.ENTRY])
-        self.assertEqual([(p.subject, p.lang) for p in missing], [(self.ENTRY['id'], 'en'), (self.ENTRY['id'], 'de')])
+        self.assertEqual([(p.check, p.subject) for p in missing], [('own', self.ENTRY['id'])])
+        self.assertIn('(en, de)', missing[0].message)
+
+    def quoting(self, en, de):
+        content = written()
+        for lang, text in (('en', 'It **glows** at night. Stones do not.'), ('de', 'Ab dem 1. Grad leuchtet es. Steine nicht.')):
+            content['chapters'][0]['sections'][0]['text'][lang] += f'\n\n{text}'
+        lamp = {'id': 'dnd-2024:item:lamp', 'description': {'en': en, 'de': de}}
+        return [(p.check, p.lang, p.missing) for p in book_check.check_entries(content, [lamp])]
+
+    def test_a_labelled_paragraph_of_an_own_description_quotes_the_book(self):
+        own = [('own', None, None)]
+        self.assertEqual(self.quoting('My words.\n\n**Glow.** Stones do not. It glows at night.',
+                                      'Meine Worte.\n\n**Glanz:** Ab dem 1. Grad leuchtet es.'), own)
+        self.assertEqual(self.quoting('My words.\n\n**Glow.** Stones do not. It glows by day.',
+                                      'Meine Worte.\n\n**Glanz:** Ab dem 2. Grad leuchtet es.'),
+                         own + [('book', 'en', 'It glows by day.'), ('book', 'de', 'Ab dem 2. Grad leuchtet es.')])
 
     def test_the_paragraphs_of_a_trait_may_stand_apart_and_behind_a_heading(self):
         trait = {'id': 'dnd-2024:feature:moth-glow', 'data': {'species': 'moth'},
@@ -346,8 +362,9 @@ class ContentTest(unittest.TestCase):
         for lang, text in (('en', '***Glow.*** You glow.\n\nRain.\n\nIt is blue.'),
                            ('de', '***Leuchten:*** Du leuchtest.\n\nRegen.')):
             content['chapters'][0]['sections'][0]['text'][lang] += f'\n\n{text}'
-        self.assertEqual([(p.subject, p.lang) for p in book_check.check_entries(content, [trait])],
-                         [(trait['id'], 'de')])
+        found = book_check.check_entries(content, [trait])
+        self.assertEqual([p.subject for p in found], [trait['id']])
+        self.assertIn('(de)', found[0].message)
 
     def test_links_to_what_does_not_exist(self):
         content = written()

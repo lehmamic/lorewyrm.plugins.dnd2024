@@ -26,6 +26,8 @@ SECTION_SIZE = 18
 STEP = re.compile(r'^(\*\*)?(\d+):(?= )', re.M)
 PUNCTUATION = ' .,;:'
 LIST = re.compile(r',\s*(?:(?:and|or|und|oder|sowie)\s+)?|\s+(?:and|or|und|oder|sowie)\s+')
+QUOTE_LABEL = re.compile(r'\*\*[^*]+[.:]\*\* ')
+SENTENCE_END = re.compile(r'(?<=[^\d][.!?]) (?=[A-ZÄÖÜ(])')
 RANGE = re.compile(r'^(.+): [A-Z](?:–[A-Z])?$')
 
 
@@ -401,16 +403,43 @@ def in_book(entry, description, book):
     return all(normal(part).strip() in book for part in description.split('\n\n'))
 
 
+def whole_texts(content):
+    return {lang: ''.join(normal(text) for _, other, text in texts(content) if other == lang) for lang in LANGS}
+
+
+def outside(entries, whole):
+    """(entry, the languages) of each description that is not a text of the book."""
+    found = [(entry, [lang for lang, text in entry.get('description', {}).items()
+                      if not in_book(entry, text, whole[lang])]) for entry in entries]
+    return [(entry, langs) for entry, langs in found if langs]
+
+
+def quotes(description):
+    """The sentences of the paragraphs that start with a label in bold."""
+    for paragraph in description.split('\n\n'):
+        if label := QUOTE_LABEL.match(paragraph):
+            yield from SENTENCE_END.split(paragraph[label.end():])
+
+
 def check_entries(content, entries):
-    whole = {lang: ''.join(normal(text) for _, other, text in texts(content) if other == lang) for lang in LANGS}
+    """A description that is not a text of the book is written for the plugin and needs an exception with a reason. In
+    it, the paragraphs with a label quote the SRD, so their sentences are in the book."""
+    whole = whole_texts(content)
+    folded = {lang: folded_plain(text) for lang, text in whole.items()}
     problems = []
-    for entry in entries:
-        for lang in LANGS:
-            description = entry.get('description', {}).get(lang)
-            if description and not in_book(entry, description, whole[lang]):
-                problems.append(Problem('book', entry['id'], lang, 'the description of the entry is not in the book',
-                                        '', ''))
+    for entry, langs in outside(entries, whole):
+        problems.append(Problem('own', entry['id'], None,
+                                f'the description of the entry is not in the book ({", ".join(langs)})'))
+        for lang in langs:
+            for sentence in quotes(plain(entry['description'][lang])):
+                if folded_plain(sentence).rstrip(PUNCTUATION) not in folded[lang]:
+                    problems.append(Problem('book', entry['id'], lang, 'the quoted sentence is not in the book', '',
+                                            sentence))
     return problems
+
+
+def folded_plain(text):
+    return book.fold(text.replace('*', ''))
 
 
 def check_links(content, entries):
@@ -435,6 +464,11 @@ def load(root):
         return None
     books = json.loads(path.read_text(encoding='utf-8')).get('books', [])
     return books[0] if len(books) == 1 else None
+
+
+def own_texts(root, entries):
+    content = load(root)
+    return {entry['id'] for entry, _ in outside(entries, whole_texts(content))} if content else set()
 
 
 def check(root, entries, paths, tokens):

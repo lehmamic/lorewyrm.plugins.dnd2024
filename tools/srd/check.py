@@ -14,7 +14,9 @@ import book
 import book_check
 import exceptions
 import heads
+import texts
 from problem import LANGS, Problem
+from texts import text_of
 
 ROOT = Path(__file__).resolve().parents[2]
 LISTS = {'spells': 'spell', 'monsters': 'monster', 'magicItems': 'magic-item', 'rules': 'rule', 'classes': 'class',
@@ -45,12 +47,6 @@ def load_entries(root):
 
 def check_found(entries):
     return [] if entries else [Problem('list', 'srd/entries', None, 'has no entries')]
-
-
-def text_of(entry, field, lang):
-    value = entry.get(field)
-    text = value.get(lang) if isinstance(value, dict) else None
-    return text if isinstance(text, str) and text.strip() else None
 
 
 def slug(entry):
@@ -228,17 +224,11 @@ def check_texts(entries, books):
     for entry in entries:
         if any(BROKEN_WORD.search(s) for s in strings(entry)):
             problems.append(Problem('text', entry['id'], None, 'has a soft or non-breaking hyphen (U+00AD, U+2011)'))
-        if entry['type'] not in book.SECTION_TYPES:
-            if 'description' in entry:
-                problems.append(Problem('text', entry['id'], None,
-                                        f'has a description, but the PDFs have no section to check a {entry["type"]}'))
-            continue
-        if is_shared_feature(entry) or is_trait(entry):
+        if entry['type'] not in book.SECTION_TYPES or is_shared_feature(entry) or is_trait(entry):
             continue
         for lang in LANGS:
             text = text_of(entry, 'description', lang)
             if text is None:
-                problems.append(Problem('text', entry['id'], lang, 'has no description'))
                 continue
             found = pdf_entry(entry, lang, books, by_id)
             if found and (diff := difference(text, found.markdown)):
@@ -275,7 +265,6 @@ def check_traits(entries):
             for trait in own:
                 body = text_of(trait, 'description', lang)
                 if body is None:
-                    problems.append(Problem('trait', trait['id'], lang, 'has no description'))
                     continue
                 first, *rest = body.split('\n\n')
                 found.update([(text_of(trait, 'name', lang), first), *((None, block) for block in rest)])
@@ -491,7 +480,7 @@ def run(root):
     problems = (check_found(entries) + check_checksums(root) + check_attribution(root) + check_source(entries)
                 + check_references(entries) + check_lists(entries, names) + check_headings(entries, books)
                 + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
-                + check_traits(entries)
+                + check_traits(entries) + texts.check(entries, book_check.own_texts(root, entries))
                 + book_check.check(root, entries, {lang: path for lang, (path, _) in sources(root).items()}, tokens))
     rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     return entries, broken + exceptions.apply(problems, rules), len(rules)
