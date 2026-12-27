@@ -46,7 +46,9 @@ describe('the print layout', () => {
     const printed = fields.map(({ bind }) => bind);
 
     expect(hints).toContain('texts.inactiveFeatures');
-    expect(hints.filter((hint) => !printed.includes(hint))).toEqual([]);
+    const isPrinted = (hint: string) => printed.includes(hint) || printed.includes(hint.replace('texts.', 'values.'));
+
+    expect(hints.filter((hint) => !isPrinted(hint))).toEqual([]);
   });
 
   it.each([

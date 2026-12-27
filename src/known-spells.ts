@@ -146,7 +146,7 @@ export function teachesSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
 
 function withOptionsOf(from: EntryFilter, locked: readonly string[]): EntryFilter {
   if (from.ids) {
-    return { ...from, ids: [...from.ids, ...locked] };
+    return { ...from, ids: from.ids.concat(locked) };
   }
   const { exceptIds = [], ...rest } = from;
   const left = exceptIds.filter((id) => !locked.includes(id));
@@ -173,20 +173,23 @@ export function withKnownSpells(
   }
   const listing = teaching.length > 0 ? teaching : (options.choices ?? []).slice(0, 1);
 
+  const granted = now.filter(({ isGranted }) => isGranted);
   const lockedIn = new Map(
-    offers.map(({ key, isTaken }) => [key, now.filter(({ entry, isGranted }) => isGranted && isTaken?.(entry.id))]),
+    offers.map(({ key, isTaken }) => [key, isTaken ? granted.filter(({ entry }) => isTaken(entry.id)) : []]),
   );
+  const locks = new Map<string, NonNullable<ChoiceState['limits']>[number]>();
+  const lockOf = ({ entry, origin }: KnownSpell) => {
+    const lock = locks.get(entry.id) ?? { options: [entry.id], max: 0, reason: texts.owned(origin) };
+    locks.set(entry.id, lock);
+    return lock;
+  };
   const states: Record<string, ChoiceState> = { ...options.states };
   for (const [index, { key }] of listing.entries()) {
-    const limits = (lockedIn.get(key) ?? []).map(({ entry, origin }) => ({
-      options: [entry.id],
-      max: 0,
-      reason: texts.owned(origin),
-    }));
+    const limits = (lockedIn.get(key) ?? []).map(lockOf);
     states[key] = {
       ...states[key],
       owned: index === 0 ? owned : [],
-      ...(limits.length > 0 ? { limits: [...(states[key]?.limits ?? []), ...limits] } : {}),
+      ...(limits.length > 0 ? { limits: (states[key]?.limits ?? []).concat(limits) } : {}),
     };
   }
   const choices = (options.choices ?? []).map(({ key, choice }) => {

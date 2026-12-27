@@ -1253,7 +1253,8 @@
       },
       "texts": {
         "hitDice": { "en": "1d6", "de": "1W6" },
-        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
+        "spellcastingModifier": { "en": "+3 (INT)", "de": "+3 (INT)" }
       },
       "resources": {
         "hitPoints": {
@@ -1499,7 +1500,10 @@
           "group": "class-wizard"
         }
       ],
-      "groups": [{ "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } }],
+      "groups": [
+        { "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "resources": ["spellSlots.level1"] }
+      ],
       "inventory": {}
     }
   },
@@ -1598,7 +1602,8 @@
           "de": "Keine Vertrautheit mit Schild: kein Bonus auf die Rüstungsklasse."
         },
         "hitDice": { "en": "9d6", "de": "9W6" },
-        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
+        "spellcastingModifier": { "en": "+3 (INT)", "de": "+3 (INT)" }
       },
       "resources": {
         "hitPoints": {
@@ -1868,7 +1873,14 @@
           "group": "class-wizard"
         }
       ],
-      "groups": [{ "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } }],
+      "groups": [
+        { "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "resources": ["spellSlots.level1"] },
+        { "id": "spell-level-2", "label": { "en": "Level 2", "de": "2. Grad" }, "resources": ["spellSlots.level2"] },
+        { "id": "spell-level-3", "label": { "en": "Level 3", "de": "3. Grad" }, "resources": ["spellSlots.level3"] },
+        { "id": "spell-level-4", "label": { "en": "Level 4", "de": "4. Grad" }, "resources": ["spellSlots.level4"] },
+        { "id": "spell-level-5", "label": { "en": "Level 5", "de": "5. Grad" }, "resources": ["spellSlots.level5"] }
+      ],
       "inventory": {
         "armor-shield": {
           "entry": "dnd-2024:armor:shield",
@@ -1966,7 +1978,8 @@
       },
       "texts": {
         "hitDice": { "en": "4d6", "de": "4W6" },
-        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
+        "spellcastingModifier": { "en": "-1 (INT)", "de": "-1 (INT)" }
       },
       "resources": {
         "hitPoints": {
@@ -2220,7 +2233,11 @@
           "group": "class-wizard"
         }
       ],
-      "groups": [{ "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } }],
+      "groups": [
+        { "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "resources": ["spellSlots.level1"] },
+        { "id": "spell-level-2", "label": { "en": "Level 2", "de": "2. Grad" }, "resources": ["spellSlots.level2"] }
+      ],
       "inventory": {}
     }
   },
@@ -2872,7 +2889,8 @@
       },
       "texts": {
         "hitDice": { "en": "1d6", "de": "1W6" },
-        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
+        "spellcastingModifier": { "en": "+3 (INT)", "de": "+3 (INT)" }
       },
       "resources": {
         "hitPoints": {
@@ -3153,7 +3171,8 @@
       ],
       "groups": [
         { "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } },
-        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "resources": ["spellSlots.level1"] }
       ],
       "inventory": {}
     }
@@ -3905,7 +3924,8 @@
       },
       "texts": {
         "hitDice": { "en": "1d6", "de": "1W6" },
-        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" }
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
+        "spellcastingModifier": { "en": "+3 (INT)", "de": "+3 (INT)" }
       },
       "resources": {
         "hitPoints": {
@@ -4214,7 +4234,8 @@
       ],
       "groups": [
         { "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } },
-        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "resources": ["spellSlots.level1"] }
       ],
       "inventory": {
         "weapon-dagger": {
@@ -6727,6 +6748,15 @@
         "stat": "STR or DEX",
         "difficulty": 9,
         "text": "DC 9 STR or DEX"
+      },
+      {
+        "id": "spell-attack",
+        "type": "attack",
+        "label": "Spell Attack",
+        "stat": "INT",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5"
       },
       {
         "id": "dagger-attack",
@@ -13340,7 +13370,8 @@
         "size": { "en": "Small", "de": "Klein" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
         "hitDice": { "en": "1d8", "de": "1W8" },
-        "spellcastingAbility": { "en": "Wisdom", "de": "Weisheit" }
+        "spellcastingAbility": { "en": "Wisdom", "de": "Weisheit" },
+        "spellcastingModifier": { "en": "+0 (WIS)", "de": "+0 (WEI)" }
       },
       "resources": {
         "hitPoints": { "max": 9, "recharge": "long-rest" },
@@ -13552,7 +13583,8 @@
       ],
       "groups": [
         { "id": "class-cleric", "label": { "en": "Class: Cleric", "de": "Klasse: Kleriker" } },
-        { "id": "species-halfling", "label": { "en": "Species: Halfling", "de": "Spezies: Halbling" } }
+        { "id": "species-halfling", "label": { "en": "Species: Halfling", "de": "Spezies: Halbling" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "resources": ["spellSlots.level1"] }
       ],
       "inventory": {}
     }
@@ -16269,7 +16301,9 @@
                 "dnd-2024:spell:thaumaturgy"
               ]
             },
-            "grantAs": "cantrip"
+            "grantAs": "cantrip",
+            "list": "sorcerer-cantrips",
+            "feature": "dnd-2024:feature:sorcerer-spellcasting"
           }
         },
         {
@@ -16294,7 +16328,9 @@
                 "level-1"
               ]
             },
-            "grantAs": "prepared"
+            "grantAs": "prepared",
+            "list": "sorcerer-prepared-spells",
+            "feature": "dnd-2024:feature:sorcerer-spellcasting"
           }
         }
       ],
@@ -16941,9 +16977,11 @@
             "from": {
               "types": ["spell"],
               "tags": ["druid", "cantrip"],
-              "exceptIds": ["dnd-2024:spell:thaumaturgy", "dnd-2024:spell:shillelagh"]
+              "exceptIds": ["dnd-2024:spell:thaumaturgy"]
             },
-            "grantAs": "cantrip"
+            "grantAs": "cantrip",
+            "list": "druid-cantrips",
+            "feature": "dnd-2024:feature:druid-spellcasting"
           }
         },
         {
@@ -16962,7 +17000,10 @@
               "anyTags": ["level-1"],
               "exceptIds": ["dnd-2024:spell:magic-missile"]
             },
-            "grantAs": "prepared"
+            "grantAs": "prepared",
+            "list": "druid-prepared-spells",
+            "feature": "dnd-2024:feature:druid-spellcasting",
+            "changes": [{ "at": "long-rest" }]
           }
         },
         {
@@ -16974,17 +17015,14 @@
             "from": {
               "types": ["spell"],
               "tags": ["druid", "cantrip"],
-              "exceptIds": [
-                "dnd-2024:spell:guidance",
-                "dnd-2024:spell:produce-flame",
-                "dnd-2024:spell:thaumaturgy"
-              ]
+              "exceptIds": ["dnd-2024:spell:thaumaturgy"]
             },
             "grantAs": "cantrip",
             "label": {
               "en": "Magician Cantrip",
               "de": "Zaubertrick des Magiers"
-            }
+            },
+            "list": "druid-cantrips"
           }
         }
       ],
@@ -17030,6 +17068,11 @@
               "id": "owned:dnd-2024:spell:hold-person",
               "label": "Hold Person",
               "origin": "Species Tiefling, from level 5"
+            },
+            {
+              "id": "dnd-2024:spell:shillelagh",
+              "label": "Shillelagh",
+              "origin": "Class Druid"
             }
           ],
           "limits": [
@@ -17051,7 +17094,18 @@
           ]
         },
         "dnd-2024:feature:druid-primal-order#magician-cantrip": {
-          "owned": [],
+          "owned": [
+            {
+              "id": "dnd-2024:spell:guidance",
+              "label": "Guidance",
+              "origin": "Class Druid"
+            },
+            {
+              "id": "dnd-2024:spell:produce-flame",
+              "label": "Produce Flame",
+              "origin": "Class Druid"
+            }
+          ],
           "limits": [
             {
               "options": ["dnd-2024:spell:poison-spray"],
@@ -17508,7 +17562,8 @@
         "spellcastingAbility": {
           "en": "Wisdom",
           "de": "Weisheit"
-        }
+        },
+        "spellcastingModifier": { "en": "+2 (WIS)", "de": "+2 (WEI)" }
       },
       "resources": {
         "hitPoints": {
@@ -17845,7 +17900,8 @@
           "roles": [
             "always-prepared"
           ],
-          "level": 1
+          "level": 1,
+          "group": "spell-level-1"
         },
         {
           "id": "dnd-2024:feature:druid-spellcasting",
@@ -17870,7 +17926,8 @@
       "groups": [
         { "id": "class-druid", "label": { "en": "Class: Druid", "de": "Klasse: Druide" } },
         { "id": "species-human", "label": { "en": "Species: Human", "de": "Spezies: Mensch" } },
-        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } }
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "resources": ["spellSlots.level1"] }
       ],
       "inventory": {}
     }
@@ -17973,7 +18030,8 @@
         "spellcastingAbility": {
           "en": "Wisdom",
           "de": "Weisheit"
-        }
+        },
+        "spellcastingModifier": { "en": "+2 (WIS)", "de": "+2 (WEI)" }
       },
       "resources": {
         "hitPoints": {
@@ -18297,7 +18355,8 @@
           "roles": [
             "always-prepared"
           ],
-          "level": 1
+          "level": 1,
+          "group": "spell-level-1"
         },
         {
           "id": "dnd-2024:feature:ranger-spellcasting",
@@ -18333,7 +18392,9 @@
       ],
       "groups": [
         { "id": "class-ranger", "label": { "en": "Class: Ranger", "de": "Klasse: Waldläufer" } },
-        { "id": "species-human", "label": { "en": "Species: Human", "de": "Spezies: Mensch" } }
+        { "id": "species-human", "label": { "en": "Species: Human", "de": "Spezies: Mensch" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "resources": ["spellSlots.level1"] },
+        { "id": "spell-level-2", "label": { "en": "Level 2", "de": "2. Grad" }, "resources": ["spellSlots.level2"] }
       ],
       "inventory": {}
     }
@@ -18728,6 +18789,15 @@
         "stat": "STR or DEX",
         "difficulty": 9,
         "text": "DC 9 STR or DEX"
+      },
+      {
+        "id": "spell-attack",
+        "type": "attack",
+        "label": "Spell Attack",
+        "stat": "CHA",
+        "dice": "1d20+5",
+        "modifier": 5,
+        "text": "1d20+5"
       },
       {
         "id": "eldritch-blast-attack",
@@ -19322,6 +19392,1724 @@
           "name": "Lucky coin",
           "quantity": 1
         }
+      }
+    }
+  },
+  {
+    "name": "a paladin of level 5 casts with charisma and has the slots of a half caster at the levels",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 5,
+      "values": { "str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10 },
+      "choices": {
+        "dnd-2024:feature:paladin-weapon-mastery#weapon-mastery": {
+          "entries": ["dnd-2024:weapon:longsword", "dnd-2024:weapon:javelin"]
+        },
+        "dnd-2024:class:paladin#subclass": { "entries": ["dnd-2024:subclass:oath-of-devotion"] },
+        "dnd-2024:class:paladin#feat-4": { "entries": ["dnd-2024:feat:ability-score-improvement"] },
+        "dnd-2024:feat:ability-score-improvement#abilities": { "assign": { "cha": 2 } },
+        "dnd-2024:feature:paladin-fighting-style#fighting-style": { "options": ["feat"] },
+        "dnd-2024:feature:paladin-fighting-style#fighting-style-feat": { "entries": ["dnd-2024:feat:defense"] },
+        "dnd-2024:background:soldier#ability-scores": { "assign": { "str": 2, "con": 1 } },
+        "dnd-2024:species:tiefling#size": { "options": ["medium"] },
+        "dnd-2024:species:tiefling#legacy": { "options": ["infernal"] },
+        "dnd-2024:species:tiefling#spellcasting-ability": { "options": ["int"] },
+        "create#ability-method": { "options": ["standard-array"] },
+        "create#standard-array": { "assign": { "str": 15, "dex": 10, "con": 13, "int": 12, "wis": 8, "cha": 14 } },
+        "dnd-2024:class:paladin#skills": { "entries": ["dnd-2024:skill:insight", "dnd-2024:skill:persuasion"] },
+        "dnd-2024:background:soldier#tool": { "entries": ["dnd-2024:tool:dice"] },
+        "create#languages": { "entries": ["dnd-2024:language:dwarvish", "dnd-2024:language:giant"] },
+        "dnd-2024:class:paladin#equipment": { "options": ["a"] },
+        "dnd-2024:background:soldier#equipment": { "options": ["b"] },
+        "dnd-2024:class:paladin#prepared-spells-1": {
+          "entries": ["dnd-2024:spell:bless", "dnd-2024:spell:cure-wounds"]
+        },
+        "dnd-2024:class:paladin#prepared-spells-2": { "entries": ["dnd-2024:spell:divine-favor"] },
+        "dnd-2024:class:paladin#prepared-spells-3": { "entries": ["dnd-2024:spell:heroism"] },
+        "dnd-2024:class:paladin#prepared-spells-4": { "entries": ["dnd-2024:spell:searing-smite"] },
+        "dnd-2024:class:paladin#prepared-spells-5": { "entries": ["dnd-2024:spell:magic-weapon"] }
+      },
+      "entries": [
+        { "id": "dnd-2024:class:paladin" },
+        { "id": "dnd-2024:background:soldier" },
+        { "id": "dnd-2024:species:tiefling" }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 17,
+        "strModifier": 3,
+        "dex": 10,
+        "dexModifier": 0,
+        "con": 14,
+        "conModifier": 2,
+        "int": 12,
+        "intModifier": 1,
+        "wis": 8,
+        "wisModifier": -1,
+        "cha": 16,
+        "chaModifier": 3,
+        "proficiencyBonus": 3,
+        "armorClass": 19,
+        "initiative": 0,
+        "save.str": 3,
+        "save.dex": 0,
+        "save.con": 2,
+        "save.int": 1,
+        "save.wis": 2,
+        "save.cha": 6,
+        "skill.acrobatics": 0,
+        "skill.animalHandling": -1,
+        "skill.arcana": 1,
+        "skill.athletics": 6,
+        "skill.deception": 3,
+        "skill.history": 1,
+        "skill.insight": 2,
+        "skill.intimidation": 6,
+        "skill.investigation": 1,
+        "skill.medicine": -1,
+        "skill.nature": 1,
+        "skill.perception": -1,
+        "skill.performance": 3,
+        "skill.persuasion": 6,
+        "skill.religion": 1,
+        "skill.sleightOfHand": 0,
+        "skill.stealth": 0,
+        "skill.survival": -1,
+        "spellcastingModifier": 3,
+        "spellSaveDc": 14,
+        "spellAttack": 6,
+        "preparedSpells": 6,
+        "spellSlots.level1": 4,
+        "spellSlots.level2": 2,
+        "spellSlots.level3": 0,
+        "spellSlots.level4": 0,
+        "spellSlots.level5": 0,
+        "maxSpellLevel": 2,
+        "platinum": 0,
+        "gold": 59,
+        "electrum": 0,
+        "silver": 0,
+        "copper": 0,
+        "speed.walk": 30,
+        "senses.darkvision": 60,
+        "resistance.fire": 1,
+        "passive.perception": 9,
+        "passive.investigation": 11,
+        "passive.insight": 12,
+        "hitDie.sides": 10,
+        "experience.current": 6500,
+        "experience.next": 14000
+      },
+      "texts": {
+        "weaponMasteries": {
+          "en": "Longsword (Sap): A creature you hit with the weapon has Disadvantage on its next attack roll before the start of your next turn.\nJavelin (Slow): When you hit a creature with the weapon and damage it, you can reduce its Speed by 10 ft. until the start of your next turn. Several such hits reduce it by no more than 10 ft.",
+          "de": "Langschwert (Auslaugen): Eine Kreatur, die du mit der Waffe triffst, ist bei ihrem nächsten Angriffswurf vor Beginn deines nächsten Zugs im Nachteil.\nWurfspeer (Verlangsamen): Triffst du eine Kreatur mit der Waffe und fügst ihr Schaden zu, kannst du ihre Bewegungsrate bis zum Beginn deines nächsten Zugs um 10 Fuß verringern. Mehrere solche Treffer verringern sie um höchstens 10 Fuß."
+        },
+        "size": { "en": "Medium", "de": "Mittelgroß" },
+        "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "hitDice": { "en": "5d10", "de": "5W10" },
+        "spellcastingAbility": { "en": "Charisma", "de": "Charisma" },
+        "spellcastingModifier": { "en": "+3 (CHA)", "de": "+3 (CHA)" }
+      },
+      "resources": {
+        "attunement": { "max": 3 },
+        "hitPoints": { "max": 44, "recharge": "long-rest" },
+        "hitDice": { "max": 5, "recharge": "long-rest" },
+        "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
+        "deathSaves.failures": { "max": 3, "recharge": "short-rest" },
+        "spellSlots.level1": { "max": 4, "recharge": "long-rest" },
+        "spellSlots.level2": { "max": 2, "recharge": "long-rest" },
+        "channelDivinity": {
+          "max": 2,
+          "recharges": [{ "rest": "short-rest", "amount": 1 }, { "rest": "long-rest", "amount": "all" }]
+        },
+        "fiendishLegacy3": { "max": 1, "recharge": "long-rest" },
+        "fiendishLegacy5": { "max": 1, "recharge": "long-rest" },
+        "layOnHands": { "max": 25, "recharge": "long-rest" },
+        "paladinsSmite": { "max": 1, "recharge": "long-rest" },
+        "faithfulSteed": { "max": 1, "recharge": "long-rest" }
+      },
+      "actions": [
+        {
+          "id": "longsword",
+          "label": { "en": "Longsword", "de": "Langschwert" },
+          "group": "action",
+          "rolls": ["longsword-attack"],
+          "entry": "dnd-2024:weapon:longsword",
+          "range": { "en": "5 ft.", "de": "5 Fuß" },
+          "properties": { "en": "Versatile", "de": "Vielseitig" },
+          "marks": [
+            {
+              "label": { "en": "Weapon Mastery: Sap", "de": "Waffenmeisterung: Auslaugen" },
+              "entry": "dnd-2024:rule:weapon-mastery-sap"
+            }
+          ]
+        },
+        {
+          "id": "javelin",
+          "label": { "en": "Javelin", "de": "Wurfspeer" },
+          "group": "action",
+          "rolls": ["javelin-attack"],
+          "entry": "dnd-2024:weapon:javelin",
+          "range": { "en": "5 ft. or 30/120 ft.", "de": "5 Fuß oder 30/120 Fuß" },
+          "properties": { "en": "Thrown", "de": "Wurfwaffe" },
+          "marks": [
+            {
+              "label": { "en": "Weapon Mastery: Slow", "de": "Waffenmeisterung: Verlangsamen" },
+              "entry": "dnd-2024:rule:weapon-mastery-slow"
+            }
+          ]
+        },
+        {
+          "id": "unarmed-strike-strike",
+          "label": { "en": "Unarmed Strike", "de": "Waffenloser Angriff" },
+          "group": "action",
+          "range": { "en": "5 ft.", "de": "5 Fuß" },
+          "marks": [
+            {
+              "label": { "en": "Grapple", "de": "Packen" },
+              "description": {
+                "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice) or is Grappled. You need a free hand. The same DC applies to escape attempts.",
+                "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder es wird gepackt. Du brauchst eine freie Hand. Der SG gilt auch für Befreiungsversuche."
+              }
+            },
+            {
+              "label": { "en": "Shove", "de": "Stoßen" },
+              "description": {
+                "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice), or you push it 5 ft. away or knock it Prone.",
+                "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder du stößt es 5 Fuß weit weg oder stößt es um, sodass es liegt."
+              }
+            }
+          ],
+          "description": {
+            "en": "Melee attack with your body against a target within 5 ft. On a hit, it deals Bludgeoning damage equal to 1 plus your Strength modifier.",
+            "de": "Nahkampfangriff mit deinem Körper gegen ein Ziel im Abstand von bis zu 5 Fuß. Bei einem Treffer bewirkt er Wuchtschaden in Höhe von 1 plus deinem Stärkemodifikator."
+          },
+          "rolls": ["unarmed-strike", "unarmed-strike-save"],
+          "entry": "dnd-2024:rule:unarmed-strike"
+        },
+        {
+          "id": "tiefling-hellish-rebuke",
+          "label": { "en": "Hellish Rebuke", "de": "Höllischer Tadel" },
+          "group": "reaction",
+          "description": {
+            "en": "Cast Hellish Rebuke without expending a spell slot.",
+            "de": "Wirke Höllischer Tadel, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "fiendishLegacy3",
+          "entry": "dnd-2024:feature:tiefling-fiendish-legacy"
+        },
+        {
+          "id": "tiefling-darkness",
+          "label": { "en": "Darkness", "de": "Dunkelheit" },
+          "group": "action",
+          "description": {
+            "en": "Cast Darkness without expending a spell slot.",
+            "de": "Wirke Dunkelheit, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "fiendishLegacy5",
+          "entry": "dnd-2024:feature:tiefling-fiendish-legacy"
+        },
+        {
+          "id": "paladin-lay-on-hands-lay-on-hands",
+          "label": { "en": "Lay On Hands", "de": "Handauflegen" },
+          "group": "bonus-action",
+          "description": {
+            "en": "Touch a creature, which can be yourself, and restore Hit Points to it from your pool. You can also expend 5 points of the pool to remove the Poisoned condition; from Paladin level 14, also Blinded, Charmed, Deafened, Frightened, Paralyzed, or Stunned for 5 points each.",
+            "de": "Berühre eine Kreatur, auch dich selbst, und stelle bei ihr Trefferpunkte aus deinem Vorrat wieder her. Für 5 Punkte aus dem Vorrat kannst du auch den Zustand Vergiftet entfernen; ab der 14. Paladinstufe für je 5 Punkte auch Betäubt, Bezaubert, Blind, Gelähmt, Taub oder Verängstigt."
+          },
+          "resource": "layOnHands",
+          "entry": "dnd-2024:feature:paladin-lay-on-hands"
+        },
+        {
+          "id": "paladin-paladins-smite-divine-smite",
+          "label": { "en": "Paladin’s Smite", "de": "Paladin-Niederstrecken" },
+          "group": "bonus-action",
+          "description": {
+            "en": "Cast Divine Smite without expending a spell slot, immediately after you hit a target with a Melee weapon or an Unarmed Strike.",
+            "de": "Wirke Göttliches Niederstrecken, ohne einen Zauberplatz zu verbrauchen, sofort nachdem du ein Ziel mit einer Nahkampfwaffe oder einem waffenlosen Angriff getroffen hast."
+          },
+          "resource": "paladinsSmite",
+          "entry": "dnd-2024:feature:paladin-paladins-smite"
+        },
+        {
+          "id": "paladin-channel-divinity-divine-sense",
+          "label": { "en": "Divine Sense", "de": "Göttliches Gespür" },
+          "group": "bonus-action",
+          "description": {
+            "en": "For 10 minutes or until you are Incapacitated, you know the location and creature type of Celestials, Fiends, and Undead within 60 ft., and you detect consecrated or desecrated places and objects there. A Short Rest restores one use of Channel Divinity.",
+            "de": "Zehn Minuten lang oder bis du kampfunfähig wirst, kennst du Ort und Kreaturentyp von celestischen Wesen, Unholden und Untoten im Abstand von bis zu 60 Fuß und erkennst dort geweihte oder entweihte Orte und Gegenstände. Eine kurze Rast stellt eine Anwendung von Göttliche Macht fokussieren wieder her."
+          },
+          "resource": "channelDivinity",
+          "entry": "dnd-2024:feature:paladin-channel-divinity"
+        },
+        {
+          "id": "paladin-faithful-steed-find-steed",
+          "label": { "en": "Faithful Steed", "de": "Treues Reittier" },
+          "group": "action",
+          "description": {
+            "en": "Cast Find Steed without expending a spell slot.",
+            "de": "Wirke Reittier finden, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "faithfulSteed",
+          "entry": "dnd-2024:feature:paladin-faithful-steed"
+        },
+        {
+          "id": "oath-of-devotion-sacred-weapon-sacred-weapon",
+          "label": { "en": "Sacred Weapon", "de": "Heilige Waffe" },
+          "group": "action",
+          "description": {
+            "en": "As part of the Attack action, imbue a Melee weapon you are holding for 10 minutes. You add your Charisma modifier to its attack rolls (minimum of +1), and its hits deal Radiant or normal damage. It sheds Bright Light for 20 ft. and Dim Light for 20 ft. more.",
+            "de": "Als Teil der Angriffsaktion versiehst du eine Nahkampfwaffe, die du hältst, zehn Minuten lang mit heiliger Energie. Du fügst ihren Angriffswürfen deinen Charismamodifikator hinzu (mindestens +1), und ihre Treffer bewirken gleißenden oder normalen Schaden. Sie spendet 20 Fuß weit helles Licht und weitere 20 Fuß dämmriges Licht."
+          },
+          "resource": "channelDivinity",
+          "entry": "dnd-2024:feature:oath-of-devotion-sacred-weapon"
+        },
+        {
+          "id": "searing-smite",
+          "label": { "en": "Searing Smite", "de": "Sengendes Niederstrecken" },
+          "group": "bonus-action",
+          "rolls": ["searing-smite-save", "searing-smite-fire", "searing-smite-fire-2"],
+          "entry": "dnd-2024:spell:searing-smite",
+          "range": { "en": "Self", "de": "Selbst" }
+        },
+        {
+          "id": "fire-bolt",
+          "label": { "en": "Fire Bolt", "de": "Feuerpfeil" },
+          "group": "action",
+          "rolls": ["fire-bolt-attack"],
+          "entry": "dnd-2024:spell:fire-bolt",
+          "range": { "en": "120 ft.", "de": "120 Fuß" }
+        },
+        {
+          "id": "hellish-rebuke",
+          "label": { "en": "Hellish Rebuke", "de": "Höllischer Tadel" },
+          "group": "reaction",
+          "rolls": ["hellish-rebuke-save", "hellish-rebuke-fire"],
+          "entry": "dnd-2024:spell:hellish-rebuke",
+          "range": { "en": "60 ft.", "de": "60 Fuß" }
+        },
+        {
+          "id": "attack",
+          "label": { "en": "Attack", "de": "Angriff" },
+          "group": "action",
+          "description": {
+            "en": "Make one attack roll with a weapon or an Unarmed Strike. With each attack, you can equip or unequip one weapon.",
+            "de": "Führe einen Angriffswurf mit einer Waffe oder einem waffenlosen Angriff aus. Bei jedem Angriff kannst du eine Waffe an- oder ablegen."
+          },
+          "entry": "dnd-2024:rule:attack",
+          "general": true
+        },
+        {
+          "id": "dash",
+          "label": { "en": "Dash", "de": "Spurt" },
+          "group": "action",
+          "description": {
+            "en": "You gain extra movement for this turn equal to your Speed.",
+            "de": "Du erhältst für diesen Zug zusätzliche Bewegung in Höhe deiner Bewegungsrate."
+          },
+          "entry": "dnd-2024:rule:dash",
+          "general": true
+        },
+        {
+          "id": "disengage",
+          "label": { "en": "Disengage", "de": "Rückzug" },
+          "group": "action",
+          "description": {
+            "en": "Your movement doesn’t provoke Opportunity Attacks for the rest of this turn.",
+            "de": "Deine Bewegung provoziert in diesem Zug keine Gelegenheitsangriffe."
+          },
+          "entry": "dnd-2024:rule:disengage",
+          "general": true
+        },
+        {
+          "id": "dodge",
+          "label": { "en": "Dodge", "de": "Ausweichen" },
+          "group": "action",
+          "description": {
+            "en": "Until the start of your next turn, attack rolls against you have Disadvantage if you can see the attacker, and you make Dexterity saving throws with Advantage. You lose this if you are Incapacitated or your Speed is 0.",
+            "de": "Bis zum Beginn deines nächsten Zugs sind Angriffswürfe gegen dich im Nachteil, sofern du den Angreifer sehen kannst, und du bist bei Geschicklichkeitsrettungswürfen im Vorteil. Dies endet, wenn du kampfunfähig bist oder deine Bewegungsrate 0 beträgt."
+          },
+          "entry": "dnd-2024:rule:dodge",
+          "general": true
+        },
+        {
+          "id": "help",
+          "label": { "en": "Help", "de": "Helfen" },
+          "group": "action",
+          "description": {
+            "en": "Give an ally Advantage on the next ability check with a skill or tool in which you are proficient, or give an ally Advantage on the next attack roll against an enemy within 5 ft. of you. Both end at the start of your next turn.",
+            "de": "Ein Verbündeter ist beim nächsten Attributswurf mit einer Fertigkeit oder einem Werkzeug im Vorteil, in der oder mit dem du geübt bist, oder der nächste Angriffswurf eines Verbündeten gegen einen Gegner im Abstand von bis zu 5 Fuß von dir ist im Vorteil. Beides gilt bis zum Beginn deines nächsten Zugs."
+          },
+          "entry": "dnd-2024:rule:help",
+          "general": true
+        },
+        {
+          "id": "hide",
+          "label": { "en": "Hide", "de": "Verstecken" },
+          "group": "action",
+          "description": {
+            "en": "Make a DC 15 Dexterity (Stealth) check while you are Heavily Obscured or behind Three-Quarters or Total Cover and out of every enemy’s line of sight. On a success, you are Invisible while hidden, and your total is the DC to find you.",
+            "de": "Führe einen SG-15-Geschicklichkeitswurf (Heimlichkeit) aus, während du komplett verschleiert bist oder dich hinter Dreivierteldeckung oder vollständiger Deckung und außerhalb der Sichtlinie aller Gegner befindest. Bei einem Erfolg bist du unsichtbar, solange du versteckt bist, und dein Ergebnis ist der SG, um dich aufzuspüren."
+          },
+          "entry": "dnd-2024:rule:hide",
+          "general": true
+        },
+        {
+          "id": "influence",
+          "label": { "en": "Influence", "de": "Beeinflussen" },
+          "group": "action",
+          "description": {
+            "en": "Urge a monster to do something. If it is hesitant, make a Charisma check (Deception, Intimidation, Performance, or Persuasion) or a Wisdom (Animal Handling) check against DC 15 or the monster’s Intelligence score, whichever is higher.",
+            "de": "Dränge ein Monster zu etwas. Ist es zögerlich, führst du einen Charismawurf (Auftreten, Einschüchtern, Täuschen oder Überzeugen) oder einen Weisheitswurf (Mit Tieren umgehen) gegen SG 15 oder den Intelligenzwert des Monsters aus, je nachdem, welcher Wert höher ist."
+          },
+          "entry": "dnd-2024:rule:influence",
+          "general": true
+        },
+        {
+          "id": "magic",
+          "label": { "en": "Magic", "de": "Magie" },
+          "group": "action",
+          "description": {
+            "en": "Cast a spell with a casting time of an action, or use a feature or magic item that requires a Magic action.",
+            "de": "Wirke einen Zauber mit dem Zeitaufwand von einer Aktion, oder verwende ein Merkmal oder einen magischen Gegenstand, für den eine magische Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:magic",
+          "general": true
+        },
+        {
+          "id": "opportunity-attacks-opportunity-attack",
+          "label": { "en": "Opportunity Attack", "de": "Gelegenheitsangriff" },
+          "group": "reaction",
+          "description": {
+            "en": "When a creature that you can see leaves your reach, make one melee attack against it with a weapon or an Unarmed Strike, right before it leaves.",
+            "de": "Wenn eine Kreatur, die du sehen kannst, deine Reichweite verlässt, führst du unmittelbar davor einen Nahkampfangriff mit einer Waffe oder einen waffenlosen Angriff gegen sie aus."
+          },
+          "entry": "dnd-2024:rule:opportunity-attacks",
+          "general": true
+        },
+        {
+          "id": "ready",
+          "label": { "en": "Ready", "de": "Vorbereiten" },
+          "group": "action",
+          "description": {
+            "en": "Choose a trigger you can perceive and an action or a move up to your Speed. When the trigger occurs before the start of your next turn, you can take your Reaction to do it. A readied spell requires Concentration.",
+            "de": "Wähle einen wahrnehmbaren Auslöser und eine Aktion oder eine Bewegung bis zu deiner Bewegungsrate. Tritt der Auslöser vor Beginn deines nächsten Zugs ein, kannst du dies mit deiner Reaktion ausführen. Ein vorbereiteter Zauber erfordert Konzentration."
+          },
+          "entry": "dnd-2024:rule:ready",
+          "general": true
+        },
+        {
+          "id": "search",
+          "label": { "en": "Search", "de": "Suchen" },
+          "group": "action",
+          "description": {
+            "en": "Make a Wisdom check to discern something that isn’t obvious: Insight for a state of mind, Medicine for an ailment, Perception for something concealed, Survival for tracks or food.",
+            "de": "Führe einen Weisheitswurf aus, um etwas zu bemerken, was nicht offenkundig ist: Motiv erkennen für den Geisteszustand, Heilkunde für Krankheiten, Wahrnehmung für Verborgenes, Überlebenskunst für Spuren oder Nahrung."
+          },
+          "entry": "dnd-2024:rule:search",
+          "general": true
+        },
+        {
+          "id": "study",
+          "label": { "en": "Study", "de": "Studieren" },
+          "group": "action",
+          "description": {
+            "en": "Make an Intelligence check (Arcana, History, Investigation, Nature, or Religion) to recall or find an important piece of information in your memory, a book, a clue, or another source.",
+            "de": "Führe einen Intelligenzwurf (Arkane Kunde, Geschichte, Nachforschungen, Naturkunde oder Religion) aus, um aus deiner Erinnerung, einem Buch, einem Hinweis oder einer anderen Quelle eine wichtige Information zu gewinnen."
+          },
+          "entry": "dnd-2024:rule:study",
+          "general": true
+        },
+        {
+          "id": "utilize",
+          "label": { "en": "Utilize", "de": "Verwenden" },
+          "group": "action",
+          "description": {
+            "en": "Use an object that requires an action for its use.",
+            "de": "Verwende einen Gegenstand, für dessen Verwendung eine Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:utilize",
+          "general": true
+        }
+      ],
+      "entries": [
+        { "id": "dnd-2024:language:common" },
+        { "id": "dnd-2024:class:paladin" },
+        { "id": "dnd-2024:background:soldier" },
+        { "id": "dnd-2024:species:tiefling" },
+        { "id": "dnd-2024:language:dwarvish" },
+        { "id": "dnd-2024:language:giant" },
+        { "id": "dnd-2024:proficiency:save-wis", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:save-cha", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:simple-weapons", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:martial-weapons", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:light-armor", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:medium-armor", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:heavy-armor", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:shields", "roles": ["proficiency"] },
+        { "id": "dnd-2024:weapon:longsword", "roles": ["mastery"] },
+        { "id": "dnd-2024:weapon:javelin", "roles": ["mastery"] },
+        { "id": "dnd-2024:skill:insight", "roles": ["proficiency"] },
+        { "id": "dnd-2024:skill:persuasion", "roles": ["proficiency"] },
+        { "id": "dnd-2024:spell:bless", "roles": ["prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:cure-wounds", "roles": ["prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:divine-favor", "roles": ["prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:subclass:oath-of-devotion" },
+        { "id": "dnd-2024:spell:heroism", "roles": ["prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:searing-smite", "roles": ["prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:magic-weapon", "roles": ["prepared"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:skill:athletics", "roles": ["proficiency"] },
+        { "id": "dnd-2024:skill:intimidation", "roles": ["proficiency"] },
+        { "id": "dnd-2024:tool:dice", "roles": ["proficiency"] },
+        { "id": "dnd-2024:spell:thaumaturgy", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:fire-bolt", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:hellish-rebuke", "roles": ["from-species", "always-prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:darkness", "roles": ["from-species", "always-prepared"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:spell:divine-smite", "roles": ["always-prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:find-steed", "roles": ["always-prepared"], "level": 2, "group": "spell-level-2" },
+        {
+          "id": "dnd-2024:spell:protection-from-evil-and-good",
+          "roles": ["always-prepared"],
+          "level": 1,
+          "group": "spell-level-1"
+        },
+        { "id": "dnd-2024:spell:shield-of-faith", "roles": ["always-prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:aid", "roles": ["always-prepared"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:spell:zone-of-truth", "roles": ["always-prepared"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:feature:paladin-lay-on-hands", "group": "class-paladin" },
+        { "id": "dnd-2024:feature:paladin-spellcasting", "group": "class-paladin" },
+        { "id": "dnd-2024:feature:paladin-weapon-mastery", "group": "class-paladin" },
+        { "id": "dnd-2024:feat:savage-attacker", "group": "feats" },
+        { "id": "dnd-2024:feature:tiefling-darkvision", "roles": ["species-trait"], "group": "species-tiefling" },
+        { "id": "dnd-2024:feature:tiefling-fiendish-legacy", "roles": ["species-trait"], "group": "species-tiefling" },
+        {
+          "id": "dnd-2024:feature:tiefling-otherworldly-presence",
+          "roles": ["species-trait"],
+          "group": "species-tiefling"
+        },
+        { "id": "dnd-2024:feature:paladin-fighting-style", "group": "class-paladin" },
+        { "id": "dnd-2024:feature:paladin-paladins-smite", "group": "class-paladin" },
+        { "id": "dnd-2024:feat:defense", "group": "feats" },
+        { "id": "dnd-2024:feature:paladin-channel-divinity", "group": "class-paladin" },
+        { "id": "dnd-2024:feature:oath-of-devotion-oath-of-devotion-spells", "group": "class-paladin" },
+        { "id": "dnd-2024:feature:oath-of-devotion-sacred-weapon", "group": "class-paladin" },
+        { "id": "dnd-2024:feat:ability-score-improvement", "group": "feats" },
+        { "id": "dnd-2024:feature:paladin-extra-attack", "group": "class-paladin" },
+        { "id": "dnd-2024:feature:paladin-faithful-steed", "group": "class-paladin" }
+      ],
+      "groups": [
+        { "id": "class-paladin", "label": { "en": "Class: Paladin", "de": "Klasse: Paladin" } },
+        { "id": "species-tiefling", "label": { "en": "Species: Tiefling", "de": "Spezies: Tiefling" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } },
+        { "id": "spell-level-0", "label": { "en": "Cantrips", "de": "Zaubertricks" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "resources": ["spellSlots.level1"] },
+        { "id": "spell-level-2", "label": { "en": "Level 2", "de": "2. Grad" }, "resources": ["spellSlots.level2"] }
+      ],
+      "inventory": {
+        "armor-chain-mail": { "entry": "dnd-2024:armor:chain-mail", "quantity": 1, "equipped": true, "slot": "armor" },
+        "armor-shield": { "entry": "dnd-2024:armor:shield", "quantity": 1, "equipped": true, "slot": "shield" },
+        "weapon-longsword": { "entry": "dnd-2024:weapon:longsword", "quantity": 1, "equipped": true },
+        "weapon-javelin": { "entry": "dnd-2024:weapon:javelin", "quantity": 6, "equipped": true },
+        "item-holy-symbol": { "entry": "dnd-2024:item:holy-symbol", "quantity": 1 },
+        "item-priests-pack": { "entry": "dnd-2024:item:priests-pack", "quantity": 1 }
+      }
+    }
+  },
+  {
+    "name": "a warlock of level 11 has three pact slots at level 5 and a mystic arcanum at level 6",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 11,
+      "values": { "str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10 },
+      "choices": {
+        "dnd-2024:class:warlock#eldritch-invocations-1": { "entries": ["dnd-2024:feature:warlock-pact-of-the-tome"] },
+        "dnd-2024:class:warlock#eldritch-invocations-2": {
+          "entries": ["dnd-2024:feature:warlock-devils-sight", "dnd-2024:feature:warlock-fiendish-vigor"]
+        },
+        "dnd-2024:class:warlock#eldritch-invocations-5": {
+          "entries": ["dnd-2024:feature:warlock-eldritch-mind", "dnd-2024:feature:warlock-mask-of-many-faces"]
+        },
+        "dnd-2024:class:warlock#eldritch-invocations-7": { "entries": ["dnd-2024:feature:warlock-misty-visions"] },
+        "dnd-2024:class:warlock#eldritch-invocations-9": { "entries": ["dnd-2024:feature:warlock-otherworldly-leap"] },
+        "dnd-2024:class:warlock#subclass": { "entries": ["dnd-2024:subclass:fiend-patron"] },
+        "dnd-2024:class:warlock#feat-4": { "entries": ["dnd-2024:feat:ability-score-improvement"] },
+        "dnd-2024:feat:ability-score-improvement#abilities": { "assign": { "cha": 2 } },
+        "dnd-2024:class:warlock#feat-8": { "entries": ["dnd-2024:feat:alert"] },
+        "dnd-2024:feature:fiend-patron-fiendish-resilience#fiendish-resilience": { "options": ["fire"] },
+        "dnd-2024:background:acolyte#ability-scores": { "assign": { "cha": 2, "wis": 1 } },
+        "dnd-2024:feat:magic-initiate-cleric#cantrips": {
+          "entries": ["dnd-2024:spell:sacred-flame", "dnd-2024:spell:spare-the-dying"]
+        },
+        "dnd-2024:feat:magic-initiate-cleric#level-1-spell": { "entries": ["dnd-2024:spell:sanctuary"] },
+        "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": { "options": ["wis"] },
+        "create#ability-method": { "options": ["standard-array"] },
+        "create#standard-array": { "assign": { "str": 8, "dex": 14, "con": 13, "int": 12, "wis": 10, "cha": 15 } },
+        "dnd-2024:class:warlock#skills": { "entries": ["dnd-2024:skill:deception", "dnd-2024:skill:intimidation"] },
+        "create#languages": { "entries": ["dnd-2024:language:orc", "dnd-2024:language:draconic"] },
+        "dnd-2024:class:warlock#equipment": { "options": ["a"] },
+        "dnd-2024:background:acolyte#equipment": { "options": ["b"] },
+        "dnd-2024:class:warlock#cantrips-1": {
+          "entries": ["dnd-2024:spell:eldritch-blast", "dnd-2024:spell:prestidigitation"]
+        },
+        "dnd-2024:class:warlock#cantrips-4": { "entries": ["dnd-2024:spell:chill-touch"] },
+        "dnd-2024:class:warlock#cantrips-10": { "entries": ["dnd-2024:spell:mage-hand"] },
+        "dnd-2024:class:warlock#prepared-spells-1": { "entries": ["dnd-2024:spell:hex", "dnd-2024:spell:bane"] },
+        "dnd-2024:class:warlock#prepared-spells-2": { "entries": ["dnd-2024:spell:charm-person"] },
+        "dnd-2024:class:warlock#prepared-spells-3": { "entries": ["dnd-2024:spell:comprehend-languages"] },
+        "dnd-2024:class:warlock#prepared-spells-4": { "entries": ["dnd-2024:spell:misty-step"] },
+        "dnd-2024:class:warlock#prepared-spells-5": { "entries": ["dnd-2024:spell:mirror-image"] },
+        "dnd-2024:class:warlock#prepared-spells-6": { "entries": ["dnd-2024:spell:counterspell"] },
+        "dnd-2024:class:warlock#prepared-spells-7": { "entries": ["dnd-2024:spell:fly"] },
+        "dnd-2024:class:warlock#prepared-spells-8": { "entries": ["dnd-2024:spell:dimension-door"] },
+        "dnd-2024:class:warlock#prepared-spells-9": { "entries": ["dnd-2024:spell:hold-monster"] },
+        "dnd-2024:class:warlock#prepared-spells-11": { "entries": ["dnd-2024:spell:scrying"] },
+        "dnd-2024:feature:warlock-mystic-arcanum#arcanum-6": { "entries": ["dnd-2024:spell:circle-of-death"] },
+        "dnd-2024:feature:warlock-pact-of-the-tome#tome-cantrips": {
+          "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:light", "dnd-2024:spell:message"]
+        },
+        "dnd-2024:feature:warlock-pact-of-the-tome#tome-rituals": {
+          "entries": ["dnd-2024:spell:detect-magic", "dnd-2024:spell:identify"]
+        }
+      },
+      "entries": [
+        { "id": "dnd-2024:class:warlock" },
+        { "id": "dnd-2024:background:acolyte" },
+        { "id": "dnd-2024:species:dwarf" }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 8,
+        "strModifier": -1,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 13,
+        "conModifier": 1,
+        "int": 12,
+        "intModifier": 1,
+        "wis": 11,
+        "wisModifier": 0,
+        "cha": 19,
+        "chaModifier": 4,
+        "proficiencyBonus": 4,
+        "armorClass": 13,
+        "initiative": 6,
+        "save.str": -1,
+        "save.dex": 2,
+        "save.con": 1,
+        "save.int": 1,
+        "save.wis": 4,
+        "save.cha": 8,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 0,
+        "skill.arcana": 1,
+        "skill.athletics": -1,
+        "skill.deception": 8,
+        "skill.history": 1,
+        "skill.insight": 4,
+        "skill.intimidation": 8,
+        "skill.investigation": 1,
+        "skill.medicine": 0,
+        "skill.nature": 1,
+        "skill.perception": 0,
+        "skill.performance": 4,
+        "skill.persuasion": 4,
+        "skill.religion": 5,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": 0,
+        "spellcastingModifier": 4,
+        "spellSaveDc": 16,
+        "spellAttack": 8,
+        "eldritchInvocations": 7,
+        "cantripsKnown": 4,
+        "preparedSpells": 11,
+        "pactSlots": 3,
+        "pactSlotLevel": 5,
+        "maxSpellLevel": 5,
+        "platinum": 0,
+        "gold": 65,
+        "electrum": 0,
+        "silver": 0,
+        "copper": 0,
+        "speed.walk": 30,
+        "senses.darkvision": 120,
+        "resistance.poison": 1,
+        "resistance.fire": 1,
+        "passive.perception": 10,
+        "passive.investigation": 11,
+        "passive.insight": 14,
+        "hitDie.sides": 8,
+        "experience.current": 85000,
+        "experience.next": 100000
+      },
+      "texts": {
+        "size": { "en": "Medium", "de": "Mittelgroß" },
+        "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "hitDice": { "en": "11d8", "de": "11W8" },
+        "spellcastingAbility": { "en": "Charisma", "de": "Charisma" },
+        "spellcastingModifier": { "en": "+4 (CHA)", "de": "+4 (CHA)" }
+      },
+      "resources": {
+        "attunement": { "max": 3 },
+        "hitPoints": { "max": 80, "recharge": "long-rest" },
+        "hitDice": { "max": 11, "recharge": "long-rest" },
+        "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
+        "deathSaves.failures": { "max": 3, "recharge": "short-rest" },
+        "pactSlots": { "max": 3, "recharge": "short-rest" },
+        "stonecunning": { "max": 4, "recharge": "long-rest" },
+        "magicalCunning": { "max": 1, "recharge": "long-rest" },
+        "contactPatron": { "max": 1, "recharge": "long-rest" },
+        "mysticArcanum6": { "max": 1, "recharge": "long-rest" },
+        "magicInitiateCleric": { "max": 1, "recharge": "long-rest" },
+        "darkOnesOwnLuck": { "max": 4, "recharge": "long-rest" }
+      },
+      "actions": [
+        {
+          "id": "sickle",
+          "label": { "en": "Sickle", "de": "Sichel" },
+          "group": "action",
+          "rolls": ["sickle-attack"],
+          "entry": "dnd-2024:weapon:sickle",
+          "range": { "en": "5 ft.", "de": "5 Fuß" },
+          "properties": { "en": "Light", "de": "Leicht" }
+        },
+        {
+          "id": "dagger",
+          "label": { "en": "Dagger", "de": "Dolch" },
+          "group": "action",
+          "rolls": ["dagger-attack"],
+          "entry": "dnd-2024:weapon:dagger",
+          "range": { "en": "5 ft. or 20/60 ft.", "de": "5 Fuß oder 20/60 Fuß" },
+          "properties": { "en": "Finesse, Light, Thrown", "de": "Finesse, Leicht, Wurfwaffe" }
+        },
+        {
+          "id": "unarmed-strike-strike",
+          "label": { "en": "Unarmed Strike", "de": "Waffenloser Angriff" },
+          "group": "action",
+          "range": { "en": "5 ft.", "de": "5 Fuß" },
+          "marks": [
+            {
+              "label": { "en": "Grapple", "de": "Packen" },
+              "description": {
+                "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice) or is Grappled. You need a free hand. The same DC applies to escape attempts.",
+                "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder es wird gepackt. Du brauchst eine freie Hand. Der SG gilt auch für Befreiungsversuche."
+              }
+            },
+            {
+              "label": { "en": "Shove", "de": "Stoßen" },
+              "description": {
+                "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice), or you push it 5 ft. away or knock it Prone.",
+                "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder du stößt es 5 Fuß weit weg oder stößt es um, sodass es liegt."
+              }
+            }
+          ],
+          "description": {
+            "en": "Melee attack with your body against a target within 5 ft. On a hit, it deals Bludgeoning damage equal to 1 plus your Strength modifier.",
+            "de": "Nahkampfangriff mit deinem Körper gegen ein Ziel im Abstand von bis zu 5 Fuß. Bei einem Treffer bewirkt er Wuchtschaden in Höhe von 1 plus deinem Stärkemodifikator."
+          },
+          "rolls": ["unarmed-strike", "unarmed-strike-save"],
+          "entry": "dnd-2024:rule:unarmed-strike"
+        },
+        {
+          "id": "dwarf-stonecunning",
+          "label": { "en": "Stonecunning", "de": "Steingespür" },
+          "group": "bonus-action",
+          "description": {
+            "en": "For 10 minutes, you have Tremorsense with a range of 60 ft. while you are on or touching a stone surface.",
+            "de": "Zehn Minuten lang hast du Erschütterungssinn mit einer Reichweite von 60 Fuß, solange du dich auf einer steinernen Oberfläche befindest oder eine berührst."
+          },
+          "resource": "stonecunning",
+          "entry": "dnd-2024:feature:dwarf-stonecunning"
+        },
+        {
+          "id": "warlock-magical-cunning-magical-cunning",
+          "label": { "en": "Magical Cunning", "de": "Magische Raffinesse" },
+          "description": {
+            "en": "Perform a rite for 1 minute to regain expended Pact Magic spell slots, up to half your maximum (round up), or all of them from Warlock level 20.",
+            "de": "Führe eine Minute lang einen Ritus aus, um verbrauchte Paktmagie-Zauberplätze zurückzuerhalten, höchstens die Hälfte deines Maximums (aufgerundet), ab der 20. Hexenmeisterstufe alle."
+          },
+          "resource": "magicalCunning",
+          "entry": "dnd-2024:feature:warlock-magical-cunning"
+        },
+        {
+          "id": "warlock-contact-patron-contact-patron",
+          "label": { "en": "Contact Patron", "de": "Schutzherrn kontaktieren" },
+          "description": {
+            "en": "Cast Contact Other Plane without expending a spell slot to contact your patron. You automatically succeed on the spell’s saving throw. The casting time is 1 minute.",
+            "de": "Wirke Kontakt zu anderen Ebenen, ohne einen Zauberplatz zu verbrauchen, um deinen Schutzherrn zu kontaktieren. Den Rettungswurf des Zaubers bestehst du automatisch. Der Zeitaufwand beträgt eine Minute."
+          },
+          "resource": "contactPatron",
+          "entry": "dnd-2024:feature:warlock-contact-patron"
+        },
+        {
+          "id": "warlock-mystic-arcanum-arcanum-6",
+          "label": { "en": "Mystic Arcanum (Level 6)", "de": "Mystisches Arkanum (6. Grad)" },
+          "description": {
+            "en": "Cast your level 6 arcanum spell without expending a spell slot.",
+            "de": "Wirke deinen Arkanum-Zauber des 6. Grades, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "mysticArcanum6",
+          "entry": "dnd-2024:feature:warlock-mystic-arcanum"
+        },
+        {
+          "id": "magic-initiate-cleric-level-1-spell",
+          "label": { "en": "Magic Initiate (Cleric)", "de": "Eingeweihter der Magie (Kleriker)" },
+          "description": {
+            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
+            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "magicInitiateCleric",
+          "entry": "dnd-2024:feat:magic-initiate-cleric"
+        },
+        {
+          "id": "fiend-patron-dark-ones-own-luck-dark-ones-own-luck",
+          "label": { "en": "Dark One’s Own Luck", "de": "Schicksal des Dunklen Meisters" },
+          "description": {
+            "en": "When you make an ability check or a saving throw, add 1d10 to the roll, also after you see it but before its effects occur. You can do this only once per roll.",
+            "de": "Wenn du einen Attributs- oder Rettungswurf ausführst, kannst du ihm 1W10 hinzufügen, auch nachdem du das Ergebnis gesehen hast, aber bevor die Effekte auftreten. Dies ist nur einmal pro Wurf möglich."
+          },
+          "resource": "darkOnesOwnLuck",
+          "entry": "dnd-2024:feature:fiend-patron-dark-ones-own-luck"
+        },
+        {
+          "id": "eldritch-blast",
+          "label": { "en": "Eldritch Blast", "de": "Schauriger Strahl" },
+          "group": "action",
+          "rolls": ["eldritch-blast-attack"],
+          "entry": "dnd-2024:spell:eldritch-blast",
+          "range": { "en": "120 ft.", "de": "120 Fuß" }
+        },
+        {
+          "id": "chill-touch",
+          "label": { "en": "Chill Touch", "de": "Kalte Hand" },
+          "group": "action",
+          "rolls": ["chill-touch-attack"],
+          "entry": "dnd-2024:spell:chill-touch",
+          "range": { "en": "Touch", "de": "Berührung" }
+        },
+        {
+          "id": "contact-other-plane",
+          "label": { "en": "Contact Other Plane", "de": "Kontakt zu anderen Ebenen" },
+          "rolls": ["contact-other-plane-save", "contact-other-plane-psychic"],
+          "entry": "dnd-2024:spell:contact-other-plane",
+          "range": { "en": "Self", "de": "Selbst" }
+        },
+        {
+          "id": "circle-of-death",
+          "label": { "en": "Circle of Death", "de": "Todeskreis" },
+          "group": "action",
+          "rolls": ["circle-of-death-save", "circle-of-death-necrotic"],
+          "entry": "dnd-2024:spell:circle-of-death",
+          "range": { "en": "150 ft.", "de": "150 Fuß" }
+        },
+        {
+          "id": "burning-hands",
+          "label": { "en": "Burning Hands", "de": "Brennende Hände" },
+          "group": "action",
+          "rolls": ["burning-hands-save", "burning-hands-fire"],
+          "entry": "dnd-2024:spell:burning-hands",
+          "range": { "en": "Self", "de": "Selbst" }
+        },
+        {
+          "id": "scorching-ray",
+          "label": { "en": "Scorching Ray", "de": "Sengender Strahl" },
+          "group": "action",
+          "rolls": ["scorching-ray-attack"],
+          "entry": "dnd-2024:spell:scorching-ray",
+          "range": { "en": "120 ft.", "de": "120 Fuß" }
+        },
+        {
+          "id": "fireball",
+          "label": { "en": "Fireball", "de": "Feuerball" },
+          "group": "action",
+          "rolls": ["fireball-save", "fireball-fire"],
+          "entry": "dnd-2024:spell:fireball",
+          "range": { "en": "150 ft.", "de": "150 Fuß" }
+        },
+        {
+          "id": "wall-of-fire",
+          "label": { "en": "Wall of Fire", "de": "Feuerwand" },
+          "group": "action",
+          "rolls": ["wall-of-fire-save", "wall-of-fire-fire", "wall-of-fire-fire-2"],
+          "entry": "dnd-2024:spell:wall-of-fire",
+          "range": { "en": "120 ft.", "de": "120 Fuß" }
+        },
+        {
+          "id": "geas",
+          "label": { "en": "Geas", "de": "Geas" },
+          "rolls": ["geas-save", "geas-psychic"],
+          "entry": "dnd-2024:spell:geas",
+          "range": { "en": "60 ft.", "de": "60 Fuß" }
+        },
+        {
+          "id": "insect-plague",
+          "label": { "en": "Insect Plague", "de": "Insektenplage" },
+          "group": "action",
+          "rolls": ["insect-plague-save", "insect-plague-piercing"],
+          "entry": "dnd-2024:spell:insect-plague",
+          "range": { "en": "300 ft.", "de": "300 Fuß" }
+        },
+        {
+          "id": "sacred-flame",
+          "label": { "en": "Sacred Flame", "de": "Heilige Flamme" },
+          "group": "action",
+          "rolls": ["sacred-flame-save", "sacred-flame-radiant"],
+          "entry": "dnd-2024:spell:sacred-flame",
+          "range": { "en": "60 ft.", "de": "60 Fuß" }
+        },
+        {
+          "id": "attack",
+          "label": { "en": "Attack", "de": "Angriff" },
+          "group": "action",
+          "description": {
+            "en": "Make one attack roll with a weapon or an Unarmed Strike. With each attack, you can equip or unequip one weapon.",
+            "de": "Führe einen Angriffswurf mit einer Waffe oder einem waffenlosen Angriff aus. Bei jedem Angriff kannst du eine Waffe an- oder ablegen."
+          },
+          "entry": "dnd-2024:rule:attack",
+          "general": true
+        },
+        {
+          "id": "attack-light-attack",
+          "label": { "en": "Extra Attack (Light)", "de": "Zusätzlicher Angriff (Leicht)" },
+          "group": "bonus-action",
+          "description": {
+            "en": "After you attack with a Light weapon as part of the Attack action, make one extra attack later on the same turn with a different Light weapon. Its damage doesn’t include your ability modifier unless that modifier is negative.",
+            "de": "Nachdem du bei der Angriffsaktion mit einer leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit einer anderen leichten Waffe aus. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
+          },
+          "entry": "dnd-2024:rule:attack",
+          "general": true
+        },
+        {
+          "id": "dash",
+          "label": { "en": "Dash", "de": "Spurt" },
+          "group": "action",
+          "description": {
+            "en": "You gain extra movement for this turn equal to your Speed.",
+            "de": "Du erhältst für diesen Zug zusätzliche Bewegung in Höhe deiner Bewegungsrate."
+          },
+          "entry": "dnd-2024:rule:dash",
+          "general": true
+        },
+        {
+          "id": "disengage",
+          "label": { "en": "Disengage", "de": "Rückzug" },
+          "group": "action",
+          "description": {
+            "en": "Your movement doesn’t provoke Opportunity Attacks for the rest of this turn.",
+            "de": "Deine Bewegung provoziert in diesem Zug keine Gelegenheitsangriffe."
+          },
+          "entry": "dnd-2024:rule:disengage",
+          "general": true
+        },
+        {
+          "id": "dodge",
+          "label": { "en": "Dodge", "de": "Ausweichen" },
+          "group": "action",
+          "description": {
+            "en": "Until the start of your next turn, attack rolls against you have Disadvantage if you can see the attacker, and you make Dexterity saving throws with Advantage. You lose this if you are Incapacitated or your Speed is 0.",
+            "de": "Bis zum Beginn deines nächsten Zugs sind Angriffswürfe gegen dich im Nachteil, sofern du den Angreifer sehen kannst, und du bist bei Geschicklichkeitsrettungswürfen im Vorteil. Dies endet, wenn du kampfunfähig bist oder deine Bewegungsrate 0 beträgt."
+          },
+          "entry": "dnd-2024:rule:dodge",
+          "general": true
+        },
+        {
+          "id": "help",
+          "label": { "en": "Help", "de": "Helfen" },
+          "group": "action",
+          "description": {
+            "en": "Give an ally Advantage on the next ability check with a skill or tool in which you are proficient, or give an ally Advantage on the next attack roll against an enemy within 5 ft. of you. Both end at the start of your next turn.",
+            "de": "Ein Verbündeter ist beim nächsten Attributswurf mit einer Fertigkeit oder einem Werkzeug im Vorteil, in der oder mit dem du geübt bist, oder der nächste Angriffswurf eines Verbündeten gegen einen Gegner im Abstand von bis zu 5 Fuß von dir ist im Vorteil. Beides gilt bis zum Beginn deines nächsten Zugs."
+          },
+          "entry": "dnd-2024:rule:help",
+          "general": true
+        },
+        {
+          "id": "hide",
+          "label": { "en": "Hide", "de": "Verstecken" },
+          "group": "action",
+          "description": {
+            "en": "Make a DC 15 Dexterity (Stealth) check while you are Heavily Obscured or behind Three-Quarters or Total Cover and out of every enemy’s line of sight. On a success, you are Invisible while hidden, and your total is the DC to find you.",
+            "de": "Führe einen SG-15-Geschicklichkeitswurf (Heimlichkeit) aus, während du komplett verschleiert bist oder dich hinter Dreivierteldeckung oder vollständiger Deckung und außerhalb der Sichtlinie aller Gegner befindest. Bei einem Erfolg bist du unsichtbar, solange du versteckt bist, und dein Ergebnis ist der SG, um dich aufzuspüren."
+          },
+          "entry": "dnd-2024:rule:hide",
+          "general": true
+        },
+        {
+          "id": "influence",
+          "label": { "en": "Influence", "de": "Beeinflussen" },
+          "group": "action",
+          "description": {
+            "en": "Urge a monster to do something. If it is hesitant, make a Charisma check (Deception, Intimidation, Performance, or Persuasion) or a Wisdom (Animal Handling) check against DC 15 or the monster’s Intelligence score, whichever is higher.",
+            "de": "Dränge ein Monster zu etwas. Ist es zögerlich, führst du einen Charismawurf (Auftreten, Einschüchtern, Täuschen oder Überzeugen) oder einen Weisheitswurf (Mit Tieren umgehen) gegen SG 15 oder den Intelligenzwert des Monsters aus, je nachdem, welcher Wert höher ist."
+          },
+          "entry": "dnd-2024:rule:influence",
+          "general": true
+        },
+        {
+          "id": "magic",
+          "label": { "en": "Magic", "de": "Magie" },
+          "group": "action",
+          "description": {
+            "en": "Cast a spell with a casting time of an action, or use a feature or magic item that requires a Magic action.",
+            "de": "Wirke einen Zauber mit dem Zeitaufwand von einer Aktion, oder verwende ein Merkmal oder einen magischen Gegenstand, für den eine magische Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:magic",
+          "general": true
+        },
+        {
+          "id": "opportunity-attacks-opportunity-attack",
+          "label": { "en": "Opportunity Attack", "de": "Gelegenheitsangriff" },
+          "group": "reaction",
+          "description": {
+            "en": "When a creature that you can see leaves your reach, make one melee attack against it with a weapon or an Unarmed Strike, right before it leaves.",
+            "de": "Wenn eine Kreatur, die du sehen kannst, deine Reichweite verlässt, führst du unmittelbar davor einen Nahkampfangriff mit einer Waffe oder einen waffenlosen Angriff gegen sie aus."
+          },
+          "entry": "dnd-2024:rule:opportunity-attacks",
+          "general": true
+        },
+        {
+          "id": "ready",
+          "label": { "en": "Ready", "de": "Vorbereiten" },
+          "group": "action",
+          "description": {
+            "en": "Choose a trigger you can perceive and an action or a move up to your Speed. When the trigger occurs before the start of your next turn, you can take your Reaction to do it. A readied spell requires Concentration.",
+            "de": "Wähle einen wahrnehmbaren Auslöser und eine Aktion oder eine Bewegung bis zu deiner Bewegungsrate. Tritt der Auslöser vor Beginn deines nächsten Zugs ein, kannst du dies mit deiner Reaktion ausführen. Ein vorbereiteter Zauber erfordert Konzentration."
+          },
+          "entry": "dnd-2024:rule:ready",
+          "general": true
+        },
+        {
+          "id": "search",
+          "label": { "en": "Search", "de": "Suchen" },
+          "group": "action",
+          "description": {
+            "en": "Make a Wisdom check to discern something that isn’t obvious: Insight for a state of mind, Medicine for an ailment, Perception for something concealed, Survival for tracks or food.",
+            "de": "Führe einen Weisheitswurf aus, um etwas zu bemerken, was nicht offenkundig ist: Motiv erkennen für den Geisteszustand, Heilkunde für Krankheiten, Wahrnehmung für Verborgenes, Überlebenskunst für Spuren oder Nahrung."
+          },
+          "entry": "dnd-2024:rule:search",
+          "general": true
+        },
+        {
+          "id": "study",
+          "label": { "en": "Study", "de": "Studieren" },
+          "group": "action",
+          "description": {
+            "en": "Make an Intelligence check (Arcana, History, Investigation, Nature, or Religion) to recall or find an important piece of information in your memory, a book, a clue, or another source.",
+            "de": "Führe einen Intelligenzwurf (Arkane Kunde, Geschichte, Nachforschungen, Naturkunde oder Religion) aus, um aus deiner Erinnerung, einem Buch, einem Hinweis oder einer anderen Quelle eine wichtige Information zu gewinnen."
+          },
+          "entry": "dnd-2024:rule:study",
+          "general": true
+        },
+        {
+          "id": "utilize",
+          "label": { "en": "Utilize", "de": "Verwenden" },
+          "group": "action",
+          "description": {
+            "en": "Use an object that requires an action for its use.",
+            "de": "Verwende einen Gegenstand, für dessen Verwendung eine Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:utilize",
+          "general": true
+        }
+      ],
+      "entries": [
+        { "id": "dnd-2024:language:common" },
+        { "id": "dnd-2024:class:warlock" },
+        { "id": "dnd-2024:background:acolyte" },
+        { "id": "dnd-2024:species:dwarf" },
+        { "id": "dnd-2024:language:orc" },
+        { "id": "dnd-2024:language:draconic" },
+        { "id": "dnd-2024:proficiency:save-wis", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:save-cha", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:simple-weapons", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:light-armor", "roles": ["proficiency"] },
+        { "id": "dnd-2024:skill:deception", "roles": ["proficiency"] },
+        { "id": "dnd-2024:skill:intimidation", "roles": ["proficiency"] },
+        { "id": "dnd-2024:spell:eldritch-blast", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:prestidigitation", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:hex", "roles": ["prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:bane", "roles": ["prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:charm-person", "roles": ["prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:subclass:fiend-patron" },
+        { "id": "dnd-2024:spell:comprehend-languages", "roles": ["prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:chill-touch", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:misty-step", "roles": ["prepared"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:spell:mirror-image", "roles": ["prepared"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:spell:counterspell", "roles": ["prepared"], "level": 3, "group": "spell-level-3" },
+        { "id": "dnd-2024:spell:fly", "roles": ["prepared"], "level": 3, "group": "spell-level-3" },
+        { "id": "dnd-2024:spell:dimension-door", "roles": ["prepared"], "level": 4, "group": "spell-level-4" },
+        { "id": "dnd-2024:spell:hold-monster", "roles": ["prepared"], "level": 5, "group": "spell-level-5" },
+        { "id": "dnd-2024:spell:mage-hand", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:scrying", "roles": ["prepared"], "level": 5, "group": "spell-level-5" },
+        { "id": "dnd-2024:skill:insight", "roles": ["proficiency"] },
+        { "id": "dnd-2024:skill:religion", "roles": ["proficiency"] },
+        { "id": "dnd-2024:tool:calligraphers-supplies", "roles": ["proficiency"] },
+        {
+          "id": "dnd-2024:spell:contact-other-plane",
+          "roles": ["always-prepared"],
+          "level": 5,
+          "group": "spell-level-5"
+        },
+        { "id": "dnd-2024:spell:circle-of-death", "roles": ["arcanum"], "level": 6, "group": "spell-level-6" },
+        { "id": "dnd-2024:spell:guidance", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:light", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:message", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:detect-magic", "roles": ["always-prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:identify", "roles": ["always-prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:false-life", "roles": ["at-will"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:burning-hands", "roles": ["always-prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:command", "roles": ["always-prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:scorching-ray", "roles": ["always-prepared"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:spell:suggestion", "roles": ["always-prepared"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:spell:fireball", "roles": ["always-prepared"], "level": 3, "group": "spell-level-3" },
+        { "id": "dnd-2024:spell:stinking-cloud", "roles": ["always-prepared"], "level": 3, "group": "spell-level-3" },
+        { "id": "dnd-2024:spell:fire-shield", "roles": ["always-prepared"], "level": 4, "group": "spell-level-4" },
+        { "id": "dnd-2024:spell:wall-of-fire", "roles": ["always-prepared"], "level": 4, "group": "spell-level-4" },
+        { "id": "dnd-2024:spell:geas", "roles": ["always-prepared"], "level": 5, "group": "spell-level-5" },
+        { "id": "dnd-2024:spell:insect-plague", "roles": ["always-prepared"], "level": 5, "group": "spell-level-5" },
+        { "id": "dnd-2024:spell:disguise-self", "roles": ["at-will"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:silent-image", "roles": ["at-will"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:jump", "roles": ["at-will"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:sacred-flame", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:spare-the-dying", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:sanctuary", "roles": ["always-prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:feature:warlock-eldritch-invocations", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:warlock-pact-magic", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:warlock-pact-of-the-tome", "group": "class-warlock" },
+        { "id": "dnd-2024:feat:magic-initiate-cleric", "group": "feats" },
+        { "id": "dnd-2024:feature:dwarf-darkvision", "roles": ["species-trait"], "group": "species-dwarf" },
+        { "id": "dnd-2024:feature:dwarf-dwarven-resilience", "roles": ["species-trait"], "group": "species-dwarf" },
+        { "id": "dnd-2024:feature:dwarf-dwarven-toughness", "roles": ["species-trait"], "group": "species-dwarf" },
+        { "id": "dnd-2024:feature:dwarf-stonecunning", "roles": ["species-trait"], "group": "species-dwarf" },
+        { "id": "dnd-2024:feature:warlock-magical-cunning", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:warlock-devils-sight", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:warlock-fiendish-vigor", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:fiend-patron-dark-ones-blessing", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:fiend-patron-fiend-spells", "group": "class-warlock" },
+        { "id": "dnd-2024:feat:ability-score-improvement", "group": "feats" },
+        { "id": "dnd-2024:feature:warlock-eldritch-mind", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:warlock-mask-of-many-faces", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:fiend-patron-dark-ones-own-luck", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:warlock-misty-visions", "group": "class-warlock" },
+        { "id": "dnd-2024:feat:alert", "group": "feats" },
+        { "id": "dnd-2024:feature:warlock-contact-patron", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:warlock-otherworldly-leap", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:fiend-patron-fiendish-resilience", "group": "class-warlock" },
+        { "id": "dnd-2024:feature:warlock-mystic-arcanum", "group": "class-warlock" }
+      ],
+      "groups": [
+        { "id": "class-warlock", "label": { "en": "Class: Warlock", "de": "Klasse: Hexenmeister" } },
+        { "id": "species-dwarf", "label": { "en": "Species: Dwarf", "de": "Spezies: Zwerg" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } },
+        { "id": "spell-level-0", "label": { "en": "Cantrips", "de": "Zaubertricks" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" } },
+        { "id": "spell-level-2", "label": { "en": "Level 2", "de": "2. Grad" } },
+        { "id": "spell-level-3", "label": { "en": "Level 3", "de": "3. Grad" } },
+        { "id": "spell-level-4", "label": { "en": "Level 4", "de": "4. Grad" } },
+        { "id": "spell-level-5", "label": { "en": "Level 5", "de": "5. Grad" }, "resources": ["pactSlots"] },
+        { "id": "spell-level-6", "label": { "en": "Level 6", "de": "6. Grad" } }
+      ],
+      "inventory": {
+        "armor-leather": { "entry": "dnd-2024:armor:leather", "quantity": 1, "equipped": true, "slot": "armor" },
+        "weapon-sickle": { "entry": "dnd-2024:weapon:sickle", "quantity": 1, "equipped": true },
+        "weapon-dagger": { "entry": "dnd-2024:weapon:dagger", "quantity": 2, "equipped": true },
+        "item-arcane-focus-orb": { "entry": "dnd-2024:item:arcane-focus-orb", "quantity": 1 },
+        "item-book-occult-lore": { "entry": "dnd-2024:item:book-occult-lore", "quantity": 1 },
+        "item-scholars-pack": { "entry": "dnd-2024:item:scholars-pack", "quantity": 1 }
+      }
+    }
+  },
+  {
+    "name": "a wizard of level 5 casts with intelligence and has slots up to level 3",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "dnd-2024",
+      "level": 5,
+      "values": { "str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10 },
+      "choices": {
+        "dnd-2024:class:wizard#subclass": { "entries": ["dnd-2024:subclass:evoker"] },
+        "dnd-2024:class:wizard#feat-4": { "entries": ["dnd-2024:feat:ability-score-improvement"] },
+        "dnd-2024:feat:ability-score-improvement#abilities": { "assign": { "int": 1, "con": 1 } },
+        "dnd-2024:background:acolyte#ability-scores": { "assign": { "int": 2, "wis": 1 } },
+        "dnd-2024:feat:magic-initiate-cleric#cantrips": {
+          "entries": ["dnd-2024:spell:sacred-flame", "dnd-2024:spell:guidance"]
+        },
+        "dnd-2024:feat:magic-initiate-cleric#level-1-spell": { "entries": ["dnd-2024:spell:bless"] },
+        "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": { "options": ["wis"] },
+        "dnd-2024:species:elf#lineage": { "options": ["high-elf"] },
+        "dnd-2024:species:elf#spellcasting-ability": { "options": ["cha"] },
+        "create#ability-method": { "options": ["standard-array"] },
+        "create#standard-array": { "assign": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 } },
+        "dnd-2024:class:wizard#skills": { "entries": ["dnd-2024:skill:arcana", "dnd-2024:skill:history"] },
+        "dnd-2024:species:elf#keen-senses": { "entries": ["dnd-2024:skill:perception"] },
+        "create#languages": { "entries": ["dnd-2024:language:elvish", "dnd-2024:language:draconic"] },
+        "dnd-2024:feature:wizard-scholar#scholar": { "entries": ["dnd-2024:skill:arcana"] },
+        "dnd-2024:class:wizard#equipment": { "options": ["a"] },
+        "dnd-2024:background:acolyte#equipment": { "options": ["b"] },
+        "dnd-2024:class:wizard#cantrips-1": {
+          "entries": ["dnd-2024:spell:fire-bolt", "dnd-2024:spell:light", "dnd-2024:spell:mage-hand"]
+        },
+        "dnd-2024:class:wizard#cantrips-4": { "entries": ["dnd-2024:spell:message"] },
+        "dnd-2024:class:wizard#spellbook-1": {
+          "entries": [
+            "dnd-2024:spell:magic-missile",
+            "dnd-2024:spell:mage-armor",
+            "dnd-2024:spell:shield",
+            "dnd-2024:spell:sleep",
+            "dnd-2024:spell:thunderwave",
+            "dnd-2024:spell:identify"
+          ]
+        },
+        "dnd-2024:class:wizard#spellbook-2": {
+          "entries": ["dnd-2024:spell:feather-fall", "dnd-2024:spell:burning-hands"]
+        },
+        "dnd-2024:class:wizard#spellbook-3": {
+          "entries": ["dnd-2024:spell:scorching-ray", "dnd-2024:spell:invisibility"]
+        },
+        "dnd-2024:class:wizard#spellbook-4": { "entries": ["dnd-2024:spell:hold-person", "dnd-2024:spell:web"] },
+        "dnd-2024:class:wizard#spellbook-5": { "entries": ["dnd-2024:spell:fireball", "dnd-2024:spell:counterspell"] },
+        "dnd-2024:class:wizard#prepared-spells-1": {
+          "entries": [
+            "dnd-2024:spell:magic-missile",
+            "dnd-2024:spell:mage-armor",
+            "dnd-2024:spell:shield",
+            "dnd-2024:spell:sleep"
+          ]
+        },
+        "dnd-2024:class:wizard#prepared-spells-2": { "entries": ["dnd-2024:spell:feather-fall"] },
+        "dnd-2024:class:wizard#prepared-spells-3": { "entries": ["dnd-2024:spell:scorching-ray"] },
+        "dnd-2024:class:wizard#prepared-spells-4": { "entries": ["dnd-2024:spell:web"] },
+        "dnd-2024:class:wizard#prepared-spells-5": {
+          "entries": ["dnd-2024:spell:fireball", "dnd-2024:spell:counterspell"]
+        },
+        "dnd-2024:species:elf#high-elf-cantrip": { "entries": ["dnd-2024:spell:ray-of-frost"] },
+        "dnd-2024:feature:evoker-evocation-savant#savant-spells": {
+          "entries": ["dnd-2024:spell:shatter", "dnd-2024:spell:chromatic-orb"]
+        },
+        "dnd-2024:feature:evoker-evocation-savant#savant-spells-5": { "entries": ["dnd-2024:spell:lightning-bolt"] }
+      },
+      "entries": [
+        { "id": "dnd-2024:class:wizard" },
+        { "id": "dnd-2024:background:acolyte" },
+        { "id": "dnd-2024:species:elf" }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 8,
+        "strModifier": -1,
+        "dex": 14,
+        "dexModifier": 2,
+        "con": 14,
+        "conModifier": 2,
+        "int": 18,
+        "intModifier": 4,
+        "wis": 13,
+        "wisModifier": 1,
+        "cha": 10,
+        "chaModifier": 0,
+        "proficiencyBonus": 3,
+        "armorClass": 12,
+        "initiative": 2,
+        "save.str": -1,
+        "save.dex": 2,
+        "save.con": 2,
+        "save.int": 7,
+        "save.wis": 4,
+        "save.cha": 0,
+        "skill.acrobatics": 2,
+        "skill.animalHandling": 1,
+        "skill.arcana": 10,
+        "skill.athletics": -1,
+        "skill.deception": 0,
+        "skill.history": 7,
+        "skill.insight": 4,
+        "skill.intimidation": 0,
+        "skill.investigation": 4,
+        "skill.medicine": 1,
+        "skill.nature": 4,
+        "skill.perception": 4,
+        "skill.performance": 0,
+        "skill.persuasion": 0,
+        "skill.religion": 7,
+        "skill.sleightOfHand": 2,
+        "skill.stealth": 2,
+        "skill.survival": 1,
+        "spellcastingModifier": 4,
+        "spellSaveDc": 15,
+        "spellAttack": 7,
+        "cantripsKnown": 4,
+        "preparedSpells": 9,
+        "spellSlots.level1": 4,
+        "spellSlots.level2": 3,
+        "spellSlots.level3": 2,
+        "spellSlots.level4": 0,
+        "spellSlots.level5": 0,
+        "spellSlots.level6": 0,
+        "spellSlots.level7": 0,
+        "spellSlots.level8": 0,
+        "spellSlots.level9": 0,
+        "maxSpellLevel": 3,
+        "platinum": 0,
+        "gold": 55,
+        "electrum": 0,
+        "silver": 0,
+        "copper": 0,
+        "speed.walk": 30,
+        "senses.darkvision": 60,
+        "passive.perception": 14,
+        "passive.investigation": 14,
+        "passive.insight": 14,
+        "hitDie.sides": 6,
+        "experience.current": 6500,
+        "experience.next": 14000
+      },
+      "texts": {
+        "size": { "en": "Medium", "de": "Mittelgroß" },
+        "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "hitDice": { "en": "5d6", "de": "5W6" },
+        "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
+        "spellcastingModifier": { "en": "+4 (INT)", "de": "+4 (INT)" }
+      },
+      "resources": {
+        "attunement": { "max": 3 },
+        "hitPoints": { "max": 32, "recharge": "long-rest" },
+        "hitDice": { "max": 5, "recharge": "long-rest" },
+        "deathSaves.successes": { "max": 3, "recharge": "short-rest" },
+        "deathSaves.failures": { "max": 3, "recharge": "short-rest" },
+        "spellSlots.level1": { "max": 4, "recharge": "long-rest" },
+        "spellSlots.level2": { "max": 3, "recharge": "long-rest" },
+        "spellSlots.level3": { "max": 2, "recharge": "long-rest" },
+        "elvenLineage3": { "max": 1, "recharge": "long-rest" },
+        "elvenLineage5": { "max": 1, "recharge": "long-rest" },
+        "arcaneRecovery": { "max": 1, "recharge": "long-rest" },
+        "magicInitiateCleric": { "max": 1, "recharge": "long-rest" }
+      },
+      "actions": [
+        {
+          "id": "dagger",
+          "label": { "en": "Dagger", "de": "Dolch" },
+          "group": "action",
+          "rolls": ["dagger-attack"],
+          "entry": "dnd-2024:weapon:dagger",
+          "range": { "en": "5 ft. or 20/60 ft.", "de": "5 Fuß oder 20/60 Fuß" },
+          "properties": { "en": "Finesse, Light, Thrown", "de": "Finesse, Leicht, Wurfwaffe" }
+        },
+        {
+          "id": "unarmed-strike-strike",
+          "label": { "en": "Unarmed Strike", "de": "Waffenloser Angriff" },
+          "group": "action",
+          "range": { "en": "5 ft.", "de": "5 Fuß" },
+          "marks": [
+            {
+              "label": { "en": "Grapple", "de": "Packen" },
+              "description": {
+                "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice) or is Grappled. You need a free hand. The same DC applies to escape attempts.",
+                "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder es wird gepackt. Du brauchst eine freie Hand. Der SG gilt auch für Befreiungsversuche."
+              }
+            },
+            {
+              "label": { "en": "Shove", "de": "Stoßen" },
+              "description": {
+                "en": "Instead of damage: a target within 5 ft., at most one size larger than you, makes a Strength or Dexterity saving throw (its choice), or you push it 5 ft. away or knock it Prone.",
+                "de": "Anstelle von Schaden: Ein Ziel im Abstand von bis zu 5 Fuß, das höchstens eine Kategorie größer ist als du, muss einen Stärke- oder Geschicklichkeitsrettungswurf (nach seiner Wahl) bestehen, oder du stößt es 5 Fuß weit weg oder stößt es um, sodass es liegt."
+              }
+            }
+          ],
+          "description": {
+            "en": "Melee attack with your body against a target within 5 ft. On a hit, it deals Bludgeoning damage equal to 1 plus your Strength modifier.",
+            "de": "Nahkampfangriff mit deinem Körper gegen ein Ziel im Abstand von bis zu 5 Fuß. Bei einem Treffer bewirkt er Wuchtschaden in Höhe von 1 plus deinem Stärkemodifikator."
+          },
+          "rolls": ["unarmed-strike", "unarmed-strike-save"],
+          "entry": "dnd-2024:rule:unarmed-strike"
+        },
+        {
+          "id": "elf-detect-magic",
+          "label": { "en": "Detect Magic", "de": "Magie entdecken" },
+          "group": "action",
+          "description": {
+            "en": "Cast Detect Magic without expending a spell slot.",
+            "de": "Wirke Magie entdecken, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "elvenLineage3",
+          "entry": "dnd-2024:feature:elf-elven-lineage"
+        },
+        {
+          "id": "elf-misty-step",
+          "label": { "en": "Misty Step", "de": "Nebelschritt" },
+          "group": "bonus-action",
+          "description": {
+            "en": "Cast Misty Step without expending a spell slot.",
+            "de": "Wirke Nebelschritt, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "elvenLineage5",
+          "entry": "dnd-2024:feature:elf-elven-lineage"
+        },
+        {
+          "id": "wizard-arcane-recovery-arcane-recovery",
+          "label": { "en": "Arcane Recovery", "de": "Arkane Erholung" },
+          "description": {
+            "en": "When you finish a Short Rest, recover expended spell slots with a combined level of at most half your Wizard level (round up), none of them level 6 or higher.",
+            "de": "Nach einer kurzen Rast erhältst du verbrauchte Zauberplätze zurück, deren Grade zusammen höchstens die Hälfte deiner Magierstufe ergeben (aufgerundet), keiner davon vom 6. Grad oder höher."
+          },
+          "resource": "arcaneRecovery",
+          "entry": "dnd-2024:feature:wizard-arcane-recovery"
+        },
+        {
+          "id": "magic-initiate-cleric-level-1-spell",
+          "label": { "en": "Magic Initiate (Cleric)", "de": "Eingeweihter der Magie (Kleriker)" },
+          "description": {
+            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
+            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+          },
+          "resource": "magicInitiateCleric",
+          "entry": "dnd-2024:feat:magic-initiate-cleric"
+        },
+        {
+          "id": "fire-bolt",
+          "label": { "en": "Fire Bolt", "de": "Feuerpfeil" },
+          "group": "action",
+          "rolls": ["fire-bolt-attack"],
+          "entry": "dnd-2024:spell:fire-bolt",
+          "range": { "en": "120 ft.", "de": "120 Fuß" }
+        },
+        {
+          "id": "thunderwave",
+          "label": { "en": "Thunderwave", "de": "Donnerwoge" },
+          "group": "action",
+          "rolls": ["thunderwave-save", "thunderwave-thunder"],
+          "entry": "dnd-2024:spell:thunderwave",
+          "range": { "en": "Self", "de": "Selbst" }
+        },
+        {
+          "id": "burning-hands",
+          "label": { "en": "Burning Hands", "de": "Brennende Hände" },
+          "group": "action",
+          "rolls": ["burning-hands-save", "burning-hands-fire"],
+          "entry": "dnd-2024:spell:burning-hands",
+          "range": { "en": "Self", "de": "Selbst" }
+        },
+        {
+          "id": "scorching-ray",
+          "label": { "en": "Scorching Ray", "de": "Sengender Strahl" },
+          "group": "action",
+          "rolls": ["scorching-ray-attack"],
+          "entry": "dnd-2024:spell:scorching-ray",
+          "range": { "en": "120 ft.", "de": "120 Fuß" }
+        },
+        {
+          "id": "web",
+          "label": { "en": "Web", "de": "Spinnennetz" },
+          "group": "action",
+          "rolls": ["web-save", "web-fire"],
+          "entry": "dnd-2024:spell:web",
+          "range": { "en": "60 ft.", "de": "60 Fuß" }
+        },
+        {
+          "id": "fireball",
+          "label": { "en": "Fireball", "de": "Feuerball" },
+          "group": "action",
+          "rolls": ["fireball-save", "fireball-fire"],
+          "entry": "dnd-2024:spell:fireball",
+          "range": { "en": "150 ft.", "de": "150 Fuß" }
+        },
+        {
+          "id": "ray-of-frost",
+          "label": { "en": "Ray of Frost", "de": "Kältestrahl" },
+          "group": "action",
+          "rolls": ["ray-of-frost-attack"],
+          "entry": "dnd-2024:spell:ray-of-frost",
+          "range": { "en": "60 ft.", "de": "60 Fuß" }
+        },
+        {
+          "id": "sacred-flame",
+          "label": { "en": "Sacred Flame", "de": "Heilige Flamme" },
+          "group": "action",
+          "rolls": ["sacred-flame-save", "sacred-flame-radiant"],
+          "entry": "dnd-2024:spell:sacred-flame",
+          "range": { "en": "60 ft.", "de": "60 Fuß" }
+        },
+        {
+          "id": "shatter",
+          "label": { "en": "Shatter", "de": "Zerbersten" },
+          "group": "action",
+          "rolls": ["shatter-save", "shatter-thunder"],
+          "entry": "dnd-2024:spell:shatter",
+          "range": { "en": "60 ft.", "de": "60 Fuß" }
+        },
+        {
+          "id": "chromatic-orb",
+          "label": { "en": "Chromatic Orb", "de": "Chromatische Kugel" },
+          "group": "action",
+          "rolls": ["chromatic-orb-attack"],
+          "entry": "dnd-2024:spell:chromatic-orb",
+          "range": { "en": "90 ft.", "de": "90 Fuß" }
+        },
+        {
+          "id": "lightning-bolt",
+          "label": { "en": "Lightning Bolt", "de": "Blitz" },
+          "group": "action",
+          "rolls": ["lightning-bolt-save", "lightning-bolt-lightning"],
+          "entry": "dnd-2024:spell:lightning-bolt",
+          "range": { "en": "Self", "de": "Selbst" }
+        },
+        {
+          "id": "attack",
+          "label": { "en": "Attack", "de": "Angriff" },
+          "group": "action",
+          "description": {
+            "en": "Make one attack roll with a weapon or an Unarmed Strike. With each attack, you can equip or unequip one weapon.",
+            "de": "Führe einen Angriffswurf mit einer Waffe oder einem waffenlosen Angriff aus. Bei jedem Angriff kannst du eine Waffe an- oder ablegen."
+          },
+          "entry": "dnd-2024:rule:attack",
+          "general": true
+        },
+        {
+          "id": "attack-light-attack",
+          "label": { "en": "Extra Attack (Light)", "de": "Zusätzlicher Angriff (Leicht)" },
+          "group": "bonus-action",
+          "description": {
+            "en": "After you attack with a Light weapon as part of the Attack action, make one extra attack later on the same turn with a different Light weapon. Its damage doesn’t include your ability modifier unless that modifier is negative.",
+            "de": "Nachdem du bei der Angriffsaktion mit einer leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit einer anderen leichten Waffe aus. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
+          },
+          "entry": "dnd-2024:rule:attack",
+          "general": true
+        },
+        {
+          "id": "dash",
+          "label": { "en": "Dash", "de": "Spurt" },
+          "group": "action",
+          "description": {
+            "en": "You gain extra movement for this turn equal to your Speed.",
+            "de": "Du erhältst für diesen Zug zusätzliche Bewegung in Höhe deiner Bewegungsrate."
+          },
+          "entry": "dnd-2024:rule:dash",
+          "general": true
+        },
+        {
+          "id": "disengage",
+          "label": { "en": "Disengage", "de": "Rückzug" },
+          "group": "action",
+          "description": {
+            "en": "Your movement doesn’t provoke Opportunity Attacks for the rest of this turn.",
+            "de": "Deine Bewegung provoziert in diesem Zug keine Gelegenheitsangriffe."
+          },
+          "entry": "dnd-2024:rule:disengage",
+          "general": true
+        },
+        {
+          "id": "dodge",
+          "label": { "en": "Dodge", "de": "Ausweichen" },
+          "group": "action",
+          "description": {
+            "en": "Until the start of your next turn, attack rolls against you have Disadvantage if you can see the attacker, and you make Dexterity saving throws with Advantage. You lose this if you are Incapacitated or your Speed is 0.",
+            "de": "Bis zum Beginn deines nächsten Zugs sind Angriffswürfe gegen dich im Nachteil, sofern du den Angreifer sehen kannst, und du bist bei Geschicklichkeitsrettungswürfen im Vorteil. Dies endet, wenn du kampfunfähig bist oder deine Bewegungsrate 0 beträgt."
+          },
+          "entry": "dnd-2024:rule:dodge",
+          "general": true
+        },
+        {
+          "id": "help",
+          "label": { "en": "Help", "de": "Helfen" },
+          "group": "action",
+          "description": {
+            "en": "Give an ally Advantage on the next ability check with a skill or tool in which you are proficient, or give an ally Advantage on the next attack roll against an enemy within 5 ft. of you. Both end at the start of your next turn.",
+            "de": "Ein Verbündeter ist beim nächsten Attributswurf mit einer Fertigkeit oder einem Werkzeug im Vorteil, in der oder mit dem du geübt bist, oder der nächste Angriffswurf eines Verbündeten gegen einen Gegner im Abstand von bis zu 5 Fuß von dir ist im Vorteil. Beides gilt bis zum Beginn deines nächsten Zugs."
+          },
+          "entry": "dnd-2024:rule:help",
+          "general": true
+        },
+        {
+          "id": "hide",
+          "label": { "en": "Hide", "de": "Verstecken" },
+          "group": "action",
+          "description": {
+            "en": "Make a DC 15 Dexterity (Stealth) check while you are Heavily Obscured or behind Three-Quarters or Total Cover and out of every enemy’s line of sight. On a success, you are Invisible while hidden, and your total is the DC to find you.",
+            "de": "Führe einen SG-15-Geschicklichkeitswurf (Heimlichkeit) aus, während du komplett verschleiert bist oder dich hinter Dreivierteldeckung oder vollständiger Deckung und außerhalb der Sichtlinie aller Gegner befindest. Bei einem Erfolg bist du unsichtbar, solange du versteckt bist, und dein Ergebnis ist der SG, um dich aufzuspüren."
+          },
+          "entry": "dnd-2024:rule:hide",
+          "general": true
+        },
+        {
+          "id": "influence",
+          "label": { "en": "Influence", "de": "Beeinflussen" },
+          "group": "action",
+          "description": {
+            "en": "Urge a monster to do something. If it is hesitant, make a Charisma check (Deception, Intimidation, Performance, or Persuasion) or a Wisdom (Animal Handling) check against DC 15 or the monster’s Intelligence score, whichever is higher.",
+            "de": "Dränge ein Monster zu etwas. Ist es zögerlich, führst du einen Charismawurf (Auftreten, Einschüchtern, Täuschen oder Überzeugen) oder einen Weisheitswurf (Mit Tieren umgehen) gegen SG 15 oder den Intelligenzwert des Monsters aus, je nachdem, welcher Wert höher ist."
+          },
+          "entry": "dnd-2024:rule:influence",
+          "general": true
+        },
+        {
+          "id": "magic",
+          "label": { "en": "Magic", "de": "Magie" },
+          "group": "action",
+          "description": {
+            "en": "Cast a spell with a casting time of an action, or use a feature or magic item that requires a Magic action.",
+            "de": "Wirke einen Zauber mit dem Zeitaufwand von einer Aktion, oder verwende ein Merkmal oder einen magischen Gegenstand, für den eine magische Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:magic",
+          "general": true
+        },
+        {
+          "id": "opportunity-attacks-opportunity-attack",
+          "label": { "en": "Opportunity Attack", "de": "Gelegenheitsangriff" },
+          "group": "reaction",
+          "description": {
+            "en": "When a creature that you can see leaves your reach, make one melee attack against it with a weapon or an Unarmed Strike, right before it leaves.",
+            "de": "Wenn eine Kreatur, die du sehen kannst, deine Reichweite verlässt, führst du unmittelbar davor einen Nahkampfangriff mit einer Waffe oder einen waffenlosen Angriff gegen sie aus."
+          },
+          "entry": "dnd-2024:rule:opportunity-attacks",
+          "general": true
+        },
+        {
+          "id": "ready",
+          "label": { "en": "Ready", "de": "Vorbereiten" },
+          "group": "action",
+          "description": {
+            "en": "Choose a trigger you can perceive and an action or a move up to your Speed. When the trigger occurs before the start of your next turn, you can take your Reaction to do it. A readied spell requires Concentration.",
+            "de": "Wähle einen wahrnehmbaren Auslöser und eine Aktion oder eine Bewegung bis zu deiner Bewegungsrate. Tritt der Auslöser vor Beginn deines nächsten Zugs ein, kannst du dies mit deiner Reaktion ausführen. Ein vorbereiteter Zauber erfordert Konzentration."
+          },
+          "entry": "dnd-2024:rule:ready",
+          "general": true
+        },
+        {
+          "id": "search",
+          "label": { "en": "Search", "de": "Suchen" },
+          "group": "action",
+          "description": {
+            "en": "Make a Wisdom check to discern something that isn’t obvious: Insight for a state of mind, Medicine for an ailment, Perception for something concealed, Survival for tracks or food.",
+            "de": "Führe einen Weisheitswurf aus, um etwas zu bemerken, was nicht offenkundig ist: Motiv erkennen für den Geisteszustand, Heilkunde für Krankheiten, Wahrnehmung für Verborgenes, Überlebenskunst für Spuren oder Nahrung."
+          },
+          "entry": "dnd-2024:rule:search",
+          "general": true
+        },
+        {
+          "id": "study",
+          "label": { "en": "Study", "de": "Studieren" },
+          "group": "action",
+          "description": {
+            "en": "Make an Intelligence check (Arcana, History, Investigation, Nature, or Religion) to recall or find an important piece of information in your memory, a book, a clue, or another source.",
+            "de": "Führe einen Intelligenzwurf (Arkane Kunde, Geschichte, Nachforschungen, Naturkunde oder Religion) aus, um aus deiner Erinnerung, einem Buch, einem Hinweis oder einer anderen Quelle eine wichtige Information zu gewinnen."
+          },
+          "entry": "dnd-2024:rule:study",
+          "general": true
+        },
+        {
+          "id": "utilize",
+          "label": { "en": "Utilize", "de": "Verwenden" },
+          "group": "action",
+          "description": {
+            "en": "Use an object that requires an action for its use.",
+            "de": "Verwende einen Gegenstand, für dessen Verwendung eine Aktion erforderlich ist."
+          },
+          "entry": "dnd-2024:rule:utilize",
+          "general": true
+        }
+      ],
+      "entries": [
+        { "id": "dnd-2024:language:common" },
+        { "id": "dnd-2024:class:wizard" },
+        { "id": "dnd-2024:background:acolyte" },
+        { "id": "dnd-2024:species:elf" },
+        { "id": "dnd-2024:language:elvish" },
+        { "id": "dnd-2024:language:draconic" },
+        { "id": "dnd-2024:proficiency:save-int", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:save-wis", "roles": ["proficiency"] },
+        { "id": "dnd-2024:proficiency:simple-weapons", "roles": ["proficiency"] },
+        { "id": "dnd-2024:skill:arcana", "roles": ["proficiency", "expertise"] },
+        { "id": "dnd-2024:skill:history", "roles": ["proficiency"] },
+        { "id": "dnd-2024:spell:fire-bolt", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:light", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:mage-hand", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        {
+          "id": "dnd-2024:spell:magic-missile",
+          "roles": ["spellbook", "prepared"],
+          "level": 1,
+          "group": "spell-level-1"
+        },
+        { "id": "dnd-2024:spell:mage-armor", "roles": ["spellbook", "prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:shield", "roles": ["spellbook", "prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:sleep", "roles": ["spellbook", "prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:thunderwave", "roles": ["spellbook"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:identify", "roles": ["spellbook"], "level": 1, "group": "spell-level-1" },
+        {
+          "id": "dnd-2024:spell:feather-fall",
+          "roles": ["spellbook", "prepared"],
+          "level": 1,
+          "group": "spell-level-1"
+        },
+        { "id": "dnd-2024:spell:burning-hands", "roles": ["spellbook"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:subclass:evoker" },
+        {
+          "id": "dnd-2024:spell:scorching-ray",
+          "roles": ["spellbook", "prepared"],
+          "level": 2,
+          "group": "spell-level-2"
+        },
+        { "id": "dnd-2024:spell:invisibility", "roles": ["spellbook"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:spell:message", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:hold-person", "roles": ["spellbook"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:spell:web", "roles": ["spellbook", "prepared"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:spell:fireball", "roles": ["spellbook", "prepared"], "level": 3, "group": "spell-level-3" },
+        {
+          "id": "dnd-2024:spell:counterspell",
+          "roles": ["spellbook", "prepared"],
+          "level": 3,
+          "group": "spell-level-3"
+        },
+        { "id": "dnd-2024:skill:insight", "roles": ["proficiency"] },
+        { "id": "dnd-2024:skill:religion", "roles": ["proficiency"] },
+        { "id": "dnd-2024:tool:calligraphers-supplies", "roles": ["proficiency"] },
+        { "id": "dnd-2024:spell:detect-magic", "roles": ["from-species", "always-prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:misty-step", "roles": ["from-species", "always-prepared"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:skill:perception", "roles": ["proficiency"] },
+        { "id": "dnd-2024:spell:ray-of-frost", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:sacred-flame", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:guidance", "roles": ["cantrip"], "level": 0, "group": "spell-level-0" },
+        { "id": "dnd-2024:spell:bless", "roles": ["always-prepared"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:shatter", "roles": ["spellbook"], "level": 2, "group": "spell-level-2" },
+        { "id": "dnd-2024:spell:chromatic-orb", "roles": ["spellbook"], "level": 1, "group": "spell-level-1" },
+        { "id": "dnd-2024:spell:lightning-bolt", "roles": ["spellbook"], "level": 3, "group": "spell-level-3" },
+        { "id": "dnd-2024:feature:wizard-spellcasting", "group": "class-wizard" },
+        { "id": "dnd-2024:feature:wizard-ritual-adept", "group": "class-wizard" },
+        { "id": "dnd-2024:feature:wizard-arcane-recovery", "group": "class-wizard" },
+        { "id": "dnd-2024:feat:magic-initiate-cleric", "group": "feats" },
+        { "id": "dnd-2024:feature:elf-darkvision", "roles": ["species-trait"], "group": "species-elf" },
+        { "id": "dnd-2024:feature:elf-elven-lineage", "roles": ["species-trait"], "group": "species-elf" },
+        { "id": "dnd-2024:feature:elf-fey-ancestry", "roles": ["species-trait"], "group": "species-elf" },
+        { "id": "dnd-2024:feature:elf-keen-senses", "roles": ["species-trait"], "group": "species-elf" },
+        { "id": "dnd-2024:feature:elf-trance", "roles": ["species-trait"], "group": "species-elf" },
+        { "id": "dnd-2024:feature:wizard-scholar", "group": "class-wizard" },
+        { "id": "dnd-2024:feature:evoker-evocation-savant", "group": "class-wizard" },
+        { "id": "dnd-2024:feature:evoker-potent-cantrip", "group": "class-wizard" },
+        { "id": "dnd-2024:feat:ability-score-improvement", "group": "feats" },
+        { "id": "dnd-2024:feature:wizard-memorize-spell", "group": "class-wizard" }
+      ],
+      "groups": [
+        { "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } },
+        { "id": "species-elf", "label": { "en": "Species: Elf", "de": "Spezies: Elf" } },
+        { "id": "feats", "label": { "en": "Feats", "de": "Talente" } },
+        { "id": "spell-level-0", "label": { "en": "Cantrips", "de": "Zaubertricks" } },
+        { "id": "spell-level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "resources": ["spellSlots.level1"] },
+        { "id": "spell-level-2", "label": { "en": "Level 2", "de": "2. Grad" }, "resources": ["spellSlots.level2"] },
+        { "id": "spell-level-3", "label": { "en": "Level 3", "de": "3. Grad" }, "resources": ["spellSlots.level3"] }
+      ],
+      "inventory": {
+        "weapon-dagger": { "entry": "dnd-2024:weapon:dagger", "quantity": 2, "equipped": true },
+        "item-arcane-focus-quarterstaff": { "entry": "dnd-2024:item:arcane-focus-quarterstaff", "quantity": 1 },
+        "item-robe": { "entry": "dnd-2024:item:robe", "quantity": 1 },
+        "item-spellbook": { "entry": "dnd-2024:item:spellbook", "quantity": 1 },
+        "item-scholars-pack": { "entry": "dnd-2024:item:scholars-pack", "quantity": 1 }
       }
     }
   }

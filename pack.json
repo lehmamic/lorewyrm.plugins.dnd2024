@@ -677,59 +677,29 @@
         "layout": "grid",
         "fields": [
           {
-            "id": "spell-save-dc",
-            "widget": "number",
-            "bind": "values.spellSaveDc",
-            "hideEmpty": true,
-            "edit": "override"
+            "id": "spellcasting-modifier",
+            "widget": "stat",
+            "bind": "texts.spellcastingModifier",
+            "label": {
+              "en": "Spellcasting Modifier",
+              "de": "Zaubermodifikator"
+            },
+            "hideEmpty": true
           },
           {
             "id": "spell-attack",
             "widget": "number",
             "bind": "values.spellAttack",
+            "roll": "spell-attack",
             "hideEmpty": true,
             "edit": "override"
-          }
-        ]
-      },
-      {
-        "id": "spell-slots",
-        "tab": "spells",
-        "label": {
-          "en": "Spell Slots",
-          "de": "Zauberplätze"
-        },
-        "layout": "list",
-        "fields": [
-          {
-            "id": "spell-slots",
-            "widget": "resource-list",
-            "bind": "resources.spellSlots",
-            "label": {
-              "en": "Spell Slots",
-              "de": "Zauberplätze"
-            },
-            "hideEmpty": true
           },
           {
-            "id": "pact-slots",
-            "widget": "resource-list",
-            "bind": "resources.pactSlots",
-            "label": {
-              "en": "Pact Magic",
-              "de": "Paktmagie"
-            },
-            "hideEmpty": true
-          },
-          {
-            "id": "pact-slot-level",
-            "widget": "value-list",
-            "bind": "values.pactSlotLevel",
-            "label": {
-              "en": "Pact Magic",
-              "de": "Paktmagie"
-            },
-            "hideEmpty": true
+            "id": "spell-save-dc",
+            "widget": "number",
+            "bind": "values.spellSaveDc",
+            "hideEmpty": true,
+            "edit": "override"
           }
         ]
       },
@@ -751,6 +721,59 @@
               "de": "Zauber"
             },
             "exceptRoles": ["spellbook"],
+            "hideEmpty": true,
+            "table": true,
+            "roleLabels": {
+              "always-prepared": {
+                "en": "always prepared",
+                "de": "immer vorbereitet"
+              },
+              "arcanum": {
+                "en": "always prepared",
+                "de": "immer vorbereitet"
+              },
+              "from-species": {
+                "en": "Species",
+                "de": "Spezies"
+              },
+              "from-class": {
+                "en": "Class",
+                "de": "Klasse"
+              },
+              "from-subclass": {
+                "en": "Subclass",
+                "de": "Unterklasse"
+              },
+              "from-feat": {
+                "en": "Feat",
+                "de": "Talent"
+              },
+              "from-background": {
+                "en": "Background",
+                "de": "Hintergrund"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "spellbook",
+        "tab": "spells",
+        "label": {
+          "en": "Spellbook",
+          "de": "Zauberbuch"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "spellbook",
+            "widget": "entries",
+            "bind": "entries:spell",
+            "label": {
+              "en": "Spellbook",
+              "de": "Zauberbuch"
+            },
+            "roles": ["spellbook"],
             "hideEmpty": true,
             "groupLabels": {
               "0": {
@@ -795,17 +818,6 @@
               }
             },
             "facts": 3
-          },
-          {
-            "id": "spellbook",
-            "widget": "entries",
-            "bind": "entries:spell",
-            "label": {
-              "en": "Spellbook",
-              "de": "Zauberbuch"
-            },
-            "roles": ["spellbook"],
-            "hideEmpty": true
           }
         ]
       },
@@ -2998,56 +3010,56 @@
     },
     "spellSlots.level1": {
       "label": {
-        "en": "Level 1",
-        "de": "1. Grad"
+        "en": "Level 1 Slots",
+        "de": "Zauberplätze 1. Grad"
       }
     },
     "spellSlots.level2": {
       "label": {
-        "en": "Level 2",
-        "de": "2. Grad"
+        "en": "Level 2 Slots",
+        "de": "Zauberplätze 2. Grad"
       }
     },
     "spellSlots.level3": {
       "label": {
-        "en": "Level 3",
-        "de": "3. Grad"
+        "en": "Level 3 Slots",
+        "de": "Zauberplätze 3. Grad"
       }
     },
     "spellSlots.level4": {
       "label": {
-        "en": "Level 4",
-        "de": "4. Grad"
+        "en": "Level 4 Slots",
+        "de": "Zauberplätze 4. Grad"
       }
     },
     "spellSlots.level5": {
       "label": {
-        "en": "Level 5",
-        "de": "5. Grad"
+        "en": "Level 5 Slots",
+        "de": "Zauberplätze 5. Grad"
       }
     },
     "spellSlots.level6": {
       "label": {
-        "en": "Level 6",
-        "de": "6. Grad"
+        "en": "Level 6 Slots",
+        "de": "Zauberplätze 6. Grad"
       }
     },
     "spellSlots.level7": {
       "label": {
-        "en": "Level 7",
-        "de": "7. Grad"
+        "en": "Level 7 Slots",
+        "de": "Zauberplätze 7. Grad"
       }
     },
     "spellSlots.level8": {
       "label": {
-        "en": "Level 8",
-        "de": "8. Grad"
+        "en": "Level 8 Slots",
+        "de": "Zauberplätze 8. Grad"
       }
     },
     "spellSlots.level9": {
       "label": {
-        "en": "Level 9",
-        "de": "9. Grad"
+        "en": "Level 9 Slots",
+        "de": "Zauberplätze 9. Grad"
       }
     },
     "passive.perception": {
@@ -3773,8 +3785,8 @@
         { "id": "duration", "label": { "en": "Duration", "de": "Wirkungsdauer" }, "path": "duration" }
       ],
       "badges": [
-        { "id": "concentration", "label": { "en": "Concentration", "de": "Konzentration" }, "path": "concentration" },
-        { "id": "ritual", "label": { "en": "Ritual", "de": "Ritual" }, "path": "ritual" },
+        { "id": "concentration", "label": { "en": "Concentration", "de": "Konzentration" }, "path": "concentration", "entry": "dnd-2024:rule:concentration" },
+        { "id": "ritual", "label": { "en": "Ritual", "de": "Ritual" }, "path": "ritual", "entry": "dnd-2024:rule:ritual" },
         {
           "id": "material",
           "label": { "en": "Material component", "de": "Materialkomponente" },

@@ -1,0 +1,262 @@
+# The tab Spells
+
+A player sees the values of spellcasting on top, then one table per spell level with its slots, and changes after a rest the spell lists that the
+rules allow.
+
+## Sub-features
+
+- `spells-values` shows the spellcasting modifier with its ability, the spell attack that can be rolled, and the save DC, or none of them.
+- `spells-groups` puts every spell under its level, with the slots of that level and the pact slots of the Warlock.
+- `spells-row` gives each spell its facts, marks, origin words and rolls, with the own ability of a species or feat.
+- `spells-book` keeps the spellbook as a list of its own, by level.
+- `spells-pencils` offers one pencil per list at a rest, with its amounts, and refuses a wrong change.
+
+## How to get to it (user POV)
+
+- Sheet, tab `Spells`.
+- The pencil at a list, or the offer after a Short or Long Rest.
+
+## Driving it with verify.mjs
+
+Preconditions: launched. The step `spells` prints the values on top, the groups with their slots and rows, and the spellbook. The step `pencils` prints one
+line per list that has a pencil, with its picks and the rests after which it changes.
+
+- **A tiefling paladin of level 5.** Charisma 14 + 2 = 16 gives +3: attack +3 + 3 = 6, DC 8 + 6 = 14. The legacy casts with Intelligence 12: Fire Bolt has
+  +1 + 3 = 4 and Hellish Rebuke DC 12. Slots 4 and 2. A paladin replaces one spell after a Long Rest.
+
+```steps
+create 5
+goto class
+select "Paladin"
+choose "Weapon Mastery" "Longsword" "Javelin"
+choose "Paladin Subclass" "Oath of Devotion"
+choose "Feat" "Ability Score Improvement"
+assign "Ability Scores" cha=2
+choose "Fighting Style" "Fighting Style Feat"
+choose "feature:paladin-fighting-style#fighting-style-feat" "Defense"
+goto background
+select "Soldier"
+assign "Ability Scores" str=2 con=1
+goto species
+select "Tiefling"
+choose "Size" "Medium"
+choose "Fiendish Legacy" "Infernal"
+choose "species:tiefling#spellcasting-ability" "Intelligence"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=10 con=13 int=12 wis=8 cha=14
+goto skills
+choose "Skills" "Insight" "Persuasion"
+choose "Gaming Set" "Dice"
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:paladin#equipment" "Package A"
+choose "background:soldier#equipment" "50 GP"
+goto spells
+choose "class:paladin#prepared-spells-1" "Bless" "Cure Wounds"
+choose "class:paladin#prepared-spells-2" "Command"
+choose "class:paladin#prepared-spells-3" "Heroism"
+choose "class:paladin#prepared-spells-4" "Searing Smite"
+choose "class:paladin#prepared-spells-5" "Magic Weapon"
+finish
+value values.spellAttack 6
+value values.spellSaveDc 14
+value resources.spellSlots.level1.max 4
+value resources.spellSlots.level2.max 2
+spells
+answer "Spellcasting Modifier: +3 (CHA) | Spell Attack: 6, rolls CHA 1d20+6 | Spell Save DC: 14"
+answer "### Cantrips" "### Level 1 | Level 1 Slots 4/4 (long-rest)" "### Level 2 | Level 2 Slots 2/2 (long-rest)"
+answer /- Fire Bolt \|[^\n]*Fire Bolt: 1d20\+4, 2d10 fire/ /- Hellish Rebuke \|[^\n]*Species, always prepared[^\n]*DC 12/ /- Bless \|[^\n]*\| Concentration\n/
+answer /- Cure Wounds \|[^\n]*2d8\+3 healing/
+pencils
+answer "Prepared Spells (paladin-prepared-spells) under Spellcasting: Bless, Cure Wounds, Command, Heroism, Searing Smite, Magic Weapon [long-rest 1 new]"
+lacks "Thaumaturgy" "Fire Bolt"
+change "class:paladin#prepared-spells-2" "Divine Favor"
+refuses-change "class:paladin#prepared-spells-3" "Bless"
+spells
+answer "- Divine Favor |"
+lacks "- Command |"
+shot paladin spells
+locale de
+spells
+answer "Heilung" "immer vorbereitet" "### 1. Grad"
+lacks "healing" "always prepared"
+locale en
+```
+
+- **A warlock of level 11.** Charisma 15 + 2 + 2 = 19 gives +4: attack +4 + 4 = 8, DC 16. Three pact slots of level 5, back after either rest. Eldritch
+  Blast has three beams of 1d10. Magic Initiate casts with Wisdom 11. Only the Book of Shadows has a pencil.
+
+```steps
+create 11
+goto class
+select "Warlock"
+choose "class:warlock#eldritch-invocations-1" "Pact of the Tome"
+choose "class:warlock#eldritch-invocations-2" "Devil’s Sight" "Fiendish Vigor"
+choose "class:warlock#eldritch-invocations-5" "Eldritch Mind" "Mask of Many Faces"
+choose "class:warlock#eldritch-invocations-7" "Misty Visions"
+choose "class:warlock#eldritch-invocations-9" "Otherworldly Leap"
+choose "Warlock Subclass" "Fiend Patron"
+choose "class:warlock#feat-4" "Ability Score Improvement"
+assign "feat:ability-score-improvement#abilities" cha=2
+choose "class:warlock#feat-8" "Alert"
+choose "Fiendish Resilience" "Fire"
+goto background
+select "Acolyte"
+assign "Ability Scores" cha=2 wis=1
+choose "feat:magic-initiate-cleric#cantrips" "Sacred Flame" "Spare the Dying"
+choose "Level 1 Spell" "Sanctuary"
+choose "Spellcasting Ability" "Wisdom"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
+goto skills
+choose "Skills" "Deception" "Intimidation"
+choose "Languages" "Orc" "Draconic"
+goto equipment
+choose "class:warlock#equipment" "Package A"
+choose "background:acolyte#equipment" "50 GP"
+goto spells
+choose "class:warlock#cantrips-1" "Eldritch Blast" "Prestidigitation"
+choose "class:warlock#cantrips-4" "Chill Touch"
+choose "class:warlock#cantrips-10" "Mage Hand"
+choose "class:warlock#prepared-spells-1" "Hex" "Bane"
+choose "class:warlock#prepared-spells-2" "Charm Person"
+choose "class:warlock#prepared-spells-3" "Comprehend Languages"
+choose "class:warlock#prepared-spells-4" "Misty Step"
+choose "class:warlock#prepared-spells-5" "Mirror Image"
+choose "class:warlock#prepared-spells-6" "Counterspell"
+choose "class:warlock#prepared-spells-7" "Fly"
+choose "class:warlock#prepared-spells-8" "Dimension Door"
+choose "class:warlock#prepared-spells-9" "Hold Monster"
+choose "class:warlock#prepared-spells-11" "Scrying"
+choose "feature:warlock-mystic-arcanum#arcanum-6" "Circle of Death"
+choose "feature:warlock-pact-of-the-tome#tome-cantrips" "Guidance" "Light" "Message"
+choose "feature:warlock-pact-of-the-tome#tome-rituals" "Detect Magic" "Identify"
+finish
+value values.spellAttack 8
+value values.spellSaveDc 16
+value values.pactSlotLevel 5
+value resources.pactSlots.max 3
+spells
+answer "Spellcasting Modifier: +4 (CHA) | Spell Attack: 8, rolls CHA 1d20+8 | Spell Save DC: 16"
+answer "### Level 5 | Pact Magic Slots 3/3 (short-rest)" /### Level 6\n- Circle of Death \|[^\n]*always prepared/
+answer /Eldritch Blast \(3 attacks\): 1d20\+8, 1d10 force/ /Sacred Flame: DC 12 DEX[^\n]*3d8 radiant/ /- Detect Magic \|[^\n]*Ritual/
+pencils
+answer /Cantrips [^\n]*under Pact of the Tome: Guidance, Light, Message \[short-rest, long-rest\]/ /Detect Magic, Identify \[short-rest, long-rest\]/
+lacks "Prepared Spells" "Circle of Death" "Sacred Flame"
+shot warlock spells
+```
+
+- **A high elf wizard of level 5.** Intelligence 15 + 2 + 1 = 18 gives +4: attack +3 + 4 = 7, DC 15. The High Elf cantrip casts with Charisma 10. Slots
+  4, 3 and 2, 6 + 4 × 2 = 14 spells in the book, and 2 + 1 = 3 of the Evocation Savant. Prepared spells change after a Long Rest, and one after a Short Rest with Memorize Spell. One cantrip of the class and
+  the one of the lineage change after a Long Rest.
+
+```steps
+create 5
+goto class
+select "Wizard"
+choose "Wizard Subclass" "Evoker"
+choose "Feat" "Ability Score Improvement"
+assign "Ability Scores" int=1 con=1
+goto background
+select "Acolyte"
+assign "Ability Scores" int=2 wis=1
+choose "feat:magic-initiate-cleric#cantrips" "Sacred Flame" "Guidance"
+choose "Level 1 Spell" "Bless"
+choose "Spellcasting Ability" "Wisdom"
+goto species
+select "Elf"
+choose "species:elf#lineage" "High Elf"
+choose "species:elf#spellcasting-ability" "Charisma"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=15 wis=12 cha=10
+goto skills
+choose "Skills" "Arcana" "History"
+choose "species:elf#keen-senses" "Perception"
+choose "Languages" "Elvish" "Draconic"
+choose "Scholar" "Arcana"
+goto equipment
+choose "class:wizard#equipment" "Package A"
+choose "background:acolyte#equipment" "50 GP"
+goto spells
+choose "class:wizard#cantrips-1" "Fire Bolt" "Light" "Mage Hand"
+choose "class:wizard#cantrips-4" "Message"
+choose "class:wizard#spellbook-1" "Magic Missile" "Mage Armor" "Shield" "Sleep" "Thunderwave" "Identify"
+choose "class:wizard#spellbook-2" "Feather Fall" "Burning Hands"
+choose "class:wizard#spellbook-3" "Scorching Ray" "Invisibility"
+choose "class:wizard#spellbook-4" "Hold Person" "Web"
+choose "class:wizard#spellbook-5" "Fireball" "Counterspell"
+choose "class:wizard#prepared-spells-1" "Magic Missile" "Mage Armor" "Shield" "Sleep"
+choose "class:wizard#prepared-spells-2" "Thunderwave"
+choose "class:wizard#prepared-spells-3" "Scorching Ray"
+choose "class:wizard#prepared-spells-4" "Web"
+choose "class:wizard#prepared-spells-5" "Fireball" "Counterspell"
+choose "species:elf#high-elf-cantrip" "Ray of Frost"
+choose "feature:evoker-evocation-savant#savant-spells" "Shatter" "Chromatic Orb"
+choose "feature:evoker-evocation-savant#savant-spells-5" "Lightning Bolt"
+finish
+value values.spellAttack 7
+value values.spellSaveDc 15
+value resources.spellSlots.level3.max 2
+see /## Spellbook\n/
+spells
+answer "Spellcasting Modifier: +4 (INT)" "### Level 3 | Level 3 Slots 2/2 (long-rest)" "### Spellbook (17)" "level 1: " "level 3: "
+answer /Fire Bolt: 1d20\+7, 2d10 fire/ /Ray of Frost: 1d20\+3, 2d8 cold/
+answer /### Level 1 \|[^\n]*\n(- [^\n]*\n)*?- Magic Missile \|/ /level 1: [^\n]*Magic Missile/ /level 1: [^\n]*Feather Fall/
+lacks "- Feather Fall |"
+pencils
+answer "(wizard-cantrips) under Spellcasting: Fire Bolt, Light, Mage Hand, Message [long-rest 1 new]"
+answer /\(wizard-prepared-spells\) under [^\n]*\[short-rest 1 new, long-rest\]/ /Ray of Frost \[long-rest 1 new\]/
+lacks "wizard-spellbook" "Sacred Flame" "Bless"
+change "class:wizard#prepared-spells-2" "Feather Fall"
+refuses-change "class:wizard#prepared-spells-3" "Magic Missile"
+refuses-change "class:wizard#prepared-spells-3" "Haste"
+spells
+answer "- Feather Fall |"
+lacks "- Thunderwave |"
+shot wizard spells
+```
+
+- **A fighter has nothing of it.** No value, no roll, no group and no pencil.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "class:fighter#weapon-mastery-1" "Longsword" "Flail" "Longbow"
+choose "Fighting Style" "Defense"
+goto background
+select "Soldier"
+assign "Ability Scores" str=2 con=1
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=14 con=13 int=8 wis=12 cha=10
+goto skills
+choose "Skills" "Perception" "Survival"
+choose "Gaming Set" "Dice"
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "Package A"
+choose "background:soldier#equipment" "50 GP"
+finish
+spells
+lacks "Spell" "###"
+pencils
+answer "nothing"
+gone "Spell Attack" "Spellcasting Modifier" "Spell Save DC" "Spellbook"
+shot fighter
+```
+
+## Gotchas
+
+- The class choices of one level each are one list. `pencils` shows them as one, `change` takes one of them by its key, with all its picks.
+- The server checks neither the rest nor the amount, so `change` does not either. A spell picked twice and a spell outside the spellbook are refused.
+- `spells` shows the facts from the data of the entry. The app takes them from the description and builds the table itself, so look at the pictures.
+- Pictures show no pencils. `pencils` proves them.
+- Not driven: Bard, Cleric, Druid, Ranger and Sorcerer, Spell Mastery and Signature Spells, a content pack, and the printed sheet.

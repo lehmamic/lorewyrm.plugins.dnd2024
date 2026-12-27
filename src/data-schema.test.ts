@@ -148,6 +148,21 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/data/choiceRules/0/changeCount',
   ],
   [
+    'a change of a list without the list',
+    entry('feature', { listChanges: [{ change: 'long-rest' }] }),
+    '/data/listChanges/0',
+  ],
+  [
+    'a change of a list at an unknown rest',
+    entry('feature', { listChanges: [{ list: 'a', change: 'nap' }] }),
+    '/data/listChanges/0/change',
+  ],
+  [
+    'a number of new picks of a list of none',
+    entry('feature', { listChanges: [{ list: 'a', change: 'long-rest', changeCount: 0 }] }),
+    '/data/listChanges/0/changeCount',
+  ],
+  [
     'a first pick that is no id',
     entry('feature', { choiceRules: [{ choice: 'a', initial: 1 }] }),
     '/data/choiceRules/0/initial',
@@ -237,6 +252,26 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/rolls/0/damage/0/data/scaling',
   ],
   [
+    'a scaling of the attacks without levels',
+    rollData({ scaling: { kind: 'cantrip-attacks' } }),
+    '/rolls/0/damage/0/data/scaling',
+  ],
+  [
+    'a slot scaling without dice',
+    rollData({ scaling: { kind: 'slot', baseLevel: 1 } }),
+    '/rolls/0/damage/0/data/scaling',
+  ],
+  [
+    'an unknown spellcasting ability of a feature',
+    entry('feature', { spellcastingAbility: 'luck' }),
+    '/data/spellcastingAbility',
+  ],
+  [
+    'an unknown spellcasting ability of a subclass',
+    entry('subclass', { spellcastingAbility: 'luck' }),
+    '/data/spellcastingAbility',
+  ],
+  [
     'scaling dice with a bonus',
     rollData({ scaling: { kind: 'slot', dice: '1d6+1', baseLevel: 1 } }),
     '/rolls/0/damage/0/data/scaling/dice',
@@ -259,6 +294,12 @@ const invalid: [name: string, entry: Entry, path: string][] = [
 ];
 
 const valid: [name: string, entry: Entry][] = [
+  ['a scaling of the attacks', rollData({ scaling: { kind: 'cantrip-attacks', levels: [5, 11, 17] } })],
+  ['a spellcasting ability of a subclass', entry('subclass', { spellcastingAbility: 'int' })],
+  [
+    'a change of a list that a feature allows',
+    entry('feature', { listChanges: [{ list: 'glassmage-prepared-spells', change: 'short-rest', changeCount: 1 }] }),
+  ],
   ['a prerequisite of attunement as a text', entry('magic-item', { attunement: true, attunementBy: 'a glazier' })],
   [
     'a prerequisite of attunement as keys',

@@ -188,9 +188,24 @@ The tab "Features & Traits" shows the features and feats in groups: the class wi
 
 A choice stands under the entry that its field `feature` names. It is a field of the choice in the plugin API, not of `data`. Without it, the choice stands under its own entry, and a choice of a repeated feat under that feat each time.
 
+### The tab Spells
+
+The tab shows a table of the spells per level, from "Cantrips" to "Level 9", with the slots of the level at its heading. The pact slots stand at the level of `pactSlotLevel`. A spell that is only in the spellbook is in the list "Spellbook" below. Everything comes from the data of the entries, so a spell of a content pack needs:
+
+| Field | Meaning |
+|---|---|
+| `data.level` | 0 for a cantrip, else 1 to 9. A spell without it is in no group |
+| `data.concentration`, `data.ritual` | A mark at the spell that points to the rule of the SRD |
+| `rolls` | The hit or DC and the damage or healing of the row. Healing has the `damageType` `healing` |
+| `rolls[].data.scaling` | `cantrip` and `slot` add dice. `cantrip-attacks` with `levels`, on an attack roll, adds an attack at each level. The label of the roll then names the number |
+
+The app names the origin of a spell from the stored picks. A choice in `data.linkedChoices` stores none, so the plugin gives such a spell the role `from-species`, `from-subclass`, and so on, and `roleLabels` in `pack.json` has the word for it.
+
+The values above the tables are the spellcasting modifier, the spell attack, which can be rolled, and the save DC. A spell has the ability that was picked at the entry that gives it. Without one it has that of the nearest entry on the way to the class that names `data.spellcastingAbility`, such as a feature or a subclass, else that of the class. Of several sources the best counts. The values above the tables take the class, else such a subclass or feature, else a picked ability.
+
 ### Choices that change after a rest
 
-A finished character can change some picks after a rest. The app shows a pencil on them. The plugin reads them from `data.choiceRules`, for every kind of pick, and does not know any of them by the id of an entry:
+A finished character can change some picks after a rest. The app shows a pencil on them. The plugin reads them from `data.choiceRules` of the entry with the choice and from `data.listChanges`, for every kind of pick, and does not know any of them by the id of an entry. A rule in `data.choiceRules` has these fields:
 
 | Field | Meaning |
 |---|---|
@@ -198,7 +213,9 @@ A finished character can change some picks after a rest. The app shows a pencil 
 | `changeCount` | The most new picks per rest, counted for all choices of the same list together. Without it, all picks may change |
 | `initial` | The id of an entry that a character has here before the first change. A character without a selection gets it at a migration |
 
-A rule with `option` is about one option and gives no pencil. A choice of spells on an entry of the type `class` or `subclass` gets none either: class spells change on the tab of the spells, which has no pencil yet. A choice that sets `changes` or `changeAt` itself keeps its own.
+A rule with `option` is about one option and gives no pencil. A choice of spells on an entry of the type `class` or `subclass` gets one only when it names its `list`: without it, each choice would be changed on its own, and `changeCount` would count for each one. A choice that sets `changes` or `changeAt` itself keeps its own.
+
+An entry can also allow a change of a list that another entry offers, such as a feature that lets a Wizard swap a prepared spell after a Short Rest. It names the list in `data.listChanges`, with `list`, `change`, and `changeCount` as above. This counts for every choice of the list while the character has the entry, and the pencil names the entry. The rules of the choice and of all such entries give one change per rest: the one without `changeCount`, else the one with the highest.
 
 ### Lists
 
@@ -206,9 +223,11 @@ Choices with the same `list`, a field of the choice in the plugin API, are shown
 
 Before version 1.12.0, two choices of a list could hold the same pick. The migration notes such ids in `data.doublePicks` of the character. They stay allowed, and every other double pick is refused, except of a repeatable feat.
 
-A choice that changes after a rest can start to give a spell that another choice already holds, such as a land that brings a prepared spell. The held pick then stays valid, but the spell is not offered to a choice that does not have it. Two choices that both change after a rest cannot pick the same spell.
+A choice that changes after a rest can start to give a spell that another choice already holds, such as a land that brings a prepared spell. The held pick then stays valid, but the spell is not offered to a choice that does not have it. Two choices that both change after a rest cannot pick the same spell, with the exception below.
 
-The same holds for a spell that arrives at a later level than the choice that holds it, such as a prepared spell of level 1 that the subclass always prepares from level 3, or that the character takes as a signature spell at level 20. A source arrives at the level of its progression step or, for a choice in `choices` of an entry, at the `level` of the choice, but not before the entry that has it. When several sources give that entry, the earliest counts. A source of the same or an earlier level refuses the pick, so of two choices of a class the later one is refused. A pick that itself changes after a rest does not get this exception.
+A choice whose rule has `"requiresRole": "spellbook"`, such as Spell Mastery or Signature Spells, may take a spell that another choice holds with another `grantAs`, such as a prepared one. The pick that holds the spell stays valid, whatever its level and whether it changes, but the spell is not offered to other choices. A spell that another source already gives with the same `grantAs` is still refused.
+
+The same holds for a spell that arrives at a later level than the choice that holds it, such as a prepared spell of level 1 that the subclass always prepares from level 3. A source arrives at the level of its progression step or, for a choice in `choices` of an entry, at the `level` of the choice, but not before the entry that has it. When several sources give that entry, the earliest counts. Any other source of the same or an earlier level refuses the pick, so of two choices that share no list the later one is refused. A pick that itself changes after a rest gets this exception too.
 
 ### Species traits
 
@@ -220,8 +239,9 @@ The text of a trait stands twice, in the species and in the trait. The check `tr
 
 A content pack that replaces an SRD entry loses nothing without the following. To get the same tab, it brings:
 
-- `feature` and `list` on its choices.
+- `feature` and `list` on its choices. The spell choices of a class or subclass need `list` to get a pencil. Name the lists of the SRD, such as `wizard-prepared-spells`, so that the SRD features count for them.
 - `change` and `changeCount` in `data.choiceRules`.
+- `data.listChanges` on a feature that lets the character change more.
 - The entries of the species traits, and their grants with `as: "species-trait"`.
 - `feature` on its `data.actions`, and `data.recovers`, when it has its own.
 

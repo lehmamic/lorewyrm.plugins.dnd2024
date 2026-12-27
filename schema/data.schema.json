@@ -73,6 +73,10 @@
     {
       "if": { "required": ["type"], "properties": { "type": { "const": "feature" } } },
       "then": { "properties": { "data": { "$ref": "#/$defs/FeatureData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "subclass" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/SubclassData" } } }
     }
   ],
   "$defs": {
@@ -155,8 +159,8 @@
           "type": "object",
           "properties": {
             "kind": {
-              "description": "cantrip: more dice at the character levels in levels. slot: more dice for each slot level above baseLevel.",
-              "enum": ["cantrip", "slot"]
+              "description": "cantrip: more dice at the character levels in levels. slot: more dice for each slot level above baseLevel. cantrip-attacks, on an attack roll: one more attack at each of the character levels in levels.",
+              "enum": ["cantrip", "slot", "cantrip-attacks"]
             },
             "dice": {
               "description": "The dice of one step, without a bonus. They count only when they have the sides of the damage die.",
@@ -166,10 +170,14 @@
             "levels": { "type": "array", "items": { "type": "integer" }, "minItems": 1 },
             "baseLevel": { "type": "integer" }
           },
-          "required": ["kind", "dice"],
+          "required": ["kind"],
           "allOf": [
             {
-              "if": { "required": ["kind"], "properties": { "kind": { "const": "cantrip" } } },
+              "if": { "required": ["kind"], "properties": { "kind": { "enum": ["cantrip", "slot"] } } },
+              "then": { "required": ["dice"] }
+            },
+            {
+              "if": { "required": ["kind"], "properties": { "kind": { "enum": ["cantrip", "cantrip-attacks"] } } },
               "then": { "required": ["levels"] }
             },
             {
@@ -272,7 +280,7 @@
           "$ref": "#/$defs/Prerequisite"
         },
         "change": {
-          "description": "When the pick may be changed: level (with a new level), long-rest, short-rest (short or long), turn, or new-picks (when the same entry gives further picks). The plugin reads long-rest and short-rest: a finished character can then change the pick after that rest, except for the spells that a class or subclass offers. A rule with option is about one option and marks no choice; with replace and long-rest it says that a species option can replace its entry."
+          "description": "When the pick may be changed: level (with a new level), long-rest, short-rest (short or long), turn, or new-picks (when the same entry gives further picks). The plugin reads long-rest and short-rest: a finished character can then change the pick after that rest, except for the spells that a class or subclass offers in a choice without list. A rule with option is about one option and marks no choice; with replace and long-rest it says that a species option can replace its entry."
         },
         "changeCount": {
           "description": "The most new picks per rest, counted for all choices of the same list together. Without it, all picks may change.",
@@ -306,6 +314,26 @@
         "replace": { "description": "The entry that the pick replaces.", "type": "string" }
       },
       "required": ["choice"]
+    },
+    "ListChange": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "description": "The list of the choices that may change, the field list of a choice.",
+          "type": "string",
+          "minLength": 1
+        },
+        "change": {
+          "description": "long-rest: after a Long Rest. short-rest: after a Short Rest or a Long Rest.",
+          "enum": ["long-rest", "short-rest"]
+        },
+        "changeCount": {
+          "description": "The most new picks per rest, counted for all choices of the list together. Without it, all picks may change.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": ["list", "change"]
     },
     "WornCondition": {
       "type": "object",
@@ -748,6 +776,11 @@
           "type": "array",
           "items": { "$ref": "#/$defs/ChoiceRule" }
         },
+        "listChanges": {
+          "description": "Changes after a rest that the entry allows for the choices of a list, on top of their own rules, while the character has the entry.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ListChange" }
+        },
         "valueRules": {
           "description": "What depends on another value of the character and always applies: bonuses, permanent advantage, speeds that equal the Speed, longer spell ranges, and a longer reach.",
           "type": "array",
@@ -1027,7 +1060,20 @@
       "type": "object",
       "properties": {
         "species": { "description": "Not read by the plugin. The species that a trait belongs to." },
-        "level": { "description": "Not read by the plugin. The level from which a class or species gives the feature." }
+        "level": { "description": "Not read by the plugin. The level from which a class or species gives the feature." },
+        "spellcastingAbility": {
+          "description": "The spellcasting ability for the spells that the entry gives, and on the values of the sheet when the class has none.",
+          "$ref": "#/$defs/Ability"
+        }
+      }
+    },
+    "SubclassData": {
+      "type": "object",
+      "properties": {
+        "spellcastingAbility": {
+          "description": "The spellcasting ability for the spells that the entry gives, and on the values of the sheet when the class has none.",
+          "$ref": "#/$defs/Ability"
+        }
       }
     },
     "LanguageData": {

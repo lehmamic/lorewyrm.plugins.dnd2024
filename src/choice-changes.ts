@@ -1,17 +1,40 @@
-import type { ChoiceChange } from '@lorewyrm/plugin-api';
+import type { ChoiceChange, EntryId } from '@lorewyrm/plugin-api';
 
 export type ChangeRule = { option?: string; change?: string; changeCount?: number };
+
+export type ListChange = { list: string; change: string; changeCount?: number };
 
 const restsOf: Record<string, readonly string[]> = {
   'short-rest': ['short-rest', 'long-rest'],
   'long-rest': ['long-rest'],
 };
 
-export function changesOfRules(rules: readonly ChangeRule[]): ChoiceChange[] {
-  const rule = rules.find(({ option, change }) => option === undefined && Object.hasOwn(restsOf, change ?? ''));
-  if (!rule) {
-    return [];
+function changesOfRule({ change = '', changeCount }: ChangeRule, by?: EntryId): ChoiceChange[] {
+  const rests = Object.hasOwn(restsOf, change) ? restsOf[change]! : [];
+  return rests.map((at) => ({
+    at,
+    ...(changeCount === undefined ? {} : { count: changeCount }),
+    ...(by ? { feature: by } : {}),
+  }));
+}
+
+const amountOf = ({ count = Infinity }: ChoiceChange) => count;
+
+export function changesFor(
+  rules: readonly ChangeRule[],
+  allowed: readonly { by: EntryId; change: ListChange }[],
+): ChoiceChange[] {
+  const own = rules.find(({ option, change }) => option === undefined && Object.hasOwn(restsOf, change ?? ''));
+  const ofRules = changesOfRule(own ?? {});
+  if (allowed.length === 0) {
+    return ofRules;
   }
-  const count = rule.changeCount === undefined ? {} : { count: rule.changeCount };
-  return restsOf[rule.change!]!.map((at) => ({ at, ...count }));
+  const changes = new Map<string, ChoiceChange>();
+  for (const change of [...ofRules, ...allowed.flatMap(({ by, change }) => changesOfRule(change, by))]) {
+    const found = changes.get(change.at);
+    if (!found || amountOf(change) > amountOf(found)) {
+      changes.set(change.at, change);
+    }
+  }
+  return restsOf['short-rest']!.flatMap((at) => changes.get(at) ?? []);
 }

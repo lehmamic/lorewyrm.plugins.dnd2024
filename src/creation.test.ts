@@ -219,11 +219,12 @@ describe('narrowed picks', () => {
     });
     const later = { ...draft, level: 4 };
 
-    expect(filterOf('spells', later, 'class:cleric#cantrips-4').exceptIds).toEqual([
-      id('spell:light'),
-      id('spell:guidance'),
-      id('spell:mending'),
-    ]);
+    const again = {
+      ...later,
+      choices: { ...later.choices, [id('class:cleric#cantrips-4')]: { entries: [id('spell:light')] } },
+    };
+
+    expect(codes('spells', again)).toContainEqual([id('class:cleric#cantrips-4'), 'not-allowed']);
     expect(filterOf('background', later, 'feat:magic-initiate-cleric#cantrips').exceptIds).toBeUndefined();
   });
 
