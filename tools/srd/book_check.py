@@ -431,7 +431,12 @@ def check_entries(content, entries):
         problems.append(Problem('own', entry['id'], None,
                                 f'the description of the entry is not in the book ({", ".join(langs)})'))
         for lang in langs:
-            for sentence in quotes(plain(entry['description'][lang])):
+            text = plain(entry['description'][lang])
+            problems += [Problem('book', entry['id'], lang, 'the label is not written like **Label.** or **Label:**', '',
+                                 paragraph.split('\n')[0][:60])
+                         for paragraph in text.split('\n\n')
+                         if paragraph.startswith('**') and not QUOTE_LABEL.match(paragraph)]
+            for sentence in quotes(text):
                 if folded_plain(sentence).rstrip(PUNCTUATION) not in folded[lang]:
                     problems.append(Problem('book', entry['id'], lang, 'the quoted sentence is not in the book', '',
                                             sentence))

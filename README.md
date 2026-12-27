@@ -460,10 +460,10 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 | `missing` | An entry or an option has no `description` or no `summary` in a language |
 | `summary` | A summary is too long, has Markdown or a line break, has a number that the description and the `data` in that language do not have, or names other dice than in the other language |
 | `own` | A description is not a text of the book, or that of an option is not a part of the text of its entry. A text that is written for this plugin needs an exception with the reason, so a `{{text <id>}}` that is lost does not go unnoticed |
-| `book` | A sentence in a labelled paragraph of such a description is not in the book |
-| `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost is compared |
+| `book` | A sentence in a labelled paragraph of such a description is not in the book, or the label is not written like `**Label.**` or `**Label:**` |
+| `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives |
 
-The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. It does not compare weights, because the `data` has none, and it does not notice a wrong statement without a number in own words.
+The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. It compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as a weight, how much Speed heavy armor costs, or the price of ammunition, which the `data` does not have. Compare these with the PDF yourself.
 
 ### Exceptions
 

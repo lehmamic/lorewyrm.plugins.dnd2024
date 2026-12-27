@@ -355,6 +355,10 @@ class ContentTest(unittest.TestCase):
                                       'Meine Worte.\n\n**Glanz:** Ab dem 2. Grad leuchtet es.'),
                          own + [('book', 'en', 'It glows by day.'), ('book', 'de', 'Ab dem 2. Grad leuchtet es.')])
 
+    def test_a_label_that_is_not_written_like_a_label(self):
+        self.assertIn(('book', 'en', '**Glow**: It glows by day.'),
+                      self.quoting('My words.\n\n**Glow**: It glows by day.', 'Meine Worte.'))
+
     def test_the_paragraphs_of_a_trait_may_stand_apart_and_behind_a_heading(self):
         trait = {'id': 'dnd-2024:feature:moth-glow', 'data': {'species': 'moth'},
                  'description': {'en': 'You glow.\n\nIt is blue.', 'de': 'Du leuchtest.\n\nEs ist blau.'}}

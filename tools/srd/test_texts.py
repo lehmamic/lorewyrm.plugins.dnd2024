@@ -110,6 +110,20 @@ class Options(unittest.TestCase):
         self.assertEqual(self.found('It deals 3d8.', '2W8 Schaden.'),
                          [('own', 'dnd-2024:rule:moss#color.red', None), ('own', 'dnd-2024:rule:moss#color.red', 'en')])
 
+    def test_the_money_and_the_spells_that_the_option_gives(self):
+        spell = entry('spell', 'glow', name=both('Glow', 'Glimmen'))
+        grants = [{'type': 'currency', 'currency': 'gp', 'amount': 75},
+                  {'type': 'entry', 'entry': spell['id'], 'as': 'always-prepared'}]
+
+        def found(en, de):
+            owner = entry(description=both(en, de), choices=[choice(option(description=both(en, de), grants=grants))])
+            return [(p.check, p.lang, p.message) for p in texts.check_options([owner, spell])]
+
+        self.assertEqual(found('You have *Glow* and 75 GP.', 'Du hast *Glimmen* und 75 GM.'), [])
+        self.assertEqual(found('You have *Glowing* and 75 GP.', 'Du hast *Glimmen* und 175 GM.'),
+                         [('data', 'en', 'the description does not name Glow, which the option gives'),
+                          ('data', 'de', 'the description does not name 75 GM, which the option gives')])
+
 
 SPEAR = {
     'id': 'dnd-2024:weapon:pole', 'type': 'weapon', 'name': both('Pole', 'Stange'), 'tags': ['simple', 'melee'],
@@ -186,6 +200,32 @@ class Facts(unittest.TestCase):
         self.assertEqual([(p.lang, p.extra, p.missing) for p in texts.check_facts([drum], {drum['id']})],
                          [('de', 'cost 5 GM', 'cost 6 GM')])
         self.assertEqual(texts.check_facts([drum], set()), [])
+
+    def test_the_ability_in_a_description_of_the_plugin(self):
+        tub = {'id': 'dnd-2024:tool:tub', 'type': 'tool', 'data': {'ability': 'cha'},
+               'description': both('You use Wisdom with it.\n\nCharisma.', 'Würfe damit führst du mit Charisma aus.')}
+        self.assertEqual([(p.lang, p.extra, p.missing) for p in texts.check_facts([tub], {tub['id']})],
+                         [('en', 'ability Wisdom', 'ability Charisma')])
+
+    def test_the_ammunition(self):
+        pebble = {'id': 'dnd-2024:item:pebble', 'type': 'item', 'name': both('Pebble', 'Kiesel')}
+        bow = copy.deepcopy(SPEAR)
+        bow['data'].update(properties=['ammunition'], ammunition=pebble['id'])
+        bow['description'] = both('**Ammunition (Range 25/60; Pebble).** Load it.',
+                                  '**Geschosse (Reichweite 7,5/18, Pfeil):** Lade sie.')
+        found = texts.check_facts([bow, HUM, pebble], set())
+        self.assertEqual([(p.lang, p.extra, p.missing) for p in found if 'ammunition' in p.extra],
+                         [('de', 'ammunition Pfeil', 'ammunition Kiesel')])
+
+    def test_incomplete_data_is_a_problem_of_the_entry(self):
+        for item, field in ((SPEAR, 'mastery'), (SPEAR, 'rolls'), (SPEAR, 'category'), (MAIL, 'category')):
+            with self.subTest(field):
+                bare = copy.deepcopy(item)
+                bare['data'].pop(field, None)
+                if field == 'rolls':
+                    bare['rolls'] = []
+                found = texts.check_facts([bare, HUM], set())
+                self.assertIn('damage None' if field == 'rolls' else f'{field} None', [p.missing for p in found])
 
 
 if __name__ == '__main__':

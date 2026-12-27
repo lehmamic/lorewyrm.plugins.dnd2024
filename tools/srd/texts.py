@@ -31,6 +31,10 @@ PROPERTIES = {'en': {'ammunition': 'Ammunition', 'finesse': 'Finesse', 'heavy': 
               'de': {'ammunition': 'Geschosse', 'finesse': 'Finesse', 'heavy': 'Schwer', 'light': 'Leicht',
                      'loading': 'Laden', 'reach': 'Weitreichend', 'thrown': 'Wurfwaffe', 'two-handed': 'Zweihändig',
                      'versatile': 'Vielseitig'}}
+ABILITIES = {'en': {'str': 'Strength', 'dex': 'Dexterity', 'con': 'Constitution', 'int': 'Intelligence', 'wis': 'Wisdom',
+                    'cha': 'Charisma'},
+             'de': {'str': 'Stärke', 'dex': 'Geschicklichkeit', 'con': 'Konstitution', 'int': 'Intelligenz',
+                    'wis': 'Weisheit', 'cha': 'Charisma'}}
 COST = {'en': r'\bcosts ([\d,]+ [A-Z]P)\b', 'de': r'\bkostet ([\d.]+ [A-Z]M)\b'}
 WRITTEN = {
     'weapon': {
@@ -38,12 +42,14 @@ WRITTEN = {
                'damage': r'\bdeals (\S+ \w+ damage)\b',
                'range': r'normal range of (\S+) feet and a long range of (\S+) feet',
                'range of the property': r'^\*\*[^*]*\(Range (\d+)/(\d+)',
+               'ammunition': r'^\*\*Ammunition \([^)]*; ([^)]+)\)',
                'versatile die': r'^\*\*Versatile \((\w+)\)',
                'mastery': r'^\*\*Mastery: (\w+)\.\*\*'},
         'de': {'category': r'^([^.\n]*waffe)\.', 'cost': COST['de'],
                'damage': r'\bbewirkt (\S+ \w+schaden)\b',
                'range': r'Grundreichweite von (\S+) Metern und eine Maximalreichweite von (\S+) Metern',
                'range of the property': r'^\*\*[^*]*\(Reichweite (\d+(?:,\d)?)/(\d+(?:,\d)?)',
+               'ammunition': r'^\*\*Geschosse \([^)]*, ([^)]+)\)',
                'versatile die': r'^\*\*Vielseitig \((\w+)\)',
                'mastery': r'^\*\*Beherrschung \((\w+)\):\*\*'}},
     'armor': {
@@ -140,8 +146,18 @@ def check_summaries(entries):
     return problems
 
 
+def granted(option, lang, by_id):
+    """What the text of an option has to name: the money and the spells that the option gives."""
+    for grant in option.get('grants', []):
+        if grant['type'] == 'currency':
+            yield money(grant, lang)
+        elif grant['type'] == 'entry' and (spell := by_id.get(grant['entry'])) and spell['type'] == 'spell':
+            yield spell['name'][lang]
+
+
 def check_options(entries):
     problems = []
+    by_id = {entry['id']: entry for entry in entries}
     for entry in entries:
         whole = {lang: book.fold(text_of(entry, 'description', lang) or '') for lang in LANGS}
         for subject, option in options_of(entry):
@@ -152,36 +168,52 @@ def check_options(entries):
                 if unknown := numbers(text or '') - numbers_of(entry, lang):
                     problems.append(Problem('own', subject, lang, 'the description has numbers that the entry does not '
                                                                   f'have: {" ".join(sorted(unknown))}'))
+                problems += [Problem('data', subject, lang, f'the description does not name {name}, which the option gives')
+                             for name in granted(option, lang, by_id) if text and not names(text, name)]
     return problems
+
+
+def names(text, name):
+    return re.search(rf'(?<![\w.,]){re.escape(book.fold(name))}(?!\w)', book.fold(text)) is not None
 
 
 def metres(feet):
     return f'{feet * 3 / 10:g}'.replace('.', ',')
 
 
+def money(value, lang):
+    amount = f'{value["amount"]:,}'
+    return f'{amount if lang == "en" else amount.replace(",", ".")} {CURRENCIES[lang][value["currency"]]}'
+
+
 def cost_of(data, lang):
-    cost = data.get('cost')
-    if not cost:
-        return None
-    amount = f'{cost["amount"]:,}'
-    return f'{amount if lang == "en" else amount.replace(",", ".")} {CURRENCIES[lang][cost["currency"]]}'
+    return money(data['cost'], lang) if data.get('cost') else None
+
+
+def damage_of(entry, lang):
+    for roll in entry.get('rolls') or []:
+        for damage in roll.get('damage') or []:
+            dice = '1' if damage['dice'] == '1d1' else damage['dice']
+            return f'{in_lang(dice, lang)} {DAMAGE[lang].get(damage["damageType"])}'
+    return None
 
 
 def weapon_facts(entry, lang, by_id):
     data = entry['data']
-    damage = entry['rolls'][0]['damage'][0]
-    dice = '1' if damage['dice'] == '1d1' else damage['dice']
     versatile = data.get('versatileDice')
     reach = data.get('range')
     distances = reach and '/'.join(str(reach[key]) if lang == 'en' else metres(reach[key]) for key in ('normal', 'long'))
-    mastery = by_id.get(f'{MASTERY}{data["mastery"]}')
-    return {'category': CATEGORIES[lang][f'{data["category"]} {"ranged" if "ranged" in entry["tags"] else "melee"}'],
+    mastery = by_id.get(f'{MASTERY}{data.get("mastery")}')
+    ammunition = by_id.get(data.get('ammunition'))
+    kind = f'{data.get("category")} {"ranged" if "ranged" in entry.get("tags", []) else "melee"}'
+    return {'category': CATEGORIES[lang].get(kind),
             'cost': cost_of(data, lang),
-            'damage': f'{in_lang(dice, lang)} {DAMAGE[lang][damage["damageType"]]}',
+            'damage': damage_of(entry, lang),
             'range': distances, 'range of the property': distances,
+            'ammunition': ammunition and ammunition['name'][lang],
             'versatile die': versatile and in_lang(versatile, lang),
             'mastery': mastery and mastery['name'][lang].rsplit(': ', 1)[-1],
-            'properties': ', '.join(sorted(PROPERTIES[lang][key] for key in data['properties']))}
+            'properties': ', '.join(sorted(PROPERTIES[lang].get(key, key) for key in data.get('properties', [])))}
 
 
 def armor_facts(entry, lang, _):
@@ -190,9 +222,9 @@ def armor_facts(entry, lang, _):
     def text(key):
         return str(data[key]) if key in data else None
 
-    return {'category': CATEGORIES[lang][data['category']], 'cost': cost_of(data, lang),
+    return {'category': CATEGORIES[lang].get(data.get('category')), 'cost': cost_of(data, lang),
             'Armor Class': text('baseArmorClass'), 'bonus': text('armorClassBonus'),
-            'Dexterity': DEXTERITY[lang].get(data['category']), 'Strength': text('strength'),
+            'Dexterity': DEXTERITY[lang].get(data.get('category')), 'Strength': text('strength'),
             'Stealth': STEALTH[lang] if data.get('stealthDisadvantage') else None}
 
 
@@ -211,9 +243,21 @@ def written_facts(kind, text, lang):
     return found
 
 
+def other_facts(entry, text, lang):
+    data = entry.get('data') or {}
+    wanted, found = {}, {}
+    if data.get('cost'):
+        cost = re.search(COST[lang], text)
+        wanted['cost'], found['cost'] = cost_of(data, lang), cost and cost.group(1)
+    if entry['type'] in ('tool', 'skill') and data.get('ability'):
+        wanted['ability'] = ABILITIES[lang][data['ability']]
+        found['ability'] = ', '.join(name for name in ABILITIES[lang].values() if name in text.split('\n\n')[0])
+    return wanted, found
+
+
 def check_facts(entries, own):
-    """The description of weapons and armor against their data, and the cost in every other description of the ids in
-    `own`, which are not a text of the PDFs."""
+    """The description of weapons and armor against their data, and the cost and the ability in every other
+    description of the ids in `own`, which are not a text of the PDFs."""
     problems = []
     by_id = {entry['id']: entry for entry in entries}
     for entry in entries:
@@ -224,9 +268,8 @@ def check_facts(entries, own):
             if entry['type'] in FACTS:
                 wanted = FACTS[entry['type']](entry, lang, by_id)
                 found = written_facts(entry['type'], text, lang)
-            elif entry['id'] in own and 'cost' in entry.get('data', {}):
-                cost = re.search(COST[lang], text)
-                wanted, found = {'cost': cost_of(entry['data'], lang)}, {'cost': cost and cost.group(1)}
+            elif entry['id'] in own:
+                wanted, found = other_facts(entry, text, lang)
             else:
                 continue
             problems += [Problem('data', entry['id'], lang, f'{name} differs (extra: the text, missing: the data)',
