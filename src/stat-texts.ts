@@ -1,6 +1,8 @@
 import type { HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 
+import { alignmentText } from './alignments';
 import { armorTexts, conditionText } from './armor-texts';
+import { backgroundTexts } from './background-texts';
 import { formatModifier } from './expressions';
 import { openLanguageCount } from './languages';
 import { isSize, type Size, statblockTexts } from './statblock-texts';
@@ -76,8 +78,11 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
   const sides = values['hitDie.sides'];
   const masteries = masteryList(sheet, host);
   const open = openLanguageCount(sheet.active);
+  const alignment = alignmentText(sheet.active.character);
   return {
     ...armorHints(sheet, host),
+    ...backgroundTexts(sheet, host),
+    ...(alignment ? { alignment } : {}),
     ...(masteries ? { weaponMasteries: masteries } : {}),
     ...(open > 0 ? { openLanguages: { en: openLanguages.en(open), de: openLanguages.de(open) } } : {}),
     ...(size ? { size: inEveryLanguage((locale) => statblockTexts(locale).sizes[size]) } : {}),
