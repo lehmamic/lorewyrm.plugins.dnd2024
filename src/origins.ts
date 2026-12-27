@@ -117,6 +117,13 @@ export function namedOrigin(source: EntryOrigin, active: ActiveCharacter, host: 
   return isKind(type) ? `${textsOf(host).kinds[type]} ${host.localize(name)}` : undefined;
 }
 
+const originsByOwner = new WeakMap<readonly ActiveEntry[], Map<string, string>>();
+
 export function originOf(source: EntryOrigin, active: ActiveCharacter, host: HostApiV1): string {
-  return namedOrigin(source, active, host) ?? textsOf(host).sheet;
+  const known = originsByOwner.get(active.entries) ?? new Map<string, string>();
+  originsByOwner.set(active.entries, known);
+  const place = `${host.locale} ${ownerOf(source)}`;
+  const origin = known.get(place) ?? namedOrigin(source, active, host) ?? textsOf(host).sheet;
+  known.set(place, origin);
+  return origin;
 }

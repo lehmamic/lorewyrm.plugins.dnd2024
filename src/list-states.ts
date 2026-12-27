@@ -7,7 +7,7 @@ import { originOf } from './origins';
 
 type Mark = NonNullable<NonNullable<StepOptions['states']>[string]['owned']>[number];
 
-type ListMarks = { byMember: [key: string, marks: Mark[]][]; hasDoubles: boolean };
+type ListMarks = { marks: Mark[]; rangeOf: Map<string, [start: number, end: number]>; hasDoubles: boolean };
 
 function marksOfList(
   active: ActiveCharacter,
@@ -16,7 +16,8 @@ function marksOfList(
   host: HostApiV1,
 ): ListMarks {
   const byId = entriesById(active.entries);
-  const byMember = new Map<string, Mark[]>();
+  const marks: Mark[] = [];
+  const rangeOf: ListMarks['rangeOf'] = new Map();
   const made = new Map<string, Mark>();
   let hasDoubles = false;
   for (const { id, key } of listPicks(active, list)) {
@@ -30,22 +31,17 @@ function marksOfList(
         origin: originOf(source, active, host),
       };
       made.set(id, mark);
-      const marks = byMember.get(key) ?? [];
       marks.push(mark);
-      byMember.set(key, marks);
+      rangeOf.set(key, [rangeOf.get(key)?.[0] ?? marks.length - 1, marks.length]);
     }
   }
-  return { byMember: [...byMember], hasDoubles };
+  return { marks, rangeOf, hasDoubles };
 }
 
-function marksOfOtherMembers({ byMember, hasDoubles }: ListMarks, key: string): Mark[] {
-  const marks: Mark[] = [];
-  for (const [member, ofMember] of byMember) {
-    if (member !== key) {
-      marks.push(...ofMember);
-    }
-  }
-  return hasDoubles ? [...new Set(marks)] : marks;
+function marksOfOtherMembers({ marks, rangeOf, hasDoubles }: ListMarks, key: string): Mark[] {
+  const [start, end] = rangeOf.get(key) ?? [0, 0];
+  const others = marks.slice(0, start).concat(marks.slice(end));
+  return hasDoubles ? [...new Set(others)] : others;
 }
 
 function joined(known: readonly Mark[], marks: readonly Mark[]): Mark[] {

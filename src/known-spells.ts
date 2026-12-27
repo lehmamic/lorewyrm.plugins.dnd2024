@@ -6,7 +6,6 @@ import { isGrant, originOf } from './origins';
 
 type SpellSources = { entry: Entry; sources: EntryOrigin[] };
 type KnownSpell = { entry: Entry; source: EntryOrigin };
-type OriginText = (source: EntryOrigin) => string;
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 type ChoiceState = NonNullable<StepOptions['states']>[string];
@@ -31,15 +30,6 @@ function spellsElsewhere({ entries }: ActiveCharacter, shown: ReadonlySet<string
     .filter(({ sources }) => sources.length > 0);
 }
 
-function originTexts(active: ActiveCharacter, host: HostApiV1): OriginText {
-  const texts = new Map<EntryOrigin, string>();
-  return (source) => {
-    const text = texts.get(source) ?? originOf(source, active, host);
-    texts.set(source, text);
-    return text;
-  };
-}
-
 function knownSpells(spells: readonly SpellSources[], exceptRoles: readonly string[]): KnownSpell[] {
   const known = spells.flatMap(({ entry, sources }) => {
     const others = exceptRoles.length > 0 ? sources.filter(({ role }) => !exceptRoles.includes(role!)) : sources;
@@ -53,11 +43,11 @@ export function informationId(id: string): string {
   return `owned:${id}`;
 }
 
-function ownedList(known: readonly KnownSpell[], originText: OriginText, host: HostApiV1): OwnedList {
+function ownedList(known: readonly KnownSpell[], active: ActiveCharacter, host: HostApiV1): OwnedList {
   return known.map(({ entry, source }) => ({
     id: informationId(entry.id),
     label: host.localize(entry.name),
-    origin: originText(source),
+    origin: originOf(source, active, host),
   }));
 }
 
@@ -73,13 +63,13 @@ function ownedByChoice(
   offers: readonly OfferedChoice[],
   spells: readonly SpellSources[],
   now: readonly KnownSpell[],
-  originText: OriginText,
+  active: ActiveCharacter,
   host: HostApiV1,
 ): Map<string, OwnedList> {
   const teaching = offers.filter(teachesSpells);
   if (teaching.length === 0) {
     const first = offers.find((offer) => !picksSpells(offer));
-    return new Map(first && now.length > 0 ? [[first.key, ownedList(now, originText, host)]] : []);
+    return new Map(first && now.length > 0 ? [[first.key, ownedList(now, active, host)]] : []);
   }
   const owned = new Map<string, OwnedList>();
   const firstWithFilter = rememberedByFilter<string>();
@@ -97,7 +87,7 @@ function ownedByChoice(
         }
       }
     }
-    owned.set(key, ownedList(own, originText, host));
+    owned.set(key, ownedList(own, active, host));
   }
   return owned;
 }
@@ -125,8 +115,7 @@ export function withKnownSpells(
     return gains.length > 0 ? { ...options, gains } : options;
   }
 
-  const originText = originTexts(active, host);
-  const ownedOf = ownedByChoice(offers, spells, now, originText, host);
+  const ownedOf = ownedByChoice(offers, spells, now, active, host);
   if (ownedOf.size === 0) {
     return options;
   }
@@ -141,7 +130,7 @@ export function withKnownSpells(
   }
   const locks = new Map<string, NonNullable<ChoiceState['limits']>[number]>();
   const lockOf = ({ entry, source }: KnownSpell) => {
-    const lock = locks.get(entry.id) ?? { options: [entry.id], max: 0, reason: texts.owned(originText(source)) };
+    const lock = locks.get(entry.id) ?? { options: [entry.id], max: 0, reason: texts.owned(originOf(source, active, host)) };
     locks.set(entry.id, lock);
     return lock;
   };

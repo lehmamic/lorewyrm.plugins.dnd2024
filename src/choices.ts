@@ -72,9 +72,9 @@ export type OfferedChoice = {
 // Why: a key with every id, such as a whole spellbook, for each choice is too expensive for the server.
 export function rememberedByFilter<V>(): (offer: OfferedChoice, calculate: () => V) => V {
   const known = new Map<string, { ids: EntryFilter['ids']; value: V }[]>();
-  return ({ choice, wholeFilter = {}, fromRoles = [] }, calculate) => {
-    const { types = [], tags = [], anyTags = [], exceptIds = [], ids } = wholeFilter;
-    const key = `${listOf(choice)} ${types.join()} ${tags.join()} ${anyTags.join()} ${exceptIds.join()} ${fromRoles.join()}`;
+  return ({ choice, wholeFilter = {}, fromRoles }, calculate) => {
+    const { ids, ...filter } = wholeFilter;
+    const key = JSON.stringify([listOf(choice), filter, fromRoles]);
     const sameKey = known.get(key) ?? [];
     const found = sameKey.find((other) => other.ids === ids);
     if (found) {
@@ -308,13 +308,17 @@ function isFromSpellbook(rules: ChoiceRule[]): boolean {
   return rules.some(({ requiresRole }) => requiresRole === 'spellbook');
 }
 
+const takesFromRole: Known<boolean> = new WeakMap();
+
 function mayTakeFromRole(active: ActiveCharacter, from: string, role: string | undefined): boolean {
-  const owner = from.split('#')[0];
-  const found = active.entries.find(({ entry }) => entry.id === owner);
-  const choice = found?.choices.find(({ key }) => key === from)?.choice;
-  return (
-    !!found && choice?.type === 'pick' && choice.grantAs !== role && isFromSpellbook(rulesOf(found.entry, choice.id))
-  );
+  return remembered(takesFromRole, active, `${from} ${role}`, () => {
+    const owner = from.split('#')[0];
+    const found = active.entries.find(({ entry }) => entry.id === owner);
+    const choice = found?.choices.find(({ key }) => key === from)?.choice;
+    return (
+      !!found && choice?.type === 'pick' && choice.grantAs !== role && isFromSpellbook(rulesOf(found.entry, choice.id))
+    );
+  });
 }
 
 const heldFor: Known<string[], ReadonlySet<string>> = new WeakMap();
@@ -421,7 +425,7 @@ function rangeFeetOf(entry: Entry): number {
 }
 
 const requiredOf: Known<string[]> = new WeakMap();
-const highestSpellLevelOf: Known<number> = new WeakMap();
+const spellLevelTagsOf: Known<string[] | undefined> = new WeakMap();
 
 function requiredRoles(rules: ChoiceRule[]): string[] {
   return rules.flatMap(({ fromRole, requiresRole }) => fromRole ?? requiresRole ?? []);
@@ -442,15 +446,12 @@ function requiredIds(active: ActiveCharacter, rules: ChoiceRule[], roles: string
 }
 
 function spellLevelTags(active: ActiveCharacter, owner: Entry): string[] | undefined {
-  const highest = remembered(
-    highestSpellLevelOf,
-    active,
-    owner.id,
-    () =>
+  return remembered(spellLevelTagsOf, active, owner.id, () => {
+    const highest =
       progressionValue(owner, active.level, 'maxSpellLevel') ??
-      Math.max(0, ...active.entries.map(({ entry }) => progressionValue(entry, active.level, 'maxSpellLevel') ?? 0)),
-  );
-  return highest > 0 ? Array.from({ length: highest }, (_, index) => `level-${index + 1}`) : undefined;
+      Math.max(0, ...active.entries.map(({ entry }) => progressionValue(entry, active.level, 'maxSpellLevel') ?? 0));
+    return highest > 0 ? Array.from({ length: highest }, (_, index) => `level-${index + 1}`) : undefined;
+  });
 }
 
 function hopelessPicks(
@@ -529,9 +530,12 @@ function isMasteryPick(choice: Choice): choice is PickChoice {
 
 function labelOf(choice: Choice, { choices }: ActiveEntry): LocalizedText {
   const label = choiceLabel(choice);
+  if (!isMasteryPick(choice)) {
+    return label;
+  }
   const level = /-(\d+)$/.exec(choice.id)?.[1];
-  const isOneOfSeveral = isMasteryPick(choice) && choices.filter((found) => isMasteryPick(found.choice)).length > 1;
-  if (!level || !isMasteryPick(choice) || !isOneOfSeveral) {
+  const isOneOfSeveral = choices.filter((found) => isMasteryPick(found.choice)).length > 1;
+  if (!level || !isOneOfSeveral) {
     return label;
   }
   const namesTheList =
