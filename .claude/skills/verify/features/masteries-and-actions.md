@@ -173,7 +173,7 @@ locale en
 create 11
 goto class
 select "Paladin"
-see "- Radiant Strikes: 1d8 radiant | Always: each hit with a Melee weapon or Unarmed Strike" /### Bonus Action[^#]*- Divine Smite: 2d8 radiant \| Range Self \| Level 1: after a melee or unarmed hit; \+1d8 vs\. Fiends and Undead \| Paladin’s Smite 1\/1 /
+see "- Radiant Strikes: 1d8 radiant | Always: each hit with a Melee weapon or Unarmed Strike" /### Bonus Action[^#]*- Divine Smite: 2d8 radiant \| Range Self \| Level 1: immediately after a melee or unarmed hit; \+1d8 vs\. Fiends and Undead \| Paladin’s Smite 1\/1 /
 gone "- Paladin’s Smite: "
 shot paladin actions
 create

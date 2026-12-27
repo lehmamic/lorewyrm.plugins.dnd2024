@@ -277,6 +277,10 @@ Notes change no value and are not printed.
 
 The tab "Inventory" shows the kind, the price, and short notes of an item. The app reads them from the entry, through `entryViews` in `pack.json`, so an entry of a content pack has to bring them itself. A replaced SRD entry does not inherit them.
 
+An equipment pack names its parts in `contents`, a field of the entry in the plugin API (1.36), and the app offers "Unpack" at it. The starting inventory of a character holds the parts instead of the pack, times the number of packs, added to the same item from class and background. It goes one level deep, like "Unpack": a part that is a pack stays one item. A pack with a part that the plugin does not find stays one item too. An inventory that the app has stored is never changed. An entry of a content pack with `contents` works the same way, and one that replaces an SRD pack needs `contents` of its own.
+
+The SRD pack has an entry of the type `rule` with the SRD text for each weapon property, `dnd-2024:rule:weapon-property-<slug>`, and one for the range. The book shows them in the chapter on equipment.
+
 The app shows the kind, the price, and the notes only for an entry with `data`, at least `{}`. The build adds an empty `data` to the items of the SRD pack that have none. A content pack has to write it itself.
 
 The kind comes from the tags:

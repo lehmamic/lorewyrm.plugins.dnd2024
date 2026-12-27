@@ -7,6 +7,7 @@ A player builds a character step by step from the free rules. Each step shows ca
 - `create-cards` shows what a class brings before it is chosen.
 - `create-open-points` names a choice that is missing.
 - `create-no-duplicates` does not offer what the character already has.
+- `create-packs` puts the parts of an equipment pack into the inventory instead of the pack.
 - `create-values` calculates hit points and armor class from the choices.
 - `create-scores` accepts standard array, point buy and rolled scores, and refuses wrong ones.
 - `create-german` shows labels and messages in German.
@@ -99,6 +100,8 @@ value values.str 17
 value values.armorClass 17
 value resources.hitPoints.max 13
 see "Hit Points 13/13" "Armor Class 17" "Chain Mail ×1 (equipped)" "Second Wind"
+see "Backpack ×1" "Caltrops ×1" "Crowbar ×1" "Oil ×2" "Rations ×10" "Rope ×1" "Tinderbox ×1" "Torch ×10" "Waterskin ×1"
+gone "Dungeoneer’s Pack"
 shot sheet
 locale de
 see "Trefferpunkte 13/13" "Rüstungsklasse 17"

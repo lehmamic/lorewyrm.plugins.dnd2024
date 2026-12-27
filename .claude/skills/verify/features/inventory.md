@@ -7,11 +7,13 @@ A player carries items, puts them on, attunes to magic items, and reads kind, pr
 - `inventory-rows` counts equal items in rows of their own once.
 - `inventory-attune` offers attunement only for items that require it, with three places and no two of the same item.
 - `inventory-lock` names who can attune when the character does not qualify, also while the item is attuned.
+- `inventory-unpack` unpacks a pack that was added later and raises what is carried already.
 - `inventory-views` shows kind, price and notes in English and German.
 
 ## How to get to it (user POV)
 
 - Sheet, tab `Inventory`: `Add an item`, the switch `Equip <item>`, and the attunement switch of an item.
+- The button `Unpack` at a pack.
 - The attacks are in the tab `Actions`.
 
 ## Driving it with verify.mjs
@@ -143,6 +145,29 @@ see "Zwergischer Wurfhammer ×1 (locked: Einstimmung nur durch: Zwerg oder ein W
 locale en
 ```
 
+- **Packs.** A pack that is added stays one item until it is unpacked. The torch that is carried already is raised by the 10 of the Explorer's Pack: 11.
+  The Scholar's Pack brings 10 flasks of Oil on top of the 2: 12. The second Priest's Pack stays, with the parts of one pack beside it.
+
+```steps
+add "Torch"
+add "Explorer’s Pack"
+see "Explorer’s Pack ×1" "Torch ×1"
+unpack "Explorer’s Pack"
+gone "Explorer’s Pack"
+see "Torch ×11" "Backpack ×1" "Bedroll ×1" "Oil ×2" "Rations ×10" "Rope ×1" "Tinderbox ×1" "Waterskin ×1"
+add "Scholar’s Pack"
+unpack "Scholar’s Pack"
+see "Oil ×12" "Backpack ×2" "Tinderbox ×2" "Parchment ×10" "Book ×1" "Ink ×1" "Ink Pen ×1" "Lamp ×1"
+add "Priest’s Pack"
+add "Priest’s Pack"
+unpack "Priest’s Pack" 1
+see "Priest’s Pack ×1" "Holy Water ×1" "Rations ×17" "Blanket ×1" "Robe ×1"
+shot packs inventory
+locale de
+see "Fackel ×11" "Priesterausrüstung ×1" "Rationen"
+locale en
+```
+
 ## Gotchas
 
 - `add` does not put an item on and does not attune. A second `add` of an item makes a row of its own. The app may raise the quantity instead.
@@ -151,4 +176,4 @@ locale en
   nothing, take the first one off before. The app swaps: it takes off what is in the slot and puts the new one on.
 - The kind in brackets repeats the rule of the app: an entry without `data` shows no kind, price or notes. Price and notes are only in the picture.
 - The app counts the places and the copies, the plugin does not. The driver repeats that with the reasons of the pack.
-- Not driven: quantities above 1, spellcasters, a Dwarf, a content pack, and the compendium cards of the views.
+- Not driven: quantities set by hand, spellcasters, a Dwarf, a content pack, and the compendium cards of the views.

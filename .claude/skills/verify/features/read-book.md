@@ -7,6 +7,7 @@ A player reads the free rules chapter by chapter, in English or German, and foll
 - `book-contents` lists the chapters and their sections in the language of the reader.
 - `book-section` shows the text of a section.
 - `book-entries` shows the entries of the compendium inside the chapters.
+- `book-properties` explains every weapon property, as entries of the compendium.
 - `book-links` lead to an entry or to another section.
 
 ## How to get to it (user POV)
@@ -54,6 +55,21 @@ locale de
 read animals/animals
 answer "## Schreckenswolf"
 passage /TP\*\* 22\s\(3W10\+6\)/
+locale en
+```
+
+- **Weapon properties.** Each is an entry, and the chapter on equipment shows its text under its heading.
+
+```steps
+read equipment/weapons
+passage "you can make one extra attack as a Bonus Action"
+passage "beyond normal range, you have Disadvantage"
+passage "A Reach weapon adds 5 feet to your reach"
+passage "A Two-Handed weapon requires two hands"
+locale de
+read equipment/weapons
+passage "Bei Waffen mit der Eigenschaft Weitreichend"
+passage /Zweihändig müssen mit\s+zwei Händen geführt werden/
 locale en
 ```
 
