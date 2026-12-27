@@ -105,6 +105,7 @@ gone "Dungeoneer’s Pack"
 shot sheet
 locale de
 see "Trefferpunkte 13/13" "Rüstungsklasse 17"
+surface sheet class abilities skills
 ```
 
 ## Gotchas
@@ -112,5 +113,5 @@ see "Trefferpunkte 13/13" "Rüstungsklasse 17"
 - The step `equipment` has two choices called `Equipment`, one from the class and one from the background. Name them by key.
 - A character without a class has no stats. `value`, `see` and `shot` fail before `select`.
 - `spells` is hidden while there are no spells to choose, so `goto spells` fails for this fighter.
-- After another `Method` the driver keeps the numbers of the former one, the app removes them. The plugin ignores them.
+- After another `Method` the numbers of the former one are gone, in the driver as in the app.
 - Not driven: `Change choices`, and the text fields of the step `details`.

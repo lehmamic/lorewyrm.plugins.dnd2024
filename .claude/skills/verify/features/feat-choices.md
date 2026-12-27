@@ -90,6 +90,7 @@ clean
 finish
 value values.dex 19
 shot level-4 features
+surface monk species features
 ```
 
 - **A feat of the background.** The sage brings Magic Initiate (Wizard) with its spells.

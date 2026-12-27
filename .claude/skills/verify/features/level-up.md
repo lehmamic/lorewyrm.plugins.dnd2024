@@ -102,10 +102,11 @@ value values.dex 14
 value resources.hitPoints.max 42
 see "Hit Points 42/42"
 shot level-4 features
+surface fighter hit-points features
 ```
 
 ## Gotchas
 
-- `finish` keeps the hit points of a level under that level. The next `level-up` asks again.
+- The next `level-up` keeps the hit points of the former level under that level and asks again.
 - `offers` also finds a feat whose prerequisites are not met. Only `issue prerequisite-unmet` shows that it is refused.
 - Not driven: levels above 4, the end at level 20, and a new spell on level up. `src/every-class.test.ts` plays every subclass to level 20.

@@ -171,7 +171,7 @@ equip "Plate Armor"
 see /Dexterity Save: 1d20\+2\n/
 ```
 
-- **A gnome wizard at level 1.** Gnomish Cunning gives advantage on Intelligence, Wisdom and Charisma saves. All scores are 10, so Intelligence and Wisdom only add 2 for proficiency. A wizard has no training with armor, so that group is missing.
+- **A gnome wizard at level 1.** Gnomish Cunning gives advantage on Intelligence, Wisdom and Charisma saves. Without ability scores every score is 8, so Intelligence and Wisdom are -1 + 2 for proficiency and Charisma is -1. A wizard has no training with armor, so that group is missing.
 
 ```steps
 create
@@ -179,8 +179,8 @@ goto class
 select "Wizard"
 goto species
 select "Gnome"
-see "Intelligence Save: 2d20kh1+2, Advantage: Gnomish Cunning" "Wisdom Save: 2d20kh1+2, Advantage: Gnomish Cunning" "Charisma Save: 2d20kh1, Advantage: Gnomish Cunning"
-see /Strength Save: 1d20\n/ /Dexterity Save: 1d20\n/ /Constitution Save: 1d20\n/
+see "Intelligence Save: 2d20kh1+1, Advantage: Gnomish Cunning" "Wisdom Save: 2d20kh1+1, Advantage: Gnomish Cunning" "Charisma Save: 2d20kh1-1, Advantage: Gnomish Cunning"
+see /Strength Save: 1d20-1\n/ /Dexterity Save: 1d20-1\n/ /Constitution Save: 1d20-1\n/
 see "Darkvision 60 ft." /## Proficiencies\nWeapons: Simple Weapons\nLanguages: Common\n/
 gone "Armor: " "Tools: "
 ```

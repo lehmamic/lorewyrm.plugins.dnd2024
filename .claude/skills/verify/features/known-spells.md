@@ -94,6 +94,7 @@ clean
 finish
 see "Ray of Sickness" "Poison Spray"
 shot level-3 spells
+surface tiefling spells features
 ```
 
 - **A feat may teach the same cantrip.** The Sage brings Magic Initiate (Wizard) for the same Tiefling.
