@@ -75,6 +75,19 @@ class Markdown(unittest.TestCase):
                  line(12, ('Speed', 'Optima-Bold', 0), ('5 ft.', 'Optima-Regular', 60))]
         self.assertEqual(pdf.lines_to_markdown(lines), '**HP** 7\n\n**Speed** 5 ft.')
 
+    def test_details_of_a_spell_in_the_font_of_the_text_start_a_line(self):
+        for labels in (('Casting Time:', 'Range:', 'Component:', 'Duration:'),
+                       ('Zeitaufwand: ', 'Reichweite: ', 'Komponenten: ', 'Wirkungsdauer: ')):
+            lines = [line(12 * i, (label, 'Cambria-Bold', 0), ('moss', 'Cambria', 80)) for i, label in enumerate(labels)]
+            self.assertEqual(pdf.lines_to_markdown([*lines, line(54, ('The moss grows.', 'Cambria', 0))]),
+                             '\n\n'.join([*(f'**{label.strip()}** moss' for label in labels), 'The moss grows.']))
+
+    def test_sentence_that_starts_with_a_label_of_a_spell_stays_whole(self):
+        pdf.VOCAB.add('mossgrowth')
+        lines = [line(0, ('Duration: ', 'Cambria-Bold', 0), ('Some caves have moss-', 'Cambria', 50)),
+                 line(12, ('growth all year.', 'Cambria', 0))]
+        self.assertEqual(pdf.lines_to_markdown(lines), '**Duration:** Some caves have mossgrowth all year.')
+
     def test_each_bullet_is_a_paragraph_with_hanging_text(self):
         lines = text((0, 'The moss eats:'), (0, '• Stones'), (0, '• Wet leaves.'), (11, 'It likes them.'), (0, 'It sleeps.'))
         self.assertEqual(pdf.lines_to_markdown(lines),

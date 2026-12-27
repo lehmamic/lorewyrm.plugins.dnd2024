@@ -226,6 +226,32 @@ class Pairing(unittest.TestCase):
         self.assertIn('heads differ', check.check_pairing([other])[0].message)
 
 
+class Spells(unittest.TestCase):
+    en = ('*Illusion Cantrip (Bard)*', '**Casting Time:** Action', '**Range:** Touch', '**Component:** V',
+          '**Duration:** 1 minute', 'Moss grows. Its range: far.')
+    de = ('*Zaubertrick der Illusion (Barde)*', '**Zeitaufwand:** Aktion', '**Reichweite:** Berührung',
+          '**Komponenten:** V, G', '**Wirkungsdauer:** 1 Minute', 'Moos wächst.')
+
+    def langs(self, en, de):
+        return [p.lang for p in check.check_spells([entry('spell', 'moss', 'Moss', text=(en, de)), rule()])]
+
+    def test_each_detail_is_a_paragraph(self):
+        self.assertEqual(self.langs('\n\n'.join(self.en), '\n\n'.join(self.de)), [])
+
+    def test_glued_details(self):
+        good = '\n\n'.join(self.en)
+        for at in range(4):
+            for glue in (' ', '\n'):
+                glued = '\n\n'.join(self.de[:at + 1]) + glue + '\n\n'.join(self.de[at + 1:])
+                with self.subTest(glued=glued):
+                    self.assertEqual(self.langs(good, glued), ['de'])
+
+    def test_glued_details_without_bold_and_missing_ones(self):
+        good = '\n\n'.join(self.de)
+        self.assertEqual(self.langs('\n\n'.join(self.en).replace('Touch', 'Touch Components: V'), good), ['en'])
+        self.assertEqual(self.langs(self.en[0], good), ['en'])
+
+
 class Data(unittest.TestCase):
     def test_data_agrees_with_the_text(self):
         self.assertEqual(check.check_data([monster()]), [])
