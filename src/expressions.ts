@@ -1,11 +1,19 @@
-import type { AttackRoll, CharacterDraft, DamageRoll, Entry, HostApiV1, Roll } from '@lorewyrm/plugin-api';
+import type {
+  AttackRoll,
+  CharacterDraft,
+  DamageRoll,
+  Entry,
+  HostApiV1,
+  Roll,
+  RollCircumstance,
+} from '@lorewyrm/plugin-api';
 
 import { isMet, type WeaponFilter, type WornCondition } from './armor-rules';
 import type { HindranceKind } from './armor-texts';
-import { proficiencyFactor } from './character';
+import { type ActiveEntry, proficiencyFactor } from './character';
 import { buildSheet, camelCase, type CharacterSheet, skillBonus, skillId } from './stats';
 import { type Ability, isAbility, skills, systemId } from './tables';
-import { hasHalfProficiency } from './value-rules';
+import { type AdvantageTarget, advantageSources, hasHalfProficiency } from './value-rules';
 import { rulesInUse, untrainedArmor, type Worn, wornState } from './worn-armor';
 
 export type RollOptions = Record<string, string | number | boolean>;
@@ -19,12 +27,14 @@ export type D20Expression = {
   isSpellAttack?: boolean;
   difficulty?: number;
   unmet?: readonly WornCondition[];
+  target?: AdvantageTarget;
 };
 
 export type D20State = {
   dice: string;
-  tone?: 'unfavorable' | 'impossible';
+  tone?: RollCircumstance['tone'];
   hindrances: Hindrance[];
+  benefits: ActiveEntry[];
 };
 
 export type Hindrance = { kind: HindranceKind; armor: Worn } | { kind: 'condition'; condition: WornCondition };
@@ -172,11 +182,23 @@ function requireValue(sheet: CharacterSheet, key: string, purpose: string) {
   return value;
 }
 
+function ownSkill(stat: string, skill: string) {
+  return Object.keys(skills).find((slug) => skillId(slug) === skill && skills[slug] === stat);
+}
+
+function checkTarget(roll: Roll, stat: string, skill: string | undefined): AdvantageTarget | undefined {
+  if (skill === undefined) {
+    return roll.id === 'initiative' && stat === 'dex' ? 'initiative' : undefined;
+  }
+  const own = ownSkill(stat, skill);
+  return own === undefined ? undefined : `skill.${camelCase(own)}`;
+}
+
 function skillModifier(sheet: CharacterSheet, stat: string, skill: string | undefined) {
   if (skill === undefined) {
     return abilityModifier(sheet, stat);
   }
-  const own = Object.keys(skills).find((slug) => skillId(slug) === skill && skills[slug] === stat);
+  const own = ownSkill(stat, skill);
   const ofSheet = own === undefined ? undefined : sheet.values[`skill.${camelCase(own)}`];
   const factor = proficiencyFactor(sheet.entries, skill);
   const isHalf = hasHalfProficiency(sheet.valueRules);
@@ -214,10 +236,12 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
     };
   }
   if (roll.type === 'save') {
-    return { modifier: (sheet.values[`save.${stat}`] ?? abilityModifier(sheet, stat)) + bonus, ability, difficulty };
+    const modifier = (sheet.values[`save.${stat}`] ?? abilityModifier(sheet, stat)) + bonus;
+    return { modifier, ability, difficulty, ...(ability ? { target: `save.${ability}` as const } : {}) };
   }
   const modifier = skillModifier(sheet, stat, roll.skill) + bonus;
-  return { modifier, ability, difficulty, ...(roll.skill ? { skill: roll.skill } : {}) };
+  const target = checkTarget(roll, stat, roll.skill);
+  return { modifier, ability, difficulty, ...(roll.skill ? { skill: roll.skill } : {}), ...(target ? { target } : {}) };
 }
 
 function scalingDice(scaling: ScalingData | undefined, sides: number, context: RollContext) {
@@ -268,7 +292,8 @@ export function formatModifier(modifier: number) {
 }
 
 export function d20State(d20: D20Expression, sheet: CharacterSheet | undefined, options: RollOptions): D20State {
-  const hasAdvantage = options.advantage === 'advantage';
+  const benefits = sheet && d20.target ? advantageSources(sheet.valueRules, d20.target) : [];
+  const hasAdvantage = options.advantage === 'advantage' || benefits.length > 0;
   const untrained = sheet && untrainedArmor(sheet.worn);
   const worn = sheet?.worn.armor;
   const hindrances: D20State['hindrances'] = (d20.unmet ?? []).map((condition) => ({ kind: 'condition', condition }));
@@ -284,7 +309,11 @@ export function d20State(d20: D20Expression, sheet: CharacterSheet | undefined, 
   const hasDisadvantage = options.advantage === 'disadvantage' || (!isBlockedSpell && isHindered);
   const dice = hasAdvantage === hasDisadvantage ? '1d20' : hasAdvantage ? '2d20kh1' : '2d20kl1';
   if (isImpossible) {
-    return { dice, tone: 'impossible', hindrances };
+    return { dice, tone: 'impossible', hindrances, benefits };
   }
-  return hindrances.length > 0 && !hasAdvantage ? { dice, tone: 'unfavorable', hindrances } : { dice, hindrances };
+  if (hindrances.length > 0 && !hasAdvantage) {
+    return { dice, tone: 'unfavorable', hindrances, benefits };
+  }
+  const isFavored = benefits.length > 0 && !hasDisadvantage;
+  return { dice, ...(isFavored ? { tone: 'favorable' as const } : {}), hindrances, benefits };
 }

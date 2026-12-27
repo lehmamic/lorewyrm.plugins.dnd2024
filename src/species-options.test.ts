@@ -198,6 +198,21 @@ describe('the text of an option of a content pack', () => {
     expect(textOf('glass-test', 'facet', 'seer', locale, [species])).toBe(text);
   });
 
+  it.each([
+    ['en', 'immunity.fire', 'Immunity to Fire damage.'],
+    ['de', 'immunity.fire', 'Immunität gegen Feuerschaden.'],
+    ['en', 'conditionImmunity.charmed', 'Immunity to the Charmed condition.'],
+    ['de', 'conditionImmunity.charmed', 'Immunität gegen den Zustand Bezaubert.'],
+  ])('says in %s what %s gives', (locale, target, text) => {
+    const species = invented({
+      id: 'warded',
+      label: { en: 'Warded' },
+      grants: [{ type: 'value', target, amount: 1, mode: 'set' }],
+    });
+
+    expect(textOf('glass-test', 'facet', 'warded', locale, [species])).toBe(text);
+  });
+
   it('has no text for a grant it does not know', () => {
     const species = invented({
       id: 'odd',

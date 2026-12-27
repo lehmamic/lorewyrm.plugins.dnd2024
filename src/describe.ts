@@ -45,17 +45,20 @@ function abbreviation(describer: Describer, ability: Ability | undefined) {
 
 function circumstanceOf(
   host: HostApiV1,
-  { tone, hindrances }: Pick<D20State, 'tone' | 'hindrances'>,
+  { tone, hindrances, benefits = [] }: Pick<D20State, 'tone' | 'hindrances'> & Partial<Pick<D20State, 'benefits'>>,
 ): RollCircumstance | undefined {
   if (!tone) {
     return undefined;
   }
   const texts = armorTexts(host.locale);
-  const reasons = hindrances.map((hindrance) =>
-    hindrance.kind === 'condition'
-      ? conditionText(hindrance.condition, host.locale)
-      : texts.reasons[hindrance.kind](host.localize(hindrance.armor.entry.name)),
-  );
+  const reasons =
+    tone === 'favorable'
+      ? benefits.map(({ entry }) => host.localize(entry.name))
+      : hindrances.map((hindrance) =>
+          hindrance.kind === 'condition'
+            ? conditionText(hindrance.condition, host.locale)
+            : texts.reasons[hindrance.kind](host.localize(hindrance.armor.entry.name)),
+        );
   return { tone, ...texts.marks[tone], reason: withinLimit([...new Set(reasons)].join('; ')) };
 }
 
@@ -138,17 +141,18 @@ type OwnRoll = {
   modifier: number;
   proficiency?: RollDescription['proficiency'];
   skill?: string;
+  target?: D20Expression['target'];
 };
 
 function ownRoll(describer: Describer, roll: OwnRoll): RollDescription {
-  const { id, type, label, ability, modifier, proficiency, skill } = roll;
+  const { id, type, label, ability, modifier, proficiency, skill, target } = roll;
   return {
     id,
     type,
     ...(skill ? { entry: skill } : {}),
     label,
     stat: abbreviation(describer, ability)!,
-    ...d20Roll(describer, { modifier, ability, skill }),
+    ...d20Roll(describer, { modifier, ability, skill, target }),
     ...(proficiency ? { proficiency } : {}),
   };
 }
@@ -241,6 +245,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
       label: texts.initiative,
       ability: 'dex',
       modifier: values.initiative!,
+      target: 'initiative',
     }),
   ];
   for (const ability of abilityKeys) {
@@ -256,6 +261,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
         label: texts.saveLabel(texts.abilities[ability].name),
         ability,
         modifier: values[`save.${ability}`]!,
+        target: `save.${ability}`,
         proficiency: savingThrowProficiency(sheet, ability),
       }),
     );
@@ -270,6 +276,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
         modifier: values[`skill.${camelCase(slug)}`]!,
         proficiency: skillProficiency(sheet, slug),
         skill: skillId(slug),
+        target: `skill.${camelCase(slug)}`,
       }),
     );
   }

@@ -14,7 +14,7 @@ import {
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse } from './inventory';
 import type { CharacterSheet } from './stats';
-import { isAbility } from './tables';
+import { type Ability, isAbility, skills } from './tables';
 
 const movementIds = ['climb', 'swim', 'fly', 'burrow'] as const;
 
@@ -29,9 +29,12 @@ type SpellSelection =
 
 export type ReachSelection = { by: 'unarmed' } | { by: 'weapons'; properties?: readonly string[] };
 
+export type AdvantageTarget = 'initiative' | `save.${Ability}` | `skill.${string}`;
+
 export type ValueRule = { option?: ChosenOption; from?: number } & (
   | { kind: 'bonus'; targets: readonly string[]; amount: DerivedAmount }
   | { kind: 'half-proficiency' }
+  | { kind: 'advantage'; targets: readonly AdvantageTarget[] }
   | { kind: 'spell-damage'; spells: SpellSelection; amount: DerivedAmount }
   | { kind: 'speed'; movements: readonly Movement[] }
   | { kind: 'spell-range'; spells: SpellSelection; feet: Maximum; minRangeFeet?: number }
@@ -42,6 +45,21 @@ export type ActiveValueRule = { rule: ValueRule; source: ActiveEntry };
 
 const isTarget = (value: unknown): value is string => isText(value) && !isAbility(value);
 const isMovement = (value: unknown): value is Movement => (movementIds as readonly unknown[]).includes(value);
+
+function isAdvantageTarget(value: unknown): value is AdvantageTarget {
+  if (value === 'initiative') {
+    return true;
+  }
+  const [kind, key = '', ...rest] = isText(value) ? value.split('.') : [];
+  if (rest.length > 0) {
+    return false;
+  }
+  if (kind === 'save') {
+    return isAbility(key);
+  }
+  const slug = key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+  return kind === 'skill' && !key.includes('-') && Object.hasOwn(skills, slug);
+}
 
 function listOf<T>(value: unknown, isItem: (item: unknown) => item is T): T[] | undefined {
   return Array.isArray(value) && value.length > 0 && value.every(isItem) ? value : undefined;
@@ -113,6 +131,10 @@ function readRule(value: unknown): ValueRule[] {
     }
     case 'half-proficiency':
       return [{ kind: 'half-proficiency', ...chosen }];
+    case 'advantage': {
+      const targets = listOf(value.targets, isAdvantageTarget);
+      return targets ? [{ kind: 'advantage', targets, ...chosen }] : [];
+    }
     case 'spell-damage': {
       const spells = readSpells(value.spells);
       const amount = readAmount(value.amount);
@@ -175,6 +197,12 @@ export function bonusGrants(rules: readonly ActiveValueRule[], values: Record<st
 
 export function hasHalfProficiency(rules: readonly ActiveValueRule[]): boolean {
   return rules.some(({ rule }) => rule.kind === 'half-proficiency');
+}
+
+export function advantageSources(rules: readonly ActiveValueRule[], target: AdvantageTarget): ActiveEntry[] {
+  return rules.flatMap(({ rule, source }) =>
+    rule.kind === 'advantage' && rule.targets.includes(target) ? [source] : [],
+  );
 }
 
 export function selectsSpell(

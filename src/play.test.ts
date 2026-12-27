@@ -219,7 +219,11 @@ describe('derived details', () => {
       host,
     );
 
-    expect(entries).toEqual([{ id: id('class:scribe-mage') }, { id: id('spell:mist'), roles: ['spellbook'] }]);
+    expect(entries).toEqual([
+      { id: id('language:common') },
+      { id: id('class:scribe-mage') },
+      { id: id('spell:mist'), roles: ['spellbook'] },
+    ]);
     expect(values).toMatchObject({ 'experience.current': 300, 'experience.next': 900, 'hitDie.sides': 6 });
     expect(deriveStats(fighter({ level: 20 }), host).values).not.toHaveProperty(['experience.next']);
   });

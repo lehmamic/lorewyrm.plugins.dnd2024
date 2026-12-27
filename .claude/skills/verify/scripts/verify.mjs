@@ -56,7 +56,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   rule <id> on|off                      The game master switches a rule option of the campaign
   give "<entry>" | take "<entry>"       The game master gives a finished character an entry, or takes it away
   cannot-give "<entry>"                 No addition kind of the pack allows this entry
-  pack <folder>                         Also knows the entries of this content pack, such as fixtures/content-packs/<id>
+  pack <folder>                         Also knows the entries of this content pack, such as fixtures/content-packs/<id>. They
+                                        replace entries of the plugin with the same id
   load <file>                           Finished character of an earlier version, migrated by the plugin, such as
                                         migrations/fixtures/1.4.0/rogue-level-4.json
   gains "<entry>"…                      The open step lists these as gained
@@ -73,9 +74,11 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
                                         Sets what the app keeps while playing, replaces both, such as
                                         hitPoints=13 deathSaves.successes=1 prone exhaustion=2
   value <path> <number>                 A derived stat, such as values.armorClass or resources.hitPoints.max
-  see "<text>"… | gone "<text>"…        The rendered sheet contains it or not
+  see "<text>"… | gone "<text>"…        The rendered sheet contains it or not. A value that opens a rule names it, such as
+                                        Darkvision 60 ft. [rule: Darkvision]
   shot <name> [<tab>…]                  Writes the sheet in both languages, the character and its stats, and takes pictures of the
-                                        sheet of the app, of every tab or only these, into <name>.pictures/
+                                        sheet of the app, of every tab or only these, into <name>.pictures/. The tab _start
+                                        holds abilities, senses and proficiencies on narrow and medium
   describe "<entry>"                    What a player reads on the card before choosing
   browse <type> [key=value]…            Entries of a type, filtered by their data
   roll "<entry>" [seed=1]               Rolls the dice of an entry
@@ -257,8 +260,8 @@ function createDriver(plugin, folder, state, unpictured) {
     }
     return packs.get(folder);
   };
-  const known = () => [...plugin.entries, ...(state.packs ?? []).flatMap(packEntries)];
-  const find = (id) => plugin.find(id) ?? known().find((entry) => entry.id === id) ?? null;
+  const find = (id) => (state.packs ?? []).flatMap(packEntries).findLast((entry) => entry.id === id) ?? plugin.find(id);
+  const known = () => [...new Map([...plugin.entries, ...(state.packs ?? []).flatMap(packEntries)].map((entry) => [entry.id, entry])).values()];
   const text = (localized, locale = state.locale) =>
     !localized ? '' : typeof localized === 'string' ? localized : (localized[locale] ?? localized.en);
   const nameOf = (id, locale) => text(find(id)?.name, locale) || id;
@@ -595,18 +598,33 @@ function createDriver(plugin, folder, state, unpictured) {
     });
   }
 
-  function fieldLines(field, { derived, rolls, locale }) {
+  const linkText = (id, locale) => {
+    const rule = find(pack.values?.[id]?.entry);
+    return rule ? ` [rule: ${text(rule.name, locale)}]` : '';
+  };
+
+  function valueText(id, value, layout, locale) {
+    const label = text(pack.values?.[id]?.label, locale) || id;
+    const [, name, unit] = (layout === 'list' && /^(.+?)\s*\(([^()]+)\)$/.exec(label)) || [];
+    return `${name ?? label} ${value}${unit ? ` ${unit}` : ''}${linkText(id, locale)}`;
+  }
+
+  function fieldLines(field, layout, { derived, rolls, locale }) {
     const [scope, ...rest] = field.bind.split(/[.:]/);
     const key = rest.join('.');
     const label = text(field.label ?? pack.values?.[key]?.label, locale) || key;
     const isWanted = (id) => (!key || isBelow(id, key)) && !field.except?.some((except) => isBelow(id, except));
     switch (scope) {
       case 'values': {
-        const lines = Object.entries(derived.values)
+        const shown = Object.entries(derived.values)
           .filter(([id]) => (['value-list', 'ability'].includes(field.widget) ? isWanted(id) : id === key))
-          .filter(([, value]) => value !== 0 || !(field.flags || field.hideEmpty))
-          .map(([id, value]) => `${text(pack.values?.[id]?.label, locale) || id} ${value}`);
-        const fieldRolls = rolls.filter(({ id }) => field.rolls?.includes(id)).map((roll) => `  ${rollText(roll)}`);
+          .filter(([, value]) => value !== 0 || !(field.flags || field.hideEmpty));
+        if (field.flags) {
+          const names = shown.map(([id]) => `${text(pack.values?.[id]?.label, locale) || id}${linkText(id, locale)}`);
+          return names.length > 0 ? [`${label}: ${names.join(', ')}`] : [];
+        }
+        const lines = shown.map(([id, value]) => valueText(id, value, field.widget === 'value-list' ? layout : undefined, locale));
+        const fieldRolls = rolls.filter(({ id }) => id === field.roll || field.rolls?.includes(id)).map((roll) => `  ${rollText(roll)}`);
         return [...lines, ...fieldRolls];
       }
       case 'resources':
@@ -618,6 +636,7 @@ function createDriver(plugin, folder, state, unpictured) {
       case 'entries': {
         const isShown = ({ id, roles }) =>
           find(id)?.type === key &&
+          (!field.from || api.matchesFilter(find(id), field.from)) &&
           (!field.roles || (roles ?? []).some((role) => field.roles.includes(role))) &&
           !(roles && roles.every((role) => field.exceptRoles?.includes(role)));
         const names = (derived.entries ?? []).filter(isShown).map(({ id }) => nameOf(id, locale));
@@ -647,7 +666,7 @@ function createDriver(plugin, folder, state, unpictured) {
     const derived = run('deriveStats', state.character, locale);
     const rolls = run('describeRolls', { character: state.character }, locale);
     const sections = pack.sheet.sections.map((section) => {
-      const lines = section.fields.flatMap((field) => fieldLines(field, { derived, rolls, locale }));
+      const lines = section.fields.flatMap((field) => fieldLines(field, section.layout, { derived, rolls, locale }));
       return lines.length > 0 ? `## ${text(section.label, locale)}\n${lines.join('\n')}\n` : '';
     });
     return `# ${manifest.name.en}, level ${state.character.level}\n\n${sections.filter(Boolean).join('\n')}`;
@@ -949,7 +968,7 @@ function createDriver(plugin, folder, state, unpictured) {
     shot: ([name, ...tabs]) => {
       const out = join(folder, `${name}.pictures`);
       rmSync(out, { recursive: true, force: true });
-      const known = (pack.sheet?.tabs ?? []).map(({ id }) => id);
+      const known = [...(pack.sheet?.tabs ?? []).map(({ id }) => id), '_start'];
       const unknown = tabs.filter((tab) => !known.includes(tab));
       if (unknown.length > 0) {
         fail(`The sheet has no tab ${unknown.join(', ')}. Tabs: ${known.join(', ')}`);
