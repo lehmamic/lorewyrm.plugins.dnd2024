@@ -7,6 +7,8 @@ from dataclasses import dataclass, field, replace
 from functools import cached_property
 from itertools import groupby, pairwise
 
+import heads
+
 SECTIONS = {
     'en': [('spell', 'Spell Descriptions'), ('rule', 'Rules Definitions'), ('magic-item', 'Magic Items A–Z'),
            ('monster', 'Monsters A–Z'), ('monster', 'Animals')],
@@ -26,6 +28,8 @@ ROW_GAP = 13.3
 COLUMN_GAP = 3.3
 FOOTNOTE_MARKS = ('†', '‡', '*')
 FOOTNOTE_SIZE = 8.5
+# One spell prints its casting time, range, components and duration in the font of the running text.
+SPELL_LABEL = re.compile('(?:' + '|'.join(label for labels in heads.SPELL_LABELS.values() for label in labels) + '):')
 ABILITY_ROW = re.compile(r'([A-ZÄÖÜ][a-zäöü]{1,2})\s*(\d+)\s+([+−–-]\d+)\s+([+−–-]?\d+)')
 
 
@@ -262,6 +266,10 @@ def is_label_line(line):
         and line.size < 10.5
 
 
+def is_spell_detail(line):
+    return line.spans[0].font == 'Cambria-Bold' and SPELL_LABEL.fullmatch(line.spans[0].text.strip()) is not None
+
+
 def is_name(line):
     """Bold text in a sentence, such as the name of a monster. A label ends with a sign."""
     return line.font == 'Cambria-Bold' and re.match(r'\*\*[^*]*[^*.:]\*\*', styled(line.spans)) is not None
@@ -486,7 +494,7 @@ def lines_to_markdown(lines, hanging=False):
         if hangs and len(para) == 1:
             text_depth = line.depth
         indent = abs(line.depth - text_depth) > INDENT
-        new = not para or is_label_line(line) or (prev is not None and is_label_line(prev) and not (
+        new = not para or is_label_line(line) or is_spell_detail(line) or (prev is not None and is_label_line(prev) and not (
                 hanging and prev.col == line.col and line.spans[0].x0 - prev.spans[0].x0 > 4)) \
             or gap > 1.55 * line.size or run_in or bullet or indent
         if new:

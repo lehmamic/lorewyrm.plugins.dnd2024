@@ -9,6 +9,8 @@ CATEGORIES = {'armor': 'rüstung', 'weapon': 'waffe', 'wondrous item': 'wundersa
               'ring': 'ring', 'rod': 'zepter', 'scroll': 'schriftrolle', 'staff': 'stab', 'wand': 'zauberstab'}
 RARITIES = {'common': 'gewöhnlich', 'uncommon': 'ungewöhnlich', 'rare': 'selten', 'very rare': 'sehr selten',
             'legendary': 'legendär', 'artifact': 'artefakt', 'rarity varies': 'seltenheit variiert'}
+SPELL_LABELS = {'en': ('Casting Time', 'Range', 'Components?', 'Duration'),
+                'de': ('Zeitaufwand', 'Reichweite', 'Komponenten?', 'Wirkungsdauer')}
 KINDS = ('spell', 'monster', 'magic-item')
 
 
@@ -16,6 +18,14 @@ def dice(markdown, lang):
     """Which dice the text names. Not how often, since a table that breaks over a page repeats its head in one
     language only, and without the d20, which either language may name where the other says 'the roll'."""
     return {f'{a or 1}d{b}' for a, b in DICE[lang].findall(markdown) if b != '20'}
+
+
+def malformed_spell_details(markdown, lang):
+    labels = SPELL_LABELS[lang]
+    rows = markdown.split('\n\n')[1:len(labels) + 1]
+    rows += [''] * (len(labels) - len(rows))
+    return [row for label, row in zip(labels, rows)
+            if not re.fullmatch(rf'\*\*{label}:\*\* \S.*', row) or len(re.findall(rf'\b(?:{"|".join(labels)}):', row)) > 1]
 
 
 def head(kind, markdown, lang):

@@ -23,7 +23,7 @@ npm run check:engine
 | `npm run build` | Writes the SRD pack with its entries and its book to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
 | `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths, and the `data` of the SRD entries against `schema/data.schema.json` |
 | `npm run snapshots` | Builds, then writes the characters of the version in `manifest.json` to `migrations/fixtures/` |
-| `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs. It also fails when an entry or an option has no texts, see [The texts of entries and options](#the-texts-of-entries-and-options). The check `trait` compares the species traits with the text of their species, see [Species traits](#species-traits) |
+| `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs. It also fails when an entry or an option has no texts, see [The texts of entries and options](#the-texts-of-entries-and-options). The check `trait` compares the species traits with the text of their species, see [Species traits](#species-traits). The check `spell` requires that the casting time, range, components, and duration of each spell are a paragraph each |
 | `npm run check:engine` | Builds, then measures how much memory each step of a workflow needs in the engine of the server. See [The memory limit of the server](#the-memory-limit-of-the-server) |
 
 GitHub Actions runs `npm ci`, `typecheck`, `build`, `test`, `check:srd`, and `check:engine` on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
@@ -227,7 +227,7 @@ An entry can also allow a change of a list that another entry offers, such as a 
 
 ### Lists
 
-Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal. So in `create`, the picks of the other choices of the list in the same step stay in the offer and are marked as owned, and `validateStep` refuses a pick that another choice of the list has. `level-up` and `change-choices` show the choices one by one and leave these picks out. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
+Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal. So in `create`, the picks of the other choices of the list in the same step stay in the offer and are marked as owned where the choice could offer them, and `validateStep` refuses a pick that another choice of the list has. `level-up` and `change-choices` show the choices one by one and leave these picks out. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
 
 Before version 1.12.0, two choices of a list could hold the same pick. The migration notes such ids in `data.doublePicks` of the character. They stay allowed, and every other double pick is refused, except of a repeatable feat.
 
@@ -359,12 +359,17 @@ A content pack also follows these conventions:
 
 ### Known spells
 
-The step Spells first lists the spells that the character already has, with their origin, and those that come at a later level. Another step does the same above the spell choices of a feat. They do not count towards a choice. A content pack needs nothing extra for this:
+Each spell choice lists the spells that the character already has and that it could offer, with their origin. So a cantrip never stands at the prepared spells, and a spell of another class list is not shown. They do not count towards a choice. A content pack needs nothing extra for this:
 
 - A spell is listed when an entry grants it or an earlier pick chose it, and only with a role, which is `as` of a grant or `grantAs` of a pick.
 - The origin is the nearest entry of the type `species`, `class`, `subclass`, `feat`, or `background` that leads to the spell. Without one it is the character sheet.
-- The level of a later spell is the first character level at which a grant gives it, through `progression` or `linkedChoices`.
+- The `from` of the choice decides, also with `maxSpellLevel` and the rules in `data.choiceRules`. So the tags of a spell must fit its `data.level`: `cantrip` for 0, else `leveled` and `level-<n>`.
+- A spell that comes at a later level is not listed before that level.
+- Choices with the same `list` show a spell once, at the first choice that could offer it.
+- A choice that picks from the spells of a role, such as the prepared spells from the `spellbook`, does not list the spells of that role. They are its options.
+- A step without a spell choice lists all spells of the character above its first choice, such as `spellcasting-ability`.
 - A granted spell that a spell choice does not offer for this reason is shown there, locked.
+- A granted spell that no spell choice of the step could offer, such as Thaumaturgy for a Tiefling Paladin, is not shown in that step. The step of its source and the sheet show it.
 
 ### Choices of feats
 

@@ -1,6 +1,6 @@
 import type { Entry, EntryOrigin, HostApiV1 } from '@lorewyrm/plugin-api';
 
-import type { ActiveCharacter, ActiveEntry } from './character';
+import { type ActiveCharacter, type ActiveEntry, entriesById } from './character';
 
 const en = {
   kinds: { species: 'Species', class: 'Class', subclass: 'Subclass', feat: 'Feat', background: 'Background' },
@@ -48,7 +48,7 @@ export function ownerWhere(
   let id = ownerOf(source);
   while (!seen.has(id)) {
     seen.add(id);
-    const found = entries.find(({ entry }) => entry.id === id);
+    const found = entriesById(entries).get(id);
     if (!found) {
       return undefined;
     }
@@ -117,6 +117,13 @@ export function namedOrigin(source: EntryOrigin, active: ActiveCharacter, host: 
   return isKind(type) ? `${textsOf(host).kinds[type]} ${host.localize(name)}` : undefined;
 }
 
+const originsByOwner = new WeakMap<readonly ActiveEntry[], Map<string, string>>();
+
 export function originOf(source: EntryOrigin, active: ActiveCharacter, host: HostApiV1): string {
-  return namedOrigin(source, active, host) ?? textsOf(host).sheet;
+  const known = originsByOwner.get(active.entries) ?? new Map<string, string>();
+  originsByOwner.set(active.entries, known);
+  const place = `${host.locale} ${ownerOf(source)}`;
+  const origin = known.get(place) ?? namedOrigin(source, active, host) ?? textsOf(host).sheet;
+  known.set(place, origin);
+  return origin;
 }
