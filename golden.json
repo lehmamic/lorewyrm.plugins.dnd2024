@@ -12543,6 +12543,14 @@
                   "en": "Package A",
                   "de": "Paket A"
                 },
+                "description": {
+                  "en": "Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer’s Pack, and 4 GP.",
+                  "de": "Kettenpanzer, Zweihandschwert, Flegel, acht Wurfspeere, Gewölbeforscherausrüstung und 4 GM."
+                },
+                "summary": {
+                  "en": "Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer’s Pack, and 4 GP.",
+                  "de": "Kettenpanzer, Zweihandschwert, Flegel, acht Wurfspeere, Gewölbeforscherausrüstung und 4 GM."
+                },
                 "grants": [
                   {
                     "type": "entry",
@@ -12577,6 +12585,14 @@
                 "label": {
                   "en": "Package B",
                   "de": "Paket B"
+                },
+                "description": {
+                  "en": "Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer’s Pack, and 11 GP.",
+                  "de": "Beschlagene Lederrüstung, Krummsäbel, Kurzschwert, Langbogen, 20 Pfeile, Köcher, Gewölbeforscherausrüstung und 11 GM."
+                },
+                "summary": {
+                  "en": "Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer’s Pack, and 11 GP.",
+                  "de": "Beschlagene Lederrüstung, Krummsäbel, Kurzschwert, Langbogen, 20 Pfeile, Köcher, Gewölbeforscherausrüstung und 11 GM."
                 },
                 "grants": [
                   {
@@ -12620,6 +12636,14 @@
                 "label": {
                   "en": "155 GP",
                   "de": "155 GM"
+                },
+                "description": {
+                  "en": "You take 155 GP instead of equipment.",
+                  "de": "Du nimmst 155 GM statt Ausrüstung."
+                },
+                "summary": {
+                  "en": "You take 155 GP instead of equipment.",
+                  "de": "Du nimmst 155 GM statt Ausrüstung."
                 },
                 "grants": [
                   {
@@ -15425,6 +15449,10 @@
                   "en": "Black",
                   "de": "Schwarz"
                 },
+                "summary": {
+                  "en": "Resistance to Acid damage, and your Breath Weapon deals Acid damage.",
+                  "de": "Resistenz gegen Säureschaden, und deine Odemwaffe bewirkt Säureschaden."
+                },
                 "grants": [
                   {
                     "type": "value",
@@ -15439,6 +15467,10 @@
                 "label": {
                   "en": "Blue",
                   "de": "Blau"
+                },
+                "summary": {
+                  "en": "Resistance to Lightning damage, and your Breath Weapon deals Lightning damage.",
+                  "de": "Resistenz gegen Blitzschaden, und deine Odemwaffe bewirkt Blitzschaden."
                 },
                 "grants": [
                   {
@@ -15455,6 +15487,10 @@
                   "en": "Brass",
                   "de": "Messing"
                 },
+                "summary": {
+                  "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
+                  "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
+                },
                 "grants": [
                   {
                     "type": "value",
@@ -15469,6 +15505,10 @@
                 "label": {
                   "en": "Bronze",
                   "de": "Bronze"
+                },
+                "summary": {
+                  "en": "Resistance to Lightning damage, and your Breath Weapon deals Lightning damage.",
+                  "de": "Resistenz gegen Blitzschaden, und deine Odemwaffe bewirkt Blitzschaden."
                 },
                 "grants": [
                   {
@@ -15485,6 +15525,10 @@
                   "en": "Copper",
                   "de": "Kupfer"
                 },
+                "summary": {
+                  "en": "Resistance to Acid damage, and your Breath Weapon deals Acid damage.",
+                  "de": "Resistenz gegen Säureschaden, und deine Odemwaffe bewirkt Säureschaden."
+                },
                 "grants": [
                   {
                     "type": "value",
@@ -15499,6 +15543,10 @@
                 "label": {
                   "en": "Gold",
                   "de": "Gold"
+                },
+                "summary": {
+                  "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
+                  "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
                 },
                 "grants": [
                   {
@@ -15515,6 +15563,10 @@
                   "en": "Green",
                   "de": "Grün"
                 },
+                "summary": {
+                  "en": "Resistance to Poison damage, and your Breath Weapon deals Poison damage.",
+                  "de": "Resistenz gegen Giftschaden, und deine Odemwaffe bewirkt Giftschaden."
+                },
                 "grants": [
                   {
                     "type": "value",
@@ -15529,6 +15581,10 @@
                 "label": {
                   "en": "Red",
                   "de": "Rot"
+                },
+                "summary": {
+                  "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
+                  "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
                 },
                 "grants": [
                   {
@@ -15545,6 +15601,10 @@
                   "en": "Silver",
                   "de": "Silber"
                 },
+                "summary": {
+                  "en": "Resistance to Cold damage, and your Breath Weapon deals Cold damage.",
+                  "de": "Resistenz gegen Kälteschaden, und deine Odemwaffe bewirkt Kälteschaden."
+                },
                 "grants": [
                   {
                     "type": "value",
@@ -15559,6 +15619,10 @@
                 "label": {
                   "en": "White",
                   "de": "Weiß"
+                },
+                "summary": {
+                  "en": "Resistance to Cold damage, and your Breath Weapon deals Cold damage.",
+                  "de": "Resistenz gegen Kälteschaden, und deine Odemwaffe bewirkt Kälteschaden."
                 },
                 "grants": [
                   {
@@ -16473,6 +16537,10 @@
                 "label": {
                   "en": "Medium",
                   "de": "Mittelgroß"
+                },
+                "summary": {
+                  "en": "You are about 4–7 feet tall.",
+                  "de": "Du bist 120–210 cm groß."
                 }
               },
               {
@@ -16480,6 +16548,10 @@
                 "label": {
                   "en": "Small",
                   "de": "Klein"
+                },
+                "summary": {
+                  "en": "You are about 2–4 feet tall.",
+                  "de": "Du bist 60–120 cm groß."
                 }
               }
             ]
@@ -17328,6 +17400,14 @@
                 "label": {
                   "en": "Intelligence",
                   "de": "Intelligenz"
+                },
+                "description": {
+                  "en": "Intelligence is your spellcasting ability for this feat’s spells.",
+                  "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Intelligenz."
+                },
+                "summary": {
+                  "en": "You cast this feat’s spells with Intelligence.",
+                  "de": "Du wirkst die Zauber dieses Talents mit Intelligenz."
                 }
               },
               {
@@ -17335,6 +17415,14 @@
                 "label": {
                   "en": "Wisdom",
                   "de": "Weisheit"
+                },
+                "description": {
+                  "en": "Wisdom is your spellcasting ability for this feat’s spells.",
+                  "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Weisheit."
+                },
+                "summary": {
+                  "en": "You cast this feat’s spells with Wisdom.",
+                  "de": "Du wirkst die Zauber dieses Talents mit Weisheit."
                 }
               },
               {
@@ -17342,6 +17430,14 @@
                 "label": {
                   "en": "Charisma",
                   "de": "Charisma"
+                },
+                "description": {
+                  "en": "Charisma is your spellcasting ability for this feat’s spells.",
+                  "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Charisma."
+                },
+                "summary": {
+                  "en": "You cast this feat’s spells with Charisma.",
+                  "de": "Du wirkst die Zauber dieses Talents mit Charisma."
                 }
               }
             ]
