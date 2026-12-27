@@ -45,6 +45,7 @@ of `manifest.json` and has the entries of the SRD pack, and the folder of the ev
 ## Drive
 
 - `journey <feature>… | all` runs the `steps` blocks of the map, each feature on empty state.
+  With pictures `all` takes about a quarter of an hour. Different features can run side by side, at most three calls at once.
 - `do <name> '<step>'…` runs single steps, each one argument in single quotes. The character stays under `<name>` for the next call; `create` starts over.
 - `--help` lists all steps.
 
