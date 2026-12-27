@@ -163,14 +163,17 @@ export function readMaximum(value: unknown): Maximum | undefined {
       return isWhole(value.amount) ? { kind: 'fixed', amount: value.amount } : undefined;
     case 'value': {
       const { times, plus, min } = value;
-      const isRead = [times, plus, min].every((part) => part === undefined || isWhole(part));
+      const isRead =
+        (times === undefined || isWhole(times)) &&
+        (plus === undefined || isWhole(plus)) &&
+        (min === undefined || isWhole(min));
       return isText(value.value) && isRead
         ? {
             kind: 'value',
             value: value.value,
-            ...(times === undefined ? {} : { times: times as number }),
-            ...(plus === undefined ? {} : { plus: plus as number }),
-            ...(min === undefined ? {} : { min: min as number }),
+            ...(times === undefined ? {} : { times }),
+            ...(plus === undefined ? {} : { plus }),
+            ...(min === undefined ? {} : { min }),
           }
         : undefined;
     }

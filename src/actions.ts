@@ -164,29 +164,28 @@ function spellAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): List
   return { action, rank: ranks.spell, spellLevel: level };
 }
 
-function ownAction(
-  sheet: CharacterSheet,
-  resources: Resources,
-  { found, parts }: Joined<OfferedAction>,
-  ofEntry: readonly string[],
-  damage: ReturnType<typeof actionDamageRolls>,
-  unmarked: readonly string[],
-): Listed {
+type OwnAction = {
+  sheet: CharacterSheet;
+  resources: Resources;
+  joined: Joined<OfferedAction>;
+  ofEntry: readonly string[];
+  damage: ReturnType<typeof actionDamageRolls>;
+  unmarked: readonly string[];
+};
+
+function ownAction({ sheet, resources, joined, ofEntry, damage, unmarked }: OwnAction): Listed {
+  const { found, parts } = joined;
   const { active, rule } = found;
   const { entry } = active;
-  const damageOf = (of: ActionRule) => {
-    const found = damage.get(damageKey({ active, rule: of }));
-    return found ? [found.roll.id] : [];
-  };
   const marked = [...strikeRolls([rule], active), ...ofEntry, ...strikeRolls(parts, active)];
-  const rolls = [...strikeRolls([rule], active), ...ofEntry, ...damageOf(rule), ...strikeRolls(parts, active)];
+  const ofDamage = [rule, ...parts].flatMap((part) => damage.get(damageKey({ active, rule: part }))?.roll.id ?? []);
   const isMarkedOnRoll = marked.length > 0 && !marked.some((id) => unmarked.includes(id));
   const unmet = isItem(entry) || rule.anyArmor || isMarkedOnRoll ? [] : unmetConditions(active, sheet.worn);
   const isSpell = entry.type === 'spell';
   const spellLevel = isSpell ? (spellData(active).level ?? 0) : undefined;
   const range = isSpell ? spellRange(sheet, active) : undefined;
-  const shown = [...rolls, ...parts.flatMap(damageOf)];
-  const action = ruleAction({ sheet, entry, rule, parts, resources, rolls: shown, unmet, spellLevel });
+  const rolls = [...marked, ...ofDamage];
+  const action = ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellLevel });
   return {
     action: { ...action, ...(range ? { range } : {}) },
     ...(isSpell ? { rank: ranks.spell, spellLevel } : { rank: ranks.own }),
@@ -250,8 +249,8 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
     const { entry } = joined.found.active;
     const isFirst = !withRules.has(entry.id);
     withRules.add(entry.id);
-    const ofEntry = isFirst && entry.type !== 'weapon' ? (rolled.get(entry.id)?.rolls ?? []) : [];
-    return ownAction(sheet, resources, joined, ofEntry.map(({ id }) => id), damage, unmarked);
+    const ofEntry = (isFirst && entry.type !== 'weapon' && rolled.get(entry.id)?.rolls) || [];
+    return ownAction({ sheet, resources, joined, ofEntry: ofEntry.map(({ id }) => id), damage, unmarked });
   });
   const others = [...rolled.values()].flatMap((found): Listed[] => {
     if (!isInUse(found.active)) {
