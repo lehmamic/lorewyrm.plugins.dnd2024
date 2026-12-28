@@ -1,4 +1,4 @@
-import type { Entry } from '@lorewyrm/plugin-api';
+import { type Entry, sum } from '@lorewyrm/plugin-api';
 
 import {
   type ChosenOption,
@@ -60,6 +60,7 @@ const groups: Record<string, readonly string[]> = {
   [everyCheck]: [everyCheck, 'initiative', ...Object.keys(skills).map((slug) => `skill.${camelCase(slug)}`)],
 };
 
+export const targetsIn = (target: string): readonly string[] => groups[target] ?? [target];
 const isTarget = (value: unknown): value is string => isText(value) && !isAbility(value);
 const isMovement = (value: unknown): value is Movement => (movementIds as readonly unknown[]).includes(value);
 
@@ -252,19 +253,22 @@ export function bonusGrants(rules: readonly ActiveValueRule[], values: Record<st
       : rule.targets.map((target) => ({ type: 'value', target, amount, source: entry }));
   });
   return strongestOfEachItem(grants).flatMap((grant) =>
-    (groups[grant.target] ?? [grant.target]).map((target) => ({ ...grant, target, group: grant.target })),
+    targetsIn(grant.target).map((target) => ({ ...grant, target, group: grant.target })),
   );
 }
 
 // Why: a character cannot attune to two copies of an item, and all variants of an item are that item.
 function strongestOfEachItem(grants: readonly SourcedGrant[]): SourcedGrant[] {
   const itemOf = ({ source }: SourcedGrant) => (isItem(source) ? (source.data?.base ?? source.id) : undefined);
+  const totalOf = ({ source, target }: SourcedGrant) =>
+    sum(grants.filter((other) => other.source === source && other.target === target).map(({ amount }) => amount));
   return grants.filter((grant, index) => {
     const item = itemOf(grant);
     const isBeaten = (other: SourcedGrant, at: number) =>
+      other.source !== grant.source &&
       other.target === grant.target &&
       itemOf(other) === item &&
-      (other.amount > grant.amount || (other.amount === grant.amount && at < index));
+      (totalOf(other) > totalOf(grant) || (totalOf(other) === totalOf(grant) && at < index));
     return item === undefined || !grants.some(isBeaten);
   });
 }

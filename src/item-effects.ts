@@ -7,7 +7,7 @@ import { isItem } from './inventory';
 import { optionTexts } from './option-texts';
 import type { CharacterSheet } from './stats';
 import { camelCase, isAbility, skillId, skills, textsFor } from './tables';
-import { type ActiveValueRule, everyCheck, everySave } from './value-rules';
+import { type ActiveValueRule, everyCheck, everySave, targetsIn } from './value-rules';
 import { inactiveFeatures } from './worn-armor';
 
 export type SourcedGrant = ValueGrant & { source: Entry; group?: string };
@@ -33,7 +33,7 @@ export function applySourced(
     return;
   }
   if (mode !== 'add') {
-    const replaced = effects.filter((effect) => effect.target === target && effect.kind === 'value');
+    const replaced = effects.filter((effect) => effect.target === target);
     replaced.forEach((effect) => effects.splice(effects.indexOf(effect), 1));
   }
   if (!isItem(grant.source)) {
@@ -151,7 +151,8 @@ function inBoth(written: (locale: Locale) => string): LocalizedText {
 
 export function itemTexts(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
   const overrides = overridesOf(sheet.active.character);
-  const shown = sheet.itemEffects.filter(({ target, kind }) => kind === 'advantage' || overrides[target] === undefined);
+  const isSetByHand = (target: string) => targetsIn(target).every((key) => overrides[key] !== undefined);
+  const shown = sheet.itemEffects.filter(({ target, kind }) => kind === 'advantage' || !isSetByHand(target));
   const targets = [...new Set(shown.map(({ target }) => target))];
   const dormant = sheet.entries.flatMap((active) => (active.dormant ? [{ ...active, reason: active.dormant }] : []));
   const unmet = inactiveFeatures(sheet.entries, sheet.worn).filter(({ entry }) => isItem(entry));

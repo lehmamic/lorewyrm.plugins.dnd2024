@@ -50,14 +50,17 @@ function magicOf({ data }: Entry): Magic {
 
 function attackOf(
   roll: Roll,
-  { bonus = 0, extraDamage = [], damageType, properties = [], proficientWith }: Magic,
+  { bonus = 0, extraDamage = [], damageType, properties = [], proficientWith, without = [] }: Magic,
 ): Roll {
   if (roll.type !== 'attack') return roll;
   const attack = bonus ? withBonus(roll, bonus) : roll;
   if (attack.type !== 'attack') return attack;
   const [first, ...others] = attack.damage ?? [];
-  const finesse = properties.includes('finesse') ? { finesse: true } : {};
-  const normal = first && { ...first, ...(damageType ? { damageType } : {}), data: { ...first.data, ...finesse } };
+  const shared = {
+    ...(properties.includes('finesse') ? { finesse: true } : {}),
+    ...(without.includes('ammunition') ? { ownAmmunition: true } : {}),
+  };
+  const normal = first && { ...first, ...(damageType ? { damageType } : {}), data: { ...first.data, ...shared } };
   const extra = extraDamage.map(
     ({ dice, damageType: type = normal?.damageType }, index): DamageRoll => ({
       id: `extra-${index + 1}`,
@@ -68,7 +71,7 @@ function attackOf(
   );
   return {
     ...attack,
-    data: { ...attack.data, ...finesse, ...(proficientWith ? { proficientWith } : {}) },
+    data: { ...attack.data, ...shared, ...(proficientWith ? { proficientWith } : {}) },
     damage: [...(normal ? [normal] : []), ...others, ...extra],
   };
 }

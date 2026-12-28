@@ -222,6 +222,10 @@
           "type": "array",
           "items": { "$ref": "#/$defs/WornCondition" }
         },
+        "ownAmmunition": {
+          "description": "The weapon makes its own ammunition, so magic ammunition adds nothing. The attack roll and its damage roll both need it.",
+          "type": "boolean"
+        },
         "proficientWith": {
           "description": "Proficiency with one of these weapons counts for the attack roll too.",
           "type": "array",

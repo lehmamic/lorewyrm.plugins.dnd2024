@@ -119,8 +119,8 @@ The plugin also knows some things by name:
 | `spell-range` | `spells`, `feet`, `minRangeFeet` | Adds the feet to the range of these spells. With `minRangeFeet`, only to spells whose range is at least this long. A spell without `rangeFeet`, such as a Touch or Self spell, never changes |
 | `carrying-size` | `steps` | The character counts as this many sizes larger for the carrying capacity, such as 1 for Powerful Build. Gargantuan is the largest size |
 | `reach` | `attacks`, `feet`, `during` | Adds the feet to the reach. `attacks` is `{ "by": "unarmed" }` for the Unarmed Strike, or `{ "by": "weapons", "properties" }` for the melee weapons with any of these properties, without `properties` for every melee weapon. With `during: "own-turn"`, the action shows both distances |
-| `ability-increase` | `ability`, `amount`, `max` | Adds the amount to the ability score, up to `max`. A score that is already higher stays. For magic items only |
-| `raise-minimum` | `items`, `amount`, `max` | The score that one of these magic items sets, a grant with `mode: "min"` on an ability, is higher by the amount, up to `max`. For magic items only |
+| `ability-increase` | `ability`, `amount`, `max` | Adds the amount to the ability score, up to `max`. A score that is already higher stays. |
+| `raise-minimum` | `items`, `amount`, `max` | The score that one of these magic items sets, a grant with `mode: "min"` on an ability, is higher by the amount, up to `max`. |
 | `weapon` | `weapons`, `proficient`, `damage` | Attacks with these weapons, given by their ids, count as proficient with `proficient: true` and have the bonus `damage`. A magic weapon counts as its base |
 | `unarmed` | `attack`, `damage`, `dice`, `damageType` | The Unarmed Strike has these bonuses, dice, and damage type |
 | `unhindered` | | Armor does not reduce the Speed |
@@ -456,9 +456,9 @@ A magic item changes values only while it works: it is equipped and, with `attun
 |---|---|
 | An ability score of at least a number, such as "your Strength is 19" | A grant of the value of the ability, such as `str`, with `mode: "min"`. It does not lower a higher score |
 | A higher ability score with a limit | `ability-increase` in `data.valueRules` |
-| A bonus to Armor Class, saving throws, skills, or spells | `bonus` in `data.valueRules`. Of the variants of one item, which have the same `base`, only the highest counts, because a character cannot attune to two copies of an item |
+| A bonus to Armor Class, saving throws, skills, spells, or the Proficiency Bonus | `bonus` in `data.valueRules`. Of the variants of one item, which have the same `base`, only the highest counts, because a character cannot attune to two copies of an item |
 | Advantage that always applies | `advantage` in `data.valueRules` |
-| A sense, a speed, a resistance, an immunity, or the Proficiency Bonus | A grant of the value, as in [Senses, defenses, and proficiencies](#senses-defenses-and-proficiencies) |
+| A sense, a speed, a resistance, or an immunity | A grant of the value, as in [Senses, defenses, and proficiencies](#senses-defenses-and-proficiencies) |
 | Armor Class only without armor or shield, or a formula for it | `data.armorRules`. Of all formulas that are allowed, the best counts |
 | Armor or a shield that everyone is trained with | `data.trained: true` |
 
@@ -468,7 +468,7 @@ An item that is equipped but not attuned keeps what it has from `baseWeapon` or 
 
 A character can attune to three items. A grant of the resource `attunement` with a higher `max` on an entry that is not an item raises this number, such as Use Magic Device of the Thief. An attuned item takes a place even when it is not equipped. Two copies of an item count once. When more items are attuned than there are places, the first ones in the inventory work. A number that the player set by hand for `attunement.max` counts instead.
 
-The sheet names the source of each change in the section "Magic Item Effects", from `texts.itemEffects`. A value that the player set by hand is not in it. The section "Inactive Item Effects" in the tab "Inventory", from `texts.inactiveItems`, names each equipped item that does not work, with the reason.
+The sheet names the source of each change in the section "Magic Item Effects", from `texts.itemEffects`. A value that the player set by hand is not in it. The section "Inactive Item Effects" in the tab "Inventory", from `texts.inactiveItems`, names each equipped item whose calculated effects do not count, with the reason.
 
 ### The facts in the text of an item
 
@@ -523,12 +523,12 @@ The other magic items in `srd/entries/` hold their effects as described in [Magi
 | `bonus` | The bonus to attack and damage of a weapon, or to the Armor Class of armor and shields |
 | `extraDamage` | Damage that every hit adds, as a list of `dice` and `damageType`. Without `damageType` it is that of the weapon |
 | `damageType`, `properties`, `range` | What differs from the base: another damage type, properties on top, another range |
-| `without` | Fields of the base that the item does not have, such as `stealthDisadvantage` |
+| `without` | Fields of the base that the item does not have, such as `stealthDisadvantage`. Without `ammunition`, magic ammunition adds nothing |
 | `proficientWith` | Ids of other weapons. Proficiency with one of them is enough |
 | `base` | The id of the base, when the `subtype` does not name it |
 | `kinds` | The kinds of an item, such as those of the Belt of Giant Strength, each with `slug`, `label`, `rarity`, `summary`, its own `grants` or `valueRules`, and optionally `name` |
 
-An item with one possible base stays one entry and gets the data of the base. For an item with several, such as "Weapon (Any Sword)", the build writes a variant for each base, such as `dnd-2024:magic-item:vorpal-sword-longsword`, and for an item with `kinds` one for each kind, such as `dnd-2024:magic-item:belt-of-giant-strength-hill`. These variants are `unlisted`, name the collective entry in `base`, and carry its effects. The collective entry of an item with `kinds` has no effect, because it does not say which kind it is.
+An item with one possible base stays one entry and gets the data of the base. For an item with several, such as "Weapon (Glaive, Greatsword, Longsword, or Scimitar)", the build writes a variant for each base, such as `dnd-2024:magic-item:vorpal-sword-longsword`, and for an item with `kinds` one for each kind, such as `dnd-2024:magic-item:belt-of-giant-strength-hill`. These variants are `unlisted`, name the collective entry in `base`, and carry its effects. The collective entry of an item with `kinds` has no effect, because it does not say which kind it is.
 
 ### Languages
 

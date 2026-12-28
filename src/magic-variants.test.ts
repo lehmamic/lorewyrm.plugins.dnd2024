@@ -128,7 +128,7 @@ describe('the kinds of a magic item', () => {
 
     expect(en).toContain('Mastery (Legendary)');
     expect(en).not.toContain('Fortitude');
-    expect(de).not.toContain('Zähigkeit');
+    expect(de).not.toContain('Standhaftigkeit');
     expect(find('ring-of-elemental-command-fire').description!.en).not.toMatch(/\*\*(Air|Earth|Water)\.\*\*/);
   });
 });

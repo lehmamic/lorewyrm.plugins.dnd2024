@@ -144,7 +144,8 @@ function entryAction({ entry }: ActiveEntry, rolls: EntryRolls['rolls'], group?:
 function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Listed {
   const mastery = usedMastery(active, sheet.entries);
   const weapon = baseWeaponId(active.entry) ?? active.entry.id;
-  const ammunition = magicAmmunition(sheet, weapon)?.entry;
+  const hasOwnAmmunition = active.entry.rolls?.some(({ data }) => data?.ownAmmunition === true);
+  const ammunition = hasOwnAmmunition ? undefined : magicAmmunition(sheet, weapon)?.entry;
   const helpers = weaponRules(sheet.valueRules, weapon).map(({ source }) => source.entry);
   const explained = mastery ? sheet.active.find(`${systemId}:rule:weapon-mastery-${mastery}`) : null;
   const marked = [explained, ammunition, ...helpers].filter((entry) => !!entry).slice(0, markLimit);

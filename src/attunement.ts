@@ -64,7 +64,7 @@ function ownEntries(active: ActiveCharacter) {
   return { byId, isWithoutItem: (source: ActiveEntry['sources'][number]) => isWithoutItem(source, new Set()) };
 }
 
-function metKeys(inventory: Inventory, active: ActiveCharacter) {
+function metKeys(attunedItems: ReadonlySet<string>, active: ActiveCharacter) {
   const { byId, isWithoutItem } = ownEntries(active);
   const casts = active.entries.some(({ entry, sources }) => {
     if (entry.type === 'spell') {
@@ -75,13 +75,6 @@ function metKeys(inventory: Inventory, active: ActiveCharacter) {
       !!(entry.data as { spellcastingAbility?: string } | undefined)?.spellcastingAbility;
     return isCastingClass && sources.some(isWithoutItem);
   });
-  const attunedItems = new Set(
-    Object.values(inventory).flatMap((item) =>
-      'entry' in item && item.states?.[attunedState] === true && requirementOf(active.find(item.entry)).kind !== 'none'
-        ? [item.entry]
-        : [],
-    ),
-  );
   return (key: string, itself: string): boolean => {
     if (key === spellcaster) {
       return casts;
@@ -120,8 +113,8 @@ function reasonFor(keys: readonly string[], { find }: ActiveCharacter): Explanat
   return { en: inLanguage('en'), de: inLanguage('de') };
 }
 
-export function withAttunement(inventory: Inventory, active: ActiveCharacter): Inventory {
-  const isMet = metKeys(inventory, active);
+function withLocks(inventory: Inventory, active: ActiveCharacter, attunedItems: ReadonlySet<string>): Inventory {
+  const isMet = metKeys(attunedItems, active);
   const resolve = (item: CompendiumItem): CompendiumItem => {
     const { states, stateLocks: _, ...rest } = item;
     const requirement = requirementOf(active.find(item.entry));
@@ -138,6 +131,18 @@ export function withAttunement(inventory: Inventory, active: ActiveCharacter): I
   return Object.fromEntries(
     Object.entries(inventory).map(([id, item]) => [id, 'entry' in item ? resolve(item) : item]),
   );
+}
+
+export function withAttunement(inventory: Inventory, active: ActiveCharacter): Inventory {
+  const isAttuned = (item: Inventory[string]): item is CompendiumItem =>
+    'entry' in item && item.states?.[attunedState] === true;
+  const attuned = Object.values(inventory).filter(isAttuned).map(({ entry }) => entry);
+  const unlocked = withLocks(inventory, active, new Set(attuned));
+  const attunements = attunementsOf(unlocked, active);
+  const working = Object.entries(unlocked).flatMap(([row, item]) =>
+    isAttuned(item) && attunements.get(row) === 'works' ? [item.entry] : [],
+  );
+  return withLocks(inventory, active, new Set(working));
 }
 
 export function attunementPlaces({ entries }: Pick<ActiveCharacter, 'entries'>): number {

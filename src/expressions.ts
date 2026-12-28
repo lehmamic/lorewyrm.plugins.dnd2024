@@ -56,6 +56,7 @@ type RollData = {
   unarmed?: boolean;
   requires?: readonly WornCondition[];
   proficientWith?: readonly string[];
+  ownAmmunition?: boolean;
 };
 
 type WeaponData = { category?: string; properties?: string[] };
@@ -239,7 +240,7 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
         abilityModifier(sheet, used) +
         (isProficient(roll, data, sheet) ? bonusOf : 0) +
         bonus +
-        (magicAmmunition(sheet, data.weapon)?.bonus ?? 0),
+        (data.ownAmmunition ? 0 : (magicAmmunition(sheet, data.weapon)?.bonus ?? 0)),
       ability: isAbility(used) ? used : undefined,
       ...(unmet && unmet.length > 0 ? { unmet } : {}),
     };
@@ -286,7 +287,7 @@ export function damageExpression(roll: DamageRoll, context: RollContext, attackW
   let modifier = base.bonus + (roll.bonus ?? 0);
   if (sheet && roll.stat) {
     modifier += abilityModifier(sheet, attackAbility(roll.stat, data, sheet, weapon));
-    modifier += magicAmmunition(sheet, weapon)?.bonus ?? 0;
+    modifier += data.ownAmmunition ? 0 : (magicAmmunition(sheet, weapon)?.bonus ?? 0);
     modifier += sum(weaponRules(sheet.valueRules, weapon).map(({ rule }) => rule.damage));
   }
   if (sheet && data.addModifier === 'spellcasting' && sheet.spellcastingAbility) {

@@ -4,7 +4,6 @@ import type { CharacterDraft, DerivedStats, Entry, InventoryItem } from '@lorewy
 
 import { activeCharacter } from './character';
 import { describeRolls } from './describe';
-import { resolveRoll } from './rolls';
 import { deriveStats, prerequisiteValues } from './stats';
 import { armored, type Armored } from './test/armored';
 import { testHost } from './test/characters';
@@ -92,7 +91,6 @@ const needsNone: Kind[] = [
   { item: 'gloves-of-thievery', value: 'skill.sleightOfHand', on: 8, off: 3 },
   { item: 'goggles-of-night', value: 'senses.darkvision', on: 60, off: undefined },
   { item: 'ring-of-swimming', value: 'speed.swim', on: 40, off: undefined },
-  { item: 'boots-of-elvenkind', value: 'passive.perception', on: 12, off: 12 },
 ];
 
 describe('a value that a magic item changes', () => {
@@ -126,6 +124,15 @@ describe('a value that a magic item changes', () => {
     expect(values.spellAttack).toBe(6);
   });
 
+  it('adds up all rules of one item', () => {
+    const amounts = [{ value: 'proficiencyBonus' }, { value: 'conModifier' }];
+    const valueRules = amounts.map((amount) => ({ kind: 'bonus', targets: ['armorClass'], amount }));
+    const extra = [charm('glass-shell', { valueRules })];
+    const character = { ...armored({ classId: 'fighter' }), play: { inventory: { shell: rowOf('glass-shell', 'attuned') } } };
+
+    expect(deriveStats(character, testHost({ extra })).values.armorClass).toBe(13 + 2 + 2);
+  });
+
   it('gives no spell values to a character without spells', () => {
     const { values } = wearing({ items: { 'talisman-of-pure-good': 'attuned' } });
 
@@ -142,6 +149,13 @@ describe('a value that a magic item changes', () => {
     expect(values.str).toBe(12);
     expect(values.strModifier).toBe(1);
     expect(effects!.en).toBe('Saving Throws: +1 (Ring of Protection)');
+  });
+
+  it('is not named when every saving throw is set by hand', () => {
+    const saves = ['str', 'dex', 'con', 'int', 'wis', 'cha'].map((ability) => [`save.${ability}`, 0]);
+    const { effects } = wearing({ items: { 'ring-of-protection': 'attuned' }, overrides: Object.fromEntries(saves) });
+
+    expect(effects!.en).toBe('Armor Class: +1 (Ring of Protection)');
   });
 });
 
@@ -185,6 +199,12 @@ describe('an ability score of a magic item', () => {
     expect(strength('equipped').values.str).toBe(14);
   });
 
+  it('names only the item that sets the score when it is higher than a bonus', () => {
+    const items = { 'ioun-stone-strength': 'attuned', 'belt-of-giant-strength-hill': 'attuned' } as const;
+
+    expect(wearing({ items }).effects!.en).toBe('Strength: 21 (Belt of Giant Strength (hill))');
+  });
+
   it('of a belt with the hammer ends at 30', () => {
     const items = { 'belt-of-giant-strength-storm': 'attuned', 'hammer-of-thunderbolts-maul': 'attuned' } as const;
 
@@ -224,6 +244,16 @@ describe('the places for attunement', () => {
     expect(thief(12).values.armorClass).toBe(13 + 3);
     expect(thief(13).stats.resources!.attunement!.max).toBe(4);
     expect(thief(13).values.armorClass).toBe(13 + 4);
+  });
+
+  it('open no item for a character whose other item has no place', () => {
+    const thrower = (...first: string[]) => {
+      const worn = [...first, 'dwarven-thrower', 'belt-of-dwarvenkind'];
+      return wearing({ items: Object.fromEntries(worn.map((slug) => [slug, 'attuned'])) }).attack('dwarven-thrower')[0];
+    };
+
+    expect(thrower('ring-of-protection')).toBe('1d20+7');
+    expect(thrower('ring-of-protection', 'cloak-of-protection')).toBe('1d20+4');
   });
 
   it('follow a number set by hand', () => {
@@ -370,6 +400,16 @@ describe('the attacks', () => {
     expect(archer('equipped').attack('longbow')).toEqual(['1d20+3', '1d8+3 piercing']);
   });
 
+  it('with the Energy Bow do not use magic arrows, but with the bow alone they do', () => {
+    const archer = (state: State) => wearing({ items: { 'energy-bow-longbow': state, 'arrow-3': 'equipped' } });
+
+    expect(archer('attuned').attack('energy-bow-longbow')).toEqual(['1d20+6', '1d8+4 force']);
+    expect(archer('attuned').action('energy-bow-longbow')!.marks ?? []).not.toContainEqual(
+      expect.objectContaining({ label: { en: 'Arrow +3', de: 'Pfeil +3' } }),
+    );
+    expect(archer('equipped').attack('energy-bow-longbow')).toEqual(['1d20+8', '1d8+6 piercing']);
+  });
+
   it('without a weapon get the claws of the Demon Armor', () => {
     const strike = (state: State) => {
       const { roll } = wearing({ items: { 'demon-armor-plate': state } });
@@ -404,7 +444,7 @@ describe('the rolls', () => {
     expect(roll('check-str')!.modifier).toBe(3);
     expect(roll('skill-arcana')!.modifier).toBe(2);
     expect(roll('save-int')!.modifier).toBe(2);
-    expect(resolveRoll({ roll: { id: 'x', type: 'check', stat: 'str' }, character }, host).total).toBeGreaterThan(3);
+    expect(describeRolls({ rolls: [{ id: 'x', type: 'check', stat: 'str' }], character }, host)[0]!.modifier).toBe(3);
   });
 });
 
