@@ -11,7 +11,7 @@ A player carries items, puts them on, attunes to magic items, and reads kind, pr
 - `inventory-views` shows kind, price and notes in English and German.
 - `inventory-weight` shows the weight of each item, what the character carries, and the carrying capacity by Strength and size.
 - `inventory-magic` equips the +1, +2, and +3 variants of weapons, armor, shields, and ammunition.
-- `inventory-coins` shows the coins of the starting equipment and background.
+- `inventory-coins` shows the coins of the starting equipment and background, without what [the shop](shop.md) took.
 - `item-facts` puts the facts of an item at the head of its text, and the matching weapons at the end of a magic weapon.
 
 ## How to get to it (user POV)

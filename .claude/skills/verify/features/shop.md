@@ -8,6 +8,8 @@ A player spends the money of the starting packages on weapons, armor, tools and 
 - `shop-buy` sells single pieces and bundles, takes the price, and gives change.
 - `shop-refuse` sells nothing that the money does not pay for.
 - `shop-give-back` returns a purchase.
+- `shop-unpack` puts the parts of a bought pack into the inventory instead of the pack.
+- `shop-later` takes only the money for a purchase once the inventory was changed on the sheet.
 - `shop-worn` wears bought armor and a bought shield, and equips bought weapons.
 - `shop-groups` lists the offers in the groups and order of the tables of the SRD.
 
@@ -77,7 +79,36 @@ surface shop equipment
 shot sheet inventory
 ```
 
+- **A pack, bought later.** The Explorer’s Pack costs 10 GP and holds a Backpack, 10 Rations and 10 Torches among others.
+  102.96 GP − 10 GP = 92.96 GP.
+
+```steps
+change-choices
+goto equipment
+buy "Explorer’s Pack"
+finish
+value values.gold 92
+value values.silver 4
+see "Backpack ×1" "Rations ×10" "Torch ×10"
+gone "Explorer’s Pack"
+```
+
+- **After a change of the inventory.** A second longsword costs 15 GP, but the inventory keeps the one it has. 92.96 GP − 15 GP = 77.96 GP.
+
+```steps
+add-own "Lucky coin"
+change-choices
+goto equipment
+buy "Longsword"
+finish
+value values.gold 77
+value values.silver 4
+see "Longsword ×1 (equipped)" "Lucky coin"
+```
+
 ## Gotchas
 
 - The offer of a bundle is named with its size, such as `Arrow, 20`, and with its kind, such as `Bullet, 20 Sling`.
 - A purchase is stored without its price. `change-choices` shows the same shop with the same purchases.
+- The app stores the inventory on the first change on the sheet. From then on `change-choices` changes only the money, and the player adds or
+  removes the item on the sheet. The description of the step says so.
