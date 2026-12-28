@@ -9,6 +9,8 @@ A player carries items, puts them on, attunes to magic items, and reads kind, pr
 - `inventory-lock` names who can attune when the character does not qualify, also while the item is attuned.
 - `inventory-unpack` unpacks a pack that was added later and raises what is carried already.
 - `inventory-views` shows kind, price and notes in English and German.
+- `inventory-weight` shows the weight of each item, what the character carries, and the carrying capacity by Strength and size.
+- `item-facts` puts the facts of an item at the head of its text, and the matching weapons at the end of a magic weapon.
 
 ## How to get to it (user POV)
 
@@ -45,6 +47,13 @@ choose "class:fighter#equipment" "155 GP"
 choose "background:soldier#equipment" "50 GP"
 finish
 value values.armorClass 12
+```
+
+- **Carrying capacity.** A Medium character carries Strength × 15 lb.: 17 × 15 = 255. A Goliath counts as one size larger: 17 × 30 = 510.
+
+```steps
+value values.carryingCapacity 255
+gone "Weight (lb.)"
 ```
 
 - **Two equal armors.** Without armor the Armor Class is 10 + 2 = 12. Leather armor gives 11 + 2, and `Defense` adds 1: 14. Two rows are never on together: of the rows
@@ -145,8 +154,19 @@ see "Zwergischer Wurfhammer ×1 (locked: Einstimmung nur durch: Zwerg oder ein W
 locale en
 ```
 
+- **Weight.** In lb.: 2 Leather Armors 20, 2 Daggers 2, Bag of Holding 5, Dwarven Thrower 5 as a Warhammer, Chain Mail 55, Shield 6, Longsword 3,
+  Longbow 2, Thieves’ Tools 1, Potion of Healing 1/2, Arrow 1/20. The other items have no weight in the SRD. Together 99.55.
+
+```steps
+see "Weight (lb.): 99.55/255"
+locale de
+see "Gewicht (Pfund): 99.55/255"
+locale en
+```
+
 - **Packs.** A pack that is added stays one item until it is unpacked. The torch that is carried already is raised by the 10 of the Explorer's Pack: 11.
   The Scholar's Pack brings 10 flasks of Oil on top of the 2: 12. The second Priest's Pack stays, with the parts of one pack beside it.
+  Unpacked, a pack weighs as much as before: 99.55 + torch 1 + 55 + 22 + 2 × 29 = 235.55.
 
 ```steps
 add "Torch"
@@ -161,11 +181,62 @@ see "Oil ×12" "Backpack ×2" "Tinderbox ×2" "Parchment ×10" "Book ×1" "Ink �
 add "Priest’s Pack"
 add "Priest’s Pack"
 unpack "Priest’s Pack" 1
-see "Priest’s Pack ×1" "Holy Water ×1" "Rations ×17" "Blanket ×1" "Robe ×1"
+see "Priest’s Pack ×1" "Holy Water ×1" "Rations ×17" "Blanket ×1" "Robe ×1" "Weight (lb.): 235.55/255"
 shot packs inventory
 locale de
 see "Fackel ×11" "Priesterausrüstung ×1" "Rationen"
 locale en
+```
+
+- **The texts of the items.** The app shows the facts at the head of a text on the page, and the first four in the popover. The app converts lb. and ft.
+
+```steps
+text "Dagger"
+answer "**Category:** Simple Melee weapon" "**Damage:** 1d4 Piercing" "**Properties:** Finesse, Light, Thrown (20/60 ft.)" "**Mastery:** Nick" "**Weight:** 1 lb." "**Price:** 2 GP"
+text "Plate Armor"
+answer "**Armor Class:** 18" "**Strength:** Str 15" "**Stealth:** Disadvantage" "**Weight:** 65 lb." "**Price:** 1,500 GP"
+text "Arrow"
+answer "**Weight:** 1 lb. per 20" "**Price:** 1 GP per 20"
+text "Thieves’ Tools"
+answer "**Ability:** Dexterity" "**Weight:** 1 lb." "**Price:** 25 GP" "**Utilize:** Pick a lock"
+text "Berserker Axe"
+answer "**Type:** Weapon (Battleaxe, Greataxe, or Halberd)" "**Rarity:** Rare" "**Attunement:** Yes" "**Matching Weapons**" "| [Halberd](entry:dnd-2024:weapon:halberd) | 1d10 Slashing | Heavy, Reach, Two-Handed | Cleave | 6 lb. |"
+lacks "[Longsword]"
+text "Weapon, +1, +2, or +3"
+answer "**Rarity:** Uncommon (+1), Rare (+2), or Very Rare (+3)"
+lacks "Matching Weapons"
+locale de
+text "Dolch"
+answer "**Schaden:** 1W4 Stichschaden" "Wurfwaffe (20/60 Fuß)" "**Gewicht:** 1 Pfund"
+locale en
+```
+
+- **A Goliath.** The same fighter as a Goliath carries twice as much.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Defense"
+goto background
+select "Soldier"
+assign "Ability Scores" str=2 dex=1
+goto species
+select "Goliath"
+choose "Giant Ancestry" "Cloud’s Jaunt"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
+goto skills
+choose "Skills" "Perception" "Survival"
+choose "Gaming Set" "Dice"
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "155 GP"
+choose "background:soldier#equipment" "50 GP"
+finish
+value values.carryingCapacity 510
 ```
 
 ## Gotchas
@@ -175,5 +246,6 @@ locale en
 - `equip` only switches its row. The plugin then keeps one armor and one shield, the first row in the inventory. So with one on, `equip` of a later row changes
   nothing, take the first one off before. The app swaps: it takes off what is in the slot and puts the new one on.
 - The kind in brackets repeats the rule of the app: an entry without `data` shows no kind, price or notes. Price and notes are only in the picture.
+- The driver adds up the weight as the app does. The app leaves coins out, and bullets have no weight of one piece, because the SRD sells two kinds.
 - The app counts the places and the copies, the plugin does not. The driver repeats that with the reasons of the pack.
 - Not driven: quantities set by hand, spellcasters, a Dwarf, a content pack, and the compendium cards of the views.

@@ -95,6 +95,7 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   describe "<entry>"                    What a player reads on the card before choosing
   browse <type> [key=value]…            Entries of a type, filtered by their data
   roll "<entry>" [seed=1]               Rolls the dice of an entry
+  text "<entry>"                        The description of an entry, for answer
   statblock "<monster>"                 Reads and describes a monster
   encounter 3,3,3,3 "<monster>*2"…      Rates a fight for a party of these levels
   contents                              Chapters and sections of the book
@@ -768,6 +769,21 @@ function createDriver(plugin, folder, state, unpictured) {
     return view ? api.groupOf(view, entry)?.label : undefined;
   };
   const carriedName = (item, locale) => ('entry' in item ? nameOf(item.entry, locale) : item.name);
+  const weightFact = (item) => {
+    const entry = 'entry' in item ? find(item.entry) : null;
+    return pack.entryViews?.[entry?.type]?.facts?.find(({ id }) => id === 'weight');
+  };
+
+  function weightLine(derived, field, locale) {
+    const weighed = Object.values(derived.inventory ?? {}).filter((item) => weightFact(item));
+    const carriedWeight = weighed.reduce((sum, item) => sum + (find(item.entry).data?.weight ?? 0) * item.quantity, 0);
+    const capacity = derived.values[field.max?.split('.')[1]];
+    if (weighed.length === 0) {
+      return [];
+    }
+    return [`${text(weightFact(weighed[0]).label, locale)}: ${Number(carriedWeight.toFixed(2))}/${capacity}`];
+  }
+
   const itemField = () => pack.sheet.sections.flatMap(({ fields }) => fields).find(({ widget }) => widget === 'inventory');
 
   function carried(name, row) {
@@ -985,8 +1001,8 @@ function createDriver(plugin, folder, state, unpictured) {
         return actionLines({ derived, rolls, locale });
       case 'rolls':
         return rolls.filter(({ entry, type, damage }) => entry && (type === 'attack' || (type === 'save' && damage))).map(rollText);
-      case 'inventory':
-        return Object.values(derived.inventory ?? {}).map((item) => {
+      case 'inventory': {
+        const rows = Object.values(derived.inventory ?? {}).map((item) => {
           const { quantity, equipped, states, stateLocks } = item;
           const marks = [
             ...(equipped ? ['equipped'] : []),
@@ -996,6 +1012,8 @@ function createDriver(plugin, folder, state, unpictured) {
           const kind = text(kindOf(item), locale);
           return `${carriedName(item, locale)} ×${quantity}${marks.map((mark) => ` (${mark})`).join('')}${kind ? ` [${kind}]` : ''}`;
         });
+        return [...rows, ...weightLine(derived, field, locale)];
+      }
       default:
         return [];
     }
@@ -1463,6 +1481,7 @@ function createDriver(plugin, folder, state, unpictured) {
         .map((roll) => `${roll.id}: ${JSON.stringify(call('resolveRoll', { roll }, { locale: state.locale, seed: pairsOf([seed]).seed }))}`)
         .join('\n');
     },
+    text: ([name]) => text(entryNamed(name).description),
     statblock: ([name]) => {
       const { name: names, description, data } = entryNamed(name, pack.statblock.entryTypes);
       const read = run('readStatblock', { name: text(names), description: text(description), data });

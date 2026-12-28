@@ -116,6 +116,7 @@ The plugin also knows some things by name:
 | `speed` | `movements` | The `climb`, `swim`, `fly`, or `burrow` speed equals the Speed. A higher speed stays |
 | `spell-die` | `spells`, `sides` | The damage dice of these spells have this many sides, not those of healing. Of several rules the most sides count |
 | `spell-range` | `spells`, `feet`, `minRangeFeet` | Adds the feet to the range of these spells. With `minRangeFeet`, only to spells whose range is at least this long. A spell without `rangeFeet`, such as a Touch or Self spell, never changes |
+| `carrying-size` | `steps` | The character counts as this many sizes larger for the carrying capacity, such as 1 for Powerful Build. Gargantuan is the largest size |
 | `reach` | `attacks`, `feet`, `during` | Adds the feet to the reach. `attacks` is `{ "by": "unarmed" }` for the Unarmed Strike, or `{ "by": "weapons", "properties" }` for the melee weapons with any of these properties, without `properties` for every melee weapon. With `during: "own-turn"`, the action shows both distances |
 
 `spells` can also be `{ "by": "ids", "ids" }` for the spells with one of these ids, or `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
@@ -297,7 +298,9 @@ Notes change no value and are not printed.
 
 ### The inventory
 
-The tab "Inventory" shows the kind, the price, and short notes of an item. The app reads them from the entry, through `entryViews` in `pack.json`, so an entry of a content pack has to bring them itself. A replaced SRD entry does not inherit them.
+The tab "Inventory" shows the kind, the weight, the price, and short notes of an item. The app reads them from the entry, through `entryViews` in `pack.json`, so an entry of a content pack has to bring them itself. A replaced SRD entry does not inherit them.
+
+Above the items stands the carried weight of the carrying capacity. The app adds up the weights of the rows. Coins and items without `weight` do not count, and neither do bullets, because the SRD sells two kinds with different weights. The plugin calculates the capacity as `values.carryingCapacity`: the Strength score times 15 pounds for a Small or Medium character, 7.5 for Tiny, 30 for Large, 60 for Huge, and 120 for Gargantuan, rounded down. A species without a size counts as Medium. All weights in the data are pounds, and the app converts them.
 
 An equipment pack names its parts in `contents`, a field of the entry in the plugin API (1.36), and the app offers "Unpack" at it. The starting inventory of a character holds the parts instead of the pack, times the number of packs, added to the same item from class and background. It goes one level deep, like "Unpack": a part that is a pack stays one item. A pack with a part that the plugin does not find stays one item too. An inventory that the app has stored is never changed. An entry of a content pack with `contents` works the same way, and one that replaces an SRD pack needs `contents` of its own.
 
@@ -318,8 +321,10 @@ The kind comes from the tags:
 | Field of `data` | Meaning |
 |---|---|
 | `cost` | The price as `{ "amount", "currency" }` with `cp`, `sp`, `ep`, `gp`, or `pp`. Without it, no price is shown |
+| `weight` | The weight of one piece in pounds, as a number. Without it, no weight is shown |
 | `baseArmorClass`, `armorClassBonus`, `strength`, `stealthDisadvantage` | The notes of armor |
 | `range` | The notes of a weapon: normal and long range |
+| `display.damage` | The damage of a weapon as a flag of dice and type, such as `{ "1d8-slashing": true }`. The view has labels for the damage of the SRD weapons, other damage can be given as a text |
 | `display.properties`, `display.mastery` | The same as `properties` and `mastery` of a weapon, as flags such as `{ "light": true }`. The app cannot show a list. A property or mastery without a label in the view can be given as a text, which is shown as it is |
 | `display.versatileDice` | `versatileDice` as a flag, so that German shows `1W10`. The view has labels for `1d8` and `1d10`, other dice can be given as a text |
 | `display.rarities` | Only for an item with several rarities or with `rarity-varies`: all of them as flags |
@@ -337,6 +342,31 @@ The plugin locks attunement while the character meets none of the keys:
 A text, or an object without a key set to `true`, gives no lock.
 
 The build derives `display` of the SRD pack from the entries in `srd/entries/`, so they do not hold it. A content pack writes it into its entries, derived from the other fields.
+
+### The facts in the text of an item
+
+The page of an item shows the facts at the head of its `description`, and the popover the first four of them with the summary. The app does not read `entryViews` for the popover. So the build puts a paragraph of facts before the description of every item in the SRD pack, one `**Label:** value` per line. The entries in `srd/entries/` and the book do not have it.
+
+| Type | Facts |
+|---|---|
+| `weapon` | Category, damage, properties with range, ammunition, and Versatile die, mastery, weight, price |
+| `armor` | Category, Armor Class, Strength, Stealth, weight, price |
+| `item` | Weight, price |
+| `tool` | Ability, weight, price. They replace the first line of the SRD text |
+| `magic-item` | Type, rarity, attunement, and the weight if it is known. They replace the line in italics. The build stops when it cannot read that line, or when the line and `data.attunement` differ |
+
+A dash stands for a value that the SRD does not have. A magic weapon or armor without a `weight` gets the one of the items that its `subtype` names, if all of them weigh the same.
+
+A magic weapon that can be one of several weapons ends with a table of them, with links to their entries. The build reads them from `subtype`, and stops when it names an unknown item. "Weapon, +1, +2, or +3" and ammunition have no table.
+
+These fields of `data` in `srd/entries/` are only for the facts:
+
+| Field | Meaning |
+|---|---|
+| `bundles` | How ammunition is sold: `count`, `weight`, and `cost` of a bundle, and `for` if there are several. `weight` of the entry is then that of one piece |
+| `varies` | `true` if the weight and the price depend on the kind, such as for an Arcane Focus |
+
+A content pack writes the facts into its descriptions itself.
 
 ### Languages
 
@@ -459,7 +489,7 @@ If the plugin has to change, merge the fix. After a successful upload, the fix n
 | `srd/exceptions.yaml` | Known differences between the entries, the name lists, and the PDFs, each with a reason |
 | `tools/srd/` | The Python check behind `npm run check:srd` and its tests |
 | `tools/engine/` | The check of the memory limit behind `npm run check:engine` |
-| `tools/compendium/` | The script that writes the SRD pack, the assembly and the links of the book, and their tests |
+| `tools/compendium/` | The script that writes the SRD pack, the facts of the items, the assembly and the links of the book, and their tests |
 | `tools/release/` | The scripts of the release and their tests |
 | `compendium/` | The generated SRD pack. It is not in Git |
 | `armor-rules.json` | Armor rules of features and feats. The entries hold the same rules, and a test compares the two |
@@ -500,9 +530,9 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 | `summary` | A summary is too long, has Markdown or a line break, has a number that the description and the `data` in that language do not have, or names other dice than in the other language |
 | `own` | A description is not a text of the book, or that of an option is not a part of the text of its entry. A text that is written for this plugin needs an exception with the reason, so a `{{text <id>}}` that is lost does not go unnoticed |
 | `book` | A sentence in a labelled paragraph of such a description is not in the book, or the label is not written like `**Label.**` or `**Label:**` |
-| `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives |
+| `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives. The `weight`, `bundles`, or `varies` of an item differs from a place that names its weight: a table with a weight, also in the description of another entry, the line of a tool, or a sentence of its own description. Both languages are compared, one kilogram as two pounds. An item without such a place must have no weight |
 
-The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. It compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as a weight, how much Speed heavy armor costs, or the price of ammunition, which the `data` does not have. Compare these with the PDF yourself.
+The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. Weights in sentences also need a known wording, see `WRITTEN` in `tools/srd/weights.py`. The check compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as how much Speed heavy armor costs. Compare these with the PDF yourself.
 
 ### Exceptions
 
