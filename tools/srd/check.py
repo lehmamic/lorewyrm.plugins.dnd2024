@@ -15,6 +15,7 @@ import book_check
 import exceptions
 import heads
 import texts
+import weights
 from problem import LANGS, Problem
 from texts import text_of
 
@@ -495,6 +496,7 @@ def run(root):
                 + check_references(entries) + check_lists(entries, names) + check_headings(entries, books)
                 + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
                 + check_spells(entries) + check_traits(entries) + texts.check(entries, book_check.own_texts(root, entries))
+                + weights.check_book(root, entries)
                 + book_check.check(root, entries, {lang: path for lang, (path, _) in sources(root).items()}, tokens))
     rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     return entries, broken + exceptions.apply(problems, rules), len(rules)

@@ -10,6 +10,7 @@ import type {
 } from '@lorewyrm/plugin-api';
 
 import type { ClassData } from './character';
+import { armorClassText, diceText, itemTexts } from './item-texts';
 import { featCategories, optionTexts, schools } from './option-texts';
 import { clamp, plainText } from './plain-text';
 import { type Size, statblockTexts } from './statblock-texts';
@@ -19,6 +20,7 @@ import { weaponNotes } from './weapon-notes';
 type Describer = { host: HostApiV1; texts: ReturnType<typeof optionTexts> };
 type Fact = NonNullable<OptionDescription['facts']>[number];
 type ClassEntryData = ClassData & { primaryAbilities?: string[]; multiclass?: { prerequisites?: object } };
+type ArmorData = Parameters<typeof armorClassText>[0] & { strength?: number; stealthDisadvantage?: boolean };
 type SpellData = { level?: number; school?: string; concentration?: boolean; ritual?: boolean };
 
 const subtitleLimit = 300;
@@ -212,7 +214,20 @@ function describeWeapon(entry: Entry, { host }: Describer): OptionDescription {
   const attack = entry.rolls?.find(({ type }) => type === 'attack');
   const damage = attack?.type === 'attack' ? attack.damage?.[0] : undefined;
   const type = damage?.damageType && damageTypeText(textsFor(host.locale), damage.damageType);
-  const subtitle = [[damage?.dice, type].filter(Boolean).join(' '), weaponNotes(entry, true, host)].filter(Boolean);
+  const dice = damage?.dice && diceText(damage.dice, host.locale);
+  const subtitle = [[dice, type].filter(Boolean).join(' '), weaponNotes(entry, true, host)].filter(Boolean);
+  return subtitle.length > 0 ? { subtitle: subtitle.join(' · ') } : {};
+}
+
+function describeArmor(entry: Entry, { host }: Describer): OptionDescription {
+  const data = (entry.data ?? {}) as ArmorData;
+  const texts = itemTexts(host.locale);
+  const armorClass = armorClassText(data, host.locale);
+  const subtitle = [
+    armorClass && `${texts.armorClass} ${armorClass}`,
+    data.strength === undefined ? undefined : texts.strength(data.strength),
+    data.stealthDisadvantage ? texts.stealthDisadvantage : undefined,
+  ].filter(Boolean);
   return subtitle.length > 0 ? { subtitle: subtitle.join(' · ') } : {};
 }
 
@@ -227,6 +242,7 @@ const describers: Record<string, (entry: Entry, describer: Describer) => OptionD
   feat: describeFeat,
   language: describeLanguage,
   weapon: describeWeapon,
+  armor: describeArmor,
 };
 
 export function describeOptions({ entries }: OptionDescriptionRequest, host: HostApiV1): OptionDescriptions {

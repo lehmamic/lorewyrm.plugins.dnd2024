@@ -16,6 +16,7 @@ import { parseChapter } from './book-source.ts';
 import { checkData } from './check-data.ts';
 import type { BookLocale, SourceChapter } from './book-source.ts';
 import { withDisplayData } from './display-data.ts';
+import { withItemFacts } from './item-facts.ts';
 import { withRelationData } from './relation-data.ts';
 
 type PackInput = {
@@ -42,7 +43,7 @@ function compendiumPack({ version, attribution, itemTypes, entries, books }: Pac
       languages: ['en', 'de'],
       sources: [{ id: srd, kind: 'srd', name, license: 'CC-BY-4.0', attribution }],
     },
-    entries: withRelationData(entries.map((entry) => withDisplayData(entry, itemTypes))).map((entry) => ({
+    entries: withRelationData(withItemFacts(entries).map((entry) => withDisplayData(entry, itemTypes))).map((entry) => ({
       sources: [{ source: srd }],
       ...entry,
     })),

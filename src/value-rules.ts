@@ -41,6 +41,7 @@ export type ValueRule = { option?: ChosenOption; from?: number } & (
   | { kind: 'speed'; movements: readonly Movement[] }
   | { kind: 'spell-range'; spells: SpellSelection; feet: Maximum; minRangeFeet?: number }
   | { kind: 'reach'; attacks: ReachSelection; feet: Maximum; during?: 'own-turn' }
+  | { kind: 'carrying-size'; steps: number }
 );
 
 export type ActiveValueRule = { rule: ValueRule; source: ActiveEntry };
@@ -172,6 +173,10 @@ function readRule(value: unknown): ValueRule[] {
         return [];
       }
       return [{ kind: 'reach', attacks, feet, ...(during ? { during } : {}), ...chosen }];
+    }
+    case 'carrying-size': {
+      const { steps } = value;
+      return isWhole(steps) && steps > 0 ? [{ kind: 'carrying-size', steps, ...chosen }] : [];
     }
     default:
       return [];

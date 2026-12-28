@@ -851,6 +851,7 @@
             "from": {
               "types": ["weapon", "armor", "item", "tool", "magic-item"]
             },
+            "max": "values.carryingCapacity",
             "itemState": {
               "id": "attuned",
               "label": {
@@ -3033,6 +3034,13 @@
       },
       "entry": "dnd-2024:rule:armor-class"
     },
+    "carryingCapacity": {
+      "label": {
+        "en": "Carrying Capacity (lb.)",
+        "de": "Traglast (Pfund)"
+      },
+      "entry": "dnd-2024:rule:carrying-capacity"
+    },
     "initiative": {
       "label": {
         "en": "Initiative",
@@ -4377,6 +4385,7 @@
             { "key": "pp", "label": { "en": "PP", "de": "PM" } }
           ]
         },
+        { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" },
         { "id": "baseArmorClass", "label": { "en": "Armor class", "de": "Rüstungsklasse" }, "path": "baseArmorClass" },
         {
           "id": "armorClassBonus",
@@ -4413,6 +4422,31 @@
             { "key": "ep", "label": { "en": "EP", "de": "EM" } },
             { "key": "gp", "label": { "en": "GP", "de": "GM" } },
             { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        },
+        { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" },
+        {
+          "id": "damage",
+          "label": { "en": "Damage", "de": "Schaden" },
+          "path": "display.damage",
+          "format": "flags",
+          "flags": [
+            { "key": "1d4-bludgeoning", "label": { "en": "1d4 Bludgeoning", "de": "1W4 Wuchtschaden" } },
+            { "key": "1d6-bludgeoning", "label": { "en": "1d6 Bludgeoning", "de": "1W6 Wuchtschaden" } },
+            { "key": "1d8-bludgeoning", "label": { "en": "1d8 Bludgeoning", "de": "1W8 Wuchtschaden" } },
+            { "key": "2d6-bludgeoning", "label": { "en": "2d6 Bludgeoning", "de": "2W6 Wuchtschaden" } },
+            { "key": "1-piercing", "label": { "en": "1 Piercing", "de": "1 Stichschaden" } },
+            { "key": "1d4-piercing", "label": { "en": "1d4 Piercing", "de": "1W4 Stichschaden" } },
+            { "key": "1d6-piercing", "label": { "en": "1d6 Piercing", "de": "1W6 Stichschaden" } },
+            { "key": "1d8-piercing", "label": { "en": "1d8 Piercing", "de": "1W8 Stichschaden" } },
+            { "key": "1d10-piercing", "label": { "en": "1d10 Piercing", "de": "1W10 Stichschaden" } },
+            { "key": "1d12-piercing", "label": { "en": "1d12 Piercing", "de": "1W12 Stichschaden" } },
+            { "key": "1d4-slashing", "label": { "en": "1d4 Slashing", "de": "1W4 Hiebschaden" } },
+            { "key": "1d6-slashing", "label": { "en": "1d6 Slashing", "de": "1W6 Hiebschaden" } },
+            { "key": "1d8-slashing", "label": { "en": "1d8 Slashing", "de": "1W8 Hiebschaden" } },
+            { "key": "1d10-slashing", "label": { "en": "1d10 Slashing", "de": "1W10 Hiebschaden" } },
+            { "key": "1d12-slashing", "label": { "en": "1d12 Slashing", "de": "1W12 Hiebschaden" } },
+            { "key": "2d6-slashing", "label": { "en": "2d6 Slashing", "de": "2W6 Hiebschaden" } }
           ]
         },
         {
@@ -4508,7 +4542,8 @@
             { "key": "gp", "label": { "en": "GP", "de": "GM" } },
             { "key": "pp", "label": { "en": "PP", "de": "PM" } }
           ]
-        }
+        },
+        { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" }
       ],
       "groups": [
         { "id": "ammunition", "label": { "en": "Ammunition", "de": "Munition" }, "tags": ["ammunition"] },
@@ -4540,7 +4575,8 @@
             { "key": "gp", "label": { "en": "GP", "de": "GM" } },
             { "key": "pp", "label": { "en": "PP", "de": "PM" } }
           ]
-        }
+        },
+        { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" }
       ],
       "groups": [
         {
@@ -4577,6 +4613,7 @@
             { "key": "pp", "label": { "en": "PP", "de": "PM" } }
           ]
         },
+        { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" },
         {
           "id": "rarities",
           "label": { "en": "Rarity", "de": "Seltenheit" },

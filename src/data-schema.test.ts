@@ -36,6 +36,7 @@ function entry(type: string, data?: Entry['data'], rest: object = {}): Entry {
   return { id: `dnd-2024:${type}:glass-test`, type, name: { en: 'Glass Test' }, ...(data ? { data } : {}), ...rest };
 }
 
+const glassPrice = { amount: 1, currency: 'gp' };
 const classData = { hitDie: 8, savingThrows: ['str', 'dex'] };
 const spellData = { level: 1, school: 'glass', classes: [] as string[] };
 const backgroundData = { feat: 'glass', skills: ['dnd-2024:skill:glass'] };
@@ -105,6 +106,27 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/data/attunementBy/spellcaster',
   ],
   ['a prerequisite of attunement without a key', entry('magic-item', { attunementBy: {} }), '/data/attunementBy'],
+  ['a weight that is a text', entry('item', { weight: '3 lb.' }), '/data/weight'],
+  ['a weight of zero', entry('item', { weight: 0 }), '/data/weight'],
+  ['a bundle without a weight', entry('item', { bundles: [{ count: 5, cost: glassPrice }] }), '/data/bundles/0'],
+  ['a bundle of no pieces', entry('item', { bundles: [{ count: 0, weight: 1, cost: glassPrice }] }), '/data/bundles/0/count'],
+  [
+    'a bundle with a price without a currency',
+    entry('item', { bundles: [{ count: 5, weight: 1, cost: { amount: 1 } }] }),
+    '/data/bundles/0/cost',
+  ],
+  ['a weight that varies as a text', entry('item', { varies: 'yes' }), '/data/varies'],
+  ['a damage to show that is a list', entry('weapon', { display: { damage: ['1d4'] } }), '/data/display/damage'],
+  [
+    'a carrying size without steps',
+    entry('species', { valueRules: [{ kind: 'carrying-size' }] }),
+    '/data/valueRules/0',
+  ],
+  [
+    'a carrying size of no steps',
+    entry('species', { valueRules: [{ kind: 'carrying-size', steps: 0 }] }),
+    '/data/valueRules/0/steps',
+  ],
   ['properties to show that are a list', entry('weapon', { display: { properties: ['light'] } }), '/data/display/properties'],
   ['a rarity to show that is not true', entry('magic-item', { display: { rarities: { rare: 1 } } }), '/data/display/rarities/rare'],
   ['a spell level above 9', entry('spell', { level: 10 }), '/data/level'],

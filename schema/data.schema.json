@@ -549,7 +549,7 @@
     "ValueRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach"] },
+        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size"] },
         "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
@@ -681,6 +681,19 @@
               }
             },
             "required": ["attacks", "feet"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "carrying-size" } } },
+          "then": {
+            "properties": {
+              "steps": {
+                "description": "How many sizes larger the character counts for the carrying capacity.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": ["steps"]
           }
         }
       ]
@@ -912,6 +925,34 @@
           "type": "object",
           "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
         },
+        "weight": {
+          "description": "The weight of one piece in pounds, which the app shows and adds up in the inventory. Without it, the entry has no weight.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bundles": {
+          "description": "Not read by the plugin. How ammunition is sold: the number of pieces with their weight in pounds and their price. The SRD pack writes the weight and the price in the description from it.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "count": { "type": "integer", "minimum": 1 },
+              "weight": { "type": "number", "exclusiveMinimum": 0 },
+              "cost": {
+                "type": "object",
+                "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } },
+                "required": ["amount", "currency"]
+              },
+              "for": { "description": "Tells several bundles apart.", "$ref": "#/$defs/LocalizedText" }
+            },
+            "required": ["count", "weight", "cost"]
+          }
+        },
+        "varies": {
+          "description": "Not read by the plugin. The weight and the price depend on the kind. The SRD pack writes it in the description.",
+          "const": true
+        },
         "attunement": { "description": "The entry requires attunement.", "type": "boolean" },
         "attunementBy": {
           "description": "Who can attune, when not every creature can. Either a text, which is shown as it is, or what qualifies as keys: ids of classes, species, or items, or spellcaster. One key that the character meets is enough.",
@@ -920,9 +961,10 @@
           "minProperties": 1
         },
         "display": {
-          "description": "What the app shows and cannot read as a list, repeated as flags. The SRD pack derives it from properties, mastery, versatileDice, rarity, and the targets of the assign choice of a background.",
+          "description": "What the app shows and cannot read as a list, repeated as flags. The SRD pack derives it from the damage roll of a weapon and from properties, mastery, versatileDice, rarity, and the targets of the assign choice of a background.",
           "type": "object",
           "properties": {
+            "damage": { "$ref": "#/$defs/DisplayFlags" },
             "properties": { "$ref": "#/$defs/DisplayFlags" },
             "mastery": { "$ref": "#/$defs/DisplayFlags" },
             "versatileDice": { "$ref": "#/$defs/DisplayFlags" },

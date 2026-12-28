@@ -1,7 +1,16 @@
 import type { Entry } from '@lorewyrm/plugin-api';
 
+import { damageOf } from './item-values.ts';
+
 type Flags = Readonly<Record<string, true>>;
-type DisplayData = { properties?: Flags; mastery?: Flags; versatileDice?: Flags; rarities?: Flags; abilities?: Flags };
+type DisplayData = {
+  damage?: Flags;
+  properties?: Flags;
+  mastery?: Flags;
+  versatileDice?: Flags;
+  rarities?: Flags;
+  abilities?: Flags;
+};
 type Source = { properties?: string[]; mastery?: string; versatileDice?: string; rarity?: string | string[] };
 
 const flagsOf = (keys: readonly string[]): Flags => Object.fromEntries(keys.map((key) => [key, true]));
@@ -14,11 +23,13 @@ function rarityKeys(rarity: Source['rarity']): string[] {
 export function withDisplayData(entry: Entry, itemTypes: readonly string[]): Entry {
   const { properties = [], mastery, versatileDice, rarity } = (entry.data ?? {}) as Source;
   const rarities = rarityKeys(rarity);
+  const { dice, type } = entry.type === 'weapon' ? damageOf(entry) : {};
   const abilities =
     entry.type === 'background'
       ? (entry.choices ?? []).flatMap((choice) => (choice.type === 'assign' ? choice.targets : []))
       : [];
   const display: DisplayData = {
+    ...(dice ? { damage: flagsOf([`${dice}-${type}`]) } : {}),
     ...(properties.length ? { properties: flagsOf(properties) } : {}),
     ...(mastery ? { mastery: flagsOf([mastery]) } : {}),
     ...(versatileDice ? { versatileDice: flagsOf([versatileDice]) } : {}),
