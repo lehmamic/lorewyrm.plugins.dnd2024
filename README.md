@@ -253,7 +253,7 @@ The host can only get an entry by its id, so the SRD ids that a rule can lock ar
 
 ### Lists
 
-Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal. So in every workflow, the choices of a list that are offered together in a step offer the same, and `validateStep` refuses a pick that another choice of the list has. A pick of the field is not marked as owned there, because the app drops such a mark. An earlier pick that a level-up offers again stands alone and is left out of the new choices. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
+Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal, and only in a step that does not pick an entry: Ability Scores, Spells, and the steps of a level-up. So the choices of a list that are offered together in a step offer the same, and `validateStep` refuses a pick that another choice of the list has. Where the app joins them, a pick of the field is not marked as owned, because the app drops such a mark. In the steps Class, Background, and Species the app shows each choice on its own, so the picks of the others are marked there. An earlier pick that a level-up offers again stands alone and is left out of the new choices. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
 
 Before version 1.12.0, two choices of a list could hold the same pick. The migration notes such ids in `data.doublePicks` of the character. They stay allowed, and every other double pick is refused, except of a repeatable feat.
 
@@ -458,7 +458,9 @@ A content pack writes the facts into its descriptions itself.
 
 ### Languages
 
-Every character knows Common and chooses 2 languages. The free choices of its entries add to this number. The choice of everyone has the key `create#languages`, and each free choice keeps its own key and names its entry as `feature`. All have the list `create#languages` and offer the same languages, so the app shows one field with one counter, called Languages. The rules count the picks of all of them together: the app puts a pick at any choice of the field, and `validateStep` checks the sum.
+Every character knows Common and chooses 2 languages. The free choices of its entries add to this number. The choice of everyone has the key `create#languages`, and each free choice keeps its own key and names its entry as `feature`, so it stands at that entry. They have no `list`: the app joins a list only in a step that does not pick an entry, and the languages are picked in the step Species.
+
+The rules count the picks of all of them together. So each choice carries the locks, the reasons, and the questions for the whole, with the picks of the others counted, and it does not offer what another one holds.
 
 A language entry says with a tag which table it is in:
 
@@ -472,7 +474,7 @@ An entry of any type can give languages in two ways:
 
 | Way | How to write it | Effect |
 |---|---|---|
-| Free choice | A `pick` with `types: ["language"]` and no `grantAs` | It raises the number by its `count` and allows that many rare languages. It is shown in the field of the languages |
+| Free choice | A `pick` with `types: ["language"]` and no `grantAs` | It raises the number by its `count` and allows that many rare languages. It is a choice of its own in the step Species |
 | Fixed language | A grant of an entry of the type `language` | The character knows it. It uses no pick and allows no rare language |
 
 A free choice can name its languages with `ids`, `tags`, `anyTags`, or `exceptIds`. Then only these languages can fill its picks. With `ids`, its `count` goes down to the number of named languages that the player can still pick: a language without a tag, or one that the character already has from elsewhere, does not count. With `optional: true`, the player can skip its picks.

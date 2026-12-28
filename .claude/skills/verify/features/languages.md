@@ -4,7 +4,7 @@ A player sees one language choice with two tables and one counter, what the char
 
 ## Sub-features
 
-- `language-choice` offers one choice for the languages everyone chooses and all free choices together.
+- `language-choice` offers one choice for the languages everyone chooses and one for each free choice, with the picks of the others counted.
 - `language-known` lists Common, fixed languages of a class and languages of the game master with their origin.
 - `language-rare` locks rare languages without a feature, with a reason, and the server refuses too many.
 - `language-exception` asks before a rare language that no feature covers, once per character.
@@ -60,12 +60,12 @@ create
 goto class
 select "Rogue"
 goto species
-answer "count: 3" "known: Thieves’ Cant (Rogue)" "Thieves’ Cant adds 1"
+answer "count: 2" "count: 1" "known: Thieves’ Cant (Rogue)" "Thieves’ Cant adds 1"
 withholds "Languages" "Thieves’ Cant"
 choose "Languages" "Dwarvish" "Abyssal"
-locked "Languages" "Celestial" "at most 1 rare"
-refuses "Languages" "Dwarvish" "Abyssal" "Celestial"
-send "Languages" "Dwarvish" "Abyssal" "Celestial"
+withholds "feature:rogue-thieves-cant#language" "Dwarvish" "Abyssal"
+locked "feature:rogue-thieves-cant#language" "Celestial" "at most 1 rare"
+send "feature:rogue-thieves-cant#language" "Celestial"
 issue limit-exceeded "at most 1 rare"
 ```
 
@@ -78,9 +78,9 @@ goto class
 select "Rogue"
 goto species
 choose "Languages" "Dwarvish" "Abyssal"
-refuses "Languages" "Dwarvish" "Abyssal" "Celestial"
-confirm "Languages" "Celestial"
-choose "Languages" "Dwarvish" "Abyssal" "Celestial"
+refuses "feature:rogue-thieves-cant#language" "Celestial"
+confirm "feature:rogue-thieves-cant#language" "Celestial"
+choose "feature:rogue-thieves-cant#language" "Celestial"
 locked "Languages" "Deep Speech" "at most 2 rare"
 ```
 
@@ -91,7 +91,7 @@ create 3
 goto class
 select "Ranger"
 goto species
-answer "count: 4" "Deft Explorer adds 2"
+answer "count: 2" "Deft Explorer adds 2"
 ```
 
 - **Level up.** The ranger uses the exception at creation. Level 2 gives 2 more. Rare languages use the picks of Deft Explorer first, so the first new rare one asks nothing. With the second, the character has 3, which is 2 + the one exception, so it asks. Level 3 gives none.
@@ -231,14 +231,14 @@ load fixtures/old-characters/1.4.0/ranger-level-2.json
 see "Dwarvish" "Elvish" "Goblin" "Sylvan"
 change-choices
 goto species
-answer "create#languages + dnd-2024:feature:ranger-deft-explorer#languages" "count: 4"
+answer "create#languages" "dnd-2024:feature:ranger-deft-explorer#languages" "count: 2"
 clean
 finish
 load fixtures/old-characters/1.4.0/rogue-level-1.json
 see "Abyssal" "Dwarvish" "Elvish"
 change-choices
 goto species
-answer "count: 3" "known: Thieves’ Cant (Rogue)"
+answer "count: 2" "count: 1" "known: Thieves’ Cant (Rogue)"
 clean
 ```
 
@@ -259,13 +259,15 @@ goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
 goto species
-answer "count: 4" "Dock Courier adds 1" "Tide Tongue adds 1"
+answer "count: 2" "count: 1" "Dock Courier adds 1" "Tide Tongue adds 1"
 offers "Languages" "Harbor Sign" "Tidecant"
 withholds "Languages" "Gull Speech"
 goto class
 choose "Skills" "Perception" "Survival"
 goto species
-choose "Languages" "Dwarvish" "Harbor Sign" "Abyssal" "Tidecant"
+choose "Languages" "Dwarvish" "Harbor Sign"
+choose "background:dock-courier#tongue" "Abyssal"
+choose "feature:tide-tongue#tongue" "Tidecant"
 clean
 locked "Languages" "Celestial"
 goto equipment
@@ -294,7 +296,7 @@ choose "Fighter Subclass" "Tide Chronicler"
 answer "tide-chronicler"
 goto features
 answer "count: 1" "Chronicler Notes adds 1" "known: Tidecant (Tidefolk)"
-choose "Languages" "Giant"
+choose "feature:chronicler-notes#tongue" "Giant"
 finish
 level-up
 goto hit-points
@@ -304,7 +306,7 @@ choose "Weapon Mastery (Level 4)" "Longsword"
 choose "Feat" "Shell Speaker"
 goto features
 answer "count: 1" "Shell Speaker adds 1"
-choose "Languages" "Orc"
+choose "feat:shell-speaker#tongue" "Orc"
 finish
 see "Giant" "Orc"
 ```

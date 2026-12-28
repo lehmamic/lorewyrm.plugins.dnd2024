@@ -158,7 +158,8 @@ goto class
 choose "Skills" "Perception" "Survival" "Nature"
 goto species
 choose "species:elf#keen-senses" "Insight"
-choose "Languages" "Elvish" "Sylvan" "Dwarvish" "Giant"
+choose "Languages" "Elvish" "Sylvan"
+choose "feature:ranger-deft-explorer#languages" "Dwarvish" "Giant"
 goto class
 choose "Expertise" "Stealth"
 choose "feature:ranger-deft-explorer#expertise" "Perception"

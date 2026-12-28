@@ -177,7 +177,8 @@ withholds "Skills" "Stealth" "Sleight of Hand"
 choose "Skills" "Acrobatics" "Deception" "Investigation" "Perception"
 choose "Expertise" "Stealth" "Perception"
 goto species
-choose "Languages" "Dwarvish" "Giant" "Abyssal"
+choose "Languages" "Dwarvish" "Giant"
+choose "feature:rogue-thieves-cant#language" "Abyssal"
 locked "Languages" "Infernal"
 clean
 goto equipment

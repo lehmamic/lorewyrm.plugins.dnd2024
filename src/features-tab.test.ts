@@ -460,19 +460,18 @@ describe('the choices of the SRD that can change at a rest', () => {
 const listClasses = ['barbarian', 'bard', 'druid', 'fighter', 'rogue', 'sorcerer', 'warlock', 'wizard'];
 
 function listsOf(draft: CharacterDraft) {
-  const lists = new Map<string, ReturnType<typeof offersOf>>();
+  const lists = new Map<string, (ReturnType<typeof offersOf>[number] & { isJoined: boolean })[]>();
   for (const step of creationSteps) {
     const { choices = [] } = options({ workflow: 'create', step, character: draft }, host);
     for (const { key, choice } of choices) {
-      if (choice.type === 'pick' && choice.list && !choice.from?.types?.includes('language')) {
+      if (choice.type === 'pick' && choice.list) {
         const offer = offersOf(draft).find((found) => found.key === key)!;
-        lists.set(choice.list, [...(lists.get(choice.list) ?? []), { ...offer, choice }]);
+        const isJoined = step === 'abilities' || step === 'spells';
+        lists.set(choice.list, [...(lists.get(choice.list) ?? []), { ...offer, choice, isJoined }]);
       }
     }
   }
-  return [...lists.values()].map(
-    (members) => members as (ReturnType<typeof offersOf>[number] & { choice: PickChoice })[],
-  );
+  return [...lists.values()].map((members) => members as ((typeof members)[number] & { choice: PickChoice })[]);
 }
 
 const picksOf = (draft: CharacterDraft, key: string) => draft.choices[key]!.entries!;
@@ -526,7 +525,7 @@ describe('the choices of one list', () => {
     expect(extra.list).toBe(`${classId}-cantrips`);
   });
 
-  it.each(listClasses)('of a %s have equal offers in create, without marks for the picks of the field', (classId) => {
+  it.each(listClasses)('of a %s have equal offers in create, marked only where the app shows two', (classId) => {
     const draft = of(classId);
     const lists = listsOf(draft);
     const { states } = createOptions(draft);
@@ -535,7 +534,7 @@ describe('the choices of one list', () => {
     for (const members of lists) {
       expect(members.length).toBeGreaterThan(1);
       expect(new Set(members.map(({ choice }) => JSON.stringify(choice.from))).size).toBe(1);
-      for (const { key, choice } of members) {
+      for (const { key, choice, isJoined } of members) {
         const occasions = (member: (typeof members)[number]) => JSON.stringify(changesOf(member.choice));
         const inField = members
           .filter((member) => occasions(member) === occasions({ ...members[0]!, choice: choice as PickChoice }))
@@ -544,7 +543,8 @@ describe('the choices of one list', () => {
         const marked = states?.[key]?.owned?.map(({ id }) => id) ?? [];
 
         expect(picksOf(draft, key).every((id) => matchesFilter(byId(id), (choice as PickChoice).from))).toBe(true);
-        expect(marked.filter((id) => inField.includes(id))).toEqual([]);
+        const marksOfOthers = inField.filter((id) => !picksOf(draft, key).includes(id));
+        expect(marked.filter((id) => inField.includes(id)).sort()).toEqual(isJoined ? [] : marksOfOthers.sort());
       }
     }
   });

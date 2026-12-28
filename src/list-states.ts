@@ -72,9 +72,9 @@ function occasionsOf({ choice }: Pick<OfferedChoice, 'choice'>): string {
   return choice.type === 'pick' ? changesOf(choice).map(({ at }) => at).join(' ') : '';
 }
 
-// Why: the app shows the choices of one list as one field and drops the marks of the picks in it, and the engine pays
-// for each of them. A choice of an earlier level or a gap of a finished character is a field of its own, and after a
-// rest the field holds only the choices that change then.
+// Why: in a step that does not pick an entry, the app shows the choices of one list as one field and drops the marks of
+// the picks in it, and the engine pays for each of them. A choice of an earlier level or a gap of a finished character is
+// a field of its own, and after a rest the field holds only the choices that change then.
 function fieldsOf(offers: readonly OfferedChoice[], kept: Kept | undefined): Map<string, string> {
   return new Map(
     offers
@@ -88,10 +88,10 @@ export function withListPicks(
   active: ActiveCharacter,
   offers: readonly OfferedChoice[],
   host: HostApiV1,
-  kept?: Kept,
+  { kept, isJoined }: { kept?: Kept; isJoined: boolean },
 ): StepOptions {
   const states = { ...options.states };
-  const fields = fieldsOf(offers, kept);
+  const fields = isJoined ? fieldsOf(offers, kept) : new Map<string, string>();
   const marksByFilter = rememberedByFilter<ListMark[]>();
   const byOccasions = new Map<ListMark[], Map<string, Mark[]>>();
   for (const offer of offers) {

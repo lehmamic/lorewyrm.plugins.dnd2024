@@ -15555,7 +15555,6 @@
               "de": "Sprachen"
             },
             "count": 2,
-            "list": "create#languages",
             "from": {
               "types": ["language"],
               "anyTags": ["standard", "rare"],
@@ -15672,9 +15671,8 @@
           "dnd-2024:feature:rogue-expertise#expertise": {
             "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:stealth"]
           },
-          "create#languages": {
-            "entries": ["dnd-2024:language:abyssal", "dnd-2024:language:celestial", "dnd-2024:language:elvish"]
-          }
+          "create#languages": { "entries": ["dnd-2024:language:abyssal", "dnd-2024:language:elvish"] },
+          "dnd-2024:feature:rogue-thieves-cant#language": { "entries": ["dnd-2024:language:celestial"] }
         },
         "entries": [{ "id": "dnd-2024:class:rogue" }, { "id": "dnd-2024:species:orc" }]
       }
@@ -15684,6 +15682,11 @@
         "code": "limit-exceeded",
         "message": "This character can choose at most 1 rare language in total.",
         "choice": "create#languages"
+      },
+      {
+        "code": "limit-exceeded",
+        "message": "This character can choose at most 1 rare language in total.",
+        "choice": "dnd-2024:feature:rogue-thieves-cant#language"
       }
     ]
   },
@@ -15693,7 +15696,7 @@
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "skills",
+      "step": "species",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
@@ -15717,15 +15720,10 @@
           "dnd-2024:feature:rogue-expertise#expertise": {
             "entries": ["dnd-2024:skill:perception", "dnd-2024:skill:stealth"]
           },
-          "create#languages": {
-            "entries": ["dnd-2024:language:abyssal", "dnd-2024:language:celestial", "dnd-2024:language:elvish"]
-          }
+          "create#languages": { "entries": ["dnd-2024:language:abyssal", "dnd-2024:language:elvish"] },
+          "dnd-2024:feature:rogue-thieves-cant#language": { "entries": ["dnd-2024:language:celestial"] }
         },
-        "entries": [
-          {
-            "id": "dnd-2024:class:rogue"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:rogue" }, { "id": "dnd-2024:species:orc" }]
       },
       "ruleOptions": {
         "rare-languages": true
@@ -15760,7 +15758,6 @@
               "de": "Sprachen"
             },
             "count": 2,
-            "list": "create#languages",
             "from": {
               "types": ["language"],
               "anyTags": ["standard", "rare"],
@@ -15774,11 +15771,10 @@
             "id": "language",
             "type": "pick",
             "label": {
-              "en": "Languages",
-              "de": "Sprachen"
+              "en": "Language",
+              "de": "Sprache"
             },
             "count": 1,
-            "list": "create#languages",
             "feature": "dnd-2024:feature:rogue-thieves-cant",
             "from": {
               "types": ["language"],
@@ -15790,7 +15786,7 @@
       ],
       "states": {
         "create#languages": {
-          "description": "Choose 3 languages. Every character knows Common and chooses 2 languages. Thieves’ Cant adds 1.",
+          "description": "Choose 2 languages. Every character knows Common and chooses 2 languages.",
           "owned": [
             {
               "id": "dnd-2024:language:common",
@@ -15819,6 +15815,21 @@
               "max": 1,
               "reason": "This character can choose at most 1 rare language in total.",
               "sparesKept": true
+            }
+          ]
+        },
+        "dnd-2024:feature:rogue-thieves-cant#language": {
+          "description": "Choose 1 language. Thieves’ Cant adds 1.",
+          "owned": [
+            {
+              "id": "dnd-2024:language:common",
+              "label": "Common",
+              "origin": "Everyone"
+            },
+            {
+              "id": "dnd-2024:language:thieves-cant",
+              "label": "Thieves’ Cant",
+              "origin": "Rogue"
             }
           ]
         }
@@ -16486,7 +16497,6 @@
               "de": "Sprachen"
             },
             "count": 2,
-            "list": "create#languages",
             "from": {
               "types": ["language"],
               "anyTags": ["standard", "rare"],

@@ -157,7 +157,7 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
   // Why: a step that only offers earlier choices still shows what the level brings.
   const onlyEarlier = step === LevelUpStep.Spells && offers.length > 0 && offers.every(({ earlier }) => earlier);
   const listed = {
-    ...(isSwapping ? withListPicks(known, active, offers, host) : known),
+    ...(isSwapping ? withListPicks(known, active, offers, host, { isJoined: true }) : known),
     ...(onlyEarlier ? withKnownSpells({}, active, [], host) : {}),
   };
   const spoken = withLanguages(listed, newLanguages(active, step, request, host));
