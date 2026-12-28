@@ -217,13 +217,35 @@ A finished character can change some picks after a rest. The app shows a pencil 
 
 | Field | Meaning |
 |---|---|
-| `change` | `long-rest`: after a Long Rest. `short-rest`: after a Short Rest or a Long Rest. Other values give no pencil |
-| `changeCount` | The most new picks per rest, counted for all choices of the same list together. Without it, all picks may change |
+| `change` | `long-rest`: after a Long Rest. `short-rest`: after a Short Rest or a Long Rest. `level` and `new-picks`: at a level-up, see below. `turn` gives nothing |
+| `changeCount` | The most new picks per rest, counted for all choices of the same list together. Without it, all picks may change after a rest, and one at a level-up |
 | `initial` | The id of an entry that a character has here before the first change. A character without a selection gets it at a migration |
 
-A rule with `option` is about one option and gives no pencil. A choice of spells on an entry of the type `class` or `subclass` gets one only when it names its `list`: without it, each choice would be changed on its own, and `changeCount` would count for each one. A choice that sets `changes` or `changeAt` itself keeps its own.
+A rule with `option` is about one option and gives no pencil. The other fields of a rule lock options, see [Rules that lock options](#rules-that-lock-options). A choice of spells on an entry of the type `class` or `subclass` gets one only when it names its `list`: without it, each choice would be changed on its own, and `changeCount` would count for each one. A choice that sets `changes` or `changeAt` itself keeps its own.
 
 An entry can also allow a change of a list that another entry offers, such as a feature that lets a Wizard swap a prepared spell after a Short Rest. It names the list in `data.listChanges`, with `list`, `change`, and `changeCount` as above. This counts for every choice of the list while the character has the entry, and the pencil names the entry. The rules of the choice and of all such entries give one change per rest: the one without `changeCount`, else the one with the highest.
+
+### Picks that change at a level-up
+
+A level-up offers a choice from before again when its rule has `"change": "level"`, or `"new-picks"` at a level that brings a new choice of the same list or entry. It stands under its own key, with the current picks, and its label says that it is an earlier pick. The number of new picks is counted over the choices of a list, else of a feature or feat. The spell choices of a class or subclass without a list count together when they have the same `grantAs`, so a level allows one swap of the prepared spells and one of the cantrips. Any other choice of a class or subclass counts alone. `options` locks the other options with limits, and `validateStep` reports `too-many-changes`. A list replaces its picks from where its newest choice picks, such as the Magical Secrets of a Bard. A choice that needs a role is also offered again when the pick that gave the role is replaced.
+
+This needs `kept` in the request. The picks in it are never refused for a rule, so a finished character stays valid. A selection in `kept` whose entry the character did not have before the level does not count: the choice is offered as a new one.
+
+### Rules that lock options
+
+| Field | The option is locked when |
+|---|---|
+| `requiresRole` | the character does not hold it with this role. `spellbook` is where the choice picks from, so other spells are not offered |
+| `lacksRole` | the character holds it with this role from another choice or list |
+| `requiresRoll` | it has no roll of this type. A spell with `data.weaponAttack`, which attacks with a weapon, counts as one with an attack roll and a damage roll |
+| `minRangeFeet` | its range is shorter |
+| `castingTime` | it has another casting time |
+| `maxSpellLevel` | its level is higher than the character can cast |
+| `byLevel` | a creature has a higher Challenge Rating or a Fly Speed than the level allows |
+
+A locked option is shown with the reason. `migrate` notes the picks of a stored character that a rule refuses in `data.keptPicks`, and they stay valid. When the request has `kept`, only the picks in `kept` do, so a pick that the player replaced does not come back. The build fails on a rule that `schema/data.schema.json` does not name.
+
+The host can only get an entry by its id, so the SRD ids that a rule can lock are in the generated `src/candidates.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/candidates -u`. An entry of a content pack is in no table: `validateStep` refuses one that does not fit, but `options` shows it as locked only once it is picked. An entry of a content pack that replaces an SRD entry keeps the facts of the SRD in `options` until it is picked, because the plugin cannot know which entries a pack replaces without reading each one. Once it is picked, `options` and `validateStep` both use the entry of the pack.
 
 ### Lists
 

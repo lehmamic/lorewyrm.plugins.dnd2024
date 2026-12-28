@@ -8,6 +8,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import type { ActiveCharacter, ClassData } from './character';
+import { isHidden } from './choices';
 import { withFeatChoices } from './feat-choices';
 import {
   averageHitPoints,
@@ -18,10 +19,15 @@ import {
   rollMethod,
 } from './hit-points';
 import { isItem } from './inventory';
+import { withoutLeftovers } from './kept-choices';
 import { teachesSpells, withKnownSpells } from './known-spells';
 import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
+import { withListPicks } from './list-states';
+import { withLocks } from './lock-states';
+import { arrivalLevel } from './origins';
 import { choiceStates } from './species-options';
-import { levelBefore, stepOffers } from './step-character';
+import { levelBefore, levelUpOffers } from './step-character';
+import { withSwaps } from './swaps';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 
@@ -91,10 +97,12 @@ export function hitPointIssues(active: ActiveCharacter): ChoiceIssue[] {
 }
 
 function gains(active: ActiveCharacter): string[] {
-  const known = new Set(levelBefore(active).entries.map(({ entry }) => entry.id));
   return active.entries
     .filter(
-      ({ entry, sources }) => !isItem(entry) && !known.has(entry.id) && sources.some(({ from }) => !from.includes('#')),
+      ({ entry, sources }) =>
+        !isItem(entry) &&
+        arrivalLevel(entry.id, active) >= active.level &&
+        sources.some(({ from }) => !from.includes('#')),
     )
     .map(({ entry }) => entry.id);
 }
@@ -105,7 +113,7 @@ export function newLanguages(
   rules: LanguageRules,
   host: HostApiV1,
 ): LanguageOffer | undefined {
-  return step === LevelUpStep.Features ? levelUpLanguages(active, levelBefore(active), rules, host) : undefined;
+  return step === LevelUpStep.Features ? levelUpLanguages(active, () => levelBefore(active), rules, host) : undefined;
 }
 
 export function levelUpOptions(request: StepRequest, active: ActiveCharacter, host: HostApiV1): StepOptions {
@@ -116,13 +124,22 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
   if (!isLevelUpStep(step)) {
     return {};
   }
-  const offers = stepOffers(active, { workflow: levelUpWorkflow, step }).filter(({ isBlocked }) => !isBlocked);
+  const kept = request.kept && withoutLeftovers(active, request.kept.choices);
+  const offers = levelUpOffers(active, step, kept).filter((offer) => !isHidden(offer, active, kept));
   const shown = {
     choices: offers.map(({ key, choice }) => ({ key, choice })),
     ...choiceStates(active, offers, host),
     ...(step === LevelUpStep.Features ? { gains: gains(active) } : {}),
   };
   const listsSpells = (step === LevelUpStep.Spells && offers.length > 0) || offers.some(teachesSpells);
-  const listed = listsSpells ? withKnownSpells(shown, active, offers, host) : shown;
-  return withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
+  const known = listsSpells ? withKnownSpells(shown, active, offers, host) : shown;
+  const isSwapping = offers.some(({ earlier }) => earlier);
+  // Why: a step that only offers earlier choices still shows what the level brings.
+  const onlyEarlier = step === LevelUpStep.Spells && offers.length > 0 && offers.every(({ earlier }) => earlier);
+  const listed = {
+    ...(isSwapping ? withListPicks(known, active, offers, host) : known),
+    ...(onlyEarlier ? withKnownSpells({}, active, [], host) : {}),
+  };
+  const withFeats = withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
+  return withSwaps(withLocks(withFeats, active, offers, host, kept), active, offers, host);
 }

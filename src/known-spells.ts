@@ -1,4 +1,11 @@
-import { type Entry, type EntryFilter, type EntryOrigin, type HostApiV1, matchesFilter, type StepOptions } from '@lorewyrm/plugin-api';
+import {
+  type Entry,
+  type EntryFilter,
+  type EntryOrigin,
+  type HostApiV1,
+  matchesFilter,
+  type StepOptions,
+} from '@lorewyrm/plugin-api';
 
 import type { ActiveCharacter } from './character';
 import { type OfferedChoice, rememberedByFilter } from './choices';
@@ -43,12 +50,19 @@ export function informationId(id: string): string {
   return `owned:${id}`;
 }
 
-function ownedList(known: readonly KnownSpell[], active: ActiveCharacter, host: HostApiV1): OwnedList {
-  return known.map(({ entry, source }) => ({
-    id: informationId(entry.id),
-    label: host.localize(entry.name),
-    origin: originOf(source, active, host),
-  }));
+// Why: the choices of a step list the same spells, and the engine pays for each row and name that is made again.
+function ownedRows(active: ActiveCharacter, host: HostApiV1): (known: readonly KnownSpell[]) => OwnedList {
+  const rows = new Map<KnownSpell, OwnedList[number]>();
+  const rowOf = (spell: KnownSpell) => {
+    let row = rows.get(spell);
+    if (!row) {
+      const { entry, source } = spell;
+      row = { id: informationId(entry.id), label: host.localize(entry.name), origin: originOf(source, active, host) };
+      rows.set(spell, row);
+    }
+    return row;
+  };
+  return (known) => known.map(rowOf);
 }
 
 function picksSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
@@ -67,34 +81,38 @@ function ownedByChoice(
   host: HostApiV1,
 ): Map<string, OwnedList> {
   const teaching = offers.filter(teachesSpells);
+  const ownedList = ownedRows(active, host);
   if (teaching.length === 0) {
     const first = offers.find((offer) => !picksSpells(offer));
-    return new Map(first && now.length > 0 ? [[first.key, ownedList(now, active, host)]] : []);
+    return new Map(first && now.length > 0 ? [[first.key, ownedList(now)]] : []);
   }
   const owned = new Map<string, OwnedList>();
   const firstWithFilter = rememberedByFilter<string>();
-  const listed = new Set<string>();
+  const listed = new Map<string, Set<string>>();
   for (const offer of teaching) {
     const { key, choice, wholeFilter, fromRoles = [] } = offer;
     const place = (choice.type === 'pick' && choice.list) || key;
     const own: KnownSpell[] = [];
+    const listedHere = listed.get(place) ?? new Set<string>();
+    listed.set(place, listedHere);
     if (place === key || firstWithFilter(offer, () => key) === key) {
       for (const spell of fromRoles.length > 0 ? knownSpells(spells, fromRoles) : now) {
         const { id } = spell.entry;
-        if (!listed.has(`${place} ${id}`) && matchesFilter(spell.entry, wholeFilter)) {
-          listed.add(`${place} ${id}`);
+        if (!listedHere.has(id) && matchesFilter(spell.entry, wholeFilter)) {
+          listedHere.add(id);
           own.push(spell);
         }
       }
     }
-    owned.set(key, ownedList(own, active, host));
+    owned.set(key, ownedList(own));
   }
   return owned;
 }
 
-function withOptionsOf(from: EntryFilter, locked: readonly string[]): EntryFilter {
+export function withOptionsOf(from: EntryFilter, locked: readonly string[]): EntryFilter {
   if (from.ids) {
-    return { ...from, ids: from.ids.concat(locked) };
+    const ids = from.ids;
+    return { ...from, ids: ids.concat(locked.filter((id) => !ids.includes(id))) };
   }
   const { exceptIds = [], ...rest } = from;
   const left = exceptIds.filter((id) => !locked.includes(id));
@@ -130,7 +148,11 @@ export function withKnownSpells(
   }
   const locks = new Map<string, NonNullable<ChoiceState['limits']>[number]>();
   const lockOf = ({ entry, source }: KnownSpell) => {
-    const lock = locks.get(entry.id) ?? { options: [entry.id], max: 0, reason: texts.owned(originOf(source, active, host)) };
+    const lock = locks.get(entry.id) ?? {
+      options: [entry.id],
+      max: 0,
+      reason: texts.owned(originOf(source, active, host)),
+    };
     locks.set(entry.id, lock);
     return lock;
   };

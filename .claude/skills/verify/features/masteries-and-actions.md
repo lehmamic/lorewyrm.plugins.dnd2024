@@ -59,12 +59,13 @@ gone "bonus-action" "(Nick)"
 shot level-1 actions features
 ```
 
-- **One weapon swapped.** A dagger does 1d4 + 3. It has Nick and is light, so the extra attack of the Light property appears as a Bonus Action.
+- **One weapon swapped.** The Fighting Style changes only at a level-up, so not here. A dagger does 1d4 + 3. It has Nick and is light, so the extra attack of the Light property appears as a Bonus Action.
 
 ```steps
 changeable
 answer "Weapon Mastery (dnd-2024:class:fighter#weapon-mastery-1): Flail, Greatsword, Longbow"
-lacks "Fighting Style"
+answer "Fighting Style (dnd-2024:feature:fighter-fighting-style#fighting-style): Defense [level-up 1 new]"
+lacks /Fighting Style[^\n]*-rest/
 refuses-change "Weapon Mastery" "Flail" "Flail" "Greatsword"
 refuses-change "Weapon Mastery" "Flail" "Greatsword"
 refuses-change "Fighting Style" "Archery"

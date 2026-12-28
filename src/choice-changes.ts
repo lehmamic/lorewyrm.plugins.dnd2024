@@ -1,4 +1,4 @@
-import type { ChoiceChange, EntryId } from '@lorewyrm/plugin-api';
+import { changesOf, type Choice, type ChoiceChange, type EntryId } from '@lorewyrm/plugin-api';
 
 export type ChangeRule = { option?: string; change?: string; changeCount?: number };
 
@@ -16,6 +16,29 @@ function changesOfRule({ change = '', changeCount }: ChangeRule, by?: EntryId): 
     ...(changeCount === undefined ? {} : { count: changeCount }),
     ...(by ? { feature: by } : {}),
   }));
+}
+
+export const levelUpOccasion = 'level-up';
+
+export function levelRuleOf<R extends ChangeRule>(rules: readonly R[]): R | undefined {
+  for (const rule of rules) {
+    if (rule.option === undefined && (rule.change === 'level' || rule.change === 'new-picks')) {
+      return rule;
+    }
+  }
+  return undefined;
+}
+
+const noChanges: ChoiceChange[] = [];
+
+// Why: the SRD never allows to replace more than one pick at a level, so a rule needs no changeCount for it.
+export function levelChangesFor(rules: readonly ChangeRule[]): ChoiceChange[] {
+  const rule = levelRuleOf(rules);
+  return rule ? [{ at: levelUpOccasion, count: rule.changeCount ?? 1 }] : noChanges;
+}
+
+export function isChangedAtRest(choice: Choice): boolean {
+  return changesOf(choice).some(({ at }) => at !== levelUpOccasion);
 }
 
 const amountOf = ({ count = Infinity }: ChoiceChange) => count;

@@ -24,7 +24,7 @@ function isKind(type: string): type is OriginKind {
 
 export const originKinds = Object.keys(en.kinds).filter(isKind);
 
-export function ownerOf({ from }: EntryOrigin): string {
+export function ownerOf({ from }: Pick<EntryOrigin, 'from'>): string {
   const end = from.indexOf('#');
   return end < 0 ? from : from.slice(0, end);
 }
@@ -97,6 +97,10 @@ function levelsOf(active: ActiveCharacter): EntryLevels {
   }
   entryLevels.set(active.entries, levels);
   return levels;
+}
+
+export function arrivalLevel(id: string, active: ActiveCharacter): number {
+  return levelsOf(active).get(id) ?? 1;
 }
 
 export function levelOf(source: EntryOrigin, active: ActiveCharacter): number {

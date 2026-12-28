@@ -4,6 +4,7 @@ import { type AutoPlay, createAutoPlayer, type PlayedLevel } from '../../src/tes
 import { testHost } from '../../src/test/characters';
 import { pack, packEntries } from '../../src/test/pack';
 import { classOf, ofType } from '../../src/test/play-every-subclass';
+import { withEverySwap } from '../../src/test/swaps';
 
 export type EngineRequest = {
   character: string;
@@ -24,7 +25,8 @@ const playedToLevel20: readonly Origin[] = [
 
 const ruleOptions = Object.fromEntries((pack.ruleOptions ?? []).map((option) => [option.id, option.default]));
 
-const { playLevels, playToLevel20 } = createAutoPlayer(packEntries, testHost());
+const host = testHost();
+const { playLevels, playToLevel20 } = createAutoPlayer(packEntries, host);
 
 function workflowOf(kind: PluginWorkflow['kind']): PluginWorkflow {
   const workflow = pack.workflows?.find((candidate) => candidate.kind === kind);
@@ -87,9 +89,19 @@ function sheetRequests(name: string, character: CharacterDraft): EngineRequest[]
   ];
 }
 
+function swapRequests(name: string, draft: CharacterDraft, before: CharacterDraft): EngineRequest[] {
+  const swapped = withEverySwap(draft, before, packEntries, host);
+  return swapped
+    ? stepRequests(`${name}, replaced picks`, workflows.levelUp, swapped, before)
+        .filter(({ group }) => / (features|spells)$/.test(group))
+        .map((request) => ({ ...request, group: `${request.group} swap` }))
+    : [];
+}
+
 function laterRequests(name: string, { draft, finished }: PlayedLevel, before: CharacterDraft | undefined) {
   return [
     ...(before ? stepRequests(name, workflows.levelUp, draft, before) : []),
+    ...(before ? swapRequests(name, draft, before) : []),
     ...stepRequests(name, workflows.change, finished, finished),
     ...sheetRequests(name, finished),
   ];

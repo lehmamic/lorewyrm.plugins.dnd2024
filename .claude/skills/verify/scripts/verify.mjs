@@ -66,11 +66,11 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   load <file>                           Finished character of an earlier version, migrated by the plugin, such as
                                         migrations/fixtures/1.4.0/rogue-level-4.json
   gains "<entry>"…                      The open step lists these as gained
-  changeable                            Lists the choices of a finished character that can be changed, what was picked, and the rests
+  changeable                            Lists the choices of a finished character that can be changed, what was picked, and the rests or level-up
   features                              The rows of the tab Features & Traits by group, with their uses and chosen picks
   spells                                The values and rows of the tab Spells by group, with slots, marks, facts and rolls
-  pencils                               The spell lists of a finished character that have a pencil, one per list as the app
-                                        shows them, with their feature, their rests and amounts
+  pencils                               The spell lists of a finished character that can change, one per list as the app
+                                        shows them, with their feature, their rests or level-up and amounts
   change "<choice>" "<option>"…         Changes such a choice of a finished character, fails when a step of create reports a problem
   refuses-change "<choice>" "<option>"… This change is not possible, the character stays as it is
   add "<item>"                          Puts an item into the inventory, a second add of it makes a row of its own

@@ -10,9 +10,10 @@ import { abilityChoices, abilityIssues, createWorkflow } from './ability-methods
 import type { ActiveCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, isChoiceStep } from './choice-steps';
-import { choiceIssues, type OfferedChoice } from './choices';
+import { choiceIssues, isHidden, type OfferedChoice } from './choices';
 import { withFeatChoices } from './feat-choices';
 import { levelUpWorkflow } from './hit-points';
+import { withoutLeftovers } from './kept-choices';
 import { teachesSpells, withKnownSpells } from './known-spells';
 import {
   creationLanguages,
@@ -30,8 +31,10 @@ import {
   newLanguages,
 } from './level-up';
 import { withListPicks } from './list-states';
+import { withLocks } from './lock-states';
 import { choiceStates } from './species-options';
-import { changeWorkflow, type OfferScope, stepCharacter, stepOffers } from './step-character';
+import { changeWorkflow, levelUpOffers, type OfferScope, stepCharacter, stepOffers } from './step-character';
+import { swapIssues } from './swaps';
 import { withMasteryTexts } from './weapon-masteries';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
@@ -47,6 +50,7 @@ const messages = {
     'count-mismatch': (label: string) => `${label}: the number of picks does not fit.`,
     'pattern-mismatch': (label: string) => `${label}: assign every bonus of one pattern.`,
     'not-allowed': (label: string) => `${label}: one of the picks is not available or you already have it.`,
+    'too-many-changes': (label: string) => `${label}: you replace more picks than this level allows.`,
     'prerequisite-unmet': (label: string) => `${label}: you do not meet the prerequisites of one of the picks.`,
     'points-mismatch': (label: string) => `${label}: spend exactly 27 points on scores from 8 to 15.`,
     'scores-unassigned': (label: string) => `${label}: assign every number to one ability.`,
@@ -63,6 +67,7 @@ const messages = {
     'count-mismatch': (label: string) => `${label}: Die Anzahl der Auswahlen passt nicht.`,
     'pattern-mismatch': (label: string) => `${label}: Verteile alle Boni eines Musters.`,
     'not-allowed': (label: string) => `${label}: Eine der Auswahlen ist nicht verfügbar oder du hast sie schon.`,
+    'too-many-changes': (label: string) => `${label}: Du ersetzt mehr Auswahlen, als diese Stufe erlaubt.`,
     'prerequisite-unmet': (label: string) => `${label}: Du erfüllst die Voraussetzungen einer der Auswahlen nicht.`,
     'points-mismatch': (label: string) => `${label}: Gib genau 27 Punkte für Werte von 8 bis 15 aus.`,
     'scores-unassigned': (label: string) => `${label}: Verteile jede Zahl auf ein Attribut.`,
@@ -109,7 +114,7 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   }
   const active = stepCharacter(character, host);
   const scope = scopeOf(workflow, step);
-  const offers = stepOffers(active, scope).filter(({ isBlocked }) => !isBlocked);
+  const offers = stepOffers(active, scope).filter((offer) => !isHidden(offer, active, request.kept?.choices));
   const shown = { choices: offers.map(({ key, choice }) => ({ key, choice })), ...choiceStates(active, offers, host) };
   const listed = step === 'spells' || offers.some(teachesSpells) ? withKnownSpells(shown, active, offers, host) : shown;
   const withFeats = withFeatChoices(
@@ -119,7 +124,7 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
     host,
   );
   const marked = scope.workflow === createWorkflow ? withListPicks(withFeats, active, offers, host) : withFeats;
-  return withMasteryTexts(marked, active, offers, host);
+  return withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, request.kept?.choices);
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {
@@ -142,7 +147,11 @@ function unavailableItems(active: ActiveCharacter, host: HostApiV1): StepIssue[]
     : [];
 }
 
-function levelUpIssues(step: string, active: ActiveCharacter, rules: LanguageRules, host: HostApiV1): StepIssue[] {
+function levelUpIssues(
+  { step, kept: sent, ...rules }: StepRequest,
+  active: ActiveCharacter,
+  host: HostApiV1,
+): StepIssue[] {
   if (step === LevelUpStep.HitPoints) {
     const missing = requiredEntry('class', active, host);
     return missing.length > 0 ? missing : toStepIssues(hitPointIssues(active), hitPointChoices(active), host);
@@ -150,17 +159,19 @@ function levelUpIssues(step: string, active: ActiveCharacter, rules: LanguageRul
   if (!isLevelUpStep(step)) {
     return [];
   }
+  const kept = sent && withoutLeftovers(active, sent.choices);
   const offers = [
-    ...stepOffers(active, { workflow: levelUpWorkflow, step }),
+    ...levelUpOffers(active, step, kept),
     ...offeredLanguages(newLanguages(active, step, rules, host)),
   ];
-  return toStepIssues(choiceIssues(active, offers), offers, host);
+  const issues = choiceIssues(active, offers, { kept, isStep: true });
+  return toStepIssues(issues.concat(swapIssues(active, offers)), offers, host);
 }
 
 export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[] {
   const { workflow, step, character } = request;
   if (workflow === levelUpWorkflow) {
-    return levelUpIssues(step, stepCharacter(character, host), request, host);
+    return levelUpIssues(request, stepCharacter(character, host), host);
   }
   if (step === 'abilities') {
     return toStepIssues(abilityIssues(character), abilityChoices(character), host);
@@ -173,6 +184,6 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
   return [
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
     ...(step === 'equipment' ? unavailableItems(active, host) : []),
-    ...toStepIssues(choiceIssues(active, offers), offers, host),
+    ...toStepIssues(choiceIssues(active, offers, { kept: request.kept?.choices, isStep: true }), offers, host),
   ];
 }

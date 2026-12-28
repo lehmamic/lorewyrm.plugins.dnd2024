@@ -69,7 +69,7 @@ answer "### Klasse: Paladin" "### Spezies: Zwerg" "### Talente"
 locale en
 ```
 
-- **A tiefling warlock of level 3 with the Pact of the Tome.** The invocations are one list under their feature. The Book of Shadows changes after either rest, the legacy never.
+- **A tiefling warlock of level 3 with the Pact of the Tome.** The invocations are one list under their feature. The Book of Shadows changes after either rest, an invocation only at a level-up, the legacy never.
 
 ```steps
 create 3
@@ -110,7 +110,9 @@ features
 answer "### Class: Warlock" "### Species: Tiefling" "### Feats" /- Eldritch Invocations \| [^\n]*Pact of the Tome, Devil’s Sight[^\n]*\n/ /Guidance, Light, Mending \[short-rest, long-rest\]/ /Detect Magic, Identify \[short-rest, long-rest\]/ /- Fiendish Legacy \| [^\n]*infernal/
 changeable
 answer "[short-rest, long-rest]"
-lacks "Legacy" "Invocations"
+answer "#eldritch-invocations-1): Pact of the Tome [level-up 1 new]" "#eldritch-invocations-2): Devil’s Sight, Fiendish Vigor [level-up 1 new]"
+lacks "Legacy" /Invocations[^\n]*-rest/
+refuses-change "class:warlock#eldritch-invocations-1" "Armor of Shadows"
 change "feature:warlock-pact-of-the-tome#tome-cantrips" "Guidance" "Light" "Message"
 refuses-change "feature:warlock-pact-of-the-tome#tome-cantrips" "Guidance" "Light"
 features

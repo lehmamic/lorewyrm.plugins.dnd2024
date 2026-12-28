@@ -7839,6 +7839,7 @@
         {
           "key": "dnd-2024:feature:fighter-fighting-style#fighting-style",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "fighting-style",
             "type": "pick",
             "count": 1,
@@ -12742,6 +12743,7 @@
         {
           "key": "dnd-2024:feature:fighter-fighting-style#fighting-style",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "fighting-style",
             "type": "pick",
             "count": 1,
@@ -15898,15 +15900,7 @@
             "type": "pick",
             "count": 2,
             "from": {
-              "types": ["skill"],
-              "ids": [
-                "dnd-2024:proficiency:save-dex",
-                "dnd-2024:proficiency:save-int",
-                "dnd-2024:proficiency:simple-weapons",
-                "dnd-2024:proficiency:martial-weapons-finesse-or-light",
-                "dnd-2024:proficiency:light-armor",
-                "dnd-2024:tool:thieves-tools"
-              ]
+              "types": ["skill"]
             },
             "grantAs": "expertise",
             "list": "rogue-expertise",
@@ -15935,6 +15929,35 @@
         }
       ],
       "states": {
+        "dnd-2024:feature:rogue-expertise#expertise": {
+          "limits": [
+            {
+              "options": [
+                "dnd-2024:skill:acrobatics",
+                "dnd-2024:skill:animal-handling",
+                "dnd-2024:skill:arcana",
+                "dnd-2024:skill:athletics",
+                "dnd-2024:skill:deception",
+                "dnd-2024:skill:history",
+                "dnd-2024:skill:insight",
+                "dnd-2024:skill:intimidation",
+                "dnd-2024:skill:investigation",
+                "dnd-2024:skill:medicine",
+                "dnd-2024:skill:nature",
+                "dnd-2024:skill:perception",
+                "dnd-2024:skill:performance",
+                "dnd-2024:skill:persuasion",
+                "dnd-2024:skill:religion",
+                "dnd-2024:skill:sleight-of-hand",
+                "dnd-2024:skill:stealth",
+                "dnd-2024:skill:survival"
+              ],
+              "max": 0,
+              "sparesKept": true,
+              "reason": "You are not proficient in this skill."
+            }
+          ]
+        },
         "create#languages": {
           "description": "Choose 3 languages. Every character knows Common and chooses 2 languages. Thieves’ Cant adds 1.",
           "owned": [
@@ -16387,6 +16410,7 @@
         {
           "key": "dnd-2024:class:sorcerer#cantrips-1",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "cantrips-1",
             "type": "pick",
             "count": 4,
@@ -16414,6 +16438,7 @@
         {
           "key": "dnd-2024:class:sorcerer#prepared-spells-1",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "prepared-spells-1",
             "type": "pick",
             "count": 2,
@@ -17065,6 +17090,7 @@
         {
           "key": "dnd-2024:class:druid#cantrips-1",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "cantrips-1",
             "type": "pick",
             "count": 2,
@@ -17309,6 +17335,7 @@
         {
           "key": "dnd-2024:feat:magic-initiate-cleric#cantrips",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "cantrips",
             "type": "pick",
             "count": 2,
@@ -17326,6 +17353,7 @@
         {
           "key": "dnd-2024:feat:magic-initiate-cleric#level-1-spell",
           "choice": {
+            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "level-1-spell",
             "type": "pick",
             "count": 1,
