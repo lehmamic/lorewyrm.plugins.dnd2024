@@ -2506,7 +2506,10 @@
             "en": "Choose the starting packages and buy equipment with your money. Armor that you buy counts as worn, else armor from a package.",
             "de": "Wähle die Startpakete und kaufe mit deinem Geld Ausrüstung. Gekaufte Rüstung gilt als getragen, sonst die Rüstung aus einem Paket."
           },
-          "kind": "equipment"
+          "kind": "equipment",
+          "entries": {
+            "types": ["armor", "weapon"]
+          }
         },
         {
           "id": "spells",
@@ -2871,7 +2874,10 @@
             "en": "Choose the starting packages and buy equipment with your money. Armor that you buy counts as worn, else armor from a package.",
             "de": "Wähle die Startpakete und kaufe mit deinem Geld Ausrüstung. Gekaufte Rüstung gilt als getragen, sonst die Rüstung aus einem Paket."
           },
-          "kind": "equipment"
+          "kind": "equipment",
+          "entries": {
+            "types": ["armor", "weapon"]
+          }
         },
         {
           "id": "spells",
@@ -4402,7 +4408,7 @@
         { "id": "baseArmorClass", "label": { "en": "Armor class", "de": "Rüstungsklasse" }, "path": "baseArmorClass" },
         {
           "id": "armorClassBonus",
-          "label": { "en": "Armor class", "de": "Rüstungsklasse" },
+          "label": { "en": "AC bonus", "de": "RK-Bonus" },
           "path": "armorClassBonus",
           "format": "signed"
         },
@@ -4482,17 +4488,17 @@
         },
         {
           "id": "normalRange",
-          "label": { "en": "Normal range (ft.)", "de": "Grundreichweite (Fuß)" },
+          "label": { "en": "Range (ft.)", "de": "Reichweite (Fuß)" },
           "path": "range.normal"
         },
         {
           "id": "longRange",
-          "label": { "en": "Long range (ft.)", "de": "Maximalreichweite (Fuß)" },
+          "label": { "en": "Long (ft.)", "de": "Maximal (Fuß)" },
           "path": "range.long"
         },
         {
           "id": "versatileDice",
-          "label": { "en": "Two-handed damage", "de": "Schaden zweihändig" },
+          "label": { "en": "Two-handed", "de": "Zweihändig" },
           "path": "display.versatileDice",
           "format": "flags",
           "flags": [
@@ -4671,17 +4677,17 @@
         },
         {
           "id": "normalRange",
-          "label": { "en": "Normal range (ft.)", "de": "Grundreichweite (Fuß)" },
+          "label": { "en": "Range (ft.)", "de": "Reichweite (Fuß)" },
           "path": "range.normal"
         },
         {
           "id": "longRange",
-          "label": { "en": "Long range (ft.)", "de": "Maximalreichweite (Fuß)" },
+          "label": { "en": "Long (ft.)", "de": "Maximal (Fuß)" },
           "path": "range.long"
         },
         {
           "id": "versatileDice",
-          "label": { "en": "Two-handed damage", "de": "Schaden zweihändig" },
+          "label": { "en": "Two-handed", "de": "Zweihändig" },
           "path": "display.versatileDice",
           "format": "flags",
           "flags": [
