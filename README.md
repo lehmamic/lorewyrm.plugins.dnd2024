@@ -413,6 +413,8 @@ The lists of entries follow the tables and headings of the SRD. `entryViews.<typ
 
 An entry without the tags of a group stands at the end of the list. A weapon of a content pack needs both tags, `simple` or `martial` and `melee` or `ranged`: with only one it stands there and has no kind. `sort` compares `data.cost.amount` as a plain number, without the currency, so a content pack gives the price of armor in GP. Alphabetical means the names in the language of the user. Groups have one order in every language, that of the English SRD, also where the German tables order the groups by their German names.
 
+`entryTypes` in `pack.json` names every type, in the order of the chapters of the SRD, such as for the tabs of the shop. The shop and the loot keep an order of types of their own. No type has an `icon`, so the app shows its own.
+
 `src/book-order.test.ts` compares these views with the tables and headings of `srd/book/`.
 
 ### The shop
@@ -420,7 +422,7 @@ An entry without the tags of a group stands at the end of the list. A weapon of 
 In the step `equipment` of `create` and `change-choices`, the player spends the money of the character on weapons, armor, tools, and gear. The hook `options` returns the shop, and `deriveStats` builds the purse with the same function, there also with the `currency` grants of items that only the inventory brings.
 
 - The budget is every `currency` grant of the character, such as the coins of the packages of class and background.
-- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Magic items are not sold, and neither is what the SRD gives no price, such as the Spellbook.
+- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without a price is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer the mounts, tack, vehicles, food, and services of the chapter: the SRD pack has no entries of these types for them.
 - A purchase is stored as an entry of the character with the role `purchased`, without its price. It joins the starting inventory, and gives no proficiency.
 - The starting inventory holds until the app stores the inventory, which it does on the first change on the sheet. The plugin never changes a stored one. A purchase or a return in `change-choices` then changes only the money, so items have to be added or removed on the sheet. The description of that step says so.
 - In the starting inventory, bought armor and shields are worn instead of those of a package. Armor that a character has with the role `equipped` stays worn. Bought weapons are equipped.
