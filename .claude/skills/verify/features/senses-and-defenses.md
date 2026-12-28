@@ -8,6 +8,7 @@ A player reads below the abilities how far the special senses reach, and in the 
 - `senses-none` has no section `Senses` for a character without special senses.
 - `senses-rule` names the rule that a value opens.
 - `defenses-kinds` shows resistances and immunities to conditions, each under its name.
+- `defenses-choice` follows a pick: the ancestry or legacy decides the resistance, the lineage the range of Darkvision.
 - `defenses-level` shows an immunity from its level on, not earlier.
 - `proficiencies-groups` lists armor, weapons, tools and languages, without the saving throws and without an empty group.
 - `common-once` lists Common first and once, also for a character that picked it in an earlier version.
@@ -190,6 +191,29 @@ gone "Armor: " "Tools: "
 ```steps
 load migrations/fixtures/1.4.0/rogue-level-4.json
 see /Languages: Common(, (?!Common\b)[^,\n]+)*\n/
+```
+
+- **Values that follow a pick.** A Black dragon gives Acid, the Abyssal legacy Poison. A Drow sees 120 ft. instead of the 60 ft. of an elf.
+
+```steps
+create
+goto class
+select "Wizard"
+goto species
+select "Dragonborn"
+choose "Draconic Ancestry" "Black"
+value values.senses.darkvision 60
+see "Resistances: Resistance to Acid [rule: Resistance]"
+select "Tiefling"
+choose "Fiendish Legacy" "Abyssal"
+see "Resistances: Resistance to Poison [rule: Resistance]"
+gone "Resistance to Acid"
+select "Elf"
+value values.senses.darkvision 60
+choose "Lineage" "Drow"
+value values.senses.darkvision 120
+see "Darkvision 120 ft. [rule: Darkvision]"
+gone "## Defenses"
 ```
 
 ## Gotchas

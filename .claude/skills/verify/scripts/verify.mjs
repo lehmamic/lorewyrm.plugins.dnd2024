@@ -388,9 +388,24 @@ function createDriver(plugin, folder, state, unpictured) {
   }
 
   function lineNameOf(open, choices = optionsOf(openStep().id).choices ?? []) {
-    const label = text(open.choice.label);
-    const isUnique = choices.filter(({ choice }) => text(choice.label) === label).length === 1;
-    return isUnique ? flowText(label) : `${flowText(label)} from ${flowText(nameOf(originOf(open)))}`;
+    const fields = joinedLists(choices);
+    const field = fields.find((members) => members.some(({ key }) => key === open.key));
+    const title = titleOf(field);
+    const isUnique = fields.filter((members) => titleOf(members) === title).length === 1;
+    return isUnique ? flowText(title) : `${flowText(title)} from ${flowText(nameOf(originOf(field[0])))}`;
+  }
+
+  // Why: the app joins the choices of a list into one field, named after the first and the others of the same entry.
+  function titleOf(members) {
+    const owner = ownerOf(members[0].key);
+    return [...new Set(members.filter(({ key }) => ownerOf(key) === owner).map(({ choice }) => text(choice.label)))].join(', ');
+  }
+
+  function pickNamesOf(members, open, picked) {
+    const offers = offersOf(open);
+    return members
+      .flatMap(({ key }) => (key === open.key ? picked.map(({ id }) => id) : (state.picksBeforeSend?.[key] ?? picksOf(key))))
+      .map((id) => flowText(offers.find((offer) => offer.id === id)?.name ?? nameOf(id)));
   }
 
   function resetValues(targets) {
@@ -705,10 +720,8 @@ function createDriver(plugin, folder, state, unpictured) {
     const row = lists.filter(([first]) => rowOf(first) === rowOf(open));
     const members = row.find((list) => list.some(({ key }) => key === open.key));
     const title = row.length > 1 ? nameOf(rowOf(open)) : text(members[0].choice.label);
-    const name = lineNameOf(members[0], row.map(([first]) => first));
-    const offers = offersOf(open);
-    const optionName = (id) => flowText(offers.find((offer) => offer.id === id)?.name ?? nameOf(id));
-    const names = members.flatMap(({ key }) => (key === open.key ? picked.map(({ id }) => id) : picksOf(key))).map(optionName);
+    const name = lineNameOf(open, row.flat());
+    const names = pickNamesOf(members, open, picked);
     return {
       // Why: a rest that spends a resource asks how much before it happens.
       open: [`click ${flowText(text(rest.label))}`, ...(rest.spend ? ['click "Rest"'] : []), 'click "Dismiss"', `click ${flowText(`Change ${title}`)}`],
@@ -1215,7 +1228,10 @@ function createDriver(plugin, folder, state, unpictured) {
     choose: ([name, ...picks]) => {
       const open = choiceNamed(name);
       const wanted = picks.map((pickName) => offered(open, pickName));
-      const line = english(() => ['choose', lineNameOf(open), ...wanted.map(({ id }) => flowText(offersOf(open).find((offer) => offer.id === id).name))].join(' '));
+      const line = english(() => {
+        const members = joinedLists(optionsOf(openStep().id).choices ?? []).find((list) => list.some(({ key }) => key === open.key));
+        return ['choose', lineNameOf(open), ...pickNamesOf(members, open, wanted)].join(' ');
+      });
       const removed = (open.choice.options ?? []).filter(({ id }) => picksOf(open.key).includes(id) && !wanted.some((other) => other.id === id));
       const stored = pick(open, wanted);
       dropGranted(ownerOf(open.key), removed);

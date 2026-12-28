@@ -7,7 +7,7 @@ A player sees bonuses that depend on another value of the character already coun
 - `bonus-skills` adds the Wisdom modifier of a Magician to Arcana and Nature.
 - `bonus-cantrip` adds the Wisdom modifier of Potent Spellcasting to the damage of a Druid cantrip.
 - `bonus-agonizing` offers Agonizing Blast to a Warlock with a cantrip that deals damage and adds the Charisma modifier to it.
-- `bonus-speeds` shows climb and swim speeds that follow the Speed.
+- `bonus-speeds` shows climb and swim speeds that follow the Speed, from a feature or from a magic item that is put on and attuned.
 
 ## How to get to it (user POV)
 
@@ -56,6 +56,18 @@ gone "Climb Speed" "Swim Speed"
 shot magician features
 ```
 
+- **A magic item with speeds.** The gloves give a climb and a swim speed equal to the Speed of 30 while they are on and attuned.
+
+```steps
+add "Gloves of Swimming and Climbing"
+gone "Climb Speed" "Swim Speed"
+equip "Gloves of Swimming and Climbing"
+attune "Gloves of Swimming and Climbing"
+value values.speed.climb 30
+value values.speed.swim 30
+see "Climb Speed 30 ft." "Swim Speed 30 ft."
+```
+
 - **A Druid of level 7 with Potent Spellcasting.** Wisdom 15 + 2 is 17, which gives +3: Produce Flame does 2d8 + 3 from level 5.
 Fire Bolt is no Druid cantrip and stays 2d10.
 
@@ -77,7 +89,8 @@ choose "Druid Subclass" "Circle of the Land"
 choose "Feat" "Ability Score Improvement"
 assign "Ability Scores" int=1 con=1
 choose "druid-wild-shape#known-forms" "Badger" "Cat" "Deer" "Frog"
-choose "druid-wild-shape#known-forms-4" "Crab" "Eagle"
+locked "druid-wild-shape#known-forms-4" "Eagle" "At your level, you can’t pick a creature with a Fly Speed."
+choose "druid-wild-shape#known-forms-4" "Crab" "Rat"
 choose "Elemental Fury" "Potent Spellcasting"
 choose "Land" "Temperate Land"
 goto skills
@@ -134,7 +147,7 @@ offers "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 goto spells
 offers "warlock-agonizing-blast#cantrip" "Eldritch Blast"
-withholds "warlock-agonizing-blast#cantrip" "Mage Hand"
+locked "warlock-agonizing-blast#cantrip" "Mage Hand" "This cantrip deals no damage."
 choose "warlock-agonizing-blast#cantrip" "Eldritch Blast"
 choose "warlock-eldritch-spear#cantrip" "Eldritch Blast"
 goto skills

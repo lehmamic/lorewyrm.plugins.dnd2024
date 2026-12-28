@@ -319,7 +319,7 @@ clean
 
 ## Gotchas
 
-- A rare language of a content pack that no free choice names is not locked before it is picked. The server refuses too many, so read `issue limit-exceeded` there.
+- A rare language of a content pack that no free choice names is not locked before it is picked, and the app does not ask about it as the exception. The server refuses too many, so read `issue limit-exceeded` there.
 - `confirm` answers for the picks of that moment. Choose the covered languages first, then confirm the next one.
 - `send` stores picks that the app would refuse. Use it only to show what the server says.
 - `fixtures/old-characters/1.4.0/` holds characters that the driver of release 1.4.0 made. Do not edit them.

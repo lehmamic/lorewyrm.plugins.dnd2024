@@ -5,7 +5,7 @@ rules allow.
 
 ## Sub-features
 
-- `spells-values` shows the spellcasting modifier with its ability, the spell attack that can be rolled, and the save DC, or none of them.
+- `spells-values` shows the spellcasting modifier with its ability, the spell attack that can be rolled, and the save DC, or none of them. A class without spells has them too when its species or a feat brings spells.
 - `spells-groups` puts every spell under its level, with the slots of that level and the pact slots of the Warlock.
 - `spells-row` gives each spell its facts, marks, origin words and rolls, with the own ability of a species or feat.
 - `spells-book` keeps the spellbook as a list of its own, by level.
@@ -256,6 +256,37 @@ pencils
 answer "nothing"
 gone "Spell Attack" "Spellcasting Modifier" "Spell Save DC" "Spellbook"
 shot fighter
+```
+
+- **A fighter with the spells of a species.** Charisma 10 gives +0: attack 0 + 2 = 2, DC 8 + 2 = 10.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Longsword" "Flail" "Longbow"
+choose "Fighting Style" "Defense"
+goto background
+select "Soldier"
+assign "Ability Scores" str=2 con=1
+goto species
+select "Tiefling"
+choose "Size" "Medium"
+choose "Fiendish Legacy" "Infernal"
+choose "species:tiefling#spellcasting-ability" "Charisma"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=14 con=13 int=8 wis=12 cha=10
+goto skills
+choose "Skills" "Perception" "Survival"
+choose "Gaming Set" "Dice"
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "155 GP"
+choose "background:soldier#equipment" "50 GP"
+finish
+spells
+answer "Spellcasting Modifier: +0 (CHA) | Spell Attack: 2, rolls CHA 1d20+2 | Spell Save DC: 10" "- Fire Bolt |" "- Thaumaturgy |"
 ```
 
 ## Gotchas
