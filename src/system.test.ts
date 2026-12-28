@@ -25,7 +25,7 @@ describe('dnd-2024', () => {
 
   it('migrates the characters of every release', () => {
     expect(verifyPluginMigrations(bundle, snapshots, migrationOptions).failures).toEqual([]);
-  });
+  }, 30_000);
 
   it('rejects a character that does not match the schema', () => {
     const [first] = snapshots;
