@@ -12,14 +12,16 @@ import { type ActiveCharacter, type ActiveEntry, idsWithRole } from './character
 import { levelRuleOf } from './choice-changes';
 import { choiceLabel } from './choice-labels';
 import { changeValues, locksOptions, rulesOf } from './choice-rules';
-import { isFreeLanguageChoice } from './choice-steps';
+import { isFreeLanguageChoice, type PickChoice } from './choice-steps';
 import {
   applicableChoices,
+  isClassSpellsWithoutList,
   type Kept,
   located,
   type LocatedChoice,
   offerOf,
   type OfferedChoice,
+  requiredRoles,
   selectedIds,
 } from './choices';
 import { withOptionsOf } from './known-spells';
@@ -80,6 +82,9 @@ function scopeOf({ found: { entry }, choice }: Applicable): { id?: string; scope
   if (list !== undefined) {
     return { id: list, scope: 'list' };
   }
+  if (choice.type === 'pick' && isClassSpellsWithoutList(choice, entry)) {
+    return { id: `${entry.id} ${choice.grantAs}`, scope: 'spells' };
+  }
   return entry.type === 'class' || entry.type === 'subclass' ? { scope: 'own' } : { id: entry.id, scope: 'entry' };
 }
 
@@ -102,7 +107,8 @@ function offersOfLists(active: ActiveCharacter, lists: ReadonlyMap<string, Reado
     if (choice.type !== 'pick' || list === undefined || locksOptions(rules)) {
       return offerOf(active, place, shared);
     }
-    const alike = `${owner.entry.id} ${list} ${changeValues(rules)} ${JSON.stringify(choice.from)}`;
+    const source = `${owner.entry.id} ${requiredRoles(rules).join()} ${JSON.stringify(choice.from)}`;
+    const alike = `${list} ${changeValues(rules)} ${source}`;
     const same = made.get(alike);
     if (!same || same.choice.type !== 'pick') {
       const offer = offerOf(active, place, shared);
@@ -184,8 +190,10 @@ function newPicks({ character }: ActiveCharacter, key: string, { held }: SwapGro
 export function swapIssues(active: ActiveCharacter, offers: readonly OfferedChoice[]): ChoiceIssue[] {
   const groups = new Set(offers.flatMap(({ earlier }) => earlier?.swap ?? []));
   return [...groups].flatMap((group) => {
-    let count = 0;
-    return group.keys.flatMap((key) => {
+    const isOffered = (key: string) => offers.some((offer) => offer.key === key);
+    // Why: the picks of the other step count first, so that the open step names one of its own.
+    let count = group.keys.reduce((sum, key) => sum + (isOffered(key) ? 0 : newPicks(active, key, group)), 0);
+    return group.keys.filter(isOffered).flatMap((key) => {
       const added = newPicks(active, key, group);
       count += added;
       return added > 0 && count > group.count ? [{ choice: key, code: 'too-many-changes' }] : [];
@@ -193,18 +201,23 @@ export function swapIssues(active: ActiveCharacter, offers: readonly OfferedChoi
   });
 }
 
-function optionIds(active: ActiveCharacter, { key, choice }: OfferedChoice): string[] {
-  if (choice.type !== 'pick') {
-    return [];
-  }
-  if (!choice.from) {
-    return (choice.options ?? []).map(({ id }) => id);
-  }
-  const { exceptIds = [] } = choice.from;
-  const listed = candidateIds(choice.from).filter((id) => !exceptIds.includes(id));
-  // Why: an entry of a content pack is in no table, so a pick of one is named to be counted.
-  const picked = selectedIds(active.character.choices[key]).filter((id) => !listed.includes(id));
-  return listed.concat(picked);
+function newOptionIds(active: ActiveCharacter) {
+  // Why: the choices of a list share their long list of ids, because the engine pays for each copy.
+  const known = new Map<SwapGroup, Map<readonly string[], string[]>>();
+  return (key: string, choice: PickChoice, swap: SwapGroup): string[] => {
+    if (!choice.from) {
+      return (choice.options ?? []).map(({ id }) => id).filter((id) => !swap.held.has(id));
+    }
+    const candidates = candidateIds(choice.from);
+    const ofGroup = known.get(swap) ?? new Map<readonly string[], string[]>();
+    known.set(swap, ofGroup);
+    const listed = ofGroup.get(candidates) ?? candidates.filter((id) => !swap.held.has(id));
+    ofGroup.set(candidates, listed);
+    // Why: an entry of a content pack is in no table, so a pick of one is named to be counted.
+    const picked = selectedIds(active.character.choices[key]);
+    const extras = picked.filter((id) => !swap.held.has(id) && !listed.includes(id));
+    return extras.length > 0 ? listed.concat(extras) : listed;
+  };
 }
 
 function sentences(choice: Choice, shown: string | undefined, added: string, host: HostApiV1): string {
@@ -219,7 +232,7 @@ export function withSwaps(
   host: HostApiV1,
 ): StepOptions {
   const states = { ...options.states };
-  const listed = new Map<string, string[]>();
+  const optionIds = newOptionIds(active);
   let isSwapping = false;
   for (const offer of offers) {
     const { key, choice, earlier, locks = [] } = offer;
@@ -242,12 +255,7 @@ export function withSwaps(
       const max = Math.max(0, swap.count - elsewhere);
       // Why: a limit that the count of the choice keeps anyway is not sent, because each one lists hundreds of ids.
       if (choice.type === 'pick' && max < countRange(choice.count).max) {
-        const place = `${swap.keys[0]} ${choice.type === 'pick' ? JSON.stringify(choice.from?.tags) : ''}`;
-        const open = listed.get(place) ?? optionIds(active, offer).filter((id) => !swap.held.has(id));
-        if (swap.scope === 'list') {
-          listed.set(place, open);
-        }
-        limits.push({ options: open, max, reason: host.localize(swapLimitReason(swap.count)) });
+        limits.push({ options: optionIds(key, choice, swap), max, reason: host.localize(swapLimitReason(swap.count)) });
       }
     }
     const added = host.localize(swap ? swapDescription(swap.count, swap.scope) : chooseAgain);

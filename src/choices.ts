@@ -467,7 +467,7 @@ function takenElsewhere(
 const requiredOf: Known<string[]> = new WeakMap();
 const spellLevelTagsOf: Known<string[] | undefined> = new WeakMap();
 
-function requiredRoles(rules: ChoiceRule[]): string[] {
+export function requiredRoles(rules: ChoiceRule[]): string[] {
   return rules.flatMap(({ fromRole, requiresRole }) => fromRole ?? requiresRole ?? []);
 }
 
@@ -678,7 +678,7 @@ function labelOf(choice: Choice, { choices }: ActiveEntry): LocalizedText {
 }
 
 // Why: a pick without a list is a pencil of its own, so a class would get one for every level.
-function isClassSpellsWithoutList(choice: PickChoice, { type }: Entry): boolean {
+export function isClassSpellsWithoutList(choice: PickChoice, { type }: Entry): boolean {
   return (type === 'class' || type === 'subclass') && !!choice.from?.types?.includes('spell') && !choice.list;
 }
 

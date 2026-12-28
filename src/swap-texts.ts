@@ -1,10 +1,14 @@
 import type { LocalizedText } from '@lorewyrm/plugin-api';
 
-export type SwapScope = 'own' | 'list' | 'entry';
+export type SwapScope = 'own' | 'list' | 'spells' | 'entry';
 
 const scopes = {
   own: { en: '', de: '' },
   list: { en: ', counted across all choices of this list', de: ', über alle Wahlen dieser Liste gezählt' },
+  spells: {
+    en: ', counted across all choices of this class or subclass for the same kind of spell',
+    de: ', über alle Wahlen dieser Klasse oder Unterklasse für dieselbe Art von Zaubern gezählt',
+  },
   entry: {
     en: ', counted across all choices of this feature or feat',
     de: ', über alle Wahlen dieses Merkmals oder Talents gezählt',
