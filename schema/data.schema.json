@@ -266,7 +266,7 @@
           "$ref": "#/$defs/Role"
         },
         "requiresRoll": {
-          "description": "Only entries with a roll of this type can be picked. The damage of an attack roll counts as a damage roll. It counts together with fromRole or requiresRole.",
+          "description": "Only entries with a roll of this type can be picked. The damage of an attack roll counts as a damage roll, and a spell with weaponAttack counts as one with both. It counts together with fromRole or requiresRole.",
           "enum": ["attack", "save", "check", "damage", "duality", "roll-under", "pool"]
         },
         "ifAlready": {
@@ -999,6 +999,10 @@
         "rangeFeet": {
           "description": "The range in feet, which minRangeFeet of a choice rule asks for. Without it, as for Self and Touch, the range counts as 0.",
           "type": "number"
+        },
+        "weaponAttack": {
+          "description": "Casting the spell makes an attack with a weapon. The spell has no roll of its own then, and counts for requiresRoll of a choice rule as one with an attack roll and a damage roll.",
+          "type": "boolean"
         },
         "duration": { "description": "Shown as it is.", "type": ["string", "number"] },
         "components": {

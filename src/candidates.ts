@@ -7,11 +7,18 @@ export type Facts = {
   castingTime?: string;
   rangeFeet?: number;
   rolls?: readonly Roll[];
+  weaponAttack?: boolean;
   cr?: number;
   fly?: boolean;
 };
 
-type EntryData = { castingTime?: string; rangeFeet?: number; cr?: number; speed?: { fly?: number } };
+type EntryData = {
+  castingTime?: string;
+  rangeFeet?: number;
+  weaponAttack?: boolean;
+  cr?: number;
+  speed?: { fly?: number };
+};
 
 // Why: the host finds an entry only by its id, so the plugin carries the ids that a lock can name.
 const tableOfType: Record<string, string> = table;
@@ -20,7 +27,8 @@ const systemPrefix = 'dnd-2024:';
 export function factsOfEntry({ type, tags = [], data, rolls }: Entry): Facts {
   const found = (data ?? {}) as EntryData;
   if (type === 'spell') {
-    return { tags, rolls, castingTime: found.castingTime, rangeFeet: found.rangeFeet };
+    const { castingTime, rangeFeet, weaponAttack } = found;
+    return { tags, rolls, castingTime, rangeFeet, weaponAttack };
   }
   return type === 'monster' ? { tags, rolls, cr: found.cr, fly: !!found.speed?.fly } : { tags, rolls };
 }

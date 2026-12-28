@@ -186,6 +186,29 @@ see "Fiendish Vigor" "Eldritch Mind"
 surface warlock features spells
 ```
 
+- **A cantrip that attacks with a weapon.** True Strike makes an attack with a weapon, so it deals damage and needs an attack roll. Its range is Self, too short for Eldritch Spear.
+
+```steps
+create 5
+goto class
+select "Warlock"
+goto spells
+choose "class:warlock#cantrips-1" "True Strike" "Mage Hand"
+goto class
+choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Repelling Blast"
+goto spells
+locked "feature:warlock-agonizing-blast#cantrip" "Mage Hand" "This cantrip deals no damage."
+locked "feature:warlock-repelling-blast#cantrip" "Mage Hand" "This cantrip needs no attack roll."
+choose "feature:warlock-agonizing-blast#cantrip" "True Strike"
+choose "feature:warlock-repelling-blast#cantrip" "True Strike"
+choose "class:warlock#cantrips-4" "Eldritch Blast"
+goto class
+choose "class:warlock#eldritch-invocations-5" "Eldritch Spear"
+goto spells
+locked "feature:warlock-eldritch-spear#cantrip" "True Strike" "The range of this spell is too short."
+choose "feature:warlock-eldritch-spear#cantrip" "Eldritch Blast"
+```
+
 ## Gotchas
 
 - The next `level-up` keeps the hit points of the former level under that level and asks again.

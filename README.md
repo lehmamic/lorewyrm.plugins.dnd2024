@@ -237,7 +237,7 @@ This needs `kept` in the request. The picks in it are never refused for a rule, 
 |---|---|
 | `requiresRole` | the character does not hold it with this role. `spellbook` is where the choice picks from, so other spells are not offered |
 | `lacksRole` | the character holds it with this role from another choice or list |
-| `requiresRoll` | it has no roll of this type |
+| `requiresRoll` | it has no roll of this type. A spell with `data.weaponAttack`, which attacks with a weapon, counts as one with an attack roll and a damage roll |
 | `minRangeFeet` | its range is shorter |
 | `castingTime` | it has another casting time |
 | `maxSpellLevel` | its level is higher than the character can cast |

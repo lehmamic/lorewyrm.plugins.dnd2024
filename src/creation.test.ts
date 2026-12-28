@@ -333,6 +333,23 @@ describe('narrowed picks', () => {
     ]);
   });
 
+  it.each([2, 5])('takes a cantrip that attacks with a weapon for the invocations at level %i', (level) => {
+    const picking = (invocation: string): CharacterDraft => ({
+      ...character(['class:warlock', `feature:${invocation}`], {
+        'class:warlock#cantrips-1': { entries: [id('spell:true-strike'), id('spell:mage-hand')] },
+      }),
+      level,
+    });
+    const accepted = (invocation: string) => pickable('spells', picking(invocation), `feature:${invocation}#cantrip`);
+    const withheld = filterOf('class', picking('warlock-agonizing-blast'), 'class:warlock#eldritch-invocations-2');
+
+    expect(accepted('warlock-agonizing-blast')).toEqual([id('spell:true-strike')]);
+    expect(accepted('warlock-repelling-blast')).toEqual([id('spell:true-strike')]);
+    expect(accepted('warlock-eldritch-spear')).toEqual([]);
+    expect(withheld.exceptIds).toContain(id('feature:warlock-eldritch-spear'));
+    expect(withheld.exceptIds).not.toContain(id('feature:warlock-repelling-blast'));
+  });
+
   it('checks the prerequisites of a picked feat with the calculated scores', () => {
     const style = { 'feature:guard-style#fighting-style': { entries: [id('feat:strong-style')] } };
     const weak = character(['class:guard'], style);

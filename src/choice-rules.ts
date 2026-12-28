@@ -106,8 +106,13 @@ function hasRollOfType(roll: Roll, type: string): boolean {
   return roll.type === type || (roll.type === 'attack' && !!roll.damage?.some((part) => part.type === type));
 }
 
-export function fitsRolls({ rolls }: Facts, types: readonly string[]): boolean {
-  return types.every((type) => rolls?.some((roll) => hasRollOfType(roll, type)));
+// Why: a spell that attacks with a weapon has no roll of its own, because the weapon rolls the attack and the damage.
+const weaponRolls: readonly string[] = ['attack', 'damage'];
+
+export function fitsRolls({ rolls, weaponAttack }: Facts, types: readonly string[]): boolean {
+  return types.every(
+    (type) => (weaponAttack && weaponRolls.includes(type)) || rolls?.some((roll) => hasRollOfType(roll, type)),
+  );
 }
 
 function ratingOf(text: string): number {
