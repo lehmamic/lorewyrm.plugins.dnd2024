@@ -142,6 +142,31 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     entry('species', { valueRules: [{ kind: 'carrying-size', steps: 0 }] }),
     '/data/valueRules/0/steps',
   ],
+  [
+    'a bonus that is a text',
+    entry('magic-item', { valueRules: [{ kind: 'bonus', targets: ['armorClass'], amount: '1' }] }),
+    '/data/valueRules/0/amount',
+  ],
+  [
+    'an ability increase without a highest score',
+    entry('magic-item', { valueRules: [{ kind: 'ability-increase', ability: 'con', amount: 2 }] }),
+    '/data/valueRules/0',
+  ],
+  [
+    'a higher minimum of an item named by its slug',
+    entry('magic-item', { valueRules: [{ kind: 'raise-minimum', items: ['glass'], amount: 4, max: 30 }] }),
+    '/data/valueRules/0/items/0',
+  ],
+  [
+    'a rule for no weapon',
+    entry('magic-item', { valueRules: [{ kind: 'weapon', weapons: [], damage: 2 }] }),
+    '/data/valueRules/0/weapons',
+  ],
+  [
+    'an Unarmed Strike with dice that are a number',
+    entry('magic-item', { valueRules: [{ kind: 'unarmed', dice: 8, damageType: 'slashing' }] }),
+    '/data/valueRules/0/dice',
+  ],
   ['properties to show that are a list', entry('weapon', { display: { properties: ['light'] } }), '/data/display/properties'],
   ['a rarity to show that is not true', entry('magic-item', { display: { rarities: { rare: 1 } } }), '/data/display/rarities/rare'],
   ['a spell level above 9', entry('spell', { level: 10 }), '/data/level'],

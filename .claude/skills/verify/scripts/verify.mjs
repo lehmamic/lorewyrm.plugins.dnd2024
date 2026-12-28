@@ -22,7 +22,7 @@ const buildInputs = [
   'tools/compendium',
 ];
 const equippedTypes = ['armor', 'weapon', 'magic-item'];
-const restartingSteps = ['give', 'take', 'add', 'add-own', 'unpack', 'equip', 'unequip', 'attune', 'unattune', 'play', 'note', 'load'];
+const restartingSteps = ['give', 'take', 'add', 'add-own', 'unpack', 'equip', 'unequip', 'attune', 'unattune', 'play', 'override', 'note', 'load'];
 const characterName = 'Verify Tester';
 
 const help = `Usage: node .claude/skills/verify/scripts/verify.mjs <command>
@@ -82,6 +82,7 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   play [<resource>=<used>] [<condition>[=<level>]]…
                                         Sets what the app keeps while playing, replaces both, such as
                                         hitPoints=13 deathSaves.successes=1 prone exhaustion=2
+  override <value> <number>|off         The player sets a value of the sheet by hand, such as armorClass, or takes that back
   note "<group>" "<text>"               Writes a group of the tab Notes by its label, as the app stores it, "" empties it
   value <path> <number>                 A derived stat, such as values.armorClass or resources.hitPoints.max
   see "<text>"… | gone "<text>"…        The rendered sheet contains it or not. A value that opens a rule names it, such as
@@ -882,6 +883,24 @@ function createDriver(plugin, folder, state, unpictured) {
     return `used = ${JSON.stringify(used)}, conditions = ${JSON.stringify(active)}`;
   }
 
+  function override([name, amount]) {
+    finished();
+    const editable = pack.sheet.sections
+      .flatMap(({ fields }) => fields)
+      .filter(({ edit }) => edit === 'override')
+      .map(({ bind }) => bind.replace(/^(values|abilities)\./, ''));
+    if (!editable.includes(name)) {
+      fail(`${name} cannot be set by hand. Values: ${editable.join(', ')}`);
+    }
+    if (amount !== 'off' && !/^-?\d+$/.test(amount)) {
+      fail(`Expected a whole number or off, got ${amount}`);
+    }
+    const { [name]: _, ...others } = state.character.play?.overrides ?? {};
+    const overrides = { ...others, ...(amount === 'off' ? {} : { [name]: Number(amount) }) };
+    state.character.play = { ...state.character.play, overrides };
+    return `overrides = ${JSON.stringify(overrides)}`;
+  }
+
   function note(args) {
     finished();
     if (args.length !== 2) {
@@ -1408,6 +1427,7 @@ function createDriver(plugin, folder, state, unpictured) {
     },
     unpack,
     play,
+    override,
     note,
     equip: (args) => wear(args, true),
     unequip: (args) => wear(args, false),

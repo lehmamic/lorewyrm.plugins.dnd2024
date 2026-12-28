@@ -1,4 +1,4 @@
-import type { Entry, ValueGrant } from '@lorewyrm/plugin-api';
+import type { Entry } from '@lorewyrm/plugin-api';
 
 import {
   type ChosenOption,
@@ -12,9 +12,10 @@ import {
   readOption,
 } from './action-rules';
 import type { ActiveCharacter, ActiveEntry } from './character';
-import { isInUse } from './inventory';
+import { isInUse, isItem } from './inventory';
+import type { SourcedGrant } from './item-effects';
 import type { CharacterSheet } from './stats';
-import { type Ability, isAbility, skills } from './tables';
+import { type Ability, abilityKeys, camelCase, isAbility, skills } from './tables';
 
 const movementIds = ['climb', 'swim', 'fly', 'burrow'] as const;
 
@@ -33,7 +34,7 @@ export type ReachSelection = { by: 'unarmed' } | { by: 'weapons'; properties?: r
 export type AdvantageTarget = 'initiative' | `save.${Ability}` | `skill.${string}`;
 
 export type ValueRule = { option?: ChosenOption; from?: number } & (
-  | { kind: 'bonus'; targets: readonly string[]; amount: DerivedAmount }
+  | { kind: 'bonus'; targets: readonly string[]; amount: DerivedAmount | number }
   | { kind: 'half-proficiency' }
   | { kind: 'advantage'; targets: readonly AdvantageTarget[] }
   | { kind: 'spell-damage'; spells: SpellSelection; amount: DerivedAmount }
@@ -42,9 +43,22 @@ export type ValueRule = { option?: ChosenOption; from?: number } & (
   | { kind: 'spell-range'; spells: SpellSelection; feet: Maximum; minRangeFeet?: number }
   | { kind: 'reach'; attacks: ReachSelection; feet: Maximum; during?: 'own-turn' }
   | { kind: 'carrying-size'; steps: number }
+  | { kind: 'ability-increase'; ability: Ability; amount: number; max: number }
+  | { kind: 'raise-minimum'; items: readonly string[]; amount: number; max: number }
+  | { kind: 'weapon'; weapons: readonly string[]; proficient: boolean; damage: number }
+  | { kind: 'unarmed'; attack: number; damage: number; dice: string; damageType: string }
+  | { kind: 'unhindered' }
 );
 
 export type ActiveValueRule = { rule: ValueRule; source: ActiveEntry };
+
+export const everySave = 'save.all';
+export const everyCheck = 'check.all';
+
+const groups: Record<string, readonly string[]> = {
+  [everySave]: abilityKeys.map((key) => `save.${key}`),
+  [everyCheck]: [everyCheck, 'initiative', ...Object.keys(skills).map((slug) => `skill.${camelCase(slug)}`)],
+};
 
 const isTarget = (value: unknown): value is string => isText(value) && !isAbility(value);
 const isMovement = (value: unknown): value is Movement => (movementIds as readonly unknown[]).includes(value);
@@ -133,8 +147,8 @@ function readRule(value: unknown): ValueRule[] {
   switch (value.kind) {
     case 'bonus': {
       const targets = listOf(value.targets, isTarget);
-      const amount = readAmount(value.amount);
-      return targets && amount ? [{ kind: 'bonus', targets, amount, ...chosen }] : [];
+      const amount = isWhole(value.amount) ? value.amount : readAmount(value.amount);
+      return targets && amount !== undefined ? [{ kind: 'bonus', targets, amount, ...chosen }] : [];
     }
     case 'half-proficiency':
       return [{ kind: 'half-proficiency', ...chosen }];
@@ -178,6 +192,32 @@ function readRule(value: unknown): ValueRule[] {
       const { steps } = value;
       return isWhole(steps) && steps > 0 ? [{ kind: 'carrying-size', steps, ...chosen }] : [];
     }
+    case 'ability-increase': {
+      const { ability, amount, max } = value;
+      return isText(ability) && isAbility(ability) && isWhole(amount) && isWhole(max)
+        ? [{ kind: 'ability-increase', ability, amount, max, ...chosen }]
+        : [];
+    }
+    case 'raise-minimum': {
+      const items = listOf(value.items, isText);
+      const { amount, max } = value;
+      return items && isWhole(amount) && isWhole(max) ? [{ kind: 'raise-minimum', items, amount, max, ...chosen }] : [];
+    }
+    case 'weapon': {
+      const weapons = listOf(value.weapons, isText);
+      const { proficient = false, damage = 0 } = value;
+      return weapons && typeof proficient === 'boolean' && isWhole(damage)
+        ? [{ kind: 'weapon', weapons, proficient, damage, ...chosen }]
+        : [];
+    }
+    case 'unarmed': {
+      const { attack = 0, damage = 0, dice, damageType } = value;
+      return isWhole(attack) && isWhole(damage) && isText(dice) && isText(damageType)
+        ? [{ kind: 'unarmed', attack, damage, dice, damageType, ...chosen }]
+        : [];
+    }
+    case 'unhindered':
+      return [{ kind: 'unhindered', ...chosen }];
     default:
       return [];
   }
@@ -201,14 +241,46 @@ function amountOf({ value, min }: DerivedAmount, values: Record<string, number>)
   return amount === undefined || min === undefined ? amount : Math.max(min, amount);
 }
 
-export function bonusGrants(rules: readonly ActiveValueRule[], values: Record<string, number>): ValueGrant[] {
-  return rules.flatMap(({ rule }): ValueGrant[] => {
+export function bonusGrants(rules: readonly ActiveValueRule[], values: Record<string, number>): SourcedGrant[] {
+  const grants = rules.flatMap(({ rule, source: { entry } }): SourcedGrant[] => {
     if (rule.kind !== 'bonus') {
       return [];
     }
-    const amount = amountOf(rule.amount, values);
-    return amount === undefined ? [] : rule.targets.map((target) => ({ type: 'value', target, amount }));
+    const amount = typeof rule.amount === 'number' ? rule.amount : amountOf(rule.amount, values);
+    return amount === undefined
+      ? []
+      : rule.targets.map((target) => ({ type: 'value', target, amount, source: entry }));
   });
+  return strongestOfEachItem(grants).flatMap((grant) =>
+    (groups[grant.target] ?? [grant.target]).map((target) => ({ ...grant, target, group: grant.target })),
+  );
+}
+
+// Why: a character cannot attune to two copies of an item, and all variants of an item are that item.
+function strongestOfEachItem(grants: readonly SourcedGrant[]): SourcedGrant[] {
+  const itemOf = ({ source }: SourcedGrant) => (isItem(source) ? (source.data?.base ?? source.id) : undefined);
+  return grants.filter((grant, index) => {
+    const item = itemOf(grant);
+    const isBeaten = (other: SourcedGrant, at: number) =>
+      other.target === grant.target &&
+      itemOf(other) === item &&
+      (other.amount > grant.amount || (other.amount === grant.amount && at < index));
+    return item === undefined || !grants.some(isBeaten);
+  });
+}
+
+export function weaponRules(rules: readonly ActiveValueRule[], weapon: string | undefined) {
+  return rules.flatMap(({ rule, source }) =>
+    rule.kind === 'weapon' && weapon !== undefined && rule.weapons.includes(weapon) ? [{ rule, source }] : [],
+  );
+}
+
+export function unhinderedBy(rules: readonly ActiveValueRule[]): Entry | undefined {
+  return rules.find(({ rule }) => rule.kind === 'unhindered')?.source.entry;
+}
+
+export function unarmedRule(rules: readonly ActiveValueRule[]) {
+  return rules.flatMap(({ rule, source }) => (rule.kind === 'unarmed' ? [{ rule, source }] : []))[0];
 }
 
 export function hasHalfProficiency(rules: readonly ActiveValueRule[]): boolean {
@@ -266,16 +338,20 @@ export function spellDieSides(
   return sides.length > 0 ? Math.max(...sides) : undefined;
 }
 
-export function applySpeeds(rules: readonly ActiveValueRule[], values: Record<string, number>): void {
+export function speedGrants(rules: readonly ActiveValueRule[], values: Record<string, number>): SourcedGrant[] {
   const walk = values['speed.walk'];
   if (walk === undefined) {
-    return;
+    return [];
   }
-  for (const { rule } of rules) {
-    if (rule.kind === 'speed') {
-      for (const movement of rule.movements) {
-        values[`speed.${movement}`] = Math.max(values[`speed.${movement}`] ?? 0, walk);
-      }
-    }
-  }
+  return rules.flatMap(({ rule, source }) =>
+    rule.kind === 'speed'
+      ? rule.movements.map((movement): SourcedGrant => ({
+          type: 'value',
+          target: `speed.${movement}`,
+          amount: walk,
+          mode: 'min',
+          source: source.entry,
+        }))
+      : [],
+  );
 }

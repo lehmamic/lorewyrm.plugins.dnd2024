@@ -15,6 +15,7 @@ import { isShownElsewhere, type Resources, resourceSources } from './resources';
 import type { CharacterSheet } from './stats';
 import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
+import { unarmedRule, weaponRules } from './value-rules';
 import { usedMastery } from './weapon-masteries';
 import { propertyNames } from './weapon-notes';
 import { unmetConditions } from './worn-armor';
@@ -111,7 +112,10 @@ function ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellL
   const { group, resource, text } = rule;
   const shown = [...new Set(rolls)].slice(0, rollLimit);
   const isStrike = [rule, ...parts].some(({ strike }) => strike !== undefined);
-  const marks = marksOf(entry, parts);
+  const strike = isStrike ? unarmedRule(sheet.valueRules)?.source.entry : undefined;
+  const marks = [...marksOf(entry, parts), ...(strike ? [{ label: strike.name, entry: strike.id }] : [])].slice(
+    -markLimit,
+  );
   const properties = unmet.length > 0 ? unavailable(unmet) : conditionOf(rule, spellLevel);
   return {
     id: actionId(entry.id, rule.id),
@@ -139,9 +143,11 @@ function entryAction({ entry }: ActiveEntry, rolls: EntryRolls['rolls'], group?:
 
 function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Listed {
   const mastery = usedMastery(active, sheet.entries);
-  const ammunition = magicAmmunition(sheet, baseWeaponId(active.entry) ?? active.entry.id)?.entry;
+  const weapon = baseWeaponId(active.entry) ?? active.entry.id;
+  const ammunition = magicAmmunition(sheet, weapon)?.entry;
+  const helpers = weaponRules(sheet.valueRules, weapon).map(({ source }) => source.entry);
   const explained = mastery ? sheet.active.find(`${systemId}:rule:weapon-mastery-${mastery}`) : null;
-  const marked = [explained, ammunition].filter((entry) => !!entry);
+  const marked = [explained, ammunition, ...helpers].filter((entry) => !!entry).slice(0, markLimit);
   const range = weaponRange(sheet, active.entry);
   const action: Action = {
     ...entryAction(active, rolls, 'action'),

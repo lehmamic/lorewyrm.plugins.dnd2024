@@ -44,11 +44,14 @@ const variantLabels: Record<'weapon' | 'armor' | 'ammunition', Record<Locale, st
   },
 };
 
-function magicItemLabels({ unlisted, data }: Entry, locale: Locale): string[] {
+function magicItemLabels({ data }: Entry, locale: Locale): string[] {
   const labels = expected['magic-item']![locale];
-  if (unlisted) {
-    const kind = data!.baseWeapon ? 'weapon' : data!.baseArmor ? 'armor' : 'ammunition';
-    return [...labels, ...variantLabels[kind][locale]];
+  const kind = (['weapon', 'armor', 'ammunition'] as const).find(
+    (name) => data![`base${name[0]!.toUpperCase()}${name.slice(1)}`],
+  );
+  if (kind) {
+    const attackRolls = variantLabels.weapon[locale][1];
+    return [...labels, ...variantLabels[kind][locale].filter((label) => label !== attackRolls || data!.bonus)];
   }
   return data!.weight ? [...labels, expected.item![locale][0]!] : labels;
 }

@@ -10,8 +10,8 @@ import type {
 import { challengeRatingBonus, challengeRatingKey } from './challenge-rating';
 import { formatModifier } from './expressions';
 import { lineIds, sectionIds, type Size, statblockTexts } from './statblock-texts';
-import { modifier, skillId } from './stats';
-import { abilityKeys, skills, textsFor, xpByChallengeRating } from './tables';
+import { modifier } from './stats';
+import { abilityKeys, skillId, skills, textsFor, xpByChallengeRating } from './tables';
 
 type Row = { id: string; bonus: number };
 

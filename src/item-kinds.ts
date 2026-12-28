@@ -1,4 +1,4 @@
-import type { Entry } from '@lorewyrm/plugin-api';
+import type { Entry, FindEntry } from '@lorewyrm/plugin-api';
 
 import { systemId } from './tables.ts';
 
@@ -28,6 +28,15 @@ export function itemCategory(entry: Entry): string | undefined {
 
 export function baseWeaponId(entry: Entry): string | undefined {
   return entry.type === 'magic-item' ? dataOf(entry).baseWeapon : undefined;
+}
+
+export function baseItemOf(entry: Entry, find: FindEntry): Entry | undefined {
+  if (entry.type !== 'magic-item') {
+    return undefined;
+  }
+  const { baseWeapon, baseArmor } = dataOf(entry);
+  const id = baseWeapon ?? baseArmor;
+  return id === undefined ? undefined : (find(id) ?? undefined);
 }
 
 export function ammunitionOf(weapon: Entry): string | undefined {

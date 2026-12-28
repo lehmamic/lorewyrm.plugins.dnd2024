@@ -1,20 +1,21 @@
-import type {
-  AttackRoll,
-  CharacterDraft,
-  DamageRoll,
-  Entry,
-  HostApiV1,
-  Roll,
-  RollCircumstance,
+import {
+  type AttackRoll,
+  type CharacterDraft,
+  type DamageRoll,
+  type Entry,
+  type HostApiV1,
+  type Roll,
+  type RollCircumstance,
+  sum,
 } from '@lorewyrm/plugin-api';
 
 import { isMet, type WeaponFilter, type WornCondition } from './armor-rules';
 import type { HindranceKind } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
 import { magicAmmunition, weaponWith } from './magic-ammunition';
-import { buildSheet, camelCase, type CharacterSheet, skillBonus, skillId } from './stats';
-import { type Ability, isAbility, skills, systemId } from './tables';
-import { type AdvantageTarget, advantageSources, hasHalfProficiency } from './value-rules';
+import { buildSheet, type CharacterSheet, skillBonus } from './stats';
+import { type Ability, camelCase, isAbility, skillId, skills, systemId } from './tables';
+import { type AdvantageTarget, advantageSources, hasHalfProficiency, weaponRules } from './value-rules';
 import { rulesInUse, untrainedArmor, type Worn, wornState } from './worn-armor';
 
 export type RollOptions = Record<string, string | number | boolean>;
@@ -54,6 +55,7 @@ type RollData = {
   category?: string;
   unarmed?: boolean;
   requires?: readonly WornCondition[];
+  proficientWith?: readonly string[];
 };
 
 type WeaponData = { category?: string; properties?: string[] };
@@ -107,9 +109,15 @@ function isProficient(roll: AttackRoll, data: RollData, sheet: CharacterSheet) {
   if (data.weapon === undefined) {
     return false;
   }
-  const weapon = weaponWith(sheet, data.weapon)?.data as WeaponData | undefined;
+  return [data.weapon, ...(data.proficientWith ?? [])].some((id) => isProficientWith(id, sheet));
+}
+
+function isProficientWith(id: string, sheet: CharacterSheet): boolean {
+  const weapon = weaponWith(sheet, id)?.data as WeaponData | undefined;
   return (
-    proficiencyFactor(sheet.entries, data.weapon) > 0 ||
+    proficiencyFactor(sheet.entries, id) > 0 ||
+    (weapon?.category !== undefined && sheet.weaponProficiencies.includes(weapon.category)) ||
+    weaponRules(sheet.valueRules, id).some(({ rule }) => rule.proficient) ||
     (weapon?.properties ?? []).some(
       (property) =>
         (property === 'light' && sheet.weaponProficiencies.includes('martial-light')) ||
@@ -192,13 +200,14 @@ function checkTarget(roll: Roll, stat: string, skill: string | undefined): Advan
 
 function skillModifier(sheet: CharacterSheet, stat: string, skill: string | undefined) {
   if (skill === undefined) {
-    return abilityModifier(sheet, stat);
+    return abilityModifier(sheet, stat) + sheet.checkBonus;
   }
   const own = ownSkill(stat, skill);
   const ofSheet = own === undefined ? undefined : sheet.values[`skill.${camelCase(own)}`];
   const factor = proficiencyFactor(sheet.entries, skill);
   const isHalf = hasHalfProficiency(sheet.valueRules);
-  return ofSheet ?? abilityModifier(sheet, stat) + skillBonus(factor, sheet.values.proficiencyBonus!, isHalf);
+  const bonus = skillBonus(factor, sheet.values.proficiencyBonus!, isHalf) + sheet.checkBonus;
+  return ofSheet ?? abilityModifier(sheet, stat) + bonus;
 }
 
 export function d20Expression(roll: Roll, context: RollContext): D20Expression {
@@ -278,6 +287,7 @@ export function damageExpression(roll: DamageRoll, context: RollContext, attackW
   if (sheet && roll.stat) {
     modifier += abilityModifier(sheet, attackAbility(roll.stat, data, sheet, weapon));
     modifier += magicAmmunition(sheet, weapon)?.bonus ?? 0;
+    modifier += sum(weaponRules(sheet.valueRules, weapon).map(({ rule }) => rule.damage));
   }
   if (sheet && data.addModifier === 'spellcasting' && sheet.spellcastingAbility) {
     modifier += abilityModifier(sheet, sheet.spellcastingAbility);

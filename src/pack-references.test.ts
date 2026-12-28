@@ -12,7 +12,7 @@ import { abilityKeys, skills, textsFor, xpByChallengeRating } from './tables';
 import { fighter, testHost } from './test/characters';
 import { isBelow, isKnownBind, known, knownEntries } from './test/known';
 import { pack, packEntries } from './test/pack';
-import { valueRulesOf } from './value-rules';
+import { everyCheck, everySave, valueRulesOf } from './value-rules';
 import { options, validateStep } from './workflow';
 
 const host = testHost();
@@ -494,11 +494,16 @@ describe('the value rules of the SRD entries', () => {
   it('name values that a character has', () => {
     const named = rules.flatMap(({ rule }) => [
       ...(rule.kind === 'bonus' ? rule.targets : []),
-      ...(rule.kind === 'bonus' || rule.kind === 'spell-damage' ? [rule.amount.value] : []),
+      ...((rule.kind === 'bonus' || rule.kind === 'spell-damage') && typeof rule.amount !== 'number'
+        ? [rule.amount.value]
+        : []),
       ...(rule.kind === 'speed' ? rule.movements.map((movement) => `speed.${movement}`) : []),
     ]);
 
-    expect(named.filter((key) => !known.values.has(key))).toEqual([]);
+    const isKnownTarget = (key: string) =>
+      known.values.has(key) || [everySave, everyCheck, 'hitPoints.max'].includes(key);
+
+    expect(named.filter((key) => !isKnownTarget(key))).toEqual([]);
   });
 
   it('name choices and options of their entry', () => {

@@ -1,12 +1,14 @@
 import type { Entry, Explanation, Inventory, InventoryItem } from '@lorewyrm/plugin-api';
 
 import { withinLimit } from './armor-texts';
-import type { ActiveCharacter, ActiveEntry } from './character';
+import { type ActiveCharacter, type ActiveEntry, entriesById, overridesOf } from './character';
 import { isItem } from './inventory';
 import { ownerEntryOf, ownerOf } from './origins';
 
 export const attunedState = 'attuned';
-export const attunementPlaces = 3;
+export const attunementResource = 'attunement';
+
+const usualPlaces = 3;
 
 const spellcaster = 'spellcaster';
 const castingRoles = ['cantrip', 'prepared', 'always-prepared', 'at-will', 'arcanum'];
@@ -15,6 +17,8 @@ type Requirement =
   | { kind: 'none' }
   | { kind: 'anyone' }
   | { kind: 'some'; keys: readonly [string, ...string[]] };
+
+export type Attunement = 'works' | 'open' | 'locked' | 'full';
 
 type CompendiumItem = Extract<InventoryItem, { entry: string }>;
 
@@ -44,8 +48,8 @@ export function requirementOf(entry: Entry | null | undefined): Requirement {
   return first === undefined ? { kind: 'anyone' } : { kind: 'some', keys: [first, ...more] };
 }
 
-function ownEntries(active: ActiveCharacter, entries: readonly ActiveEntry[]) {
-  const byId = new Map(entries.map((found) => [found.entry.id, found]));
+function ownEntries(active: ActiveCharacter) {
+  const byId = entriesById(active.entries);
   const isWithoutItem = (source: ActiveEntry['sources'][number], seen: ReadonlySet<string>): boolean => {
     const id = ownerOf(source);
     if (seen.has(id)) {
@@ -60,9 +64,9 @@ function ownEntries(active: ActiveCharacter, entries: readonly ActiveEntry[]) {
   return { byId, isWithoutItem: (source: ActiveEntry['sources'][number]) => isWithoutItem(source, new Set()) };
 }
 
-function metKeys(inventory: Inventory, active: ActiveCharacter, entries: readonly ActiveEntry[]) {
-  const { byId, isWithoutItem } = ownEntries(active, entries);
-  const casts = entries.some(({ entry, sources }) => {
+function metKeys(inventory: Inventory, active: ActiveCharacter) {
+  const { byId, isWithoutItem } = ownEntries(active);
+  const casts = active.entries.some(({ entry, sources }) => {
     if (entry.type === 'spell') {
       return sources.some((source) => castingRoles.includes(source.role ?? '') && isWithoutItem(source));
     }
@@ -116,12 +120,8 @@ function reasonFor(keys: readonly string[], { find }: ActiveCharacter): Explanat
   return { en: inLanguage('en'), de: inLanguage('de') };
 }
 
-export function withAttunement(
-  inventory: Inventory,
-  active: ActiveCharacter,
-  entries: readonly ActiveEntry[],
-): Inventory {
-  const isMet = metKeys(inventory, active, entries);
+export function withAttunement(inventory: Inventory, active: ActiveCharacter): Inventory {
+  const isMet = metKeys(inventory, active);
   const resolve = (item: CompendiumItem): CompendiumItem => {
     const { states, stateLocks: _, ...rest } = item;
     const requirement = requirementOf(active.find(item.entry));
@@ -137,5 +137,40 @@ export function withAttunement(
   };
   return Object.fromEntries(
     Object.entries(inventory).map(([id, item]) => [id, 'entry' in item ? resolve(item) : item]),
+  );
+}
+
+export function attunementPlaces({ entries }: Pick<ActiveCharacter, 'entries'>): number {
+  const granted = entries
+    .filter(({ entry }) => !isItem(entry))
+    .flatMap(({ grants }) =>
+      grants.flatMap((grant) =>
+        grant.type === 'resource' && grant.resource === attunementResource ? [grant.max] : [],
+      ),
+    );
+  return Math.max(usualPlaces, ...granted);
+}
+
+export function attunementsOf(inventory: Inventory, active: ActiveCharacter): Map<string, Attunement> {
+  const places = overridesOf(active.character)[`${attunementResource}.max`] ?? attunementPlaces(active);
+  const attuned = new Set<string>();
+  const attunementOf = ({ entry, states, stateLocks }: CompendiumItem): Attunement => {
+    if (states?.[attunedState] === undefined) {
+      return 'works';
+    }
+    if (stateLocks?.[attunedState]) {
+      return 'locked';
+    }
+    if (!states[attunedState]) {
+      return 'open';
+    }
+    if (!attuned.has(entry) && attuned.size >= places) {
+      return 'full';
+    }
+    attuned.add(entry);
+    return 'works';
+  };
+  return new Map(
+    Object.entries(inventory).flatMap(([row, item]) => ('entry' in item ? [[row, attunementOf(item)] as const] : [])),
   );
 }

@@ -98,11 +98,32 @@ function swapRequests(name: string, draft: CharacterDraft, before: CharacterDraf
     : [];
 }
 
-const magicItems = ['longbow-1', 'arrow-2', 'dagger-1', 'chain-mail-1', 'shield-3'];
+const magicItems = [
+  'longbow-1',
+  'arrow-2',
+  'dagger-1',
+  'holy-avenger-longsword',
+  'chain-mail-1',
+  'shield-3',
+  'gloves-of-thievery',
+  'goggles-of-night',
+  'cloak-of-elvenkind',
+  'belt-of-giant-strength-storm',
+  'stone-of-good-luck-luckstone',
+  'ring-of-protection',
+];
 
 function withMagicItems(character: CharacterDraft): CharacterDraft {
   const inventory = Object.fromEntries(
-    magicItems.map((slug) => [slug, { entry: `dnd-2024:magic-item:${slug}`, quantity: 1, equipped: true }]),
+    magicItems.map((slug, index) => [
+      slug,
+      {
+        entry: `dnd-2024:magic-item:${slug}`,
+        quantity: 1,
+        equipped: true,
+        states: { attuned: index >= magicItems.length - 3 },
+      },
+    ]),
   );
   return { ...character, play: { ...character.play, inventory } };
 }

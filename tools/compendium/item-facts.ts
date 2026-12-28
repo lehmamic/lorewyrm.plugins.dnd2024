@@ -184,7 +184,7 @@ function itemFactsOf(entry: Entry, locale: ItemLocale, byId: ById): Fact[] {
     const [, damage, ...others] = weaponFacts(entry, locale, byId);
     return [
       damage!,
-      [label.attackRolls, `+${data.bonus}`],
+      ...(data.bonus === undefined ? [] : [[label.attackRolls, `+${data.bonus}`] as const]),
       [label.category, categoryText(byId.get(data.baseWeapon)!, locale)],
       ...others,
     ];
@@ -214,7 +214,8 @@ function withBaseWeight(entry: Entry, bases: readonly Entry[]): Entry {
 }
 
 function magicItem(entry: Entry, entries: readonly Entry[], byId: ById): Entry {
-  const bases = entry.data?.base === undefined ? baseItemsOf(entry, entries) : [];
+  const isOnBase = ['base', 'baseWeapon', 'baseArmor'].some((key) => entry.data?.[key] !== undefined);
+  const bases = isOnBase ? [] : baseItemsOf(entry, entries);
   const weighed = withBaseWeight(entry, bases);
   const weapons = isCollective(entry) ? [] : bases.filter(({ type }) => type === 'weapon');
   return described(weighed, (description, locale) => {

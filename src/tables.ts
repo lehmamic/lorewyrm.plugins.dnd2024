@@ -25,6 +25,14 @@ export const skills: Record<string, Ability> = {
   survival: 'wis',
 };
 
+export function skillId(slug: string) {
+  return `${systemId}:skill:${slug}`;
+}
+
+export function camelCase(slug: string) {
+  return slug.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
+}
+
 export const ruleEntryIds = {
   alert: `${systemId}:feat:alert`,
   unarmedStrike: `${systemId}:rule:unarmed-strike`,

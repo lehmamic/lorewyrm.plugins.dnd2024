@@ -1,0 +1,228 @@
+# Magic items
+
+A player puts on a magic item, attunes to it, and sees the changed values and where they come from.
+
+## Sub-features
+
+- `magic-attuned` counts an item only while it is equipped and, if it needs that, attuned.
+- `magic-scores` sets an ability score to at least a number and does not lower a higher one.
+- `magic-conditions` counts the Bracers of Defense only without armor and shield, and takes the best Armor Class of the Robe of the Archmagi.
+- `magic-weapons` attacks with weapons that have a bonus, damage, or properties of their own.
+- `magic-sources` names the item at each value, and the reason of each item without effect.
+- `magic-by-hand` keeps a value that the player set.
+
+## How to get to it (user POV)
+
+- Sheet, tab `Inventory`: `Add an item`, the switch `Equip <item>`, the attunement switch, and the section `Inactive Item Effects`.
+- Sheet, the section `Magic Item Effects` beside the abilities, and every value that an item changes.
+- The attacks are in the tab `Actions`.
+
+## Driving it with verify.mjs
+
+Preconditions: launched. The first block builds a level 1 orc fighter with Strength 17, Dexterity 14 and Wisdom 12, who takes only gold.
+
+- **Character.**
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Archery"
+goto background
+select "Soldier"
+assign "Ability Scores" str=2 dex=1
+goto species
+select "Orc"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
+goto skills
+choose "Skills" "Perception" "Survival"
+choose "Gaming Set" "Dice"
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "155 GP"
+choose "background:soldier#equipment" "50 GP"
+finish
+value values.armorClass 12
+gone "Magic Item Effects" "Inactive Item Effects"
+```
+
+- **Equipped and attuned.** The Ring of Protection adds 1 to the Armor Class, 12 + 1, and to every saving throw, Wisdom 1 + 1.
+
+```steps
+add "Ring of Protection"
+equip "Ring of Protection"
+value values.armorClass 12
+value values.save.wis 1
+see "Ring of Protection (not attuned)"
+attune "Ring of Protection"
+value values.armorClass 13
+value values.save.wis 2
+see "Armor Class: +1 (Ring of Protection)" "Saving Throws: +1 (Ring of Protection)"
+gone "not attuned"
+unequip "Ring of Protection"
+value values.armorClass 12
+value values.save.wis 1
+gone "Magic Item Effects"
+equip "Ring of Protection"
+```
+
+- **A score of 19.** The gauntlets set Strength 17 to 19, so the saving throw is 4 + 2 for proficiency + 1 for the ring = 7. Hill giants give 21.
+
+```steps
+add "Gauntlets of Ogre Power"
+equip "Gauntlets of Ogre Power"
+value values.str 17
+attune "Gauntlets of Ogre Power"
+value values.str 19
+value values.save.str 7
+value values.carryingCapacity 285
+see "Strength: 19 (Gauntlets of Ogre Power)"
+add "Belt of Giant Strength (hill)"
+equip "Belt of Giant Strength (hill)"
+attune "Belt of Giant Strength (hill)"
+value values.str 21
+see "Strength: 21 (Belt of Giant Strength (hill))"
+gone "Strength: 19"
+```
+
+- **Three places.** A fourth item is refused.
+
+```steps
+add "Bracers of Defense"
+refuses-attune "Bracers of Defense" "You are already attuned to as many items as you can be."
+unattune "Belt of Giant Strength (hill)"
+attune "Bracers of Defense"
+value values.str 19
+```
+
+- **A condition.** The bracers add 2 without armor and shield: 12 + 1 + 2 = 15. A shield gives 12 + 1 + 2, leather armor 11 + 2 + 1 = 14, both without the bracers.
+
+```steps
+equip "Bracers of Defense"
+value values.armorClass 15
+see "Bracers of Defense)"
+add "Shield"
+equip "Shield"
+value values.armorClass 15
+see "Bracers of Defense (only without armor and shield)"
+unequip "Shield"
+add "Leather Armor"
+equip "Leather Armor"
+value values.armorClass 14
+unequip "Leather Armor"
+value values.armorClass 15
+```
+
+- **Set by hand.** The number of the player wins, and the text does not explain it with an item.
+
+```steps
+override armorClass 11
+value values.armorClass 11
+gone "Armor Class: +"
+override armorClass off
+value values.armorClass 15
+```
+
+- **No attunement needed.** The goggles need only to be worn. The Cloak of Elvenkind needs attunement, which has no place left.
+
+```steps
+gone "Darkvision: +60"
+add "Goggles of Night"
+equip "Goggles of Night"
+see "Goggles of Night"
+add "Cloak of Elvenkind"
+equip "Cloak of Elvenkind"
+see "Cloak of Elvenkind (not attuned)"
+gone "Stealth: Advantage"
+unattune "Ring of Protection"
+attune "Cloak of Elvenkind"
+see "Stealth: Advantage (Cloak of Elvenkind)"
+shot magic _start inventory
+locale de
+see "Wirkung magischer Gegenstände" "Heimlichkeit: Vorteil" "Inaktive Wirkungen von Gegenständen" "(nicht eingestimmt)"
+locale en
+```
+
+- **Weapons.** With Strength 19 the Vicious Longsword hits with 4 + 2 = 6 and adds 2d6. The Sun Blade hits with 4 + 2 + 2 = 8 and does 1d8 + 4 + 2 radiant once it is
+  attuned. Before, it is a Longsword: 1d20+6, 1d8+4 slashing.
+
+```steps
+add "Vicious Weapon (Longsword)"
+equip "Vicious Weapon (Longsword)"
+see /Vicious Weapon \(Longsword\): 1d20\+6, 1d8\+4 slashing/ "2d6 slashing"
+add "Sun Blade"
+equip "Sun Blade"
+see /Sun Blade: 1d20\+6, 1d8\+4 slashing/ "Sun Blade (not attuned)"
+unattune "Cloak of Elvenkind"
+attune "Sun Blade"
+see /Sun Blade: 1d20\+8, 1d8\+6 radiant/
+shot weapons actions
+```
+
+- **Who can attune.** The robe is only for a Sorcerer, Warlock, or Wizard, so it does nothing for the fighter.
+
+```steps
+add "Robe of the Archmagi"
+equip "Robe of the Archmagi"
+refuses-attune "Robe of the Archmagi" "Attunement only by"
+see "Robe of the Archmagi (attunement not possible)"
+value values.armorClass 14
+```
+
+- **A wizard with the robe.** Intelligence 17 gives +3, Dexterity 14 gives +2. The robe gives 15 + 2 = 17, a save DC of 8 + 2 + 3 + 2 = 15 and an attack of 2 + 3 + 2 = 7.
+
+```steps
+create
+goto class
+select "Wizard"
+goto background
+select "Sage"
+assign "Ability Scores" int=2 con=1
+goto species
+select "Orc"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=15 wis=12 cha=10
+goto skills
+choose "Skills" "Insight" "Investigation"
+choose "Languages" "Dwarvish" "Elvish"
+goto equipment
+choose "class:wizard#equipment" "55 GP"
+choose "background:sage#equipment" "50 GP"
+goto background
+choose "feat:magic-initiate-wizard#cantrips" "Light" "Mending"
+choose "Level 1 Spell" "Sleep"
+choose "Spellcasting Ability" "Intelligence"
+goto spells
+choose "class:wizard#cantrips-1" "Fire Bolt" "Mage Hand" "Message"
+choose "class:wizard#spellbook-1" "Alarm" "Burning Hands" "Charm Person" "Detect Magic" "Feather Fall" "Mage Armor"
+choose "Prepared Spells" "Alarm" "Burning Hands" "Charm Person" "Detect Magic"
+finish
+value values.armorClass 12
+value values.spellSaveDc 13
+value values.spellAttack 5
+add "Robe of the Archmagi"
+equip "Robe of the Archmagi"
+value values.armorClass 12
+attune "Robe of the Archmagi"
+value values.armorClass 17
+value values.spellSaveDc 15
+value values.spellAttack 7
+see /Fire Bolt: 1d20\+7/ "Armor Class: 17 (Robe of the Archmagi)"
+add "Leather Armor"
+equip "Leather Armor"
+value values.armorClass 13
+value values.spellSaveDc 15
+see "Robe of the Archmagi (only without armor)"
+unequip "Leather Armor"
+shot robe _start spells
+```
+
+## Gotchas
+
+- `refuses-attune` shows that the app says no. A character that is attuned to too many items anyway is covered by `src/magic-items.test.ts`.
+- The numbers of `Goggles of Night` depend on the species: an orc has Darkvision 120 ft., and the goggles add 60.
+- Not driven: Thief level 13 with four items, two copies, and most items. `src/magic-items.test.ts` covers them.

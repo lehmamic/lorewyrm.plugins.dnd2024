@@ -9,6 +9,7 @@ import { fighter, testHost } from './characters';
 import { pack, packEntries } from './pack';
 
 const host = testHost();
+const worn = (item: string) => ({ entry: `dnd-2024:magic-item:${item}`, quantity: 1, equipped: true });
 const highest = JSON.parse(
   readFileSync(`${import.meta.dirname}/level-20-characters.snap.json`, 'utf8'),
 ) as CharacterDraft[];
@@ -27,6 +28,15 @@ const characters: CharacterDraft[] = [
     data: { details: { alignment: 'neutral-good' } },
   }),
   armored({ classId: 'monk', abilities: { str: 8 }, wear: ['plate', 'shield'] }),
+  {
+    ...armored({ classId: 'fighter' }),
+    play: {
+      inventory: {
+        ring: { ...worn('ring-of-elemental-command-air'), states: { attuned: true } },
+        cloak: worn('cloak-of-protection'),
+      },
+    },
+  },
   fighter({
     entries: [{ id: 'dnd-2024:class:rogue' }],
     choices: { 'dnd-2024:feature:rogue-thieves-cant#language': { entries: ['dnd-2024:language:common'] } },
