@@ -104,6 +104,9 @@
   pattern: 'dnd-2024:item:(arrow|bolt|bullet|needle)'
   reason: The SRD has only a row of the table of ammunition and the rules of the property.
 - check: own
+  pattern: 'dnd-2024:(item:(carriage|cart|chariot|feed|sled|wagon|(exotic|military|riding)-saddle)|vehicle:.+)'
+  reason: The SRD has only a row of a table and the general rules of mounts and vehicles.
+- check: own
   entry: dnd-2024:item:spellbook
   reason: The SRD describes it only in the features of the Wizard.
 - check: own

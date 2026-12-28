@@ -105,10 +105,21 @@ describe('the shop of the equipment step', () => {
     expect(offersOf('item:spellbook')).toEqual([]);
     expect(offersOf('item:arcane-focus')).toEqual([]);
 
+    expect(offersOf('item:poison-basic')).toEqual([[undefined, { amount: 100, currency: 'gp' }]]);
+    expect(offersOf('item:cart')).toEqual([[undefined, { amount: 15, currency: 'gp' }]]);
+
     const shop = shopOf(adventurer('c', 'b'));
     const sold = packEntries.filter((entry) => shopOffers(shop, entry).length > 0);
 
     expect([...new Set(sold.map(({ type }) => type))].sort()).toEqual(['armor', 'item', 'tool', 'weapon']);
+  });
+
+  it('sells no poison whose purchase the game master decides on', () => {
+    const shop = shopOf(adventurer('c', 'b'));
+    const poisons = packEntries.filter(({ data }) => data?.poisonType);
+
+    expect(poisons).toHaveLength(14);
+    expect(poisons.filter((entry) => shopOffers(shop, entry).length > 0).map(({ id }) => id)).toEqual([]);
   });
 });
 

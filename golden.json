@@ -22643,6 +22643,22 @@
             "armor",
             "tool",
             "item"
+          ],
+          "exceptIds": [
+            "dnd-2024:item:assassins-blood",
+            "dnd-2024:item:burnt-othur-fumes",
+            "dnd-2024:item:crawler-mucus",
+            "dnd-2024:item:essence-of-ether",
+            "dnd-2024:item:malice",
+            "dnd-2024:item:midnight-tears",
+            "dnd-2024:item:oil-of-taggit",
+            "dnd-2024:item:pale-tincture",
+            "dnd-2024:item:purple-worm-poison",
+            "dnd-2024:item:serpent-venom",
+            "dnd-2024:item:spiders-sting",
+            "dnd-2024:item:torpor",
+            "dnd-2024:item:truth-serum",
+            "dnd-2024:item:wyvern-poison"
           ]
         },
         "price": "cost",

@@ -219,6 +219,17 @@ class Headings(unittest.TestCase):
         self.assertEqual(self.names([('Near-', bold)], [('and Far', bold)]), ['Near- and Far'])
 
 
+class Groups(unittest.TestCase):
+    def test_entries_stand_below_the_heading_of_their_group_until_the_next_section(self):
+        rows = [('Toolbox', 18.0), ('Poison', 18.0), ('Moss Poison', 12.0), ('Sample Poisons', 14.0),
+                ('Moss Ooze (5 GP)', 12.0), ('Slime Ooze (6 GP)', 12.0), ('Traps', 18.0), ('Net of Moss', 12.0)]
+        lines = [pdf.Line(1, 0, 20 * i + below, [pdf.Span(words, font, height, 40, 90)])
+                 for i, (heading, size) in enumerate(rows)
+                 for below, words, font, height in ((0, heading, 'GillSans-SemiBold', size), (10, 'It is wet.', 'Cambria', 10.0))]
+        self.assertEqual([(e.kind, e.name) for e in pdf.segment(lines, 'en')],
+                         [('poison', 'Moss Ooze (5 GP)'), ('poison', 'Slime Ooze (6 GP)')])
+
+
 class WideTables(unittest.TestCase):
     def test_table_goes_back_to_its_entry(self):
         def at(y, col, text, font, size):
