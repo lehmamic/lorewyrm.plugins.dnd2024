@@ -3,6 +3,7 @@ import { isSize, type Size } from './statblock-texts';
 
 const poundsPerStrength = [
   ['tiny', 7.5],
+  ['small', 15],
   ['medium', 15],
   ['large', 30],
   ['huge', 60],
@@ -10,7 +11,7 @@ const poundsPerStrength = [
 ] as const;
 
 const carriedAs = (size: Size | undefined) =>
-  size === undefined || size === 'small' || size === 'small-or-medium' ? 'medium' : size;
+  size === undefined || size === 'small-or-medium' ? 'medium' : size;
 
 export function sizeOf({ active, entries }: Pick<CharacterSheet, 'active' | 'entries'>): Size | undefined {
   const species = entries.find(({ entry }) => entry.type === 'species')?.entry;

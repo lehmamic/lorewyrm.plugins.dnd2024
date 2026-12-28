@@ -932,7 +932,7 @@
           }
         },
         "varies": {
-          "description": "Not read by the plugin. The weight and the price depend on the kind, which has an entry of its own. The SRD pack writes it in the description.",
+          "description": "Not read by the plugin. The weight and the price depend on the kind. The SRD pack writes it in the description.",
           "const": true
         },
         "attunement": { "description": "The entry requires attunement.", "type": "boolean" },

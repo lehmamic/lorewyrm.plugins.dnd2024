@@ -45,7 +45,8 @@ describe('the carrying capacity', () => {
 
   it.each([
     { size: 'tiny', pounds: 255 },
-    { size: 'small', pounds: 510 },
+    { size: 'small', pounds: 255 },
+    { size: 'medium', pounds: 510 },
     { size: 'gargantuan', pounds: 2040 },
   ])('counts a creature of size $size as one size larger with a rule', ({ size, pounds }) => {
     expect(capacityOf(glassSpecies({ size, ...larger(1) }))).toBe(pounds);
