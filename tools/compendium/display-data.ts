@@ -1,5 +1,6 @@
 import type { Entry } from '@lorewyrm/plugin-api';
 
+import { isWeapon } from '../../src/item-kinds.ts';
 import { damageOf } from './item-values.ts';
 
 type Flags = Readonly<Record<string, true>>;
@@ -23,7 +24,7 @@ function rarityKeys(rarity: Source['rarity']): string[] {
 export function withDisplayData(entry: Entry, itemTypes: readonly string[]): Entry {
   const { properties = [], mastery, versatileDice, rarity } = (entry.data ?? {}) as Source;
   const rarities = rarityKeys(rarity);
-  const { dice, type } = entry.type === 'weapon' ? damageOf(entry) : {};
+  const { dice, type } = isWeapon(entry) ? damageOf(entry) : {};
   const abilities =
     entry.type === 'background'
       ? (entry.choices ?? []).flatMap((choice) => (choice.type === 'assign' ? choice.targets : []))

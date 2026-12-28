@@ -1,0 +1,40 @@
+import type { Entry } from '@lorewyrm/plugin-api';
+
+type ItemData = {
+  category?: string;
+  baseCategory?: string;
+  baseWeapon?: string;
+  baseArmor?: string;
+  baseAmmunition?: string;
+  ammunition?: string;
+  bonus?: number;
+};
+
+const dataOf = ({ data }: Entry) => (data ?? {}) as ItemData;
+
+export function isWeapon(entry: Entry): boolean {
+  return entry.type === 'weapon' || (entry.type === 'magic-item' && dataOf(entry).baseWeapon !== undefined);
+}
+
+export function isArmor(entry: Entry): boolean {
+  return entry.type === 'armor' || (entry.type === 'magic-item' && dataOf(entry).baseArmor !== undefined);
+}
+
+export function itemCategory(entry: Entry): string | undefined {
+  return entry.type === 'magic-item' ? dataOf(entry).baseCategory : dataOf(entry).category;
+}
+
+export function baseWeaponId(entry: Entry): string | undefined {
+  return entry.type === 'magic-item' ? dataOf(entry).baseWeapon : undefined;
+}
+
+export function ammunitionOf(weapon: Entry): string | undefined {
+  return dataOf(weapon).ammunition;
+}
+
+export function ammunitionBonus(entry: Entry, ammunition: string): number {
+  if (entry.type !== 'magic-item' || dataOf(entry).baseAmmunition !== ammunition) {
+    return 0;
+  }
+  return dataOf(entry).bonus ?? 0;
+}

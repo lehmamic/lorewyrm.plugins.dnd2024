@@ -4,6 +4,7 @@ import table from '../action-rules.json';
 import { withinLimit } from './armor-texts';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse } from './inventory';
+import { isWeapon } from './item-kinds';
 import { isMoreThanListed } from './spell-groups';
 import type { CharacterSheet } from './stats';
 import { systemId } from './tables';
@@ -276,7 +277,7 @@ function hasEquippedWeapon({ entries }: CharacterSheet, property: string): boole
   return entries.some(
     ({ entry, equipped }) =>
       equipped &&
-      entry.type === 'weapon' &&
+      isWeapon(entry) &&
       ((entry.data as { properties?: string[] } | undefined)?.properties ?? []).includes(property),
   );
 }

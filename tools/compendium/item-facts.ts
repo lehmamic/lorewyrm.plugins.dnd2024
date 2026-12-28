@@ -2,14 +2,16 @@ import type { Entry } from '@lorewyrm/plugin-api';
 
 import { armorClassText, itemTexts } from '../../src/item-texts.ts';
 import { textsFor } from '../../src/tables.ts';
-import { baseItemsOf, weaponTable } from './base-items.ts';
+import { baseItemsOf, isCollective, weaponTable } from './base-items.ts';
 import {
   type Bundle,
   categoryText,
   damageText,
   itemData,
+  type ItemData,
   type ItemLocale,
   itemLocales,
+  srdGoldValueByRarity,
   masteryText,
   none,
   priceText,
@@ -35,6 +37,8 @@ const labels = {
     type: 'Type',
     rarity: 'Rarity',
     attunement: 'Attunement',
+    attackRolls: 'Attack Rolls',
+    attackAndDamageRolls: 'Attack and Damage Rolls',
   },
   de: {
     category: 'Kategorie',
@@ -50,6 +54,8 @@ const labels = {
     type: 'Art',
     rarity: 'Seltenheit',
     attunement: 'Einstimmung',
+    attackRolls: 'Angriffswürfe',
+    attackAndDamageRolls: 'Angriffs- und Schadenswürfe',
   },
 };
 
@@ -75,7 +81,6 @@ const magicLines = {
   de: /^\*(?<type>.+?), (?:Seltenheit (?<varies>variiert)|(?<rarity>(?:gewöhnlich|ungewöhnlich|selten|sehr selten|legendär|Artefakt)(?!\p{L}).*?))(?<attunement> \(erfordert Einstimmung(?<by> durch .+)?\))?\*$/u,
 };
 
-const withoutTable = 'dnd-2024:magic-item:weapon-1-2-or-3';
 const srdToolLine = /^\*\*(?:Ability|Attribut):\*\*/;
 
 const capitalized = (text: string) => text[0]!.toUpperCase() + text.slice(1);
@@ -151,7 +156,7 @@ function toolFacts(entry: Entry, locale: ItemLocale): Fact[] {
 
 function magicFacts(entry: Entry, line: string, locale: ItemLocale): Fact[] {
   const found = magicLines[locale].exec(line.replaceAll('\u00a0', ' '))?.groups;
-  const { attunement, weight } = entry.data as { attunement?: boolean; weight?: number };
+  const { attunement } = entry.data as { attunement?: boolean };
   if (!found || Boolean(found.attunement) !== Boolean(attunement)) {
     throw new Error(`${entry.id}: the first line of the text in "${locale}" does not fit a magic item: ${line}`);
   }
@@ -161,8 +166,44 @@ function magicFacts(entry: Entry, line: string, locale: ItemLocale): Fact[] {
     [label.type, found.type!],
     [label.rarity, capitalized(found.varies ?? found.rarity!)],
     [label.attunement, attunement ? `${yes}${found.by ? `,${found.by}` : ''}` : no],
-    ...(weight === undefined ? [] : [[label.weight, weightText(weight, locale)] as const]),
   ];
+}
+
+type VariantData = ItemData & {
+  baseWeapon?: string;
+  baseArmor?: string;
+  baseAmmunition?: string;
+  baseCategory?: string;
+  rarity?: string;
+};
+
+function itemFactsOf(entry: Entry, locale: ItemLocale, byId: ById): Fact[] {
+  const data = entry.data as VariantData;
+  const label = labels[locale];
+  if (data.baseWeapon) {
+    const [, damage, ...others] = weaponFacts(entry, locale, byId);
+    return [
+      damage!,
+      [label.attackRolls, `+${data.bonus}`],
+      [label.category, categoryText(byId.get(data.baseWeapon)!, locale)],
+      ...others,
+    ];
+  }
+  if (data.baseArmor) {
+    const category = categoryText(byId.get(data.baseArmor)!, locale);
+    const [, armorClass, ...others] = armorFacts({ ...entry, data: { ...data, category: data.baseCategory } }, locale);
+    return [armorClass!, [label.category, category], ...others];
+  }
+  if (data.baseAmmunition) {
+    const [weight] = weightAndPrice(byId.get(data.baseAmmunition)!, locale);
+    const ofTen = priceText({ amount: srdGoldValueByRarity[data.rarity!]! / 2, currency: 'gp' }, locale);
+    return [
+      [label.attackAndDamageRolls, `+${data.bonus}`],
+      weight!,
+      [label.price, `${ofTen} ${words[locale].per} 10`],
+    ];
+  }
+  return data.weight === undefined ? [] : [[label.weight, weightText(data.weight, locale)]];
 }
 
 function withBaseWeight(entry: Entry, bases: readonly Entry[]): Entry {
@@ -173,13 +214,13 @@ function withBaseWeight(entry: Entry, bases: readonly Entry[]): Entry {
 }
 
 function magicItem(entry: Entry, entries: readonly Entry[], byId: ById): Entry {
-  const bases = baseItemsOf(entry, entries);
+  const bases = entry.data?.base === undefined ? baseItemsOf(entry, entries) : [];
   const weighed = withBaseWeight(entry, bases);
-  const weapons = entry.id === withoutTable ? [] : bases.filter(({ type }) => type === 'weapon');
+  const weapons = isCollective(entry) ? [] : bases.filter(({ type }) => type === 'weapon');
   return described(weighed, (description, locale) => {
     const [line, ...rest] = description.split('\n\n');
     return [
-      factsParagraph(magicFacts(weighed, line!, locale)),
+      factsParagraph([...magicFacts(weighed, line!, locale), ...itemFactsOf(weighed, locale, byId)]),
       ...rest,
       ...(weapons.length > 1 ? [weaponTable(weapons, locale, byId)] : []),
     ];

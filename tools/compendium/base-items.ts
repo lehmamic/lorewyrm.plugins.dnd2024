@@ -11,7 +11,7 @@ import {
 } from './item-values.ts';
 
 const collective: Record<string, (base: Entry) => boolean> = {
-  'Any Ammunition': () => false,
+  'Any Ammunition': ({ type, tags }) => type === 'item' && !!tags?.includes('ammunition'),
   'Any Simple or Martial': ({ type }) => type === 'weapon',
   'Any Melee Weapon': ({ type, tags }) => type === 'weapon' && tags!.includes('melee'),
   'Any Light, Medium, or Heavy': ({ type, tags }) => type === 'armor' && !tags!.includes('shield'),
@@ -35,6 +35,10 @@ const pluralCategory = {
   en: (category: string) => category.replace(/weapon$/, 'Weapons'),
   de: (category: string) => `${category}n`,
 };
+
+export function isCollective({ type, data }: Entry): boolean {
+  return type === 'magic-item' && Array.isArray(data?.rarity) && data.subtype !== undefined;
+}
 
 export function baseItemsOf(item: Entry, entries: readonly Entry[]): Entry[] {
   const { category, subtype } = (item.data ?? {}) as { category?: string; subtype?: string };

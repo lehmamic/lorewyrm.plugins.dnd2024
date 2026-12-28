@@ -157,6 +157,26 @@ describe('the views of the inventory', () => {
       'longRange',
       'mastery',
     ]);
+    expect(shown('dnd-2024:magic-item:longsword-1')).toEqual([
+      'price',
+      'weight',
+      'bonus',
+      'damage',
+      'properties',
+      'versatileDice',
+      'mastery',
+      'attunement',
+    ]);
+    expect(shown('dnd-2024:magic-item:plate-1')).toEqual([
+      'price',
+      'weight',
+      'baseArmorClass',
+      'strength',
+      'attunement',
+      'stealthDisadvantage',
+    ]);
+    expect(shown('dnd-2024:magic-item:shield-1')).toEqual(['price', 'weight', 'armorClassBonus', 'attunement']);
+    expect(shown('dnd-2024:magic-item:arrow-1')).toEqual(['weight', 'bonus', 'attunement']);
   });
 
   it('use only paths and formats that the app can show', () => {

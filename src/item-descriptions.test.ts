@@ -29,17 +29,39 @@ const expected: Record<string, Record<Locale, string[]>> = {
   'magic-item': { en: ['Type', 'Rarity', 'Attunement'], de: ['Art', 'Seltenheit', 'Einstimmung'] },
 };
 
+const variantLabels: Record<'weapon' | 'armor' | 'ammunition', Record<Locale, string[]>> = {
+  weapon: {
+    en: ['Damage', 'Attack Rolls', 'Category', 'Properties', 'Mastery', 'Weight', 'Price'],
+    de: ['Schaden', 'Angriffswürfe', 'Kategorie', 'Eigenschaften', 'Beherrschung', 'Gewicht', 'Preis'],
+  },
+  armor: {
+    en: ['Armor Class', 'Category', 'Strength', 'Stealth', 'Weight', 'Price'],
+    de: ['Rüstungsklasse', 'Kategorie', 'Stärke', 'Heimlichkeit', 'Gewicht', 'Preis'],
+  },
+  ammunition: {
+    en: ['Attack and Damage Rolls', 'Weight', 'Price'],
+    de: ['Angriffs- und Schadenswürfe', 'Gewicht', 'Preis'],
+  },
+};
+
+function magicItemLabels({ unlisted, data }: Entry, locale: Locale): string[] {
+  const labels = expected['magic-item']![locale];
+  if (unlisted) {
+    const kind = data!.baseWeapon ? 'weapon' : data!.baseArmor ? 'armor' : 'ammunition';
+    return [...labels, ...variantLabels[kind][locale]];
+  }
+  return data!.weight ? [...labels, expected.item![locale][0]!] : labels;
+}
+
 const find = (id: string) => packEntries.find((entry) => entry.id === `dnd-2024:${id}`)!;
 const cases = Object.keys(expected).flatMap((type) => (['en', 'de'] as const).map((locale) => ({ type, locale })));
 
 describe('the head of the texts of the SRD items', () => {
   it.each(cases)('has all facts of every $type in $locale', ({ type, locale }) => {
     const entries = packEntries.filter((entry) => entry.type === type);
-    const weight = expected.item![locale][0]!;
     const wrong = entries.filter((entry) => {
       const labels = factsOf(entry, locale).map(([label]) => label);
-      const wanted =
-        type === 'magic-item' && entry.data!.weight ? [...expected[type]![locale], weight] : expected[type]![locale];
+      const wanted = type === 'magic-item' ? magicItemLabels(entry, locale) : expected[type]![locale];
       return JSON.stringify(labels) !== JSON.stringify(wanted);
     });
 
@@ -52,6 +74,17 @@ describe('the head of the texts of the SRD items', () => {
     ['armor:plate', 'de', ['Schwere Rüstung', '18', 'Stä. 15', 'Nachteil', '65 Pfund', '1.500 GM']],
     ['item:arrow', 'en', ['1 lb. per 20', '1 GP per 20']],
     ['tool:thieves-tools', 'de', ['Geschicklichkeit', '1 Pfund', '25 GM']],
+    [
+      'magic-item:dagger-1',
+      'en',
+      ['Weapon (Dagger)', 'Uncommon', 'No', '1d4 + 1 Piercing', '+1', 'Simple Melee weapon', 'Finesse, Light, Thrown (20/60 ft.)', 'Nick', '1 lb.', '402 GP'],
+    ],
+    [
+      'magic-item:plate-3',
+      'de',
+      ['Rüstung (Ritterrüstung)', 'Legendär', 'Nein', '21', 'Schwere Rüstung', 'Stä. 15', 'Nachteil', '65 Pfund', '201.500 GM'],
+    ],
+    ['magic-item:arrow-2', 'en', ['Weapon (Arrow)', 'Rare', 'No', '+2', '1 lb. per 20', '2,000 GP per 10']],
     ['magic-item:holy-avenger', 'en', ['Weapon (Any Simple or Martial)', 'Legendary', 'Yes, by a Paladin']],
   ] as const)('of %s in %s', (id, locale, values) => {
     expect(factsOf(find(id), locale).map(([, value]) => value)).toEqual(values);
