@@ -89,6 +89,42 @@
     {
       "if": { "required": ["type"], "properties": { "type": { "const": "feature" } } },
       "then": { "properties": { "data": { "$ref": "#/$defs/FeatureData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "trap" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/TrapData" } }, "required": ["data"] }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "hazard" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/HazardData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "environmental-effect" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/EnvironmentalEffectData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "contagion" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/ContagionData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "curse" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/CurseData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "vehicle" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/VehicleData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "siege-equipment" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/SiegeEquipmentData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "enum": ["blessing", "charm"] } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/GiftData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "bastion-facility" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/BastionFacilityData" } } }
     }
   ],
   "$defs": {
@@ -221,6 +257,16 @@
           "description": "The roll is possible only while the character wears what all these conditions ask.",
           "type": "array",
           "items": { "$ref": "#/$defs/WornCondition" }
+        },
+        "ownAmmunition": {
+          "description": "The weapon makes its own ammunition, so magic ammunition adds nothing. The attack roll and its damage roll both need it.",
+          "type": "boolean"
+        },
+        "proficientWith": {
+          "description": "Proficiency with one of these weapons counts for the attack roll too.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/EntryId" }
         }
       }
     },
@@ -550,7 +596,7 @@
     "ValueRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size"] },
+        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "unarmed", "unhindered"] },
         "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
@@ -566,12 +612,17 @@
           "then": {
             "properties": {
               "targets": {
-                "description": "Derived values that get the bonus, not abilities.",
+                "description": "Derived values that get the bonus, not abilities. save.all is every saving throw, check.all every ability check.",
                 "type": "array",
                 "minItems": 1,
                 "items": { "type": "string", "minLength": 1, "not": { "$ref": "#/$defs/Ability" } }
               },
-              "amount": { "$ref": "#/$defs/DerivedAmount" }
+              "amount": {
+                "description": "A number, or an amount that depends on another value.",
+                "if": { "type": "object" },
+                "then": { "$ref": "#/$defs/DerivedAmount" },
+                "else": { "type": "integer" }
+              }
             },
             "required": ["targets", "amount"]
           }
@@ -695,6 +746,65 @@
               }
             },
             "required": ["steps"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "ability-increase" } } },
+          "then": {
+            "properties": {
+              "ability": { "$ref": "#/$defs/Ability" },
+              "amount": { "description": "Added to the ability score.", "type": "integer", "minimum": 1 },
+              "max": { "description": "The score that the increase cannot pass. A higher score stays.", "type": "integer" }
+            },
+            "required": ["ability", "amount", "max"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "raise-minimum" } } },
+          "then": {
+            "properties": {
+              "items": {
+                "description": "Magic items, or the collective entry of their variants, whose ability score of mode min gets higher while they count.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/EntryId" }
+              },
+              "amount": { "type": "integer", "minimum": 1 },
+              "max": { "description": "The highest score that the item then gives.", "type": "integer" }
+            },
+            "required": ["items", "amount", "max"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "weapon" } } },
+          "then": {
+            "properties": {
+              "weapons": {
+                "description": "The weapons, and every magic weapon with one of them as its base.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/EntryId" }
+              },
+              "proficient": { "description": "The character is proficient with the weapons.", "type": "boolean" },
+              "damage": { "description": "Added to the damage rolls of the weapons.", "type": "integer" }
+            },
+            "required": ["weapons"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "unarmed" } } },
+          "then": {
+            "properties": {
+              "attack": { "description": "Added to the attack roll of the Unarmed Strike.", "type": "integer" },
+              "damage": { "description": "Added to its damage roll.", "type": "integer" },
+              "dice": {
+                "description": "Its damage dice. A better die of another rule still counts.",
+                "type": "string",
+                "pattern": "^\\d+d\\d+$"
+              },
+              "damageType": { "type": "string", "minLength": 1 }
+            },
+            "required": ["dice", "damageType"]
           }
         }
       ]
@@ -889,7 +999,7 @@
           "items": { "$ref": "#/$defs/ListChange" }
         },
         "valueRules": {
-          "description": "What depends on another value of the character and always applies: bonuses, permanent advantage, speeds that equal the Speed, longer spell ranges, and a longer reach.",
+          "description": "What depends on another value of the character and always applies: bonuses, permanent advantage, speeds that equal the Speed, longer spell ranges, a longer reach, and what a magic item changes. The rules of a magic item count while it is equipped and, if it needs that, attuned.",
           "type": "array",
           "items": { "$ref": "#/$defs/ValueRule" }
         },
@@ -1017,7 +1127,8 @@
         "baseArmorClass": { "type": "integer" },
         "armorClassBonus": { "description": "What a shield adds.", "type": "integer" },
         "strength": { "description": "The Strength needed to keep the full speed.", "type": "integer" },
-        "stealthDisadvantage": { "type": "boolean" }
+        "stealthDisadvantage": { "type": "boolean" },
+        "trained": { "description": "The wearer counts as trained with this armor.", "type": "boolean" }
       },
       "required": ["category"],
       "if": { "required": ["category"], "properties": { "category": { "const": "shield" } } },
@@ -1378,7 +1489,15 @@
     },
     "ItemData": {
       "type": "object",
-      "properties": { "base": { "description": "The item that this one is a kind of.", "$ref": "#/$defs/EntryRef" } }
+      "properties": {
+        "base": { "description": "The item that this one is a kind of.", "$ref": "#/$defs/EntryRef" },
+        "poisonType": {
+          "description": "How a poison takes effect. An item with it also has the tag poison.",
+          "enum": ["contact", "ingested", "inhaled", "injury"]
+        },
+        "conditions": { "$ref": "#/$defs/Conditions" },
+        "conditionDuration": { "$ref": "#/$defs/ConditionDuration" }
+      }
     },
     "MagicItemData": {
       "type": "object",
@@ -1426,7 +1545,8 @@
               "baseArmorClass": { "$ref": "#/$defs/ArmorData/properties/baseArmorClass" },
               "armorClassBonus": { "$ref": "#/$defs/ArmorData/properties/armorClassBonus" },
               "strength": { "$ref": "#/$defs/ArmorData/properties/strength" },
-              "stealthDisadvantage": { "$ref": "#/$defs/ArmorData/properties/stealthDisadvantage" }
+              "stealthDisadvantage": { "$ref": "#/$defs/ArmorData/properties/stealthDisadvantage" },
+              "trained": { "$ref": "#/$defs/ArmorData/properties/trained" }
             },
             "required": ["baseCategory"],
             "if": { "properties": { "baseCategory": { "const": "shield" } } },
@@ -1441,6 +1561,277 @@
       "type": "object",
       "properties": { "category": { "description": "The family of the rule, such as condition.", "type": "string" } }
     },
-    "AbilityData": { "type": "object", "properties": { "ability": { "$ref": "#/$defs/Ability" } } }
+    "AbilityData": { "type": "object", "properties": { "ability": { "$ref": "#/$defs/Ability" } } },
+    "Dice": { "type": "string", "pattern": "^\\d+d\\d+$" },
+    "TimeSpan": {
+      "description": "A fixed amount or dice, and the unit.",
+      "type": "object",
+      "properties": {
+        "amount": { "type": "number", "exclusiveMinimum": 0 },
+        "dice": { "$ref": "#/$defs/Dice" },
+        "unit": { "enum": ["round", "minute", "hour", "day"] }
+      },
+      "required": ["unit"],
+      "oneOf": [{ "required": ["amount"] }, { "required": ["dice"] }]
+    },
+    "Conditions": {
+      "description": "The conditions that the entry can cause, as references to their rules. The compendium shows them on both entries.",
+      "$ref": "#/$defs/EntryRefs"
+    },
+    "ConditionDuration": {
+      "description": "Not read by the plugin. How long the conditions last after a failed save. Without it, they last until something ends them.",
+      "$ref": "#/$defs/TimeSpan"
+    },
+    "ObjectData": {
+      "type": "object",
+      "properties": {
+        "size": { "$ref": "#/$defs/Size" },
+        "ac": { "type": "integer", "minimum": 1 },
+        "hp": { "type": "integer", "minimum": 1 },
+        "damageThreshold": { "type": "integer", "minimum": 1 },
+        "immunities": { "description": "Damage types.", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "initiative": { "description": "The bonus on Initiative.", "type": "integer" },
+        "speed": { "description": "In feet per turn.", "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "HazardData": {
+      "type": "object",
+      "properties": {
+        "threats": {
+          "description": "For which levels the entry is dangerous, and how much. The SRD pack derives severity and levels from it.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "severity": { "enum": ["nuisance", "deadly"] },
+              "minLevel": { "type": "integer", "minimum": 1, "maximum": 20 },
+              "maxLevel": { "type": "integer", "minimum": 1, "maximum": 20 }
+            },
+            "required": ["severity", "minLevel", "maxLevel"]
+          }
+        },
+        "severity": {
+          "description": "The severities in threats, for the filter of the compendium.",
+          "type": "array",
+          "items": { "enum": ["nuisance", "deadly"] },
+          "uniqueItems": true
+        },
+        "levels": {
+          "description": "The levels in threats as <first>-<last>, for the filter of the compendium.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^\\d+-\\d+$" },
+          "uniqueItems": true
+        },
+        "trigger": { "description": "Not read by the plugin. What sets it off.", "$ref": "#/$defs/LocalizedText" },
+        "duration": {
+          "description": "Not read by the plugin. How long it lasts, and whether it resets.",
+          "$ref": "#/$defs/LocalizedText"
+        },
+        "conditions": { "$ref": "#/$defs/Conditions" },
+        "conditionDuration": { "$ref": "#/$defs/ConditionDuration" },
+        "depth": {
+          "description": "Not read by the plugin. The depth of a pit in feet.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "projectiles": {
+          "description": "Not read by the plugin. How many projectiles hit a creature. The damage of the rolls is that of one.",
+          "$ref": "#/$defs/Dice"
+        },
+        "area": {
+          "description": "Not read by the plugin. The area of effect.",
+          "type": "object",
+          "properties": {
+            "shape": { "enum": ["cone", "cube", "cylinder", "emanation", "line", "sphere"] },
+            "size": { "description": "In feet.", "type": "number", "exclusiveMinimum": 0 }
+          },
+          "required": ["shape", "size"]
+        },
+        "object": {
+          "description": "Not read by the plugin. The statistics of a part that can be attacked or that moves.",
+          "$ref": "#/$defs/ObjectData"
+        },
+        "higherLevels": {
+          "description": "Not read by the plugin. What replaces the values of the entry at higher levels.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "minLevel": { "type": "integer", "minimum": 1, "maximum": 20 },
+              "maxLevel": { "type": "integer", "minimum": 1, "maximum": 20 },
+              "difficulty": {
+                "description": "The DC of the saving throw. A check to escape has the same DC.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "damage": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": { "dice": { "$ref": "#/$defs/Dice" }, "damageType": { "type": "string" } },
+                  "required": ["dice", "damageType"]
+                }
+              },
+              "depth": { "description": "In feet.", "type": "number", "exclusiveMinimum": 0 },
+              "area": {
+                "type": "object",
+                "properties": {
+                  "shape": { "enum": ["cone", "cube", "cylinder", "emanation", "line", "sphere"] },
+                  "size": { "description": "In feet.", "type": "number", "exclusiveMinimum": 0 }
+                },
+                "required": ["shape", "size"]
+              }
+            },
+            "required": ["minLevel", "maxLevel"]
+          }
+        }
+      }
+    },
+    "TrapData": { "type": "object", "$ref": "#/$defs/HazardData", "required": ["threats", "trigger", "duration"] },
+    "EnvironmentalEffectData": {
+      "type": "object",
+      "properties": {
+        "temperature": {
+          "description": "Not read by the plugin. From which temperature the effect counts, in degrees Fahrenheit: min for heat, max for cold.",
+          "type": "object",
+          "properties": { "min": { "type": "number" }, "max": { "type": "number" } },
+          "minProperties": 1
+        },
+        "depth": {
+          "description": "Not read by the plugin. From which depth of water the effect counts, in feet.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "altitude": {
+          "description": "Not read by the plugin. From which altitude above sea level the effect counts, in feet.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "saveInterval": {
+          "description": "Not read by the plugin. How often a creature repeats the saving throw.",
+          "$ref": "#/$defs/TimeSpan"
+        },
+        "difficultyIncrease": {
+          "description": "Not read by the plugin. What the DC rises by with each saveInterval.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "weightTolerance": {
+          "description": "Not read by the plugin. How much weight a surface bears in each 10-foot square, in pounds: the dice times a number.",
+          "type": "object",
+          "properties": { "dice": { "$ref": "#/$defs/Dice" }, "times": { "type": "integer", "minimum": 1 } },
+          "required": ["dice", "times"]
+        },
+        "conditions": { "$ref": "#/$defs/Conditions" }
+      }
+    },
+    "ContagionData": {
+      "type": "object",
+      "properties": {
+        "creatureTypes": {
+          "description": "The creatures that can catch it, such as humanoid.",
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "incubation": {
+          "description": "Not read by the plugin. The time between the infection and the first effects.",
+          "$ref": "#/$defs/TimeSpan"
+        },
+        "conditions": { "$ref": "#/$defs/Conditions" },
+        "endedBy": { "description": "The spells that end it.", "$ref": "#/$defs/EntryRefs" }
+      }
+    },
+    "CurseData": {
+      "type": "object",
+      "properties": {
+        "duration": {
+          "description": "Not read by the plugin. How long it lasts. Without it, it lasts until something ends it.",
+          "$ref": "#/$defs/TimeSpan"
+        },
+        "conditions": { "$ref": "#/$defs/Conditions" },
+        "endedBy": {
+          "description": "The spells that end it, besides those that remove any curse.",
+          "$ref": "#/$defs/EntryRefs"
+        }
+      }
+    },
+    "VehicleData": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["land", "water", "air"] },
+        "speedMph": { "description": "In miles per hour.", "type": "number", "exclusiveMinimum": 0 },
+        "crew": { "description": "The number of creatures needed to use it.", "type": "integer", "minimum": 0 },
+        "passengers": { "type": "integer", "minimum": 0 },
+        "cargoTons": { "type": "number", "exclusiveMinimum": 0 },
+        "ac": { "type": "integer", "minimum": 1 },
+        "hp": { "type": "integer", "minimum": 1 },
+        "damageThreshold": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "SiegeEquipmentData": {
+      "type": "object",
+      "properties": {
+        "size": { "$ref": "#/$defs/Size" },
+        "ac": { "type": "integer", "minimum": 1 },
+        "hp": { "type": "integer", "minimum": 1 },
+        "damageThreshold": { "type": "integer", "minimum": 1 },
+        "immunities": { "description": "Damage types.", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "range": {
+          "description": "Not read by the plugin. The normal and the long range in feet. Attacks and damage are rolls of the entry.",
+          "type": "object",
+          "properties": {
+            "normal": { "type": "number", "exclusiveMinimum": 0 },
+            "long": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "required": ["normal"]
+        }
+      }
+    },
+    "GiftData": {
+      "type": "object",
+      "properties": {
+        "duration": {
+          "description": "Not read by the plugin. How long it lasts. Without it, it lasts until something ends it.",
+          "$ref": "#/$defs/TimeSpan"
+        },
+        "charges": {
+          "description": "Not read by the plugin. How often it can be used before it ends. Limited uses that come back are in uses.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "spells": { "description": "The spells that the entry lets a creature cast.", "$ref": "#/$defs/EntryRefs" }
+      }
+    },
+    "BastionFacilityData": {
+      "type": "object",
+      "properties": {
+        "level": { "description": "The character level that it needs.", "type": "integer", "minimum": 1, "maximum": 20 },
+        "kind": {
+          "description": "Not read by the plugin. The family of the facility, a slug of the content pack.",
+          "type": "string"
+        },
+        "squares": {
+          "description": "Not read by the plugin. The largest area in squares of 5 feet.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "buildDays": {
+          "description": "Not read by the plugin. The days that building it takes.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "hirelings": { "description": "Not read by the plugin. The number of hirelings.", "type": "integer", "minimum": 0 },
+        "activities": {
+          "description": "Not read by the plugin. What can be ordered there, as slugs of the content pack.",
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      }
+    }
   }
 }

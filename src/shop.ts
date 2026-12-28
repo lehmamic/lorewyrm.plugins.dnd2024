@@ -1,4 +1,4 @@
-import type { Shop } from '@lorewyrm/plugin-api';
+import type { EntryId, Shop } from '@lorewyrm/plugin-api';
 
 import type { ActiveEntry } from './character';
 
@@ -10,9 +10,26 @@ const currencies: Shop['currencies'] = [
   { key: 'pp', label: { en: 'PP', de: 'PM' }, value: 1000 },
 ];
 
+const poisonsOfTheGameMaster = [
+  'assassins-blood',
+  'burnt-othur-fumes',
+  'crawler-mucus',
+  'essence-of-ether',
+  'malice',
+  'midnight-tears',
+  'oil-of-taggit',
+  'pale-tincture',
+  'purple-worm-poison',
+  'serpent-venom',
+  'spiders-sting',
+  'torpor',
+  'truth-serum',
+  'wyvern-poison',
+].map((slug): EntryId => `dnd-2024:item:${slug}`);
+
 export function shopOf(entries: readonly ActiveEntry[]): Shop {
   return {
-    entries: { types: ['weapon', 'armor', 'tool', 'item'] },
+    entries: { types: ['weapon', 'armor', 'tool', 'item'], exceptIds: poisonsOfTheGameMaster },
     price: 'cost',
     bundles: { path: 'bundles', count: 'count', price: 'cost', label: 'for' },
     currencies,

@@ -82,6 +82,7 @@ const magicLines = {
 };
 
 const srdToolLine = /^\*\*(?:Ability|Attribut):\*\*/;
+const srdPoisonLine = /^\*(?<type>[^*]+)\*$/;
 
 const capitalized = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 const factsParagraph = (facts: readonly Fact[]) => facts.map(([label, value]) => `**${label}:** ${value}`).join('\n');
@@ -154,6 +155,15 @@ function toolFacts(entry: Entry, locale: ItemLocale): Fact[] {
   return [[labels[locale].ability, textsFor(locale).abilities[ability].name], ...weightAndPrice(entry, locale)];
 }
 
+function poison(entry: Entry): Entry {
+  return described(entry, (description, locale) => {
+    const [line, ...rest] = description.split('\n\n');
+    const type = srdPoisonLine.exec(line!)?.groups?.type;
+    if (!type) throw new Error(`${entry.id}: the first line of the text in "${locale}" does not name a type of poison: ${line}`);
+    return [factsParagraph([[labels[locale].type, type], ...weightAndPrice(entry, locale)]), ...rest];
+  });
+}
+
 function magicFacts(entry: Entry, line: string, locale: ItemLocale): Fact[] {
   const found = magicLines[locale].exec(line.replaceAll('\u00a0', ' '))?.groups;
   const { attunement } = entry.data as { attunement?: boolean };
@@ -184,7 +194,7 @@ function itemFactsOf(entry: Entry, locale: ItemLocale, byId: ById): Fact[] {
     const [, damage, ...others] = weaponFacts(entry, locale, byId);
     return [
       damage!,
-      [label.attackRolls, `+${data.bonus}`],
+      ...(data.bonus === undefined ? [] : [[label.attackRolls, `+${data.bonus}`] as const]),
       [label.category, categoryText(byId.get(data.baseWeapon)!, locale)],
       ...others,
     ];
@@ -214,7 +224,8 @@ function withBaseWeight(entry: Entry, bases: readonly Entry[]): Entry {
 }
 
 function magicItem(entry: Entry, entries: readonly Entry[], byId: ById): Entry {
-  const bases = entry.data?.base === undefined ? baseItemsOf(entry, entries) : [];
+  const isOnBase = ['base', 'baseWeapon', 'baseArmor'].some((key) => entry.data?.[key] !== undefined);
+  const bases = isOnBase ? [] : baseItemsOf(entry, entries);
   const weighed = withBaseWeight(entry, bases);
   const weapons = isCollective(entry) ? [] : bases.filter(({ type }) => type === 'weapon');
   return described(weighed, (description, locale) => {
@@ -243,7 +254,7 @@ export function withItemFacts(entries: readonly Entry[]): Entry[] {
       case 'tool':
         return headed(entry, (locale) => toolFacts(entry, locale));
       case 'item':
-        return headed(entry, (locale) => weightAndPrice(entry, locale));
+        return entry.data?.poisonType ? poison(entry) : headed(entry, (locale) => weightAndPrice(entry, locale));
       case 'magic-item':
         return magicItem(entry, entries, byId);
       default:

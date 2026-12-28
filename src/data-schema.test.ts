@@ -142,6 +142,31 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     entry('species', { valueRules: [{ kind: 'carrying-size', steps: 0 }] }),
     '/data/valueRules/0/steps',
   ],
+  [
+    'a bonus that is a text',
+    entry('magic-item', { valueRules: [{ kind: 'bonus', targets: ['armorClass'], amount: '1' }] }),
+    '/data/valueRules/0/amount',
+  ],
+  [
+    'an ability increase without a highest score',
+    entry('magic-item', { valueRules: [{ kind: 'ability-increase', ability: 'con', amount: 2 }] }),
+    '/data/valueRules/0',
+  ],
+  [
+    'a higher minimum of an item named by its slug',
+    entry('magic-item', { valueRules: [{ kind: 'raise-minimum', items: ['glass'], amount: 4, max: 30 }] }),
+    '/data/valueRules/0/items/0',
+  ],
+  [
+    'a rule for no weapon',
+    entry('magic-item', { valueRules: [{ kind: 'weapon', weapons: [], damage: 2 }] }),
+    '/data/valueRules/0/weapons',
+  ],
+  [
+    'an Unarmed Strike with dice that are a number',
+    entry('magic-item', { valueRules: [{ kind: 'unarmed', dice: 8, damageType: 'slashing' }] }),
+    '/data/valueRules/0/dice',
+  ],
   ['properties to show that are a list', entry('weapon', { display: { properties: ['light'] } }), '/data/display/properties'],
   ['a rarity to show that is not true', entry('magic-item', { display: { rarities: { rare: 1 } } }), '/data/display/rarities/rare'],
   ['a spell level above 9', entry('spell', { level: 10 }), '/data/level'],
@@ -388,7 +413,72 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ],
 ];
 
+const glassThreat = {
+  threats: [{ severity: 'deadly', minLevel: 1, maxLevel: 4 }],
+  trigger: { en: 'Glass breaks' },
+  duration: { en: 'Until it is swept up' },
+};
+const glassSpell = 'dnd-2024:spell:glass';
+
+invalid.push(
+  ['an unknown type of a poison', entry('item', { poisonType: 'glass' }), '/data/poisonType'],
+  ['a duration of a condition without a length', entry('item', { conditionDuration: { unit: 'hour' } }), '/data/conditionDuration'],
+  ['a trap without data', entry('trap'), ''],
+  ['a trap without a trigger', entry('trap', { threats: glassThreat.threats, duration: glassThreat.duration }), '/data'],
+  ['a trap without levels', entry('trap', { ...glassThreat, threats: [] }), '/data/threats'],
+  ['an unknown severity of a hazard', entry('hazard', { severity: ['glass'] }), '/data/severity/0'],
+  [
+    'damage at higher levels that is no dice',
+    entry('trap', { ...glassThreat, higherLevels: [{ minLevel: 5, maxLevel: 10, damage: [{ dice: 'x', damageType: 'cold' }] }] }),
+    '/data/higherLevels/0/damage/0/dice',
+  ],
+  ['an environmental effect of a temperature without a limit', entry('environmental-effect', { temperature: {} }), '/data/temperature'],
+  ['a contagion that no list of spells ends', entry('contagion', { endedBy: glassSpell }), '/data/endedBy'],
+  ['a curse whose duration has an unknown unit', entry('curse', { duration: { amount: 1, unit: 'glass' } }), '/data/duration/unit'],
+  ['a vehicle of an unknown kind', entry('vehicle', { kind: 'glass' }), '/data/kind'],
+  ['siege equipment without a normal range', entry('siege-equipment', { range: { long: 5 } }), '/data/range'],
+  ['a blessing with half a charge', entry('blessing', { charges: 0.5 }), '/data/charges'],
+  ['a charm with one spell instead of a list', entry('charm', { spells: glassSpell }), '/data/spells'],
+  ['a bastion facility above level 20', entry('bastion-facility', { level: 21 }), '/data/level'],
+);
+
 const valid: [name: string, entry: Entry][] = [
+  [
+    'a hazard with levels and its own area',
+    entry('hazard', {
+      severity: ['nuisance'],
+      levels: ['1-4'],
+      area: { shape: 'cube', size: 5 },
+      conditions: ['dnd-2024:rule:glass'],
+      conditionDuration: { dice: '1d4', unit: 'round' },
+    }),
+  ],
+  [
+    'siege equipment',
+    entry('siege-equipment', {
+      size: 'large',
+      ac: 5,
+      hp: 5,
+      immunities: ['glass'],
+      cost: glassPrice,
+      range: { normal: 5, long: 10 },
+      actions: [{ id: 'aim', text: { en: 'x' } }],
+    }),
+  ],
+  ['a blessing with a use that comes back', entry('blessing', { spells: [glassSpell], uses: [{ resource: 'glass', max: { kind: 'fixed', amount: 1 }, recharge: 'long-rest' }] })],
+  ['a charm with charges', entry('charm', { charges: 1, duration: { amount: 1, unit: 'day' }, spells: [glassSpell] })],
+  [
+    'a bastion facility',
+    entry('bastion-facility', {
+      level: 5,
+      kind: 'glass',
+      cost: glassPrice,
+      buildDays: 5,
+      squares: 5,
+      hirelings: 1,
+      activities: ['glazing'],
+    }),
+  ],
   ['a scaling of the attacks', rollData({ scaling: { kind: 'cantrip-attacks', levels: [5, 11, 17] } })],
   ['a spellcasting ability of a subclass', entry('subclass', { class: 'glass', spellcastingAbility: 'int' })],
   [

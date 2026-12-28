@@ -5,10 +5,13 @@ import { armorTexts, conditionText } from './armor-texts';
 import { backgroundTexts } from './background-texts';
 import { sizeOf } from './carrying-capacity';
 import { formatModifier } from './expressions';
+import { isItem } from './inventory';
+import { itemTexts } from './item-effects';
 import { openLanguageCount } from './languages';
 import { statblockTexts } from './statblock-texts';
 import type { CharacterSheet } from './stats';
 import { textsFor } from './tables';
+import { unhinderedBy } from './value-rules';
 import { masteryList } from './weapon-masteries';
 import { inactiveFeatures, speedPenalty, untrainedArmor } from './worn-armor';
 
@@ -25,11 +28,15 @@ function inEveryLanguage(text: (locale: string) => string): LocalizedText {
   return { en: text('en'), de: text('de') };
 }
 
-function armorHints({ entries, worn, values }: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
+function armorHints(
+  { entries, worn, values, valueRules }: CharacterSheet,
+  host: HostApiV1,
+): Record<string, LocalizedText> {
   const armor = untrainedArmor(worn);
   const shield = worn.shield && !worn.shield.isTrained ? worn.shield : undefined;
-  const tooHeavy = speedPenalty(worn, values.str!) > 0 ? worn.armor : undefined;
-  const inactive = inactiveFeatures(entries, worn);
+  const isSlowed = speedPenalty(worn, values.str!) > 0 && !unhinderedBy(valueRules);
+  const tooHeavy = isSlowed ? worn.armor : undefined;
+  const inactive = inactiveFeatures(entries, worn).filter(({ entry }) => !isItem(entry));
   const training = (locale: string) =>
     [
       armor && armorTexts(locale).armorTraining(host.localize(armor.entry.name, locale)),
@@ -71,6 +78,7 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
   const alignment = alignmentText(sheet.active.character);
   return {
     ...armorHints(sheet, host),
+    ...itemTexts(sheet, host),
     ...backgroundTexts(sheet, host),
     ...(alignment ? { alignment } : {}),
     ...(masteries ? { weaponMasteries: masteries } : {}),

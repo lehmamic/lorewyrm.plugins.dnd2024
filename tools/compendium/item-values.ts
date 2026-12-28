@@ -91,14 +91,19 @@ function withBonus(dice: string, bonus: number, locale: ItemLocale): string {
 
 export function damageText(weapon: Entry, locale: ItemLocale): string {
   const { dice, type, bonus } = damageOf(weapon);
-  return `${withBonus(dice, bonus, locale)} ${optionTexts(locale).damage[type]}`;
+  const { damage } = optionTexts(locale);
+  const extra = weapon.rolls!.flatMap((roll) => (roll.type === 'attack' ? roll.damage!.slice(1) : []));
+  return [
+    `${withBonus(dice, bonus, locale)} ${damage[type]}`,
+    ...extra.map((part) => `${diceText(part.dice, locale)} ${damage[part.damageType!]}`),
+  ].join(' + ');
 }
 
 export function propertiesText(weapon: Entry, locale: ItemLocale, byId: ReadonlyMap<string, Entry>): string {
   const { properties = [], versatileDice, range, ammunition, bonus = 0 } = itemData(weapon);
   const distance = range && optionTexts(locale).feet(`${range.normal}/${range.long}`);
   const details: Record<string, string | undefined> = {
-    ammunition: ammunition && `${distance}, ${byId.get(ammunition)!.name[locale]}`,
+    ammunition: ammunition ? `${distance}, ${byId.get(ammunition)!.name[locale]}` : distance,
     thrown: distance,
     versatile: versatileDice && withBonus(versatileDice, bonus, locale),
   };

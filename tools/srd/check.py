@@ -15,6 +15,7 @@ import book_check
 import exceptions
 import heads
 import texts
+import toolbox
 import weights
 from problem import LANGS, Problem
 from texts import text_of
@@ -23,7 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]
 LISTS = {'spells': 'spell', 'monsters': 'monster', 'magicItems': 'magic-item', 'rules': 'rule', 'classes': 'class',
          'features': 'feature', 'subclasses': 'subclass', 'backgrounds': 'background', 'species': 'species',
          'feats': 'feat', 'skills': 'skill', 'tools': 'tool', 'weapons': 'weapon', 'armor': 'armor', 'items': 'item',
-         'languages': 'language'}
+         'languages': 'language', 'poisons': 'poison', 'traps': 'trap', 'contagions': 'contagion', 'curses': 'curse',
+         'environmentalEffects': 'environmental-effect', 'vehicles': 'vehicle'}
 UNLISTED_TYPES = ('proficiency',)
 SPLIT_FEATS = {'Magic Initiate': ('cleric', 'druid', 'wizard')}
 ENTRY_ID = re.compile(r'^dnd-2024:[a-z0-9-]+:[a-z0-9-]+$')
@@ -88,11 +90,16 @@ def pdf_key(entry, lang, by_id):
     if split_feat(entry):
         name = name.rsplit(' (', 1)[0]
     owner = owner_of(entry, by_id, lang) if entry['type'] == 'feature' else None
-    return book.key(entry['type'], name, owner, entry.get('data', {}).get('level', 0))
+    return book.key(book.srd_kind(entry), name, owner, entry.get('data', {}).get('level', 0))
 
 
 def pdf_entry(entry, lang, books, by_id):
     return books[lang].entries.get(pdf_key(entry, lang, by_id))
+
+
+def heading_of(entry, lang, books):
+    found = pdf_entry(entry, lang, books, {})
+    return found and found.name
 
 
 def check_lists(entries, names):
@@ -118,7 +125,7 @@ def check_lists(entries, names):
                 expected[key] = f'{section}/{row}'
     feature_names = {key[3] for key in expected if key[0] == 'feature'}
     for entry in entries:
-        kind, name = entry['type'], text_of(entry, 'name', 'en')
+        kind, name = book.srd_kind(entry), text_of(entry, 'name', 'en')
         if kind in UNLISTED_TYPES or is_trait(entry):
             continue
         if is_shared_feature(entry):
@@ -225,7 +232,7 @@ def check_texts(entries, books):
     for entry in entries:
         if any(BROKEN_WORD.search(s) for s in strings(entry)):
             problems.append(Problem('text', entry['id'], None, 'has a soft or non-breaking hyphen (U+00AD, U+2011)'))
-        if entry['type'] not in book.SECTION_TYPES or is_shared_feature(entry) or is_trait(entry):
+        if book.srd_kind(entry) not in book.SECTION_TYPES or is_shared_feature(entry) or is_trait(entry):
             continue
         for lang in LANGS:
             text = text_of(entry, 'description', lang)
@@ -300,7 +307,7 @@ def check_names(entries, books):
     for entry in entries:
         if is_trait(entry):
             continue
-        kind = entry['type']
+        kind = book.srd_kind(entry)
         for lang in LANGS:
             name = text_of(entry, 'name', lang)
             if name is None:
@@ -497,6 +504,7 @@ def run(root):
                 + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
                 + check_spells(entries) + check_traits(entries) + texts.check(entries, book_check.own_texts(root, entries))
                 + weights.check_book(root, entries)
+                + toolbox.check(entries, weights.chapters_of(root), lambda entry, lang: heading_of(entry, lang, books))
                 + book_check.check(root, entries, {lang: path for lang, (path, _) in sources(root).items()}, tokens))
     rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     return entries, broken + exceptions.apply(problems, rules), len(rules)

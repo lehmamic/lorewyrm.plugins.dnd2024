@@ -12,7 +12,7 @@ import { abilityKeys, skills, textsFor, xpByChallengeRating } from './tables';
 import { fighter, testHost } from './test/characters';
 import { isBelow, isKnownBind, known, knownEntries } from './test/known';
 import { pack, packEntries } from './test/pack';
-import { valueRulesOf } from './value-rules';
+import { everyCheck, everySave, valueRulesOf } from './value-rules';
 import { options, validateStep } from './workflow';
 
 const host = testHost();
@@ -400,10 +400,11 @@ const onlyInContentPacks: Record<string, readonly string[]> = {
 describe('the entry types', () => {
   it('have a name for one entry and for several in both languages', () => {
     const inBoth = { en: expect.any(String), de: expect.any(String) };
-    const used = [...new Set(packEntries.map(({ type }) => type))].sort();
+    const onlyInContentPacks = ['bastion-facility', 'blessing', 'charm', 'hazard', 'siege-equipment'];
+    const used = [...new Set(packEntries.map(({ type }) => type)), ...onlyInContentPacks].sort();
     const named = [...pack.entryTypes!].sort((left, right) => (left.type < right.type ? -1 : 1));
 
-    expect(named).toEqual(used.map((type) => ({ type, name: inBoth, plural: inBoth })));
+    expect(named).toEqual(used.map((type) => expect.objectContaining({ type, name: inBoth, plural: inBoth })));
   });
 });
 
@@ -504,11 +505,16 @@ describe('the value rules of the SRD entries', () => {
   it('name values that a character has', () => {
     const named = rules.flatMap(({ rule }) => [
       ...(rule.kind === 'bonus' ? rule.targets : []),
-      ...(rule.kind === 'bonus' || rule.kind === 'spell-damage' ? [rule.amount.value] : []),
+      ...((rule.kind === 'bonus' || rule.kind === 'spell-damage') && typeof rule.amount !== 'number'
+        ? [rule.amount.value]
+        : []),
       ...(rule.kind === 'speed' ? rule.movements.map((movement) => `speed.${movement}`) : []),
     ]);
 
-    expect(named.filter((key) => !known.values.has(key))).toEqual([]);
+    const isKnownTarget = (key: string) =>
+      known.values.has(key) || [everySave, everyCheck, 'hitPoints.max'].includes(key);
+
+    expect(named.filter((key) => !isKnownTarget(key))).toEqual([]);
   });
 
   it('name choices and options of their entry', () => {

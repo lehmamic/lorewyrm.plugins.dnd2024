@@ -106,11 +106,11 @@ The plugin also knows some things by name:
 
 ### Bonuses, ranges, and reach
 
-`data.valueRules` of an entry holds what depends on another value of the character and always applies. An effect that applies only in play, such as after an activation, stays text. The rules count while the entry is in use: armor, weapons, and magic items have to be equipped. The plugin does not know any of these rules by the id of an entry, so an entry of a content pack works the same way.
+`data.valueRules` of an entry holds what depends on another value of the character and always applies. An effect that applies only in play, such as after an activation, stays text. The rules count while the entry is in use: armor, weapons, and magic items have to be equipped, and a magic item that requires attunement has to be attuned too, see [Magic items](#magic-items). The plugin does not know any of these rules by the id of an entry, so an entry of a content pack works the same way.
 
 | Kind | Fields | Effect |
 |---|---|---|
-| `bonus` | `targets`, `amount` | Adds the amount to each target, a derived value such as `skill.arcana` or `save.wis`, not an ability. Passive values follow their skill, so do not name both |
+| `bonus` | `targets`, `amount` | Adds the amount to each target, a derived value such as `skill.arcana` or `save.wis`, not an ability. Passive values follow their skill, so do not name both. `save.all` stands for every saving throw, and `check.all` for every ability check with the skills and Initiative. `spellAttack` and `spellSaveDc` count only for a character that casts spells, for every spellcasting ability |
 | `half-proficiency` | | Half the Proficiency Bonus, rounded down, on skills without proficiency. It counts once |
 | `advantage` | `targets` | Advantage that always applies on each target: `initiative`, `save.<ability>`, or `skill.<name>`, such as `skill.sleightOfHand`. The roll uses two dice and names the entry, and a disadvantage at the same time cancels it. On Perception, Investigation, and Insight it also adds 5 to the passive value |
 | `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
@@ -119,10 +119,15 @@ The plugin also knows some things by name:
 | `spell-range` | `spells`, `feet`, `minRangeFeet` | Adds the feet to the range of these spells. With `minRangeFeet`, only to spells whose range is at least this long. A spell without `rangeFeet`, such as a Touch or Self spell, never changes |
 | `carrying-size` | `steps` | The character counts as this many sizes larger for the carrying capacity, such as 1 for Powerful Build. Gargantuan is the largest size |
 | `reach` | `attacks`, `feet`, `during` | Adds the feet to the reach. `attacks` is `{ "by": "unarmed" }` for the Unarmed Strike, or `{ "by": "weapons", "properties" }` for the melee weapons with any of these properties, without `properties` for every melee weapon. With `during: "own-turn"`, the action shows both distances |
+| `ability-increase` | `ability`, `amount`, `max` | Adds the amount to the ability score, up to `max`. A score that is already higher stays. |
+| `raise-minimum` | `items`, `amount`, `max` | The score that one of these magic items sets, a grant with `mode: "min"` on an ability, is higher by the amount, up to `max`. |
+| `weapon` | `weapons`, `proficient`, `damage` | Attacks with these weapons, given by their ids, count as proficient with `proficient: true` and have the bonus `damage`. A magic weapon counts as its base |
+| `unarmed` | `attack`, `damage`, `dice`, `damageType` | The Unarmed Strike has these bonuses, dice, and damage type |
+| `unhindered` | | Armor does not reduce the Speed |
 
 `spells` can also be `{ "by": "ids", "ids" }` for the spells with one of these ids, or `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
 
-`amount` is `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. The plugin ignores a rule that it cannot read.
+`amount` of a `bonus` is a whole number, or as in `spell-damage` `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. The plugin ignores a rule that it cannot read.
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
@@ -335,6 +340,35 @@ General is the bind `notes`, the one text that characters already had, so it sta
 
 Notes change no value and are not printed.
 
+### Poisons, traps, and other types without a character
+
+These entries stand only in the compendium and the book. The plugin gives their types a name and a schema, so that the SRD and content packs write them the same way. A type in the second list has no entry in the SRD, but the plugin still sets its name and its fields for content packs.
+
+| Type | Entries | Fields of `data` |
+|---|---|---|
+| `item` with the tag `poison` | Poisons. The basic poison of the equipment chapter has the tag too, but stands with the gear, and the SRD names no `poisonType` for it | `cost`, `poisonType` (`contact`, `ingested`, `inhaled`, or `injury`), `conditions`, `conditionDuration` |
+| `trap` | Traps | `threats`, `trigger`, `duration`, `depth`, `area`, `projectiles`, `object`, `higherLevels`, `conditions`, `conditionDuration` |
+| `contagion` | Magical contagions | `creatureTypes`, `incubation`, `conditions`, `endedBy` |
+| `curse` | Curses that are no item | `duration`, `conditions`, `endedBy` |
+| `environmental-effect` | Environmental effects | `temperature`, `depth`, `altitude`, `saveInterval`, `difficultyIncrease`, `weightTolerance`, `conditions` |
+| `vehicle` | Ships. A vehicle that an animal draws is an `item`, because a character can own it by weight and price | `kind` (`land`, `water`, or `air`), `cost`, `speedMph`, `crew`, `passengers`, `cargoTons`, `ac`, `hp`, `damageThreshold` |
+
+| Type only in content packs | Fields of `data` |
+|---|---|
+| `hazard` | The same as a trap, all optional |
+| `siege-equipment` | `size`, `ac`, `hp`, `damageThreshold`, `immunities`, `cost`, `range`. How to load, aim, and fire it can be `actions` |
+| `blessing`, `charm` | `duration`, `charges`, `spells`. Uses that come back after a rest are `uses` |
+| `bastion-facility` | `level`, `kind`, `cost`, `squares`, `buildDays`, `hirelings`, `activities` |
+
+A magical environment effect or a disease that a content pack brings uses `environmental-effect` or `contagion`, and the hazards of the rules glossary stay entries of the type `rule`.
+
+- The saving throws, the damage, and the checks of an entry are its `rolls`, not fields of `data`. A roll has the values of the lowest levels. `higherLevels` has what replaces them, in steps of `minLevel` and `maxLevel`.
+- `threats` says for which levels a trap is a `nuisance` or `deadly`. The build derives `severity` and `levels` from it, by which the compendium filters. A content pack writes these two itself, such as `"severity": ["deadly"]` and `"levels": ["1-4"]`.
+- `trigger` and `duration` of a trap are texts in each language of the pack. The description also names them, because the app cannot read a text in several languages as a fact.
+- The German SRD says that the effects of Cackle Fever and Sewer Plague last 1d4 days. The English SRD says that they start 1d4 days after the infection. `incubation` and the summaries follow the English text.
+- A time span is `{ "amount", "unit" }` or `{ "dice", "unit" }`. Lengths are in feet, weights in pounds, and temperatures in degrees Fahrenheit.
+- `conditions` are references to rules, and `endedBy` and `spells` to spells.
+
 ### Relationships
 
 The compendium shows on an entry what it belongs to, and what belongs to it (API 1.39). `facets` in `pack.json` name the type that a field refers to, and `entryViews` list the relationships of a type. A reference is a slug or a whole id `<system>:<type>:<slug>`.
@@ -356,6 +390,14 @@ The compendium shows on an entry what it belongs to, and what belongs to it (API
 | `masteryRule` of a weapon | Mastery | Weapons | derived: `weapon-mastery-<mastery>` |
 | `ammunition` of a weapon | Ammunition | Weapons | maintained |
 | `base` of an item | Kind | Variants | maintained |
+| `poisonType` of an item | Poison type | | maintained |
+| `conditions` of an item, a trap, a hazard, an environmental effect, a contagion, a curse | Conditions | Poisons, Traps, Hazards, Environmental Effects, Magical Contagions, Curses | maintained |
+| `severity`, `levels` of a trap, a hazard | Severity, Levels | | derived from the `threats` of a trap. The SRD has no hazard of this type |
+| `creatureTypes` of a contagion | Creature types | | maintained |
+| `endedBy` of a contagion, a curse | Ended by | Ends magical contagions, Ends curses | maintained |
+| `spells` of a blessing, a charm | Spells | Blessings, Charms | none in the SRD |
+| `kind` of a vehicle | Kind | | maintained |
+| `level` of a bastion facility | Level | | none in the SRD |
 | `attunementClasses` of a magic item | Attunement by | Magic items | derived: the classes in `attunementBy` |
 | `base` of a magic item | Variant of | Variants | generated, see [Magic variants](#magic-variants) |
 | `baseWeapon`, `baseArmor`, `baseAmmunition` of a magic item | Weapon, Armor, Ammunition | Magic variants | generated |
@@ -370,6 +412,8 @@ The build also changes this in the SRD pack. The book keeps the maintained text.
 
 - A feature with `level` gets the tag `level-<n>`, by which the list of features is grouped.
 - The first line in italics of the description of a spell and of a feat is left out, because the relationships say the same.
+- The name in bold italics at the start of the description of a curse is left out, because it is the title of the entry.
+- A trap gets `severity` and `levels` from its `threats`.
 - The description of a class and a subclass gets a table of its features by level at the end, with a link to each. The features of the subclasses stand only at the subclass. The table lists feature entries only, so the levels at which a class gives a subclass or a feat are not in it.
 - A background gets `display.abilities`, the abilities of its `assign` choice as flags, which the compendium shows as Ability Scores.
 
@@ -392,7 +436,7 @@ Class features, species traits, and feats print their `summary` after the name. 
 
 When a list does not fit its block, the app uses empty space of the blocks above and below, then a smaller text, and only then shortens the short texts. So the blocks have the heights that a character of level 10 needs. At level 20, some classes with many features or feats get shortened texts, more often in German. So does a character of level 10 whose armor prints hints below the class features, such as a missing training. A part with a `height` in `pack.json` never gets more than that, so give it the room that its longest text needs.
 
-`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield. It needs Chrome or Chromium, or `CHROME_PATH` set to its program, and does not run in CI. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
+`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield, and with six of the magic items worn. What the magic items change stands below the proficiencies. It needs Chrome or Chromium, or `CHROME_PATH` set to its program, and does not run in CI. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
 
 The npm packages do not contain the print view of the app. The check follows the rules in the section "Print" of the README of `@lorewyrm/plugin-api`, with its own fonts, margins, and spacing. It shows whether the blocks have the right sizes, not how the app draws them. Print a character in the app to see that.
 
@@ -405,7 +449,7 @@ The lists of entries follow the tables and headings of the SRD. `entryViews.<typ
 | `weapon` | `simple` or `martial` with `melee` or `ranged` | Alphabetical |
 | `armor` | `light`, `medium`, `heavy`, `shield` | `data.baseArmorClass`, then `data.cost.amount` |
 | `tool` | `artisan-tools`, `other-tools`, `gaming-set`, `musical-instrument` | Alphabetical |
-| `item` | `gear`, `ammunition` | Alphabetical |
+| `item` | `gear`, `ammunition`, `tack`, `poison` | Alphabetical |
 | `spell` | `cantrip`, `level-1` to `level-9` | Alphabetical |
 | `feat` | `origin`, `general`, `fighting-style`, `epic-boon` | Alphabetical |
 | `language` | `standard`, `rare` | `data.tableOrder`, which only Common has, then alphabetical |
@@ -413,7 +457,7 @@ The lists of entries follow the tables and headings of the SRD. `entryViews.<typ
 
 An entry without the tags of a group stands at the end of the list. A weapon of a content pack needs both tags, `simple` or `martial` and `melee` or `ranged`: with only one it stands there and has no kind. `sort` compares `data.cost.amount` as a plain number, without the currency, so a content pack gives the price of armor in GP. Alphabetical means the names in the language of the user. Groups have one order in every language, that of the English SRD, also where the German tables order the groups by their German names.
 
-`entryTypes` in `pack.json` names every type, in the order of the chapters of the SRD, such as for the tabs of the shop. The shop and the loot keep an order of types of their own. No type has an `icon`, so the app shows its own.
+`entryTypes` in `pack.json` names every type, in the order of the chapters of the SRD, such as for the tabs of the shop. The shop and the loot keep an order of types of their own. The types of the [list above](#poisons-traps-and-other-types-without-a-character), which the app does not know, have an `icon`. The others have none, so the app shows its own.
 
 `src/book-order.test.ts` compares these views with the tables and headings of `srd/book/`.
 
@@ -422,7 +466,7 @@ An entry without the tags of a group stands at the end of the list. A weapon of 
 In the step `equipment` of `create` and `change-choices`, the player spends the money of the character on weapons, armor, tools, and gear. The hook `options` returns the shop, and `deriveStats` builds the purse with the same function, there also with the `currency` grants of items that only the inventory brings.
 
 - The budget is every `currency` grant of the character, such as the coins of the packages of class and background.
-- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without a price is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer the mounts, tack, vehicles, food, and services of the chapter: the SRD pack has no entries of these types for them.
+- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without a price is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer mounts, ships, food, and services: they are monsters, vehicles, or have no entry. It sells saddles, feed, and the vehicles that an animal draws. `src/shop.ts` names the sample poisons of the gameplay toolbox, which are not sold, because the SRD leaves it to the game master where a character gets them. A poison of a content pack is sold when it has a price.
 - A purchase is stored as an entry of the character with the role `purchased`, without its price. It joins the starting inventory, and gives no proficiency.
 - The starting inventory holds until the app stores the inventory, which it does on the first change on the sheet. The plugin never changes a stored one. A purchase or a return in `change-choices` then changes only the money, so items have to be added or removed on the sheet. The description of that step says so.
 - In the starting inventory, bought armor and shields are worn instead of those of a package. Armor that a character has with the role `equipped` stays worn. Bought weapons are equipped.
@@ -449,7 +493,7 @@ The kind comes from the tags:
 |---|---|
 | `armor` | `light`, `medium`, `heavy`, `shield` |
 | `weapon` | `simple` or `martial`, and `melee` or `ranged` |
-| `item` | `ammunition`, `gear` |
+| `item` | `gear`, `ammunition`, `tack`, `poison` |
 | `tool` | `artisan-tools`, `musical-instrument`, `gaming-set`, `other-tools` |
 | `magic-item` | `armor`, `potion`, `ring`, `rod`, `scroll`, `staff`, `wand`, `weapon`, `wondrous-item` |
 
@@ -478,6 +522,28 @@ A text, or an object without a key set to `true`, gives no lock.
 
 The build derives `display` and the fields of the [relationships](#relationships) of the SRD pack from the entries in `srd/entries/`, so they do not hold them. A content pack writes them into its entries, derived from the other fields.
 
+### Magic items
+
+A magic item changes values only while it works: it is equipped and, with `attunement: true` in its `data`, also attuned. Its effects are data of the item. The plugin does not know any magic item by its id, so an item of a content pack works the same way.
+
+| Effect | How the item gives it |
+|---|---|
+| An ability score of at least a number, such as "your Strength is 19" | A grant of the value of the ability, such as `str`, with `mode: "min"`. It does not lower a higher score |
+| A higher ability score with a limit | `ability-increase` in `data.valueRules` |
+| A bonus to Armor Class, saving throws, skills, spells, or the Proficiency Bonus | `bonus` in `data.valueRules`. Of the variants of one item, which have the same `base`, only the highest counts, because a character cannot attune to two copies of an item |
+| Advantage that always applies | `advantage` in `data.valueRules` |
+| A sense, a speed, a resistance, or an immunity | A grant of the value, as in [Senses, defenses, and proficiencies](#senses-defenses-and-proficiencies) |
+| Armor Class only without armor or shield, or a formula for it | `data.armorRules`. Of all formulas that are allowed, the best counts |
+| Armor or a shield that everyone is trained with | `data.trained: true` |
+
+An effect that needs an activation, a charge, or a certain situation stays text, and so does one whose kind the game master chooses.
+
+An item that is equipped but not attuned keeps what it has from `baseWeapon` or `baseArmor`, so it is still a weapon or armor. The plugin leaves out everything else.
+
+A character can attune to three items. A grant of the resource `attunement` with a higher `max` on an entry that is not an item raises this number, such as Use Magic Device of the Thief. An attuned item takes a place even when it is not equipped. Two copies of an item count once. When more items are attuned than there are places, the first ones in the inventory work. A number that the player set by hand for `attunement.max` counts instead.
+
+The sheet names the source of each change in the section "Magic Item Effects", from `texts.itemEffects`. A value that the player set by hand is not in it. The section "Inactive Item Effects" in the tab "Inventory", from `texts.inactiveItems`, names each equipped item whose calculated effects do not count, with the reason.
+
 ### The facts in the text of an item
 
 The page of an item shows the facts at the head of its `description`, and the popover the first four of them with the summary. The app does not read `entryViews` for the popover. So the build puts a paragraph of facts before the description of every item in the SRD pack, one `**Label:** value` per line. The entries in `srd/entries/` and the book do not have it.
@@ -486,7 +552,7 @@ The page of an item shows the facts at the head of its `description`, and the po
 |---|---|
 | `weapon` | Category, damage, properties with range, ammunition, and Versatile die, mastery, weight, price |
 | `armor` | Category, Armor Class, Strength, Stealth, weight, price |
-| `item` | Weight, price |
+| `item` | Weight, price. A poison also has its type, which replaces the line in italics |
 | `tool` | Ability, weight, price. They replace the first line of the SRD text |
 | `magic-item` | Type, rarity, attunement, and the weight if it is known. A [magic variant](#magic-variants) then has the facts of its base with the bonus, and the price. They replace the line in italics. The build stops when it cannot read that line, or when the line and `data.attunement` differ |
 
@@ -523,6 +589,20 @@ A variant holds all its data itself and names its base only for what the charact
 The rolls of a magic weapon have the bonus, and `data.weapon` in them is the id of the base. So proficiency and Martial Arts count as for the base, and so does a weapon mastery that was chosen for the base.
 
 Magic ammunition counts while it is equipped: the plugin adds the highest `bonus` to attack and damage of every equipped weapon whose `ammunition` is its base, on top of the bonus of the weapon, and marks the ammunition at the attack. The plugin does not count the pieces. An item of a content pack with these fields works the same way.
+
+The other magic items in `srd/entries/` hold their effects as described in [Magic items](#magic-items). What the build needs to complete them is in `data.magic`, which is not in the pack. `tools/compendium/magic-kinds.ts` reads it:
+
+| Field of `data.magic` | Meaning |
+|---|---|
+| `bonus` | The bonus to attack and damage of a weapon, or to the Armor Class of armor and shields |
+| `extraDamage` | Damage that every hit adds, as a list of `dice` and `damageType`. Without `damageType` it is that of the weapon |
+| `damageType`, `properties`, `range` | What differs from the base: another damage type, properties on top, another range |
+| `without` | Fields of the base that the item does not have, such as `stealthDisadvantage`. Without `ammunition`, magic ammunition adds nothing |
+| `proficientWith` | Ids of other weapons. Proficiency with one of them is enough |
+| `base` | The id of the base, when the `subtype` does not name it |
+| `kinds` | The kinds of an item, such as those of the Belt of Giant Strength, each with `slug`, `label`, `rarity`, `summary`, its own `grants` or `valueRules`, and optionally `name` |
+
+An item with one possible base stays one entry and gets the data of the base. For an item with several, such as "Weapon (Glaive, Greatsword, Longsword, or Scimitar)", the build writes a variant for each base, such as `dnd-2024:magic-item:vorpal-sword-longsword`, and for an item with `kinds` one for each kind, such as `dnd-2024:magic-item:belt-of-giant-strength-hill`. These variants are `unlisted`, name the collective entry in `base`, and carry its effects. The collective entry of an item with `kinds` has no effect, because it does not say which kind it is.
 
 ### Languages
 
@@ -672,8 +752,8 @@ Every entry has a `description` and a `summary` in English and German, and so ha
 
 | Text | Where it comes from |
 |---|---|
-| `description` of an entry with a section in the SRD | The SRD text, word for word. The book takes it from the entry with `{{entry <id>}}` or `{{text <id>}}`. The SRD pack leaves out the first line in italics of a spell and a feat, and adds a table to a class and a subclass, see [Relationships](#relationships) |
-| `description` of an entry that the SRD has only as a row of a table or a list, such as weapons, armor, skills, and languages | Written for this plugin. A paragraph without a label says in own words what the table says. A paragraph with a label in bold, such as `**Finesse.**`, quotes the rule of the SRD |
+| `description` of an entry with a section in the SRD | The SRD text, word for word. The book takes it from the entry with `{{entry <id>}}` or `{{text <id>}}`. The SRD pack leaves out the first line in italics of a spell and a feat and the name at the start of a curse, and adds a table to a class and a subclass, see [Relationships](#relationships) |
+| `description` of an entry that the SRD has only as a row of a table or a list, such as weapons, armor, ships, skills, and languages | Written for this plugin. A paragraph without a label says in own words what the table says. A paragraph with a label in bold, such as `**Finesse.**`, quotes the rule of the SRD |
 | `description` of an option | The part of the text of its entry that describes the option, or written for this plugin when the SRD has only one sentence or a table for all options |
 | `summary` | Written for this plugin. It is plain text in one line, with at most 300 characters |
 
@@ -687,9 +767,25 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 | `summary` | A summary is too long, has Markdown or a line break, has a number that the description and the `data` in that language do not have, or names other dice than in the other language |
 | `own` | A description is not a text of the book, or that of an option is not a part of the text of its entry. A text that is written for this plugin needs an exception with the reason, so a `{{text <id>}}` that is lost does not go unnoticed |
 | `book` | A sentence in a labelled paragraph of such a description is not in the book, or the label is not written like `**Label.**` or `**Label:**` |
-| `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives. The `weight`, `bundles`, or `varies` of an item differs from a place that names its weight: a table with a weight, also in the description of another entry, the line of a tool, or a sentence of its own description. Both languages are compared, one kilogram as two pounds. An item without such a place must have no weight |
+| `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives. The `weight`, `bundles`, or `varies` of an item differs from a place that names its weight: a table with a weight, also in the description of another entry, the line of a tool, or a sentence of its own description. Both languages are compared, one kilogram as two pounds. An item without such a place must have no weight. The `data` and the `rolls` of a poison, a trap, a contagion, a curse, and an environmental effect differ from the description, or those of a ship from its row in the table or its description: saving throws, checks, damage, conditions, and every other field, in both languages. The price of a poison is compared with its heading in the PDF. A new field that is not compared is reported |
 
 The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. Weights in sentences also need a known wording, see `WRITTEN` in `tools/srd/weights.py`. The check compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as how much Speed heavy armor costs. Compare these with the PDF yourself.
+
+### What the SRD has without an entry
+
+Every chapter of the SRD was read for content that is worth an entry. This stays only in the book:
+
+| Content of the SRD | Why it has no entry |
+|---|---|
+| Conditions, hazards, actions, and areas of effect of the rules glossary, weapon properties, and masteries | They are entries of the type `rule` |
+| Mounts | They are monsters, and the table of mounts links to them |
+| Barding | A rule for the price and the weight of any armor, not a thing of its own |
+| Stabling, lifestyle expenses, lodging, hirelings, and spellcasting services | Services with a price. Nobody carries them, and their table says everything about them |
+| Food and drink | The SRD gives them only a price, without a weight or a rule |
+| Trinkets, and the tables of character creation | Rows of a random table without rules |
+| Travel terrain, and the samples for fear and mental stress | Rows of a table that the paragraph around it explains. The samples are situations, not effects with a name of their own |
+| How to build a curse, a poison, a trap, or an encounter, and the rules of magic items | Guidance for the game master. The book has it, and the entries link to nothing in it |
+| Gifts and charms of a god or a being, siege equipment, and bastions | The SRD does not have them. Their types are there for content packs |
 
 ### Exceptions
 
@@ -746,8 +842,8 @@ Both languages have the same sections in the same order. Inside a section, each 
 
 The build makes the links, in the chapters and in the descriptions of the entries. `tools/compendium/book-links.ts` holds the rules:
 
-- An `entry:` link for spells and magic items in italics, monsters in bold, conditions, the names in spell lists and equipment tables, and the items in equipment lines. In German, a condition is linked only next to "Zustand" or in a list of conditions.
-- A `section:` link, or an `entry:` link to a rule, for a quoted title after "see" or "siehe".
+- An `entry:` link for spells and magic items in italics, monsters in bold, conditions, the names in spell lists, equipment tables, and the table of ships, and the items in equipment lines. In German, a condition is linked only next to "Zustand" or in a list of conditions.
+- A `section:` link, or an `entry:` link to a rule or an environmental effect, for a quoted title after "see" or "siehe".
 
 A link that you write by hand stays as it is. `srd/book/aliases.json` holds the exceptions per language:
 

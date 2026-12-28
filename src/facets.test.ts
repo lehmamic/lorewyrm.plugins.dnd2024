@@ -45,6 +45,8 @@ describe('the facets of the compendium', () => {
       'weapon.masteryRule',
       'weapon.ammunition',
       'item.base',
+      'item.poisonType',
+      'item.conditions',
       'magic-item.attunementClasses',
       'magic-item.base',
       'magic-item.baseWeapon',
@@ -55,6 +57,22 @@ describe('the facets of the compendium', () => {
       'proficiency.ability',
       'rule.category',
       'monster.cr',
+      'vehicle.kind',
+      'trap.severity',
+      'trap.levels',
+      'trap.conditions',
+      'hazard.severity',
+      'hazard.levels',
+      'hazard.conditions',
+      'environmental-effect.conditions',
+      'contagion.creatureTypes',
+      'contagion.conditions',
+      'contagion.endedBy',
+      'curse.conditions',
+      'curse.endedBy',
+      'blessing.spells',
+      'charm.spells',
+      'bastion-facility.level',
     ]);
   });
 
@@ -64,8 +82,19 @@ describe('the facets of the compendium', () => {
     ['feat', 'category'],
     ['feat', 'prerequisites'],
     ['rule', 'category'],
+    ['item', 'poisonType'],
+    ['trap', 'severity'],
+    ['contagion', 'creatureTypes'],
   ])('label exactly the values of the srd for %s.%s', (type, key) => {
     expect(valuesOf(type, key).sort()).toEqual(Object.keys(labelsOf(type, key)).sort());
+  });
+
+  it('label the levels of every trap', () => {
+    expect(Object.keys(labelsOf('trap', 'levels'))).toEqual(expect.arrayContaining(valuesOf('trap', 'levels')));
+  });
+
+  it('label the values of a hazard like those of a trap', () => {
+    for (const key of ['severity', 'levels']) expect(labelsOf('hazard', key)).toEqual(labelsOf('trap', key));
   });
 
   it.each(['skill', 'tool', 'proficiency'])('label the six abilities for the ability of a %s', (type) => {

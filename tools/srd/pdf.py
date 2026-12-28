@@ -15,7 +15,14 @@ SECTIONS = {
     'de': [('spell', 'Beschreibungen der Zauber'), ('rule', 'Regeldefinitionen'),
            ('magic-item', 'Magische Gegenstände A–Z'), ('monster', 'Monster von A–Z'), ('monster', 'Tiere')],
 }
-ENTRY_SIZE = {'spell': 12.0, 'rule': 12.0, 'magic-item': 12.0, 'monster': 14.8}
+# Headings inside a section, of any size, below which its entries stand until the next section.
+GROUPS = {
+    'en': {'Example Contagions': 'contagion', 'Environmental Effects': 'environmental-effect',
+           'Sample Poisons': 'poison', 'Example Traps': 'trap'},
+    'de': {'Beispiele für Krankheiten': 'contagion', 'Umgebungseffekte': 'environmental-effect',
+           'Beispielgifte': 'poison', 'Beispielfallen': 'trap'},
+}
+ENTRY_SIZE = {'contagion': 12.0, 'environmental-effect': 14.0, 'poison': 12.0, 'trap': 12.0, 'spell': 12.0, 'rule': 12.0, 'magic-item': 12.0, 'monster': 14.8}
 FOOTER_Y = 750
 # Where the text of the left and the right column starts on every page. A line that starts further right is indented.
 COLUMN_X = (63, 313)
@@ -210,6 +217,9 @@ def segment(lines, lang):
     kind, current, out = None, None, []
     lines, tables = take_wide_tables(lines)
     for line in lines:
+        if group := is_heading(line, line.size) and GROUPS[lang].get(squash(line.text)):
+            kind, current = group, None
+            continue
         if line.size >= 17.5 and line.font.startswith('GillSans-SemiBold'):
             hit = next((k for k, title in markers if squash(line.text) == title), None)
             if hit is not None or line.size >= 22.5:
@@ -217,6 +227,9 @@ def segment(lines, lang):
                 continue
             if kind == 'monster':
                 current = None
+                continue
+            if kind in GROUPS[lang].values():
+                kind, current = None, None
                 continue
         if kind is None:
             continue
