@@ -90,7 +90,9 @@ function groupedRows(body: readonly Row[]): [label: string, rows: Row[]][] {
 }
 
 const flagsAt = (entry: Entry, path: string) =>
-  Object.keys(path.split('.').reduce<any>((value, key) => value?.[key], entry.data) ?? {});
+  Object.keys(
+    path.split('.').reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], entry.data) ?? {},
+  );
 
 function flagLabels(entry: Entry, fact: string, locale: Locale): string[] {
   const { path, flags } = entryViews!.weapon!.facts!.find(({ id }) => id === fact) as EntryViewFact;
