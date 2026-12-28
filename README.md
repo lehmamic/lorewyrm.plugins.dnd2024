@@ -82,7 +82,7 @@ The schema does not check these things:
 
 - Fields that the plugin does not read have any value, so a misspelled field name passes. A property whose description starts with "Not read by the plugin" records a convention and is not checked.
 - The fields that the plugin API requires, and its id patterns. Use the schema of [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) for them.
-- References, such as whether `choice` in `choiceRules`, `linkedChoices`, or `valueRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists.
+- References, such as whether `choice` in `choiceRules`, `linkedChoices`, or `valueRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists. A reference to another entry can also name a missing entry or one of the wrong type.
 - The `data` of characters and of stat blocks that users write.
 
 The plugin also knows some things by name:
@@ -302,7 +302,7 @@ The compendium shows on an entry what it belongs to, and what belongs to it (API
 | Field of `data` | On the entry | On the entry that is named | In the SRD pack |
 |---|---|---|---|
 | `class` of a subclass | Class | Subclasses | maintained |
-| `alwaysPrepared` of a subclass | Always prepared spells | Always prepared by | derived: the spells that the subclass or a feature that it grants gives with `as: always-prepared`, also in options of choices |
+| `alwaysPrepared` of a subclass | Always prepared spells | Always prepared by | derived: the spells that the subclass or a feature that it grants gives with `as: always-prepared`, also in options of choices, so Circle of the Land lists the spells of every land |
 | `class` of a feature | Class | Features | maintained |
 | `subclass` of a feature | Subclass | Features | maintained |
 | `species` of a feature | Species | Traits | maintained |
@@ -328,7 +328,7 @@ The build also changes this in the SRD pack. The book keeps the maintained text.
 
 - A feature with `level` gets the tag `level-<n>`, by which the list of features is grouped.
 - The first line in italics of the description of a spell and of a feat is left out, because the relationships say the same.
-- The description of a class and a subclass gets a table of its features by level at the end, with a link to each. The features of the subclasses stand only at the subclass.
+- The description of a class and a subclass gets a table of its features by level at the end, with a link to each. The features of the subclasses stand only at the subclass. The table lists feature entries only, so the levels at which a class gives a subclass or a feat are not in it.
 - A background gets `display.abilities`, the abilities of its `assign` choice as flags, which the compendium shows as Ability Scores.
 
 A content pack gets none of this from the build. It writes the fields into its entries itself, and also:
@@ -340,7 +340,7 @@ A content pack gets none of this from the build. It writes the fields into its e
 - labels for keys of `prerequisites` of its own, in `facets` of its manifest
 - in the description of a background, the same labels in bold as the SRD, such as `**Skill Proficiencies:**`, so that the app does not show a line twice
 
-The schema requires `level`, `school` and `classes` of a spell, `class` of a subclass, `category` of a feat, and `feat` and `skills` of a background. A feature with a level needs a class, a subclass or a species, and a feature of a subclass needs `class` and `level`.
+The schema requires `level`, `school` and `classes` of a spell, `class` of a subclass, `category` of a feat, and `skills` of a background. A background also needs `feat`, unless the feat is chosen, and the schema cannot check that. A feature with a level needs a class, a subclass or a species, and a feature of a subclass needs `class`, so that the filter by class finds it. It has no level when it is an option to choose.
 
 ### The inventory
 

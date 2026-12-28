@@ -1172,7 +1172,7 @@
           "$ref": "#/$defs/Ability"
         }
       },
-      "dependentRequired": { "subclass": ["class", "level"] },
+      "dependentRequired": { "subclass": ["class"] },
       "if": { "required": ["level"] },
       "then": { "anyOf": [{ "required": ["class"] }, { "required": ["subclass"] }, { "required": ["species"] }] }
     },
@@ -1223,11 +1223,11 @@
       "description": "What the compendium shows about a background. The SRD pack derives it from the fixed grants. The plugin reads the grants.",
       "type": "object",
       "properties": {
-        "feat": { "$ref": "#/$defs/EntryRef" },
+        "feat": { "description": "Left out when the feat is chosen.", "$ref": "#/$defs/EntryRef" },
         "skills": { "$ref": "#/$defs/EntryRefs" },
         "tools": { "description": "Only the tools that are not chosen.", "$ref": "#/$defs/EntryRefs" }
       },
-      "required": ["feat", "skills"]
+      "required": ["skills"]
     },
     "ItemData": {
       "type": "object",

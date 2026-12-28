@@ -294,7 +294,6 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ['a background without its skills', entry('background', { feat: 'glass' }), '/data'],
   ['a feature with a level and no origin', entry('feature', { level: 3 }), '/data'],
   ['a feature of a subclass without its class', entry('feature', { subclass: 'glass', level: 3 }), '/data'],
-  ['a feature of a subclass without its level', entry('feature', { subclass: 'glass', class: 'glass' }), '/data'],
   ['a feature of level 21', entry('feature', { class: 'glass', level: 21 }), '/data/level'],
   ['an id of another type as reference', entry('item', { base: 'dnd-2024:item' }), '/data/base'],
   [
@@ -320,6 +319,8 @@ const valid: [name: string, entry: Entry][] = [
     'what a subclass and its feature belong to',
     entry('feature', { class: 'dnd-2024:class:glass', subclass: 'glass', level: 3 }),
   ],
+  ['an option of a subclass without a level', entry('feature', { subclass: 'glass', class: 'glass' })],
+  ['a background whose feat is chosen', entry('background', { skills: ['glass'] })],
   ['a background with its relationships', entry('background', { ...backgroundData, tools: [] })],
   ['a spell that no class has', entry('spell', spellData)],
   [
