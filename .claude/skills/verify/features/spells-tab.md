@@ -9,7 +9,7 @@ rules allow.
 - `spells-groups` puts every spell under its level, with the slots of that level and the pact slots of the Warlock.
 - `spells-row` gives each spell its facts, marks, origin words and rolls, with the own ability of a species or feat.
 - `spells-book` keeps the spellbook as a list of its own, by level.
-- `spells-pencils` offers one pencil per list at a rest, with its amounts, and refuses a wrong change.
+- `spells-pencils` offers one pencil per list at a rest, with its amounts, and refuses a wrong change. A list that changes only at a level-up says so.
 
 ## How to get to it (user POV)
 
@@ -19,7 +19,7 @@ rules allow.
 ## Driving it with verify.mjs
 
 Preconditions: launched. The step `spells` prints the values on top, the groups with their slots and rows, and the spellbook. The step `pencils` prints one
-line per list that has a pencil, with its picks and the rests after which it changes.
+line per list that can change, with its picks and the rests after which it changes, or `level-up`.
 
 - **A tiefling paladin of level 5.** Charisma 14 + 2 = 16 gives +3: attack +3 + 3 = 6, DC 8 + 6 = 14. The legacy casts with Intelligence 12: Fire Bolt has
   +1 + 3 = 4 and Hellish Rebuke DC 12. Slots 4 and 2. A paladin replaces one spell after a Long Rest.
@@ -85,7 +85,8 @@ locale en
 ```
 
 - **A warlock of level 11.** Charisma 15 + 2 + 2 = 19 gives +4: attack +4 + 4 = 8, DC 16. Three pact slots of level 5, back after either rest. Eldritch
-  Blast has three beams of 1d10. Magic Initiate casts with Wisdom 11. Only the Book of Shadows has a pencil.
+  Blast has three beams of 1d10. Magic Initiate casts with Wisdom 11. Only the Book of Shadows changes after a
+  rest, the other lists change by one spell at a level-up.
 
 ```steps
 create 11
@@ -146,7 +147,10 @@ answer "### Level 5 | Pact Magic Slots 3/3 (short-rest)" /### Level 6\n- Circle 
 answer /Eldritch Blast \(3 attacks\): 1d20\+8, 1d10 force/ /Sacred Flame: DC 12 DEX[^\n]*3d8 radiant/ /- Detect Magic \|[^\n]*Ritual/
 pencils
 answer /Cantrips [^\n]*under Pact of the Tome: Guidance, Light, Message \[short-rest, long-rest\]/ /Detect Magic, Identify \[short-rest, long-rest\]/
-lacks "Prepared Spells" "Circle of Death" "Sacred Flame"
+answer "(warlock-cantrips) under Pact Magic: Eldritch Blast, Prestidigitation, Chill Touch, Mage Hand [level-up 1 new]"
+answer /Prepared Spells \(warlock-prepared-spells\)[^\n]*\[level-up 1 new\]/ "under Mystic Arcanum: Circle of Death [level-up 1 new]" "under Magic Initiate (Cleric): Sacred Flame, Spare the Dying [level-up 1 new]"
+lacks /(Prepared Spells|Circle of Death|Sacred Flame)[^\n]*-rest/
+refuses-change "feature:warlock-mystic-arcanum#arcanum-6" "Eyebite"
 shot warlock spells
 ```
 
@@ -211,7 +215,8 @@ lacks "- Feather Fall |"
 pencils
 answer "(wizard-cantrips) under Spellcasting: Fire Bolt, Light, Mage Hand, Message [long-rest 1 new]"
 answer /\(wizard-prepared-spells\) under [^\n]*\[short-rest 1 new, long-rest\]/ /Ray of Frost \[long-rest 1 new\]/
-lacks "wizard-spellbook" "Sacred Flame" "Bless"
+answer "under Magic Initiate (Cleric): Sacred Flame, Guidance [level-up 1 new]" "under Magic Initiate (Cleric): Bless [level-up 1 new]"
+lacks "wizard-spellbook" /(Sacred Flame|Bless)[^\n]*-rest/
 change "class:wizard#prepared-spells-2" "Feather Fall"
 refuses-change "class:wizard#prepared-spells-3" "Magic Missile"
 refuses-change "class:wizard#prepared-spells-3" "Haste"

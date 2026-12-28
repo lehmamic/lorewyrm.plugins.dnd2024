@@ -66,7 +66,7 @@ choose "background:soldier#equipment" "50 GP"
 finish
 ```
 
-- **Level up to 3.** At level 2 only prepared spells are chosen, so no cantrip is known there. Ray of Sickness is known from level 3.
+- **Level up to 3.** The new prepared spells know only the picks of level 1. The cantrips of level 1 are offered again for a swap, with Poison Spray still locked. Ray of Sickness is known from level 3.
 
 ```steps
 level-up
@@ -76,7 +76,11 @@ goto features
 choose "Metamagic" "Careful Spell" "Distant Spell"
 goto spells
 answer "known: Magic Missile (Class Sorcerer)" "known: Shield (Class Sorcerer)"
-lacks "known: Fire Bolt" "known: Poison Spray" "known: Ray of Sickness"
+lacks "known: Fire Bolt" "known: Ray of Sickness"
+answer "Cantrips (earlier pick, level 1)" "Prepared Spells (earlier pick, level 1)" "you can replace one pick with a new one"
+knows "class:sorcerer#prepared-spells-2" "Magic Missile (Class Sorcerer)" "Shield (Class Sorcerer)"
+knows "class:sorcerer#cantrips-1" "Poison Spray (Species Tiefling)"
+locked "class:sorcerer#cantrips-1" "Poison Spray" "You already have this spell: Species Tiefling."
 choose "Prepared Spells" "Sleep" "Burning Hands"
 clean
 finish
@@ -88,7 +92,9 @@ gains "Ray of Sickness"
 choose "Sorcerer Subclass" "Draconic Sorcery"
 goto spells
 answer "known: Ray of Sickness (Species Tiefling)" "known: Chromatic Orb (Subclass Draconic Sorcery)" "known: Sleep (Class Sorcerer)"
-lacks "known: Hold Person" "known: Poison Spray"
+lacks "known: Hold Person"
+knows "class:sorcerer#cantrips-1" "Poison Spray (Species Tiefling)"
+locked "class:sorcerer#cantrips-1" "Poison Spray" "You already have this spell: Species Tiefling."
 choose "Prepared Spells" "Misty Step" "Scorching Ray"
 clean
 finish

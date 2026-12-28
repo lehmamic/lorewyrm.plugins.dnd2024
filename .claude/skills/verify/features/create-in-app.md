@@ -123,7 +123,9 @@ choose "background:acolyte#equipment" "50 GP"
 goto spells
 choose "class:warlock#cantrips-1" "Eldritch Blast" "Prestidigitation"
 choose "Prepared Spells" "Hex" "Charm Person"
-withholds "feature:warlock-pact-of-the-tome#tome-cantrips" "Eldritch Blast" "Prestidigitation"
+locked "feature:warlock-pact-of-the-tome#tome-cantrips" "Eldritch Blast" "You already know this cantrip."
+locked "feature:warlock-pact-of-the-tome#tome-cantrips" "Prestidigitation" "You already know this cantrip."
+refuses "feature:warlock-pact-of-the-tome#tome-cantrips" "Eldritch Blast"
 choose "feature:warlock-pact-of-the-tome#tome-cantrips" "Guidance" "Mage Hand" "Druidcraft"
 choose "Rituals" "Detect Magic" "Find Familiar"
 clean
