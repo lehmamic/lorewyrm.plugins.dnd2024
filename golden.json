@@ -22329,5 +22329,353 @@
         }
       }
     }
+  },
+  {
+    "name": "sells equipment for the money of both packages in the equipment step",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "equipment",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        "choices": {
+          "dnd-2024:class:fighter#equipment": {
+            "options": [
+              "a"
+            ]
+          },
+          "dnd-2024:background:soldier#equipment": {
+            "options": [
+              "b"
+            ]
+          }
+        },
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          },
+          {
+            "id": "dnd-2024:background:soldier"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "dnd-2024:class:fighter#equipment",
+          "choice": {
+            "id": "equipment",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Equipment",
+              "de": "Ausrüstung"
+            },
+            "options": [
+              {
+                "id": "a",
+                "label": {
+                  "en": "Package A",
+                  "de": "Paket A"
+                },
+                "description": {
+                  "en": "Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer’s Pack, and 4 GP.",
+                  "de": "Kettenpanzer, Zweihandschwert, Flegel, acht Wurfspeere, Gewölbeforscherausrüstung und 4 GM."
+                },
+                "summary": {
+                  "en": "Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer’s Pack, and 4 GP.",
+                  "de": "Kettenpanzer, Zweihandschwert, Flegel, acht Wurfspeere, Gewölbeforscherausrüstung und 4 GM."
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:armor:chain-mail"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:greatsword"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:flail"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:javelin",
+                    "quantity": 8
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:dungeoneers-pack"
+                  },
+                  {
+                    "type": "currency",
+                    "currency": "gp",
+                    "amount": 4
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "label": {
+                  "en": "Package B",
+                  "de": "Paket B"
+                },
+                "description": {
+                  "en": "Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer’s Pack, and 11 GP.",
+                  "de": "Beschlagene Lederrüstung, Krummsäbel, Kurzschwert, Langbogen, 20 Pfeile, Köcher, Gewölbeforscherausrüstung und 11 GM."
+                },
+                "summary": {
+                  "en": "Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer’s Pack, and 11 GP.",
+                  "de": "Beschlagene Lederrüstung, Krummsäbel, Kurzschwert, Langbogen, 20 Pfeile, Köcher, Gewölbeforscherausrüstung und 11 GM."
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:armor:studded-leather"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:scimitar"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:shortsword"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:longbow"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:arrow",
+                    "quantity": 20
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:quiver"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:dungeoneers-pack"
+                  },
+                  {
+                    "type": "currency",
+                    "currency": "gp",
+                    "amount": 11
+                  }
+                ]
+              },
+              {
+                "id": "c",
+                "label": {
+                  "en": "155 GP",
+                  "de": "155 GM"
+                },
+                "description": {
+                  "en": "You take 155 GP instead of equipment.",
+                  "de": "Du nimmst 155 GM statt Ausrüstung."
+                },
+                "summary": {
+                  "en": "You take 155 GP instead of equipment.",
+                  "de": "Du nimmst 155 GM statt Ausrüstung."
+                },
+                "grants": [
+                  {
+                    "type": "currency",
+                    "currency": "gp",
+                    "amount": 155
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "dnd-2024:background:soldier#equipment",
+          "choice": {
+            "id": "equipment",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Equipment",
+              "de": "Ausrüstung"
+            },
+            "options": [
+              {
+                "id": "a",
+                "label": {
+                  "en": "Package A",
+                  "de": "Paket A"
+                },
+                "description": {
+                  "en": "Spear, Shortbow, 20 Arrows, Gaming Set (the one of your tool proficiency), Healer’s Kit, Quiver, Traveler’s Clothes, 14 GP.",
+                  "de": "Speer, Kurzbogen, 20 Pfeile, Spielset (das deiner Werkzeugübung), Heilerausrüstung, Köcher, Reisekleidung und 14 GM."
+                },
+                "summary": {
+                  "en": "Spear, Shortbow, 20 Arrows, Gaming Set (as for your tool proficiency), Healer’s Kit, Quiver, Traveler’s Clothes, and 14 GP.",
+                  "de": "Speer, Kurzbogen, 20 Pfeile, Spielset (wie bei deiner Werkzeugübung), Heilerausrüstung, Köcher, Reisekleidung und 14 GM."
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:spear"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:shortbow"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:arrow",
+                    "quantity": 20
+                  },
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "equipment-tool",
+                      "type": "pick",
+                      "count": 1,
+                      "label": {
+                        "en": "Gaming Set",
+                        "de": "Spielset"
+                      },
+                      "from": {
+                        "types": [
+                          "tool"
+                        ],
+                        "tags": [
+                          "gaming-set"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:healers-kit"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:quiver"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:clothes-travelers"
+                  },
+                  {
+                    "type": "currency",
+                    "currency": "gp",
+                    "amount": 14
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "label": {
+                  "en": "50 GP",
+                  "de": "50 GM"
+                },
+                "description": {
+                  "en": "You take 50 GP instead of equipment.",
+                  "de": "Du nimmst 50 GM statt Ausrüstung."
+                },
+                "summary": {
+                  "en": "You take 50 GP instead of equipment.",
+                  "de": "Du nimmst 50 GM statt Ausrüstung."
+                },
+                "grants": [
+                  {
+                    "type": "currency",
+                    "currency": "gp",
+                    "amount": 50
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "entries": [],
+      "shop": {
+        "entries": {
+          "types": [
+            "weapon",
+            "armor",
+            "tool",
+            "item"
+          ]
+        },
+        "price": "cost",
+        "bundles": {
+          "path": "bundles",
+          "count": "count",
+          "price": "cost",
+          "label": "for"
+        },
+        "currencies": [
+          {
+            "key": "cp",
+            "label": {
+              "en": "CP",
+              "de": "KM"
+            },
+            "value": 1
+          },
+          {
+            "key": "sp",
+            "label": {
+              "en": "SP",
+              "de": "SM"
+            },
+            "value": 10
+          },
+          {
+            "key": "ep",
+            "label": {
+              "en": "EP",
+              "de": "EM"
+            },
+            "value": 50
+          },
+          {
+            "key": "gp",
+            "label": {
+              "en": "GP",
+              "de": "GM"
+            },
+            "value": 100
+          },
+          {
+            "key": "pp",
+            "label": {
+              "en": "PP",
+              "de": "PM"
+            },
+            "value": 1000
+          }
+        ],
+        "budget": [
+          {
+            "currency": "gp",
+            "amount": 4
+          },
+          {
+            "currency": "gp",
+            "amount": 50
+          }
+        ]
+      }
+    }
   }
 ]
