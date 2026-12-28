@@ -1176,7 +1176,11 @@
                   "type": "object",
                   "properties": {
                     "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
-                    "label": { "$ref": "#/$defs/MonsterChoiceText" }
+                    "label": { "$ref": "#/$defs/MonsterChoiceText" },
+                    "description": {
+                      "$ref": "#/$defs/MonsterChoiceText",
+                      "description": "What the option changes, in one or two short sentences."
+                    }
                   },
                   "required": ["id", "label"],
                   "additionalProperties": false

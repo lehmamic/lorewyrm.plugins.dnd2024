@@ -73,8 +73,16 @@ describe('statblockChoices', () => {
       label: both('Size', 'Größe'),
       count: 1,
       options: [
-        { id: 'medium', label: both('Medium', 'Mittelgroß') },
-        { id: 'small', label: both('Small', 'Klein') },
+        {
+          id: 'medium',
+          label: both('Medium', 'Mittelgroß'),
+          description: both('Controls a space of 5 by 5 feet.', 'Kontrolliert einen Bereich von 1,5 m x 1,5 m.'),
+        },
+        {
+          id: 'small',
+          label: both('Small', 'Klein'),
+          description: both('Controls a space of 5 by 5 feet.', 'Kontrolliert einen Bereich von 1,5 m x 1,5 m.'),
+        },
       ],
     });
     expect(training).toMatchObject({
@@ -177,13 +185,28 @@ describe('statblockChoices', () => {
   });
 
   it('keeps the readable choices and options, each id once', () => {
-    const options = [...mood.options, { id: 'calm', label: both('Again', 'Nochmal') }, { id: 'odd' }];
+    const options = [
+      ...mood.options,
+      { id: 'calm', label: both('Again', 'Nochmal') },
+      { id: 'odd' },
+      { id: 'dull', label: both('Dull', 'Matt'), description: both('Nothing glows.', 'Nichts leuchtet.') },
+      { id: 'dim', label: both('Dim', 'Trüb'), description: 'No text' },
+    ];
     const request = invented('', { size: ['Small', 'Large', 'glass'], choices: [null, { ...mood, options }, mood] });
 
     expect(choicesOf(request)).toMatchObject([
       { id: 'size', options: [{ id: 'small' }, { id: 'large' }] },
-      { id: 'mood', options: [{ id: 'calm', label: { en: 'Calm' } }, { id: 'wild' }] },
+      {
+        id: 'mood',
+        options: [
+          { id: 'calm', label: { en: 'Calm' } },
+          { id: 'wild' },
+          { id: 'dull', description: both('Nothing glows.', 'Nichts leuchtet.') },
+          { id: 'dim' },
+        ],
+      },
     ]);
+    expect(choicesOf(request)[1]!.options.at(-1)).not.toHaveProperty('description');
   });
 
   it.each([['medium'], [['medium']], [['medium', 'Medium']], [undefined]])('asks for no size with %j', (size) => {

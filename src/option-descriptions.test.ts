@@ -8,6 +8,7 @@ import {
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
+import { statblockChoices } from './statblock-choices';
 import { createAutoPlayer } from './test/auto-player';
 import { testHost } from './test/characters';
 import { pack, packEntries } from './test/pack';
@@ -85,6 +86,22 @@ describe('every option of a choice', () => {
     }
 
     expect([...found]).toEqual([]);
+  });
+
+  it('of a stat block is explained in both languages', () => {
+    const sizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
+    const requests = [
+      ...ofType(packEntries, 'monster').map(({ id, name, data }) => ({ id, name: name.en!, data })),
+      { id: 'every size', name: 'Blob', data: { size: sizes } },
+    ];
+    const offered = requests.flatMap(({ id, ...request }) =>
+      statblockChoices(request, host).flatMap((choice) =>
+        choice.options.map((option) => ({ place: `${id} ${choice.id} ${option.id}`, option })),
+      ),
+    );
+
+    expect(offered.length).toBeGreaterThan(sizes.length);
+    expect(offered.filter(({ option }) => !isComplete(option.description)).map(({ place }) => place)).toEqual([]);
   });
 
   it('names the ability and an example use of every skill', () => {

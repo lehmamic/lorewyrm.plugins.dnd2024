@@ -8678,6 +8678,10 @@
             "label": {
               "en": "Medium",
               "de": "Mittelgroß"
+            },
+            "description": {
+              "en": "Controls a space of 5 by 5 feet.",
+              "de": "Kontrolliert einen Bereich von 1,5 m x 1,5 m."
             }
           },
           {
@@ -8685,6 +8689,10 @@
             "label": {
               "en": "Small",
               "de": "Klein"
+            },
+            "description": {
+              "en": "Controls a space of 5 by 5 feet.",
+              "de": "Kontrolliert einen Bereich von 1,5 m x 1,5 m."
             }
           }
         ]

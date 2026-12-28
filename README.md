@@ -152,7 +152,7 @@ Some stat blocks leave a decision to the game master, such as a skill or a langu
 |---|---|---|---|
 | `languages` | `count` | The languages of the SRD that `data.languages` does not name | The names replace "plus one other language" to "plus five other languages" in the text, in German "und eine weitere Sprache" to "und fünf weitere Sprachen". What is not picked yet stays open in the text |
 | `skill` | `label`, `advantage`, `replaces` | The skills that `data.skills` does not have | The skill gets the ability modifier plus the Proficiency Bonus of the challenge rating. Perception also raises Passive Perception by the Proficiency Bonus, and by 5 more with `advantage: true` |
-| `text` | `label`, `options`, `replaces` | `options`, each with `id` and `label` | Only the text changes |
+| `text` | `label`, `options`, `replaces` | `options`, each with `id`, `label`, and an optional `description` that says in one or two short sentences what the option changes | Only the text changes |
 
 ```json
 {
@@ -160,8 +160,8 @@ Some stat blocks leave a decision to the game master, such as a skill or a langu
   "kind": "text",
   "label": { "en": "Lamp Color", "de": "Lampenfarbe" },
   "options": [
-    { "id": "blue", "label": { "en": "Blue", "de": "Blau" } },
-    { "id": "green", "label": { "en": "Green", "de": "Grün" } }
+    { "id": "blue", "label": { "en": "Blue", "de": "Blau" }, "description": { "en": "The lamp glows blue.", "de": "Die Lampe leuchtet blau." } },
+    { "id": "green", "label": { "en": "Green", "de": "Grün" }, "description": { "en": "The lamp glows green.", "de": "Die Lampe leuchtet grün." } }
   ],
   "replaces": [
     { "text": { "en": "a color of the GM’s choice", "de": "einer Farbe nach Wahl des SL" }, "with": { "en": "{option}", "de": "{option}" } }
