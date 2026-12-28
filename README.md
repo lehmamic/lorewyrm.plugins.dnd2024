@@ -227,9 +227,9 @@ An entry can also allow a change of a list that another entry offers, such as a 
 
 ### Picks that change at a level-up
 
-A level-up offers a choice from before again when its rule has `"change": "level"`, or `"new-picks"` at a level that brings a new choice of the same list or entry. It stands under its own key, with the current picks, and its label says that it is an earlier pick. The number of new picks is counted over the choices of a list, else of a feature or feat, else of the choice alone. `options` locks the other options with limits, and `validateStep` reports `too-many-changes`. A list replaces its picks from where its newest choice picks, such as the Magical Secrets of a Bard. A choice that needs a role is also offered again when the pick that gave the role is replaced.
+A level-up offers a choice from before again when its rule has `"change": "level"`, or `"new-picks"` at a level that brings a new choice of the same list or entry. It stands under its own key, with the current picks, and its label says that it is an earlier pick. The number of new picks is counted over the choices of a list, else of a feature or feat. The spell choices of a class or subclass without a list count together when they have the same `grantAs`, so a level allows one swap of the prepared spells and one of the cantrips. Any other choice of a class or subclass counts alone. `options` locks the other options with limits, and `validateStep` reports `too-many-changes`. A list replaces its picks from where its newest choice picks, such as the Magical Secrets of a Bard. A choice that needs a role is also offered again when the pick that gave the role is replaced.
 
-This needs `kept` in the request. The picks in it are never refused for a rule, so a finished character stays valid.
+This needs `kept` in the request. The picks in it are never refused for a rule, so a finished character stays valid. A selection in `kept` whose entry the character did not have before the level does not count: the choice is offered as a new one.
 
 ### Rules that lock options
 
@@ -243,9 +243,9 @@ This needs `kept` in the request. The picks in it are never refused for a rule, 
 | `maxSpellLevel` | its level is higher than the character can cast |
 | `byLevel` | a creature has a higher Challenge Rating or a Fly Speed than the level allows |
 
-A locked option is shown with the reason. `migrate` notes the picks of a stored character that a rule refuses in `data.keptPicks`, and they stay valid. The build fails on a rule that `schema/data.schema.json` does not name.
+A locked option is shown with the reason. `migrate` notes the picks of a stored character that a rule refuses in `data.keptPicks`, and they stay valid. When the request has `kept`, only the picks in `kept` do, so a pick that the player replaced does not come back. The build fails on a rule that `schema/data.schema.json` does not name.
 
-The host can only get an entry by its id, so the SRD ids that a rule can lock are in the generated `src/candidates.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/candidates -u`. An entry of a content pack is in no table: `validateStep` refuses one that does not fit, but `options` shows it as locked only once it is picked.
+The host can only get an entry by its id, so the SRD ids that a rule can lock are in the generated `src/candidates.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/candidates -u`. An entry of a content pack is in no table: `validateStep` refuses one that does not fit, but `options` shows it as locked only once it is picked. An entry of a content pack that replaces an SRD entry keeps the facts of the SRD in `options` until it is picked, because the plugin cannot know which entries a pack replaces without reading each one. Once it is picked, `options` and `validateStep` both use the entry of the pack.
 
 ### Lists
 

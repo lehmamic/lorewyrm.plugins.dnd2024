@@ -284,7 +284,7 @@
           "enum": ["level", "long-rest", "short-rest", "turn", "new-picks"]
         },
         "changeCount": {
-          "description": "The most new picks per rest or level, counted for all choices of the same list together. Without a list, the choices of the same entry count together, except those of a class or subclass. Without changeCount, a rest allows all picks and a level one.",
+          "description": "The most new picks per rest or level, counted for all choices of the same list together. Without a list, the choices of the same entry count together. Of a class or subclass, only the spell choices with the same grantAs count together, and only at a level. Without changeCount, a rest allows all picks and a level one.",
           "type": "integer",
           "minimum": 1
         },
