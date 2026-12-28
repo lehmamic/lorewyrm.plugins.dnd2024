@@ -394,7 +394,6 @@ function createDriver(plugin, folder, state, unpictured) {
     return owner.includes(':') ? owner : (choice.feature ?? owner);
   }
 
-  // Why: the app shows the choices of one list as one field, headed with each of their labels.
   const fieldOf = (open, choices = optionsOf(openStep().id).choices ?? []) =>
     joinedLists(choices).find((members) => members.some(({ key }) => key === open.key)) ?? [open];
 

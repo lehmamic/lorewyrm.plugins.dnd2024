@@ -370,7 +370,6 @@ export function withFeatChoices(
   return states.length > 0 ? { ...options, states: { ...options.states, ...Object.fromEntries(states) } } : options;
 }
 
-// Why: a skill or tool that the character already has is no option, so the choice names it and where it comes from.
 export function withProficiencies(
   options: StepOptions,
   active: ActiveCharacter,

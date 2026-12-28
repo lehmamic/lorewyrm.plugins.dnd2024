@@ -81,6 +81,7 @@ const messages = {
 type RequiredType = 'class' | 'background' | 'species';
 
 const alignmentStep = 'details';
+const offeredAlignment: StepChoice = { key: alignmentKey, choice: alignmentChoice };
 
 const requiredTypes: readonly string[] = ['class', 'background', 'species'] satisfies RequiredType[];
 
@@ -111,7 +112,7 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
     return levelUpOptions(request, stepCharacter(character, host), host);
   }
   if (step === alignmentStep) {
-    return { choices: [{ key: alignmentKey, choice: alignmentChoice }] };
+    return { choices: [offeredAlignment] };
   }
   if (!isChoiceStep(step)) {
     return {};
@@ -187,8 +188,7 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
     return levelUpIssues(request, stepCharacter(character, host), host);
   }
   if (step === alignmentStep) {
-    const offered = [{ key: alignmentKey, choice: alignmentChoice }];
-    return toStepIssues(alignmentIssues(character, request.kept?.choices), offered, host);
+    return toStepIssues(alignmentIssues(character, request.kept?.choices), [offeredAlignment], host);
   }
   if (!isChoiceStep(step)) {
     return [];

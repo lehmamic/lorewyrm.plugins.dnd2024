@@ -687,7 +687,7 @@ describe('the locks of finished characters', () => {
       }) as StepOptions;
       for (const offered of choices) {
         const { key } = offered;
-        // Why: the server refuses a locked language by the limit itself, not through validateStep.
+        // Why: the host checks the limits of a language itself, so the validateStep of the plugin does not report them.
         if (offered.choice.type === 'pick' && offered.choice.from?.types?.join() === 'language') {
           continue;
         }

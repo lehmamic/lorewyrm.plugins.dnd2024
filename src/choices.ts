@@ -596,7 +596,6 @@ function locked(
     };
   }
   const { exceptIds, ...whole } = filter;
-  // Why: without a rule of the choice the locks depend on the candidates only, so equal filters share them.
   const place = JSON.stringify(
     locksOptions(rules) ? [owner.id, listOf(choice) ?? key, whole, lockValues(rules)] : [whole],
   );
@@ -942,7 +941,6 @@ function pickIssues(
 }
 
 // Why: these rules held before a finished character was stored, so they hold without its kept picks too.
-// Why: prerequisites are checked for every pick and have an issue of their own, so their locks refuse nothing here.
 const rulesOfEveryCharacter: readonly LockRule[] = ['requiresRole', 'requiresRoll', 'minRangeFeet', 'prerequisites'];
 
 export type Kept = NonNullable<StepRequest['kept']>['choices'];
@@ -964,6 +962,7 @@ function refusedByRules(
   const spared = new Set(sparedPicks(character, kept, key).filter((id) => !earlier?.lost.has(id)));
   return new Set(
     locks
+      // Why: pickIssues reports an unmet prerequisite as an issue of its own.
       .filter(({ rule }) => rule !== 'prerequisites' && (isStep || rulesOfEveryCharacter.includes(rule)))
       .flatMap(({ ids }) => ids)
       .filter((id) => !spared.has(id)),

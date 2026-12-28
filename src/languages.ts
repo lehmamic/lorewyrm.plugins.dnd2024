@@ -362,8 +362,7 @@ function isOfferedSlot(active: ActiveCharacter, { key, count }: FreeSlot): boole
   return count.max > 0 && picksUnder(active, key).every((id) => isPickable(active, id));
 }
 
-// Why: the app does not join the choices of a step of the species, so each has the whole state of the rules, with the
-// picks of all the others counted.
+// Why: the choices have no list, so the app shows each on its own, and each needs the rules for all picks.
 function offersOf(
   requests: readonly Omit<OfferRequest, 'others'>[],
   elsewhere: readonly string[],

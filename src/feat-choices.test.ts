@@ -567,9 +567,9 @@ describe('a feat choice that depends on proficiencies', () => {
   it('offers and takes the skills picked in the same step', () => {
     const picked = { ...trained, [id(`${master}#expertise`)]: picks('skill:athletics') };
 
-    const { limits = [] } = stateOf(human(master, trained), `${master}#expertise`, {}) ?? {};
+    const { limits = [] } = stateOf(human(master, trained), `${master}#expertise`) ?? {};
     const locked = limits.flatMap((limit) => (limit.max === 0 ? limit.options : [])).map((option) => option.split(':')[2]);
-    const free = groupsOf(human(master, trained), `${master}#expertise`, {})
+    const free = groupsOf(human(master, trained), `${master}#expertise`)
       .map(([label, slugs]) => [label, slugs.filter((slug) => !locked.includes(slug))] as const)
       .filter(([, slugs]) => slugs.length > 0);
 

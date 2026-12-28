@@ -1,16 +1,9 @@
 import { type Choice, matchesFilter, type StepOptions } from '@lorewyrm/plugin-api';
 
-import {
-  costOf,
-  isFullRoll,
-  pointBuyKey,
-  rolledKey,
-  standardArray,
-  standardArrayKey,
-} from './ability-methods';
+import { costOf, isFullRoll, pointBuyKey, rolledKey, standardArray, standardArrayKey } from './ability-methods';
 import type { ActiveCharacter, ClassData } from './character';
-import { applicableChoices, type OfferedChoice } from './choices';
 import { rulesOf } from './choice-rules';
+import { applicableChoices, type OfferedChoice } from './choices';
 import { assignedScores } from './stats';
 import { type Ability, abilityKeys } from './tables';
 
@@ -30,7 +23,6 @@ function scoreTable(data: ClassData | undefined): Scores | undefined {
   return table && abilityKeys.every((ability) => Number.isInteger(table[ability])) ? (table as Scores) : undefined;
 }
 
-// Why: the numbers go to the abilities in the order of the table of the class, the highest number first.
 function byRank(numbers: readonly number[], table: Scores): Scores {
   const ranked = [...abilityKeys].sort((a, b) => table[b] - table[a]);
   const sorted = [...numbers].sort((a, b) => b - a);
@@ -62,7 +54,6 @@ function distributions(amounts: readonly number[], targets: readonly string[]): 
   );
 }
 
-// Why: of all bonuses that the caps allow, the one that adds the most where the class wants high scores.
 function bonusSuggestion(
   active: ActiveCharacter,
   { key, maxScore = highestScore }: OfferedChoice,
@@ -76,9 +67,7 @@ function bonusSuggestion(
   const allowed = patterns
     .flatMap((pattern) => distributions(pattern, targets))
     .filter((bonus) =>
-      Object.entries(bonus).every(
-        ([target, amount]) => scores[target]! - (own[target] ?? 0) + amount <= maxScore,
-      ),
+      Object.entries(bonus).every(([target, amount]) => scores[target]! - (own[target] ?? 0) + amount <= maxScore),
     );
   const [best] = allowed.sort((a, b) => worth(b) - worth(a));
   return best && { assign: best };
@@ -110,9 +99,7 @@ export function abilityStates(
   };
   const ofMethods = methodChoices.flatMap(({ key, choice }) => {
     const state =
-      choice.type === 'pick'
-        ? undefined
-        : stateOf(abilityKeys, table && methodSuggestion(key, active, table));
+      choice.type === 'pick' ? undefined : stateOf(abilityKeys, table && methodSuggestion(key, active, table));
     return state ? [[key, state] as const] : [];
   });
   const ofBonuses = offers.flatMap((offer) => {

@@ -127,8 +127,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     return new Set(offers.filter(({ pickedIn }) => pickedIn !== undefined).map(({ key }) => key));
   }
 
-  // Why: the app shows the choices of one list as one field, where a pick can only be taken once and the limits of all
-  // count.
+  // Why: the app joins the choices of a list, so a pick counts once and the limits of each count for all.
   function fieldOf(
     draft: CharacterDraft,
     { key, choice }: StepChoice,

@@ -200,10 +200,9 @@ const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: C
 
 const lockRules = Object.keys(checks) as ValueRule[];
 
-// Why: one reason object for equal prerequisites, so that their entries share one limit.
+// Why: locksOf makes one lock per reason object, so equal prerequisites need the same one.
 const requirements = new Map<string, LocalizedText>();
 
-// Why: an entry of a pack states its prerequisites itself, so they need no rule of a choice.
 export function isRestrictable(types: readonly string[]): boolean {
   return types.includes('feat') || types.includes('feature');
 }

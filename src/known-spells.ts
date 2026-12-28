@@ -213,7 +213,6 @@ export function withKnownSpells(
   return { ...options, choices, states };
 }
 
-// Why: the spells of a feat and of a species name their ability themselves, those of the class do not.
 export function withCastingAbility(
   options: StepOptions,
   active: ActiveCharacter,

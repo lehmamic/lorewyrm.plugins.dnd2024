@@ -481,7 +481,7 @@ function withPick(draft: CharacterDraft, key: string, index: number, id: string)
   return { ...draft, choices: { ...draft.choices, [key]: { entries } } };
 }
 
-// Why: a class and a feat may teach the same cantrip, and then the row says that the feat gives it.
+// Why: a cantrip that a feat teaches too is marked with the feat, also in a joined field.
 function isOnlyFrom(draft: CharacterDraft, id: string, members: readonly { key: string }[]): boolean {
   const found = activeCharacter(draft, host).entries.find(({ entry }) => entry.id === id);
   return !!found?.sources.every(({ from }) => members.some(({ key }) => key === from));
@@ -535,9 +535,9 @@ describe('the choices of one list', () => {
       expect(members.length).toBeGreaterThan(1);
       expect(new Set(members.map(({ choice }) => JSON.stringify(choice.from))).size).toBe(1);
       for (const { key, choice, isJoined } of members) {
-        const occasions = (member: (typeof members)[number]) => JSON.stringify(changesOf(member.choice));
+        const occasions = JSON.stringify(changesOf(choice));
         const inField = members
-          .filter((member) => occasions(member) === occasions({ ...members[0]!, choice: choice as PickChoice }))
+          .filter((member) => JSON.stringify(changesOf(member.choice)) === occasions)
           .flatMap((member) => picksOf(draft, member.key))
           .filter((id) => isOnlyFrom(draft, id, members));
         const marked = states?.[key]?.owned?.map(({ id }) => id) ?? [];

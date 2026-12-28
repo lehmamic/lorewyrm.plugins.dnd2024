@@ -128,7 +128,6 @@ function fieldsOf(
   );
 }
 
-// Why: each entry has a field of its own, so the whole of the languages is what they ask together.
 function offerOf(draft: CharacterDraft, request: Request = {}): Offer | undefined {
   const fields = fieldsOf(draft, request);
   const [first] = fields;
@@ -150,7 +149,6 @@ function offerOf(draft: CharacterDraft, request: Request = {}): Offer | undefine
   };
 }
 
-// Why: a player picks one language after the other, in whatever field still takes it.
 function play(draft: CharacterDraft, slugs: readonly string[], request: Request = {}) {
   let current = draft;
   const accepted: string[] = [];
@@ -207,7 +205,7 @@ function issuesOf(draft: CharacterDraft, request: Partial<StepRequest> = {}): St
   return found.filter(({ choice }) => choice !== undefined && /#(languages?|tongue)$/.test(choice));
 }
 
-// Why: the drafts keep every pick under the choice of everyone, as earlier versions did, and a migration hands them out.
+// Why: the drafts store all picks where earlier versions did, and migrate hands them out.
 const migrate = (draft: CharacterDraft) => plugin.migrate!(draft, '1.4.0', host);
 const codesOf = (draft: CharacterDraft, request: Partial<StepRequest> = {}) => [
   ...new Set(issuesOf(migrate(draft), request).map(({ code }) => code)),
@@ -293,8 +291,8 @@ describe('the language choice', () => {
     expect(reasonsAgainst(character(['class:fighter']), 'celestial')).toEqual([
       'You get a rare language only from a feature that gives you a language of your choice, or from your game master.',
     ]);
-    expect(reasonsAgainst(character(['class:rogue']), 'abyssal', 'celestial')).toEqual([
-      'This character can choose at most 1 rare language in total.',
+    expect(play(character(['class:rogue']), ['abyssal', 'celestial'], { locale: 'de' }).reasons).toEqual([
+      'Dieser Charakter kann insgesamt höchstens 1 seltene Sprache wählen.',
     ]);
   });
 
