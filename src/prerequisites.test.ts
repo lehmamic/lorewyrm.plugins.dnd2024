@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Entry } from '@lorewyrm/plugin-api';
+import type { Entry, Prerequisite } from '@lorewyrm/plugin-api';
 
 import { describeOptions } from './describe-options';
 import { fighter, testHost } from './test/characters';
@@ -21,6 +21,80 @@ function reasonAgainst(slug: string, level: number, locale = 'en', picked: strin
   const limits = options(request, testHost({ locale })).states?.[invocations]?.limits ?? [];
   return limits.find(({ options: locked }) => locked.includes(id(`feature:${slug}`)))?.reason;
 }
+
+const missing = { has: id('feature:gone-thing') };
+const tome = { has: id('feature:warlock-pact-of-the-tome') };
+const blade = { has: id('feature:warlock-pact-of-the-blade') };
+const atLevel = (min: number) => ({ value: 'level', min });
+const score = (value: string, min = 13) => ({ value, min });
+
+describe('the text of prerequisites', () => {
+  it.each<[string, Prerequisite, string, string]>([
+    ['not', { not: tome }, 'Not with Pact of the Tome.', 'Nicht mit Pakt des Buches.'],
+    [
+      'not beside a level and a need',
+      { all: [{ not: tome }, blade, atLevel(5)] },
+      'From level 5, needs Pact of the Blade, not with Pact of the Tome.',
+      'Ab Stufe 5, benötigt Pakt der Klinge, nicht mit Pakt des Buches.',
+    ],
+    ['not of a level', { not: atLevel(5) }, 'Below level 5.', 'Unter Stufe 5.'],
+    [
+      'not of a need with a level',
+      { not: { any: [atLevel(5), tome] } },
+      'Below level 5, not with Pact of the Tome.',
+      'Unter Stufe 5, nicht mit Pakt des Buches.',
+    ],
+    [
+      'a level or a need',
+      { any: [atLevel(5), tome] },
+      'From level 5 or needs Pact of the Tome.',
+      'Ab Stufe 5 oder benötigt Pakt des Buches.',
+    ],
+    ['any with only a level', { any: [atLevel(5)] }, 'From level 5.', 'Ab Stufe 5.'],
+    [
+      'all inside any',
+      { any: [{ all: [tome, score('wis')] }, blade] },
+      'Needs Pact of the Tome and Wisdom 13 or higher or Pact of the Blade.',
+      'Benötigt Pakt des Buches und Weisheit 13 oder höher oder Pakt der Klinge.',
+    ],
+    [
+      'the proficiency bonus',
+      { value: 'proficiencyBonus', min: 3 },
+      'Needs Proficiency Bonus 3 or higher.',
+      'Benötigt Übungsbonus 3 oder höher.',
+    ],
+    [
+      'an entry or a value that nobody knows',
+      { any: [missing, score('luck')] },
+      'Needs something that is not available.',
+      'Benötigt etwas, das nicht verfügbar ist.',
+    ],
+    [
+      'two scores with the same minimum',
+      { any: [score('str'), score('dex')] },
+      'Needs Strength or Dexterity 13 or higher.',
+      'Benötigt Stärke oder Geschicklichkeit 13 oder höher.',
+    ],
+    [
+      'two scores that are both needed',
+      { all: [score('str'), score('dex')] },
+      'Needs Strength and Dexterity 13 or higher.',
+      'Benötigt Stärke und Geschicklichkeit 13 oder höher.',
+    ],
+    [
+      'two scores with a minimum of their own',
+      { any: [score('str'), score('dex', 15)] },
+      'Needs Strength 13 or higher or Dexterity 15 or higher.',
+      'Benötigt Stärke 13 oder höher oder Geschicklichkeit 15 oder höher.',
+    ],
+  ])('reads well for %s', (_, prerequisites, en, de) => {
+    const feat: Entry = { id: id('feat:glass-step'), type: 'feat', name: { en: 'Glass Step' }, prerequisites };
+    const textIn = (locale: string) =>
+      describeOptions({ entries: [feat.id] }, testHost({ extra: [feat], locale }))[feat.id]!.facts![0]!.text;
+
+    expect([textIn('en'), textIn('de')]).toEqual([en, de]);
+  });
+});
 
 describe('a pick with prerequisites', () => {
   it.each([

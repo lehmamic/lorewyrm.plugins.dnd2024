@@ -7,17 +7,23 @@ type Find = (id: string) => Entry | undefined;
 const languages = {
   en: {
     level: (level: number) => `from level ${level}`,
+    belowLevel: (level: number) => `below level ${level}`,
     needs: (what: string) => `needs ${what}`,
     atLeast: (name: string, min: number) => `${name} ${min} or higher`,
     without: (what: string) => `not with ${what}`,
+    proficiencyBonus: 'Proficiency Bonus',
+    unknown: 'something that is not available',
     or: ' or ',
     and: ' and ',
   },
   de: {
     level: (level: number) => `ab Stufe ${level}`,
+    belowLevel: (level: number) => `unter Stufe ${level}`,
     needs: (what: string) => `benötigt ${what}`,
     atLeast: (name: string, min: number) => `${name} ${min} oder höher`,
     without: (what: string) => `nicht mit ${what}`,
+    proficiencyBonus: 'Übungsbonus',
+    unknown: 'etwas, das nicht verfügbar ist',
     or: ' oder ',
     and: ' und ',
   },
@@ -25,43 +31,103 @@ const languages = {
 
 type Language = keyof typeof languages;
 
-function levelsOf(prerequisite: Prerequisite): number[] {
-  if ('all' in prerequisite) {
-    return prerequisite.all.flatMap(levelsOf);
-  }
-  return 'value' in prerequisite && prerequisite.value === 'level' ? [prerequisite.min] : [];
+type ScoreNames = { names: string[]; min: number };
+
+function flattened(parts: readonly Prerequisite[]): Prerequisite[] {
+  return parts.flatMap((part) => ('all' in part ? flattened(part.all) : [part]));
 }
 
-function needOf(prerequisite: Prerequisite, find: Find, language: Language): string[] {
+function joinedNames(parts: readonly Prerequisite[], word: string, find: Find, language: Language): string | undefined {
+  const texts = languages[language];
+  const found = new Set<string | ScoreNames>();
+  const scores = new Map<number, ScoreNames>();
+  for (const part of parts) {
+    if ('value' in part && isAbility(part.value)) {
+      const ofMinimum = scores.get(part.min) ?? { names: [], min: part.min };
+      ofMinimum.names.push(textsFor(language).abilities[part.value].name);
+      scores.set(part.min, ofMinimum);
+      found.add(ofMinimum);
+      continue;
+    }
+    const name = nameOf(part, find, language);
+    if (name === undefined) {
+      return undefined;
+    }
+    found.add(name);
+  }
+  return [...found]
+    .map((name) => (typeof name === 'string' ? name : texts.atLeast(name.names.join(word), name.min)))
+    .join(word);
+}
+
+// Why: a level and a "not" need words of their own in the sentence, so they have no name.
+function nameOf(prerequisite: Prerequisite, find: Find, language: Language): string | undefined {
   const texts = languages[language];
   if ('all' in prerequisite) {
-    return prerequisite.all.flatMap((part) => needOf(part, find, language));
+    return joinedNames(flattened(prerequisite.all), texts.and, find, language);
   }
   if ('any' in prerequisite) {
-    return [prerequisite.any.flatMap((part) => needOf(part, find, language)).join(texts.or)];
+    return joinedNames(prerequisite.any, texts.or, find, language);
   }
   if ('not' in prerequisite) {
-    return needOf(prerequisite.not, find, language).map(texts.without);
+    return undefined;
   }
   if ('has' in prerequisite) {
     const name = find(prerequisite.has)?.name;
-    return [name?.[language] ?? name?.en ?? prerequisite.has.split(':').pop()!];
+    return name?.[language] ?? name?.en ?? texts.unknown;
   }
   const { value, min } = prerequisite;
   if (value === 'level') {
-    return [];
+    return undefined;
   }
-  return [texts.atLeast(isAbility(value) ? textsFor(language).abilities[value].name : value, min)];
+  if (value === 'proficiencyBonus') {
+    return texts.atLeast(texts.proficiencyBonus, min);
+  }
+  return isAbility(value) ? joinedNames([prerequisite], texts.or, find, language) : texts.unknown;
+}
+
+function negated(prerequisite: Prerequisite, find: Find, language: Language): string {
+  const texts = languages[language];
+  const name = nameOf(prerequisite, find, language);
+  if (name !== undefined) {
+    return texts.without(name);
+  }
+  if ('all' in prerequisite) {
+    return phraseOf({ any: prerequisite.all.map((not) => ({ not })) }, find, language);
+  }
+  if ('any' in prerequisite) {
+    return phraseOf({ all: prerequisite.any.map((not) => ({ not })) }, find, language);
+  }
+  if ('not' in prerequisite) {
+    return phraseOf(prerequisite.not, find, language);
+  }
+  return 'value' in prerequisite ? texts.belowLevel(prerequisite.min) : texts.without(texts.unknown);
+}
+
+function phraseOf(prerequisite: Prerequisite, find: Find, language: Language): string {
+  const texts = languages[language];
+  if ('not' in prerequisite) {
+    return negated(prerequisite.not, find, language);
+  }
+  if ('value' in prerequisite && prerequisite.value === 'level') {
+    return texts.level(prerequisite.min);
+  }
+  const isAny = 'any' in prerequisite;
+  const parts = isAny ? prerequisite.any : flattened([prerequisite]);
+  const word = isAny ? texts.or : texts.and;
+  const isNamed = (part: Prerequisite) => nameOf(part, find, language) !== undefined;
+  const names = joinedNames(parts.filter(isNamed), word, find, language);
+  const phrases = parts.filter((part) => !isNamed(part));
+  const isLevel = (part: Prerequisite) => 'value' in part;
+  return [
+    ...phrases.filter(isLevel).map((part) => phraseOf(part, find, language)),
+    ...(names ? [texts.needs(names)] : []),
+    ...phrases.filter((part) => !isLevel(part)).map((part) => phraseOf(part, find, language)),
+  ].join(isAny ? texts.or : ', ');
 }
 
 function sentence(prerequisite: Prerequisite, find: Find, language: Language): string {
-  const texts = languages[language];
-  const needs = needOf(prerequisite, find, language);
-  const parts = [
-    ...levelsOf(prerequisite).map(texts.level),
-    ...(needs.length > 0 ? [texts.needs(needs.join(texts.and))] : []),
-  ];
-  const text = parts.join(', ');
+  const text = phraseOf(prerequisite, find, language);
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 

@@ -125,6 +125,7 @@ export function prerequisiteValues(active: ActiveCharacter): Record<string, numb
     ...active.character.values,
     ...overriddenScores(active),
     level: active.level,
+    proficiencyBonus: proficiencyBonus(active.level),
   };
 }
 
