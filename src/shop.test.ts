@@ -100,6 +100,8 @@ describe('the shop of the equipment step', () => {
     expect(offersOf('armor:plate')).toEqual([[undefined, { amount: 1500, currency: 'gp' }]]);
     expect(offersOf('tool:lute')).toEqual([[undefined, { amount: 35, currency: 'gp' }]]);
     expect(offersOf('item:rope')).toEqual([[undefined, { amount: 1, currency: 'gp' }]]);
+    expect(offersOf('item:holy-symbol-amulet')).toEqual([[undefined, { amount: 5, currency: 'gp' }]]);
+    expect(offersOf('item:spell-scroll-level-1')).toEqual([[undefined, { amount: 50, currency: 'gp' }]]);
     expect(offersOf('item:spellbook')).toEqual([]);
     expect(offersOf('item:arcane-focus')).toEqual([]);
 

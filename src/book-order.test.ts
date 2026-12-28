@@ -165,7 +165,7 @@ const ammunitionRows: Record<Locale, Record<string, string>> = {
 };
 
 describe('what the shop shows', () => {
-  it('leaves without a price only what the SRD gives none', () => {
+  it('leaves without a price only the collective items, whose forms have one, and the Spellbook', () => {
     const unpriced = ['weapon', 'armor', 'tool', 'item']
       .flatMap(entriesOf)
       .filter(({ data }) => !data?.cost && !data?.bundles)
@@ -235,39 +235,52 @@ describe.each(locales)('the order of the SRD in %s', (locale) => {
     }
   });
 
-  it('lists the adventuring gear as the table does, with its price', () => {
-    const items = entriesOf('item');
-    const gear = items.filter(({ tags, data }) => tags?.includes('gear') && !data?.base);
-    const names = new Set(gear.map((entry) => nameOf(entry, locale)));
-    const rows = tableAfter(equipment, words.gear).body.filter(([name]) => names.has(plain(name!)));
-    const [first] = sectionsOf('item', items, locale);
+  it('has an entry for every row of the table of adventuring gear, in its order and with its price', () => {
+    const rowsWithoutEntry = [words.ammunition];
+    const entriesWithoutRow = ['dnd-2024:item:spellbook'];
+    const rows = tableAfter(equipment, words.gear)
+      .body.map(([name, , cost]) => ({ name: name!.replaceAll('*', ''), cost }))
+      .filter(({ name }) => !rowsWithoutEntry.includes(name));
+    const [gear] = sectionsOf('item', entriesOf('item'), locale);
+    const inTable = gear!.items.filter(({ id, data }) => !data?.base && !entriesWithoutRow.includes(id));
 
-    const inTable = first!.items.filter((entry) => !entry.data?.base && entry.id !== 'dnd-2024:item:spellbook');
-
-    expect(inTable.map((entry) => nameOf(entry, locale))).toEqual(alphabetical(rows.map(([name]) => name!), locale));
-    expect(rows).toHaveLength(gear.length - 1);
-    for (const [name, , cost] of rows) {
-      const { data } = entryNamed('item', locale, name!);
+    expect(inTable.map((entry) => nameOf(entry, locale))).toEqual(alphabetical(rows.map(({ name }) => name), locale));
+    for (const { name, cost } of rows) {
+      const { data } = entryNamed('item', locale, name);
       expect(data?.cost ? priceText(data.cost, locale) : words.varies, name).toBe(cost);
     }
   });
 
-  it('prices every variant as the table of its item does, or as the item itself', () => {
-    const variants = entriesOf('item').filter(({ data }) => data?.base);
-    const word = (entry: Entry) => /\(([^)]+)\)/.exec(nameOf(entry, locale))![1]!.toLowerCase();
+  it('has a variant for every form in the table of a collective item, with its price', () => {
+    const items = entriesOf('item');
+    const collective = items.filter(({ data }) => data?.varies);
+    const formOf = (entry: Entry) => /\(([^)]+)\)/.exec(nameOf(entry, locale))![1]!.toLowerCase();
 
-    expect(variants.length).toBeGreaterThan(5);
-    for (const variant of variants) {
-      const base = packEntries.find(({ id }) => id === variant.data!.base)!;
-      const price = priceText(variant.data!.cost, locale);
-      if (base.data?.cost) {
-        expect(price, variant.id).toBe(priceText(base.data.cost, locale));
-      } else {
-        const [table] = tablesOf(variant.id, base.description![locale]!);
-        const rows = table!.body.filter(([form]) => form!.toLowerCase().includes(word(variant)));
+    expect(collective.map(({ id }) => id)).toEqual(
+      ['arcane-focus', 'druidic-focus', 'holy-symbol'].map((slug) => `dnd-2024:item:${slug}`),
+    );
+    for (const item of collective) {
+      const variants = items.filter(({ data }) => data?.base === item.id);
+      const [table] = tablesOf(item.id, item.description![locale]!);
 
-        expect(rows.map((row) => row[2]), variant.id).toEqual([price]);
+      expect(variants, item.id).toHaveLength(table!.body.length);
+      for (const [form, , cost] of table!.body) {
+        const sold = variants.filter((variant) => form!.toLowerCase().includes(formOf(variant)));
+        expect(sold.map(({ data }) => priceText(data!.cost, locale)), form).toEqual([cost]);
       }
+    }
+  });
+
+  it('prices the variants of an item with a price as the item itself', () => {
+    const items = entriesOf('item');
+    const variants = items.flatMap((variant) => {
+      const base = items.find(({ id }) => id === variant.data?.base);
+      return base?.data?.cost ? [{ variant, base }] : [];
+    });
+
+    expect(variants.length).toBeGreaterThan(0);
+    for (const { variant, base } of variants) {
+      expect(variant.data!.cost, variant.id).toEqual(base.data!.cost);
     }
   });
 
