@@ -2503,8 +2503,8 @@
             "de": "Ausrüstung"
           },
           "description": {
-            "en": "Choose the starting packages. Armor from a package counts as worn unless you equip something else.",
-            "de": "Wähle die Startpakete. Rüstung aus einem Paket gilt als getragen, solange du nichts anderes anlegst."
+            "en": "Choose the starting packages and buy equipment with your money. Armor that you buy counts as worn, else armor from a package.",
+            "de": "Wähle die Startpakete und kaufe mit deinem Geld Ausrüstung. Gekaufte Rüstung gilt als getragen, sonst die Rüstung aus einem Paket."
           },
           "kind": "equipment",
           "entries": {
@@ -2871,8 +2871,8 @@
             "de": "Ausrüstung"
           },
           "description": {
-            "en": "Choose the starting packages. Armor from a package counts as worn unless you equip something else.",
-            "de": "Wähle die Startpakete. Rüstung aus einem Paket gilt als getragen, solange du nichts anderes anlegst."
+            "en": "Choose the starting packages and buy equipment with your money. Until you change the inventory on the sheet, purchases join it, and bought armor counts as worn, else armor from a package. After that, buying and returning here only changes your money, so add or remove the items on the sheet.",
+            "de": "Wähle die Startpakete und kaufe mit deinem Geld Ausrüstung. Solange du das Inventar auf dem Bogen nicht geändert hast, kommen Käufe hinein, und gekaufte Rüstung gilt als getragen, sonst die Rüstung aus einem Paket. Danach ändern Kauf und Rückgabe hier nur dein Geld. Füge die Gegenstände dann auf dem Bogen hinzu oder entferne sie dort."
           },
           "kind": "equipment",
           "entries": {
@@ -4001,6 +4001,25 @@
     }
   },
   "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints", "roll": "initiative" },
+  "entryTypes": [
+    { "type": "skill", "name": { "en": "Skill", "de": "Fertigkeit" }, "plural": { "en": "Skills", "de": "Fertigkeiten" } },
+    { "type": "proficiency", "name": { "en": "Proficiency", "de": "Übung" }, "plural": { "en": "Proficiencies", "de": "Übungen" } },
+    { "type": "language", "name": { "en": "Language", "de": "Sprache" }, "plural": { "en": "Languages", "de": "Sprachen" } },
+    { "type": "class", "name": { "en": "Class", "de": "Klasse" }, "plural": { "en": "Classes", "de": "Klassen" } },
+    { "type": "subclass", "name": { "en": "Subclass", "de": "Unterklasse" }, "plural": { "en": "Subclasses", "de": "Unterklassen" } },
+    { "type": "feature", "name": { "en": "Feature", "de": "Merkmal" }, "plural": { "en": "Features", "de": "Merkmale" } },
+    { "type": "background", "name": { "en": "Background", "de": "Hintergrund" }, "plural": { "en": "Backgrounds", "de": "Hintergründe" } },
+    { "type": "species", "name": { "en": "Species", "de": "Spezies" }, "plural": { "en": "Species", "de": "Spezies" } },
+    { "type": "feat", "name": { "en": "Feat", "de": "Talent" }, "plural": { "en": "Feats", "de": "Talente" } },
+    { "type": "weapon", "name": { "en": "Weapon", "de": "Waffe" }, "plural": { "en": "Weapons", "de": "Waffen" } },
+    { "type": "armor", "name": { "en": "Armor", "de": "Rüstung" }, "plural": { "en": "Armor", "de": "Rüstungen" } },
+    { "type": "tool", "name": { "en": "Tool", "de": "Werkzeug" }, "plural": { "en": "Tools", "de": "Werkzeuge" } },
+    { "type": "item", "name": { "en": "Adventuring Gear", "de": "Abenteurerausrüstung" }, "plural": { "en": "Adventuring Gear", "de": "Abenteurerausrüstung" } },
+    { "type": "spell", "name": { "en": "Spell", "de": "Zauber" }, "plural": { "en": "Spells", "de": "Zauber" } },
+    { "type": "rule", "name": { "en": "Rule", "de": "Regel" }, "plural": { "en": "Rules", "de": "Regeln" } },
+    { "type": "magic-item", "name": { "en": "Magic Item", "de": "Magischer Gegenstand" }, "plural": { "en": "Magic Items", "de": "Magische Gegenstände" } },
+    { "type": "monster", "name": { "en": "Monster", "de": "Monster" }, "plural": { "en": "Monsters", "de": "Monster" } }
+  ],
   "entryViews": {
     "subclass": {
       "relations": [
@@ -4260,7 +4279,26 @@
         }
       ]
     },
+    "language": {
+      "sort": ["tableOrder"],
+      "groups": [
+        { "id": "standard", "label": { "en": "Standard Languages", "de": "Standardsprachen" }, "tags": ["standard"] },
+        { "id": "rare", "label": { "en": "Rare Languages", "de": "Seltene Sprachen" }, "tags": ["rare"] }
+      ]
+    },
     "spell": {
+      "groups": [
+        { "id": "cantrip", "label": { "en": "Cantrips", "de": "Zaubertricks" }, "tags": ["cantrip"] },
+        { "id": "level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "tags": ["level-1"] },
+        { "id": "level-2", "label": { "en": "Level 2", "de": "2. Grad" }, "tags": ["level-2"] },
+        { "id": "level-3", "label": { "en": "Level 3", "de": "3. Grad" }, "tags": ["level-3"] },
+        { "id": "level-4", "label": { "en": "Level 4", "de": "4. Grad" }, "tags": ["level-4"] },
+        { "id": "level-5", "label": { "en": "Level 5", "de": "5. Grad" }, "tags": ["level-5"] },
+        { "id": "level-6", "label": { "en": "Level 6", "de": "6. Grad" }, "tags": ["level-6"] },
+        { "id": "level-7", "label": { "en": "Level 7", "de": "7. Grad" }, "tags": ["level-7"] },
+        { "id": "level-8", "label": { "en": "Level 8", "de": "8. Grad" }, "tags": ["level-8"] },
+        { "id": "level-9", "label": { "en": "Level 9", "de": "9. Grad" }, "tags": ["level-9"] }
+      ],
       "facts": [
         { "id": "level", "label": { "en": "Level", "de": "Grad" }, "path": "level", "listOnly": true },
         { "id": "castingTime", "label": { "en": "Casting time", "de": "Zeitaufwand" }, "path": "castingTime" },
@@ -4389,7 +4427,7 @@
         { "id": "baseArmorClass", "label": { "en": "Armor class", "de": "Rüstungsklasse" }, "path": "baseArmorClass" },
         {
           "id": "armorClassBonus",
-          "label": { "en": "Armor class", "de": "Rüstungsklasse" },
+          "label": { "en": "AC bonus", "de": "RK-Bonus" },
           "path": "armorClassBonus",
           "format": "signed"
         },
@@ -4402,10 +4440,11 @@
           "path": "stealthDisadvantage"
         }
       ],
+      "sort": ["baseArmorClass", "cost.amount"],
       "groups": [
-        { "id": "light", "label": { "en": "Light armor", "de": "Leichte Rüstung" }, "tags": ["light"] },
-        { "id": "medium", "label": { "en": "Medium armor", "de": "Mittelschwere Rüstung" }, "tags": ["medium"] },
-        { "id": "heavy", "label": { "en": "Heavy armor", "de": "Schwere Rüstung" }, "tags": ["heavy"] },
+        { "id": "light", "label": { "en": "Light Armor", "de": "Leichte Rüstung" }, "tags": ["light"] },
+        { "id": "medium", "label": { "en": "Medium Armor", "de": "Mittelschwere Rüstung" }, "tags": ["medium"] },
+        { "id": "heavy", "label": { "en": "Heavy Armor", "de": "Schwere Rüstung" }, "tags": ["heavy"] },
         { "id": "shield", "label": { "en": "Shield", "de": "Schild" }, "tags": ["shield"] }
       ]
     },
@@ -4468,17 +4507,17 @@
         },
         {
           "id": "normalRange",
-          "label": { "en": "Normal range (ft.)", "de": "Grundreichweite (Fuß)" },
+          "label": { "en": "Range (ft.)", "de": "Reichweite (Fuß)" },
           "path": "range.normal"
         },
         {
           "id": "longRange",
-          "label": { "en": "Long range (ft.)", "de": "Maximalreichweite (Fuß)" },
+          "label": { "en": "Long (ft.)", "de": "Maximal (Fuß)" },
           "path": "range.long"
         },
         {
           "id": "versatileDice",
-          "label": { "en": "Two-handed damage", "de": "Schaden zweihändig" },
+          "label": { "en": "Versatile", "de": "Vielseitig" },
           "path": "display.versatileDice",
           "format": "flags",
           "flags": [
@@ -4504,8 +4543,10 @@
         }
       ],
       "groups": [
-        { "id": "simple", "label": { "en": "Simple weapon", "de": "Einfache Waffe" }, "tags": ["simple"] },
-        { "id": "martial", "label": { "en": "Martial weapon", "de": "Kriegswaffe" }, "tags": ["martial"] }
+        { "id": "simple-melee", "label": { "en": "Simple Melee Weapons", "de": "Einfache Nahkampfwaffen" }, "tags": ["simple", "melee"] },
+        { "id": "simple-ranged", "label": { "en": "Simple Ranged Weapons", "de": "Einfache Fernkampfwaffen" }, "tags": ["simple", "ranged"] },
+        { "id": "martial-melee", "label": { "en": "Martial Melee Weapons", "de": "Nahkampf-Kriegswaffen" }, "tags": ["martial", "melee"] },
+        { "id": "martial-ranged", "label": { "en": "Martial Ranged Weapons", "de": "Fernkampf-Kriegswaffen" }, "tags": ["martial", "ranged"] }
       ],
       "relations": [
         {
@@ -4546,8 +4587,8 @@
         { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" }
       ],
       "groups": [
-        { "id": "ammunition", "label": { "en": "Ammunition", "de": "Munition" }, "tags": ["ammunition"] },
-        { "id": "gear", "label": { "en": "Adventuring gear", "de": "Abenteuerausrüstung" }, "tags": ["gear"] }
+        { "id": "gear", "label": { "en": "Adventuring Gear", "de": "Abenteurerausrüstung" }, "tags": ["gear"] },
+        { "id": "ammunition", "label": { "en": "Ammunition", "de": "Geschosse" }, "tags": ["ammunition"] }
       ],
       "relations": [
         {
@@ -4579,18 +4620,10 @@
         { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" }
       ],
       "groups": [
-        {
-          "id": "artisan-tools",
-          "label": { "en": "Artisan's tools", "de": "Handwerkszeug" },
-          "tags": ["artisan-tools"]
-        },
-        {
-          "id": "musical-instrument",
-          "label": { "en": "Musical instrument", "de": "Musikinstrument" },
-          "tags": ["musical-instrument"]
-        },
-        { "id": "gaming-set", "label": { "en": "Gaming set", "de": "Spielset" }, "tags": ["gaming-set"] },
-        { "id": "other-tools", "label": { "en": "Other tool", "de": "Anderes Werkzeug" }, "tags": ["other-tools"] }
+        { "id": "artisan-tools", "label": { "en": "Artisan's Tools", "de": "Handwerkszeug" }, "tags": ["artisan-tools"] },
+        { "id": "other-tools", "label": { "en": "Other Tools", "de": "Anderes Werkzeug" }, "tags": ["other-tools"] },
+        { "id": "gaming-set", "label": { "en": "Gaming Set", "de": "Spielset" }, "tags": ["gaming-set"] },
+        { "id": "musical-instrument", "label": { "en": "Musical Instrument", "de": "Musikinstrument" }, "tags": ["musical-instrument"] }
       ],
       "relations": [
         {
@@ -4663,17 +4696,17 @@
         },
         {
           "id": "normalRange",
-          "label": { "en": "Normal range (ft.)", "de": "Grundreichweite (Fuß)" },
+          "label": { "en": "Range (ft.)", "de": "Reichweite (Fuß)" },
           "path": "range.normal"
         },
         {
           "id": "longRange",
-          "label": { "en": "Long range (ft.)", "de": "Maximalreichweite (Fuß)" },
+          "label": { "en": "Long (ft.)", "de": "Maximal (Fuß)" },
           "path": "range.long"
         },
         {
           "id": "versatileDice",
-          "label": { "en": "Two-handed damage", "de": "Schaden zweihändig" },
+          "label": { "en": "Versatile", "de": "Vielseitig" },
           "path": "display.versatileDice",
           "format": "flags",
           "flags": [
@@ -4797,6 +4830,12 @@
       ]
     },
     "feat": {
+      "groups": [
+        { "id": "origin", "label": { "en": "Origin Feats", "de": "Herkunftstalente" }, "tags": ["origin"] },
+        { "id": "general", "label": { "en": "General Feats", "de": "Allgemeine Talente" }, "tags": ["general"] },
+        { "id": "fighting-style", "label": { "en": "Fighting Style Feats", "de": "Kampfstil-Talente" }, "tags": ["fighting-style"] },
+        { "id": "epic-boon", "label": { "en": "Epic Boon Feats", "de": "Epische-Gabe-Talente" }, "tags": ["epic-boon"] }
+      ],
       "relations": [
         {
           "facet": "category"

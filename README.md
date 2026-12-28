@@ -98,7 +98,7 @@ The plugin also knows some things by name:
 | The skills `dnd-2024:skill:<name>` of the SRD | The skills of the sheet |
 | The language `dnd-2024:language:common` | Every character knows it, so no choice offers it |
 | The feat `dnd-2024:feat:alert` | It adds the proficiency bonus to initiative |
-| The tags `artisan-tools`, `musical-instrument`, and `gaming-set` of a tool | The group of the tool in a feat choice. Every other tool is under "Other" |
+| The tags `artisan-tools`, `musical-instrument`, and `gaming-set` of a tool | The group of the tool, also in a feat choice that offers skills and tools. Every other tool is an other tool there |
 | `data.ability` of a skill | The group of the skill in a feat choice |
 | The tags `melee` and `ranged` of a weapon | The range that an armor rule of the kind `weapon-style` asks for |
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
@@ -396,13 +396,48 @@ When a list does not fit its block, the app uses empty space of the blocks above
 
 The npm packages do not contain the print view of the app. The check follows the rules in the section "Print" of the README of `@lorewyrm/plugin-api`, with its own fonts, margins, and spacing. It shows whether the blocks have the right sizes, not how the app draws them. Print a character in the app to see that.
 
+### Order of entries
+
+The lists of entries follow the tables and headings of the SRD. `entryViews.<type>.groups` and `sort` in `pack.json` say it once for every list of the app: the choices of the steps, adding an item, the compendium, and the shop. A content pack only brings `tags` and `data`:
+
+| Type | Groups, by the tags | Order inside a group |
+|---|---|---|
+| `weapon` | `simple` or `martial` with `melee` or `ranged` | Alphabetical |
+| `armor` | `light`, `medium`, `heavy`, `shield` | `data.baseArmorClass`, then `data.cost.amount` |
+| `tool` | `artisan-tools`, `other-tools`, `gaming-set`, `musical-instrument` | Alphabetical |
+| `item` | `gear`, `ammunition` | Alphabetical |
+| `spell` | `cantrip`, `level-1` to `level-9` | Alphabetical |
+| `feat` | `origin`, `general`, `fighting-style`, `epic-boon` | Alphabetical |
+| `language` | `standard`, `rare` | `data.tableOrder`, which only Common has, then alphabetical |
+| `magic-item` | The nine categories | Alphabetical |
+
+An entry without the tags of a group stands at the end of the list. A weapon of a content pack needs both tags, `simple` or `martial` and `melee` or `ranged`: with only one it stands there and has no kind. `sort` compares `data.cost.amount` as a plain number, without the currency, so a content pack gives the price of armor in GP. Alphabetical means the names in the language of the user. Groups have one order in every language, that of the English SRD, also where the German tables order the groups by their German names.
+
+`entryTypes` in `pack.json` names every type, in the order of the chapters of the SRD, such as for the tabs of the shop. The shop and the loot keep an order of types of their own. No type has an `icon`, so the app shows its own.
+
+`src/book-order.test.ts` compares these views with the tables and headings of `srd/book/`.
+
+### The shop
+
+In the step `equipment` of `create` and `change-choices`, the player spends the money of the character on weapons, armor, tools, and gear. The hook `options` returns the shop, and `deriveStats` builds the purse with the same function, there also with the `currency` grants of items that only the inventory brings.
+
+- The budget is every `currency` grant of the character, such as the coins of the packages of class and background.
+- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without a price is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer the mounts, tack, vehicles, food, and services of the chapter: the SRD pack has no entries of these types for them.
+- A purchase is stored as an entry of the character with the role `purchased`, without its price. It joins the starting inventory, and gives no proficiency.
+- The starting inventory holds until the app stores the inventory, which it does on the first change on the sheet. The plugin never changes a stored one. A purchase or a return in `change-choices` then changes only the money, so items have to be added or removed on the sheet. The description of that step says so.
+- In the starting inventory, bought armor and shields are worn instead of those of a package. Armor that a character has with the role `equipped` stays worn. Bought weapons are equipped.
+- The app and the server check that the money suffices.
+- A value that the player edited on the sheet wins, so an edited coin value hides what purchases take from that coin, and the budget of the shop does not read it.
+
+The step gives nothing for free: `options` offers no entries for it. Its `entries` filter only keeps armor and weapons that a character of an earlier version equipped there, so that they can be seen and removed.
+
 ### The inventory
 
 The tab "Inventory" shows the kind, the weight, the price, and short notes of an item. The app reads them from the entry, through `entryViews` in `pack.json`, so an entry of a content pack has to bring them itself. A replaced SRD entry does not inherit them.
 
 Above the items stands the carried weight of the carrying capacity. The app adds up the weights of the rows. Coins and items without `weight` do not count, and neither do bullets, because the SRD sells two kinds with different weights. The plugin calculates the capacity as `values.carryingCapacity`: the Strength score times 15 pounds for a Small or Medium character, 7.5 for Tiny, 30 for Large, 60 for Huge, and 120 for Gargantuan, rounded down. A species without a size counts as Medium. All weights in the data are pounds, and the app converts them.
 
-An equipment pack names its parts in `contents`, a field of the entry in the plugin API (1.36), and the app offers "Unpack" at it. The starting inventory of a character holds the parts instead of the pack, times the number of packs, added to the same item from class and background. It goes one level deep, like "Unpack": a part that is a pack stays one item. A pack with a part that the plugin does not find stays one item too. An inventory that the app has stored is never changed. An entry of a content pack with `contents` works the same way, and one that replaces an SRD pack needs `contents` of its own.
+An equipment pack names its parts in `contents`, a field of the entry in the plugin API (1.36), and the app offers "Unpack" at it. The starting inventory of a character holds the parts instead of the pack, times the number of packs, added to the same item from class and background. It goes one level deep, like "Unpack": a part that is a pack stays one item. A pack with a part that the plugin does not find stays one item too. A bought pack is unpacked the same way. An inventory that the app has stored is never changed. An entry of a content pack with `contents` works the same way, and one that replaces an SRD pack needs `contents` of its own.
 
 The SRD pack has an entry of the type `rule` with the SRD text for each weapon property, `dnd-2024:rule:weapon-property-<slug>`, and one for the range. The book shows them in the chapter on equipment.
 
@@ -413,7 +448,7 @@ The kind comes from the tags:
 | Type | Tags, one of them |
 |---|---|
 | `armor` | `light`, `medium`, `heavy`, `shield` |
-| `weapon` | `simple`, `martial` |
+| `weapon` | `simple` or `martial`, and `melee` or `ranged` |
 | `item` | `ammunition`, `gear` |
 | `tool` | `artisan-tools`, `musical-instrument`, `gaming-set`, `other-tools` |
 | `magic-item` | `armor`, `potion`, `ring`, `rod`, `scroll`, `staff`, `wand`, `weapon`, `wondrous-item` |
@@ -557,7 +592,7 @@ The plugin explains each of these choices: the feat and where it comes from, wha
 
 A text without closing punctuation gets a full stop. The text is cut at 2000 characters, and how much to choose is kept.
 
-A choice with skills or tools shows them in groups, skills by ability and then tools by kind. The plugin cannot list the entries of a pack, so a skill or tool of a pack has a group only when the choice names it in `ids` or after the character picks it. Without a group it stands at the end.
+A choice that offers skills shows them in groups by ability, and tools that it offers next to them by kind. The plugin cannot list the entries of a pack, so a skill or tool of a pack has a group only when the choice names it in `ids` or after the character picks it. Without a group it stands at the end. A choice of only tools has the [groups of the list of tools](#order-of-entries), which hold the tools of a pack too.
 
 A choice with `grantAs: "proficiency"` lists what the character already has of the entries that its `from` describes, with the origin. With `ids`, these are only the named entries. A choice with only fixed `options` lists nothing.
 
