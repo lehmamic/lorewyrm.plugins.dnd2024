@@ -6,6 +6,7 @@ A player puts armor and a shield on and off. Armor class, actions, spells and fe
 
 - `armor-class` follows what is worn.
 - `armor-training` gives disadvantage and names the reason.
+- `armor-stealth` gives disadvantage on Stealth in armor that is loud, also with training, and names the armor.
 - `armor-spells` rules out spells in armor without training.
 - `armor-features` marks features that do not work in armor.
 - `armor-unarmed` takes Martial Arts from the Unarmed Strike and makes the bonus strike unavailable.
@@ -87,6 +88,17 @@ unequip "Shield"
 value values.armorClass 16
 see /Spear: 1d20\+5, 1d6\+3 piercing/ /- Unarmed Strike: 1d20\+5, 1d6\+3 bludgeoning/ /### Bonus Action[^#]*: 1d20\+5, 1d6\+3 bludgeoning/
 gone "Inactive Features" "No training" "only without armor and shield"
+```
+
+- **Loud armor.** Padded Armor hinders Stealth on its own, on top of the missing training. Armor class 14 is 11 + 3, Stealth 3 without proficiency, Acrobatics 3 + 2 = 5.
+
+```steps
+add "Padded Armor"
+equip "Padded Armor"
+value values.armorClass 14
+see /Stealth: 2d20kl1\+3, Disadvantage: [^\n]*Wearing Padded Armor/ /Acrobatics: 2d20kl1\+5, Disadvantage: No training with Padded Armor\n/
+unequip "Padded Armor"
+see /Stealth: 1d20\+3\n/
 ```
 
 ## Gotchas

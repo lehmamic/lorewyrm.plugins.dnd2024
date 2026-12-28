@@ -1,12 +1,13 @@
 # Create a spellcaster
 
-A player builds a character that casts spells. The step `Spells` offers the spells of the class, the spells of a feat are chosen where the feat comes from, and the sheet shows slots, save DC and spell attack.
+A player builds a character that casts spells. The step `Spells` offers the spells of the class and the cantrip of a species, the spells of a feat are chosen where the feat comes from, and the sheet shows slots, save DC and spell attack.
 
 ## Sub-features
 
 - `caster-step` shows the step `Spells` only for a character with spells to choose.
 - `caster-feat` offers the spells of a feat in the step that brings the feat.
-- `caster-offers` offers cantrips and level 1 spells of the own class only.
+- `caster-species` offers the cantrip of a species in the step `Spells`, also to a class without spells.
+- `caster-offers` offers for the picks of the class only cantrips and level 1 spells of that class.
 - `caster-values` calculates save DC, spell attack and slots.
 - `caster-replace` forgets the choices of a class that is replaced.
 
@@ -93,6 +94,24 @@ hidden spells
 goto background
 offers "Cantrips" "Sacred Flame"
 withholds "Cantrips" "Fire Bolt"
+```
+
+- **The cantrip of a species.** A High Elf picks a cantrip of the wizard, so a fighter gets the step `Spells` for it.
+
+```steps
+create
+goto class
+select "Fighter"
+hidden spells
+goto species
+select "Elf"
+choose "Lineage" "High Elf"
+goto spells
+offers "species:elf#high-elf-cantrip" "Fire Bolt"
+withholds "species:elf#high-elf-cantrip" "Sacred Flame"
+issue missing
+choose "species:elf#high-elf-cantrip" "Ray of Frost"
+clean
 ```
 
 ## Gotchas
