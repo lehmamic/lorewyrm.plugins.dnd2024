@@ -342,7 +342,7 @@ These entries stand only in the compendium and the book. The plugin gives their 
 | Type | Entries | Fields of `data` |
 |---|---|---|
 | `item` with the tag `poison` | Poisons. The basic poison of the equipment chapter has the tag, but the SRD names no `poisonType` for it | `cost`, `poisonType` (`contact`, `ingested`, `inhaled`, or `injury`), `conditions`, `conditionDuration` |
-| `trap` | Traps | `threats`, `trigger`, `duration`, `depth`, `area`, `object`, `higherLevels`, `conditions`, `conditionDuration` |
+| `trap` | Traps | `threats`, `trigger`, `duration`, `depth`, `area`, `projectiles`, `object`, `higherLevels`, `conditions`, `conditionDuration` |
 | `contagion` | Magical contagions | `creatureTypes`, `incubation`, `conditions`, `endedBy` |
 | `curse` | Curses that are no item | `duration`, `conditions`, `endedBy` |
 | `environmental-effect` | Environmental effects | `temperature`, `depth`, `altitude`, `saveInterval`, `difficultyIncrease`, `weightTolerance`, `conditions` |

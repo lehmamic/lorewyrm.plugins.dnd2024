@@ -37,17 +37,17 @@ HEADINGS = both('Moss Ooze (1,500 GP)', 'Moosbrei (1.500 GM)')
 TRAP = entry(
     'trap', both('Moss Pit', 'Moosgrube'),
     both('*Deadly Trap (Levels 1–4)*\n\n**Trigger:** A step\n\n**Duration:** Instantaneous\n\n'
-         'Make a DC 12 Dexterity saving throw or fall into a 20-foot-deep pit and take 3 (1d6) Piercing damage.\n\n'
+         'Make a DC 12 Dexterity saving throw or be struck by 1d4 thorns and fall into a 20-foot-deep pit and take 3 (1d6) Piercing damage.\n\n'
          '***Detect.*** A DC 14 Wisdom (Perception) check finds it.\n\n***At Higher Levels.*** It grows.\n\n'
          '| Levels | Save DC | Pit Depth | Damage |\n|---|---|---|---|\n| 5–10 | 15 | 30 feet | 10 (3d6) Piercing |',
          '*Tödliche Falle (Stufen 1–4)*\n\n**Auslöser:** Ein Schritt\n\n**Wirkungsdauer:** Unmittelbar\n\n'
-         'Wer einen SG-12-Geschicklichkeitsrettungswurf nicht schafft, fällt und erleidet 3 (1W6) Stichschaden. '
+         'Wer einen SG-12-Geschicklichkeitsrettungswurf nicht schafft, wird von 1W4 Dornen getroffen, fällt und erleidet 3 (1W6) Stichschaden. '
          'Die Grube ist sechs Meter tief.\n\n'
          '***Entdecken:*** Ein SG-14-Weisheitswurf (Wahrnehmung) findet sie.\n\n***Auf höheren Stufen:*** Sie '
          'wächst.\n\n| Stufen | Rettungswurf-SG | Grubentiefe | Schaden |\n|---|---|---|---|\n'
          '| 5–10 | 15 | 9 Meter | 10 (3W6) Stich |'),
     {'threats': [{'severity': 'deadly', 'minLevel': 1, 'maxLevel': 4}], 'trigger': both('A step', 'Ein Schritt'),
-     'duration': both('Instantaneous', 'Unmittelbar'), 'depth': 20,
+     'duration': both('Instantaneous', 'Unmittelbar'), 'depth': 20, 'projectiles': '1d4',
      'higherLevels': [{'minLevel': 5, 'maxLevel': 10, 'difficulty': 15, 'depth': 30,
                        'damage': [{'dice': '3d6', 'damageType': 'piercing'}]}]},
     [save('dex', 12), damage('1d6', 'piercing'),
@@ -161,6 +161,7 @@ class Values(unittest.TestCase):
                          'threats deadly 1-4', 'threats nuisance 1-4')
         self.assertEqual(faults(with_data(TRAP, trigger=both('A step', 'Ein Tritt'))),
                          [('de', 'trigger Ein Schritt', 'trigger Ein Tritt')])
+        self.assert_both(with_data(TRAP, projectiles='1d6'), 'projectiles 1d4', 'projectiles 1d6')
         self.assert_both(with_data(TRAP, depth=25), 'depth 20', 'depth 25')
         rows = [{'minLevel': 5, 'maxLevel': 10, 'difficulty': 15, 'depth': 40,
                  'damage': [{'dice': '3d6', 'damageType': 'piercing'}]}]

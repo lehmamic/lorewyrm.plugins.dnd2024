@@ -1555,6 +1555,10 @@
           "type": "number",
           "exclusiveMinimum": 0
         },
+        "projectiles": {
+          "description": "Not read by the plugin. How many projectiles hit a creature. The damage of the rolls is that of one.",
+          "$ref": "#/$defs/Dice"
+        },
         "area": {
           "description": "Not read by the plugin. The area of effect.",
           "type": "object",

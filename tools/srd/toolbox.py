@@ -41,7 +41,7 @@ PATTERNS = {
            'lasts': r'\bPoisoned condition for (\S+) (\w+?)s?\b', 'incubation': r'\b(\d+d\d+) (day)s after infection',
            'interval': r'\b(?:after|at the end of) each (hour|minute)\b|\beach additional (hour|minute)\b',
            'increase': r'\bincreases by (\d+) for each additional', 'pit': r'\b(\S+)-foot-deep pit',
-           'cone': r'\b(\S+)-foot Cone', 'deep': r'\bmore than (\S+) feet deep', 'high': r'\baltitudes of (\S+) feet or higher',
+           'cone': r'\b(\S+)-foot Cone', 'projectiles': r'\bstruck by (\d+d\d+) ', 'deep': r'\bmore than (\S+) feet deep', 'high': r'\baltitudes of (\S+) feet or higher',
            'hot': r'\btemperature is (\S+) degrees Fahrenheit or higher',
            'cold': r'\btemperature is (\S+) degrees Fahrenheit or lower', 'bears': r'(\d+d\d+) × (\d+) pounds',
            'object': r'is a (\w+) object that has AC (\d+), HP (\d+), a Damage Threshold of (\d+), and Immunity to '
@@ -56,7 +56,7 @@ PATTERNS = {
            'lasts': r'\b(\S+) (Minute|Stunde)n? lang vergiftet', 'incubation': r'\b(\d+W\d+) (Tag)e lang',
            'interval': r'\bnach jeder (Stunde|Minute)\b|\bjede zusätzliche (Stunde|Minute)\b',
            'increase': r'für jede zusätzliche Stunde um (\d+) erhöht', 'pit': r'Grube ist (\S+) Meter tief',
-           'cone': r'\bKegel von (\S+) Metern', 'deep': r'\bab (\S+) Meter Tiefe', 'high': r'\bHöhen ab (\S+) Metern',
+           'cone': r'\bKegel von (\S+) Metern', 'projectiles': r'\bvon (\d+W\d+) \w+ getroffen', 'deep': r'\bab (\S+) Meter Tiefe', 'high': r'\bHöhen ab (\S+) Metern',
            'hot': r'\bab (\S+) Grad Celsius', 'cold': r'\bvon (\S+) Grad Celsius und darunter',
            'bears': r'(\d+W\d+) × (\d+) Kilogramm',
            'object': r'ist ein (\w+) Gegenstand, besitzt eine RK von (\d+), (\d+) Trefferpunkte, einen '
@@ -190,6 +190,7 @@ def written(kind, text, lang, spells):
             'threats': ' | '.join(f'{SEVERITIES[lang].get(word, word)} {low}-{high}' for word, low, high in threats),
             'trigger': next(iter(re.findall(patterns['label'].format(patterns['trigger']), text, re.M)), None),
             'duration': next(iter(re.findall(patterns['label'].format(patterns['duration']), text, re.M)), None),
+            'projectiles': find('projectiles', lambda match: english_dice(match[1])),
             'depth': measure('pit'), 'area': find('cone', lambda match: f'cone {feet(match[1], lang)}'),
             'higherLevels': higher_levels(higher[0], lang) if higher else None,
             'object': found and ', '.join([
@@ -265,7 +266,7 @@ def recorded(kind, entry, lang, names):
                                   for threat in data.get('threats', [])),
             'trigger': weights.spaced(data.get('trigger', {}).get(lang, '')),
             'duration': weights.spaced(data.get('duration', {}).get(lang, '')),
-            'depth': measure('depth'), 'area': of_area(data.get('area')),
+            'projectiles': data.get('projectiles'), 'depth': measure('depth'), 'area': of_area(data.get('area')),
             'higherLevels': ' | '.join(map(of_row, data.get('higherLevels', []))) or None,
             'object': of_object(data.get('object'))}
     if kind == 'contagion':
