@@ -31,18 +31,20 @@ select "Druid"
 choose "Primal Order" "Magician"
 goto background
 select "Sage"
-assign "Ability Scores" wis=2 con=1
 goto background
-choose "Cantrips" "Light" "Mage Hand"
-choose "Level 1 Spell" "Shield"
-choose "Spellcasting Ability" "Intelligence"
+goto spells
+choose "feat:magic-initiate-wizard#cantrips" "Light" "Mage Hand"
+choose "feat:magic-initiate-wizard#level-1-spell" "Shield"
+choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=14 con=13 int=12 wis=15 cha=10
-goto skills
+assign "Ability Scores" wis=2 con=1
+goto class
 choose "Skills" "Nature" "Perception"
+goto species
 locked "Languages" "Abyssal"
 choose "Languages" "Elvish" "Giant"
 goto equipment
@@ -50,10 +52,12 @@ choose "class:druid#equipment" "Package A"
 choose "background:sage#equipment" "50 GP"
 goto spells
 locked "Prepared Spells" "Speak with Animals" "You already have this spell"
-choose "Cantrips" "Guidance" "Shillelagh"
+choose "class:druid#cantrips-1" "Guidance" "Shillelagh"
 choose "Magician Cantrip" "Produce Flame"
 choose "Prepared Spells" "Cure Wounds" "Entangle" "Faerie Fire" "Goodberry"
 clean
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.wis 17
 value values.con 14
@@ -99,11 +103,11 @@ select "Warlock"
 choose "Eldritch Invocations" "Pact of the Tome"
 goto background
 select "Acolyte"
-assign "Ability Scores" cha=2 wis=1
 goto background
-choose "Cantrips" "Sacred Flame" "Thaumaturgy"
-choose "Level 1 Spell" "Bless"
-choose "Spellcasting Ability" "Charisma"
+goto spells
+choose "feat:magic-initiate-cleric#cantrips" "Sacred Flame" "Thaumaturgy"
+choose "feat:magic-initiate-cleric#level-1-spell" "Bless"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Charisma"
 goto species
 select "Orc"
 goto abilities
@@ -111,10 +115,12 @@ choose "Method" "Point buy"
 assign "Point buy" str=15 dex=14 con=14 int=10 wis=10 cha=15
 issue points-mismatch
 assign "Point buy" str=8 dex=14 con=14 int=10 wis=10 cha=15
+assign "Ability Scores" cha=2 wis=1
 clean
-goto skills
+goto class
 withholds "Skills" "Religion"
 choose "Skills" "Arcana" "Deception"
+goto species
 locked "Languages" "Infernal"
 choose "Languages" "Elvish" "Goblin"
 goto equipment
@@ -129,6 +135,8 @@ refuses "feature:warlock-pact-of-the-tome#tome-cantrips" "Eldritch Blast"
 choose "feature:warlock-pact-of-the-tome#tome-cantrips" "Guidance" "Mage Hand" "Druidcraft"
 choose "Rituals" "Detect Magic" "Find Familiar"
 clean
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.cha 17
 value values.wis 11
@@ -156,24 +164,27 @@ select "Rogue"
 choose "Weapon Mastery" "Dagger" "Shortbow"
 goto background
 select "Criminal"
-assign "Ability Scores" dex=2 con=1
 goto species
 select "Halfling"
 goto abilities
 choose "Method" "Roll"
 dice "Rolled scores" 16 14 13 12 10 8
 assign "Rolled scores" str=8 dex=16 con=14 int=12 wis=13 cha=10
+assign "Ability Scores" dex=2 con=1
 clean
-goto skills
+goto class
 withholds "Skills" "Stealth" "Sleight of Hand"
 choose "Skills" "Acrobatics" "Deception" "Investigation" "Perception"
 choose "Expertise" "Stealth" "Perception"
+goto species
 choose "Languages" "Dwarvish" "Giant" "Abyssal"
 locked "Languages" "Infernal"
 clean
 goto equipment
 choose "class:rogue#equipment" "Package A"
 choose "background:criminal#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.dex 18
 value values.con 15
@@ -182,7 +193,7 @@ value values.skill.stealth 8
 value values.skill.perception 5
 value resources.hitPoints.max 10
 see "Abyssal" "Dwarvish" "Giant"
-surface rogue abilities skills
+surface rogue abilities species
 ```
 
 - **With a book, only on your machine.** `journey` cannot play this, because the repository holds no book. When a change touches subclasses, backgrounds, tools

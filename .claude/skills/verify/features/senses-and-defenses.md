@@ -36,15 +36,17 @@ choose "Fighting Style" "Fighting Style Feat"
 choose "feature:paladin-fighting-style#fighting-style-feat" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=10 con=13 int=8 wis=12 cha=14
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Insight" "Persuasion"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:paladin#equipment" "Package A"
@@ -55,6 +57,8 @@ choose "class:paladin#prepared-spells-2" "Command"
 choose "class:paladin#prepared-spells-3" "Heroism"
 choose "class:paladin#prepared-spells-4" "Searing Smite"
 choose "class:paladin#prepared-spells-5" "Magic Weapon"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.passive.insight 14
 value values.passive.investigation 9
@@ -93,15 +97,17 @@ choose "Fighting Style" "Fighting Style Feat"
 choose "feature:paladin-fighting-style#fighting-style-feat" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=10 con=13 int=8 wis=12 cha=14
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Insight" "Persuasion"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:paladin#equipment" "Package A"
@@ -119,6 +125,8 @@ choose "class:paladin#prepared-spells-13" "Banishment"
 choose "class:paladin#prepared-spells-15" "Death Ward"
 choose "class:paladin#prepared-spells-17" "Geas" "Raise Dead"
 choose "class:paladin#prepared-spells-19" "Greater Restoration"
+goto details
+choose "Alignment" "Neutral"
 finish
 play prone poisoned
 value values.senses.darkvision 120
@@ -142,19 +150,23 @@ select "Barbarian"
 choose "Weapon Mastery" "Greataxe" "Handaxe"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Halfling"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=12 dex=15 con=13 int=8 wis=14 cha=10
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "class:barbarian#skills" "Animal Handling" "Survival"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Giant" "Halfling"
 goto equipment
 choose "class:barbarian#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 see /Dexterity Save: 1d20\+2\n/ /Initiative 2 \[rule: Initiative\]\n  Initiative: 1d20\+2\n/ /Dexterity 15\n  Dexterity: 1d20\+2\n/
 gone "Darkvision" "## Senses" "Passive Insight" "## Defenses" "## Other Speeds"

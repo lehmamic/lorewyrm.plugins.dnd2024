@@ -27,10 +27,9 @@ goto class
 select "Monk"
 goto background
 select "Criminal"
-assign "Ability Scores" dex=2 con=1
 goto species
 select "Human"
-goto skills
+goto class
 choose "class:monk#skills" "Acrobatics" "Insight"
 goto species
 choose "Size" "Medium"
@@ -43,13 +42,10 @@ withholds "Skills or Tools" "Stealth" "Thieves’ Tools"
 choose "Skills or Tools" "Arcana" "Lute"
 issue count-mismatch "Skills or Tools"
 choose "Skills or Tools" "Arcana" "Lute" "Dice"
-clean
 locale de
 goto species
 answer "Du hast das Talent Begabt. Herkunft: Spezies Mensch." "Wähle 3 Fertigkeiten oder Werkzeuge in beliebiger Kombination." "known: Heimlichkeit (Hintergrund Krimineller)" "Werkzeuge: Handwerkszeug:" "Werkzeuge: Spiele:"
 locale en
-goto skills
-lacks "Skills or Tools"
 choose "Skillful" "Perception"
 ```
 
@@ -59,12 +55,16 @@ choose "Skillful" "Perception"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=10 dex=15 con=13 int=8 wis=14 cha=12
-goto skills
+assign "Ability Scores" dex=2 con=1
+goto class
 choose "class:monk#tool" "Flute"
+goto species
 choose "Languages" "Dwarvish" "Elvish"
 goto equipment
 choose "class:monk#equipment" "Package A"
 choose "background:criminal#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 see "Arcana"
 level-up
@@ -102,11 +102,12 @@ select "Fighter"
 goto background
 select "Sage"
 goto background
+goto spells
 answer "You have the feat Magic Initiate (Wizard) from Background Sage. You learn the cantrips you pick. Choose 2 cantrips."
 choose "Cantrips" "Fire Bolt" "Light"
 choose "Level 1 Spell" "Shield"
 choose "Spellcasting Ability" "Intelligence"
-hidden spells
+clean
 ```
 
 ## Gotchas

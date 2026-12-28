@@ -28,7 +28,6 @@ goto class
 select "Sorcerer"
 goto background
 select "Soldier"
-assign "Ability Scores" con=2 dex=1
 goto species
 select "Tiefling"
 goto spells
@@ -36,6 +35,7 @@ lacks "known: "
 goto species
 choose "Size" "Medium"
 choose "Fiendish Legacy" "Abyssal"
+goto spells
 choose "species:tiefling#spellcasting-ability" "Charisma"
 goto spells
 answer "known: Poison Spray (Species Tiefling)"
@@ -56,13 +56,18 @@ locale en
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=13 con=14 int=10 wis=12 cha=15
-goto skills
+assign "Ability Scores" con=2 dex=1
+goto class
 choose "Skills" "Arcana" "Persuasion"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Elvish"
 goto equipment
 choose "class:sorcerer#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 ```
 
@@ -115,6 +120,7 @@ goto species
 select "Tiefling"
 choose "Fiendish Legacy" "Abyssal"
 goto background
+goto spells
 answer "known: Poison Spray (Species Tiefling)"
 unlocked "feat:magic-initiate-wizard#cantrips" "Poison Spray"
 choose "feat:magic-initiate-wizard#cantrips" "Poison Spray" "Light"
@@ -147,10 +153,11 @@ select "Wizard"
 goto background
 select "Sage"
 goto spells
-choose "Cantrips" "Light" "Mage Hand" "Fire Bolt"
+choose "class:wizard#cantrips-1" "Light" "Mage Hand" "Fire Bolt"
 choose "Spellbook" "Shield" "Sleep" "Magic Missile" "Alarm" "Identify" "Mage Armor"
 choose "Prepared Spells" "Shield" "Sleep" "Magic Missile" "Mage Armor"
 goto background
+goto spells
 knows "feat:magic-initiate-wizard#cantrips" "Light (Class Wizard)" "Mage Hand (Class Wizard)" "Fire Bolt (Class Wizard)"
 knows "feat:magic-initiate-wizard#level-1-spell" "Shield (Class Wizard)" "Sleep (Class Wizard)" "Magic Missile (Class Wizard)" "Alarm (Class Wizard)" "Identify (Class Wizard)" "Mage Armor (Class Wizard)"
 ```
@@ -167,7 +174,7 @@ hidden spells
 select "Tiefling"
 choose "Fiendish Legacy" "Abyssal"
 goto spells
-gains "Poison Spray" "Thaumaturgy"
+knows "species:tiefling#spellcasting-ability" "Thaumaturgy (Species Tiefling)" "Poison Spray (Species Tiefling)"
 create 3
 goto class
 select "Fighter"
@@ -175,7 +182,7 @@ goto species
 select "Tiefling"
 choose "Fiendish Legacy" "Abyssal"
 goto spells
-gains "Poison Spray" "Ray of Sickness"
+knows "species:tiefling#spellcasting-ability" "Thaumaturgy (Species Tiefling)" "Poison Spray (Species Tiefling)" "Ray of Sickness (Species Tiefling)"
 ```
 
 ## Gotchas

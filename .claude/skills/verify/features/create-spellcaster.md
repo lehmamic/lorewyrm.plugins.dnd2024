@@ -28,17 +28,18 @@ select "Fighter"
 choose "Fighting Style" "Defense"
 select "Cleric"
 choose "Divine Order" "Protector"
-clean
+issue missing "Skills"
 goto background
 select "Acolyte"
-assign "Ability Scores" wis=2 cha=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=14 dex=10 con=13 int=8 wis=15 cha=12
-goto skills
+assign "Ability Scores" wis=2 cha=1
+goto class
 choose "Skills" "Medicine" "Persuasion"
+goto species
 choose "Languages" "Dwarvish" "Elvish"
 clean
 goto equipment
@@ -47,7 +48,7 @@ choose "background:acolyte#equipment" "50 GP"
 clean
 ```
 
-- **Spells.** Wizard spells and higher levels are not offered. The feat of the acolyte brings its own choices in the step of the background.
+- **Spells.** Wizard spells and higher levels are not offered. The feat of the acolyte brings its own choices, which stand in this step too.
 
 ```steps
 goto spells
@@ -57,12 +58,13 @@ choose "class:cleric#cantrips-1" "Sacred Flame" "Light" "Guidance"
 choose "Prepared Spells" "Bless" "Cure Wounds" "Guiding Bolt"
 issue count-mismatch "Prepared Spells"
 choose "Prepared Spells" "Bless" "Cure Wounds" "Guiding Bolt" "Shield of Faith"
-clean
-goto background
+issue missing "Cantrips: make your choice."
 choose "feat:magic-initiate-cleric#cantrips" "Mending" "Thaumaturgy"
 choose "Level 1 Spell" "Sanctuary"
 choose "Spellcasting Ability" "Wisdom"
 clean
+goto details
+choose "Alignment" "Neutral"
 finish
 ```
 
@@ -80,7 +82,7 @@ shot sheet spells
 surface cleric spells background
 ```
 
-- **The spells of a feat.** A fighter with a feat with spells chooses them in the step of the background and has no step `Spells`.
+- **The spells of a feat.** A fighter has no step `Spells` until a feat brings spells.
 
 ```steps
 create
@@ -89,15 +91,14 @@ select "Fighter"
 hidden spells
 goto background
 select "Acolyte"
-hidden spells
-goto background
+goto spells
 offers "Cantrips" "Sacred Flame"
 withholds "Cantrips" "Fire Bolt"
 ```
 
 ## Gotchas
 
-- The class and a feat both have a choice called `Cantrips`, each in its own step.
+- The class and a feat both have a choice called `Cantrips`, both in the step `Spells`.
 - The driver removes the choices of a replaced class from the character. The journey proves that they are gone from the sheet.
 - `Prepared Spells` counts only the spells of the class. The spell of the feat comes on top.
 - Not driven: the spellbook of the wizard, the pact slots of the warlock, preparing other spells later.

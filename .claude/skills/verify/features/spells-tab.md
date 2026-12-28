@@ -36,18 +36,21 @@ choose "Fighting Style" "Fighting Style Feat"
 choose "feature:paladin-fighting-style#fighting-style-feat" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Tiefling"
 choose "Size" "Medium"
 choose "Fiendish Legacy" "Infernal"
+goto spells
 choose "species:tiefling#spellcasting-ability" "Intelligence"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=10 con=13 int=12 wis=8 cha=14
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Insight" "Persuasion"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:paladin#equipment" "Package A"
@@ -58,6 +61,8 @@ choose "class:paladin#prepared-spells-2" "Command"
 choose "class:paladin#prepared-spells-3" "Heroism"
 choose "class:paladin#prepared-spells-4" "Searing Smite"
 choose "class:paladin#prepared-spells-5" "Magic Weapon"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.spellAttack 6
 value values.spellSaveDc 14
@@ -104,17 +109,19 @@ choose "class:warlock#feat-8" "Alert"
 choose "Fiendish Resilience" "Fire"
 goto background
 select "Acolyte"
-assign "Ability Scores" cha=2 wis=1
+goto spells
 choose "feat:magic-initiate-cleric#cantrips" "Sacred Flame" "Spare the Dying"
-choose "Level 1 Spell" "Sanctuary"
-choose "Spellcasting Ability" "Wisdom"
+choose "feat:magic-initiate-cleric#level-1-spell" "Sanctuary"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Wisdom"
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
-goto skills
+assign "Ability Scores" cha=2 wis=1
+goto class
 choose "Skills" "Deception" "Intimidation"
+goto species
 choose "Languages" "Orc" "Draconic"
 goto equipment
 choose "class:warlock#equipment" "Package A"
@@ -136,6 +143,8 @@ choose "class:warlock#prepared-spells-11" "Scrying"
 choose "feature:warlock-mystic-arcanum#arcanum-6" "Circle of Death"
 choose "feature:warlock-pact-of-the-tome#tome-cantrips" "Guidance" "Light" "Message"
 choose "feature:warlock-pact-of-the-tome#tome-rituals" "Detect Magic" "Identify"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.spellAttack 8
 value values.spellSaveDc 16
@@ -167,21 +176,25 @@ choose "Feat" "Ability Score Improvement"
 assign "Ability Scores" int=1 con=1
 goto background
 select "Acolyte"
-assign "Ability Scores" int=2 wis=1
+goto spells
 choose "feat:magic-initiate-cleric#cantrips" "Sacred Flame" "Guidance"
-choose "Level 1 Spell" "Bless"
-choose "Spellcasting Ability" "Wisdom"
+choose "feat:magic-initiate-cleric#level-1-spell" "Bless"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Wisdom"
 goto species
 select "Elf"
 choose "species:elf#lineage" "High Elf"
+goto spells
 choose "species:elf#spellcasting-ability" "Charisma"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=14 con=13 int=15 wis=12 cha=10
-goto skills
+assign "Ability Scores" int=2 wis=1
+goto class
 choose "Skills" "Arcana" "History"
+goto species
 choose "species:elf#keen-senses" "Perception"
 choose "Languages" "Elvish" "Draconic"
+goto class
 choose "Scholar" "Arcana"
 goto equipment
 choose "class:wizard#equipment" "Package A"
@@ -202,6 +215,8 @@ choose "class:wizard#prepared-spells-5" "Fireball" "Counterspell"
 choose "species:elf#high-elf-cantrip" "Ray of Frost"
 choose "feature:evoker-evocation-savant#savant-spells" "Shatter" "Chromatic Orb"
 choose "feature:evoker-evocation-savant#savant-spells-5" "Lightning Bolt"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.spellAttack 7
 value values.spellSaveDc 15
@@ -236,19 +251,23 @@ choose "class:fighter#weapon-mastery-1" "Longsword" "Flail" "Longbow"
 choose "Fighting Style" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=14 con=13 int=8 wis=12 cha=10
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Perception" "Survival"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:fighter#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 spells
 lacks "Spell" "###"

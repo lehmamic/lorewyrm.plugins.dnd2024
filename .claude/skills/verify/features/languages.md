@@ -15,9 +15,9 @@ A player sees one language choice with two tables and one counter, what the char
 
 ## How to get to it (user POV)
 
-- `Create character`, step `Skills`, choice `Languages`.
+- `Create character`, step `Species`, choice `Languages`.
 - `Level up`, step `Features`, when a new feature gives a language of choice.
-- `Change choices` on a finished character, step `Skills`.
+- `Change choices` on a finished character, step `Species`.
 - The game master switches `One rare language by agreement` in the rules of the campaign, and gives a language on a finished character.
 
 ## Driving it with verify.mjs
@@ -30,7 +30,7 @@ Preconditions: launched, nothing else. `choose` refuses what the app locks, and 
 create
 goto class
 select "Fighter"
-goto skills
+goto species
 answer "count: 2" "known: Common (Everyone)" "Standard Languages: " "Rare Languages: "
 withholds "Languages" "Common"
 locked "Languages" "Abyssal" "from a feature"
@@ -41,7 +41,7 @@ send "Languages" "Dwarvish" "Abyssal"
 issue limit-exceeded "from a feature"
 choose "Languages" "Dwarvish" "Giant"
 locale de
-goto skills
+goto species
 answer "Standardsprachen: " "Seltene Sprachen: " "known: Gemeinsprache (Allgemein)"
 locale en
 ```
@@ -52,14 +52,14 @@ locale en
 create
 goto class
 select "Druid"
-goto skills
+goto species
 answer "count: 2" "known: Druidic (Druid)"
 withholds "Languages" "Druidic"
 locked "Languages" "Abyssal" "from a feature"
 create
 goto class
 select "Rogue"
-goto skills
+goto species
 answer "count: 3" "known: Thieves’ Cant (Rogue)" "Thieves’ Cant adds 1"
 withholds "Languages" "Thieves’ Cant"
 choose "Languages" "Dwarvish" "Abyssal"
@@ -76,7 +76,7 @@ create
 rule rare-languages on
 goto class
 select "Rogue"
-goto skills
+goto species
 choose "Languages" "Dwarvish" "Abyssal"
 refuses "Languages" "Dwarvish" "Abyssal" "Celestial"
 confirm "Languages" "Celestial"
@@ -90,7 +90,7 @@ locked "Languages" "Deep Speech" "at most 2 rare"
 create 3
 goto class
 select "Ranger"
-goto skills
+goto species
 answer "count: 4" "Deft Explorer adds 2"
 ```
 
@@ -104,15 +104,17 @@ select "Ranger"
 choose "Weapon Mastery" "Longbow" "Scimitar"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=14 con=13 int=8 wis=12 cha=10
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Perception" "Survival" "Nature"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 confirm "Languages" "Abyssal"
 choose "Languages" "Dwarvish" "Abyssal"
 goto equipment
@@ -120,6 +122,8 @@ choose "class:ranger#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
 goto spells
 choose "Prepared Spells" "Alarm" "Cure Wounds"
+goto details
+choose "Alignment" "Neutral"
 finish
 level-up
 goto hit-points
@@ -156,26 +160,31 @@ choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
 choose "Fighting Style" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Perception" "Survival"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 confirm "Languages" "Abyssal"
 choose "Languages" "Dwarvish" "Abyssal"
 locked "Languages" "Celestial" "at most 1 rare"
 goto equipment
 choose "class:fighter#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 rule rare-languages off
 change-choices
-goto skills
+goto class
 clean
+goto species
 locked "Languages" "Celestial"
 finish
 see "Abyssal" "Dwarvish"
@@ -189,7 +198,7 @@ give "Celestial"
 give "Dwarvish"
 see "Celestial"
 change-choices
-goto skills
+goto species
 answer "count: 2" "known: Celestial (Game master)"
 withholds "Languages" "Celestial"
 clean
@@ -203,10 +212,10 @@ see "Dwarvish"
 
 ```steps
 load migrations/fixtures/1.4.0/rogue-level-4.json
-answer "no choice changed"
+answer /create#alignment: nothing → \["chaotic-neutral"\]/
 see "Open choice: 1 language choice is open."
 change-choices
-goto skills
+goto species
 answer "count: 2 to 3" "known: Thieves’ Cant (Rogue)"
 clean
 choose "Languages" "Dwarvish" "Elvish" "Giant"
@@ -221,14 +230,14 @@ see "Dwarvish" "Elvish" "Giant"
 load fixtures/old-characters/1.4.0/ranger-level-2.json
 see "Dwarvish" "Elvish" "Goblin" "Sylvan"
 change-choices
-goto skills
+goto species
 answer "create#languages" "count: 4"
 clean
 finish
 load fixtures/old-characters/1.4.0/rogue-level-1.json
 see "Abyssal" "Dwarvish" "Elvish"
 change-choices
-goto skills
+goto species
 answer "count: 3" "known: Thieves’ Cant (Rogue)"
 clean
 ```
@@ -249,16 +258,20 @@ select "Tidefolk"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
-goto skills
+goto species
 answer "count: 4" "Dock Courier adds 1" "Tide Tongue adds 1"
 offers "Languages" "Harbor Sign" "Tidecant"
 withholds "Languages" "Gull Speech"
+goto class
 choose "Skills" "Perception" "Survival"
+goto species
 choose "Languages" "Dwarvish" "Harbor Sign" "Abyssal" "Tidecant"
 clean
 locked "Languages" "Celestial"
 goto equipment
 choose "class:fighter#equipment" "Package A"
+goto details
+choose "Alignment" "Neutral"
 finish
 give "Gull Speech"
 see "Gull Speech" "Tidecant" "Harbor Sign"
@@ -304,11 +317,13 @@ goto class
 select "Fighter"
 goto species
 select "Shoalfolk"
-goto skills
+goto species
 answer "count: 2"
 withholds "Languages" "Gull Speech"
 withholds "Shoal Signals" "Gull Speech"
+goto class
 choose "Skills" "Perception" "Survival"
+goto species
 choose "Languages" "Dwarvish" "Elvish"
 choose "Shoal Signals" "Harbor Sign"
 choose "Shoal Lore" "Gull Speech"

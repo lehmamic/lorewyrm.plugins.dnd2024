@@ -27,14 +27,15 @@ select "Druid"
 choose "Primal Order" "Magician"
 goto background
 select "Sage"
-assign "Ability Scores" con=1 int=1 wis=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=12 con=15 int=13 wis=14 cha=10
-goto skills
+assign "Ability Scores" con=1 int=1 wis=1
+goto class
 choose "Skills" "Animal Handling" "Survival"
+goto species
 choose "Languages" "Dwarvish" "Elvish"
 goto equipment
 choose "class:druid#equipment" "Package A"
@@ -44,9 +45,12 @@ choose "class:druid#cantrips-1" "Druidcraft" "Produce Flame"
 choose "Magician Cantrip" "Guidance"
 choose "Prepared Spells" "Cure Wounds" "Entangle" "Faerie Fire" "Thunderwave"
 goto background
-choose "Cantrips" "Light" "Mage Hand"
-choose "Level 1 Spell" "Magic Missile"
-choose "Spellcasting Ability" "Intelligence"
+goto spells
+choose "feat:magic-initiate-wizard#cantrips" "Light" "Mage Hand"
+choose "feat:magic-initiate-wizard#level-1-spell" "Magic Missile"
+choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.skill.arcana 6
 value values.skill.nature 4
@@ -65,23 +69,24 @@ goto class
 select "Druid"
 goto background
 select "Sage"
-assign "Ability Scores" wis=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=12 con=14 int=13 wis=15 cha=10
+assign "Ability Scores" wis=2 con=1
 goto class
 choose "Primal Order" "Magician"
 choose "Druid Subclass" "Circle of the Land"
 choose "Feat" "Ability Score Improvement"
 assign "Ability Scores" int=1 con=1
 choose "druid-wild-shape#known-forms" "Badger" "Cat" "Deer" "Frog"
-choose "druid-wild-shape#known-forms-4" "Crab" "Eagle"
+choose "druid-wild-shape#known-forms-4" "Crab" "Lizard"
 choose "Elemental Fury" "Potent Spellcasting"
 choose "Land" "Temperate Land"
-goto skills
+goto class
 choose "Skills" "Animal Handling" "Survival"
+goto species
 choose "Languages" "Dwarvish" "Elvish"
 goto equipment
 choose "class:druid#equipment" "Package A"
@@ -98,9 +103,12 @@ choose "class:druid#prepared-spells-5" "Daylight" "Dispel Magic"
 choose "class:druid#prepared-spells-6" "Jump"
 choose "class:druid#prepared-spells-7" "Blight"
 goto background
-choose "Cantrips" "Fire Bolt" "Mage Hand"
-choose "Level 1 Spell" "Magic Missile"
-choose "Spellcasting Ability" "Intelligence"
+goto spells
+choose "feat:magic-initiate-wizard#cantrips" "Fire Bolt" "Mage Hand"
+choose "feat:magic-initiate-wizard#level-1-spell" "Magic Missile"
+choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.wisModifier 3
 see /Produce Flame: 1d20\+6, 2d8\+3 fire/ /Fire Bolt: 1d20\+[0-9]+, 2d10 fire/
@@ -116,12 +124,12 @@ goto class
 select "Warlock"
 goto background
 select "Acolyte"
-assign "Ability Scores" cha=2 wis=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=13 con=14 int=10 wis=12 cha=15
+assign "Ability Scores" cha=2 wis=1
 goto class
 withholds "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 goto spells
@@ -134,19 +142,23 @@ offers "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 goto spells
 offers "warlock-agonizing-blast#cantrip" "Eldritch Blast"
-withholds "warlock-agonizing-blast#cantrip" "Mage Hand"
+locked "warlock-agonizing-blast#cantrip" "Mage Hand" "This cantrip deals no damage."
 choose "warlock-agonizing-blast#cantrip" "Eldritch Blast"
 choose "warlock-eldritch-spear#cantrip" "Eldritch Blast"
-goto skills
+goto class
 choose "class:warlock#skills" "Arcana" "Deception"
+goto species
 choose "Languages" "Dwarvish" "Elvish"
 goto equipment
 choose "class:warlock#equipment" "Package A"
 choose "background:acolyte#equipment" "50 GP"
 goto background
+goto spells
 choose "feat:magic-initiate-cleric#cantrips" "Sacred Flame" "Light"
-choose "Level 1 Spell" "Sanctuary"
-choose "Spellcasting Ability" "Wisdom"
+choose "feat:magic-initiate-cleric#level-1-spell" "Sanctuary"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Wisdom"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.chaModifier 3
 see /Eldritch Blast: 1d20\+5, 1d10\+3 force/ /Sacred Flame: .*1d8 radiant/
@@ -161,7 +173,6 @@ goto class
 select "Ranger"
 goto background
 select "Soldier"
-assign "Ability Scores" dex=2 con=1
 goto species
 select "Human"
 goto abilities
@@ -171,6 +182,7 @@ value values.speed.walk 40
 value values.speed.climb 40
 value values.speed.swim 40
 see "## Other Speeds" "Climb Speed 40 ft." "Swim Speed 40 ft."
+assign "Ability Scores" dex=2 con=1
 shot roving _start features
 add "Chain Mail"
 equip "Chain Mail"

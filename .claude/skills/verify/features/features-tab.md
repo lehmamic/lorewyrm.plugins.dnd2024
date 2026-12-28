@@ -33,15 +33,17 @@ choose "Fighting Style" "Fighting Style Feat"
 choose "feature:paladin-fighting-style#fighting-style-feat" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=10 con=13 int=8 wis=12 cha=14
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Insight" "Persuasion"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:paladin#equipment" "Package A"
@@ -51,6 +53,8 @@ choose "class:paladin#prepared-spells-1" "Bless" "Cure Wounds"
 choose "class:paladin#prepared-spells-2" "Command"
 choose "class:paladin#prepared-spells-3" "Heroism"
 choose "class:paladin#prepared-spells-4" "Searing Smite"
+goto details
+choose "Alignment" "Neutral"
 finish
 features
 answer "### Class: Paladin" "### Species: Dwarf" "### Feats"
@@ -80,7 +84,7 @@ choose "class:warlock#eldritch-invocations-2" "Devil’s Sight" "Fiendish Vigor"
 choose "Warlock Subclass" "Fiend Patron"
 goto background
 select "Sage"
-assign "Ability Scores" con=2 int=1
+goto spells
 choose "feat:magic-initiate-wizard#cantrips" "Mage Hand" "Ray of Frost"
 choose "feat:magic-initiate-wizard#level-1-spell" "Shield"
 choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
@@ -88,12 +92,15 @@ goto species
 select "Tiefling"
 choose "Size" "Medium"
 choose "Fiendish Legacy" "Infernal"
+goto spells
 choose "species:tiefling#spellcasting-ability" "Charisma"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
-goto skills
+assign "Ability Scores" con=2 int=1
+goto class
 choose "Skills" "Deception" "Intimidation"
+goto species
 choose "Languages" "Orc" "Draconic"
 goto equipment
 choose "class:warlock#equipment" "Package A"
@@ -105,6 +112,8 @@ choose "class:warlock#prepared-spells-2" "Charm Person"
 choose "class:warlock#prepared-spells-3" "Comprehend Languages"
 choose "feature:warlock-pact-of-the-tome#tome-cantrips" "Guidance" "Light" "Mending"
 choose "feature:warlock-pact-of-the-tome#tome-rituals" "Detect Magic" "Identify"
+goto details
+choose "Alignment" "Neutral"
 finish
 features
 answer "### Class: Warlock" "### Species: Tiefling" "### Feats" /- Eldritch Invocations \| [^\n]*Pact of the Tome, Devil’s Sight[^\n]*\n/ /Guidance, Light, Mending \[short-rest, long-rest\]/ /Detect Magic, Identify \[short-rest, long-rest\]/ /- Fiendish Legacy \| [^\n]*infernal/
@@ -136,18 +145,21 @@ choose "Fighting Style" "Fighting Style Feat"
 choose "feature:ranger-fighting-style#fighting-style-feat" "Archery"
 goto background
 select "Criminal"
-assign "Ability Scores" dex=2 con=1
 goto species
 select "Elf"
 choose "species:elf#lineage" "High Elf"
+goto spells
 choose "species:elf#spellcasting-ability" "Wisdom"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=10 dex=15 con=13 int=8 wis=14 cha=12
-goto skills
+assign "Ability Scores" dex=2 con=1
+goto class
 choose "Skills" "Perception" "Survival" "Nature"
+goto species
 choose "species:elf#keen-senses" "Insight"
 choose "Languages" "Elvish" "Sylvan" "Dwarvish" "Giant"
+goto class
 choose "Expertise" "Stealth"
 choose "feature:ranger-deft-explorer#expertise" "Perception"
 goto equipment
@@ -162,6 +174,8 @@ choose "class:ranger#prepared-spells-4" "Jump"
 choose "class:ranger#prepared-spells-5" "Spike Growth"
 choose "class:ranger#prepared-spells-7" "Pass without Trace"
 choose "species:elf#high-elf-cantrip" "Light"
+goto details
+choose "Alignment" "Neutral"
 finish
 features
 answer "### Class: Ranger" "### Species: Elf" /Weapon Mastery: Longbow, Shortsword \[long-rest\]/ /colossus-slayer \[short-rest, long-rest\]/ /escape-the-horde \[short-rest, long-rest\]/ /High Elf[^\n]*Light \[long-rest 1 new\]/
@@ -191,19 +205,23 @@ assign "feat:ability-score-improvement#abilities" str=2
 assign "class:fighter#feat-6-abilities" dex=2
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=14 con=13 int=8 wis=12 cha=10
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Perception" "Survival"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:fighter#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.str 19
 value values.dex 16

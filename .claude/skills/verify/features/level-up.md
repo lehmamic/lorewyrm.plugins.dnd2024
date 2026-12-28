@@ -31,19 +31,23 @@ choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
 choose "Fighting Style" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Perception" "Survival"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:fighter#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 value resources.hitPoints.max 13
 ```
@@ -116,8 +120,7 @@ select "Warlock"
 choose "Eldritch Invocations" "Pact of the Tome"
 goto background
 select "Sage"
-assign "Ability Scores" con=2 int=1
-goto background
+goto spells
 choose "feat:magic-initiate-wizard#cantrips" "Light" "Prestidigitation"
 choose "feat:magic-initiate-wizard#level-1-spell" "Alarm"
 choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
@@ -126,8 +129,10 @@ select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
-goto skills
+assign "Ability Scores" con=2 int=1
+goto class
 choose "Skills" "Deception" "Intimidation"
+goto species
 choose "Languages" "Draconic" "Giant"
 goto spells
 choose "warlock#cantrips-1" "Chill Touch" "Prestidigitation"
@@ -139,6 +144,8 @@ choose "feature:warlock-pact-of-the-tome#tome-rituals" "Identify" "Detect Magic"
 goto equipment
 choose "class:warlock#equipment" "Package A"
 choose "background:sage#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 ```
 
