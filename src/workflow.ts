@@ -13,6 +13,7 @@ import { type ChoiceStep, isChoiceStep } from './choice-steps';
 import { choiceIssues, isHidden, type OfferedChoice } from './choices';
 import { withFeatChoices } from './feat-choices';
 import { levelUpWorkflow } from './hit-points';
+import { withoutLeftovers } from './kept-choices';
 import { teachesSpells, withKnownSpells } from './known-spells';
 import {
   creationLanguages,
@@ -123,7 +124,7 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
     host,
   );
   const marked = scope.workflow === createWorkflow ? withListPicks(withFeats, active, offers, host) : withFeats;
-  return withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host);
+  return withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, request.kept?.choices);
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {
@@ -147,7 +148,7 @@ function unavailableItems(active: ActiveCharacter, host: HostApiV1): StepIssue[]
 }
 
 function levelUpIssues(
-  { step, kept, ...rules }: StepRequest,
+  { step, kept: sent, ...rules }: StepRequest,
   active: ActiveCharacter,
   host: HostApiV1,
 ): StepIssue[] {
@@ -158,11 +159,12 @@ function levelUpIssues(
   if (!isLevelUpStep(step)) {
     return [];
   }
+  const kept = sent && withoutLeftovers(active, sent.choices);
   const offers = [
-    ...levelUpOffers(active, step, kept?.choices),
+    ...levelUpOffers(active, step, kept),
     ...offeredLanguages(newLanguages(active, step, rules, host)),
   ];
-  const issues = choiceIssues(active, offers, { kept: kept?.choices, isStep: true });
+  const issues = choiceIssues(active, offers, { kept, isStep: true });
   return toStepIssues(issues.concat(swapIssues(active, offers)), offers, host);
 }
 

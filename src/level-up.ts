@@ -19,12 +19,13 @@ import {
   rollMethod,
 } from './hit-points';
 import { isItem } from './inventory';
+import { withoutLeftovers } from './kept-choices';
 import { teachesSpells, withKnownSpells } from './known-spells';
 import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
 import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
-import { choiceStates } from './species-options';
 import { arrivalLevel } from './origins';
+import { choiceStates } from './species-options';
 import { levelBefore, levelUpOffers } from './step-character';
 import { withSwaps } from './swaps';
 
@@ -123,7 +124,7 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
   if (!isLevelUpStep(step)) {
     return {};
   }
-  const kept = request.kept?.choices;
+  const kept = request.kept && withoutLeftovers(active, request.kept.choices);
   const offers = levelUpOffers(active, step, kept).filter((offer) => !isHidden(offer, active, kept));
   const shown = {
     choices: offers.map(({ key, choice }) => ({ key, choice })),
@@ -140,5 +141,5 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
     ...(onlyEarlier ? withKnownSpells({}, active, [], host) : {}),
   };
   const withFeats = withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
-  return withSwaps(withLocks(withFeats, active, offers, host), active, offers, host);
+  return withSwaps(withLocks(withFeats, active, offers, host, kept), active, offers, host);
 }

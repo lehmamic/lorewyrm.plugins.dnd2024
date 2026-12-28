@@ -65,6 +65,7 @@ export type OfferedChoice = {
   choice: Choice;
   step: ChoiceStep;
   isBlocked: boolean;
+  isBlockedOnlyInStep?: boolean;
   maxScore?: number;
   isTaken?: (id: string) => boolean;
   wholeFilter?: EntryFilter;
@@ -231,6 +232,11 @@ const keptPicksKey = 'keptPicks';
 export function storedPicks({ data }: CharacterDraft, key: string): string[] {
   const found = (data?.[keptPicksKey] as Record<string, unknown> | undefined)?.[key];
   return Array.isArray(found) ? found.filter((id) => typeof id === 'string') : [];
+}
+
+// Why: a stored pick that the player replaced since is not theirs to take again, and kept knows what is left.
+function sparedPicks(character: CharacterDraft, kept: Kept | undefined, key: string): string[] {
+  return kept ? selectedIds(kept[key]) : storedPicks(character, key);
 }
 
 export function selectedIds(selection: ChoiceSelection | undefined): string[] {
@@ -544,7 +550,9 @@ function lockingOf(active: ActiveCharacter, key: string, choice: Choice, rules: 
   return { isOwn, lacked: role === undefined ? noIds : new Set(lackedIds(active, role, isOwn)) };
 }
 
-const unlocked: { locks: Lock[]; isAllLocked: boolean } = { locks: [], isAllLocked: false };
+type Locked = { locks: Lock[]; isAllLocked: boolean; isBlockedOnlyInStep?: boolean };
+
+const unlocked: Locked = { locks: [], isAllLocked: false };
 
 const locksOfActive: Known<Lock[]> = new WeakMap();
 
@@ -557,7 +565,7 @@ function locked(
   filter: EntryFilter,
   { isOwn, lacked }: Locking,
   hidden: string[],
-): { locks: Lock[]; isAllLocked: boolean } {
+): Locked {
   const context = {
     active,
     type: filter.types?.length === 1 ? filter.types[0] : undefined,
@@ -573,6 +581,7 @@ function locked(
     return {
       locks: ids.length > 0 && lacksRole ? [{ rule: 'lacksRole', ids, reason: takenReason(lacksRole) }] : [],
       isAllLocked: ids.length === choice.options.length,
+      isBlockedOnlyInStep: true,
     };
   }
   const { exceptIds, ...whole } = filter;
@@ -586,8 +595,13 @@ function locked(
     return entry && matchesFilter(entry, whole);
   });
   const locks = extras.length > 0 ? ofCandidates.concat(locksOf(rules, extras, context)) : ofCandidates;
-  const unavailable = new Set(ofCandidates.flatMap(({ ids }) => ids).concat(hidden));
-  return { locks, isAllLocked: candidates.every((id) => unavailable.has(id)) };
+  const isLeftNoneBy = (some: readonly Lock[]) => {
+    const unavailable = new Set(some.flatMap(({ ids }) => ids).concat(hidden));
+    return candidates.every((id) => unavailable.has(id));
+  };
+  const isAllLocked = isLeftNoneBy(ofCandidates);
+  const always = isAllLocked ? ofCandidates.filter(({ rule }) => rulesOfEveryCharacter.includes(rule)) : [];
+  return { locks, isAllLocked, isBlockedOnlyInStep: isAllLocked && !(always.length > 0 && isLeftNoneBy(always)) };
 }
 
 function narrowedFilter(
@@ -596,7 +610,7 @@ function narrowedFilter(
   key: string,
   choice: PickChoice,
   shared?: ReadonlySet<string>,
-): { from: EntryFilter; isBlocked: boolean; locks: Lock[] } & Required<
+): { from: EntryFilter; isBlocked: boolean; isBlockedOnlyInStep: boolean; locks: Lock[] } & Required<
   Pick<OfferedChoice, 'isTaken' | 'wholeFilter' | 'fromRoles'>
 > {
   const from = choice.from ?? {};
@@ -635,9 +649,10 @@ function narrowedFilter(
       : anyTags || offeredIds
         ? { ...from, ...(anyTags ? { anyTags } : {}), ...(offeredIds ? { ids: offeredIds } : {}) }
         : from;
-  const { locks, isAllLocked } = locking
+  const { locks, isAllLocked, isBlockedOnlyInStep } = locking
     ? locked(active, owner, key, choice, rules, offeredFilter, locking, hidden)
     : unlocked;
+  const isNoneLeft = left?.length === 0;
   return {
     locks,
     wholeFilter,
@@ -651,7 +666,8 @@ function narrowedFilter(
       : hidden.length > 0
         ? { ...offeredFilter, exceptIds: hidden }
         : offeredFilter,
-    isBlocked: left?.length === 0 || isAllLocked,
+    isBlocked: isNoneLeft || isAllLocked,
+    isBlockedOnlyInStep: !isNoneLeft && !!isBlockedOnlyInStep,
   };
 }
 
@@ -739,15 +755,18 @@ export function offerOf(
   if (labelled.type !== 'pick' || !labelled.from) {
     const scoreCap = maxScore === undefined ? {} : { maxScore };
     const rules = labelled.type === 'pick' ? rulesOf(entry, choice.id) : [];
-    const { locks, isAllLocked } =
+    const { locks, isAllLocked, isBlockedOnlyInStep } =
       labelled.type === 'pick' && locksOptions(rules)
         ? locked(active, entry, key, labelled, rules, {}, lockingOf(active, key, labelled, rules), [])
         : unlocked;
-    return { ...place, choice: labelled, isBlocked: isAllLocked, locks, ...scoreCap };
+    return { ...place, choice: labelled, isBlocked: isAllLocked, isBlockedOnlyInStep, locks, ...scoreCap };
   }
   const widened = replacementsOf(active, labelled, entry);
-  const { from, wholeFilter, fromRoles, isBlocked, isTaken, locks } = narrowedFilter(active, entry, key, widened, keys);
-  return { ...place, choice: { ...labelled, from }, wholeFilter, fromRoles, isBlocked, isTaken, locks };
+  const narrowed = narrowedFilter(active, entry, key, widened, keys);
+  const { from, wholeFilter, fromRoles, isBlocked, isBlockedOnlyInStep, isTaken, locks } = narrowed;
+  // Why: changed in place, because the engine pays for a second copy of every choice.
+  labelled.from = from;
+  return { ...place, choice: labelled, wholeFilter, fromRoles, isBlocked, isBlockedOnlyInStep, isTaken, locks };
 }
 
 const applicableOf = new WeakMap<ActiveCharacter, (OpenChoice & { found: ActiveEntry })[]>();
@@ -927,9 +946,7 @@ function refusedByRules(
   if (locks.length === 0) {
     return noIds;
   }
-  const spared = new Set(
-    [...keptPicks(kept, key), ...storedPicks(character, key)].filter((id) => !earlier?.lost.has(id)),
-  );
+  const spared = new Set(sparedPicks(character, kept, key).filter((id) => !earlier?.lost.has(id)));
   return new Set(
     locks
       .filter(({ rule }) => isStep || rulesOfEveryCharacter.includes(rule))
@@ -938,17 +955,21 @@ function refusedByRules(
   );
 }
 
-function isStuck({ isBlocked, key, earlier }: OfferedChoice, active: ActiveCharacter, kept: Kept | undefined): boolean {
-  if (!isBlocked) {
+function isStuck(
+  { isBlocked, isBlockedOnlyInStep, key, earlier }: OfferedChoice,
+  active: ActiveCharacter,
+  { kept, isStep }: IssueContext,
+): boolean {
+  if (!isBlocked || (isBlockedOnlyInStep && !isStep)) {
     return false;
   }
-  const spared = [...keptPicks(kept, key), ...storedPicks(active.character, key)];
+  const spared = sparedPicks(active.character, kept, key);
   return !selectedIds(active.character.choices[key]).some((id) => spared.includes(id) && !earlier?.lost.has(id));
 }
 
 // Why: a choice that only rules block stays in the step, so that the player sees the reasons.
 export function isHidden(offer: OfferedChoice, active: ActiveCharacter, kept: Kept | undefined): boolean {
-  return !offer.locks?.length && isStuck(offer, active, kept);
+  return !offer.locks?.length && isStuck(offer, active, { kept, isStep: true });
 }
 
 function isUnchanged({ character }: ActiveCharacter, key: string, kept: Kept | undefined): boolean {
@@ -987,7 +1008,7 @@ export function choiceIssues(
     if (!selection && isOptional) {
       return [];
     }
-    if (isStuck(offer, active, context.kept)) {
+    if (isStuck(offer, active, context)) {
       return [{ choice: key, code: 'blocked' }];
     }
     if (!selection) {
