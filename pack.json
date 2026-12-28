@@ -4001,6 +4001,25 @@
     }
   },
   "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints", "roll": "initiative" },
+  "entryTypes": [
+    { "type": "skill", "name": { "en": "Skill", "de": "Fertigkeit" }, "plural": { "en": "Skills", "de": "Fertigkeiten" } },
+    { "type": "proficiency", "name": { "en": "Proficiency", "de": "Übung" }, "plural": { "en": "Proficiencies", "de": "Übungen" } },
+    { "type": "language", "name": { "en": "Language", "de": "Sprache" }, "plural": { "en": "Languages", "de": "Sprachen" } },
+    { "type": "class", "name": { "en": "Class", "de": "Klasse" }, "plural": { "en": "Classes", "de": "Klassen" } },
+    { "type": "subclass", "name": { "en": "Subclass", "de": "Unterklasse" }, "plural": { "en": "Subclasses", "de": "Unterklassen" } },
+    { "type": "feature", "name": { "en": "Feature", "de": "Merkmal" }, "plural": { "en": "Features", "de": "Merkmale" } },
+    { "type": "background", "name": { "en": "Background", "de": "Hintergrund" }, "plural": { "en": "Backgrounds", "de": "Hintergründe" } },
+    { "type": "species", "name": { "en": "Species", "de": "Spezies" }, "plural": { "en": "Species", "de": "Spezies" } },
+    { "type": "feat", "name": { "en": "Feat", "de": "Talent" }, "plural": { "en": "Feats", "de": "Talente" } },
+    { "type": "weapon", "name": { "en": "Weapon", "de": "Waffe" }, "plural": { "en": "Weapons", "de": "Waffen" } },
+    { "type": "armor", "name": { "en": "Armor", "de": "Rüstung" }, "plural": { "en": "Armor", "de": "Rüstungen" } },
+    { "type": "tool", "name": { "en": "Tool", "de": "Werkzeug" }, "plural": { "en": "Tools", "de": "Werkzeuge" } },
+    { "type": "item", "name": { "en": "Adventuring Gear", "de": "Abenteurerausrüstung" }, "plural": { "en": "Adventuring Gear", "de": "Abenteurerausrüstung" } },
+    { "type": "spell", "name": { "en": "Spell", "de": "Zauber" }, "plural": { "en": "Spells", "de": "Zauber" } },
+    { "type": "rule", "name": { "en": "Rule", "de": "Regel" }, "plural": { "en": "Rules", "de": "Regeln" } },
+    { "type": "magic-item", "name": { "en": "Magic Item", "de": "Magischer Gegenstand" }, "plural": { "en": "Magic Items", "de": "Magische Gegenstände" } },
+    { "type": "monster", "name": { "en": "Monster", "de": "Monster" }, "plural": { "en": "Monsters", "de": "Monster" } }
+  ],
   "entryViews": {
     "subclass": {
       "relations": [
