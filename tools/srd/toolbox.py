@@ -5,6 +5,8 @@ import weights
 from problem import LANGS, Problem
 from texts import ABILITIES, cost_of, text_of
 
+SHIP_KINDS = {'en': {'air': 'An airborne vehicle', 'water': 'A waterborne vehicle'},
+              'de': {'air': 'Ein Luftfahrzeug', 'water': 'Ein Wasserfahrzeug'}}
 KINDS = ('poison', 'trap', 'contagion', 'curse', 'environmental-effect')
 UNITS = {'en': {'minute': 'minute', 'hour': 'hour', 'day': 'day'},
          'de': {'minute': 'Minute', 'hour': 'Stunde', 'day': 'Tag'}}
@@ -90,6 +92,10 @@ def feet(text, lang):
     return shown(number(text, lang) * (1 if lang == 'en' else FEET_PER_METRE))
 
 
+def degrees(fahrenheit, lang):
+    return shown(fahrenheit if lang == 'en' else round((fahrenheit - 32) * 5 / 9))
+
+
 def shown(value):
     return f'{round(value, 1):g}'
 
@@ -100,6 +106,10 @@ def english_dice(text):
 
 def listed(values):
     return ', '.join(sorted(set(values))) or None
+
+
+def rolled(values):
+    return ', '.join(sorted(values)) or None
 
 
 def damage_type(word, lang):
@@ -162,14 +172,10 @@ def written(kind, text, lang, spells):
     first = re.search(patterns['first save'], prose, re.S)
     interval = re.search(patterns['interval'], prose, re.I)
     threshold = {name: find(name) for name in ('hot', 'cold')}
-    if lang == 'en':
-        threshold = {name: value and str(round((number(value, lang) - 32) * 5 / 9)) for name, value in threshold.items()}
-    else:
-        threshold = {name: value and shown(number(value, lang)) for name, value in threshold.items()}
     facts = {
-        'saving throws': listed([f'{ability(word, lang)} {dc}' for dc, word in re.findall(patterns['save'], prose)]
+        'saving throws': rolled([f'{ability(word, lang)} {dc}' for dc, word in re.findall(patterns['save'], prose)]
                                 + ([f'{ability(first[1], lang)} {first[2]}'] if first else [])),
-        'checks': listed(f'{ability(word, lang)} {skill} {dc}' for dc, word, skill in re.findall(patterns['check'], prose)),
+        'checks': rolled(f'{ability(word, lang)} {skill} {dc}' for dc, word, skill in re.findall(patterns['check'], prose)),
         'damage': listed(damages(prose, lang)),
         'half damage on a success': 'yes' if find('half', lambda _: True) else None,
         'conditions': listed(name for name, pattern in CONDITIONS[lang].items() if re.search(pattern, prose))}
@@ -200,7 +206,7 @@ def written(kind, text, lang, spells):
     if kind == 'environmental-effect':
         facts |= {
             'depth': measure('deep'), 'altitude': measure('high'),
-            'temperature': listed(f'{name} {value}' for name, value in threshold.items() if value),
+            'temperature': listed(f'{name} {shown(number(value, lang))}' for name, value in threshold.items() if value),
             'saveInterval': interval and span('1', (interval[1] or interval[2]).capitalize() if lang == 'de' else interval[1] or interval[2], lang),
             'difficultyIncrease': find('increase'),
             'weightTolerance': find('bears', lambda match: f'{english_dice(match[1])} × '
@@ -243,8 +249,8 @@ def recorded(kind, entry, lang, names):
         return shown(data[field]) if field in data else None
 
     facts = {
-        'saving throws': listed(f'{roll["stat"]} {roll["difficulty"]}' for roll in of('save')),
-        'checks': listed(f'{roll["stat"]} {names.get(roll["skill"], {}).get(lang)} {roll["difficulty"]}'
+        'saving throws': rolled(f'{roll["stat"]} {roll["difficulty"]}' for roll in of('save')),
+        'checks': rolled(f'{roll["stat"]} {names.get(roll["skill"], {}).get(lang)} {roll["difficulty"]}'
                          for roll in of('check')),
         'damage': listed(f'{roll["dice"]} {roll["damageType"]}' for roll in of('damage')),
         'half damage on a success': 'yes' if any(roll.get('onSuccess') == 'half' for roll in of('save')) else None,
@@ -270,7 +276,7 @@ def recorded(kind, entry, lang, names):
         temperature, tolerance = data.get('temperature', {}), data.get('weightTolerance')
         facts |= {
             'depth': measure('depth'), 'altitude': measure('altitude'),
-            'temperature': listed(f'{name} {round((temperature[key] - 32) * 5 / 9)}'
+            'temperature': listed(f'{name} {degrees(temperature[key], lang)}'
                                   for name, key in (('hot', 'min'), ('cold', 'max')) if key in temperature),
             'saveInterval': of_span(data.get('saveInterval')), 'difficultyIncrease': measure('difficultyIncrease'),
             'weightTolerance': tolerance and f'{tolerance["dice"]} × {tolerance["times"]}'}
@@ -284,7 +290,7 @@ def compare(entry, lang, found, wanted):
 
 
 def check_unread(entry, facts):
-    unread = sorted(set(entry.get('data', {})) - set(facts) - {'cost', 'weight', 'kind'})
+    unread = sorted(set(entry.get('data', {})) - set(facts) - {'cost'})
     return [Problem('data', entry['id'], None, f'{field} is not compared with the text', field, '') for field in unread]
 
 
@@ -310,6 +316,8 @@ def check_ships(entries, chapters):
                 continue
             *cells, cost = rows[name]
             first = text_of(entry, 'description', lang).split('\n\n')[0]
+            named = next((kind for kind, words in SHIP_KINDS[lang].items() if first.startswith(words)), None)
+            problems += compare(entry, lang, {'kind': named}, {'kind': data.get('kind')})
             told = [match and match[1] for match in (re.search(pattern, first) for pattern in SHIP_TEXT[lang])]
             for texts, price in ((cells, cost), (told, wanted['cost'])):
                 found = {field: None if value is None else shown(value) for field, value in ship_facts(texts, lang).items()}
@@ -323,7 +331,7 @@ def check(entries, chapters, heading_of):
     for entry in entries:
         kind = book.srd_kind(entry)
         if kind == 'vehicle':
-            problems += check_unread(entry, SHIP_FIELDS)
+            problems += check_unread(entry, (*SHIP_FIELDS, 'kind', 'weight'))
         if kind not in KINDS:
             continue
         for lang in LANGS:

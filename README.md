@@ -341,7 +341,7 @@ These entries stand only in the compendium and the book. The plugin gives their 
 
 | Type | Entries | Fields of `data` |
 |---|---|---|
-| `item` with the tag `poison` | Poisons | `cost`, `poisonType` (`contact`, `ingested`, `inhaled`, or `injury`), `conditions`, `conditionDuration` |
+| `item` with the tag `poison` | Poisons. The basic poison of the equipment chapter has the tag, but the SRD names no `poisonType` for it | `cost`, `poisonType` (`contact`, `ingested`, `inhaled`, or `injury`), `conditions`, `conditionDuration` |
 | `trap` | Traps | `threats`, `trigger`, `duration`, `depth`, `area`, `object`, `higherLevels`, `conditions`, `conditionDuration` |
 | `contagion` | Magical contagions | `creatureTypes`, `incubation`, `conditions`, `endedBy` |
 | `curse` | Curses that are no item | `duration`, `conditions`, `endedBy` |
@@ -360,6 +360,7 @@ A magical environment effect or a disease that a content pack brings uses `envir
 - The saving throws, the damage, and the checks of an entry are its `rolls`, not fields of `data`. A roll has the values of the lowest levels. `higherLevels` has what replaces them, in steps of `minLevel` and `maxLevel`.
 - `threats` says for which levels a trap is a `nuisance` or `deadly`. The build derives `severity` and `levels` from it, by which the compendium filters. A content pack writes these two itself, such as `"severity": ["deadly"]` and `"levels": ["1-4"]`.
 - `trigger` and `duration` of a trap are texts in each language of the pack. The description also names them, because the app cannot read a text in several languages as a fact.
+- The German SRD says that the effects of Cackle Fever and Sewer Plague last 1d4 days. The English SRD says that they start 1d4 days after the infection. `incubation` and the summaries follow the English text.
 - A time span is `{ "amount", "unit" }` or `{ "dice", "unit" }`. Lengths are in feet, weights in pounds, and temperatures in degrees Fahrenheit.
 - `conditions` are references to rules, and `endedBy` and `spells` to spells.
 
@@ -386,7 +387,7 @@ The compendium shows on an entry what it belongs to, and what belongs to it (API
 | `base` of an item | Kind | Variants | maintained |
 | `poisonType` of an item | Poison type | | maintained |
 | `conditions` of an item, a trap, a hazard, an environmental effect, a contagion, a curse | Conditions | Poisons, Traps, Hazards, Environmental Effects, Magical Contagions, Curses | maintained |
-| `severity`, `levels` of a trap, a hazard | Severity, Levels | | derived from `threats` |
+| `severity`, `levels` of a trap, a hazard | Severity, Levels | | derived from the `threats` of a trap. The SRD has no hazard of this type |
 | `creatureTypes` of a contagion | Creature types | | maintained |
 | `endedBy` of a contagion, a curse | Ended by | Ends magical contagions, Ends curses | maintained |
 | `spells` of a blessing, a charm | Spells | Blessings, Charms | none in the SRD |
@@ -703,7 +704,8 @@ Every chapter of the SRD was read for content that is worth an entry. This stays
 | Conditions, hazards, actions, and areas of effect of the rules glossary, weapon properties, and masteries | They are entries of the type `rule` |
 | Mounts | They are monsters, and the table of mounts links to them |
 | Barding | A rule for the price and the weight of any armor, not a thing of its own |
-| Stabling, lifestyle expenses, food, drink, lodging, hirelings, and spellcasting services | Services with a price. Nobody carries them, and their table says everything about them |
+| Stabling, lifestyle expenses, lodging, hirelings, and spellcasting services | Services with a price. Nobody carries them, and their table says everything about them |
+| Food and drink | The SRD gives them only a price, without a weight or a rule |
 | Trinkets, and the tables of character creation | Rows of a random table without rules |
 | Travel terrain, and the samples for fear and mental stress | Rows of a table that the paragraph around it explains. The samples are situations, not effects with a name of their own |
 | How to build a curse, a poison, a trap, or an encounter, and the rules of magic items | Guidance for the game master. The book has it, and the entries link to nothing in it |

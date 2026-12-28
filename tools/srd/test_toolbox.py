@@ -66,10 +66,34 @@ EFFECT = entry(
          'hour is needed.',
          'Bei Temperaturen ab 30 Grad Celsius ist nach jeder Stunde ein SG-8-Konstitutionsrettungswurf nötig.'),
     {'temperature': {'min': 86}, 'saveInterval': {'amount': 1, 'unit': 'hour'}}, [save('con', 8)])
+CURSE = entry(
+    'curse', both('Moss Eyes', 'Moosaugen'),
+    both('***Moss Eyes.*** Make a DC 13 Charisma saving throw. Repeat it with another DC 13 Charisma saving throw. '
+         'The *Clean Moss* spell ends it.',
+         '***Moosaugen:*** Lege einen SG-13-Charismarettungswurf ab. Lege später noch einen SG-13-Charismarettungswurf '
+         'ab. Der Zauber *Moos reinigen* beendet den Fluch.'),
+    {'endedBy': [CLEANSE['id']]}, [save('cha', 13), save('cha', 13, slug='repeat')])
+BOULDER = entry(
+    'trap', both('Moss Boulder', 'Moosfels'),
+    both('*Nuisance Trap (Levels 5–10)*\n\n**Trigger:** A step\n\n**Duration:** Instantaneous\n\n'
+         'The boulder gets a +3 bonus on its Initiative roll, and the stone moves 30 feet. It is a Large object that '
+         'has AC 12, HP 20, a Damage Threshold of 5, and Immunity to Poison and Psychic damage.\n\n'
+         '***At Higher Levels.*** The save is DC 14 at levels 11–16 or DC 16 at levels 17–20.',
+         '*Lästige Falle (Stufen 5–10)*\n\n**Auslöser:** Ein Schritt\n\n**Wirkungsdauer:** Unmittelbar\n\n'
+         'Der Fels erhält einen Bonus von +3 auf seinen Initiativewurf und bewegt sich in seinem Zug 9 Meter weit. Er '
+         'ist ein großer Gegenstand, besitzt eine RK von 12, 20 Trefferpunkte, einen Schadensschwellenwert von 5 und '
+         'ist gegen Gift- und psychischen Schaden immun.\n\n'
+         '***Auf höheren Stufen:*** Der Wurf hat SG 14 auf den Stufen 11–16 oder SG 16 auf den Stufen 17–20.'),
+    {'threats': [{'severity': 'nuisance', 'minLevel': 5, 'maxLevel': 10}], 'trigger': both('A step', 'Ein Schritt'),
+     'duration': both('Instantaneous', 'Unmittelbar'),
+     'object': {'size': 'large', 'ac': 12, 'hp': 20, 'damageThreshold': 5, 'immunities': ['poison', 'psychic'],
+                'initiative': 3, 'speed': 30},
+     'higherLevels': [{'minLevel': 11, 'maxLevel': 16, 'difficulty': 14},
+                      {'minLevel': 17, 'maxLevel': 20, 'difficulty': 16}]})
 RAFT = entry(
     'vehicle', both('Raft', 'Floß'),
-    both('It has a speed of 2½ mph, a crew of 1, 3 passengers, AC 11, and 50 HP.',
-         'Es hat eine Bewegungsrate von 4 km/h, eine Besatzung von 1, 3 Passagiere, RK 11 und 50 TP.'),
+    both('A waterborne vehicle. It has a speed of 2½ mph, a crew of 1, 3 passengers, AC 11, and 50 HP.',
+         'Ein Wasserfahrzeug. Es hat eine Bewegungsrate von 4 km/h, eine Besatzung von 1, 3 Passagiere, RK 11 und 50 TP.'),
     {'kind': 'water', 'speedMph': 2.5, 'crew': 1, 'passengers': 3, 'ac': 11, 'hp': 50,
      'cost': {'amount': 1000, 'currency': 'gp'}})
 SHIPS = {lang: ['| ' + ' | '.join(toolbox.SHIP_COLUMNS[lang]) + f' |\n|---|---|---|---|---|---|---|---|---|\n| {row} |']
@@ -103,7 +127,7 @@ def with_text(base, lang, old, new):
 
 class Values(unittest.TestCase):
     def test_right_entries_have_no_problem(self):
-        for right in (POISON, TRAP, CONTAGION, EFFECT, RAFT):
+        for right in (POISON, TRAP, BOULDER, CONTAGION, CURSE, EFFECT, RAFT):
             self.assertEqual(faults(right), [], right['name']['en'])
 
     def assert_both(self, changed, found, wanted):
@@ -119,6 +143,10 @@ class Values(unittest.TestCase):
         self.assertEqual(faults(with_roll(TRAP, 2, difficulty=15)),
                          [('en', 'checks wis Perception 14', 'checks wis Perception 15'),
                           ('de', 'checks wis Wahrnehmung 14', 'checks wis Wahrnehmung 15')])
+
+    def test_one_of_two_equal_rolls_is_missing(self):
+        once = CURSE | {'rolls': CURSE['rolls'][:1]}
+        self.assert_both(once, 'saving throws cha 13, cha 13', 'saving throws cha 13')
 
     def test_poison(self):
         self.assert_both(with_data(POISON, poisonType='injury'), 'poisonType contact', 'poisonType injury')
@@ -139,6 +167,14 @@ class Values(unittest.TestCase):
         self.assert_both(with_data(TRAP, higherLevels=rows), 'higherLevels 5-10: 3d6 piercing, DC 15, depth 30',
                          'higherLevels 5-10: 3d6 piercing, DC 15, depth 40')
 
+    def test_object_and_sentence_of_a_trap(self):
+        stone = BOULDER['data']['object']
+        self.assert_both(with_data(BOULDER, object=stone | {'speed': 40}),
+                         'object large, 12, 20, 5, poison, psychic, initiative 3, speed 30',
+                         'object large, 12, 20, 5, poison, psychic, initiative 3, speed 40')
+        self.assert_both(with_data(BOULDER, higherLevels=BOULDER['data']['higherLevels'][:1]),
+                         'higherLevels 11-16: DC 14 | 17-20: DC 16', 'higherLevels 11-16: DC 14')
+
     def test_contagion(self):
         self.assert_both(with_data(CONTAGION, creatureTypes=['humanoid']), 'creatureTypes beast', 'creatureTypes humanoid')
         self.assert_both(with_data(CONTAGION, endedBy=[]), 'endedBy dnd-2024:spell:clean-moss', 'endedBy None')
@@ -146,8 +182,12 @@ class Values(unittest.TestCase):
                          'incubation 1d6 day')
 
     def test_environmental_effect(self):
-        self.assert_both(with_data(EFFECT, temperature={'min': 100}), 'temperature hot 30', 'temperature hot 38')
-        self.assert_both(with_data(EFFECT, temperature={'max': 86}), 'temperature hot 30', 'temperature cold 30')
+        self.assertEqual(faults(with_data(EFFECT, temperature={'min': 87})),
+                         [('en', 'temperature hot 86', 'temperature hot 87'),
+                          ('de', 'temperature hot 30', 'temperature hot 31')])
+        self.assertEqual(faults(with_data(EFFECT, temperature={'max': 86})),
+                         [('en', 'temperature hot 86', 'temperature cold 86'),
+                          ('de', 'temperature hot 30', 'temperature cold 30')])
         self.assert_both(with_data(EFFECT, saveInterval={'amount': 1, 'unit': 'minute'}), 'saveInterval 1 hour',
                          'saveInterval 1 minute')
 
@@ -161,6 +201,7 @@ class Values(unittest.TestCase):
     def test_vehicle(self):
         wrong = faults(with_data(RAFT, hp=60))
         self.assertEqual(wrong, [(lang, 'hp 50', 'hp 60') for lang in ('en', 'en', 'de', 'de')])
+        self.assert_both(with_data(RAFT, kind='air'), 'kind water', 'kind air')
         self.assertEqual(faults(RAFT, chapters=SHIPS | {'de': []}), [('de', '', 'Floß')])
         self.assertEqual(faults(with_text(RAFT, 'en', '50 HP', '55 HP')), [('en', 'hp 55', 'hp 50')])
 

@@ -6,7 +6,7 @@ import book
 from problem import LANGS, Problem
 from texts import money, text_of
 
-TYPES = ('weapon', 'armor', 'item', 'tool', 'magic-item')
+TYPES = ('weapon', 'armor', 'item', 'tool', 'magic-item', 'vehicle')
 VARIES = 'varies'
 COLUMNS = {'en': ('Weight', 'Amount', 'Cost'), 'de': ('Gewicht', 'Anzahl', 'Kosten')}
 WORDS = {'half a': '1/2', 'half an': '1/2', 'a': '1', 'an': '1', 'ein': '1', 'zwei': '2'}
