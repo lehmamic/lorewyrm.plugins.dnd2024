@@ -107,9 +107,16 @@ function withMagicItems(character: CharacterDraft): CharacterDraft {
   return { ...character, play: { ...character.play, inventory } };
 }
 
+const purchases = ['weapon:longsword', 'armor:chain-mail', 'armor:shield', 'item:arrow', 'tool:lute'];
+
+function withPurchases(character: CharacterDraft): CharacterDraft {
+  const bought = purchases.map((slug) => ({ id: `dnd-2024:${slug}`, as: 'purchased', quantity: 1 }));
+  return { ...character, entries: [...character.entries, ...bought] };
+}
+
 function magicItemRequests(name: string, finished: CharacterDraft): EngineRequest[] {
-  const character = withMagicItems(finished);
-  const carrier = `${name}, magic items`;
+  const character = withPurchases(withMagicItems(finished));
+  const carrier = `${name}, magic items and purchases`;
   return [...stepRequests(carrier, workflows.change, character, character), ...sheetRequests(carrier, character)];
 }
 
