@@ -214,7 +214,8 @@ function describeWeapon(entry: Entry, { host }: Describer): OptionDescription {
   const attack = entry.rolls?.find(({ type }) => type === 'attack');
   const damage = attack?.type === 'attack' ? attack.damage?.[0] : undefined;
   const type = damage?.damageType && damageTypeText(textsFor(host.locale), damage.damageType);
-  const subtitle = [[damage?.dice && diceText(damage.dice, host.locale), type].filter(Boolean).join(' '), weaponNotes(entry, true, host)].filter(Boolean);
+  const dice = damage?.dice && diceText(damage.dice, host.locale);
+  const subtitle = [[dice, type].filter(Boolean).join(' '), weaponNotes(entry, true, host)].filter(Boolean);
   return subtitle.length > 0 ? { subtitle: subtitle.join(' · ') } : {};
 }
 
