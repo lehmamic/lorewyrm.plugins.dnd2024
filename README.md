@@ -485,7 +485,7 @@ A variant holds all its data itself and names its base only for what the charact
 | `properties`, `mastery`, `range`, `versatileDice`, `ammunition`, `baseArmorClass`, `armorClassBonus`, `strength`, `stealthDisadvantage`, `weight` | As for the base |
 | `cost` | The value of the rarity in the SRD plus the price of the base, in GP. Ammunition has none: the text names the price of ten, half the value of the rarity |
 
-The rolls of a magic weapon have the bonus, and `data.weapon` in them is the id of the base. So proficiency, fighting styles, and Martial Arts count as for the base, and so does a weapon mastery that was chosen for the base.
+The rolls of a magic weapon have the bonus, and `data.weapon` in them is the id of the base. So proficiency and Martial Arts count as for the base, and so does a weapon mastery that was chosen for the base.
 
 Magic ammunition counts while it is equipped: the plugin adds the highest `bonus` to attack and damage of every equipped weapon whose `ammunition` is its base, on top of the bonus of the weapon, and marks the ammunition at the attack. The plugin does not count the pieces. An item of a content pack with these fields works the same way.
 
