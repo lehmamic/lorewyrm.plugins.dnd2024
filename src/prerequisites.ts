@@ -1,4 +1,10 @@
-import type { Entry, LocalizedText, Prerequisite } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type Entry,
+  type LocalizedText,
+  meetsPrerequisite,
+  type Prerequisite,
+} from '@lorewyrm/plugin-api';
 
 import { isAbility, textsFor } from './tables';
 
@@ -133,4 +139,19 @@ function sentence(prerequisite: Prerequisite, find: Find, language: Language): s
 
 export function requirementText(prerequisite: Prerequisite, find: Find): LocalizedText {
   return { en: sentence(prerequisite, find, 'en'), de: sentence(prerequisite, find, 'de') };
+}
+
+export function canBeMet(prerequisite: Prerequisite, character: CharacterDraft, isScoreMet = true): boolean {
+  if ('all' in prerequisite) {
+    return prerequisite.all.every((part) => canBeMet(part, character, isScoreMet));
+  }
+  if ('any' in prerequisite) {
+    return prerequisite.any.some((part) => canBeMet(part, character, isScoreMet));
+  }
+  if ('not' in prerequisite) {
+    return !canBeMet(prerequisite.not, character, !isScoreMet);
+  }
+  return 'value' in prerequisite && isAbility(prerequisite.value)
+    ? isScoreMet
+    : meetsPrerequisite(prerequisite, character);
 }

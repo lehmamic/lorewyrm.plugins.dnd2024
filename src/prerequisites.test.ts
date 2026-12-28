@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Entry, Prerequisite } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Entry, Prerequisite } from '@lorewyrm/plugin-api';
 
 import { describeOptions } from './describe-options';
 import { fighter, testHost } from './test/characters';
@@ -105,6 +105,78 @@ describe('the text of prerequisites', () => {
 
     expect(reasonIn([renamed])).toBe('From level 5, needs Pact of Glass.');
     expect(reasonIn([])).toBe('From level 5, needs Pact of the Blade.');
+  });
+});
+
+describe('a feat that needs a score', () => {
+  const grappler = id('feat:grappler');
+  const feat = id('class:fighter#feat-4');
+  const bonus = id('background:soldier#ability-scores');
+  const array = (assign: Record<string, number>): CharacterDraft['choices'] => ({
+    'create#ability-method': { options: ['standard-array'] },
+    'create#standard-array': { assign },
+  });
+  const weak = array({ str: 12, dex: 10, con: 14, int: 15, wis: 13, cha: 8 });
+  const strong = array({ str: 13, dex: 10, con: 14, int: 15, wis: 12, cha: 8 });
+  const at = (level: number, choices: CharacterDraft['choices'] = {}) =>
+    fighter({
+      level,
+      values: { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 },
+      entries: [{ id: id('class:fighter') }, { id: id('background:soldier') }],
+      choices,
+    });
+  const lockOf = (character: CharacterDraft) =>
+    (options({ workflow: 'create', step: 'class', character }, testHost()).states?.[feat]?.limits ?? []).find(
+      ({ options: locked }) => locked.includes(grappler),
+    )?.reason;
+  const codesOf = (character: CharacterDraft) =>
+    validateStep({ workflow: 'create', step: 'class', character }, testHost())
+      .filter(({ choice }) => choice === feat)
+      .map(({ code }) => code);
+
+  it.each([
+    ['without a method', {}],
+    ['with a method and no scores', { 'create#ability-method': { options: ['standard-array'] } }],
+    ['before the bonus of the background is assigned', weak],
+  ])('is not locked %s', (_, choices) => {
+    expect(lockOf(at(4, choices))).toBeUndefined();
+  });
+
+  it('still states what it needs', () => {
+    expect(describeOptions({ entries: [grappler] }, testHost())[grappler]!.subtitle).toContain(
+      'From level 4, needs Strength or Dexterity 13 or higher.',
+    );
+  });
+
+  it('is locked and refused once the scores are too low', () => {
+    const picked = { [feat]: { entries: [grappler] } };
+    const low = { ...weak, [bonus]: { assign: { con: 2, dex: 1 } } };
+
+    expect(lockOf(at(4, low))).toBe('From level 4, needs Strength or Dexterity 13 or higher.');
+    expect(codesOf(at(4, { ...low, ...picked }))).toEqual(['prerequisite-unmet']);
+    expect(lockOf(at(4, { ...weak, [bonus]: { assign: { str: 2, dex: 1 } } }))).toBeUndefined();
+    expect(codesOf(at(4, { ...strong, [bonus]: { assign: { con: 2, dex: 1 } }, ...picked }))).toEqual([]);
+  });
+
+  it.each<[string, Prerequisite, boolean]>([
+    ['a level that is not reached', { all: [atLevel(5), score('str')] }, true],
+    ['a score that must be low', { not: score('str', 8) }, false],
+    ['a level that is reached and must not be', { not: { any: [atLevel(1), score('str')] } }, true],
+    ['a proficiency bonus that is reached', { value: 'proficiencyBonus', min: 2 }, false],
+    ['a proficiency bonus that is not reached', { value: 'proficiencyBonus', min: 3 }, true],
+  ])('is judged without scores by %s', (_, prerequisites, isLocked) => {
+    const glass: Entry = {
+      id: id('feat:glass-step'),
+      type: 'feat',
+      name: { en: 'Glass Step' },
+      tags: ['general'],
+      prerequisites,
+    };
+    const character = at(4, { [feat]: { entries: [glass.id] } });
+    const { states } = options({ workflow: 'create', step: 'class', character }, testHost({ extra: [glass] }));
+    const locked = states![feat]!.limits!.flatMap(({ options: ids }) => ids);
+
+    expect(locked.includes(glass.id)).toBe(isLocked);
   });
 });
 

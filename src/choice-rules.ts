@@ -8,9 +8,11 @@ import {
   type Roll,
 } from '@lorewyrm/plugin-api';
 
+import { abilityIssues } from './ability-methods';
 import { candidateIds, type Facts, factsOfCandidate, factsOfEntry } from './candidates';
 import { type ActiveCharacter, entriesById, fromsById, idsWithRole } from './character';
-import { requirementText } from './prerequisites';
+import { isBackgroundBonus } from './choice-steps';
+import { canBeMet, requirementText } from './prerequisites';
 import { castingTimeReason, challengeRatingReason, lockReasons } from './rule-texts';
 import { weaponTags } from './stats';
 
@@ -213,6 +215,15 @@ function requirementOf(prerequisites: Prerequisite, active: ActiveCharacter): Lo
   return reason;
 }
 
+function hasOpenScores({ character, entries }: ActiveCharacter): boolean {
+  return (
+    abilityIssues(character).length > 0 ||
+    entries.some(({ entry, choices }) =>
+      choices.some(({ key, choice }) => isBackgroundBonus(choice, entry.type) && !character.choices[key]?.assign),
+    )
+  );
+}
+
 export function isRestrictable(types: readonly string[]): boolean {
   return types.includes('feat') || types.includes('feature');
 }
@@ -222,12 +233,16 @@ function prerequisiteCheck({ active, type, owned }: Context): Check | undefined 
     return undefined;
   }
   let character: CharacterDraft | undefined;
+  let isOpen: boolean | undefined;
   return (_, facts) => {
     const prerequisites = facts()?.prerequisites;
     if (!prerequisites || meetsPrerequisite(prerequisites, (character ??= owned()))) {
       return undefined;
     }
-    return requirementOf(prerequisites, active);
+    // Why: the class comes before the ability scores, and validateStep still reports a pick that they do not allow.
+    return (isOpen ??= hasOpenScores(active)) && canBeMet(prerequisites, character)
+      ? undefined
+      : requirementOf(prerequisites, active);
   };
 }
 

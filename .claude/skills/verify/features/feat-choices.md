@@ -110,9 +110,34 @@ choose "Spellcasting Ability" "Intelligence"
 clean
 ```
 
+- **A feat that needs a score.** A character of level 4 picks the class before the scores, so Grappler is open. With Strength 12 and Dexterity 10 it is
+  locked with its reason, and with Strength 12 + 1 from the soldier it is open again.
+
+```steps
+create 4
+goto class
+select "Fighter"
+unlocked "Feat" "Grappler"
+goto background
+select "Soldier"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=12 dex=10 con=15 int=14 wis=13 cha=8
+goto class
+unlocked "Feat" "Grappler"
+goto abilities
+assign "Ability Scores" con=2 dex=1
+goto class
+locked "Feat" "Grappler" "From level 4, needs Strength or Dexterity 13 or higher."
+goto abilities
+assign "Ability Scores" con=2 str=1
+goto class
+unlocked "Feat" "Grappler"
+```
+
 ## Gotchas
 
 - The driver prints a choice with its explanation when the step is opened, so `goto` the step again to check it after a pick.
 - Tools are printed with the typographic apostrophe of the entry, such as `Thieves’ Tools`, the group labels with a straight one.
 - A feat that the game master added cannot be driven, because the pack has no addition kind for feats. `src/feat-choices.test.ts` covers it.
-- Not driven: the boons, Grappler, a feat below an Eldritch Invocation, and feats of content packs. `src/feat-choices.test.ts` and `src/content-pack.test.ts` cover them.
+- Not driven: the boons, a feat below an Eldritch Invocation, and feats of content packs. `src/feat-choices.test.ts` and `src/content-pack.test.ts` cover them.

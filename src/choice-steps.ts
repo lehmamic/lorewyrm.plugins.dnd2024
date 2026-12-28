@@ -23,7 +23,7 @@ export function isFreeLanguageChoice(choice: Choice): choice is PickChoice {
   return types.length === 1 && types[0] === 'language';
 }
 
-function isBackgroundBonus(choice: Choice, ownerType: string): boolean {
+export function isBackgroundBonus(choice: Choice, ownerType: string): boolean {
   return ownerType === 'background' && choice.type === 'assign' && choice.mode !== 'set' && choice.targets.every(isAbility);
 }
 
