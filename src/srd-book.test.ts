@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { ContentPack, Entry } from '@lorewyrm/plugin-api';
 
+import { type Row, type Table, tablesOf } from './test/book-tables';
+
 const root = join(import.meta.dirname, '..');
 const srdPack = JSON.parse(readFileSync(join(root, 'dist/compendium/dnd-2024-srd/pack.json'), 'utf8')) as ContentPack;
 const books = srdPack.books ?? [];
@@ -24,21 +26,6 @@ const linksTo = (kind: string) =>
   texts.flatMap(({ path, markdown }) =>
     [...markdown.matchAll(link)].filter((match) => match[2] === kind).map((match) => ({ path, target: match[3] })),
   );
-
-type Row = readonly string[];
-type Table = { place: string; head: Row; body: readonly Row[] };
-
-const cellsOf = (line: string): Row =>
-  line
-    .replace(/^\||\|$/g, '')
-    .split(/(?<!\\)\|/)
-    .map((cell) => cell.trim());
-
-const tablesOf = (place: string, markdown: string): Table[] =>
-  (markdown.match(/(?:^\|.*(?:\n|$))+/gm) ?? []).map((table) => {
-    const [head = [], , ...body] = table.trimEnd().split('\n').map(cellsOf);
-    return { place, head, body };
-  });
 
 const isBlank = (row: Row) => row.every((cell) => cell === '');
 const isGroupRow = ([first = '', ...rest]: Row) => /^\*[^*]+\*$/.test(first) && isBlank(rest);
