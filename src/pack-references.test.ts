@@ -400,10 +400,11 @@ const onlyInContentPacks: Record<string, readonly string[]> = {
 describe('the entry types', () => {
   it('have a name for one entry and for several in both languages', () => {
     const inBoth = { en: expect.any(String), de: expect.any(String) };
-    const used = [...new Set(packEntries.map(({ type }) => type))].sort();
+    const onlyInContentPacks = ['bastion-facility', 'blessing', 'charm', 'hazard', 'siege-equipment'];
+    const used = [...new Set(packEntries.map(({ type }) => type)), ...onlyInContentPacks].sort();
     const named = [...pack.entryTypes!].sort((left, right) => (left.type < right.type ? -1 : 1));
 
-    expect(named).toEqual(used.map((type) => ({ type, name: inBoth, plural: inBoth })));
+    expect(named).toEqual(used.map((type) => expect.objectContaining({ type, name: inBoth, plural: inBoth })));
   });
 });
 

@@ -6,7 +6,7 @@ import book
 from problem import LANGS, Problem
 from texts import money, text_of
 
-TYPES = ('weapon', 'armor', 'item', 'tool', 'magic-item')
+TYPES = ('weapon', 'armor', 'item', 'tool', 'magic-item', 'vehicle')
 VARIES = 'varies'
 COLUMNS = {'en': ('Weight', 'Amount', 'Cost'), 'de': ('Gewicht', 'Anzahl', 'Kosten')}
 WORDS = {'half a': '1/2', 'half an': '1/2', 'a': '1', 'an': '1', 'ein': '1', 'zwei': '2'}
@@ -146,7 +146,10 @@ def check(entries, chapters, aliases):
     return problems
 
 
+def chapters_of(root):
+    return {lang: [path.read_text(encoding='utf-8') for path in sorted((root / 'srd/book' / lang).glob('*.md'))]
+            for lang in LANGS}
+
+
 def check_book(root, entries):
-    chapters = {lang: [path.read_text(encoding='utf-8') for path in sorted((root / 'srd/book' / lang).glob('*.md'))]
-                for lang in LANGS}
-    return check(entries, chapters, json.loads((root / 'srd/book/aliases.json').read_text(encoding='utf-8')))
+    return check(entries, chapters_of(root), json.loads((root / 'srd/book/aliases.json').read_text(encoding='utf-8')))

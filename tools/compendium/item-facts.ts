@@ -82,6 +82,7 @@ const magicLines = {
 };
 
 const srdToolLine = /^\*\*(?:Ability|Attribut):\*\*/;
+const srdPoisonLine = /^\*(?<type>[^*]+)\*$/;
 
 const capitalized = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 const factsParagraph = (facts: readonly Fact[]) => facts.map(([label, value]) => `**${label}:** ${value}`).join('\n');
@@ -152,6 +153,15 @@ function armorFacts(entry: Entry, locale: ItemLocale): Fact[] {
 function toolFacts(entry: Entry, locale: ItemLocale): Fact[] {
   const { ability } = entry.data as { ability: 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha' };
   return [[labels[locale].ability, textsFor(locale).abilities[ability].name], ...weightAndPrice(entry, locale)];
+}
+
+function poison(entry: Entry): Entry {
+  return described(entry, (description, locale) => {
+    const [line, ...rest] = description.split('\n\n');
+    const type = srdPoisonLine.exec(line!)?.groups?.type;
+    if (!type) throw new Error(`${entry.id}: the first line of the text in "${locale}" does not name a type of poison: ${line}`);
+    return [factsParagraph([[labels[locale].type, type], ...weightAndPrice(entry, locale)]), ...rest];
+  });
 }
 
 function magicFacts(entry: Entry, line: string, locale: ItemLocale): Fact[] {
@@ -243,7 +253,7 @@ export function withItemFacts(entries: readonly Entry[]): Entry[] {
       case 'tool':
         return headed(entry, (locale) => toolFacts(entry, locale));
       case 'item':
-        return headed(entry, (locale) => weightAndPrice(entry, locale));
+        return entry.data?.poisonType ? poison(entry) : headed(entry, (locale) => weightAndPrice(entry, locale));
       case 'magic-item':
         return magicItem(entry, entries, byId);
       default:

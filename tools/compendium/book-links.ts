@@ -51,7 +51,7 @@ type TableColumns = {
 
 const glossary = 'rules-glossary';
 const classChapter = 'classes';
-const itemTypes = ['weapon', 'armor', 'item', 'tool'];
+const itemTypes = ['weapon', 'armor', 'item', 'tool', 'vehicle'];
 const entryIdPattern = /^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*){2}$/;
 
 const phrases = {
@@ -79,6 +79,7 @@ const phrases = {
     itemHeader: /^(?:Storage|Required Tool)$/,
     monsterHeader: /^(?:Creature|Golem|Illusion\*?|Summoned Elemental)$/,
     capacityHeader: /^Carrying Capacity$/,
+    shipHeader: /^Ship$/,
     equipmentLine: /^\*\*(?:Gear|Equipment|Craft|Tool Proficiency):?\*\*/,
     equipmentRow: /^(?:Starting Equipment|Tool Proficiencies)$/,
     immunityLine: /^\*\*Immunities\*\*/,
@@ -107,6 +108,7 @@ const phrases = {
     itemHeader: /^(?:Aufbewahrung|Erforderliches Werkzeug)$/,
     monsterHeader: /^(?:Kreatur|Golem|Illusion\*?|Beschworener Elementar)$/,
     capacityHeader: /^Traglast$/,
+    shipHeader: /^Schiff$/,
     equipmentLine: /^\*\*(?:Ausrüstung|Herstellen|Übung im Umgang mit Werkzeug):?\*\*/,
     equipmentRow: /^(?:Anfangsausrüstung|Übung im Umgang mit Werkzeug)$/,
     immunityLine: /^\*\*Immunitäten\*\*/,
@@ -446,7 +448,7 @@ export function createLinker({
     return {
       spells: columns((text, column) => (lineage && column > 0) || phrase.spellHeader.test(text)),
       monsters: columns((text, column) => (carries && column === 0) || phrase.monsterHeader.test(text)),
-      items: columns((text, column) => (weighed && column === 0) || phrase.itemHeader.test(text)),
+      items: columns((text, column) => (weighed && column === 0) || phrase.itemHeader.test(text) || phrase.shipHeader.test(text)),
       caption,
       qualified: phrase.focusHeader.test(header[0]?.text ?? ''),
     };
@@ -484,6 +486,8 @@ export function createLinker({
     const inRules = scope === glossary || (scope === undefined && inGlossary && !meansChapter);
     const rule = inRules ? ruleNamed(title, reference.parts.length > 0) : undefined;
     if (rule) return `entry:${rule}`;
+    const effect = lookup(title, ['environmental-effect']);
+    if (effect) return `entry:${effect}`;
     const section =
       (scope && sectionsTitled(title, scope, current)) ??
       chapterTitled(title) ??

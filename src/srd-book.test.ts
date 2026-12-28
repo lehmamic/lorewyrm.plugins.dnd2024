@@ -183,9 +183,12 @@ describe('the book of the built SRD pack', () => {
       armor: 13,
       background: 4,
       class: 12,
+      contagion: 3,
+      curse: 1,
+      'environmental-effect': 9,
       feat: 19,
       feature: 270,
-      item: 100,
+      item: 123,
       language: 19,
       'magic-item': 258,
       monster: 329,
@@ -196,13 +199,15 @@ describe('the book of the built SRD pack', () => {
       spell: 339,
       subclass: 12,
       tool: 37,
+      trap: 8,
+      vehicle: 7,
       weapon: 38,
     });
   });
 
-  const kindsWithoutSection = ['armor', 'item', 'language', 'proficiency', 'skill', 'tool', 'weapon'];
+  const kindsWithoutSection = ['armor', 'item', 'language', 'proficiency', 'skill', 'tool', 'vehicle', 'weapon'];
   const withSection = described.filter(
-    ({ type, data }) => !kindsWithoutSection.includes(type) && !data?.prerequisiteOnly,
+    ({ type, data }) => (!kindsWithoutSection.includes(type) || data?.poisonType) && !data?.prerequisiteOnly,
   );
 
   it.each(['en', 'de'])('holds the text of every entry with a section in the PDF in %s', (locale) => {
@@ -214,6 +219,16 @@ describe('the book of the built SRD pack', () => {
       return !text || !partsOf(entry, text).every((part) => book.includes(withoutLinksAndLevels(part)));
     });
 
+    expect(missing.map(({ id }) => id)).toEqual([]);
+  });
+
+  it.each(['en', 'de'])('links every poison, trap, contagion, curse, environmental effect, and vehicle in %s', (locale) => {
+    const types = ['trap', 'contagion', 'curse', 'environmental-effect', 'vehicle'];
+    const linked = maintained.filter(({ type, data }) => types.includes(type) || data?.poisonType);
+    const book = sections.map(({ text }) => text[locale] ?? '').join('\n\n');
+    const missing = linked.filter(({ id, name }) => !book.includes(`[${name[locale]}](entry:${id})`));
+
+    expect(linked).toHaveLength(42);
     expect(missing.map(({ id }) => id)).toEqual([]);
   });
 

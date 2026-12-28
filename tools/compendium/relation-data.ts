@@ -2,9 +2,14 @@ import type { Entry, Prerequisite } from '@lorewyrm/plugin-api';
 
 type Data = Record<string, unknown>;
 type EntryGrant = { entry: string; as?: string };
+type Threat = { severity: string; minLevel: number; maxLevel: number };
 
 const abilities: readonly string[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-const categoryLine = /^\*[^*\n]+\*\n\n/;
+const headings: Readonly<Record<string, RegExp>> = {
+  spell: /^\*[^*\n]+\*\n\n/,
+  feat: /^\*[^*\n]+\*\n\n/,
+  curse: /^\*\*\*[^*\n]+\*\*\* /,
+};
 
 const slugOf = (id: string) => id.slice(id.lastIndexOf(':') + 1);
 
@@ -64,7 +69,7 @@ function prerequisiteKeys(prerequisite: Prerequisite | undefined): string[] {
 const listed = (key: string, values: string[]): Data => (values.length ? { [key]: values } : {});
 
 function derivedData(entry: Entry, find: (id: string) => Entry | undefined): Data {
-  const data = (entry.data ?? {}) as { mastery?: string; attunementBy?: string | Data };
+  const data = (entry.data ?? {}) as { mastery?: string; attunementBy?: string | Data; threats?: Threat[] };
   switch (entry.type) {
     case 'subclass':
       return listed('alwaysPrepared', alwaysPrepared(entry, find));
@@ -87,15 +92,23 @@ function derivedData(entry: Entry, find: (id: string) => Entry | undefined): Dat
       const keys = typeof data.attunementBy === 'object' ? Object.keys(data.attunementBy) : [];
       return listed('attunementClasses', keys.filter((key) => key.includes(':class:')));
     }
+    case 'trap': {
+      const threats = data.threats ?? [];
+      return {
+        ...listed('severity', [...new Set(threats.map(({ severity }) => severity))]),
+        ...listed('levels', threats.map(({ minLevel, maxLevel }) => `${minLevel}-${maxLevel}`)),
+      };
+    }
     default:
       return {};
   }
 }
 
-function withoutCategoryLine(entry: Entry): Entry {
+function withoutHeading(entry: Entry): Entry {
   const { type, description } = entry;
-  if ((type !== 'spell' && type !== 'feat') || !description) return entry;
-  const texts = Object.entries(description).map(([locale, text]) => [locale, text.replace(categoryLine, '')]);
+  const heading = headings[type];
+  if (!heading || !description) return entry;
+  const texts = Object.entries(description).map(([locale, text]) => [locale, text.replace(heading, '')]);
   return { ...entry, description: Object.fromEntries(texts) as typeof description };
 }
 
@@ -148,6 +161,6 @@ export function withRelationData(entries: readonly Entry[]): Entry[] {
   return entries.map((entry) => {
     const derived = derivedData(entry, (id) => byId.get(id));
     const related = Object.keys(derived).length ? { ...entry, data: { ...entry.data, ...derived } } : entry;
-    return withLevelTag(withLevelTable(withoutCategoryLine(related), entries));
+    return withLevelTag(withLevelTable(withoutHeading(related), entries));
   });
 }
