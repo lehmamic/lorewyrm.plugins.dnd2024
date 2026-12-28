@@ -410,6 +410,12 @@ describe('the attacks', () => {
     expect(archer('equipped').attack('energy-bow-longbow')).toEqual(['1d20+8', '1d8+6 piercing']);
   });
 
+  it.each(['dwarven-plate-plate', 'sentinel-shield', 'ring-of-protection'])('do not list %s, which has none', (item) => {
+    for (const state of ['attuned', 'equipped'] as const) {
+      expect(wearing({ items: { [item]: state } }).action(item)).toBeUndefined();
+    }
+  });
+
   it('without a weapon get the claws of the Demon Armor', () => {
     const strike = (state: State) => {
       const { roll } = wearing({ items: { 'demon-armor-plate': state } });

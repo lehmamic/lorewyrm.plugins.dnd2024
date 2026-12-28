@@ -17,7 +17,7 @@ export function slugOf(entryId: string): string {
 export function entryRolls(sheet: CharacterSheet): EntryRolls[] {
   return sheet.entries.flatMap((active) => {
     const { entry } = active;
-    if (!entry.rolls || (isWeapon(entry) && !active.equipped)) {
+    if (!entry.rolls?.length || (isWeapon(entry) && !active.equipped)) {
       return [];
     }
     const ownSheet = entry.type === 'spell' ? sheetForSpell(sheet, active) : sheet;

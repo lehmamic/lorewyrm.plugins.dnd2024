@@ -57,6 +57,7 @@ equip "Ring of Protection"
 value values.armorClass 12
 value values.save.wis 1
 see "Ring of Protection (not attuned)"
+gone /- Ring of Protection: *$/m
 attune "Ring of Protection"
 value values.armorClass 13
 value values.save.wis 2
