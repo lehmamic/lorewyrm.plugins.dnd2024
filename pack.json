@@ -2503,13 +2503,10 @@
             "de": "Ausrüstung"
           },
           "description": {
-            "en": "Choose the starting packages. Armor from a package counts as worn unless you equip something else.",
-            "de": "Wähle die Startpakete. Rüstung aus einem Paket gilt als getragen, solange du nichts anderes anlegst."
+            "en": "Choose the starting packages and buy equipment with your money. Armor that you buy counts as worn, else armor from a package.",
+            "de": "Wähle die Startpakete und kaufe mit deinem Geld Ausrüstung. Gekaufte Rüstung gilt als getragen, sonst die Rüstung aus einem Paket."
           },
-          "kind": "equipment",
-          "entries": {
-            "types": ["armor", "weapon"]
-          }
+          "kind": "equipment"
         },
         {
           "id": "spells",
@@ -2871,13 +2868,10 @@
             "de": "Ausrüstung"
           },
           "description": {
-            "en": "Choose the starting packages. Armor from a package counts as worn unless you equip something else.",
-            "de": "Wähle die Startpakete. Rüstung aus einem Paket gilt als getragen, solange du nichts anderes anlegst."
+            "en": "Choose the starting packages and buy equipment with your money. Armor that you buy counts as worn, else armor from a package.",
+            "de": "Wähle die Startpakete und kaufe mit deinem Geld Ausrüstung. Gekaufte Rüstung gilt als getragen, sonst die Rüstung aus einem Paket."
           },
-          "kind": "equipment",
-          "entries": {
-            "types": ["armor", "weapon"]
-          }
+          "kind": "equipment"
         },
         {
           "id": "spells",

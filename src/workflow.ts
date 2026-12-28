@@ -32,6 +32,7 @@ import {
 } from './level-up';
 import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
+import { shopOf } from './shop';
 import { choiceStates } from './species-options';
 import { changeWorkflow, levelUpOffers, type OfferScope, stepCharacter, stepOffers } from './step-character';
 import { swapIssues } from './swaps';
@@ -124,7 +125,8 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
     host,
   );
   const marked = scope.workflow === createWorkflow ? withListPicks(withFeats, active, offers, host) : withFeats;
-  return withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, request.kept?.choices);
+  const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, request.kept?.choices);
+  return step === 'equipment' ? { ...locked, shop: shopOf(active.entries) } : locked;
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {
