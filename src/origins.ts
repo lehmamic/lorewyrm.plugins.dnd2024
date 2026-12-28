@@ -40,7 +40,7 @@ export function isGrant({ from }: EntryOrigin): boolean {
 }
 
 export function ownerWhere(
-  source: EntryOrigin,
+  source: Pick<EntryOrigin, 'from'>,
   { entries }: ActiveCharacter,
   isWanted: (found: ActiveEntry) => boolean,
 ): ActiveEntry | undefined {

@@ -7,10 +7,11 @@ import {
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
-import { type ActiveCharacter, type ClassData, entriesById } from './character';
+import { type ActiveCharacter, entriesById } from './character';
 import { type OfferedChoice, rememberedByFilter } from './choices';
 import { isGrant, originOf } from './origins';
-import { isAbility, textsFor } from './tables';
+import { castingAbilityOf, sheetCastingAbility } from './stats';
+import { textsFor } from './tables';
 
 type SpellSources = { entry: Entry; sources: EntryOrigin[] };
 type KnownSpell = { entry: Entry; source: EntryOrigin };
@@ -220,8 +221,7 @@ export function withCastingAbility(
   host: HostApiV1,
 ): StepOptions {
   const found = active.entries.find(({ entry }) => entry.type === 'class')?.entry;
-  const ability = (found?.data as ClassData | undefined)?.spellcastingAbility;
-  if (!found || !ability || !isAbility(ability)) {
+  if (!found) {
     return options;
   }
   const slug = found.id.split(':')[2];
@@ -241,7 +241,11 @@ export function withCastingAbility(
       continue;
     }
     const field = (choice.type === 'pick' && choice.list) || key;
-    if (!described.has(field) && !states[key]?.description) {
+    const ability =
+      described.has(field) || states[key]?.description
+        ? undefined
+        : (castingAbilityOf({ from: key }, active) ?? sheetCastingAbility(active));
+    if (ability) {
       states[key] = { ...states[key], description: textsOf(host).castWith(textsFor(host.locale).abilities[ability].name) };
     }
     described.add(field);

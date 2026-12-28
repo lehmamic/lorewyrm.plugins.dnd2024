@@ -17,6 +17,7 @@ import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testin
 
 import { activeCharacter } from './character';
 import { fighter, testHost } from './test/characters';
+import { buildSheet, sheetForSpell } from './stats';
 import { options, validateStep } from './workflow';
 
 type PickChoice = Extract<Choice, { type: 'pick' }>;
@@ -42,7 +43,30 @@ const spellcastingAbility: Choice = {
   options: [{ id: 'int' }, { id: 'wis' }].map((option) => ({ ...option, label: { en: option.id, de: option.id } })),
 };
 
+const glassSpells: Choice = {
+  id: 'spells',
+  type: 'pick',
+  count: 1,
+  grantAs: 'prepared',
+  from: { types: ['spell'], tags: ['level-1'] },
+};
+
 const invented: Entry[] = [
+  entry('subclass:glass-sage', {
+    data: { class: 'dnd-2024:class:sorcerer', spellcastingAbility: 'wis' },
+    choices: [glassSpells],
+  }),
+  entry('subclass:glass-mind', {
+    data: { class: 'dnd-2024:class:fighter', spellcastingAbility: 'int' },
+    choices: [glassSpells],
+  }),
+  entry('subclass:glass-hand', {
+    data: { class: 'dnd-2024:class:fighter' },
+    grants: [grants('feature:glass-casting')],
+    choices: [glassSpells],
+  }),
+  entry('feature:glass-casting', { data: { class: 'fighter', level: 3, spellcastingAbility: 'int' } }),
+
   { ...gives('feat:glass-oath', 'glass-chime'), choices: [spellcastingAbility] },
   entry('feat:glass-vow', { choices: [spellcastingAbility] }),
   gives('feat:glass-gift', 'glass-chime'),
@@ -725,6 +749,29 @@ describe('the locks of finished characters', () => {
       expect(sum(results.map((found) => found[lock])), lock).toBeGreaterThan(0);
     }
   }, 60_000);
+});
+
+describe('the casting ability at the spells of a class', () => {
+  const abilities = { int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
+
+  it.each([
+    ['the class', 'class:sorcerer', 'subclass:draconic-sorcery', 'class:sorcerer#cantrips-1', 'cha'],
+    ['a subclass before its class', 'class:sorcerer', 'subclass:glass-sage', 'subclass:glass-sage#spells', 'wis'],
+    ['the class beside such a subclass', 'class:sorcerer', 'subclass:glass-sage', 'class:sorcerer#cantrips-1', 'cha'],
+    ['a subclass of a class without spells', 'class:fighter', 'subclass:glass-mind', 'subclass:glass-mind#spells', 'int'],
+    ['a feature of such a subclass', 'class:fighter', 'subclass:glass-hand', 'subclass:glass-hand#spells', 'int'],
+  ] as const)('is that of %s, as on the sheet', (_, classId, subclass, choice, ability) => {
+    const key = id(choice);
+    const picked = key.includes('cantrips') ? 'fire-bolt' : 'magic-missile';
+    const draft = character([classId, subclass], { [key]: picks(picked) }, { level: 3 });
+    const sheet = buildSheet(draft, host);
+    const found = sheet.entries.find(({ entry: { id: entryId } }) => entryId === spell(picked))!;
+
+    expect(stepOf(draft).states?.[key]?.description).toBe(
+      `${abilities[ability]} is your spellcasting ability for these spells.`,
+    );
+    expect(sheetForSpell(sheet, found)!.spellcastingAbility).toBe(ability);
+  });
 });
 
 describe('a gap of a finished character', () => {
