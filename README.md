@@ -321,7 +321,7 @@ The compendium shows on an entry what it belongs to, and what belongs to it (API
 | `ability` of a skill, a tool, a proficiency | Ability | | maintained |
 | `category` of a rule | Category | | maintained |
 
-Monsters, armor and languages have no relationship: nothing in their data names another entry, and the compendium shows their attributes already. Classes and species only show the other side.
+Monsters, armor and languages have no relationship: nothing in their data refers to another entry by its id, monsters name gear and skills only as text, and the compendium shows their attributes already. Classes and species only show the other side.
 
 The keys of `prerequisites` are `level-<n>`, `<slug>-feature` for a feature, `<ability>-<min>`, and `<ability>-or-<ability>-<min>`. Other prerequisites have no key.
 
