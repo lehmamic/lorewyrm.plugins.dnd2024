@@ -71,7 +71,7 @@ const isResourceKey = (value: unknown): value is string =>
 export const isWhole = (value: unknown): value is number => Number.isInteger(value);
 const isGroup = (value: unknown): value is ActionGroupId => (actionGroupIds as readonly unknown[]).includes(value);
 
-function readText(value: unknown, limit?: number): LocalizedText | undefined {
+export function readText(value: unknown, limit?: number): LocalizedText | undefined {
   if (!isObject(value) || !isText(value.en) || !Object.values(value).every(isText)) {
     return undefined;
   }

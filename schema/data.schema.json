@@ -1085,6 +1085,97 @@
       "properties": { "score": { "type": "integer" }, "save": { "type": "integer" }, "mod": { "type": "integer" } },
       "required": ["score"]
     },
+    "MonsterReplacements": {
+      "description": "Phrases of the description that leave the choice open, and what stands there after the pick. {option} is the name of the picked option. Any whitespace in the description matches a space.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": { "$ref": "#/$defs/MonsterChoiceText" },
+          "with": { "$ref": "#/$defs/MonsterChoiceText" }
+        },
+        "required": ["text", "with"],
+        "additionalProperties": false
+      }
+    },
+    "MonsterChoiceText": {
+      "$ref": "#/$defs/LocalizedText",
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "\\S" }
+    },
+    "MonsterChoiceId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "not": { "const": "size" }
+    },
+    "MonsterChoice": {
+      "type": "object",
+      "properties": { "kind": { "enum": ["languages", "skill", "text"] } },
+      "required": ["kind"],
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "languages" } } },
+          "then": {
+            "description": "Other languages, for a text such as \"plus two other languages\".",
+            "properties": {
+              "id": { "$ref": "#/$defs/MonsterChoiceId" },
+              "kind": { "type": "string" },
+              "count": { "type": "integer", "minimum": 1, "maximum": 5 }
+            },
+            "required": ["id", "count"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "skill" } } },
+          "then": {
+            "description": "One skill that the stat block does not list yet. It gets the ability modifier plus the proficiency bonus.",
+            "properties": {
+              "id": { "$ref": "#/$defs/MonsterChoiceId" },
+              "kind": { "type": "string" },
+              "label": { "$ref": "#/$defs/MonsterChoiceText" },
+              "advantage": {
+                "description": "Whether the creature has Advantage on ability checks with the skill. With Perception it adds 5 to Passive Perception.",
+                "type": "boolean"
+              },
+              "replaces": { "$ref": "#/$defs/MonsterReplacements" }
+            },
+            "required": ["id", "label", "replaces"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "text" } } },
+          "then": {
+            "description": "One of the options. The pick only changes the text.",
+            "properties": {
+              "id": { "$ref": "#/$defs/MonsterChoiceId" },
+              "kind": { "type": "string" },
+              "label": { "$ref": "#/$defs/MonsterChoiceText" },
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
+                    "label": { "$ref": "#/$defs/MonsterChoiceText" }
+                  },
+                  "required": ["id", "label"],
+                  "additionalProperties": false
+                }
+              },
+              "replaces": { "$ref": "#/$defs/MonsterReplacements" }
+            },
+            "required": ["id", "label", "options", "replaces"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
     "MonsterData": {
       "type": "object",
       "properties": {
@@ -1164,6 +1255,15 @@
         "immunities": { "type": "string" },
         "gear": { "type": "string" },
         "languages": { "type": "string" },
+        "choices": {
+          "description": "What the game master decides about the stat block, in the order the app shows it. The sizes to choose from stand in `size`, so no choice has the id size.",
+          "type": "array",
+          "maxItems": 49,
+          "items": { "$ref": "#/$defs/MonsterChoice" },
+          "contains": { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "languages" } } },
+          "minContains": 0,
+          "maxContains": 1
+        },
         "cr": {
           "type": ["number", "string"],
           "description": "The challenge rating, such as 3 or 1/8.",

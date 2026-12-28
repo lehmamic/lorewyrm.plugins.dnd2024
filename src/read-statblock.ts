@@ -1,6 +1,7 @@
 import type { HostApiV1, StatblockData, StatblockReadRequest } from '@lorewyrm/plugin-api';
 
 import { challengeRatingKey } from './challenge-rating';
+import { type StatblockValues, withPicks } from './statblock-choices';
 import { labelsReadFromData, leadingSize, lineByLabel, lineIds, sectionByHeading, sizes } from './statblock-texts';
 import { modifier } from './stats';
 import { abilityKeys, skills, xpByChallengeRating } from './tables';
@@ -74,7 +75,7 @@ function readDescription(description: string): Description {
   return result;
 }
 
-function readAbilities(data: Values) {
+function readAbilities(data: StatblockValues) {
   if (!isValues(data.abilities)) {
     return {};
   }
@@ -106,7 +107,7 @@ function readSize(size: unknown) {
   return (sizes as readonly string[]).includes(id) ? id : undefined;
 }
 
-function readTypeLine(subtitle: string, data: Values) {
+function readTypeLine(subtitle: string, data: StatblockValues) {
   const comma = subtitle.lastIndexOf(',');
   const end = comma > subtitle.lastIndexOf(')') ? comma : subtitle.length;
   const subtypes = Array.isArray(data.subtypes) ? data.subtypes.map(text).filter(Boolean).join(', ') : '';
@@ -135,9 +136,9 @@ function readRanges(value: unknown) {
     .join(', ');
 }
 
-export function readStatblock(request: StatblockReadRequest, _host: HostApiV1): StatblockData {
-  const data = request.data ?? {};
-  const description = readDescription(request.description ?? '');
+export function readStatblock(request: StatblockReadRequest, host: HostApiV1): StatblockData {
+  const { description: source, data } = withPicks(request, host);
+  const description = readDescription(source);
   const { abilities, saves } = readAbilities(data);
   const dexterity = abilities?.dex?.score;
   const initiative = integer(data.initiative);
