@@ -1495,7 +1495,7 @@
             {
               "id": "proficiency-bonus",
               "x": 11,
-              "y": 111,
+              "y": 95,
               "width": 93,
               "height": 67,
               "label": {
@@ -1519,7 +1519,7 @@
             {
               "id": "strength",
               "x": 11,
-              "y": 189,
+              "y": 173,
               "width": 93,
               "height": 108,
               "label": {
@@ -1537,7 +1537,7 @@
             {
               "id": "dexterity",
               "x": 11,
-              "y": 306,
+              "y": 290,
               "width": 93,
               "height": 136,
               "label": {
@@ -1555,7 +1555,7 @@
             {
               "id": "constitution",
               "x": 11,
-              "y": 452,
+              "y": 436,
               "width": 93,
               "height": 89,
               "label": {
@@ -1573,7 +1573,7 @@
             {
               "id": "heroic-inspiration",
               "x": 11,
-              "y": 550,
+              "y": 534,
               "width": 93,
               "height": 59,
               "label": {
@@ -1597,7 +1597,7 @@
             {
               "id": "intelligence",
               "x": 117,
-              "y": 111,
+              "y": 95,
               "width": 94,
               "height": 164,
               "label": {
@@ -1622,7 +1622,7 @@
             {
               "id": "wisdom",
               "x": 117,
-              "y": 285,
+              "y": 269,
               "width": 94,
               "height": 164,
               "label": {
@@ -1647,7 +1647,7 @@
             {
               "id": "charisma",
               "x": 117,
-              "y": 458,
+              "y": 442,
               "width": 94,
               "height": 150,
               "label": {
@@ -1671,9 +1671,9 @@
             {
               "id": "training",
               "x": 11,
-              "y": 618,
+              "y": 602,
               "width": 202,
-              "height": 145,
+              "height": 161,
               "label": {
                 "en": "Equipment Training & Proficiencies",
                 "de": "Ausrüstung und Übung"
@@ -1728,7 +1728,8 @@
                     "de": "Waffen"
                   },
                   "bind": "entries:proficiency",
-                  "tags": ["weapon"]
+                  "tags": ["weapon"],
+                  "height": 34
                 },
                 {
                   "kind": "entries",
@@ -1737,14 +1738,15 @@
                     "de": "Werkzeuge"
                   },
                   "bind": "entries:tool",
-                  "roles": ["proficiency", "expertise"]
+                  "roles": ["proficiency", "expertise"],
+                  "columns": 2
                 }
               ]
             },
             {
               "id": "initiative",
               "x": 222,
-              "y": 111,
+              "y": 95,
               "width": 82,
               "height": 42,
               "label": {
@@ -1768,7 +1770,7 @@
             {
               "id": "speed",
               "x": 313,
-              "y": 111,
+              "y": 95,
               "width": 88,
               "height": 42,
               "label": {
@@ -1791,7 +1793,7 @@
             {
               "id": "size",
               "x": 410,
-              "y": 111,
+              "y": 95,
               "width": 82,
               "height": 42,
               "label": {
@@ -1814,7 +1816,7 @@
             {
               "id": "passive-perception",
               "x": 502,
-              "y": 111,
+              "y": 95,
               "width": 90,
               "height": 42,
               "label": {
@@ -1837,9 +1839,9 @@
             {
               "id": "attacks",
               "x": 222,
-              "y": 163,
+              "y": 147,
               "width": 370,
-              "height": 155,
+              "height": 180,
               "label": {
                 "en": "Weapons & Damage Cantrips",
                 "de": "Waffen und Schadenszaubertricks"
@@ -1848,57 +1850,6 @@
                 {
                   "kind": "attacks",
                   "rows": 6
-                }
-              ]
-            },
-            {
-              "id": "class-features",
-              "x": 222,
-              "y": 328,
-              "width": 370,
-              "height": 230,
-              "label": {
-                "en": "Class Features",
-                "de": "Klassenmerkmale"
-              },
-              "parts": [
-                {
-                  "kind": "entries",
-                  "bind": "entries:feature",
-                  "exceptRoles": ["species-trait"],
-                  "columns": 2
-                },
-                {
-                  "kind": "text",
-                  "label": {
-                    "en": "Worn Armor",
-                    "de": "Getragene Rüstung"
-                  },
-                  "height": 52,
-                  "fields": [
-                    {
-                      "id": "armor-training",
-                      "bind": "texts.armorTraining"
-                    },
-                    {
-                      "id": "armor-strength",
-                      "bind": "texts.armorStrength"
-                    }
-                  ]
-                },
-                {
-                  "kind": "text",
-                  "label": {
-                    "en": "Inactive Features",
-                    "de": "Inaktive Merkmale"
-                  },
-                  "height": 56,
-                  "fields": [
-                    {
-                      "id": "inactive-features",
-                      "bind": "texts.inactiveFeatures"
-                    }
-                  ]
                 },
                 {
                   "kind": "text",
@@ -1917,11 +1868,53 @@
               ]
             },
             {
+              "id": "class-features",
+              "x": 222,
+              "y": 337,
+              "width": 370,
+              "height": 220,
+              "label": {
+                "en": "Class Features",
+                "de": "Klassenmerkmale"
+              },
+              "parts": [
+                {
+                  "kind": "entries",
+                  "bind": "entries:feature",
+                  "exceptRoles": ["species-trait"],
+                  "columns": 2,
+                  "summaries": true
+                },
+                {
+                  "kind": "text",
+                  "label": {
+                    "en": "Worn Armor & Inactive Features",
+                    "de": "Getragene Rüstung und inaktive Merkmale"
+                  },
+                  "height": 40,
+                  "fields": [
+                    {
+                      "id": "armor-training",
+                      "bind": "texts.armorTraining"
+                    },
+                    {
+                      "id": "armor-strength",
+                      "bind": "texts.armorStrength"
+                    },
+                    {
+                      "id": "inactive-features",
+                      "bind": "texts.inactiveFeatures"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
               "id": "species-traits",
               "x": 222,
-              "y": 569,
-              "width": 175,
-              "height": 194,
+              "y": 567,
+              "width": 155,
+              "height": 196,
               "label": {
                 "en": "Species Traits",
                 "de": "Speziesmerkmale"
@@ -1929,17 +1922,18 @@
               "parts": [
                 {
                   "kind": "entries",
-                  "bind": "entries:species",
-                  "traits": true
+                  "bind": "entries:feature",
+                  "roles": ["species-trait"],
+                  "summaries": true
                 }
               ]
             },
             {
               "id": "feats",
-              "x": 406,
-              "y": 569,
-              "width": 186,
-              "height": 194,
+              "x": 387,
+              "y": 567,
+              "width": 205,
+              "height": 196,
               "label": {
                 "en": "Feats",
                 "de": "Talente"
@@ -1947,7 +1941,8 @@
               "parts": [
                 {
                   "kind": "entries",
-                  "bind": "entries:feat"
+                  "bind": "entries:feat",
+                  "summaries": true
                 }
               ]
             }
@@ -2147,7 +2142,7 @@
               "x": 406,
               "y": 11,
               "width": 186,
-              "height": 95,
+              "height": 72,
               "label": {
                 "en": "Appearance",
                 "de": "Aussehen"
@@ -2167,9 +2162,9 @@
             {
               "id": "backstory",
               "x": 406,
-              "y": 118,
+              "y": 92,
               "width": 186,
-              "height": 193,
+              "height": 150,
               "label": {
                 "en": "Backstory & Personality",
                 "de": "Hintergrundgeschichte und Persönlichkeit"
@@ -2207,9 +2202,9 @@
             {
               "id": "languages",
               "x": 406,
-              "y": 320,
+              "y": 251,
               "width": 186,
-              "height": 58,
+              "height": 82,
               "label": {
                 "en": "Languages",
                 "de": "Sprachen"
@@ -2217,7 +2212,8 @@
               "parts": [
                 {
                   "kind": "entries",
-                  "bind": "entries:language"
+                  "bind": "entries:language",
+                  "columns": 2
                 },
                 {
                   "kind": "text",
@@ -2234,9 +2230,9 @@
             {
               "id": "equipment",
               "x": 406,
-              "y": 389,
+              "y": 342,
               "width": 186,
-              "height": 270,
+              "height": 335,
               "label": {
                 "en": "Equipment",
                 "de": "Ausrüstung"
@@ -2281,7 +2277,7 @@
             {
               "id": "coins",
               "x": 406,
-              "y": 669,
+              "y": 686,
               "width": 186,
               "height": 79,
               "label": {

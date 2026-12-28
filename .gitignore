@@ -4,5 +4,6 @@ dist/
 .venv/
 /tools/engine/bin/
 /tools/engine/obj/
+/tools/print/obj/
 __pycache__/
 .verify/
