@@ -20,6 +20,7 @@ import {
   applyValue,
   type ClassData,
   classData,
+  entriesById,
   hasRole,
   idsWithRole,
   proficiencyBonus,
@@ -155,8 +156,8 @@ export function isSaveProficient(entries: readonly ActiveEntry[], ability: Abili
 }
 
 function pickedSpellcastingAbility({ character, entries }: ActiveCharacter, ownerId?: string): Ability | undefined {
-  return entries
-    .filter(({ entry }) => ownerId === undefined || entry.id === ownerId)
+  const owner = ownerId === undefined ? undefined : entriesById(entries).get(ownerId);
+  return (ownerId === undefined ? entries : owner ? [owner] : [])
     .flatMap(({ choices }) => choices.filter(({ choice }) => choice.id === 'spellcasting-ability'))
     .flatMap(({ key }) => character.choices[key]?.options ?? [])
     .find(isAbility);
