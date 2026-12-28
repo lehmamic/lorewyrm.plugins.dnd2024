@@ -29,8 +29,7 @@ def name_key(name):
     return fold(PRICE.sub('', CATEGORY.sub('', name)))
 
 
-def kind_of(entry):
-    """The type of the entry, apart from poisons: they are items, but have a list and headings of their own."""
+def srd_kind(entry):
     return 'poison' if entry['type'] == 'item' and 'poisonType' in entry.get('data', {}) else entry['type']
 
 

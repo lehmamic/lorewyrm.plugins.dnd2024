@@ -1,5 +1,3 @@
-"""The data and the rolls of poisons, traps, contagions, curses, environmental effects, and vehicles against their SRD
-texts in both languages."""
 import re
 
 import book
@@ -125,7 +123,6 @@ def ability(word, lang):
 
 
 def higher_levels(text, lang):
-    """The rows of the table or of the sentence that scales a trap, as «5-10: DC 15, 4d10 bludgeoning»."""
     patterns, rows = PATTERNS[lang], []
     for _, header, cells in weights.tables(text):
         for first, *values in cells:
@@ -287,7 +284,6 @@ def compare(entry, lang, found, wanted):
 
 
 def check_unread(entry, facts):
-    """A field that no text is compared with would be wrong unnoticed."""
     unread = sorted(set(entry.get('data', {})) - set(facts) - {'cost', 'weight', 'kind'})
     return [Problem('data', entry['id'], None, f'{field} is not compared with the text', field, '') for field in unread]
 
@@ -321,12 +317,11 @@ def check_ships(entries, chapters):
     return problems
 
 
-def check(entries, chapters, headings):
-    """`headings` gives the heading of an entry in the PDF of a language, which has the price of a poison."""
+def check(entries, chapters, heading_of):
     problems = check_ships(entries, chapters)
     names = {entry['id']: entry['name'] for entry in entries}
     for entry in entries:
-        kind = book.kind_of(entry)
+        kind = book.srd_kind(entry)
         if kind == 'vehicle':
             problems += check_unread(entry, SHIP_FIELDS)
         if kind not in KINDS:
@@ -338,7 +333,7 @@ def check(entries, chapters, headings):
             spells = {book.fold(other['name'][lang]): other['id'] for other in entries if other['type'] == 'spell'}
             found, wanted = written(kind, weights.spaced(text), lang, spells), recorded(kind, entry, lang, names)
             if kind == 'poison':
-                price = book.PRICE.search(headings(entry, lang) or '')
+                price = book.PRICE.search(heading_of(entry, lang) or '')
                 found['cost'] = price and number(price[1], lang)
                 wanted['cost'] = entry['data']['cost']['amount'] if entry['data']['cost']['currency'] == 'gp' else None
             problems += compare(entry, lang, found, wanted)

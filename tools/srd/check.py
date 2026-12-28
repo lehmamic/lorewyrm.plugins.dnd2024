@@ -90,7 +90,7 @@ def pdf_key(entry, lang, by_id):
     if split_feat(entry):
         name = name.rsplit(' (', 1)[0]
     owner = owner_of(entry, by_id, lang) if entry['type'] == 'feature' else None
-    return book.key(book.kind_of(entry), name, owner, entry.get('data', {}).get('level', 0))
+    return book.key(book.srd_kind(entry), name, owner, entry.get('data', {}).get('level', 0))
 
 
 def pdf_entry(entry, lang, books, by_id):
@@ -125,7 +125,7 @@ def check_lists(entries, names):
                 expected[key] = f'{section}/{row}'
     feature_names = {key[3] for key in expected if key[0] == 'feature'}
     for entry in entries:
-        kind, name = book.kind_of(entry), text_of(entry, 'name', 'en')
+        kind, name = book.srd_kind(entry), text_of(entry, 'name', 'en')
         if kind in UNLISTED_TYPES or is_trait(entry):
             continue
         if is_shared_feature(entry):
@@ -232,7 +232,7 @@ def check_texts(entries, books):
     for entry in entries:
         if any(BROKEN_WORD.search(s) for s in strings(entry)):
             problems.append(Problem('text', entry['id'], None, 'has a soft or non-breaking hyphen (U+00AD, U+2011)'))
-        if book.kind_of(entry) not in book.SECTION_TYPES or is_shared_feature(entry) or is_trait(entry):
+        if book.srd_kind(entry) not in book.SECTION_TYPES or is_shared_feature(entry) or is_trait(entry):
             continue
         for lang in LANGS:
             text = text_of(entry, 'description', lang)
@@ -307,7 +307,7 @@ def check_names(entries, books):
     for entry in entries:
         if is_trait(entry):
             continue
-        kind = book.kind_of(entry)
+        kind = book.srd_kind(entry)
         for lang in LANGS:
             name = text_of(entry, 'name', lang)
             if name is None:
