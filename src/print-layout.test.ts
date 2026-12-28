@@ -4,7 +4,7 @@ import type { PrintBlock, PrintField, PrintPart } from '@lorewyrm/plugin-api';
 
 import { deriveStats } from './stats';
 import { fighter, testHost } from './test/characters';
-import { isKnownBind } from './test/known';
+import { isKnownBind, knownEntries } from './test/known';
 import { pack, packEntries } from './test/pack';
 
 const { pages } = pack.sheet!.print!;
@@ -75,6 +75,31 @@ describe('the print layout', () => {
 
     expect(printed.map(({ prefix }) => prefix)).toEqual([undefined]);
     expect(languages.filter((id) => id === 'dnd-2024:language:common')).toEqual([languages[0]]);
+  });
+
+  it('prints every feature, species trait, and feat once with its short text', () => {
+    const typesWithTexts = ['feature', 'feat'];
+    const described = parts.filter(({ bind }) => typesWithTexts.some((type) => bind === `entries:${type}`));
+    const printedIn = ({ id, roles }: (typeof knownEntries)[number]) =>
+      described.filter(
+        (part) =>
+          part.bind === `entries:${id.split(':')[1]}` &&
+          (!part.roles || part.roles.some((role) => roles?.includes(role))) &&
+          !(part.exceptRoles && roles?.every((role) => part.exceptRoles!.includes(role))),
+      );
+    const owned = knownEntries.filter(({ id }) => typesWithTexts.includes(id.split(':')[1]!));
+
+    expect(owned.map(({ roles }) => roles?.join())).toContain('species-trait');
+    expect(owned.filter((entry) => printedIn(entry).length !== 1)).toEqual([]);
+    expect(described.filter(({ summaries }) => !summaries)).toEqual([]);
+  });
+
+  it('prints the weapon masteries in the block of the weapons', () => {
+    const withMasteries = blocks.filter(({ parts: inBlock }) =>
+      inBlock.some((part) => part.fields?.some(({ bind }) => bind === 'texts.weaponMasteries')),
+    );
+
+    expect(withMasteries.map(({ parts: inBlock }) => inBlock[0]!.kind)).toEqual(['attacks']);
   });
 
   it('names only rolls and entries that exist', () => {
