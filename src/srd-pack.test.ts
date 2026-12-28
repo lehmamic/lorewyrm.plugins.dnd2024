@@ -5,9 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ContentPack, Entry, PluginManifest, PluginPack } from '@lorewyrm/plugin-api';
 
-import { withDisplayData } from '../tools/compendium/display-data';
-import { withItemFacts } from '../tools/compendium/item-facts';
-import { withRelationData } from '../tools/compendium/relation-data';
+import { packEntriesOf } from '../tools/compendium/pack-entries';
 
 const root = join(import.meta.dirname, '..');
 const read = <T>(path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as T;
@@ -21,9 +19,7 @@ const withoutSources = (entries: Entry[]) => entries.map(({ sources: _, ...entry
 describe('the SRD pack of the built plugin', () => {
   it('holds every maintained entry, with the data derived from it', () => {
     expect(maintained).not.toEqual([]);
-    const built = withRelationData(
-      withItemFacts(maintained).map((entry) => withDisplayData(entry, pluginPack.loot!.entryTypes)),
-    );
+    const built = packEntriesOf(maintained, pluginPack.loot!.entryTypes);
 
     expect(withoutSources(srdPack.entries)).toEqual(withoutSources(built));
   });

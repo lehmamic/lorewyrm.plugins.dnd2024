@@ -19,9 +19,20 @@ export type ItemData = {
   ammunition?: string;
   weight?: number;
   cost?: Price;
+  bonus?: number;
 };
 
 export const none = '—';
+
+export const srdGoldValueByRarity: Readonly<Record<string, number>> = {
+  common: 100,
+  uncommon: 400,
+  rare: 4_000,
+  'very-rare': 40_000,
+  legendary: 200_000,
+};
+
+const copperOf: Readonly<Record<string, number>> = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1_000 };
 
 const numberFormats = { en: 'en-US', de: 'de-DE' };
 const pound = { en: 'lb.', de: 'Pfund' };
@@ -49,29 +60,47 @@ export function weightText(pounds: number | undefined, locale: ItemLocale): stri
 }
 
 export function priceText(cost: Price | undefined, locale: ItemLocale): string {
-  return cost ? `${numberText(cost.amount, locale)} ${coins[locale][cost.currency]}` : none;
+  if (!cost) return none;
+  if (Number.isInteger(cost.amount)) return `${numberText(cost.amount, locale)} ${coins[locale][cost.currency]}`;
+  let rest = Math.round(cost.amount * copperOf[cost.currency]!);
+  return ['gp', 'sp', 'cp']
+    .flatMap((currency) => {
+      const amount = Math.floor(rest / copperOf[currency]!);
+      rest -= amount * copperOf[currency]!;
+      return amount ? [`${numberText(amount, locale)} ${coins[locale][currency]}`] : [];
+    })
+    .join(', ');
+}
+
+export function goldValue(cost: Price, added = 0): number {
+  return (cost.amount * copperOf[cost.currency]! + added * copperOf.gp!) / copperOf.gp!;
 }
 
 export const itemData = (entry: Entry) => (entry.data ?? {}) as ItemData;
 
-export function damageOf(entry: Entry): { dice: string; type: string } {
+export function damageOf(entry: Entry): { dice: string; type: string; bonus: number } {
   const damage = entry.rolls?.flatMap((roll) => (roll.type === 'attack' ? (roll.damage ?? []) : []))[0];
   if (!damage?.dice || !damage.damageType) throw new Error(`${entry.id} has no damage.`);
-  return { dice: damage.dice === '1d1' ? '1' : damage.dice, type: damage.damageType };
+  return { dice: damage.dice === '1d1' ? '1' : damage.dice, type: damage.damageType, bonus: damage.bonus ?? 0 };
+}
+
+function withBonus(dice: string, bonus: number, locale: ItemLocale): string {
+  if (!bonus) return diceText(dice, locale);
+  return dice.includes('d') ? `${diceText(dice, locale)} + ${bonus}` : `${Number(dice) + bonus}`;
 }
 
 export function damageText(weapon: Entry, locale: ItemLocale): string {
-  const { dice, type } = damageOf(weapon);
-  return `${diceText(dice, locale)} ${optionTexts(locale).damage[type]}`;
+  const { dice, type, bonus } = damageOf(weapon);
+  return `${withBonus(dice, bonus, locale)} ${optionTexts(locale).damage[type]}`;
 }
 
 export function propertiesText(weapon: Entry, locale: ItemLocale, byId: ReadonlyMap<string, Entry>): string {
-  const { properties = [], versatileDice, range, ammunition } = itemData(weapon);
+  const { properties = [], versatileDice, range, ammunition, bonus = 0 } = itemData(weapon);
   const distance = range && optionTexts(locale).feet(`${range.normal}/${range.long}`);
   const details: Record<string, string | undefined> = {
     ammunition: ammunition && `${distance}, ${byId.get(ammunition)!.name[locale]}`,
     thrown: distance,
-    versatile: versatileDice && diceText(versatileDice, locale),
+    versatile: versatileDice && withBonus(versatileDice, bonus, locale),
   };
   const texts = properties.map((property) => {
     const name = weaponProperties[property]![locale]!;

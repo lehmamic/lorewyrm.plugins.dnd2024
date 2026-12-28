@@ -43,7 +43,7 @@ The server runs the plugin in the JavaScript engine [Jint](https://github.com/se
 
 It has two parts:
 
-- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
+- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
 - `tools/engine/engine-check.csproj` runs each request in a new engine, with the package in `dist/` and the host scripts of `@lorewyrm/plugin-api`. It counts the bytes that the call allocates, without the setup of the engine. It also measures the `options` and `validateStep` cases of `golden.json`.
 
 It prints the most expensive call of each step. `deriveStats`, `describeRolls`, and `validateChoices` are in the table without a limit. The time in the table depends on the machine and is not checked.
@@ -141,6 +141,44 @@ The sheet reads these from the values and entries of the character:
 | A proficiency | An entry of the type `proficiency` with the tag `armor` or `weapon`. A saving throw shows at its ability. Without one of these tags, the sheet does not list the proficiency |
 
 The damage types are `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, and `thunder`. Give a resistance or an immunity only when it always applies. What applies only for a time stays text.
+
+### Choices in stat blocks
+
+Some stat blocks leave a decision to the game master, such as a skill or a language. The app offers these choices next to the stat block (API 1.46), and the plugin works out the result: `statblockChoices` lists them, and `readStatblock` applies the picks. Everything comes from the `data` of the monster, never from its id or name, so a monster of a content pack works the same way.
+
+`data.size` with two or more sizes gives the choice `size`. Every other choice is an item of `data.choices`, and the app shows them in this order after the size:
+
+| Kind | Fields | Options | Effect of the pick |
+|---|---|---|---|
+| `languages` | `count` | The languages of the SRD that `data.languages` does not name | The names replace "plus one other language" to "plus five other languages" in the text, in German "und eine weitere Sprache" to "und fünf weitere Sprachen". What is not picked yet stays open in the text |
+| `skill` | `label`, `advantage`, `replaces` | The skills that `data.skills` does not have | The skill gets the ability modifier plus the Proficiency Bonus of the challenge rating. Perception also raises Passive Perception by the Proficiency Bonus, and by 5 more with `advantage: true` |
+| `text` | `label`, `options`, `replaces` | `options`, each with `id` and `label` | Only the text changes |
+
+```json
+{
+  "id": "lamp-color",
+  "kind": "text",
+  "label": { "en": "Lamp Color", "de": "Lampenfarbe" },
+  "options": [
+    { "id": "blue", "label": { "en": "Blue", "de": "Blau" } },
+    { "id": "green", "label": { "en": "Green", "de": "Grün" } }
+  ],
+  "replaces": [
+    { "text": { "en": "a color of the GM’s choice", "de": "einer Farbe nach Wahl des SL" }, "with": { "en": "{option}", "de": "{option}" } }
+  ]
+}
+```
+
+- Every item has an `id` of its own. `size` is taken. A monster has at most one item of the kind `languages`.
+- For two skills, write two items of the kind `skill`. The second one does not offer what the first one took.
+- Write a phrase only once per monster. A later item also finds its phrase in what an earlier pick wrote.
+- `replaces` names the phrases of the description that leave the choice open, and what stands there after the pick. `{option}` is the name of the picked skill or option. Each phrase has to stand in the description word for word, in every language of the pack, otherwise the text stays open. Nothing reports a missing phrase in a content pack. A line break or a no-break space in the description matches a space, and every occurrence is replaced.
+- The language of the result is the one of the phrase that was found, so a pack with only English texts stays English for a German reader.
+- For `languages`, the description needs the wording of the table.
+- Without a description, the plugin applies the picks to the lines in `data`, such as `languages` and `resistances`.
+- The plugin ignores an item that it cannot read, and one without an option left.
+
+A choice that is made in play is not data and stays text, such as a target, the damage type of an attack at the moment it hits, or the place where a dead creature revives. `src/statblock-choices.test.ts` checks that every other open decision in the SRD stat blocks is offered, and that no open phrase is left once everything is picked.
 
 ### The texts of species options and languages
 
@@ -347,10 +385,12 @@ The compendium shows on an entry what it belongs to, and what belongs to it (API
 | `ammunition` of a weapon | Ammunition | Weapons | maintained |
 | `base` of an item | Kind | Variants | maintained |
 | `attunementClasses` of a magic item | Attunement by | Magic items | derived: the classes in `attunementBy` |
+| `base` of a magic item | Variant of | Variants | generated, see [Magic variants](#magic-variants) |
+| `baseWeapon`, `baseArmor`, `baseAmmunition` of a magic item | Weapon, Armor, Ammunition | Magic variants | generated |
 | `ability` of a skill, a tool, a proficiency | Ability | | maintained |
 | `category` of a rule | Category | | maintained |
 
-Monsters, armor and languages have no relationship: nothing in their data refers to another entry by its id, monsters name gear and skills only as text, and the compendium shows their attributes already. Classes and species only show the other side.
+Monsters and languages have no relationship, and armor only shows the other side: nothing in their data refers to another entry by its id, monsters name gear and skills only as text, and the compendium shows their attributes already. Classes and species only show the other side.
 
 The keys of `prerequisites` are `level-<n>`, `<slug>-feature` for a feature, `<ability>-<min>`, and `<ability>-or-<ability>-<min>`. Other prerequisites have no key.
 
@@ -441,11 +481,11 @@ The page of an item shows the facts at the head of its `description`, and the po
 | `armor` | Category, Armor Class, Strength, Stealth, weight, price |
 | `item` | Weight, price |
 | `tool` | Ability, weight, price. They replace the first line of the SRD text |
-| `magic-item` | Type, rarity, attunement, and the weight if it is known. They replace the line in italics. The build stops when it cannot read that line, or when the line and `data.attunement` differ |
+| `magic-item` | Type, rarity, attunement, and the weight if it is known. A [magic variant](#magic-variants) then has the facts of its base with the bonus, and the price. They replace the line in italics. The build stops when it cannot read that line, or when the line and `data.attunement` differ |
 
 A dash stands for a value that the SRD does not have. A magic weapon or armor without a `weight` gets the one of the items that its `subtype` names, if all of them weigh the same.
 
-A magic weapon that can be one of several weapons ends with a table of them, with links to their entries. The build reads them from `subtype`, and stops when it names an unknown item. "Weapon, +1, +2, or +3" and ammunition have no table.
+A magic weapon that can be one of several weapons ends with a table of them, with links to their entries. The build reads them from `subtype`, and stops when it names an unknown item. A collective entry such as "Weapon, +1, +2, or +3" has no table, because it leads to its variants.
 
 These fields of `data` in `srd/entries/` are only for the facts:
 
@@ -455,6 +495,27 @@ These fields of `data` in `srd/entries/` are only for the facts:
 | `varies` | `true` if the weight and the price depend on the kind, such as for an Arcane Focus |
 
 A content pack writes the facts into its descriptions itself.
+
+### Magic variants
+
+"Weapon, +1, +2, or +3" of the SRD stands for many items. A magic weapon, armor, shield, or ammunition in `srd/entries/` is such a collective entry when its `rarity` is a list and it has a `subtype`. The build writes an entry of the type `magic-item` for each item that the `subtype` names and each bonus, such as `dnd-2024:magic-item:dagger-1` for "Dagger +1". `tools/compendium/magic-variants.ts` does this, so the variants are not in `srd/entries/`. The first rarity of the list belongs to +1, the second to +2, and so on. The build stops when a variant would get the id of another entry.
+
+A variant is `unlisted` (API 1.43): the compendium leaves it out of the list of all magic items, but search, filters, links, and the picker of the inventory find it. The collective entry leads to its variants.
+
+A variant holds all its data itself and names its base only for what the character has from the base:
+
+| Field of `data` | Meaning |
+|---|---|
+| `base` | The collective entry |
+| `baseWeapon`, `baseArmor`, `baseAmmunition` | One of them, the whole id of the base. With `baseWeapon` the item counts as a weapon, with `baseArmor` as armor or a shield, which takes the place of other armor |
+| `baseCategory` | The `category` of the base, because `category` of a magic item is that of the magic item |
+| `bonus` | The bonus to attack and damage of a weapon or ammunition. The Armor Class of armor and shields already holds it |
+| `properties`, `mastery`, `range`, `versatileDice`, `ammunition`, `baseArmorClass`, `armorClassBonus`, `strength`, `stealthDisadvantage`, `weight` | As for the base |
+| `cost` | The value of the rarity in the SRD plus the price of the base, in GP. Ammunition has none: the text names the price of ten, half the value of the rarity |
+
+The rolls of a magic weapon have the bonus, and `data.weapon` in them is the id of the base. So proficiency and Martial Arts count as for the base, and so does a weapon mastery that was chosen for the base.
+
+Magic ammunition counts while it is equipped: the plugin adds the highest `bonus` to attack and damage of every equipped weapon whose `ammunition` is its base, on top of the bonus of the weapon, and marks the ammunition at the attack. The plugin does not count the pieces. An item of a content pack with these fields works the same way.
 
 ### Languages
 

@@ -4,6 +4,7 @@ import table from '../action-rules.json';
 import { withinLimit } from './armor-texts';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse } from './inventory';
+import { isWeapon } from './item-kinds';
 import { isMoreThanListed } from './spell-groups';
 import type { CharacterSheet } from './stats';
 import { systemId } from './tables';
@@ -70,7 +71,7 @@ const isResourceKey = (value: unknown): value is string =>
 export const isWhole = (value: unknown): value is number => Number.isInteger(value);
 const isGroup = (value: unknown): value is ActionGroupId => (actionGroupIds as readonly unknown[]).includes(value);
 
-function readText(value: unknown, limit?: number): LocalizedText | undefined {
+export function readText(value: unknown, limit?: number): LocalizedText | undefined {
   if (!isObject(value) || !isText(value.en) || !Object.values(value).every(isText)) {
     return undefined;
   }
@@ -276,7 +277,7 @@ function hasEquippedWeapon({ entries }: CharacterSheet, property: string): boole
   return entries.some(
     ({ entry, equipped }) =>
       equipped &&
-      entry.type === 'weapon' &&
+      isWeapon(entry) &&
       ((entry.data as { properties?: string[] } | undefined)?.properties ?? []).includes(property),
   );
 }

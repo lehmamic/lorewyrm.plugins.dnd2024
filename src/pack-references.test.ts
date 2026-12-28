@@ -393,7 +393,6 @@ describe('the workflows', () => {
 
 const onlyInContentPacks: Record<string, readonly string[]> = {
   'magic-item': [
-    'cost',
     'display.rarities.common',
     'display.rarities.artifact',
     ...['barbarian', 'fighter', 'monk', 'ranger', 'rogue'].map((name) => `attunementBy.dnd-2024:class:${name}`),

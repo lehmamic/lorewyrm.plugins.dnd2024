@@ -10,6 +10,7 @@ A player carries items, puts them on, attunes to magic items, and reads kind, pr
 - `inventory-unpack` unpacks a pack that was added later and raises what is carried already.
 - `inventory-views` shows kind, price and notes in English and German.
 - `inventory-weight` shows the weight of each item, what the character carries, and the carrying capacity by Strength and size.
+- `inventory-magic` equips the +1, +2, and +3 variants of weapons, armor, shields, and ammunition.
 - `item-facts` puts the facts of an item at the head of its text, and the matching weapons at the end of a magic weapon.
 
 ## How to get to it (user POV)
@@ -245,6 +246,67 @@ goto details
 choose "Alignment" "Neutral"
 finish
 value values.carryingCapacity 510
+```
+
+- **Magic weapons.** The same Goliath has Strength 17 (+3), Dexterity 14 (+2) and proficiency 2. `Dagger +1` hits with 3 + 2 + 1 = 6 and does 1d4 + 3 + 1.
+  `Greatsword +2` hits with 3 + 2 + 2 = 7, does 2d6 + 5, and has the mastery Graze that was chosen for the Greatsword.
+
+```steps
+add "Dagger +1"
+gone /Dagger \+1: 1d20/
+equip "Dagger +1"
+see /Dagger \+1: 1d20\+6, 1d4\+4 piercing/
+add "Greatsword +2"
+equip "Greatsword +2"
+see /Greatsword \+2: 1d20\+7, 2d6\+5 slashing/ "Graze"
+```
+
+- **Magic armor and shield.** `Chain Mail +1` gives 16 + 1, and `Defense` 1: 18. `Shield +2` adds 2 + 2: 22. Of two armors that are on, the first row stays.
+
+```steps
+value values.armorClass 12
+add "Chain Mail +1"
+equip "Chain Mail +1"
+value values.armorClass 18
+add "Shield +2"
+equip "Shield +2"
+value values.armorClass 22
+add "Plate Armor"
+equip "Plate Armor"
+value values.armorClass 22
+unequip "Chain Mail +1"
+unequip "Shield +2"
+```
+
+- **Magic ammunition.** The Longbow hits with 2 + 2 = 4 and does 1d8 + 2. `Arrow +1` adds 1 to both while it is equipped, and `Longbow +1` one more.
+
+```steps
+add "Longbow"
+equip "Longbow"
+see /Longbow: 1d20\+4, 1d8\+2 piercing/
+add "Arrow +1"
+see /Longbow: 1d20\+4, 1d8\+2 piercing/
+equip "Arrow +1"
+see /Longbow: 1d20\+5, 1d8\+3 piercing/ "| * Arrow +1: "
+add "Longbow +1"
+equip "Longbow +1"
+see /Longbow \+1: 1d20\+6, 1d8\+4 piercing/
+shot magic-variants inventory actions
+```
+
+- **The texts of the variants.** Prices are the value of the rarity plus the price of the base: 400 + 2, and 4,000 + 1,500 as in the example of the SRD.
+
+```steps
+text "Dagger +1"
+answer "**Type:** Weapon (Dagger)" "**Rarity:** Uncommon" "**Damage:** 1d4 + 1 Piercing" "**Attack Rolls:** +1" "**Mastery:** Nick" "**Weight:** 1 lb." "**Price:** 402 GP"
+text "Plate Armor +1"
+answer "**Rarity:** Rare" "**Armor Class:** 19" "**Strength:** Str 15" "**Stealth:** Disadvantage" "**Price:** 5,500 GP"
+text "Arrow +1"
+answer "**Attack and Damage Rolls:** +1" "**Weight:** 1 lb. per 20" "**Price:** 200 GP per 10"
+locale de
+text "Dolch +1"
+answer "**Seltenheit:** Ungewöhnlich" "**Schaden:** 1W4 + 1 Stichschaden" "**Preis:** 402 GM"
+locale en
 ```
 
 ## Gotchas

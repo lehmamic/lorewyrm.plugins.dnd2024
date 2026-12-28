@@ -1,6 +1,7 @@
 import type { Choice, HostApiV1, LocalizedText, StepOptions } from '@lorewyrm/plugin-api';
 
 import type { ActiveCharacter, ActiveEntry } from './character';
+import { baseWeaponId } from './item-kinds';
 import { weaponMasteries } from './option-texts';
 import type { CharacterSheet } from './stats';
 
@@ -42,6 +43,12 @@ export const masteryTexts: Record<string, LocalizedText> = {
 export function chosenMastery({ entry, sources }: ActiveEntry): string | undefined {
   const isChosen = entry.type === 'weapon' && sources.some(({ role }) => role === 'mastery');
   return isChosen ? (entry.data as { mastery?: string } | undefined)?.mastery : undefined;
+}
+
+export function usedMastery(active: ActiveEntry, entries: readonly ActiveEntry[]): string | undefined {
+  const base = baseWeaponId(active.entry);
+  const chosen = base === undefined ? active : entries.find(({ entry }) => entry.id === base);
+  return chosen && chosenMastery(chosen);
 }
 
 export function masteryList({ entries }: CharacterSheet, host: HostApiV1): LocalizedText | undefined {

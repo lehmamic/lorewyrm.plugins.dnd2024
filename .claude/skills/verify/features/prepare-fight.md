@@ -5,12 +5,14 @@ A game master reads the stat block of a monster, rolls the dice of a weapon or s
 ## Sub-features
 
 - `fight-statblock` shows armor class, hit points, scores and actions of a monster in both languages.
+- `fight-statblock-choices` offers what a stat block leaves to the game master, and works out the picks in both languages.
 - `fight-difficulty` rates a fight from the levels of the party and the XP of the monsters.
 - `fight-dice` rolls attack, save and damage of an entry.
 
 ## How to get to it (user POV)
 
 - Compendium, a monster, a weapon or a spell. The dice are buttons.
+- Compendium, a monster that leaves a decision open, such as Commoner. The choices stand next to its stat block.
 - `Encounters` of a campaign, then add monsters. The difficulty stands next to the list.
 - An own stat block starts as a copy of a monster.
 
@@ -28,6 +30,55 @@ statblock "Schreckenswolf"
 answer "HG 1 · 200 EP" "RK: 14" "TP: 22 (3W10+6)" "Rudeltaktik" "Biss"
 lacks "Pack Tactics"
 locale en
+```
+
+- **Choices of a stat block.** A Commoner has Wisdom 10 (+0) and challenge rating 0 with a proficiency bonus of +2. So Perception is 0 + 2 = +2, and Passive
+  Perception is 10 + 2 for proficiency + 5 for Advantage = 17. Stealth is also +2 and leaves Passive Perception at 10.
+
+```steps
+statblock "Commoner"
+answer "Small or Medium Humanoid" "Passive Perception 10" "one skill of the GM’s choice" "Choice Size (size), 0 of 1: Medium, Small" "Choice Training (training), 0 of 1: Acrobatics"
+lacks "Choice Languages"
+statblock "Commoner" training=perception size=small
+answer "Commoner: Small Humanoid" "Skills: Perception +2" "Passive Perception 17" "proficiency in Perception and has Advantage"
+lacks "GM’s choice" "Small or Medium"
+statblock "Commoner" training=stealth
+answer "Skills: Stealth +2" "Passive Perception 10"
+statblock "Noble" languages=elvish
+answer "Languages: Common, Elvish, plus one other language" "Choice Languages (languages), 1 of 2"
+statblock "Noble" languages=elvish,dwarvish
+answer "Languages: Common, Dwarvish, Elvish"
+lacks "other language"
+statblock "Stone Golem" languages=elvish,draconic
+answer "Languages: Understands Common, Draconic, and Elvish but can’t speak"
+statblock "Half-Dragon" draconic-origin=fire
+answer "Resistances: Fire" "(2d6) Fire damage" "(8d6) Fire damage"
+lacks "GM’s choice" "chosen for"
+statblock "Swarm of Insects" speed=fly
+answer "Speed: 20 ft., Fly 20 ft."
+statblock "Dire Wolf"
+lacks "Choice "
+locale de
+statblock "Gemeiner" training=perception size=small
+answer "Klein, Humanoide" "Fertigkeiten: Wahrnehmung +2" /Passive\sWahrnehmung\s17/ "Übung in Wahrnehmung und ist im Vorteil"
+lacks "nach Wahl des SL"
+statblock "Halbdrache" draconic-origin=acid
+answer "Resistenzen: Säure" "Säureschaden"
+lacks "nach Wahl des SL" "ausgewählt wurde"
+locale en
+```
+
+- **Picks that are not offered.** The languages of a monster leave out what it knows, and a choice takes only as many picks as it asks for.
+
+```steps
+refuses-statblock "Commoner" languages=elvish
+answer "choices are called languages"
+refuses-statblock "Commoner" training=juggling
+answer "options of training are called juggling"
+refuses-statblock "Noble" languages=common
+answer "options of languages are called common"
+refuses-statblock "Commoner" training=perception,stealth
+answer "training takes 1, not 2"
 ```
 
 - **Difficulty.** Four characters of level 3 have a budget of 4 × 150, 225 and 400 XP. Each dire wolf is worth 200, a wolf 50.
@@ -60,4 +111,5 @@ answer /("sides":6.*){8}/ /"onSuccess":"half"/
 
 - A monster has the name of the current language. `Dire Wolf` is not found after `locale de`.
 - The dice of an entry have no character, so no modifier of a character is added. The fixed bonus of a monster is part of its dice. The numbers of a character are on its sheet, see [Wear armor and attack](wear-armor.md).
+- The picks of a stat block go by id, not by name, so they are the same in both languages. Nothing is kept between two steps.
 - The seed makes a roll repeatable. The app takes a random one.

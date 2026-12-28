@@ -1,6 +1,7 @@
 import type { Roll } from '@lorewyrm/plugin-api';
 
 import type { ActiveEntry } from './character';
+import { isWeapon } from './item-kinds';
 import { type CharacterSheet, sheetForSpell } from './stats';
 
 export type EntryRolls = {
@@ -16,7 +17,7 @@ export function slugOf(entryId: string): string {
 export function entryRolls(sheet: CharacterSheet): EntryRolls[] {
   return sheet.entries.flatMap((active) => {
     const { entry } = active;
-    if (!entry.rolls || (entry.type === 'weapon' && !active.equipped)) {
+    if (!entry.rolls || (isWeapon(entry) && !active.equipped)) {
       return [];
     }
     const ownSheet = entry.type === 'spell' ? sheetForSpell(sheet, active) : sheet;

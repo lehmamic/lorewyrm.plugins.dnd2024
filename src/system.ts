@@ -10,6 +10,7 @@ import { difficulty } from './difficulty';
 import { splitLanguagePicks } from './languages';
 import { readStatblock } from './read-statblock';
 import { resolveRoll } from './rolls';
+import { statblockChoices } from './statblock-choices';
 import { deriveStats } from './stats';
 import { options, validateStep } from './workflow';
 
@@ -28,6 +29,7 @@ export default definePlugin({
   difficulty,
   options,
   validateStep,
+  statblockChoices,
   readStatblock,
   describeStatblock,
   describeOptions,

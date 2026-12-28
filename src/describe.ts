@@ -27,6 +27,7 @@ import {
   weaponOf,
 } from './expressions';
 import { isItem } from './inventory';
+import { isWeapon } from './item-kinds';
 import { optionTexts, weaponProperties } from './option-texts';
 import { camelCase, type CharacterSheet, isSaveProficient, skillId } from './stats';
 import { type Ability, abilityKeys, damageTypeText, ruleEntryIds, skills, textsFor } from './tables';
@@ -228,7 +229,7 @@ function withTwoHandedDamage(
   { entry }: ActiveEntry,
   describer: Describer,
 ): RollDescription {
-  const dice = entry.type === 'weapon' ? (entry.data as { versatileDice?: unknown } | undefined)?.versatileDice : undefined;
+  const dice = isWeapon(entry) ? (entry.data as { versatileDice?: unknown } | undefined)?.versatileDice : undefined;
   const first = roll.type === 'attack' ? roll.damage?.[0] : undefined;
   const [oneHanded, ...further] = described.damage ?? [];
   if (!isDice(dice) || !first || !oneHanded) {
@@ -322,7 +323,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   for (const { active, sheet: ownSheet, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };
-    const notes = entry.type === 'weapon' ? attackNotes(sheet, active, host) : '';
+    const notes = isWeapon(entry) ? attackNotes(sheet, active, host) : '';
     const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host);
     for (const { id, roll } of own) {
       const described = withTwoHandedDamage(describeRoll(roll, entryDescriber), roll, active, entryDescriber);

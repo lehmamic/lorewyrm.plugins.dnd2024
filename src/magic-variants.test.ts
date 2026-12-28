@@ -1,0 +1,288 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import type { CharacterDraft, Entry, InventoryItem } from '@lorewyrm/plugin-api';
+
+import { describeRolls } from './describe';
+import { deriveStats } from './stats';
+import { armored } from './test/armored';
+import { testHost } from './test/characters';
+import { packEntries } from './test/pack';
+import { masteryTexts } from './weapon-masteries';
+
+const id = (local: string) => `dnd-2024:${local}`;
+const magic = (slug: string) => id(`magic-item:${slug}`);
+
+const folder = join(import.meta.dirname, '../srd/entries');
+const maintained = readdirSync(folder).flatMap(
+  (file) => JSON.parse(readFileSync(join(folder, file), 'utf8')) as Entry[],
+);
+const variants = packEntries.filter(({ unlisted }) => unlisted);
+
+describe('the magic variants of the SRD pack', () => {
+  it('are three for each of the 38 weapons, 12 armors, the shield, and 4 kinds of ammunition', () => {
+    const count = (key: string) => variants.filter(({ data }) => data![key] !== undefined).length;
+
+    expect(count('baseWeapon')).toBe(38 * 3);
+    expect(count('baseArmor')).toBe((12 + 1) * 3);
+    expect(count('baseAmmunition')).toBe(4 * 3);
+    expect(variants).toHaveLength(165);
+  });
+
+  it('are added to the maintained entries, which keep their ids and stay listed', () => {
+    const listed = packEntries.filter(({ unlisted }) => !unlisted).map((entry) => entry.id);
+
+    expect(listed.sort()).toEqual(maintained.map((entry) => entry.id).sort());
+  });
+
+  it.each([
+    { base: 'weapon-1-2-or-3', rarities: ['uncommon', 'rare', 'very-rare'] },
+    { base: 'ammunition-1-2-or-3', rarities: ['uncommon', 'rare', 'very-rare'] },
+    { base: 'armor-1-2-or-3', rarities: ['rare', 'very-rare', 'legendary'] },
+    { base: 'shield-1-2-or-3', rarities: ['uncommon', 'rare', 'very-rare'] },
+  ])('of $base have the rarities $rarities', ({ base, rarities }) => {
+    const found = variants.filter(({ data }) => data!.base === magic(base));
+
+    expect(found).not.toEqual([]);
+    for (const { id: variant, data, tags } of found) {
+      const rarity = rarities[Number(variant.at(-1)) - 1];
+      expect([variant, data!.rarity]).toEqual([variant, rarity]);
+      expect(tags!.filter((tag) => ['uncommon', 'rare', 'very-rare', 'legendary'].includes(tag))).toEqual([rarity]);
+    }
+  });
+
+  it('do not include the wand, which is an item of its own', () => {
+    expect(variants.filter(({ id: variant }) => variant.includes('wand'))).toEqual([]);
+  });
+
+  it('cost what the SRD says for Plate Armor +1', () => {
+    expect(packEntries.find((entry) => entry.id === magic('plate-1'))!.data!.cost).toEqual({
+      amount: 5500,
+      currency: 'gp',
+    });
+  });
+});
+
+type Carrier = {
+  classId: string;
+  items: string[];
+  abilities?: Parameters<typeof armored>[0]['abilities'];
+  mastered?: string[];
+  extra?: Entry[];
+};
+
+function carrying({ classId, items, abilities, mastered = [], extra = [] }: Carrier) {
+  const inventory = Object.fromEntries(
+    items.map((entry, index): [string, InventoryItem] => [`row-${index}`, { entry, quantity: 1, equipped: true }]),
+  );
+  const character: CharacterDraft = {
+    ...armored({ classId, ...(abilities ? { abilities } : {}) }),
+    choices: { [id(`class:${classId}#weapon-mastery-1`)]: { entries: mastered } },
+    play: { inventory },
+  };
+  const host = testHost({ extra });
+  const stats = deriveStats(character, host);
+  const rolls = describeRolls({ character }, host);
+  const roll = (rollId: string) => rolls.find((found) => found.id === rollId)!;
+  return {
+    stats,
+    roll,
+    action: (slug: string) => stats.actions!.find((found) => found.id === slug)!,
+    attack: (slug: string) => {
+      const { dice, damage } = roll(`${slug}-attack`);
+      return [dice, ...damage!.map((part) => part.dice)];
+    },
+  };
+}
+
+describe('an equipped magic weapon, with Strength +2, Dexterity +3, and a Proficiency Bonus of 2', () => {
+  it('Dagger +1 attacks with the higher ability, proficiency, and its bonus', () => {
+    const { attack, action } = carrying({ classId: 'fighter', items: [magic('dagger-1')] });
+
+    expect(attack('dagger-1')).toEqual(['1d20+6', '1d4+4']);
+    expect(action('dagger-1')).toMatchObject({
+      label: { en: 'Dagger +1', de: 'Dolch +1' },
+      group: 'action',
+      properties: { en: 'Finesse, Light, Thrown' },
+    });
+    expect(action('dagger-1').range!.en).toContain('20/60');
+  });
+
+  it('is not an attack until it is equipped', () => {
+    const character = armored({ classId: 'fighter' });
+    const inventory = { row: { entry: magic('dagger-1'), quantity: 1, equipped: false } };
+
+    const { actions } = deriveStats({ ...character, play: { inventory } }, testHost());
+
+    expect(actions!.map((action) => action.id)).not.toContain('dagger-1');
+  });
+
+  it('Longsword +2 adds its bonus to the damage with one hand and with two', () => {
+    const { attack } = carrying({ classId: 'fighter', items: [magic('longsword-2')] });
+
+    expect(attack('longsword-2')).toEqual(['1d20+6', '1d8+4', '1d10+4']);
+  });
+
+  it('Rapier +1 counts as a Finesse weapon for the proficiency of a rogue', () => {
+    expect(carrying({ classId: 'rogue', items: [magic('rapier-1')] }).attack('rapier-1')).toEqual(['1d20+6', '1d8+4']);
+  });
+
+  it('Greatsword +1 has no proficiency for a rogue', () => {
+    expect(carrying({ classId: 'rogue', items: [magic('greatsword-1')] }).attack('greatsword-1')).toEqual([
+      '1d20+3',
+      '2d6+3',
+    ]);
+  });
+
+  it('Club +1 is a monk weapon with Dexterity and the Martial Arts die', () => {
+    expect(carrying({ classId: 'monk', items: [magic('club-1')] }).attack('club-1')).toEqual(['1d20+6', '1d6+4']);
+  });
+
+  it('has the mastery that was chosen for its base weapon, which the list of masteries names once', () => {
+    const dagger = id('weapon:dagger');
+    const { action, stats, roll } = carrying({
+      classId: 'fighter',
+      items: [magic('dagger-1'), magic('dagger-2')],
+      mastered: [dagger],
+    });
+
+    expect(action('dagger-1').marks).toEqual([
+      { label: expect.anything(), entry: id('rule:weapon-mastery-nick') },
+    ]);
+    expect(roll('dagger-2-attack').notes).toContain('Nick');
+    expect(stats.texts!.weaponMasteries!.en).toBe(`Dagger (Nick): ${masteryTexts.nick!.en}`);
+  });
+
+  it('has no mastery when another weapon was chosen', () => {
+    const { action } = carrying({
+      classId: 'fighter',
+      items: [magic('dagger-1')],
+      mastered: [id('weapon:greatsword')],
+    });
+
+    expect(action('dagger-1').marks).toBeUndefined();
+  });
+});
+
+describe('equipped magic armor', () => {
+  it('Chain Mail +1 gives 17 without Dexterity and Disadvantage on Stealth', () => {
+    const { stats, roll } = carrying({ classId: 'fighter', items: [magic('chain-mail-1')] });
+
+    expect(stats.values.armorClass).toBe(17);
+    expect(stats.values['speed.walk']).toBe(30);
+    expect(roll('skill-stealth').dice).toBe('2d20kl1+3');
+  });
+
+  it('Chain Mail +1 slows a character with less than Strength 13', () => {
+    const { stats } = carrying({ classId: 'fighter', items: [magic('chain-mail-1')], abilities: { str: 12 } });
+
+    expect(stats.values['speed.walk']).toBe(20);
+  });
+
+  it('Scale Mail +2 counts no more than 2 of the Dexterity modifier', () => {
+    expect(carrying({ classId: 'fighter', items: [magic('scale-mail-2')] }).stats.values.armorClass).toBe(14 + 2 + 2);
+  });
+
+  it('Shield +2 adds 2 + 2 with training, and nothing without', () => {
+    expect(carrying({ classId: 'fighter', items: [magic('shield-2')] }).stats.values.armorClass).toBe(10 + 3 + 4);
+    expect(carrying({ classId: 'wizard', items: [magic('shield-2')] }).stats.values.armorClass).toBe(10 + 3);
+  });
+
+  it('without training blocks spells and gives Disadvantage', () => {
+    const { stats, roll } = carrying({ classId: 'wizard', items: [magic('chain-mail-1')] });
+
+    expect(stats.texts!.armorTraining!.en).toContain('no spells can be cast');
+    expect(roll('check-str').dice).toBe('2d20kl1+2');
+  });
+
+  it('shares the places for one armor and one shield with other armor', () => {
+    const { stats } = carrying({
+      classId: 'fighter',
+      items: [magic('chain-mail-1'), id('armor:plate'), magic('shield-1'), id('armor:shield')],
+    });
+    const rows = Object.values(stats.inventory!).map((row) =>
+      'entry' in row ? { equipped: row.equipped ?? false, slot: row.slot } : row,
+    );
+
+    expect(rows).toEqual([
+      { equipped: true, slot: 'armor' },
+      { equipped: false, slot: 'armor' },
+      { equipped: true, slot: 'shield' },
+      { equipped: false, slot: 'shield' },
+    ]);
+    expect(stats.values.armorClass).toBe(17 + 3);
+  });
+});
+
+describe('equipped magic ammunition', () => {
+  const longbow = id('weapon:longbow');
+
+  it('Arrow +1 adds its bonus to attack and damage of the Longbow and is marked there', () => {
+    const { attack, action } = carrying({ classId: 'fighter', items: [longbow, magic('arrow-1')] });
+
+    expect(attack('longbow')).toEqual(['1d20+6', '1d8+4']);
+    expect(action('longbow').marks).toEqual([{ label: { en: 'Arrow +1', de: 'Pfeil +1' }, entry: magic('arrow-1') }]);
+  });
+
+  it('adds to the bonus of a magic bow', () => {
+    const { attack } = carrying({ classId: 'fighter', items: [magic('longbow-1'), magic('arrow-1')] });
+
+    expect(attack('longbow-1')).toEqual(['1d20+7', '1d8+5']);
+  });
+
+  it('counts and is marked for a magic bow of a pack without data on its ammunition, whose base names it by slug', () => {
+    const base = packEntries.find((entry) => entry.id === longbow)!;
+    const plain = { ...base, id: id('weapon:glass-bow'), data: { ...base.data, ammunition: 'arrow' } };
+    const rolls = JSON.parse(JSON.stringify(base.rolls).replaceAll(longbow, plain.id)) as Entry['rolls'];
+    const glimmering: Entry = {
+      id: magic('glimmer-bow'),
+      type: 'magic-item',
+      name: { en: 'Glimmer Bow' },
+      data: { baseWeapon: plain.id, baseCategory: 'martial' },
+      rolls,
+    };
+    const { attack, action } = carrying({
+      classId: 'fighter',
+      items: [glimmering.id, magic('arrow-1')],
+      extra: [{ ...plain, rolls }, glimmering],
+    });
+
+    expect(attack('glimmer-bow')).toEqual(['1d20+6', '1d8+4']);
+    expect(action('glimmer-bow').marks).toEqual([expect.objectContaining({ entry: magic('arrow-1') })]);
+  });
+
+  it('counts once, with the highest bonus', () => {
+    const { attack, action } = carrying({
+      classId: 'fighter',
+      items: [longbow, magic('arrow-1'), magic('arrow-3'), magic('arrow-2')],
+    });
+
+    expect(attack('longbow')).toEqual(['1d20+8', '1d8+6']);
+    expect(action('longbow').marks).toEqual([{ label: { en: 'Arrow +3', de: 'Pfeil +3' }, entry: magic('arrow-3') }]);
+  });
+
+  it('does not count for a weapon with other ammunition or with none', () => {
+    const { attack, action } = carrying({
+      classId: 'fighter',
+      items: [id('weapon:light-crossbow'), id('weapon:dagger'), magic('arrow-1')],
+    });
+
+    expect(attack('light-crossbow')).toEqual(['1d20+5', '1d8+3']);
+    expect(attack('dagger')).toEqual(['1d20+5', '1d4+3']);
+    expect(action('light-crossbow').marks).toBeUndefined();
+  });
+
+  it('does not count until it is equipped', () => {
+    const character = armored({ classId: 'fighter', weapons: ['longbow'] });
+    const inventory = {
+      bow: { entry: longbow, quantity: 1, equipped: true },
+      arrows: { entry: magic('arrow-1'), quantity: 20, equipped: false },
+    };
+
+    const rolls = describeRolls({ character: { ...character, play: { inventory } } }, testHost());
+
+    expect(rolls.find(({ id: roll }) => roll === 'longbow-attack')!.dice).toBe('1d20+5');
+  });
+});

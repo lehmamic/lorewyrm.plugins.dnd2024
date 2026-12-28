@@ -39,7 +39,7 @@ const createKey = choiceKey(createWorkflow, 'languages');
 const commonId = ruleEntryIds.common;
 const rareLanguagesRule = 'rare-languages';
 const chosenByEveryone = 2;
-const srdLanguages = table.map(({ id }) => id);
+export const srdLanguages = table.map(({ id }) => id);
 
 function rangeText({ min, max }: Range, word: string): string {
   return min === max ? `${max}` : `${min} ${word} ${max}`;

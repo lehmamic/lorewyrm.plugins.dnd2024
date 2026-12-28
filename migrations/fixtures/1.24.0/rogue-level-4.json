@@ -116,11 +116,6 @@
         "dnd-2024:skill:perception",
         "dnd-2024:skill:performance"
       ]
-    },
-    "create#alignment": {
-      "options": [
-        "chaotic-neutral"
-      ]
     }
   },
   "entries": [
@@ -136,6 +131,7 @@
   ],
   "data": {
     "details": {
+      "alignment": "chaotic-neutral",
       "appearance": "Never seen without a grey scarf."
     }
   },

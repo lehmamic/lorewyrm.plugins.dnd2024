@@ -4618,6 +4618,97 @@
         },
         { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" },
         {
+          "id": "bonus",
+          "label": { "en": "Attack and damage", "de": "Angriff und Schaden" },
+          "path": "bonus",
+          "format": "signed"
+        },
+        {
+          "id": "damage",
+          "label": { "en": "Damage", "de": "Schaden" },
+          "path": "display.damage",
+          "format": "flags",
+          "flags": [
+            { "key": "1d4-bludgeoning", "label": { "en": "1d4 Bludgeoning", "de": "1W4 Wuchtschaden" } },
+            { "key": "1d6-bludgeoning", "label": { "en": "1d6 Bludgeoning", "de": "1W6 Wuchtschaden" } },
+            { "key": "1d8-bludgeoning", "label": { "en": "1d8 Bludgeoning", "de": "1W8 Wuchtschaden" } },
+            { "key": "2d6-bludgeoning", "label": { "en": "2d6 Bludgeoning", "de": "2W6 Wuchtschaden" } },
+            { "key": "1-piercing", "label": { "en": "1 Piercing", "de": "1 Stichschaden" } },
+            { "key": "1d4-piercing", "label": { "en": "1d4 Piercing", "de": "1W4 Stichschaden" } },
+            { "key": "1d6-piercing", "label": { "en": "1d6 Piercing", "de": "1W6 Stichschaden" } },
+            { "key": "1d8-piercing", "label": { "en": "1d8 Piercing", "de": "1W8 Stichschaden" } },
+            { "key": "1d10-piercing", "label": { "en": "1d10 Piercing", "de": "1W10 Stichschaden" } },
+            { "key": "1d12-piercing", "label": { "en": "1d12 Piercing", "de": "1W12 Stichschaden" } },
+            { "key": "1d4-slashing", "label": { "en": "1d4 Slashing", "de": "1W4 Hiebschaden" } },
+            { "key": "1d6-slashing", "label": { "en": "1d6 Slashing", "de": "1W6 Hiebschaden" } },
+            { "key": "1d8-slashing", "label": { "en": "1d8 Slashing", "de": "1W8 Hiebschaden" } },
+            { "key": "1d10-slashing", "label": { "en": "1d10 Slashing", "de": "1W10 Hiebschaden" } },
+            { "key": "1d12-slashing", "label": { "en": "1d12 Slashing", "de": "1W12 Hiebschaden" } },
+            { "key": "2d6-slashing", "label": { "en": "2d6 Slashing", "de": "2W6 Hiebschaden" } }
+          ]
+        },
+        {
+          "id": "properties",
+          "label": { "en": "Properties", "de": "Eigenschaften" },
+          "path": "display.properties",
+          "format": "flags",
+          "flags": [
+            { "key": "ammunition", "label": { "en": "Ammunition", "de": "Geschosse" } },
+            { "key": "finesse", "label": { "en": "Finesse", "de": "Finesse" } },
+            { "key": "heavy", "label": { "en": "Heavy", "de": "Schwer" } },
+            { "key": "light", "label": { "en": "Light", "de": "Leicht" } },
+            { "key": "loading", "label": { "en": "Loading", "de": "Laden" } },
+            { "key": "reach", "label": { "en": "Reach", "de": "Weitreichend" } },
+            { "key": "thrown", "label": { "en": "Thrown", "de": "Wurfwaffe" } },
+            { "key": "two-handed", "label": { "en": "Two-Handed", "de": "Zweihändig" } },
+            { "key": "versatile", "label": { "en": "Versatile", "de": "Vielseitig" } }
+          ]
+        },
+        {
+          "id": "normalRange",
+          "label": { "en": "Normal range (ft.)", "de": "Grundreichweite (Fuß)" },
+          "path": "range.normal"
+        },
+        {
+          "id": "longRange",
+          "label": { "en": "Long range (ft.)", "de": "Maximalreichweite (Fuß)" },
+          "path": "range.long"
+        },
+        {
+          "id": "versatileDice",
+          "label": { "en": "Two-handed damage", "de": "Schaden zweihändig" },
+          "path": "display.versatileDice",
+          "format": "flags",
+          "flags": [
+            { "key": "1d8", "label": { "en": "1d8", "de": "1W8" } },
+            { "key": "1d10", "label": { "en": "1d10", "de": "1W10" } }
+          ]
+        },
+        {
+          "id": "mastery",
+          "label": { "en": "Mastery", "de": "Beherrschung" },
+          "path": "display.mastery",
+          "format": "flags",
+          "flags": [
+            { "key": "cleave", "label": { "en": "Cleave", "de": "Spalten" } },
+            { "key": "graze", "label": { "en": "Graze", "de": "Streifen" } },
+            { "key": "nick", "label": { "en": "Nick", "de": "Einkerben" } },
+            { "key": "push", "label": { "en": "Push", "de": "Stoßen" } },
+            { "key": "sap", "label": { "en": "Sap", "de": "Auslaugen" } },
+            { "key": "slow", "label": { "en": "Slow", "de": "Verlangsamen" } },
+            { "key": "topple", "label": { "en": "Topple", "de": "Umstoßen" } },
+            { "key": "vex", "label": { "en": "Vex", "de": "Plagen" } }
+          ]
+        },
+        { "id": "baseArmorClass", "label": { "en": "Armor class", "de": "Rüstungsklasse" }, "path": "baseArmorClass" },
+        {
+          "id": "armorClassBonus",
+          "label": { "en": "Armor class", "de": "Rüstungsklasse" },
+          "path": "armorClassBonus",
+          "format": "signed"
+        },
+        { "id": "strength", "label": { "en": "Strength", "de": "Stärke" }, "path": "strength" },
+        {
           "id": "rarities",
           "label": { "en": "Rarity", "de": "Seltenheit" },
           "path": "display.rarities",
@@ -4670,6 +4761,11 @@
           "label": { "en": "Requires attunement", "de": "Erfordert Einstimmung" },
           "path": "attunement",
           "listOnly": true
+        },
+        {
+          "id": "stealthDisadvantage",
+          "label": { "en": "Disadvantage on Stealth", "de": "Nachteil bei Heimlichkeit" },
+          "path": "stealthDisadvantage"
         }
       ],
       "groups": [
@@ -4696,7 +4792,11 @@
               "de": "Magische Gegenstände"
             }
           }
-        }
+        },
+        { "facet": "base", "reverse": { "label": { "en": "Variants", "de": "Varianten" } } },
+        { "facet": "baseWeapon", "reverse": { "label": { "en": "Magic variants", "de": "Magische Varianten" } } },
+        { "facet": "baseArmor", "reverse": { "label": { "en": "Magic variants", "de": "Magische Varianten" } } },
+        { "facet": "baseAmmunition", "reverse": { "label": { "en": "Magic variants", "de": "Magische Varianten" } } }
       ]
     },
     "feat": {
@@ -5866,6 +5966,20 @@
         "de": "Einstimmung durch"
       },
       "entryType": "class"
+    },
+    {
+      "type": "magic-item",
+      "key": "base",
+      "label": { "en": "Variant of", "de": "Variante von" },
+      "entryType": "magic-item"
+    },
+    { "type": "magic-item", "key": "baseWeapon", "label": { "en": "Weapon", "de": "Waffe" }, "entryType": "weapon" },
+    { "type": "magic-item", "key": "baseArmor", "label": { "en": "Armor", "de": "Rüstung" }, "entryType": "armor" },
+    {
+      "type": "magic-item",
+      "key": "baseAmmunition",
+      "label": { "en": "Ammunition", "de": "Munition" },
+      "entryType": "item"
     },
     {
       "type": "skill",

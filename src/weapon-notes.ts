@@ -2,14 +2,14 @@ import type { Entry, HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
+import { itemCategory } from './item-kinds';
 import { diceText } from './item-texts';
 import { optionTexts, weaponMasteries, weaponProperties } from './option-texts';
 import { weaponRange } from './ranges';
 import type { CharacterSheet } from './stats';
-import { chosenMastery } from './weapon-masteries';
+import { usedMastery } from './weapon-masteries';
 
 type WeaponData = {
-  category?: string;
   properties?: string[];
   mastery?: string;
   versatileDice?: string;
@@ -55,7 +55,7 @@ export function propertyNames(entry: Entry, unexplainedMastery: string | undefin
   const inLocale = (locale: 'en' | 'de') => {
     const names = namesOf(data, unexplainedMastery, locale);
     // Why: without properties the app shows the notes of the attack, and so the range and the mastery twice.
-    const shown = names.length > 0 ? names.join(', ') : (weaponKinds[data.category ?? ''] ?? otherWeapon)[locale]!;
+    const shown = names.length > 0 ? names.join(', ') : (weaponKinds[itemCategory(entry) ?? ''] ?? otherWeapon)[locale]!;
     return withinLimit(shown, textLimit);
   };
   return { en: inLocale('en'), de: inLocale('de') };
@@ -63,6 +63,6 @@ export function propertyNames(entry: Entry, unexplainedMastery: string | undefin
 
 export function attackNotes(sheet: CharacterSheet, active: ActiveEntry, host: HostApiV1): string {
   const range = weaponRange(sheet, active.entry);
-  const names = namesOf((active.entry.data ?? {}) as WeaponData, chosenMastery(active), host.locale);
+  const names = namesOf((active.entry.data ?? {}) as WeaponData, usedMastery(active, sheet.entries), host.locale);
   return withinLimit([...(range ? [host.localize(range)] : []), ...names].join(', '), textLimit);
 }
