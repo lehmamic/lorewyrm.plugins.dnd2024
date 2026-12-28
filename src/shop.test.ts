@@ -123,6 +123,32 @@ describe('the purse after a purchase', () => {
     expect(purseOf(adventurer('c', 'b'))).toEqual({ platinum: 0, gold: 205, electrum: 0, silver: 0, copper: 0 });
   });
 
+  it.each([
+    adventurer('a', 'a'),
+    adventurer('b', 'b', bought('armor:shield')),
+    adventurer('c', 'b', bought('item:explorers-pack')),
+  ])('holds what the shop of the step has left without a saved inventory', (character) => {
+    const { platinum, gold, electrum, silver, copper } = purseOf(character);
+    const held = platinum! * 1000 + gold! * 100 + electrum! * 50 + silver! * 10 + copper!;
+
+    expect(held).toBe(shopAccount(shopOf(character), character, find).left);
+  });
+
+  it('counts the coins of an item that only the inventory brings', () => {
+    const hoard: Entry = {
+      id: 'dnd-2024:magic-item:invented-hoard',
+      type: 'magic-item',
+      name: { en: 'Invented Hoard' },
+      grants: [{ type: 'currency', currency: 'gp', amount: 500 }],
+    };
+    const character = {
+      ...adventurer('c', 'b'),
+      play: { inventory: { hoard: { entry: hoard.id, quantity: 1, equipped: true } } },
+    };
+
+    expect(deriveStats(character, testHost({ extra: [hoard] })).values.gold).toBe(705);
+  });
+
   it('takes the price and gives the change in smaller coins', () => {
     expect(purseOf(shopping)).toEqual({ platinum: 0, gold: 187, electrum: 1, silver: 4, copper: 6 });
   });
@@ -180,10 +206,11 @@ describe('the inventory with purchases', () => {
     expect(listed).not.toContain(id('weapon:longsword'));
   });
 
-  it('leaves a saved inventory as it is', () => {
+  it('leaves a saved inventory as it is, and still takes the money of a purchase', () => {
     const character = { ...adventurer('c', 'b', bought('weapon:longsword')), play: { inventory: {} } };
 
     expect(rowOf(character, 'weapon:longsword')).toBeUndefined();
+    expect(purseOf(character)).toEqual({ platinum: 0, gold: 190, electrum: 0, silver: 0, copper: 0 });
   });
 });
 

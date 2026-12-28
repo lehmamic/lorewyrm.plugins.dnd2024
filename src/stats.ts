@@ -270,7 +270,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   for (const { entry } of entries) {
     Object.assign(values, progressionValues(entry, level));
   }
-  const shop = shopOf(active.entries);
+  const shop = shopOf(entries);
   if (shop.budget.length > 0) {
     const purse = coinsFor(shop, shopAccount(shop, active.character, active.find).left);
     for (const [key, coin] of Object.entries(coins)) {
