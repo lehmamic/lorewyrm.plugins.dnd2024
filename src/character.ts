@@ -14,6 +14,7 @@ import {
   type ValueGrant,
 } from '@lorewyrm/plugin-api';
 
+import type { Attunement } from './attunement';
 import { choicesPerPick } from './repeated-feats';
 
 export type ActiveEntry = {
@@ -22,6 +23,7 @@ export type ActiveEntry = {
   grants: Grant[];
   choices: OpenChoice[];
   equipped: boolean;
+  dormant?: Exclude<Attunement, 'works'>;
 };
 
 export type ClassData = {
@@ -54,6 +56,10 @@ export function characterLevel(character: CharacterDraft): number {
 
 export function proficiencyBonus(level: number): number {
   return 2 + Math.floor((Math.max(1, level) - 1) / 4);
+}
+
+export function overridesOf(character: CharacterDraft): Record<string, number> {
+  return character.play?.overrides ?? {};
 }
 
 function cachedFind(host: HostApiV1): FindEntry {

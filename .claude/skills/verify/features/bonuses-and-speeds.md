@@ -81,7 +81,7 @@ choose "Druid Subclass" "Circle of the Land"
 choose "Feat" "Ability Score Improvement"
 assign "Ability Scores" int=1 con=1
 choose "druid-wild-shape#known-forms" "Badger" "Cat" "Deer" "Frog"
-choose "druid-wild-shape#known-forms-4" "Crab" "Lizard"
+choose "druid-wild-shape#known-forms-4" "Crab" "Rat"
 choose "Elemental Fury" "Potent Spellcasting"
 choose "Land" "Temperate Land"
 goto class

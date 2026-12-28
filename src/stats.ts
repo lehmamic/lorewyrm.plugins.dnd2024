@@ -14,7 +14,7 @@ import {
 
 import { baseScore } from './ability-methods';
 import { actionList } from './actions';
-import { withAttunement } from './attunement';
+import { carryInventory } from './carried-items';
 import { carryingCapacity } from './carrying-capacity';
 import {
   type ActiveCharacter,
@@ -26,6 +26,7 @@ import {
   entriesById,
   hasRole,
   idsWithRole,
+  overridesOf,
   proficiencyBonus,
   proficiencyFactor,
   progressionValues,
@@ -34,25 +35,47 @@ import {
 } from './character';
 import { groupsOf } from './feature-groups';
 import { hitPointMaximum } from './hit-points';
-import { carryInventory, isItem } from './inventory';
+import { isItem } from './inventory';
+import { advantageEffects, applyItemScores, applySourced, type ItemEffect, type SourcedGrant } from './item-effects';
 import { withCommon } from './languages';
+import { baseItemOf } from './item-kinds';
 import { originKindOf, ownerOf, ownerWhere } from './origins';
 import { resourcesOf } from './resources';
 import { shopOf } from './shop';
 import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
 import { derivedTexts } from './stat-texts';
-import { type Ability, abilityKeys, experienceByLevel, isAbility, ruleEntryIds, skills, systemId } from './tables';
+import {
+  type Ability,
+  abilityKeys,
+  camelCase,
+  experienceByLevel,
+  isAbility,
+  ruleEntryIds,
+  skillId,
+  skills,
+  systemId,
+} from './tables';
 import {
   type ActiveValueRule,
   activeValueRules,
   advantageSources,
-  applySpeeds,
   bonusGrants,
+  everyCheck,
   hasHalfProficiency,
+  speedGrants,
   spellDamageBonus,
   spellDieSides,
+  unhinderedBy,
 } from './value-rules';
-import { armorClass, grantsWhileWorn, speedPenalty, type WornArmor, wornArmor } from './worn-armor';
+import {
+  armorClass,
+  type ArmorData,
+  grantsWhileWorn,
+  speedPenalty,
+  type Worn,
+  type WornArmor,
+  wornArmor,
+} from './worn-armor';
 
 export type CharacterSheet = {
   level: number;
@@ -65,6 +88,9 @@ export type CharacterSheet = {
   spellcastingAbility?: Ability;
   weaponProficiencies: string[];
   valueRules: ActiveValueRule[];
+  itemEffects: ItemEffect[];
+  checkBonus: number;
+  spellBonuses: Record<string, number>;
   spellDamageBonus?: number;
   spellDieSides?: number;
 };
@@ -77,18 +103,6 @@ const coins = { platinum: 'pp', gold: 'gp', electrum: 'ep', silver: 'sp', copper
 
 export function modifier(score: number) {
   return Math.floor((score - 10) / 2);
-}
-
-export function skillId(slug: string) {
-  return `${systemId}:skill:${slug}`;
-}
-
-export function camelCase(slug: string) {
-  return slug.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
-}
-
-function overridesOf(character: CharacterDraft): Record<string, number> {
-  return character.play?.overrides ?? {};
 }
 
 function applyOverrides(values: Record<string, number>, character: CharacterDraft) {
@@ -114,20 +128,21 @@ export function assignedScores(active: ActiveCharacter, highestCap = Number.POSI
 
 export function abilityScores(active: ActiveCharacter) {
   const scores = assignedScores(active);
-  for (const grant of valueGrants(active.entries).filter((value) => isAbility(value.target))) {
+  const ofCharacter = active.entries.filter(({ entry }) => !isItem(entry));
+  for (const grant of valueGrants(ofCharacter).filter((value) => isAbility(value.target))) {
     applyValue(scores, grant, 10);
   }
   return scores;
 }
 
-function overriddenScores(active: ActiveCharacter) {
-  const overrides = Object.entries(overridesOf(active.character)).filter(([key]) => isAbility(key));
-  return { ...abilityScores(active), ...Object.fromEntries(overrides) };
+function overriddenScores({ character }: ActiveCharacter) {
+  return Object.fromEntries(Object.entries(overridesOf(character)).filter(([key]) => isAbility(key)));
 }
 
 export function prerequisiteValues(active: ActiveCharacter): Record<string, number> {
   return {
     ...active.character.values,
+    ...abilityScores(active),
     ...overriddenScores(active),
     level: active.level,
     proficiencyBonus: proficiencyBonus(active.level),
@@ -203,6 +218,10 @@ export function sheetCastingAbility(active: ActiveCharacter, entries = active.en
   return abilityOfClass(entries) ?? ofPart ?? pickedSpellcastingAbility(active);
 }
 
+function withBonuses(values: Record<string, number>, bonuses: Record<string, number>) {
+  return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value + (bonuses[key] ?? 0)]));
+}
+
 function sheetWithAbility(sheet: CharacterSheet, { sources }: ActiveEntry): CharacterSheet | undefined {
   const ability = sources
     .map((source) => castingAbilityOf(source, sheet.active))
@@ -215,7 +234,7 @@ function sheetWithAbility(sheet: CharacterSheet, { sources }: ActiveEntry): Char
     return {
       ...sheet,
       spellcastingAbility: ability,
-      values: { ...sheet.values, ...spellcastingValues(sheet.values, ability) },
+      values: { ...sheet.values, ...withBonuses(spellcastingValues(sheet.values, ability), sheet.spellBonuses) },
     };
   }
   return sheet.spellcastingAbility ? sheet : undefined;
@@ -235,15 +254,42 @@ export function sheetForSpell(sheet: CharacterSheet, spell: ActiveEntry): Charac
   };
 }
 
+const spellTargets = ['spellAttack', 'spellSaveDc'];
+
 function rangeRank({ mode = 'add' }: ValueGrant) {
   return mode === 'add' ? 1 : mode === 'max' ? 2 : 0;
 }
 
-function longestRangeFirstThenAdditions(grants: readonly ValueGrant[]): ValueGrant[] {
+function inOrder(grants: readonly SourcedGrant[]): SourcedGrant[] {
   const ranges = grants.filter(({ target }) => target.startsWith(sensePrefix));
+  const others = grants.filter(({ target }) => !target.startsWith(sensePrefix));
   return [
-    ...grants.filter(({ target }) => !target.startsWith(sensePrefix)),
+    ...others.filter(({ mode }) => mode !== 'min'),
+    ...others.filter(({ mode }) => mode === 'min'),
     ...ranges.sort((left, right) => rangeRank(left) - rangeRank(right) || left.amount - right.amount),
+  ];
+}
+
+function isProficiencyBonus({ target }: ValueGrant): boolean {
+  return target === 'proficiencyBonus';
+}
+
+function armorEffects(
+  { formula }: ReturnType<typeof armorClass>,
+  { armor, shield }: WornArmor,
+  { find }: ActiveCharacter,
+): ItemEffect[] {
+  const target = 'armorClass';
+  const magic = (worn: Worn | undefined, key: 'baseArmorClass' | 'armorClassBonus'): ItemEffect[] => {
+    const base = worn && (baseItemOf(worn.entry, find)?.data as ArmorData | undefined);
+    const amount = (base && worn.data[key]! - (base[key] ?? 0)) || 0;
+    return worn && amount !== 0 ? [{ target, items: [worn.entry], kind: 'bonus', amount }] : [];
+  };
+  const ofFormula = formula && isItem(formula.source) ? formula : undefined;
+  return [
+    ...(ofFormula ? [{ target, items: [ofFormula.source], kind: 'value' as const, amount: ofFormula.value }] : []),
+    ...(formula ? [] : magic(armor, 'baseArmorClass')),
+    ...(shield?.isTrained ? magic(shield, 'armorClassBonus') : []),
   ];
 }
 
@@ -252,19 +298,27 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   const { level } = active;
   const { entries, inventory } = carryInventory(active);
   const data = classData(entries);
-  const scores = overriddenScores(active);
-  const bonus = proficiencyBonus(level);
+  const valueRules = activeValueRules(active, entries);
+  const itemEffects: ItemEffect[] = [];
+  const scores = abilityScores(active);
+  applyItemScores(scores, entries, valueRules, itemEffects);
+  Object.assign(scores, overriddenScores(active));
 
   const values: Record<string, number> = {};
   for (const key of abilityKeys) {
     values[key] = scores[key]!;
     values[`${key}Modifier`] = modifier(scores[key]!);
   }
-  values.proficiencyBonus = bonus;
+  values.proficiencyBonus = proficiencyBonus(level);
   const worn = wornArmor(entries);
-  const valueRules = activeValueRules(active, entries);
+  for (const grant of bonusGrants(valueRules, { ...values, level }).filter(isProficiencyBonus)) {
+    applySourced(values, grant, itemEffects);
+  }
+  const bonus = values.proficiencyBonus;
   const isHalfProficient = hasHalfProficiency(valueRules);
-  values.armorClass = armorClass(entries, worn, values);
+  const armor = armorClass(entries, worn, values);
+  values.armorClass = armor.value;
+  itemEffects.push(...armorEffects(armor, worn, active));
   values.carryingCapacity = carryingCapacity({ active, entries, valueRules, values });
   values.initiative = values.dexModifier! + (entries.some(({ entry }) => entry.id === ruleEntryIds.alert) ? bonus : 0);
   for (const key of abilityKeys) {
@@ -291,30 +345,51 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   }
 
   const grants = [
-    ...grantsWhileWorn(entries, worn, values).filter((value) => !isAbility(value.target)),
-    ...bonusGrants(valueRules, { ...values, level }),
+    ...grantsWhileWorn(entries, worn, values).filter(({ target }) => !isAbility(target)),
+    ...bonusGrants(valueRules, { ...values, level }).filter((grant) => !isProficiencyBonus(grant)),
   ];
   const total = { [hitPointTarget]: hitPointMaximum(active.character, data, values.conModifier!) };
   for (const grant of grants.filter(({ target }) => target === hitPointTarget)) {
-    applyValue(total, grant);
+    applySourced(total, grant, itemEffects);
   }
-  const direct = grants.filter(({ target }) => target !== hitPointTarget && !target.startsWith(passivePrefix));
-  for (const grant of longestRangeFirstThenAdditions(direct)) {
-    applyValue(values, grant);
+  let checkBonus = 0;
+  const spellBonuses = Object.fromEntries(
+    spellTargets.map((key) => [key, sum(grants.filter(({ target }) => target === key).map(({ amount }) => amount))]),
+  );
+  const direct = grants.filter(
+    ({ target }) =>
+      target !== hitPointTarget &&
+      !target.startsWith(passivePrefix) &&
+      (!spellTargets.includes(target) || values[target] !== undefined),
+  );
+  for (const grant of inOrder(direct)) {
+    if (grant.target === everyCheck) {
+      checkBonus += grant.amount;
+    } else {
+      applySourced(values, grant, itemEffects);
+    }
   }
   const penalty = speedPenalty(worn, values.str!);
   if (penalty > 0 && values['speed.walk'] !== undefined) {
-    values['speed.walk'] = Math.max(0, values['speed.walk'] - penalty);
+    const source = unhinderedBy(valueRules);
+    if (source) {
+      itemEffects.push({ target: 'speed.walk', items: [source], kind: 'unhindered' });
+    } else {
+      values['speed.walk'] = Math.max(0, values['speed.walk'] - penalty);
+    }
   }
   applyOverrides(values, character);
   for (const skill of passiveSkills) {
     const advantage = advantageSources(valueRules, `skill.${skill}`).length > 0 ? 5 : 0;
     values[`${passivePrefix}${skill}`] = 10 + values[`skill.${skill}`]! + advantage;
   }
-  for (const grant of grants.filter(({ target }) => target.startsWith(passivePrefix))) {
-    applyValue(values, grant);
+  for (const grant of [
+    ...grants.filter(({ target }) => target.startsWith(passivePrefix)),
+    ...speedGrants(valueRules, values),
+  ]) {
+    applySourced(values, grant, itemEffects);
   }
-  applySpeeds(valueRules, values);
+  itemEffects.push(...advantageEffects(valueRules));
   values['hitDie.sides'] = data.hitDie;
   values['experience.current'] = experienceByLevel[level - 1] ?? 0;
   if (level < experienceByLevel.length) {
@@ -333,6 +408,9 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     spellcastingAbility,
     weaponProficiencies: weaponProficiencies(active),
     valueRules,
+    itemEffects,
+    checkBonus,
+    spellBonuses,
   };
 }
 
@@ -409,6 +487,6 @@ export function deriveStats(character: CharacterDraft, host: HostApiV1): Derived
     actions: actionList(sheet, resources),
     entries: withCommon(listedEntries(sheet, placeOf), sheet.active),
     ...(groups.length > 0 ? { groups } : {}),
-    inventory: withAttunement(sheet.inventory, sheet.active, sheet.entries),
+    inventory: sheet.inventory,
   };
 }

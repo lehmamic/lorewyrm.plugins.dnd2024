@@ -435,11 +435,6 @@
       "entries": [
         "dnd-2024:spell:find-traps"
       ]
-    },
-    "create#alignment": {
-      "options": [
-        "neutral"
-      ]
     }
   },
   "entries": [
@@ -455,6 +450,7 @@
   ],
   "data": {
     "details": {
+      "alignment": "neutral",
       "appearance": "Moss grows where the cloak touches the ground."
     },
     "doublePicks": [

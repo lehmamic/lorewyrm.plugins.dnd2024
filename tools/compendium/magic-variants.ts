@@ -17,7 +17,7 @@ import {
 type Kind = 'weapon' | 'armor' | 'ammunition';
 type ById = ReadonlyMap<string, Entry>;
 
-const referenceKeys = { weapon: 'baseWeapon', armor: 'baseArmor', ammunition: 'baseAmmunition' } as const;
+export const referenceKeys = { weapon: 'baseWeapon', armor: 'baseArmor', ammunition: 'baseAmmunition' } as const;
 
 const summaryTexts = {
   en: {
@@ -40,7 +40,11 @@ const summaryTexts = {
   },
 };
 
-const slugOf = ({ id }: Entry) => id.slice(id.lastIndexOf(':') + 1);
+export const slugOf = ({ id }: Entry) => id.slice(id.lastIndexOf(':') + 1);
+
+export function inEveryLocale(textIn: (locale: ItemLocale) => string): Record<ItemLocale, string> {
+  return Object.fromEntries(itemLocales.map((locale) => [locale, textIn(locale)])) as Record<ItemLocale, string>;
+}
 
 function kindOf(base: Entry): Kind {
   if (base.type === 'weapon' || base.type === 'armor') return base.type;
@@ -64,11 +68,11 @@ function descriptionIn(collective: Entry, base: Entry, bonus: number, locale: It
   return [firstLine(collective, base, bonus, locale), ...rules, ...ofBase].join('\n\n');
 }
 
-function dataOf(base: Entry, kind: Kind, bonus: number): Record<string, unknown> {
+export function dataOfBase(base: Entry, kind: Kind, bonus: number): Record<string, unknown> {
   const { category, cost: _, bundles: __, ...data } = base.data ?? {};
   switch (kind) {
     case 'weapon':
-      return { ...data, baseCategory: category, bonus };
+      return { ...data, baseCategory: category, ...(bonus ? { bonus } : {}) };
     case 'armor': {
       const key = category === 'shield' ? 'armorClassBonus' : 'baseArmorClass';
       return { ...data, baseCategory: category, [key]: (data[key] as number) + bonus };
@@ -78,7 +82,7 @@ function dataOf(base: Entry, kind: Kind, bonus: number): Record<string, unknown>
   }
 }
 
-function withBonus(roll: Roll, bonus: number): Roll {
+export function withBonus(roll: Roll, bonus: number): Roll {
   if (roll.type !== 'attack') return roll;
   return {
     ...roll,
@@ -120,15 +124,13 @@ function variantOf(collective: Entry, base: Entry, bonus: number, byId: ById): E
   const kind = kindOf(base);
   const rarities = collective.data!.rarity as string[];
   const rarity = rarities[bonus - 1]!;
-  const inBoth = (textIn: (locale: ItemLocale) => string) =>
-    Object.fromEntries(itemLocales.map((locale) => [locale, textIn(locale)])) as { en: string; de: string };
   const { cost } = itemData(base);
   const variant: Entry = {
     id: `dnd-2024:magic-item:${slugOf(base)}-${bonus}`,
     type: 'magic-item',
     unlisted: true,
-    name: inBoth((locale) => `${base.name[locale]} +${bonus}`),
-    description: inBoth((locale) => descriptionIn(collective, base, bonus, locale)),
+    name: inEveryLocale((locale) => `${base.name[locale]} +${bonus}`),
+    description: inEveryLocale((locale) => descriptionIn(collective, base, bonus, locale)),
     tags: [
       ...new Set([
         ...(collective.tags ?? []).filter((tag) => !rarities.includes(tag)),
@@ -137,7 +139,7 @@ function variantOf(collective: Entry, base: Entry, bonus: number, byId: ById): E
       ]),
     ],
     data: {
-      ...dataOf(base, kind, bonus),
+      ...dataOfBase(base, kind, bonus),
       category: collective.data!.category,
       subtype: base.name.en,
       rarity,
@@ -150,7 +152,7 @@ function variantOf(collective: Entry, base: Entry, bonus: number, byId: ById): E
     },
     ...(base.rolls ? { rolls: base.rolls.map((roll) => withBonus(roll, bonus)) } : {}),
   };
-  return { ...variant, summary: inBoth((locale) => summaryIn(variant, kind, bonus, locale, byId)) };
+  return { ...variant, summary: inEveryLocale((locale) => summaryIn(variant, kind, bonus, locale, byId)) };
 }
 
 export function magicVariants(entries: readonly Entry[]): Entry[] {

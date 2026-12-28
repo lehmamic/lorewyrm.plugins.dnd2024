@@ -70,11 +70,6 @@
       "options": [
         "b"
       ]
-    },
-    "create#alignment": {
-      "options": [
-        "lawful-good"
-      ]
     }
   },
   "entries": [
@@ -107,6 +102,8 @@
     }
   ],
   "data": {
-    "details": {}
+    "details": {
+      "alignment": "lawful-good"
+    }
   }
 }

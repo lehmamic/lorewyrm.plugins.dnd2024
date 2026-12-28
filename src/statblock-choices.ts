@@ -11,8 +11,8 @@ import { isObject, isText, isWhole, readText } from './action-rules';
 import { challengeRatingBonus, challengeRatingKey } from './challenge-rating';
 import { srdLanguages } from './languages';
 import { isSize, lineIds, type Size, statblockTexts } from './statblock-texts';
-import { modifier, skillId } from './stats';
-import { skills, xpByChallengeRating } from './tables';
+import { modifier } from './stats';
+import { skillId, skills, xpByChallengeRating } from './tables';
 
 const readFields = [
   'size',

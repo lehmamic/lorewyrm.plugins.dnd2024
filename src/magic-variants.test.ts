@@ -19,7 +19,9 @@ const folder = join(import.meta.dirname, '../srd/entries');
 const maintained = readdirSync(folder).flatMap(
   (file) => JSON.parse(readFileSync(join(folder, file), 'utf8')) as Entry[],
 );
-const variants = packEntries.filter(({ unlisted }) => unlisted);
+const generated = packEntries.filter(({ unlisted }) => unlisted);
+const variants = generated.filter(({ data }) => String(data!.base).endsWith('-1-2-or-3') && data!.category !== 'wand');
+const find = (slug: string) => packEntries.find((entry) => entry.id === magic(slug))!;
 
 describe('the magic variants of the SRD pack', () => {
   it('are three for each of the 38 weapons, 12 armors, the shield, and 4 kinds of ammunition', () => {
@@ -53,8 +55,11 @@ describe('the magic variants of the SRD pack', () => {
     }
   });
 
-  it('do not include the wand, which is an item of its own', () => {
-    expect(variants.filter(({ id: variant }) => variant.includes('wand'))).toEqual([]);
+  it('of the wand are no weapons', () => {
+    const wands = generated.filter(({ data }) => data!.base === magic('wand-of-the-war-mage-1-2-or-3'));
+
+    expect(wands.map(({ data }) => data!.rarity)).toEqual(['uncommon', 'rare', 'very-rare']);
+    expect(wands.every(({ data }) => data!.baseWeapon === undefined)).toBe(true);
   });
 
   it('cost what the SRD says for Plate Armor +1', () => {
@@ -62,6 +67,69 @@ describe('the magic variants of the SRD pack', () => {
       amount: 5500,
       currency: 'gp',
     });
+  });
+});
+
+describe('the magic items on a base item', () => {
+  const effects = ({ grants, data }: Entry) => ({
+    grants,
+    valueRules: data!.valueRules,
+    armorRules: data!.armorRules,
+    trained: data!.trained,
+  });
+  const onBase = generated.filter((entry) => !variants.includes(entry) && (entry.data!.baseWeapon ?? entry.data!.baseArmor));
+
+  it('carry the effects of the item that they are a variant of', () => {
+    expect(onBase.length).toBeGreaterThan(0);
+    for (const variant of onBase) {
+      const collective = packEntries.find(({ id: known }) => known === variant.data!.base)!;
+      expect([variant.id, effects(variant)]).toEqual([variant.id, effects(collective)]);
+    }
+  });
+
+  it('exist for every base that the SRD allows', () => {
+    const basesOf = (slug: string) =>
+      onBase.filter(({ data }) => data!.base === magic(slug)).map(({ data }) => (data!.baseWeapon ?? data!.baseArmor) as string);
+
+    expect(basesOf('energy-bow').sort()).toEqual([id('weapon:longbow'), id('weapon:shortbow')]);
+    expect(basesOf('vorpal-sword')).toHaveLength(4);
+    expect(basesOf('holy-avenger')).toHaveLength(38);
+    expect(basesOf('demon-armor')).toHaveLength(12);
+    expect(basesOf('mithral-armor')).not.toContain(id('armor:hide'));
+  });
+
+  it.each([
+    ['dagger-of-venom', 'weapon:dagger'],
+    ['sun-blade', 'weapon:longsword'],
+    ['staff-of-striking', 'weapon:quarterstaff'],
+  ])('is the one entry %s when there is only one', (slug, base) => {
+    expect(find(slug)).toMatchObject({ data: { baseWeapon: id(base), baseCategory: expect.any(String) as string } });
+    expect(find(slug)).not.toHaveProperty('unlisted');
+  });
+
+  it('keep the build data out of the pack', () => {
+    expect(packEntries.filter(({ data }) => data && 'magic' in data)).toEqual([]);
+  });
+});
+
+describe('the kinds of a magic item', () => {
+  it('have the rarity of the kind in data, tags, and text', () => {
+    const cloud = find('belt-of-giant-strength-cloud');
+
+    expect(cloud.name).toEqual({ en: 'Belt of Giant Strength (cloud)', de: 'Gürtel der Riesenstärke (Wolken)' });
+    expect(cloud.data!.rarity).toBe('legendary');
+    expect(cloud.tags).toEqual(['wondrous-item', 'attunement', 'legendary']);
+    expect(cloud.description!.en).toContain('**Rarity:** Legendary');
+    expect(cloud.description!.de).toContain('**Seltenheit:** Legendär');
+  });
+
+  it('describe only their own rules', () => {
+    const { en, de } = find('ioun-stone-mastery').description!;
+
+    expect(en).toContain('Mastery (Legendary)');
+    expect(en).not.toContain('Fortitude');
+    expect(de).not.toContain('Standhaftigkeit');
+    expect(find('ring-of-elemental-command-fire').description!.en).not.toMatch(/\*\*(Air|Earth|Water)\.\*\*/);
   });
 });
 

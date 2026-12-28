@@ -1,8 +1,9 @@
-import type { Entry, ValueGrant } from '@lorewyrm/plugin-api';
+import type { Entry } from '@lorewyrm/plugin-api';
 
 import { type ArmorRule, armorRulesOf, isMet, type WornCondition, type WornState } from './armor-rules';
 import { type ActiveEntry, hasRole } from './character';
 import { isInUse } from './inventory';
+import type { SourcedGrant } from './item-effects';
 import { isArmor, itemCategory } from './item-kinds';
 import { systemId } from './tables';
 
@@ -15,6 +16,7 @@ export type ArmorData = {
   armorClassBonus?: number;
   strength?: number;
   stealthDisadvantage?: boolean;
+  trained?: boolean;
 };
 
 export type Worn = { entry: Entry; category: ArmorCategory; data: ArmorData; isTrained: boolean };
@@ -33,8 +35,9 @@ export function wornArmor(entries: readonly ActiveEntry[]): WornArmor {
       return [];
     }
     const training = category === 'shield' ? 'shields' : `${category}-armor`;
-    const isTrained = hasRole(entries, `${systemId}:proficiency:${training}`, 'proficiency');
-    return [{ entry, category, data: (entry.data ?? {}) as ArmorData, isTrained }];
+    const data = (entry.data ?? {}) as ArmorData;
+    const isTrained = data.trained === true || hasRole(entries, `${systemId}:proficiency:${training}`, 'proficiency');
+    return [{ entry, category, data, isTrained }];
   });
   return {
     armor: worn.find(({ category }) => category !== 'shield'),
@@ -55,9 +58,13 @@ export function rulesInUse(active: ActiveEntry): readonly ArmorRule[] {
   return isInUse(active) ? armorRulesOf(active.entry) : [];
 }
 
-export function metRules(entries: readonly ActiveEntry[], worn: WornArmor): ArmorRule[] {
+function metRules(entries: readonly ActiveEntry[], worn: WornArmor): { rule: ArmorRule; source: Entry }[] {
   const state = wornState(worn);
-  return entries.flatMap((active) => rulesInUse(active).filter((rule) => isMet(rule.while, state)));
+  return entries.flatMap((active) =>
+    rulesInUse(active)
+      .filter((rule) => isMet(rule.while, state))
+      .map((rule) => ({ rule, source: active.entry })),
+  );
 }
 
 export function inactiveFeatures(
@@ -77,39 +84,49 @@ export function unmetConditions(active: ActiveEntry, worn: WornArmor): WornCondi
     .map((rule) => rule.while);
 }
 
-export function armorClass(entries: readonly ActiveEntry[], worn: WornArmor, values: Record<string, number>): number {
+export function armorClass(
+  entries: readonly ActiveEntry[],
+  worn: WornArmor,
+  values: Record<string, number>,
+): { value: number; formula?: { value: number; source: Entry } } {
   const dexterity = values.dexModifier!;
   const category = worn.armor?.category;
   const counted = category === 'heavy' ? 0 : category === 'medium' ? Math.min(dexterity, 2) : dexterity;
   const base = (worn.armor ? worn.armor.data.baseArmorClass! : 10) + counted;
-  const formulas = metRules(entries, worn).flatMap((rule) =>
-    rule.kind === 'armor-class'
-      ? [rule.abilities.reduce((total, ability) => total + values[`${ability}Modifier`]!, rule.base)]
-      : [],
-  );
+  const [formula] = metRules(entries, worn)
+    .flatMap(({ rule, source }) =>
+      rule.kind === 'armor-class'
+        ? [{ value: rule.abilities.reduce((total, key) => total + values[`${key}Modifier`]!, rule.base), source }]
+        : [],
+    )
+    .sort((left, right) => right.value - left.value);
   const shield = worn.shield?.isTrained ? (worn.shield.data.armorClassBonus ?? 0) : 0;
-  return Math.max(base, ...formulas) + shield;
+  return formula && formula.value > base ? { value: formula.value + shield, formula } : { value: base + shield };
 }
 
 export function grantsWhileWorn(
   entries: readonly ActiveEntry[],
   worn: WornArmor,
   values: Record<string, number>,
-): ValueGrant[] {
+): SourcedGrant[] {
   const state = wornState(worn);
   const own = entries.flatMap((active) => {
     const off = new Set(
       rulesInUse(active).flatMap((rule) => (rule.kind === 'grants' && !isMet(rule.while, state) ? rule.targets : [])),
     );
-    return active.grants.filter((grant) => grant.type === 'value').filter(({ target }) => !off.has(target));
+    return active.grants
+      .filter((grant) => grant.type === 'value')
+      .filter(({ target }) => !off.has(target))
+      .map((grant) => ({ ...grant, source: active.entry }));
   });
-  const bonuses = metRules(entries, worn).flatMap((rule): ValueGrant[] =>
+  const bonuses = metRules(entries, worn).flatMap(({ rule, source }): SourcedGrant[] =>
     rule.kind === 'bonus'
       ? [
           {
             type: 'value',
             target: rule.target,
             amount: typeof rule.amount === 'number' ? rule.amount : (values[rule.amount.value] ?? 0),
+            source,
           },
         ]
       : [],

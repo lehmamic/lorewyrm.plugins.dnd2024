@@ -10,7 +10,7 @@ A player carries items, puts them on, attunes to magic items, and reads kind, pr
 - `inventory-unpack` unpacks a pack that was added later and raises what is carried already.
 - `inventory-views` shows kind, price and notes in English and German.
 - `inventory-weight` shows the weight of each item, what the character carries, and the carrying capacity by Strength and size.
-- `inventory-magic` equips the +1, +2, and +3 variants of weapons, armor, shields, and ammunition.
+- `inventory-magic` equips the +1, +2, and +3 variants of weapons, armor, shields, and ammunition. What other magic items change is in [Magic items](magic-items.md).
 - `item-facts` puts the facts of an item at the head of its text, and the matching weapons at the end of a magic weapon.
 
 ## How to get to it (user POV)
@@ -99,7 +99,7 @@ see /Dagger: 1d20\+5, 1d4\+3 piercing/
 gone /Dagger: 1d20[\s\S]*Dagger: 1d20/
 ```
 
-- **Attunement.** Three places, no two of the same, and nothing for an item that does not ask for it. The Cloak of Protection changes no values yet.
+- **Attunement.** Three places, no two of the same, and nothing for an item that does not ask for it. None of the items is equipped, so they change no values.
 
 ```steps
 add "Cloak of Protection"
@@ -159,19 +159,19 @@ see "Zwergischer Wurfhammer ×1 (locked: Einstimmung nur durch: Zwerg oder ein W
 locale en
 ```
 
-- **Weight.** In lb.: 2 Leather Armors 20, 2 Daggers 2, Bag of Holding 5, Dwarven Thrower 5 as a Warhammer, Chain Mail 55, Shield 6, Longsword 3,
-  Longbow 2, Thieves’ Tools 1, Potion of Healing 1/2, Arrow 1/20. The other items have no weight in the SRD. Together 99.55.
+- **Weight.** In lb.: 2 Leather Armors 20, 2 Daggers 2, Bag of Holding 5, Dwarven Thrower 5 as a Warhammer, Staff of the Magi 4 as a Quarterstaff, Chain Mail 55, Shield 6, Longsword 3,
+  Longbow 2, Thieves’ Tools 1, Potion of Healing 1/2, Arrow 1/20. The other items have no weight in the SRD. Together 103.55.
 
 ```steps
-see "Weight (lb.): 99.55/255"
+see "Weight (lb.): 103.55/255"
 locale de
-see "Gewicht (Pfund): 99.55/255"
+see "Gewicht (Pfund): 103.55/255"
 locale en
 ```
 
 - **Packs.** A pack that is added stays one item until it is unpacked. The torch that is carried already is raised by the 10 of the Explorer's Pack: 11.
   The Scholar's Pack brings 10 flasks of Oil on top of the 2: 12. The second Priest's Pack stays, with the parts of one pack beside it.
-  Unpacked, a pack weighs as much as before: 99.55 + torch 1 + 55 + 22 + 2 × 29 = 235.55.
+  Unpacked, a pack weighs as much as before: 103.55 + torch 1 + 55 + 22 + 2 × 29 = 239.55.
 
 ```steps
 add "Torch"
@@ -186,7 +186,7 @@ see "Oil ×12" "Backpack ×2" "Tinderbox ×2" "Parchment ×10" "Book ×1" "Ink �
 add "Priest’s Pack"
 add "Priest’s Pack"
 unpack "Priest’s Pack" 1
-see "Priest’s Pack ×1" "Holy Water ×1" "Rations ×17" "Blanket ×1" "Robe ×1" "Weight (lb.): 235.55/255"
+see "Priest’s Pack ×1" "Holy Water ×1" "Rations ×17" "Blanket ×1" "Robe ×1" "Weight (lb.): 239.55/255"
 shot packs inventory
 locale de
 see "Fackel ×11" "Priesterausrüstung ×1" "Rationen"
@@ -317,5 +317,5 @@ locale en
   nothing, take the first one off before. The app swaps: it takes off what is in the slot and puts the new one on.
 - The kind in brackets repeats the rule of the app: an entry without `data` shows no kind, price or notes. Price and notes are only in the picture.
 - The driver adds up the weight as the app does. The app leaves coins out, and bullets have no weight of one piece, because the SRD sells two kinds.
-- The app counts the places and the copies, the plugin does not. The driver repeats that with the reasons of the pack.
+- The app refuses a fourth item and a second copy. The driver repeats that with the reasons of the pack. The plugin counts them too, for a character that has them anyway.
 - Not driven: quantities set by hand, spellcasters, a Dwarf, a content pack, and the compendium cards of the views.

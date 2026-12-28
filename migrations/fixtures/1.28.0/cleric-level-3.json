@@ -118,11 +118,6 @@
       "entries": [
         "dnd-2024:spell:command"
       ]
-    },
-    "create#alignment": {
-      "options": [
-        "neutral-good"
-      ]
     }
   },
   "entries": [
@@ -138,6 +133,7 @@
   ],
   "data": {
     "details": {
+      "alignment": "neutral-good",
       "appearance": "A broad dwarf with flour on both sleeves.",
       "personality": "Counts everything twice.",
       "backstory": "Kept the bakery of a small shrine until the well ran dry."
