@@ -94,6 +94,18 @@ describe('the text of prerequisites', () => {
 
     expect([textIn('en'), textIn('de')]).toEqual([en, de]);
   });
+
+  it('names what the entries of this character are called', () => {
+    const renamed: Entry = { id: blade.has, type: 'feature', name: { en: 'Pact of Glass' } };
+    const reasonIn = (extra: Entry[]) => {
+      const host = testHost({ extra });
+      const limits = options({ workflow: 'create', step: 'class', character: warlock(9) }, host).states![invocations]!;
+      return limits.limits!.find(({ options: locked }) => locked.includes(id('feature:warlock-thirsting-blade')))!.reason;
+    };
+
+    expect(reasonIn([renamed])).toBe('From level 5, needs Pact of Glass.');
+    expect(reasonIn([])).toBe('From level 5, needs Pact of the Blade.');
+  });
 });
 
 describe('a pick with prerequisites', () => {

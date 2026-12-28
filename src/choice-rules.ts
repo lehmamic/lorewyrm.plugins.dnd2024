@@ -200,8 +200,18 @@ const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: C
 
 const lockRules = Object.keys(checks) as ValueRule[];
 
-// Why: locksOf makes one lock per reason object, so equal prerequisites need the same one.
-const requirements = new Map<string, LocalizedText>();
+// Why: locksOf makes one lock per reason object, so equal prerequisites need the same one. The names in them are those of
+// the entries of this character.
+const requirements = new WeakMap<ActiveCharacter, Map<string, LocalizedText>>();
+
+function requirementOf(prerequisites: Prerequisite, active: ActiveCharacter): LocalizedText {
+  const known = requirements.get(active) ?? new Map<string, LocalizedText>();
+  requirements.set(active, known);
+  const place = JSON.stringify(prerequisites);
+  const reason = known.get(place) ?? requirementText(prerequisites, (id) => active.find(id) ?? undefined);
+  known.set(place, reason);
+  return reason;
+}
 
 export function isRestrictable(types: readonly string[]): boolean {
   return types.includes('feat') || types.includes('feature');
@@ -217,10 +227,7 @@ function prerequisiteCheck({ active, type, owned }: Context): Check | undefined 
     if (!prerequisites || meetsPrerequisite(prerequisites, (character ??= owned()))) {
       return undefined;
     }
-    const place = JSON.stringify(prerequisites);
-    const reason = requirements.get(place) ?? requirementText(prerequisites, (id) => active.find(id) ?? undefined);
-    requirements.set(place, reason);
-    return reason;
+    return requirementOf(prerequisites, active);
   };
 }
 
