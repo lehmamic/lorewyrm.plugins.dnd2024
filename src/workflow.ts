@@ -135,9 +135,9 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
     offers,
     host,
   );
-  const kept = scope.workflow === changeWorkflow ? request.kept?.choices : undefined;
+  const kept = request.kept?.choices;
   const marked = withListPicks(withFeats, active, offers, host, { kept, isJoined: !requiredTypes.includes(step) });
-  const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, request.kept?.choices);
+  const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, kept);
   return withInitialSuggestions(withCastingAbility(locked, active, offers, host), active, offers);
 }
 

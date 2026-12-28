@@ -17,7 +17,7 @@ import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testin
 
 import { activeCharacter } from './character';
 import { fighter, testHost } from './test/characters';
-import { options } from './workflow';
+import { options, validateStep } from './workflow';
 
 type PickChoice = Extract<Choice, { type: 'pick' }>;
 type Request = Partial<Pick<StepRequest, 'workflow' | 'step'>> & { locale?: string };
@@ -725,4 +725,26 @@ describe('the locks of finished characters', () => {
       expect(sum(results.map((found) => found[lock])), lock).toBeGreaterThan(0);
     }
   }, 60_000);
+});
+
+describe('a gap of a finished character', () => {
+  it.each(['create', 'change-choices'])('marks and refuses the spells of its list in %s', (workflow) => {
+    const { character: whole } = snapshots.find(
+      ({ version, name }) => version === '1.23.0' && name.startsWith('cleric-level-3'),
+    )!;
+    const gap = id('class:cleric#prepared-spells-3');
+    const { [gap]: _, ...choices } = whole.choices;
+    const draft = { ...whole, choices };
+    const request = { workflow, step: 'spells', kept: { choices, entries: [] } };
+    const prepared = Object.entries(choices)
+      .filter(([key]) => key.startsWith(id('class:cleric#prepared-spells')))
+      .flatMap(([, { entries = [] }]) => entries);
+    const marked = options({ ...request, character: draft }, host).states![gap]!.owned!.map((row) => row.id);
+
+    expect(prepared.length).toBeGreaterThan(3);
+    expect(marked).toEqual(expect.arrayContaining(prepared));
+    const again = { ...draft, choices: { ...choices, [gap]: { entries: [prepared[0]!] } } };
+    const issues = validateStep({ ...request, character: again }, host);
+    expect(issues.filter(({ choice }) => choice === gap).map(({ code }) => code)).toContain('not-allowed');
+  });
 });
