@@ -2871,8 +2871,8 @@
             "de": "Ausrüstung"
           },
           "description": {
-            "en": "Choose the starting packages and buy equipment with your money. Armor that you buy counts as worn, else armor from a package.",
-            "de": "Wähle die Startpakete und kaufe mit deinem Geld Ausrüstung. Gekaufte Rüstung gilt als getragen, sonst die Rüstung aus einem Paket."
+            "en": "Choose the starting packages and buy equipment with your money. Until you change the inventory on the sheet, purchases join it, and bought armor counts as worn, else armor from a package. After that, buying and returning here only changes your money, so add or remove the items on the sheet.",
+            "de": "Wähle die Startpakete und kaufe mit deinem Geld Ausrüstung. Solange du das Inventar auf dem Bogen nicht geändert hast, kommen Käufe hinein, und gekaufte Rüstung gilt als getragen, sonst die Rüstung aus einem Paket. Danach ändern Kauf und Rückgabe hier nur dein Geld. Füge die Gegenstände dann auf dem Bogen hinzu oder entferne sie dort."
           },
           "kind": "equipment",
           "entries": {
@@ -4498,7 +4498,7 @@
         },
         {
           "id": "versatileDice",
-          "label": { "en": "Two-handed", "de": "Zweihändig" },
+          "label": { "en": "Versatile", "de": "Vielseitig" },
           "path": "display.versatileDice",
           "format": "flags",
           "flags": [
@@ -4687,7 +4687,7 @@
         },
         {
           "id": "versatileDice",
-          "label": { "en": "Two-handed", "de": "Zweihändig" },
+          "label": { "en": "Versatile", "de": "Vielseitig" },
           "path": "display.versatileDice",
           "format": "flags",
           "flags": [

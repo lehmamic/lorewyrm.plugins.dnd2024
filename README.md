@@ -411,19 +411,21 @@ The lists of entries follow the tables and headings of the SRD. `entryViews.<typ
 | `language` | `standard`, `rare` | `data.tableOrder`, which only Common has, then alphabetical |
 | `magic-item` | The nine categories | Alphabetical |
 
-An entry without the tags of a group stands at the end of the list. Alphabetical means the names in the language of the user. Groups have one order in every language, that of the English SRD, also where the German tables order the groups by their German names.
+An entry without the tags of a group stands at the end of the list. A weapon of a content pack needs both tags, `simple` or `martial` and `melee` or `ranged`: with only one it stands there and has no kind. `sort` compares `data.cost.amount` as a plain number, without the currency, so a content pack gives the price of armor in GP. Alphabetical means the names in the language of the user. Groups have one order in every language, that of the English SRD, also where the German tables order the groups by their German names.
 
 `src/book-order.test.ts` compares these views with the tables and headings of `srd/book/`.
 
 ### The shop
 
-In the step `equipment` of `create` and `change-choices`, the player spends the money of the character on weapons, armor, tools, and gear. The hook `options` returns the shop, and `deriveStats` uses the same one for the purse.
+In the step `equipment` of `create` and `change-choices`, the player spends the money of the character on weapons, armor, tools, and gear. The hook `options` returns the shop, and `deriveStats` builds the purse with the same function, there also with the `currency` grants of items that only the inventory brings.
 
 - The budget is every `currency` grant of the character, such as the coins of the packages of class and background.
 - An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Magic items are not sold, and neither is what the SRD gives no price, such as the Spellbook.
 - A purchase is stored as an entry of the character with the role `purchased`, without its price. It joins the starting inventory, and gives no proficiency.
-- Bought armor and shields are worn instead of those of a package. Armor that a character has with the role `equipped` stays worn. Bought weapons are equipped.
+- The starting inventory holds until the app stores the inventory, which it does on the first change on the sheet. The plugin never changes a stored one. A purchase or a return in `change-choices` then changes only the money, so items have to be added or removed on the sheet. The description of that step says so.
+- In the starting inventory, bought armor and shields are worn instead of those of a package. Armor that a character has with the role `equipped` stays worn. Bought weapons are equipped.
 - The app and the server check that the money suffices.
+- A value that the player edited on the sheet wins, so an edited coin value hides what purchases take from that coin, and the budget of the shop does not read it.
 
 The step gives nothing for free: `options` offers no entries for it. Its `entries` filter only keeps armor and weapons that a character of an earlier version equipped there, so that they can be seen and removed.
 
