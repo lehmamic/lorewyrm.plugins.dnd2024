@@ -54,6 +54,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     draft: CharacterDraft,
     choice: Extract<Choice, { type: 'pick' }>,
     { limits = [], owned: marked = [] }: ChoiceState,
+    inField: readonly string[],
     preferred: string,
     turn: number,
   ): string[] {
@@ -61,7 +62,10 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     const locked = limits.filter(({ max }) => max === 0).flatMap(({ options }) => options);
     const offered = entries.filter(
       (entry) =>
-        matchesFilter(entry, choice.from) && !locked.includes(entry.id) && !marked.some(({ id }) => id === entry.id),
+        matchesFilter(entry, choice.from) &&
+        !locked.includes(entry.id) &&
+        !inField.includes(entry.id) &&
+        !marked.some(({ id }) => id === entry.id),
     );
     if (offered.some(({ id }) => id === preferred)) {
       return [preferred];
@@ -88,12 +92,13 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     draft: CharacterDraft,
     { key, choice }: StepChoice,
     state: ChoiceState,
+    inField: readonly string[],
     issuesOf: (candidate: CharacterDraft) => (string | undefined)[],
     { subclassId, turn = 0 }: AutoPlay,
   ): ChoiceSelection {
     switch (choice.type) {
       case 'pick': {
-        const picked = choice.from ? pickEntries(draft, choice, state, subclassId, turn) : [];
+        const picked = choice.from ? pickEntries(draft, choice, state, inField, subclassId, turn) : [];
         return picked.length > 0 || !choice.options
           ? { entries: picked }
           : {
@@ -120,6 +125,15 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     return new Set(offers.filter(({ pickedIn }) => pickedIn !== undefined).map(({ key }) => key));
   }
 
+  // Why: the app shows the choices of one list as one field, where a pick can only be taken once.
+  function picksInFieldOf(draft: CharacterDraft, { choice }: StepChoice, offered: readonly StepChoice[]): string[] {
+    const listOf = (found: Choice) => (found.type === 'pick' ? found.list : undefined);
+    const list = listOf(choice);
+    return list === undefined
+      ? []
+      : offered.filter((other) => listOf(other.choice) === list).flatMap(({ key }) => draft.choices[key]?.entries ?? []);
+  }
+
   // Why: feat choices are picked after the others, and their spells after the step of the spells, so the level 20
   // characters that the server tests calculate stay the same.
   function playStep(
@@ -142,7 +156,11 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
       if (!open) {
         return draft;
       }
-      draft = select(draft, open.key, selectionFor(draft, open, states?.[open.key] ?? {}, issuesOf, plan));
+      draft = select(
+        draft,
+        open.key,
+        selectionFor(draft, open, states?.[open.key] ?? {}, picksInFieldOf(draft, open, choices!), issuesOf, plan),
+      );
     }
     return draft;
   }

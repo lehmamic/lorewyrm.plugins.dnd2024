@@ -342,7 +342,6 @@ describe('a granted spell on the class list', () => {
 
     expect(stepOf(elf).states?.[first!]?.owned?.map(({ id: shown, origin }) => [shown, origin])).toEqual([
       [spell('detect-magic'), 'Species Elf'],
-      [spell('magic-missile'), 'Class Sorcerer'],
     ]);
   });
 

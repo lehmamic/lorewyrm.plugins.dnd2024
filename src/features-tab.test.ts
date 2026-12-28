@@ -482,6 +482,12 @@ function withPick(draft: CharacterDraft, key: string, index: number, id: string)
   return { ...draft, choices: { ...draft.choices, [key]: { entries } } };
 }
 
+// Why: a class and a feat may teach the same cantrip, and then the row says that the feat gives it.
+function isOnlyFrom(draft: CharacterDraft, id: string, members: readonly { key: string }[]): boolean {
+  const found = activeCharacter(draft, host).entries.find(({ entry }) => entry.id === id);
+  return !!found?.sources.every(({ from }) => members.some(({ key }) => key === from));
+}
+
 describe('the choices of one list', () => {
   const spellLists: [string, string[]][] = [
     ['bard', ['cantrips', 'prepared-spells']],
@@ -520,7 +526,7 @@ describe('the choices of one list', () => {
     expect(extra.list).toBe(`${classId}-cantrips`);
   });
 
-  it.each(listClasses)('of a %s have equal offers in create, with the picks of the others marked', (classId) => {
+  it.each(listClasses)('of a %s have equal offers in create, without marks for the picks of the field', (classId) => {
     const draft = of(classId);
     const lists = listsOf(draft);
     const { states } = createOptions(draft);
@@ -530,12 +536,15 @@ describe('the choices of one list', () => {
       expect(members.length).toBeGreaterThan(1);
       expect(new Set(members.map(({ choice }) => JSON.stringify(choice.from))).size).toBe(1);
       for (const { key, choice } of members) {
-        const others = members
-          .filter((member) => member.key !== key)
+        const occasions = (member: (typeof members)[number]) => JSON.stringify(changesOf(member.choice));
+        const inField = members
+          .filter((member) => occasions(member) === occasions({ ...members[0]!, choice: choice as PickChoice }))
           .flatMap((member) => picksOf(draft, member.key))
-          .filter((id) => matchesFilter(packEntries.find((entry) => entry.id === id)!, (choice as PickChoice).from));
+          .filter((id) => isOnlyFrom(draft, id, members));
+        const marked = states?.[key]?.owned?.map(({ id }) => id) ?? [];
 
-        expect(states[key]!.owned!.map(({ id }) => id)).toEqual(expect.arrayContaining(others));
+        expect(picksOf(draft, key).every((id) => matchesFilter(byId(id), (choice as PickChoice).from))).toBe(true);
+        expect(marked.filter((id) => inField.includes(id))).toEqual([]);
       }
     }
   });
@@ -561,12 +570,11 @@ describe('the choices of one list', () => {
     }
   });
 
-  it.each(['level-up', 'change-choices'])('hide the picks of the others in %s', (workflow) => {
+  it('hide the picks of the others in level-up', () => {
     const draft = { ...of('fighter'), level: 4 };
     const [first, second] = ['weapon-mastery-1', 'weapon-mastery-4'].map((id) => `dnd-2024:class:fighter#${id}`);
     const { [second!]: _, ...choices } = draft.choices;
-    const step = workflow === 'level-up' ? 'features' : 'class';
-    const found = options({ workflow, step, character: { ...draft, choices } }, host);
+    const found = options({ workflow: 'level-up', step: 'features', character: { ...draft, choices } }, host);
     const choice = found.choices!.find(({ key }) => key === second)!.choice as PickChoice;
 
     expect(choice.from!.exceptIds).toEqual(expect.arrayContaining(picksOf(draft, first!)));
@@ -590,18 +598,18 @@ describe('the choices of one list', () => {
     expect(picksOf(character, first!).filter((id) => offersForm(choice, id))).toEqual([]);
   });
 
-  it('hide the forms of the others in change-choices, except a noted double pick', () => {
+  it('offer the forms of one field equally in change-choices, and keep a noted double pick', () => {
     const draft = of('druid');
     const offered = (character: CharacterDraft, key: string) =>
       options({ workflow: 'change-choices', step: 'class', character }, host).choices!.find(
         (found) => found.key === key,
-      )!.choice;
-    for (const key of forms) {
-      const others = forms.filter((other) => other !== key).flatMap((other) => picksOf(draft, other));
+      )!.choice as PickChoice;
+    const filters = forms.map((key) => JSON.stringify(offered(draft, key).from));
 
-      expect(others.filter((id) => offersForm(offered(draft, key), id))).toEqual([]);
-      expect(picksOf(draft, key).every((id) => offersForm(offered(draft, key), id))).toBe(true);
-    }
+    expect(new Set(filters).size).toBe(1);
+    expect(forms.flatMap((key) => picksOf(draft, key)).every((id) => offersForm(offered(draft, forms[0]!), id))).toBe(
+      true,
+    );
 
     const double = picksOf(draft, forms[0]!)[0]!;
     const migrated = plugin.migrate!(withPick(draft, forms[1]!, 0, double), '1.11.0', host);
@@ -638,13 +646,9 @@ describe('the choices of one list', () => {
     const twice = ({ id }: Entry) =>
       hero('fighter', 'glassfolk', 1, { choices: Object.fromEntries(keys.map((key) => [key, { entries: [id] }])) });
     const refused = (entry: Entry) => issuesOf(twice(entry), book).filter(({ choice }) => keys.includes(choice!));
-    const marked = (entry: Entry) =>
-      keys.filter((key) => createOptions(twice(entry), book).states[key]?.owned?.some(({ id }) => id === entry.id));
 
     expect(refused(again!)).toEqual([]);
-    expect(marked(again!)).toEqual([]);
     expect(refused(once!).map(({ code }) => code)).toEqual(['not-allowed', 'not-allowed']);
-    expect(marked(once!)).toEqual(keys);
   });
 
   it('give each chosen weapon its mastery and explanation, in both languages', () => {

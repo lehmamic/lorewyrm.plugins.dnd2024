@@ -54,13 +54,14 @@ describe('the offers of a step', () => {
       for (const choices of [draft.choices, Object.fromEntries(picks.filter((_, index) => index % 3 > 0))]) {
         const active = activeCharacter({ ...draft, level, choices }, host);
         const known = levelBefore(active).entries.flatMap((found) => found.choices.map(({ key }) => key));
+        const isNew = ({ key }: { key: string }) => !known.includes(key) || !active.character.choices[key];
         const all = offeredChoices(active, {
           isShownTogether: (pick, offer) => isOfSpells(pick) === isOfSpells(offer),
+          isOpen: isNew,
+          sharesLists: true,
         });
         for (const step of steps) {
-          const expected = all
-            .filter((offer) => isOfSpells(offer) === (step === LevelUpStep.Spells))
-            .filter(({ key }) => !known.includes(key) || !active.character.choices[key]);
+          const expected = all.filter((offer) => isOfSpells(offer) === (step === LevelUpStep.Spells));
 
           expect(stepOffers(active, { workflow: 'level-up', step }).map(comparable)).toEqual(expected.map(comparable));
         }

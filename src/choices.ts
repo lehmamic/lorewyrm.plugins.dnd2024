@@ -259,7 +259,7 @@ export function withKeptPicks(character: CharacterDraft, active: ActiveCharacter
   return { ...character, data: { ...character.data, [keptPicksKey]: { ...before, ...Object.fromEntries(found) } } };
 }
 
-function refusedDoubles(active: ActiveCharacter, { key, choice }: OpenChoice): string[] {
+function refusedDoubles(active: ActiveCharacter, { key, choice }: OpenChoice, shared?: ReadonlySet<string>): string[] {
   const list = listOf(choice);
   const refused: string[] = [];
   if (list === undefined) {
@@ -267,7 +267,7 @@ function refusedDoubles(active: ActiveCharacter, { key, choice }: OpenChoice): s
   }
   const kept = keptDoubles(active.character);
   for (const pick of listPicks(active, list)) {
-    if (pick.key !== key && !kept.includes(pick.id)) {
+    if (pick.key !== key && !shared?.has(pick.key) && !kept.includes(pick.id)) {
       refused.push(pick.id);
     }
   }
@@ -619,7 +619,7 @@ function narrowedFilter(
   const held = takenElsewhere(active, key, shared, choice, rules);
   const keepsSkills = choice.grantAs === 'proficiency' && rules.some(({ ifAlready }) => ifAlready);
   const elsewhere = keepsSkills ? held.filter((id) => !id.includes(':skill:')) : held;
-  const doubles = shared ? noDoubles : refusedDoubles(active, { key, choice }).filter((id) => !elsewhere.includes(id));
+  const doubles = refusedDoubles(active, { key, choice }, shared).filter((id) => !elsewhere.includes(id));
   const others = types.includes('language') ? doubles.concat(ruleEntryIds.common) : doubles;
   const locking = locksOptions(rules) ? lockingOf(active, key, choice, rules) : undefined;
   const all = others.length > 0 ? elsewhere.concat(others) : elsewhere;
@@ -841,7 +841,8 @@ export function offeredChoices(
     .filter(({ choice }) => !isFreeLanguageChoice(choice))
     .map(({ found, ...open }) => located(active, found, open))
     .filter(isInStep);
-  const sharedBy = sharesLists ? sharedKeys(inStep) : undefined;
+  // Why: only what is offered together is one field, so an earlier pick of a level-up stays taken.
+  const sharedBy = sharesLists ? sharedKeys(inStep.filter(isOpen)) : undefined;
   return afterTheirPicks(inStep, isShownTogether)
     .filter(isOpen)
     .map((offer) => offerOf(active, offer, sharedBy?.(offer)));

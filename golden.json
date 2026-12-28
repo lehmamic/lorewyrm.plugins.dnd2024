@@ -16443,10 +16443,7 @@
           ]
         },
         "dnd-2024:feature:druid-primal-order#magician-cantrip": {
-          "owned": [
-            { "id": "dnd-2024:spell:guidance", "label": "Guidance", "origin": "Class Druid" },
-            { "id": "dnd-2024:spell:produce-flame", "label": "Produce Flame", "origin": "Class Druid" }
-          ],
+          "owned": [],
           "limits": [
             {
               "options": ["dnd-2024:spell:poison-spray"],

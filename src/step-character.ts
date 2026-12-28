@@ -51,6 +51,7 @@ function newOffers(active: ActiveCharacter, step: LevelUpStep, isNew: (key: stri
     isInStep: (offer) => isOfSpells(offer) === (step === 'spells'),
     isShownTogether: () => true,
     isOpen: ({ key }) => isNew(key),
+    sharesLists: true,
   });
 }
 
@@ -83,7 +84,7 @@ export function stepOffers(active: ActiveCharacter, scope: OfferScope): OfferedC
       ? newWithoutKept(active, scope.step)
       : offeredChoices(active, {
           isInStep: ({ step }) => step === scope.step,
-          sharesLists: scope.workflow === createWorkflow,
+          sharesLists: true,
         }),
   );
 }
