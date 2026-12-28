@@ -134,7 +134,7 @@ offers "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 goto spells
 offers "warlock-agonizing-blast#cantrip" "Eldritch Blast"
-withholds "warlock-agonizing-blast#cantrip" "Mage Hand"
+locked "warlock-agonizing-blast#cantrip" "Mage Hand" "This cantrip deals no damage."
 choose "warlock-agonizing-blast#cantrip" "Eldritch Blast"
 choose "warlock-eldritch-spear#cantrip" "Eldritch Blast"
 goto skills
