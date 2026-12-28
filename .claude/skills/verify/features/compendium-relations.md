@@ -9,6 +9,7 @@ A reader of the compendium sees on an entry what it belongs to, and on the other
 - `relations-background` shows the fixed feat, skills and tools of a background.
 - `relations-other` leads from a weapon to its mastery and back.
 - `relations-variants` leads from "Weapon, +1, +2, or +3" and from a base item to the magic variants, and back.
+- `relations-dangers` leads from poisons, traps, contagions, curses and environmental effects to conditions and spells, and back.
 
 ## How to get to it (user POV)
 
@@ -72,6 +73,25 @@ relations "Shield +2"
 answer "Variant of: Shield, +1, +2, or +3" "Armor: Shield"
 relations "item:arrow"
 answer "Magic variants (3): Arrow +1, Arrow +2, Arrow +3"
+```
+
+- **Poisons, traps, and contagions.** Malice is inhaled and blinds. The Rolling Stone is deadly at levels 11–16 and a nuisance at 17–20.
+
+```steps
+relations "Malice"
+answer "Poison type: Inhaled" "Conditions: Poisoned, Blinded"
+relations "rule:blinded"
+answer "Poisons (1): Malice" "Magical Contagions (1): Sight Rot"
+relations "Rolling Stone"
+answer "Severity: Deadly, Nuisance" "Levels: 11–16, 17–20" "Conditions: Prone"
+relations "Demonic Possession"
+answer "Ended by: Dispel Evil and Good"
+locale de
+relations "Galeere"
+answer "Art: Wasser"
+relations "Rollender Stein"
+answer "Grad: Tödlich, Lästig" "Stufen: 11–16, 17–20"
+locale en
 ```
 
 ## Gotchas
