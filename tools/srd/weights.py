@@ -1,5 +1,3 @@
-"""The weights in the data of the items, against every place of the SRD text that names one: the tables of the book and
-of the entries, the lines of the tools, and the descriptions. The German text has kilograms, half as many as pounds."""
 import json
 import re
 from fractions import Fraction
@@ -33,7 +31,6 @@ VARIANT = re.compile(rf'([^(),]+) \([\d.,]+ [A-Z]+, ({AMOUNT} {UNIT})\)')
 
 
 def pounds(text, lang):
-    """The pounds of a written weight: None for the dash of the SRD, VARIES, or a ValueError."""
     if text.strip() in ('—', '−', '–'):
         return None
     if text.strip() in ('Varies', 'Variiert'):
@@ -53,7 +50,6 @@ def pounds(text, lang):
 
 
 def tables(markdown):
-    """(caption, header, rows) of every table; the caption is the bold line above it."""
     caption, rows = '', []
     for line in [*markdown.split('\n'), '']:
         if line.startswith('|'):
@@ -67,7 +63,6 @@ def tables(markdown):
 
 
 def table_rows(markdown, lang):
-    """(name, name with the caption, cells of the columns of COLUMNS) of every row with a weight."""
     for caption, header, rows in tables(markdown):
         if COLUMNS[lang][0] not in header:
             continue
@@ -84,7 +79,6 @@ def spaced(text):
 
 
 def written(entries, chapters, aliases, lang):
-    """{id: [weights]} and {id: [bundles]} of all places in the texts. A bundle is (count, pounds, price, name)."""
     ids = {book.fold(name): entry_id for name, entry_id in aliases[lang]['names'].items()}
     ids |= {book.fold(entry['name'][lang]): entry['id'] for entry in entries if entry['type'] in TYPES[:4]}
     weights, bundles = {}, {}
@@ -134,7 +128,6 @@ def bundle_faults(data, found, lang):
 
 
 def check(entries, chapters, aliases):
-    """`chapters` are the texts of the book per language."""
     problems = []
     for lang in LANGS:
         weights, bundles = written(entries, chapters[lang], aliases, lang)
