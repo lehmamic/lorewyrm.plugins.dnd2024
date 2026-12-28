@@ -16,6 +16,7 @@ import { parseChapter } from './book-source.ts';
 import { checkData } from './check-data.ts';
 import type { BookLocale, SourceChapter } from './book-source.ts';
 import { withDisplayData } from './display-data.ts';
+import { withRelationData } from './relation-data.ts';
 
 type PackInput = {
   version: ContentPackManifest['version'];
@@ -41,7 +42,10 @@ function compendiumPack({ version, attribution, itemTypes, entries, books }: Pac
       languages: ['en', 'de'],
       sources: [{ id: srd, kind: 'srd', name, license: 'CC-BY-4.0', attribution }],
     },
-    entries: entries.map((entry) => ({ sources: [{ source: srd }], ...withDisplayData(entry, itemTypes) })),
+    entries: withRelationData(entries.map((entry) => withDisplayData(entry, itemTypes))).map((entry) => ({
+      sources: [{ source: srd }],
+      ...entry,
+    })),
     books,
   };
 }
@@ -68,8 +72,6 @@ const entries = readdirSync(join(root, 'srd/entries'))
   .sort()
   .flatMap((file) => read<Entry[]>(`srd/entries/${file}`));
 
-checkData(entries, read('schema/data.schema.json'));
-
 const { attribution, loot } = read<PluginPack>('pack.json');
 
 const pack = compendiumPack({
@@ -86,6 +88,8 @@ const pack = compendiumPack({
     }),
   ],
 });
+
+checkData(pack.entries, read('schema/data.schema.json'));
 
 const folder = join(root, 'compendium', pack.manifest.id);
 rmSync(folder, { recursive: true, force: true });

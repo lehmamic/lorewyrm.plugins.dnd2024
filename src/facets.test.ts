@@ -1,36 +1,81 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
 import type { Entry, PluginPack } from '@lorewyrm/plugin-api';
 
+import { withRelationData } from '../tools/compendium/relation-data';
+
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as unknown;
 const pack = read('../pack.json') as PluginPack;
-const spells = read('../srd/entries/spell.json') as Entry[];
-const monsters = read('../srd/entries/monster.json') as Entry[];
+const entries = withRelationData(
+  readdirSync(new URL('../srd/entries', import.meta.url))
+    .sort()
+    .flatMap((file) => read(`../srd/entries/${file}`) as Entry[]),
+);
 
 const labelsOf = (type: string, key: string) =>
   pack.facets!.find((facet) => facet.type === type && facet.key === key)!.values!;
-const valuesOf = (entries: Entry[], key: string) => [...new Set(entries.map(({ data }) => String(data?.[key])))];
+const valuesOf = (type: string, key: string) => [
+  ...new Set(
+    entries
+      .filter((entry) => entry.type === type && entry.data?.[key] !== undefined)
+      .flatMap(({ data }) => [data![key]].flat())
+      .map(String),
+  ),
+];
 
 describe('the facets of the compendium', () => {
-  it('cover the level and school of spells and the challenge rating of monsters', () => {
+  it('are declared in the order in which the app shows the relationships', () => {
     expect(pack.facets!.map(({ type, key }) => `${type}.${key}`)).toEqual([
-      'spell.level',
+      'subclass.class',
+      'subclass.alwaysPrepared',
+      'feature.class',
+      'feature.subclass',
+      'feature.species',
+      'feature.level',
       'spell.school',
+      'spell.level',
+      'spell.classes',
+      'feat.category',
+      'feat.prerequisites',
+      'background.feat',
+      'background.skills',
+      'background.tools',
+      'weapon.masteryRule',
+      'weapon.ammunition',
+      'item.base',
+      'magic-item.attunementClasses',
+      'skill.ability',
+      'tool.ability',
+      'proficiency.ability',
+      'rule.category',
       'monster.cr',
     ]);
   });
 
-  it.each(['level', 'school'])('label exactly the values of the srd for the %s of a spell', (key) => {
-    expect(valuesOf(spells, key).sort()).toEqual(Object.keys(labelsOf('spell', key)).sort());
+  it.each([
+    ['spell', 'level'],
+    ['spell', 'school'],
+    ['feat', 'category'],
+    ['feat', 'prerequisites'],
+    ['rule', 'category'],
+  ])('label exactly the values of the srd for %s.%s', (type, key) => {
+    expect(valuesOf(type, key).sort()).toEqual(Object.keys(labelsOf(type, key)).sort());
+  });
+
+  it.each(['skill', 'tool', 'proficiency'])('label the six abilities for the ability of a %s', (type) => {
+    const labelled = Object.keys(labelsOf(type, 'ability'));
+
+    expect(labelled).toEqual(['str', 'dex', 'con', 'int', 'wis', 'cha']);
+    expect(labelled).toEqual(expect.arrayContaining(valuesOf(type, 'ability')));
   });
 
   it('find a number as challenge rating in every monster and label exactly the fractions', () => {
-    const ratings = valuesOf(monsters, 'cr');
+    const ratings = entries.filter(({ type }) => type === 'monster').map(({ data }) => String(data?.['cr']));
 
     expect(ratings.filter((rating) => !Number.isFinite(Number(rating)))).toEqual([]);
-    expect(ratings.filter((rating) => rating.includes('.')).sort()).toEqual(
+    expect([...new Set(ratings.filter((rating) => rating.includes('.')))].sort()).toEqual(
       Object.keys(labelsOf('monster', 'cr')).sort(),
     );
   });

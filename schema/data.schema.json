@@ -36,7 +36,7 @@
     },
     {
       "if": { "required": ["type"], "properties": { "type": { "const": "subclass" } } },
-      "then": { "properties": { "data": { "$ref": "#/$defs/SubclassData" } } }
+      "then": { "properties": { "data": { "$ref": "#/$defs/SubclassData" } }, "required": ["data"] }
     },
     {
       "if": { "required": ["type"], "properties": { "type": { "const": "armor" } } },
@@ -47,8 +47,24 @@
       "then": { "properties": { "data": { "$ref": "#/$defs/WeaponData" } } }
     },
     {
+      "if": { "required": ["type"], "properties": { "type": { "const": "item" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/ItemData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "magic-item" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/MagicItemData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "background" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/BackgroundData" } }, "required": ["data"] }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "rule" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/RuleData" } } }
+    },
+    {
       "if": { "required": ["type"], "properties": { "type": { "const": "spell" } } },
-      "then": { "properties": { "data": { "$ref": "#/$defs/SpellData" } } }
+      "then": { "properties": { "data": { "$ref": "#/$defs/SpellData" } }, "required": ["data"] }
     },
     {
       "if": { "required": ["type"], "properties": { "type": { "const": "monster" } } },
@@ -64,19 +80,15 @@
     },
     {
       "if": { "required": ["type"], "properties": { "type": { "const": "feat" } } },
-      "then": { "properties": { "data": { "$ref": "#/$defs/FeatData" } } }
+      "then": { "properties": { "data": { "$ref": "#/$defs/FeatData" } }, "required": ["data"] }
     },
     {
-      "if": { "required": ["type"], "properties": { "type": { "enum": ["skill", "tool"] } } },
+      "if": { "required": ["type"], "properties": { "type": { "enum": ["skill", "tool", "proficiency"] } } },
       "then": { "properties": { "data": { "$ref": "#/$defs/AbilityData" } } }
     },
     {
       "if": { "required": ["type"], "properties": { "type": { "const": "feature" } } },
       "then": { "properties": { "data": { "$ref": "#/$defs/FeatureData" } } }
-    },
-    {
-      "if": { "required": ["type"], "properties": { "type": { "const": "subclass" } } },
-      "then": { "properties": { "data": { "$ref": "#/$defs/SubclassData" } } }
     }
   ],
   "$defs": {
@@ -128,6 +140,12 @@
     },
     "Ability": { "enum": ["str", "dex", "con", "int", "wis", "cha"] },
     "Size": { "enum": ["tiny", "small", "small-or-medium", "medium", "large", "huge", "gargantuan"] },
+    "EntryRef": {
+      "description": "An entry of the same rule system, by slug or by whole id `<system>:<type>:<slug>`.",
+      "type": "string",
+      "pattern": "^(?:[a-z0-9-]+:[a-z0-9-]+:)?[a-z0-9-]+$"
+    },
+    "EntryRefs": { "type": "array", "items": { "$ref": "#/$defs/EntryRef" }, "uniqueItems": true },
     "Grant": {
       "type": "object",
       "properties": {
@@ -902,16 +920,16 @@
           "minProperties": 1
         },
         "display": {
-          "description": "What the app shows and cannot read as a list, repeated as flags. The SRD pack derives it from properties, mastery, versatileDice, and rarity.",
+          "description": "What the app shows and cannot read as a list, repeated as flags. The SRD pack derives it from properties, mastery, versatileDice, rarity, and the targets of the assign choice of a background.",
           "type": "object",
           "properties": {
             "properties": { "$ref": "#/$defs/DisplayFlags" },
             "mastery": { "$ref": "#/$defs/DisplayFlags" },
             "versatileDice": { "$ref": "#/$defs/DisplayFlags" },
-            "rarities": { "$ref": "#/$defs/DisplayFlags" }
+            "rarities": { "$ref": "#/$defs/DisplayFlags" },
+            "abilities": { "$ref": "#/$defs/DisplayFlags" }
           }
-        },
-        "class": { "description": "Not read by the plugin. The class a subclass or a feature belongs to." }
+        }
       }
     },
     "ClassData": {
@@ -949,15 +967,6 @@
       },
       "required": ["hitDie", "savingThrows"]
     },
-    "SubclassData": {
-      "type": "object",
-      "properties": {
-        "spellcastingAbility": {
-          "description": "The subclass makes its character a spellcaster, for items that only spellcasters can attune to.",
-          "$ref": "#/$defs/Ability"
-        }
-      }
-    },
     "ArmorData": {
       "type": "object",
       "properties": {
@@ -976,6 +985,11 @@
       "type": "object",
       "properties": {
         "mastery": { "type": "string" },
+        "masteryRule": {
+          "description": "The rule entry of the mastery property. The SRD pack derives it from mastery.",
+          "$ref": "#/$defs/EntryRef"
+        },
+        "ammunition": { "description": "The item that the weapon shoots.", "$ref": "#/$defs/EntryRef" },
         "versatileDice": {
           "description": "The damage dice with two hands, such as 1d10. Other text gives no two-handed damage.",
           "type": "string"
@@ -992,6 +1006,7 @@
       "properties": {
         "level": { "type": "integer", "minimum": 0, "maximum": 9 },
         "school": { "type": "string" },
+        "classes": { "description": "The classes that have the spell on their list. It can be empty.", "$ref": "#/$defs/EntryRefs" },
         "concentration": { "type": "boolean" },
         "ritual": { "type": "boolean" },
         "castingTime": { "description": "Shown as it is.", "type": ["string", "number"] },
@@ -1014,7 +1029,8 @@
             "materialText": { "type": "string" }
           }
         }
-      }
+      },
+      "required": ["level", "school", "classes"]
     },
     "MonsterSize": {
       "type": "string",
@@ -1138,8 +1154,15 @@
     "FeatureData": {
       "type": "object",
       "properties": {
-        "species": { "description": "Not read by the plugin. The species that a trait belongs to." },
-        "level": { "description": "Not read by the plugin. The level from which a class or species gives the feature." },
+        "class": { "description": "The class that the feature belongs to.", "$ref": "#/$defs/EntryRef" },
+        "subclass": { "description": "The subclass that the feature belongs to.", "$ref": "#/$defs/EntryRef" },
+        "species": { "description": "The species that the trait belongs to.", "$ref": "#/$defs/EntryRef" },
+        "level": {
+          "description": "The level from which a class, subclass or species gives the feature. The compendium groups features by the tag level-<n>.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
         "prerequisiteOnly": {
           "description": "The character has the feature only so that prerequisites can ask for it, such as Spellcasting, which several classes have in a form of their own. The sheet does not list it.",
           "const": true
@@ -1148,16 +1171,25 @@
           "description": "The spellcasting ability for the spells that the entry gives, and on the values of the sheet when the class has none.",
           "$ref": "#/$defs/Ability"
         }
-      }
+      },
+      "dependentRequired": { "subclass": ["class", "level"] },
+      "if": { "required": ["level"] },
+      "then": { "anyOf": [{ "required": ["class"] }, { "required": ["subclass"] }, { "required": ["species"] }] }
     },
     "SubclassData": {
       "type": "object",
       "properties": {
+        "class": { "description": "The class of the subclass.", "$ref": "#/$defs/EntryRef" },
+        "alwaysPrepared": {
+          "description": "The spells that the subclass or one of its features gives as always prepared. The SRD pack derives it from the grants.",
+          "$ref": "#/$defs/EntryRefs"
+        },
         "spellcastingAbility": {
           "description": "The spellcasting ability for the spells that the entry gives, and on the values of the sheet when the class has none.",
           "$ref": "#/$defs/Ability"
         }
-      }
+      },
+      "required": ["class"]
     },
     "LanguageData": {
       "type": "object",
@@ -1176,7 +1208,43 @@
     },
     "FeatData": {
       "type": "object",
-      "properties": { "category": { "enum": ["origin", "general", "fighting-style", "epic-boon"] } }
+      "properties": {
+        "category": { "enum": ["origin", "general", "fighting-style", "epic-boon"] },
+        "prerequisites": {
+          "description": "Keys of the prerequisites, such as level-4, for the compendium. The SRD pack derives them from `prerequisites` of the entry.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "uniqueItems": true
+        }
+      },
+      "required": ["category"]
+    },
+    "BackgroundData": {
+      "description": "What the compendium shows about a background. The SRD pack derives it from the fixed grants. The plugin reads the grants.",
+      "type": "object",
+      "properties": {
+        "feat": { "$ref": "#/$defs/EntryRef" },
+        "skills": { "$ref": "#/$defs/EntryRefs" },
+        "tools": { "description": "Only the tools that are not chosen.", "$ref": "#/$defs/EntryRefs" }
+      },
+      "required": ["feat", "skills"]
+    },
+    "ItemData": {
+      "type": "object",
+      "properties": { "base": { "description": "The item that this one is a kind of.", "$ref": "#/$defs/EntryRef" } }
+    },
+    "MagicItemData": {
+      "type": "object",
+      "properties": {
+        "attunementClasses": {
+          "description": "The classes that can attune. The SRD pack derives it from attunementBy.",
+          "$ref": "#/$defs/EntryRefs"
+        }
+      }
+    },
+    "RuleData": {
+      "type": "object",
+      "properties": { "category": { "description": "The family of the rule, such as condition.", "type": "string" } }
     },
     "AbilityData": { "type": "object", "properties": { "ability": { "$ref": "#/$defs/Ability" } } }
   }
