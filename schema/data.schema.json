@@ -981,6 +981,20 @@
         "savingThrows": { "type": "array", "items": { "$ref": "#/$defs/Ability" } },
         "spellcastingAbility": { "$ref": "#/$defs/Ability" },
         "primaryAbilities": { "type": "array", "items": { "$ref": "#/$defs/Ability" } },
+        "standardArray": {
+          "description": "Where the class wants the numbers of the standard array, as in the table Standard Array by Class. It suggests the scores and the bonus of the background, also for point buy and rolled scores, by the order of its numbers.",
+          "type": "object",
+          "properties": {
+            "str": { "type": "integer" },
+            "dex": { "type": "integer" },
+            "con": { "type": "integer" },
+            "int": { "type": "integer" },
+            "wis": { "type": "integer" },
+            "cha": { "type": "integer" }
+          },
+          "required": ["str", "dex", "con", "int", "wis", "cha"],
+          "additionalProperties": false
+        },
         "weaponProficiencies": {
           "description": "Weapon categories, such as simple or martial. martial-light and martial-finesse-or-light cover a part of the martial weapons.",
           "type": "array",
