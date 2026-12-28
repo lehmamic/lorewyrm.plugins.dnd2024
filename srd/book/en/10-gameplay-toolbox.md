@@ -122,13 +122,9 @@ A creature affected by such a curse should know why they’re being punished and
 
 #### Environmental Curses
 
-Some locations are so suffused with evil that anyone who lingers there is burdened with a curse. Demonic Possession is one example of an environmental curse.
+Some locations are so suffused with evil that anyone who lingers there is burdened with a curse. [Demonic Possession](entry:dnd-2024:curse:demonic-possession) is one example of an environmental curse.
 
-***Demonic Possession.*** Demonic Possession arises from the chaos and evil of the Abyss and commonly besets creatures that interact with demonic objects or linger in desecrated locations, where demonic spirits await victims.
-
-A creature that becomes the target of Demonic Possession must succeed on a DC 15 Charisma saving throw or be possessed by a bodiless demonic entity. Whenever the possessed creature rolls a 1 on a D20 Test, the demonic entity takes control of the creature and determines the creature’s behavior thereafter. At the end of each of the possessed creature’s later turns, the creature makes a DC 15 Charisma saving throw, regaining control of itself on a success.
-
-After finishing a Long Rest, a creature with Demonic Possession makes a DC 15 Charisma saving throw. On a successful save, the effect ends on the creature. A *Dispel Evil and Good* spell or any magic that removes a curse also ends the effect on it.
+{{text dnd-2024:curse:demonic-possession}}
 
 ### Magical Contagions
 
@@ -142,85 +138,55 @@ If a creature infected with a magical contagion spends 3 days recuperating—eng
 
 The following examples show how magical contagions can work. Feel free to alter the saving throw DCs, effects, and other characteristics of these contagions to suit your campaign.
 
-#### Cackle Fever
+#### [Cackle Fever](entry:dnd-2024:contagion:cackle-fever)
 
-*Magical Contagion*
+{{text dnd-2024:contagion:cackle-fever}}
 
-Cheaply made potions and elixirs are sometimes tainted by Cackle Fever, which affects Humanoids only (gnomes are strangely immune). A creature suffers the following effects 1d4 days after infection:
+#### [Sewer Plague](entry:dnd-2024:contagion:sewer-plague)
 
-**Fever.** The creature gains 1 Exhaustion level, which lasts until the contagion ends on the creature.
+{{text dnd-2024:contagion:sewer-plague}}
 
-**Uncontrollable Laughter.** While the creature has the Exhaustion condition, the creature makes a DC 13 Constitution saving throw each time it takes damage other than Psychic damage. On a failed save, the creature takes 5 (1d10) Psychic damage and has the Incapacitated condition as it laughs uncontrollably. At the end of each of its turns, the creature repeats the save, ending the effect on itself on a success. After 1 minute, it succeeds automatically.
+#### [Sight Rot](entry:dnd-2024:contagion:sight-rot)
 
-***Fighting the Contagion.*** At the end of each Long Rest, an infected creature makes a DC 13 Constitution saving throw. After the creature succeeds on three of these saves, the contagion ends on it, and the creature is immune to Cackle Fever for 1 year.
-
-***Spreading the Contagion.*** Any Humanoid (other than a gnome) that starts its turn within a 10-foot Emanation originating from a creature infected with Cackle Fever must succeed on a DC 10 Constitution saving throw or also become infected with the contagion. On a successful save, the Humanoid can’t catch the contagion from that particular infected creature for the next 24 hours.
-
-#### Sewer Plague
-
-*Magical Contagion*
-
-Fouled potions and alchemical waste can give rise to Sewer Plague, which incubates in sewers and refuse heaps and is sometimes transmitted by creatures that dwell in such areas, including otyughs and rats. Any Humanoid that is wounded by a creature that carries the contagion or that comes into contact with contaminated filth or offal must succeed on a DC 11 Constitution saving throw or become infected with Sewer Plague. A creature suffers the following effects 1d4 days after infection:
-
-**Fatigue.** The creature gains 1 Exhaustion level.
-
-**Weakness.** While the creature has any Exhaustion levels, it regains only half the normal number of Hit Points from spending Hit Point Dice.
-
-**Restlessness.** While the creature has any Exhaustion levels, finishing a Long Rest neither restores lost Hit Points nor reduces the creature’s Exhaustion level.
-
-***Fighting the Contagion.*** Daily at dawn, an infected creature makes a DC 11 Constitution saving throw. On a failed save, the creature gains 1 Exhaustion level as its fatigue worsens. On a successful save, the creature’s Exhaustion level decreases by 1. If the creature’s Exhaustion level is reduced to 0, the contagion ends on the creature.
-
-#### Sight Rot
-
-*Magical Contagion*
-
-Any Beast or Humanoid that drinks water tainted by Sight Rot must succeed on a DC 15 Constitution saving throw or have the Blinded condition until the contagion ends.
-
-***Fighting the Contagion.*** Magic such as a *Heal* or *Lesser Restoration* spell ends the contagion immediately. A character who is proficient with an Herbalism Kit can use it to create one dose of nonmagical ointment, which takes 1 hour. When applied to the eyes of a creature suffering from Sight Rot, the ointment suppresses the contagion on that creature for 24 hours. If the contagion is suppressed in this way for a total of 72 hours (requiring three doses and applications of the ointment), the contagion ends on the creature.
-
-***Spreading the Contagion.*** Any Humanoid that makes skin contact with a creature infected with Sight Rot must succeed on a DC 15 Constitution saving throw or also become infected with the contagion. On a successful save, the Humanoid can’t catch the contagion from that particular infected creature for the next 24 hours.
+{{text dnd-2024:contagion:sight-rot}}
 
 ## Environmental Effects {#environmental-effects}
 
-### Deep Water
+### [Deep Water](entry:dnd-2024:environmental-effect:deep-water)
 
-Swimming through deep water (more than 100 feet deep) presents additional challenges because of the water’s pressure and cold temperature. After each hour of swimming in deep water, a creature that lacks a Swim Speed must succeed on a DC 10 Constitution saving throw or gain 1 Exhaustion level.
+{{text dnd-2024:environmental-effect:deep-water}}
 
-### Extreme Cold
+### [Extreme Cold](entry:dnd-2024:environmental-effect:extreme-cold)
 
-When the temperature is 0 degrees Fahrenheit or lower, a creature exposed to the extreme cold must succeed on a DC 10 Constitution saving throw at the end of each hour or gain 1 Exhaustion level. Creatures that have Resistance or Immunity to Cold damage automatically succeed on the save.
+{{text dnd-2024:environmental-effect:extreme-cold}}
 
-### Extreme Heat
+### [Extreme Heat](entry:dnd-2024:environmental-effect:extreme-heat)
 
-When the temperature is 100 degrees Fahrenheit or higher, a creature exposed to the extreme heat and without access to drinkable water must succeed on a Constitution saving throw at the end of each hour or gain 1 Exhaustion level. The DC is 5 for the first hour and increases by 1 for each additional hour. Creatures wearing Medium or Heavy armor have Disadvantage on the save. Creatures that have Resistance or Immunity to Fire damage automatically succeed on the save.
+{{text dnd-2024:environmental-effect:extreme-heat}}
 
-### Frigid Water
+### [Frigid Water](entry:dnd-2024:environmental-effect:frigid-water)
 
-A creature can be immersed in frigid water for a number of minutes equal to its Constitution score before suffering any ill effects. Each additional minute spent in frigid water requires the creature to succeed on a DC 10 Constitution saving throw or gain 1 Exhaustion level. Creatures with Resistance or Immunity to Cold damage automatically succeed on the save, as do creatures that are naturally adapted to living in ice-cold water.
+{{text dnd-2024:environmental-effect:frigid-water}}
 
-### Heavy Precipitation
+### [Heavy Precipitation](entry:dnd-2024:environmental-effect:heavy-precipitation)
 
-Everything within an area of heavy rain or heavy snowfall is Lightly Obscured, and creatures in the area have Disadvantage on all Wisdom (Perception) checks. Heavy rain also extinguishes open flames.
+{{text dnd-2024:environmental-effect:heavy-precipitation}}
 
-### High Altitude
+### [High Altitude](entry:dnd-2024:environmental-effect:high-altitude)
 
-Traveling at altitudes of 10,000 feet or higher above sea level is taxing for most creatures because of the reduced amount of oxygen in the air. Each hour such a creature spends traveling at high altitude counts as 2 hours for the purpose of determining how long that creature can travel (see “Travel Pace”).
+{{text dnd-2024:environmental-effect:high-altitude}}
 
-Creatures can become acclimated to a high altitude by spending 30 days or more at this elevation. Creatures can’t become acclimated to elevations above 20,000 feet unless they are native to such environments.
+### [Slippery Ice](entry:dnd-2024:environmental-effect:slippery-ice)
 
-### Slippery Ice
+{{text dnd-2024:environmental-effect:slippery-ice}}
 
-Slippery ice is Difficult Terrain. A creature that moves onto slippery ice for the first time on a turn or starts its turn there must succeed on a DC 10 Dexterity saving throw or have the Prone condition.
+### [Strong Wind](entry:dnd-2024:environmental-effect:strong-wind)
 
-### Strong Wind
+{{text dnd-2024:environmental-effect:strong-wind}}
 
-Strong wind imposes Disadvantage on ranged attack rolls with weapons. It also extinguishes open flames and disperses fog. A flying creature in a strong wind must land at the end of its turn or fall.
+### [Thin Ice](entry:dnd-2024:environmental-effect:thin-ice)
 
-A strong wind in a desert can create a sandstorm that imposes Disadvantage on Wisdom (Perception) checks.
-
-### Thin Ice
-
-Thin ice has a weight tolerance of 3d10 × 10 pounds per 10-foot-square area. Whenever the total weight on an area of thin ice exceeds its tolerance, the ice in that area breaks. All creatures on broken ice fall through. Below the ice is frigid water (see “Frigid Water” above).
+{{text dnd-2024:environmental-effect:thin-ice}}
 
 ## Fear and Mental Stress {#fear-and-mental-stress}
 
@@ -297,89 +263,61 @@ A character can attempt to harvest poison from a venomous creature that is dead 
 
 Example poisons are detailed here in alphabetical order. Each poison’s description includes the suggested price for a single dose of the poison, its type (contact, ingested, inhaled, or injury), and a description of the poison’s debilitating effects.
 
-#### Assassin’s Blood (150 GP)
+#### [Assassin’s Blood](entry:dnd-2024:item:assassins-blood) (150 GP)
 
-*Ingested Poison*
+{{text dnd-2024:item:assassins-blood}}
 
-A creature subjected to Assassin’s Blood makes a DC 10 Constitution saving throw. On a failed save, the creature takes 6 (1d12) Poison damage and has the Poisoned condition for 24 hours. On a successful save, the creature takes half as much damage only.
+#### [Burnt Othur Fumes](entry:dnd-2024:item:burnt-othur-fumes) (500 GP)
 
-#### Burnt Othur Fumes (500 GP)
+{{text dnd-2024:item:burnt-othur-fumes}}
 
-*Inhaled Poison*
+#### [Crawler Mucus](entry:dnd-2024:item:crawler-mucus) (200 GP)
 
-A creature subjected to Burnt Othur Fumes must succeed on a DC 13 Constitution saving throw or take 10 (3d6) Poison damage, and it must repeat the save at the start of each of its turns. On each successive failed save, the creature takes 3 (1d6) Poison damage. After three successful saves, the poison ends.
+{{text dnd-2024:item:crawler-mucus}}
 
-#### Crawler Mucus (200 GP)
+#### [Essence of Ether](entry:dnd-2024:item:essence-of-ether) (300 GP)
 
-*Contact Poison*
+{{text dnd-2024:item:essence-of-ether}}
 
-A creature subjected to Crawler Mucus must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 1 minute. The creature also has the Paralyzed condition while Poisoned in this way. The creature repeats the save at the end of each of its turns, ending the effect on itself on a success.
+#### [Malice](entry:dnd-2024:item:malice) (250 GP)
 
-#### Essence of Ether (300 GP)
+{{text dnd-2024:item:malice}}
 
-*Inhaled Poison*
+#### [Midnight Tears](entry:dnd-2024:item:midnight-tears) (1,500 GP)
 
-A creature subjected to Essence of Ether must succeed on a DC 15 Constitution saving throw or have the Poisoned condition for 8 hours. The creature also has the Unconscious condition while Poisoned in this way. The creature wakes up if it takes damage or if another creature takes an action to shake it awake.
+{{text dnd-2024:item:midnight-tears}}
 
-#### Malice (250 GP)
+#### [Oil of Taggit](entry:dnd-2024:item:oil-of-taggit) (400 GP)
 
-*Inhaled Poison*
+{{text dnd-2024:item:oil-of-taggit}}
 
-A creature subjected to Malice must succeed on a DC 15 Constitution saving throw or have the Poisoned condition for 1 hour. The creature also has the Blinded condition while Poisoned in this way.
+#### [Pale Tincture](entry:dnd-2024:item:pale-tincture) (250 GP)
 
-#### Midnight Tears (1,500 GP)
+{{text dnd-2024:item:pale-tincture}}
 
-*Ingested Poison*
+#### [Purple Worm Poison](entry:dnd-2024:item:purple-worm-poison) (2,000 GP)
 
-A creature that ingests Midnight Tears suffers no effect until the stroke of midnight. Any effect that ends the Poisoned condition neutralizes this poison. If the poison hasn’t been neutralized before midnight, the creature makes a DC 17 Constitution saving throw, taking 31 (9d6) Poison damage on a failed save or half as much damage on a successful one.
+{{text dnd-2024:item:purple-worm-poison}}
 
-#### Oil of Taggit (400 GP)
+#### [Serpent Venom](entry:dnd-2024:item:serpent-venom) (200 GP)
 
-*Contact Poison*
+{{text dnd-2024:item:serpent-venom}}
 
-A creature subjected to Oil of Taggit must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 24 hours. The creature also has the Unconscious condition while Poisoned in this way. It wakes up if it takes damage.
+#### [Spider’s Sting](entry:dnd-2024:item:spiders-sting) (200 GP)
 
-#### Pale Tincture (250 GP)
+{{text dnd-2024:item:spiders-sting}}
 
-*Ingested Poison*
+#### [Torpor](entry:dnd-2024:item:torpor) (600 GP)
 
-A creature subjected to Pale Tincture must succeed on a DC 16 Constitution saving throw or take 3 (1d6) Poison damage and have the Poisoned condition. The Poisoned creature repeats the save every 24 hours, taking 3 (1d6) Poison damage on a failed save. The damage the poison deals can’t be healed by any means while the creature remains Poisoned. After seven successful saves against the poison, the creature is no longer Poisoned.
+{{text dnd-2024:item:torpor}}
 
-#### Purple Worm Poison (2,000 GP)
+#### [Truth Serum](entry:dnd-2024:item:truth-serum) (150 GP)
 
-*Injury Poison*
+{{text dnd-2024:item:truth-serum}}
 
-A creature subjected to Purple Worm Poison makes a DC 21 Constitution saving throw, taking 35 (10d6) Poison damage on a failed save or half as much damage on a successful one.
+#### [Wyvern Poison](entry:dnd-2024:item:wyvern-poison) (1,200 GP)
 
-#### Serpent Venom (200 GP)
-
-*Injury Poison*
-
-A creature subjected to Serpent Venom must succeed on a DC 11 Constitution saving throw, taking 10 (3d6) Poison damage on a failed save or half as much damage on a successful one.
-
-#### Spider’s Sting (200 GP)
-
-*Injury Poison*
-
-A creature subjected to Spider’s Sting must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 1 hour. If the creature fails the save by 5 or more, the creature also has the Unconscious condition while Poisoned in this way. The creature wakes up if it takes damage or if another creature takes an action to shake it awake.
-
-#### Torpor (600 GP)
-
-*Ingested Poison*
-
-A creature subjected to Torpor poison must succeed on a DC 15 Constitution saving throw or have the Poisoned condition for 4d6 hours. The creature’s Speed is halved while the creature is Poisoned in this way.
-
-#### Truth Serum (150 GP)
-
-*Ingested Poison*
-
-A creature subjected to Truth Serum must succeed on a DC 11 Constitution saving throw or have the Poisoned condition for 1 hour. The Poisoned creature can’t knowingly communicate a lie.
-
-#### Wyvern Poison (1,200 GP)
-
-*Injury Poison*
-
-A creature subjected to Wyvern Poison makes a DC 14 Constitution saving throw, taking 24 (7d6) Poison damage on a failed save or half as much damage on a successful one.
+{{text dnd-2024:item:wyvern-poison}}
 
 ## Traps {#traps}
 
@@ -403,177 +341,37 @@ Use caution when introducing a trap to characters of a level lower than the trap
 
 Traps are presented in alphabetical order.
 
-#### Collapsing Roof
+#### [Collapsing Roof](entry:dnd-2024:trap:collapsing-roof)
 
-*Deadly Trap (Levels 1–4)*
+{{text dnd-2024:trap:collapsing-roof}}
 
-**Trigger:** A creature crosses a trip wire
+#### [Falling Net](entry:dnd-2024:trap:falling-net)
 
-**Duration:** Instantaneous
+{{text dnd-2024:trap:falling-net}}
 
-This trap uses a trip wire to collapse an unstable section of ceiling. The trip wire is 3 inches off the ground and stretches between two weak supports that topple when the trip wire is pulled.
+#### [Fire-Casting Statue](entry:dnd-2024:trap:fire-casting-statue)
 
-The first creature that crosses the trip wire causes the supports to topple and the unstable section of ceiling to collapse. Each creature beneath the unstable section of ceiling must succeed on a DC 13 Dexterity saving throw, taking 11 (2d10) Bludgeoning damage on a failed save or half as much damage on a successful one. Rubble from the collapse turns the trapped area into Difficult Terrain.
+{{text dnd-2024:trap:fire-casting-statue}}
 
-***Detect and Disarm.*** As a Search action, a creature can examine the trapped area and make a DC 11 Wisdom (Perception) check, detecting the trip wire and the unstable section of ceiling on a successful check. Once detected, the trip wire can be easily cut or avoided (no ability check required).
+#### [Hidden Pit](entry:dnd-2024:trap:hidden-pit)
 
-***At Higher Levels.*** You can scale the trap for higher levels by increasing the damage and the save DC, as shown in the following table.
+{{text dnd-2024:trap:hidden-pit}}
 
-| Levels | Bludgeoning Damage | Save DC |
-|---|---|---|
-| 5–10 | 22 (4d10) | 15 |
-| 11–16 | 55 (10d10) | 17 |
-| 17–20 | 99 (18d10) | 19 |
+#### [Poisoned Darts](entry:dnd-2024:trap:poisoned-darts)
 
-#### Falling Net
+{{text dnd-2024:trap:poisoned-darts}}
 
-*Nuisance Trap (Levels 1–4)*
+#### [Poisoned Needle](entry:dnd-2024:trap:poisoned-needle)
 
-**Trigger:** A creature crosses a trip wire
+{{text dnd-2024:trap:poisoned-needle}}
 
-**Duration:** Instantaneous
+#### [Rolling Stone](entry:dnd-2024:trap:rolling-stone)
 
-A falling net trap uses a trip wire to release a weighted, 10-foot-square Net suspended from the ceiling. The trip wire is 3 inches off the ground and stretches between two columns or trees.
+{{text dnd-2024:trap:rolling-stone}}
 
-The first creature that crosses the trip wire causes the Net to fall on it. The target must succeed on a DC 10 Dexterity saving throw or have the Restrained condition until it escapes. The target succeeds automatically if it’s Huge or larger. A creature can take an action to make a DC 10 Strength (Athletics) check, freeing itself or another creature within its reach from the Net on a successful check.
+#### [Spiked Pit](entry:dnd-2024:trap:spiked-pit)
 
-***Detect and Disarm.*** As a Search action, a creature can examine the trapped area and make a DC 11 Wisdom (Perception) check, detecting the trip wire and the suspended Net on a successful check. Once detected, the trip wire can be easily cut or avoided (no ability check required).
-
-***Destroy the Net.*** Reducing the Net to 0 Hit Points frees any creature trapped in it (see “Adventuring Gear” for the Net’s statistics).
-
-***Set the Trap.*** A creature that has Thieves’ Tools and all the trap’s components (including a Net) can try to set a falling net trap, doing so with a successful DC 13 Dexterity (Sleight of Hand) check. Each attempt to set this trap takes 10 minutes.
-
-***At Higher Levels.*** You can scale the trap for higher levels by increasing the weight of the Net, which increases the save DC and the DC of the Strength (Athletics) check as follows: DC 12 at levels 5–10, DC 14 at levels 11–16, or DC 16 at levels 17–20.
-
-#### Fire-Casting Statue
-
-*Deadly Trap (Levels 1–4)*
-
-**Trigger:** A creature moves onto a pressure plate
-
-**Duration:** Instantaneous, and the trap resets at the start of the next turn
-
-When a creature moves onto this trap’s pressure plate for the first time on a turn or starts its turn there, a nearby statue exhales a 15-foot Cone of magical flame. The statue can look like anything, such as a dragon or a wizard. Each creature in the Cone must succeed on a DC 15 Dexterity saving throw, taking 11 (2d10) Fire damage on a failed save or half as much damage on a successful one.
-
-***Detect and Disarm.*** A *Detect Magic* spell reveals an aura of Evocation magic around the statue. As a Search action, a creature within 5 feet of the statue can examine it and make a DC 10 Wisdom (Perception) check, detecting a tiny glyph on the statue on a successful check. Once the glyph is found, a character can take a Study action to examine it and make a DC 15 Intelligence (Arcana) check, ascertaining that the glyph means “fire” on a successful check. As an action, a character can use a sharp tool to deface the glyph, which disarms the trap.
-
-As a Search action, a creature can examine the section of floor that forms the pressure plate and make a DC 15 Wisdom (Perception) check, detecting the pressure plate on a successful check. Wedging an Iron Spike or similar object under the pressure plate prevents the trap from triggering.
-
-***At Higher Levels.*** You can scale the trap for higher levels by increasing the damage and the area of effect, as shown in the following table.
-
-| Levels | Fire Damage | Area of Effect |
-|---|---|---|
-| 5–10 | 22 (4d10) | 30-foot Cone |
-| 11–16 | 55 (10d10) | 60-foot Cone |
-| 17–20 | 99 (18d10) | 120-foot Cone |
-
-#### Hidden Pit
-
-*Nuisance Trap (Levels 1–4)*
-
-**Trigger:** A creature moves onto the pit’s lid
-
-**Duration:** Instantaneous
-
-This 10-foot-deep pit has a hinged lid constructed from material identical to the surrounding floor. When a creature moves onto the lid, it swings open like a trapdoor, causing the creature to fall into the pit. The lid remains open thereafter.
-
-A creature that falls into the pit takes 3 (1d6) Bludgeoning damage from the fall.
-
-***Detect and Disarm.*** As a Study action, a creature can examine the section of floor that forms the pit’s lid and make a DC 15 Intelligence (Investigation) check, detecting the pit on a successful check. Once the pit is detected, an Iron Spike or a similar object can be wedged between the pit’s lid and the surrounding floor to prevent the lid from opening, thereby making it safe to cross. The cover can also be held shut using *Arcane Lock* or similar magic.
-
-***Escape.*** A creature needs a Climb Speed, climbing gear, or magic such as *Spider Climb* to scale the pit’s smooth walls. You can make the pit easier to escape by adding cracks in the walls big enough to serve as handholds and footholds.
-
-***At Higher Levels.*** You can scale the trap for higher levels by increasing the pit’s depth and damage, as shown in the following table.
-
-| Levels | Pit Depth | Bludgeoning Damage |
-|---|---|---|
-| 5–10 | 30 feet | 10 (3d6) |
-| 11–16 | 60 feet | 21 (6d6) |
-| 17–20 | 120 feet | 42 (12d6) |
-
-#### Poisoned Darts
-
-*Deadly Trap (Levels 1–4)*
-
-**Trigger:** A creature moves onto a pressure plate
-
-**Duration:** Instantaneous, and the trap resets at the start of the next turn if it has activated fewer than three times
-
-When a creature moves onto this trap’s pressure plate for the first time on a turn, poisoned darts shoot from tubes embedded in the surrounding walls. The holes that house these tubes are obscured by dust and cobwebs or skillfully hidden amid bas-reliefs, murals, or frescoes.
-
-Each creature in the darts’ path must succeed on a DC 13 Dexterity saving throw or be struck by 1d3 darts, taking 3 (1d6) Poison damage per dart.
-
-***Detect and Disarm.*** As a Search action, a creature can examine the walls and make a DC 15 Wisdom (Perception) check, detecting the holes on a successful check. Plugging all the holes with wax, cloth, or detritus prevents the darts from firing.
-
-As a Search action, a creature can examine the section of floor that forms the pressure plate and make a DC 15 Wisdom (Perception) check, detecting the pressure plate on a successful check. Wedging an Iron Spike or a similar object under the pressure plate prevents the trap from triggering.
-
-***At Higher Levels.*** You can scale the trap for higher levels by increasing each dart’s Poison damage as follows: 7 (2d6) at levels 5–10, 14 (4d6) at levels 11–16, or 24 (7d6) at levels 17–20.
-
-#### Poisoned Needle
-
-*Nuisance Trap (Levels 1–4)*
-
-**Trigger:** A creature opens the trap’s lock improperly or fails to disarm the trap
-
-**Duration:** Instantaneous
-
-A poisoned needle is hidden in a lock. When a creature opens the lock with any object other than the proper key, the needle springs out and stabs the creature. The creature makes a DC 11 Constitution saving throw. On a failed save, the creature takes 5 (1d10) Poison damage and has the Poisoned condition for 1 hour. On a successful save, the creature takes half as much damage only.
-
-***Avoid.*** The trap doesn’t trigger if the lock is opened using a *Knock* spell or similar magic.
-
-***Detect and Disarm.*** As a Search action, a creature can examine the trapped lock and make a DC 15 Wisdom (Perception) check, detecting the needle on a successful check. Once the trap is detected, a character can take an action to try to disarm the trap, doing so with a successful DC 15 Dexterity (Sleight of Hand) check. On a failed check, the creature triggers the trap.
-
-***At Higher Levels.*** You can scale the trap for higher levels by increasing the damage and the save DC, as shown in the following table.
-
-| Levels | Poison Damage | Save DC |
-|---|---|---|
-| 5–10 | 11 (2d10) | 13 |
-| 11–16 | 22 (4d10) | 15 |
-| 17–20 | 55 (10d10) | 17 |
-
-#### Rolling Stone
-
-*Deadly Trap (Levels 11–16) or Nuisance Trap (Levels 17–20)*
-
-**Trigger:** A creature moves onto a pressure plate
-
-**Duration:** Until the stone stops rolling
-
-When a creature moves onto a hidden pressure plate, a 5-foot-radius orb of solid stone is released from a secret compartment and begins to roll. The stone and all creatures nearby roll Initiative; the stone gets a +8 bonus on its Initiative roll.
-
-On its turn, the stone moves 60 feet in one direction, changing course if redirected by an obstacle. The stone can move through creatures’ spaces, and creatures can move through the stone’s space, treating it as Difficult Terrain. Whenever the stone enters a creature’s space for the first time on a turn or a creature enters the stone’s space while the stone is rolling, that creature must succeed on a DC 15 Dexterity saving throw or take 55 (10d10) Bludgeoning damage and have the Prone condition.
-
-The stone stops when it hits a wall or similar barrier. It can’t go around corners, but creative dungeon builders incorporate curving turns into nearby passages that allow the stone to keep moving.
-
-***Detect and Disarm.*** As a Study action, a creature can examine the section of floor that forms the pressure plate and make a DC 15 Intelligence (Investigation) check, deducing the pressure plate’s function on a successful check. Wedging an Iron Spike or a similar object under the pressure plate prevents the trap from triggering.
-
-***Destroy the Stone.*** The stone is a Large object that has AC 17, HP 100, a Damage Threshold of 10, and Immunity to Poison and Psychic damage.
-
-***Slow the Stone.*** As an action, a creature can try to slow down the stone with a DC 20 Strength (Athletics) check. If the check is successful, the distance the stone moves on its turn is reduced by 15 feet. If that distance drops to 0, it stops moving and is no longer a threat.
-
-#### Spiked Pit
-
-*Deadly Trap (Levels 1–4)*
-
-**Trigger:** A creature moves onto the pit’s lid
-
-**Duration:** Instantaneous
-
-A 10-foot-deep pit has a hinged lid constructed from material identical to the surrounding floor. When a creature moves onto the lid, it swings open like a trapdoor, causing the creature to fall into the pit, which has sharpened wooden or metal spikes at the bottom. The lid remains open thereafter.
-
-A creature that falls into the pit lands at the bottom and takes 3 (1d6) Bludgeoning damage from the fall plus 9 (2d8) Piercing damage from the spikes.
-
-***Detect and Disarm.*** As a Study action, a creature can examine the section of floor that forms the pit’s lid and make a DC 15 Intelligence (Investigation) check, detecting the pit on a successful check. Once the hidden pit is detected, an Iron Spike or a similar object can be wedged between the pit’s lid and the surrounding floor to prevent the lid from opening, thereby making it safe to cross. The cover can also be held shut using an *Arcane Lock* spell or similar magic.
-
-***Escape.*** A creature needs a Climb Speed, climbing gear, or magic such as a *Spider Climb* spell to scale the pit’s smooth walls. You can make the pit easier to escape by adding cracks in the walls big enough to serve as handholds and footholds.
-
-***At Higher Levels.*** You can scale the trap for higher levels by increasing the pit’s depth and damage, as shown in the following table.
-
-| Levels | Pit Depth | Damage |
-|---|---|---|
-| 5–10 | 30 feet | 10 (3d6) Bludgeoning plus 13 (3d8) Piercing |
-| 11–16 | 60 feet | 21 (6d6) Bludgeoning plus 36 (8d8) Piercing |
-| 17–20 | 120 feet | 42 (12d6) Bludgeoning plus 57 (13d8) Piercing |
+{{text dnd-2024:trap:spiked-pit}}
 
 ## Combat Encounters {#combat-encounters}
 
@@ -585,7 +383,7 @@ The following features can make a combat encounter more interesting or challengi
 
 **Mixed Monster Groups.** When different types of monsters work together, they can combine their abilities—just like characters with different classes and origins. A diverse force is more powerful.
 
-**Reasons to Move.** Use features that encourage characters and their enemies to move around, such as chandeliers, kegs of gunpowder or oil, and rolling stone traps.
+**Reasons to Move.** Use features that encourage characters and their enemies to move around, such as chandeliers, kegs of gunpowder or oil, and [rolling stone](entry:dnd-2024:trap:rolling-stone) traps.
 
 ### Combat Encounter Difficulty
 

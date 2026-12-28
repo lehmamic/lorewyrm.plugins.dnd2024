@@ -841,7 +841,7 @@ In der Tabelle „Luft- und Wasserfahrzeuge“ findest du Spielwerte für versch
 
 #### Bewegungsrate
 
-Ein Schiff, das gegen starken Wind ansegelt, hat nur seine halbe Bewegungsrate. Bei Flaute können Segelschiffe sich nicht unter Segel fortbewegen und müssen gerudert werden. Auf Seen und Flüssen werden Kiel- und Ruderboote verwendet. Wenn du stromabwärts fährst, fügst du der Bewegungsrate des Fahrzeugs die Strömungsgeschwindigkeit (üblicherweise 4,8 Kilometer pro Stunde) hinzu. Mit Kiel- und Ruderbooten kannst du nicht gegen starke Strömungen anrudern, aber sie können von Zugtieren am Ufer stromaufwärts gezogen werden. Ein Ruderboot kann getragen werden und wiegt 50 Kilogramm.
+Ein Schiff, das gegen [starken Wind](entry:dnd-2024:environmental-effect:strong-wind) ansegelt, hat nur seine halbe Bewegungsrate. Bei Flaute können Segelschiffe sich nicht unter Segel fortbewegen und müssen gerudert werden. Auf Seen und Flüssen werden Kiel- und Ruderboote verwendet. Wenn du stromabwärts fährst, fügst du der Bewegungsrate des Fahrzeugs die Strömungsgeschwindigkeit (üblicherweise 4,8 Kilometer pro Stunde) hinzu. Mit Kiel- und Ruderbooten kannst du nicht gegen starke Strömungen anrudern, aber sie können von Zugtieren am Ufer stromaufwärts gezogen werden. Ein Ruderboot kann getragen werden und wiegt 50 Kilogramm.
 
 #### Besatzung
 

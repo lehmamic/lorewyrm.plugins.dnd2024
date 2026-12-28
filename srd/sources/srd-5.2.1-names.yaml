@@ -1555,9 +1555,12 @@ items:
 - Burglar’s Pack
 - Caltrops
 - Candle
+- Carriage
+- Cart
 - Case, Crossbow Bolt
 - Case, Map or Scroll
 - Chain
+- Chariot
 - Chest
 - Climber’s Kit
 - Clothes, Fine
@@ -1571,7 +1574,9 @@ items:
 - Druidic Focus (sprig of mistletoe)
 - Dungeoneer’s Pack
 - Entertainer’s Pack
+- Exotic Saddle
 - Explorer’s Pack
+- Feed
 - Flask
 - Grappling Hook
 - Healer’s Kit
@@ -1589,6 +1594,7 @@ items:
 - Magnifying Glass
 - Manacles
 - Map
+- Military Saddle
 - Mirror
 - Needle
 - Net
@@ -1605,12 +1611,14 @@ items:
 - Quiver
 - Ram, Portable
 - Rations
+- Riding Saddle
 - Robe
 - Rope
 - Sack
 - Scholar’s Pack
 - Shovel
 - Signal Whistle
+- Sled
 - Spellbook
 - Spikes, Iron
 - Spyglass
@@ -1619,6 +1627,7 @@ items:
 - Tinderbox
 - Torch
 - Vial
+- Wagon
 - Waterskin
 languages:
 - Abyssal
@@ -1640,3 +1649,51 @@ languages:
 - Sylvan
 - Thieves’ Cant
 - Undercommon
+poisons:
+- Assassin’s Blood
+- Burnt Othur Fumes
+- Crawler Mucus
+- Essence of Ether
+- Malice
+- Midnight Tears
+- Oil of Taggit
+- Pale Tincture
+- Purple Worm Poison
+- Serpent Venom
+- Spider’s Sting
+- Torpor
+- Truth Serum
+- Wyvern Poison
+traps:
+- Collapsing Roof
+- Falling Net
+- Fire-Casting Statue
+- Hidden Pit
+- Poisoned Darts
+- Poisoned Needle
+- Rolling Stone
+- Spiked Pit
+contagions:
+- Cackle Fever
+- Sewer Plague
+- Sight Rot
+curses:
+- Demonic Possession
+environmentalEffects:
+- Deep Water
+- Extreme Cold
+- Extreme Heat
+- Frigid Water
+- Heavy Precipitation
+- High Altitude
+- Slippery Ice
+- Strong Wind
+- Thin Ice
+vehicles:
+- Airship
+- Galley
+- Keelboat
+- Longship
+- Rowboat
+- Sailing Ship
+- Warship

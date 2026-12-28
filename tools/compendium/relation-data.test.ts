@@ -122,6 +122,29 @@ describe('withRelationData', () => {
     expect(derived(entry(type, { description })).description).toEqual({ en: 'Text with *stress*.', de: 'Text.' });
   });
 
+  it('removes the name of a curse at the head of its text', () => {
+    const description = { en: '***Glass Eyes.*** It ***blurs.***', de: '***Glasaugen:*** Es verschwimmt.' };
+
+    expect(derived(entry('curse', { description })).description).toEqual({
+      en: 'It ***blurs.***',
+      de: 'Es verschwimmt.',
+    });
+  });
+
+  it('names the severities and the levels of the threats of a trap, each once', () => {
+    const threats = [
+      { severity: 'nuisance', minLevel: 1, maxLevel: 4 },
+      { severity: 'deadly', minLevel: 5, maxLevel: 10 },
+      { severity: 'deadly', minLevel: 11, maxLevel: 16 },
+    ];
+
+    expect(derived(entry('trap', { data: { threats } })).data).toEqual({
+      threats,
+      severity: ['nuisance', 'deadly'],
+      levels: ['1-4', '5-10', '11-16'],
+    });
+  });
+
   it('keeps a line in italics of another type', () => {
     const description = { en: '*Glass Motto*\n\nText.' };
 

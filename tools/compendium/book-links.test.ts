@@ -20,6 +20,8 @@ const entries = [
   entry('weapon', 'stick', 'Stick', 'Stock'),
   entry('item', 'sack-of-pegs', 'Sack of Pegs', 'Sack mit Pflöcken'),
   entry('item', 'pan-and-lid', 'Pan and Lid', 'Topf und Deckel'),
+  entry('vehicle', 'raft', 'Raft', 'Floß'),
+  entry('environmental-effect', 'soft-mud', 'Soft Mud', 'Weicher Schlamm'),
   entry('rule', 'dizzy', 'Dizzy', 'Schwindlig', ['condition']),
   entry('rule', 'soggy', 'Soggy', 'Durchnässt', ['condition']),
   entry('rule', 'wading', 'Wading', 'Waten'),
@@ -250,6 +252,12 @@ describe('other name columns', () => {
     );
   });
 
+  it('links the ships of a table without weights', () => {
+    expect(linked('en', '| Ship | Speed |\n|---|---|\n| Raft | Raft |')).toBe(
+      '| Ship | Speed |\n|---|---|\n| [Raft](entry:test:vehicle:raft) | Raft |',
+    );
+  });
+
   it('leaves the italic caption of a category row', () => {
     const table = '| Armor | Weight |\n|---|---|\n| *Ward (to don)* | |';
     expect(linked('en', table)).toBe(table);
@@ -321,6 +329,7 @@ describe('see references', () => {
       '*See also* “The Basics” (“[Wading About](section:basics/wading-about)”).',
     ],
     ['en', 'See “Tricks” for more.', 'See “[Tricks](section:tricks/trick-list)” for more.'],
+    ['de', '(siehe „Weicher Schlamm“)', '(siehe „[Weicher Schlamm](entry:test:environmental-effect:soft-mud)“)'],
     ['en', '(see “Muddy Ground” later)', '(see “[Muddy Ground](section:basics/wading-about)” later)'],
     [
       'en',
