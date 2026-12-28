@@ -4260,7 +4260,26 @@
         }
       ]
     },
+    "language": {
+      "sort": ["tableOrder"],
+      "groups": [
+        { "id": "standard", "label": { "en": "Standard Languages", "de": "Standardsprachen" }, "tags": ["standard"] },
+        { "id": "rare", "label": { "en": "Rare Languages", "de": "Seltene Sprachen" }, "tags": ["rare"] }
+      ]
+    },
     "spell": {
+      "groups": [
+        { "id": "cantrip", "label": { "en": "Cantrips", "de": "Zaubertricks" }, "tags": ["cantrip"] },
+        { "id": "level-1", "label": { "en": "Level 1", "de": "1. Grad" }, "tags": ["level-1"] },
+        { "id": "level-2", "label": { "en": "Level 2", "de": "2. Grad" }, "tags": ["level-2"] },
+        { "id": "level-3", "label": { "en": "Level 3", "de": "3. Grad" }, "tags": ["level-3"] },
+        { "id": "level-4", "label": { "en": "Level 4", "de": "4. Grad" }, "tags": ["level-4"] },
+        { "id": "level-5", "label": { "en": "Level 5", "de": "5. Grad" }, "tags": ["level-5"] },
+        { "id": "level-6", "label": { "en": "Level 6", "de": "6. Grad" }, "tags": ["level-6"] },
+        { "id": "level-7", "label": { "en": "Level 7", "de": "7. Grad" }, "tags": ["level-7"] },
+        { "id": "level-8", "label": { "en": "Level 8", "de": "8. Grad" }, "tags": ["level-8"] },
+        { "id": "level-9", "label": { "en": "Level 9", "de": "9. Grad" }, "tags": ["level-9"] }
+      ],
       "facts": [
         { "id": "level", "label": { "en": "Level", "de": "Grad" }, "path": "level", "listOnly": true },
         { "id": "castingTime", "label": { "en": "Casting time", "de": "Zeitaufwand" }, "path": "castingTime" },
@@ -4402,10 +4421,11 @@
           "path": "stealthDisadvantage"
         }
       ],
+      "sort": ["baseArmorClass", "cost.amount"],
       "groups": [
-        { "id": "light", "label": { "en": "Light armor", "de": "Leichte Rüstung" }, "tags": ["light"] },
-        { "id": "medium", "label": { "en": "Medium armor", "de": "Mittelschwere Rüstung" }, "tags": ["medium"] },
-        { "id": "heavy", "label": { "en": "Heavy armor", "de": "Schwere Rüstung" }, "tags": ["heavy"] },
+        { "id": "light", "label": { "en": "Light Armor", "de": "Leichte Rüstung" }, "tags": ["light"] },
+        { "id": "medium", "label": { "en": "Medium Armor", "de": "Mittelschwere Rüstung" }, "tags": ["medium"] },
+        { "id": "heavy", "label": { "en": "Heavy Armor", "de": "Schwere Rüstung" }, "tags": ["heavy"] },
         { "id": "shield", "label": { "en": "Shield", "de": "Schild" }, "tags": ["shield"] }
       ]
     },
@@ -4504,8 +4524,10 @@
         }
       ],
       "groups": [
-        { "id": "simple", "label": { "en": "Simple weapon", "de": "Einfache Waffe" }, "tags": ["simple"] },
-        { "id": "martial", "label": { "en": "Martial weapon", "de": "Kriegswaffe" }, "tags": ["martial"] }
+        { "id": "simple-melee", "label": { "en": "Simple Melee Weapons", "de": "Einfache Nahkampfwaffen" }, "tags": ["simple", "melee"] },
+        { "id": "simple-ranged", "label": { "en": "Simple Ranged Weapons", "de": "Einfache Fernkampfwaffen" }, "tags": ["simple", "ranged"] },
+        { "id": "martial-melee", "label": { "en": "Martial Melee Weapons", "de": "Nahkampf-Kriegswaffen" }, "tags": ["martial", "melee"] },
+        { "id": "martial-ranged", "label": { "en": "Martial Ranged Weapons", "de": "Fernkampf-Kriegswaffen" }, "tags": ["martial", "ranged"] }
       ],
       "relations": [
         {
@@ -4546,8 +4568,8 @@
         { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" }
       ],
       "groups": [
-        { "id": "ammunition", "label": { "en": "Ammunition", "de": "Munition" }, "tags": ["ammunition"] },
-        { "id": "gear", "label": { "en": "Adventuring gear", "de": "Abenteuerausrüstung" }, "tags": ["gear"] }
+        { "id": "gear", "label": { "en": "Adventuring Gear", "de": "Abenteurerausrüstung" }, "tags": ["gear"] },
+        { "id": "ammunition", "label": { "en": "Ammunition", "de": "Geschosse" }, "tags": ["ammunition"] }
       ],
       "relations": [
         {
@@ -4579,18 +4601,10 @@
         { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" }
       ],
       "groups": [
-        {
-          "id": "artisan-tools",
-          "label": { "en": "Artisan's tools", "de": "Handwerkszeug" },
-          "tags": ["artisan-tools"]
-        },
-        {
-          "id": "musical-instrument",
-          "label": { "en": "Musical instrument", "de": "Musikinstrument" },
-          "tags": ["musical-instrument"]
-        },
-        { "id": "gaming-set", "label": { "en": "Gaming set", "de": "Spielset" }, "tags": ["gaming-set"] },
-        { "id": "other-tools", "label": { "en": "Other tool", "de": "Anderes Werkzeug" }, "tags": ["other-tools"] }
+        { "id": "artisan-tools", "label": { "en": "Artisan's Tools", "de": "Handwerkszeug" }, "tags": ["artisan-tools"] },
+        { "id": "other-tools", "label": { "en": "Other Tools", "de": "Anderes Werkzeug" }, "tags": ["other-tools"] },
+        { "id": "gaming-set", "label": { "en": "Gaming Set", "de": "Spielset" }, "tags": ["gaming-set"] },
+        { "id": "musical-instrument", "label": { "en": "Musical Instrument", "de": "Musikinstrument" }, "tags": ["musical-instrument"] }
       ],
       "relations": [
         {
@@ -4797,6 +4811,12 @@
       ]
     },
     "feat": {
+      "groups": [
+        { "id": "origin", "label": { "en": "Origin Feats", "de": "Herkunftstalente" }, "tags": ["origin"] },
+        { "id": "general", "label": { "en": "General Feats", "de": "Allgemeine Talente" }, "tags": ["general"] },
+        { "id": "fighting-style", "label": { "en": "Fighting Style Feats", "de": "Kampfstil-Talente" }, "tags": ["fighting-style"] },
+        { "id": "epic-boon", "label": { "en": "Epic Boon Feats", "de": "Epische-Gabe-Talente" }, "tags": ["epic-boon"] }
+      ],
       "relations": [
         {
           "facet": "category"
