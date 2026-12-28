@@ -43,6 +43,14 @@
   pattern: 'dnd-2024:rule:weapon-property-.+'
   lang: de
   reason: The names of the entries start with Waffeneigenschaft, the headings of the PDF do not. The book check compares their texts.
+- check: name
+  pattern: 'dnd-2024:item:(arcane-focus-(rod|wand)|druidic-focus-yew-wand|holy-symbol-(amulet|emblem|reliquary))'
+  lang: en
+  reason: The PDFs name this form only as a row of the table of its item, no starting equipment has it.
+- check: name
+  pattern: 'dnd-2024:item:(arcane-focus-(rod|wand)|druidic-focus-yew-wand|holy-symbol-(amulet|emblem|reliquary))'
+  lang: de
+  reason: The PDFs name this form only as a row of the table of its item, no starting equipment has it.
 - check: list
   name: items/Ammunition
   reason: A heading above the kinds of ammunition, which have their own entries.
@@ -90,7 +98,7 @@
   pattern: 'dnd-2024:(skill|language|proficiency):.+'
   reason: The SRD has only a row of a table or a list and the general rules.
 - check: own
-  pattern: 'dnd-2024:item:((arcane|druidic)-focus|book)-.+'
+  pattern: 'dnd-2024:item:((arcane|druidic)-focus|holy-symbol|book)-.+'
   reason: A form of an item. The SRD describes only the item.
 - check: own
   pattern: 'dnd-2024:item:(arrow|bolt|bullet|needle)'

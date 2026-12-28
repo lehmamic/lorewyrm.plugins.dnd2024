@@ -165,18 +165,13 @@ function describeSpecies(entry: Entry, { host, texts }: Describer): OptionDescri
 }
 
 function describeSpell(entry: Entry, { host, texts }: Describer): OptionDescription {
-  const { level, school, concentration, ritual } = (entry.data ?? {}) as SpellData;
+  const { school, concentration, ritual } = (entry.data ?? {}) as SpellData;
   const subtitle = [
     school ? host.localize(schools[school]) || school : undefined,
     concentration ? texts.concentration : undefined,
     ritual ? texts.ritual : undefined,
   ].filter(Boolean);
-  return {
-    ...(subtitle.length > 0 ? { subtitle: subtitle.join(' · ') } : {}),
-    ...(level === undefined
-      ? {}
-      : { group: { order: level, label: level === 0 ? texts.cantrips : texts.spellLevel(level) } }),
-  };
+  return subtitle.length > 0 ? { subtitle: subtitle.join(' · ') } : {};
 }
 
 function describeByAbility(entry: Entry, describer: Describer): OptionDescription {
@@ -197,17 +192,9 @@ function describeFeat(entry: Entry, { host }: Describer): OptionDescription {
   return subtitle ? { subtitle: clamp(subtitle, subtitleLimit) } : {};
 }
 
-function describeLanguage(entry: Entry, { host, texts }: Describer): OptionDescription {
+function describeLanguage(entry: Entry, { host }: Describer): OptionDescription {
   const { spokenBy } = (entry.data ?? {}) as { spokenBy?: LocalizedText };
-  const groups = [
-    { tag: 'standard', label: texts.standardLanguages },
-    { tag: 'rare', label: texts.rareLanguages },
-  ];
-  const order = groups.findIndex(({ tag }) => entry.tags?.includes(tag));
-  return {
-    ...(spokenBy ? { subtitle: clamp(host.localize(spokenBy), subtitleLimit) } : {}),
-    ...(order < 0 ? {} : { group: { order, label: groups[order]!.label } }),
-  };
+  return spokenBy ? { subtitle: clamp(host.localize(spokenBy), subtitleLimit) } : {};
 }
 
 function describeWeapon(entry: Entry, { host }: Describer): OptionDescription {

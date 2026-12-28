@@ -262,13 +262,13 @@ describe('the choice of Skilled at a Human', () => {
       ],
     ],
     [
-      'Tools: Musical Instruments',
-      ['bagpipes', 'drum', 'dulcimer', 'flute', 'horn', 'lute', 'lyre', 'pan-flute', 'shawm', 'viol'],
+      'Tools: Other',
+      ['disguise-kit', 'forgery-kit', 'herbalism-kit', 'navigators-tools', 'poisoners-kit', 'thieves-tools'],
     ],
     ['Tools: Gaming Sets', ['dice', 'dragonchess', 'playing-cards', 'three-dragon-ante']],
     [
-      'Tools: Other',
-      ['disguise-kit', 'forgery-kit', 'herbalism-kit', 'navigators-tools', 'poisoners-kit', 'thieves-tools'],
+      'Tools: Musical Instruments',
+      ['bagpipes', 'drum', 'dulcimer', 'flute', 'horn', 'lute', 'lyre', 'pan-flute', 'shawm', 'viol'],
     ],
   ];
 
@@ -290,9 +290,9 @@ describe('the choice of Skilled at a Human', () => {
       'Fertigkeiten: Weisheit',
       'Fertigkeiten: Charisma',
       'Werkzeuge: Handwerkszeug',
-      'Werkzeuge: Musikinstrumente',
-      'Werkzeuge: Spiele',
       'Werkzeuge: Andere',
+      'Werkzeuge: Spiele',
+      'Werkzeuge: Musikinstrumente',
     ]);
   });
 

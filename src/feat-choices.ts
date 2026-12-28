@@ -10,6 +10,7 @@ import {
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
+import { entryViews } from '../pack.json';
 import skillTable from '../srd/entries/skill.json';
 import toolTable from '../srd/entries/tool.json';
 import type { ActiveCharacter, ActiveEntry } from './character';
@@ -29,7 +30,7 @@ type FeatChoice = { found: ActiveEntry; open: OpenChoice };
 
 const stateLimit = 2000;
 const categoryLine = /^\*[^*\n]+\*$/;
-const toolGroups = ['artisan-tools', 'musical-instrument', 'gaming-set', 'other-tools'] as const;
+const toolGroups = entryViews.tool.groups.map(({ id }) => id as keyof typeof en.tools);
 const toolGroupOrder = abilityKeys.length;
 const listedIds = [...skillTable, ...toolTable].map(({ id }) => id);
 
@@ -327,7 +328,7 @@ function stateOf(
 ): ChoiceState {
   const { key, choice } = offer;
   const offered = offeredTypes(feat, active);
-  const hasGroups = offered.includes('skill') || offered.includes('tool');
+  const hasGroups = offered.includes('skill');
   const grouped = choice.type === 'pick' && hasGroups ? groups(key, choice, active, host) : {};
   const isProficiency = choice.type === 'pick' && choice.grantAs === 'proficiency';
   return {

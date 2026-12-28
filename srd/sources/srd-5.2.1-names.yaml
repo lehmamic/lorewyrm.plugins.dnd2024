@@ -1535,6 +1535,8 @@ items:
 - Arcane Focus (crystal)
 - Arcane Focus (orb)
 - Arcane Focus (Quarterstaff)
+- Arcane Focus (rod)
+- Arcane Focus (wand)
 - Arrow
 - Backpack
 - Ball Bearings
@@ -1572,6 +1574,7 @@ items:
 - Druidic Focus
 - Druidic Focus (Quarterstaff)
 - Druidic Focus (sprig of mistletoe)
+- Druidic Focus (yew wand)
 - Dungeoneer’s Pack
 - Entertainer’s Pack
 - Exotic Saddle
@@ -1581,6 +1584,9 @@ items:
 - Grappling Hook
 - Healer’s Kit
 - Holy Symbol
+- Holy Symbol (amulet)
+- Holy Symbol (emblem)
+- Holy Symbol (reliquary)
 - Holy Water
 - Hunting Trap
 - Ink
@@ -1619,6 +1625,8 @@ items:
 - Shovel
 - Signal Whistle
 - Sled
+- Spell Scroll (Cantrip)
+- Spell Scroll (Level 1)
 - Spellbook
 - Spikes, Iron
 - Spyglass
