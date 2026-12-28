@@ -169,7 +169,9 @@ Some stat blocks leave a decision to the game master, such as a skill or a langu
 }
 ```
 
-- Every item has an `id` of its own. `size` is taken.
+- Every item has an `id` of its own. `size` is taken. A monster has at most one item of the kind `languages`.
+- For two skills, write two items of the kind `skill`. The second one does not offer what the first one took.
+- Write a phrase only once per monster. A later item also finds its phrase in what an earlier pick wrote.
 - `replaces` names the phrases of the description that leave the choice open, and what stands there after the pick. `{option}` is the name of the picked skill or option. Each phrase has to stand in the description word for word, in every language of the pack, otherwise the text stays open. Nothing reports a missing phrase in a content pack. A line break or a no-break space in the description matches a space, and every occurrence is replaced.
 - The language of the result is the one of the phrase that was found, so a pack with only English texts stays English for a German reader.
 - For `languages`, the description needs the wording of the table.

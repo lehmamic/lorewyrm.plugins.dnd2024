@@ -121,6 +121,33 @@ describe('statblockChoices', () => {
     expect(ids).not.toContain('stealth');
   });
 
+  it('offers a skill to a second choice only while the first one has not taken it', async () => {
+    const replaces = [{ text: both('one more', 'noch eine'), with: both('{option}', '{option}') }];
+    const second = { ...craft, id: 'second-craft', replaces };
+    const request = invented('**Senses** Passive Perception 10', { cr: 0, choices: [craft, second] });
+    const picked = { ...request, choices: { craft: { options: ['perception'] } } };
+
+    expect(optionIds(request, 'second-craft')).toContain('perception');
+    expect(optionIds(picked, 'second-craft')).not.toContain('perception');
+    expect(optionIds(picked, 'craft')).toContain('perception');
+    expect(await read(request, { craft: ['perception'], 'second-craft': ['perception'] })).toMatchObject({
+      skills: [{ id: 'perception', bonus: 2 }],
+      senses: 'Passive Perception 12',
+    });
+    expect(await read(request, { craft: ['perception'], 'second-craft': ['arcana'] })).toMatchObject({
+      skills: [
+        { id: 'arcana', bonus: 2 },
+        { id: 'perception', bonus: 2 },
+      ],
+    });
+  });
+
+  it('asks once for languages', () => {
+    const choices = [languages(1), { ...languages(2), id: 'more-languages' }];
+
+    expect(choicesOf(invented('', { choices })).map(({ id }) => id)).toEqual(['languages']);
+  });
+
   it('never asks for more languages than are left', () => {
     const known = packEntries
       .filter(({ type, id }) => type === 'language' && !/:(?:orc|elvish)$/.test(id))
@@ -331,7 +358,9 @@ describe('readStatblock with picks', () => {
       'Understands Common and Draconic plus one other language but can’t speak',
       'Understands Common, Draconic, and Elvish but can’t speak',
     ],
+    ['Common, Draconic, plus one other language', 'Common, Draconic, Elvish'],
     ['Glassish plus one other language', 'Glassish, Elvish'],
+    ['Glassish, plus one other language', 'Glassish, Elvish'],
     [
       'Versteht Drakonisch, Gemeinsprache und eine weitere Sprache, schweigt',
       'Versteht Drakonisch, Gemeinsprache und Elfisch, schweigt',

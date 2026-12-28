@@ -1257,7 +1257,11 @@
         "choices": {
           "description": "What the game master decides about the stat block, in the order the app shows it. The sizes to choose from stand in `size`, so no choice has the id size.",
           "type": "array",
-          "items": { "$ref": "#/$defs/MonsterChoice" }
+          "maxItems": 49,
+          "items": { "$ref": "#/$defs/MonsterChoice" },
+          "contains": { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "languages" } } },
+          "minContains": 0,
+          "maxContains": 1
         },
         "cr": {
           "type": ["number", "string"],

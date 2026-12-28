@@ -156,6 +156,14 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     monsterChoice({ id: 'languages', kind: 'languages', count: 6 }),
     '/data/choices/0/count',
   ],
+  [
+    'two choices of other languages',
+    entry('monster', {
+      cr: 1,
+      choices: ['a', 'b'].map((id) => ({ id, kind: 'languages', count: 1 })),
+    }),
+    '/data/choices',
+  ],
   ['a misspelled field of a monster choice', monsterChoice({ ...glassCraft, advantages: true }), '/data/choices/0'],
   ['an advantage that is a text', monsterChoice({ ...glassCraft, advantage: 'yes' }), '/data/choices/0/advantage'],
   ['options of a skill choice', monsterChoice({ ...glassCraft, options: glassColor.options }), '/data/choices/0'],

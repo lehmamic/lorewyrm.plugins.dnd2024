@@ -151,8 +151,10 @@ function readChoice(value: unknown): MonsterChoice[] {
 }
 
 function readChoices({ data = {} }: StatblockReadRequest): MonsterChoice[] {
-  const choices: unknown[] = Array.isArray(data.choices) ? data.choices : [];
-  return uniqueById([...readSizes(data.size), ...choices.flatMap(readChoice)]);
+  const items: unknown[] = Array.isArray(data.choices) ? data.choices : [];
+  const choices = uniqueById([...readSizes(data.size), ...items.flatMap(readChoice)]);
+  const languages = choices.find(({ kind }) => kind === 'languages');
+  return choices.filter((choice) => choice.kind !== 'languages' || choice === languages);
 }
 
 function wordsPattern(words: string): string {
@@ -187,15 +189,24 @@ function namedLanguages(names: readonly string[], languages: unknown): Set<strin
   return named;
 }
 
+function skillsPickedBefore(id: string, request: StatblockReadRequest): string[] {
+  const choices = readChoices(request);
+  const index = choices.findIndex((choice) => choice.id === id);
+  return choices
+    .slice(0, index)
+    .flatMap((choice) => (choice.kind === 'skill' ? (request.choices?.[choice.id]?.options ?? []) : []));
+}
+
 function entryOption(id: string, { name, summary }: Entry): StatblockChoiceOption {
   return { id, label: name, ...(summary ? { description: summary } : {}) };
 }
 
 function optionsOf(
   choice: MonsterChoice,
-  { data = {} }: StatblockReadRequest,
+  request: StatblockReadRequest,
   host: HostApiV1,
 ): readonly StatblockChoiceOption[] {
+  const { data = {} } = request;
   switch (choice.kind) {
     case 'size':
       return choice.sizes.map((id) => ({ id, label: inBoth(({ sizes }) => sizes[id]) }));
@@ -211,8 +222,9 @@ function optionsOf(
     }
     case 'skill': {
       const bonuses = isObject(data.skills) ? data.skills : {};
+      const picked = skillsPickedBefore(choice.id, request);
       return Object.keys(skills).flatMap((id) => {
-        const entry = isWhole(bonuses[id]) ? null : host.entries.get<Entry>(skillId(id));
+        const entry = isWhole(bonuses[id]) || picked.includes(id) ? null : host.entries.get<Entry>(skillId(id));
         return entry ? [entryOption(id, entry)] : [];
       });
     }
@@ -284,7 +296,7 @@ function withLanguages(
     const names = longestFirst(entries.map(({ name }) => nameIn(name)))
       .map(wordsPattern)
       .join('|');
-    const pattern = `((?:(?:${names})(?:${separator}))*(?:${names}|\\S+?))\\s+${wordsPattern(phraseOf(count))}\\b`;
+    const pattern = `((?:(?:${names})(?:${separator}))*(?:${names}|\\S+?)),?\\s+${wordsPattern(phraseOf(count))}\\b`;
     return (text: string) =>
       text.replace(new RegExp(pattern, 'g'), (match: string, known: string, offset: number) => {
         const languages = [...known.split(new RegExp(separator)), ...picked.map(({ label }) => nameIn(label))];
