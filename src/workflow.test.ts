@@ -90,7 +90,7 @@ describe('the states of species options', () => {
   it('says in the species step that a picked skill gives proficiency', () => {
     const { states } = options(request('species', species('human')), testHost());
 
-    expect(states!['dnd-2024:species:human#skillful']).toEqual({
+    expect(states!['dnd-2024:species:human#skillful']).toMatchObject({
       description: 'You gain proficiency in what you pick.',
     });
     expect(Object.keys(states!)).toContain(languages);
@@ -101,7 +101,9 @@ describe('the states of species options', () => {
 
     const { states } = options({ workflow: 'level-up', step: 'features', character }, testHost());
 
-    expect(Object.keys(states!)).toEqual(['dnd-2024:species:dragonborn#draconic-ancestry']);
+    expect(Object.keys(states!).filter((key) => key.startsWith('dnd-2024:species:'))).toEqual([
+      'dnd-2024:species:dragonborn#draconic-ancestry',
+    ]);
   });
 });
 

@@ -9,7 +9,7 @@ import {
 
 import type { ActiveCharacter, ClassData } from './character';
 import { isHidden } from './choices';
-import { withFeatChoices } from './feat-choices';
+import { withFeatChoices, withProficiencies } from './feat-choices';
 import {
   averageHitPoints,
   hitPointMethodId,
@@ -20,7 +20,7 @@ import {
 } from './hit-points';
 import { isItem } from './inventory';
 import { withoutLeftovers } from './kept-choices';
-import { teachesSpells, withKnownSpells } from './known-spells';
+import { teachesSpells, withCastingAbility, withKnownSpells } from './known-spells';
 import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
 import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
@@ -70,10 +70,29 @@ export function hitPointChoices(active: ActiveCharacter): StepChoice[] {
     label: { en: 'Hit Points', de: 'Trefferpunkte' },
     count: 1,
     options: [
-      { id: 'average', label: { en: `Average (${average})`, de: `Durchschnitt (${average})` } },
+      {
+        id: 'average',
+        label: { en: `Average (${average})`, de: `Durchschnitt (${average})` },
+        summary: {
+          en: `Take the fixed value ${average} and add your Constitution modifier.`,
+          de: `Nimm den fixen Wert ${average} und addiere deinen Konstitutionsmodifikator.`,
+        },
+        description: {
+          en: 'Instead of rolling, you can use the fixed value shown in the Fixed Hit Points by Class table. Add your Constitution modifier to it, and add the total (minimum of 1) to your Hit Point maximum.',
+          de: 'Anstatt zu würfeln, kannst du auch den fixen Wert verwenden, den du in der Tabelle „Fixe Trefferpunkte nach Klassen“ findest. Füge ihm deinen Konstitutionsmodifikator hinzu und addiere die Summe (mindestens 1) zu deinem Trefferpunktemaximum.',
+        },
+      },
       {
         id: rollMethod,
         label: { en: `Roll (1d${hitDie})`, de: `Würfeln (1W${hitDie})` },
+        summary: {
+          en: `Roll 1d${hitDie} and add your Constitution modifier.`,
+          de: `Würfle 1W${hitDie} und addiere deinen Konstitutionsmodifikator.`,
+        },
+        description: {
+          en: 'Roll your Hit Die, add your Constitution modifier to the roll, and add the total (minimum of 1) to your Hit Point maximum.',
+          de: 'Würfle mit deinem Trefferwürfel, füge dem Ergebnis deinen Konstitutionsmodifikator hinzu und addiere die Summe (mindestens 1) zu deinem Trefferpunktemaximum.',
+        },
         grants: [{ type: 'choice', choice: roll }],
       },
     ],
@@ -141,7 +160,9 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
     ...(isSwapping ? withListPicks(known, active, offers, host) : known),
     ...(onlyEarlier ? withKnownSpells({}, active, [], host) : {}),
   };
-  const withFeats = withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
+  const spoken = withLanguages(listed, newLanguages(active, step, request, host));
+  const withFeats = withFeatChoices(withProficiencies(spoken, active, offers, host), active, offers, host);
   const locked = withLocks(withFeats, active, offers, host, kept);
-  return withSwaps(withInitialSuggestions(locked, active, offers), active, offers, host);
+  const cast = withCastingAbility(locked, active, offers, host);
+  return withSwaps(withInitialSuggestions(cast, active, offers), active, offers, host);
 }

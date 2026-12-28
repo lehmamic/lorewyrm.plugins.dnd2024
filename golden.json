@@ -7678,7 +7678,10 @@
             "id": "skills",
             "type": "pick",
             "count": 2,
-            "label": { "en": "Skills", "de": "Fertigkeiten" },
+            "label": {
+              "en": "Skills",
+              "de": "Fertigkeiten"
+            },
             "from": {
               "types": ["skill"],
               "ids": [
@@ -7700,7 +7703,10 @@
             "id": "weapon-mastery-1",
             "type": "pick",
             "count": 3,
-            "label": { "en": "Weapon Mastery", "de": "Waffenbeherrschung" },
+            "label": {
+              "en": "Weapon Mastery",
+              "de": "Waffenbeherrschung"
+            },
             "from": { "types": ["weapon"] },
             "grantAs": "mastery",
             "feature": "dnd-2024:feature:fighter-weapon-mastery",
@@ -7714,12 +7720,44 @@
             "id": "fighting-style",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Fighting Style", "de": "Kampfstil" },
-            "from": { "types": ["feat"], "tags": ["fighting-style"], "exceptIds": ["dnd-2024:feat:savage-attacker"] },
+            "label": {
+              "en": "Fighting Style",
+              "de": "Kampfstil"
+            },
+            "from": {
+              "types": ["feat"],
+              "tags": ["fighting-style"],
+              "exceptIds": ["dnd-2024:feat:savage-attacker"]
+            },
             "changes": [{ "at": "level-up", "count": 1 }]
           }
         }
-      ]
+      ],
+      "states": {
+        "dnd-2024:class:fighter#skills": {
+          "options": {
+            "dnd-2024:skill:acrobatics": { "group": { "order": 1, "label": "Skills: Dexterity" } },
+            "dnd-2024:skill:animal-handling": { "group": { "order": 4, "label": "Skills: Wisdom" } },
+            "dnd-2024:skill:history": { "group": { "order": 3, "label": "Skills: Intelligence" } },
+            "dnd-2024:skill:insight": { "group": { "order": 4, "label": "Skills: Wisdom" } },
+            "dnd-2024:skill:persuasion": { "group": { "order": 5, "label": "Skills: Charisma" } },
+            "dnd-2024:skill:perception": { "group": { "order": 4, "label": "Skills: Wisdom" } },
+            "dnd-2024:skill:survival": { "group": { "order": 4, "label": "Skills: Wisdom" } }
+          },
+          "owned": [
+            {
+              "id": "dnd-2024:skill:athletics",
+              "label": "Athletics",
+              "origin": "Background Soldier"
+            },
+            {
+              "id": "dnd-2024:skill:intimidation",
+              "label": "Intimidation",
+              "origin": "Background Soldier"
+            }
+          ]
+        }
+      }
     }
   },
   {
@@ -7745,7 +7783,10 @@
             "id": "skills",
             "type": "pick",
             "count": 2,
-            "label": { "en": "Skills", "de": "Fertigkeiten" },
+            "label": {
+              "en": "Skills",
+              "de": "Fertigkeiten"
+            },
             "from": {
               "types": ["skill"],
               "ids": [
@@ -7767,7 +7808,10 @@
             "id": "weapon-mastery-1",
             "type": "pick",
             "count": 3,
-            "label": { "en": "Weapon Mastery", "de": "Waffenbeherrschung" },
+            "label": {
+              "en": "Weapon Mastery",
+              "de": "Waffenbeherrschung"
+            },
             "from": { "types": ["weapon"] },
             "grantAs": "mastery",
             "feature": "dnd-2024:feature:fighter-weapon-mastery",
@@ -7781,12 +7825,44 @@
             "id": "fighting-style",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Fighting Style", "de": "Kampfstil" },
-            "from": { "types": ["feat"], "tags": ["fighting-style"], "exceptIds": ["dnd-2024:feat:savage-attacker"] },
+            "label": {
+              "en": "Fighting Style",
+              "de": "Kampfstil"
+            },
+            "from": {
+              "types": ["feat"],
+              "tags": ["fighting-style"],
+              "exceptIds": ["dnd-2024:feat:savage-attacker"]
+            },
             "changes": [{ "at": "level-up", "count": 1 }]
           }
         }
-      ]
+      ],
+      "states": {
+        "dnd-2024:class:fighter#skills": {
+          "options": {
+            "dnd-2024:skill:acrobatics": { "group": { "order": 1, "label": "Skills: Dexterity" } },
+            "dnd-2024:skill:animal-handling": { "group": { "order": 4, "label": "Skills: Wisdom" } },
+            "dnd-2024:skill:history": { "group": { "order": 3, "label": "Skills: Intelligence" } },
+            "dnd-2024:skill:insight": { "group": { "order": 4, "label": "Skills: Wisdom" } },
+            "dnd-2024:skill:persuasion": { "group": { "order": 5, "label": "Skills: Charisma" } },
+            "dnd-2024:skill:perception": { "group": { "order": 4, "label": "Skills: Wisdom" } },
+            "dnd-2024:skill:survival": { "group": { "order": 4, "label": "Skills: Wisdom" } }
+          },
+          "owned": [
+            {
+              "id": "dnd-2024:skill:athletics",
+              "label": "Athletics",
+              "origin": "Background Soldier"
+            },
+            {
+              "id": "dnd-2024:skill:intimidation",
+              "label": "Intimidation",
+              "origin": "Background Soldier"
+            }
+          ]
+        }
+      }
     }
   },
   {
@@ -10126,19 +10202,36 @@
           "choice": {
             "id": "ability-method",
             "type": "pick",
-            "label": { "en": "Method", "de": "Methode" },
+            "label": {
+              "en": "Method",
+              "de": "Methode"
+            },
             "count": 1,
             "options": [
               {
                 "id": "standard-array",
-                "label": { "en": "Standard array", "de": "Standardwerte" },
+                "label": {
+                  "en": "Standard array",
+                  "de": "Standardwerte"
+                },
+                "summary": {
+                  "en": "Assign the scores 15, 14, 13, 12, 10, and 8.",
+                  "de": "Verteile die Werte 15, 14, 13, 12, 10 und 8."
+                },
+                "description": {
+                  "en": "Use the following six scores for your abilities: 15, 14, 13, 12, 10, 8.",
+                  "de": "Verwende die folgenden sechs Werte für deine Attribute: 15, 14, 13, 12, 10, 8."
+                },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "standard-array",
                       "type": "assign",
-                      "label": { "en": "Standard array", "de": "Standardwerte" },
+                      "label": {
+                        "en": "Standard array",
+                        "de": "Standardwerte"
+                      },
                       "targets": ["str", "dex", "con", "int", "wis", "cha"],
                       "patterns": [[15, 14, 13, 12, 10, 8]],
                       "mode": "set"
@@ -10148,23 +10241,61 @@
               },
               {
                 "id": "point-buy",
-                "label": { "en": "Point buy", "de": "Punktekauf" },
+                "label": {
+                  "en": "Point buy",
+                  "de": "Punktekauf"
+                },
+                "summary": {
+                  "en": "Spend 27 points on scores from 8 to 15.",
+                  "de": "Gib 27 Punkte für Werte von 8 bis 15 aus."
+                },
+                "description": {
+                  "en": "You have 27 points to spend on your ability scores. A higher score costs more points. For example, a score of 14 costs 7 of your 27 points.",
+                  "de": "Du hast 27 Punkte, die du für deine Attributswerte verbrauchen kannst. Ein höherer Wert kostet mehr Punkte. Beispiel: Ein Wert von 14 kostet 7 deiner 27 Punkte."
+                },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "point-buy",
                       "type": "budget",
-                      "label": { "en": "Point buy", "de": "Punktekauf" },
+                      "label": {
+                        "en": "Point buy",
+                        "de": "Punktekauf"
+                      },
                       "budget": 27,
                       "mustSpendAll": true,
                       "items": [
-                        { "target": "str", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "dex", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "con", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "int", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "wis", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "cha", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] }
+                        {
+                          "target": "str",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "dex",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "con",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "int",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "wis",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "cha",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        }
                       ]
                     }
                   }
@@ -10172,14 +10303,28 @@
               },
               {
                 "id": "roll",
-                "label": { "en": "Roll", "de": "Würfeln" },
+                "label": {
+                  "en": "Roll",
+                  "de": "Würfeln"
+                },
+                "summary": {
+                  "en": "Roll four d6s six times and add the three highest dice each time.",
+                  "de": "Würfle sechsmal mit 4W6 und addiere jeweils die drei höchsten Würfel."
+                },
+                "description": {
+                  "en": "Roll four d6s and record the total of the highest three dice. Do this five more times, so you have six numbers.",
+                  "de": "Würfle mit 4W6 und notiere die Summe der drei höchsten Ergebnisse. Wiederhole dies fünfmal, sodass du sechs Zahlen erhältst."
+                },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "rolled-scores",
                       "type": "roll",
-                      "label": { "en": "Rolled scores", "de": "Gewürfelte Werte" },
+                      "label": {
+                        "en": "Rolled scores",
+                        "de": "Gewürfelte Werte"
+                      },
                       "dice": "4d6kh3",
                       "targets": ["str", "dex", "con", "int", "wis", "cha"],
                       "arrange": "free"
@@ -10195,7 +10340,10 @@
           "choice": {
             "id": "ability-scores",
             "type": "assign",
-            "label": { "en": "Ability Scores", "de": "Attributswerte" },
+            "label": {
+              "en": "Ability Scores",
+              "de": "Attributswerte"
+            },
             "targets": ["str", "dex", "con"],
             "patterns": [[2, 1], [1, 1, 1]],
             "mode": "add"
@@ -10204,8 +10352,14 @@
       ],
       "states": {
         "dnd-2024:background:soldier#ability-scores": {
-          "suggestion": { "selection": { "assign": { "str": 2, "dex": 1 } }, "from": "dnd-2024:class:fighter" },
-          "options": { "str": { "recommended": true }, "dex": { "recommended": true } }
+          "suggestion": {
+            "selection": { "assign": { "str": 2, "dex": 1 } },
+            "from": "dnd-2024:class:fighter"
+          },
+          "options": {
+            "str": { "recommended": true },
+            "dex": { "recommended": true }
+          }
         }
       }
     }
@@ -10236,19 +10390,36 @@
           "choice": {
             "id": "ability-method",
             "type": "pick",
-            "label": { "en": "Method", "de": "Methode" },
+            "label": {
+              "en": "Method",
+              "de": "Methode"
+            },
             "count": 1,
             "options": [
               {
                 "id": "standard-array",
-                "label": { "en": "Standard array", "de": "Standardwerte" },
+                "label": {
+                  "en": "Standard array",
+                  "de": "Standardwerte"
+                },
+                "summary": {
+                  "en": "Assign the scores 15, 14, 13, 12, 10, and 8.",
+                  "de": "Verteile die Werte 15, 14, 13, 12, 10 und 8."
+                },
+                "description": {
+                  "en": "Use the following six scores for your abilities: 15, 14, 13, 12, 10, 8.",
+                  "de": "Verwende die folgenden sechs Werte für deine Attribute: 15, 14, 13, 12, 10, 8."
+                },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "standard-array",
                       "type": "assign",
-                      "label": { "en": "Standard array", "de": "Standardwerte" },
+                      "label": {
+                        "en": "Standard array",
+                        "de": "Standardwerte"
+                      },
                       "targets": ["str", "dex", "con", "int", "wis", "cha"],
                       "patterns": [[15, 14, 13, 12, 10, 8]],
                       "mode": "set"
@@ -10258,23 +10429,61 @@
               },
               {
                 "id": "point-buy",
-                "label": { "en": "Point buy", "de": "Punktekauf" },
+                "label": {
+                  "en": "Point buy",
+                  "de": "Punktekauf"
+                },
+                "summary": {
+                  "en": "Spend 27 points on scores from 8 to 15.",
+                  "de": "Gib 27 Punkte für Werte von 8 bis 15 aus."
+                },
+                "description": {
+                  "en": "You have 27 points to spend on your ability scores. A higher score costs more points. For example, a score of 14 costs 7 of your 27 points.",
+                  "de": "Du hast 27 Punkte, die du für deine Attributswerte verbrauchen kannst. Ein höherer Wert kostet mehr Punkte. Beispiel: Ein Wert von 14 kostet 7 deiner 27 Punkte."
+                },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "point-buy",
                       "type": "budget",
-                      "label": { "en": "Point buy", "de": "Punktekauf" },
+                      "label": {
+                        "en": "Point buy",
+                        "de": "Punktekauf"
+                      },
                       "budget": 27,
                       "mustSpendAll": true,
                       "items": [
-                        { "target": "str", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "dex", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "con", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "int", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "wis", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "cha", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] }
+                        {
+                          "target": "str",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "dex",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "con",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "int",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "wis",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "cha",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        }
                       ]
                     }
                   }
@@ -10282,14 +10491,28 @@
               },
               {
                 "id": "roll",
-                "label": { "en": "Roll", "de": "Würfeln" },
+                "label": {
+                  "en": "Roll",
+                  "de": "Würfeln"
+                },
+                "summary": {
+                  "en": "Roll four d6s six times and add the three highest dice each time.",
+                  "de": "Würfle sechsmal mit 4W6 und addiere jeweils die drei höchsten Würfel."
+                },
+                "description": {
+                  "en": "Roll four d6s and record the total of the highest three dice. Do this five more times, so you have six numbers.",
+                  "de": "Würfle mit 4W6 und notiere die Summe der drei höchsten Ergebnisse. Wiederhole dies fünfmal, sodass du sechs Zahlen erhältst."
+                },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "rolled-scores",
                       "type": "roll",
-                      "label": { "en": "Rolled scores", "de": "Gewürfelte Werte" },
+                      "label": {
+                        "en": "Rolled scores",
+                        "de": "Gewürfelte Werte"
+                      },
                       "dice": "4d6kh3",
                       "targets": ["str", "dex", "con", "int", "wis", "cha"],
                       "arrange": "free"
@@ -10305,16 +10528,43 @@
           "choice": {
             "id": "point-buy",
             "type": "budget",
-            "label": { "en": "Point buy", "de": "Punktekauf" },
+            "label": {
+              "en": "Point buy",
+              "de": "Punktekauf"
+            },
             "budget": 27,
             "mustSpendAll": true,
             "items": [
-              { "target": "str", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-              { "target": "dex", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-              { "target": "con", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-              { "target": "int", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-              { "target": "wis", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-              { "target": "cha", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] }
+              {
+                "target": "str",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              },
+              {
+                "target": "dex",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              },
+              {
+                "target": "con",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              },
+              {
+                "target": "int",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              },
+              {
+                "target": "wis",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              },
+              {
+                "target": "cha",
+                "min": 8,
+                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+              }
             ]
           }
         },
@@ -10323,7 +10573,10 @@
           "choice": {
             "id": "ability-scores",
             "type": "assign",
-            "label": { "en": "Ability Scores", "de": "Attributswerte" },
+            "label": {
+              "en": "Ability Scores",
+              "de": "Attributswerte"
+            },
             "targets": ["str", "dex", "con"],
             "patterns": [[2, 1], [1, 1, 1]],
             "mode": "add"
@@ -10336,11 +10589,20 @@
             "selection": { "spend": { "str": 9, "dex": 7, "con": 5, "int": 0, "wis": 2, "cha": 4 } },
             "from": "dnd-2024:class:fighter"
           },
-          "options": { "str": { "recommended": true }, "dex": { "recommended": true } }
+          "options": {
+            "str": { "recommended": true },
+            "dex": { "recommended": true }
+          }
         },
         "dnd-2024:background:soldier#ability-scores": {
-          "suggestion": { "selection": { "assign": { "str": 2, "dex": 1 } }, "from": "dnd-2024:class:fighter" },
-          "options": { "str": { "recommended": true }, "dex": { "recommended": true } }
+          "suggestion": {
+            "selection": { "assign": { "str": 2, "dex": 1 } },
+            "from": "dnd-2024:class:fighter"
+          },
+          "options": {
+            "str": { "recommended": true },
+            "dex": { "recommended": true }
+          }
         }
       }
     }
@@ -12128,6 +12390,14 @@
                 "label": {
                   "en": "Average (6)",
                   "de": "Durchschnitt (6)"
+                },
+                "summary": {
+                  "en": "Take the fixed value 6 and add your Constitution modifier.",
+                  "de": "Nimm den fixen Wert 6 und addiere deinen Konstitutionsmodifikator."
+                },
+                "description": {
+                  "en": "Instead of rolling, you can use the fixed value shown in the Fixed Hit Points by Class table. Add your Constitution modifier to it, and add the total (minimum of 1) to your Hit Point maximum.",
+                  "de": "Anstatt zu würfeln, kannst du auch den fixen Wert verwenden, den du in der Tabelle „Fixe Trefferpunkte nach Klassen“ findest. Füge ihm deinen Konstitutionsmodifikator hinzu und addiere die Summe (mindestens 1) zu deinem Trefferpunktemaximum."
                 }
               },
               {
@@ -12135,6 +12405,14 @@
                 "label": {
                   "en": "Roll (1d10)",
                   "de": "Würfeln (1W10)"
+                },
+                "summary": {
+                  "en": "Roll 1d10 and add your Constitution modifier.",
+                  "de": "Würfle 1W10 und addiere deinen Konstitutionsmodifikator."
+                },
+                "description": {
+                  "en": "Roll your Hit Die, add your Constitution modifier to the roll, and add the total (minimum of 1) to your Hit Point maximum.",
+                  "de": "Würfle mit deinem Trefferwürfel, füge dem Ergebnis deinen Konstitutionsmodifikator hinzu und addiere die Summe (mindestens 1) zu deinem Trefferpunktemaximum."
                 },
                 "grants": [
                   {
@@ -15879,7 +16157,10 @@
             "id": "cantrips-1",
             "type": "pick",
             "count": 4,
-            "label": { "en": "Cantrips", "de": "Zaubertricks" },
+            "label": {
+              "en": "Cantrips",
+              "de": "Zaubertricks"
+            },
             "from": {
               "types": ["spell"],
               "tags": ["sorcerer", "cantrip"],
@@ -15897,8 +16178,15 @@
             "id": "prepared-spells-1",
             "type": "pick",
             "count": 2,
-            "label": { "en": "Prepared Spells", "de": "Vorbereitete Zauber" },
-            "from": { "types": ["spell"], "tags": ["sorcerer", "leveled"], "anyTags": ["level-1"] },
+            "label": {
+              "en": "Prepared Spells",
+              "de": "Vorbereitete Zauber"
+            },
+            "from": {
+              "types": ["spell"],
+              "tags": ["sorcerer", "leveled"],
+              "anyTags": ["level-1"]
+            },
             "grantAs": "prepared",
             "list": "sorcerer-prepared-spells",
             "feature": "dnd-2024:feature:sorcerer-spellcasting",
@@ -15911,11 +16199,17 @@
             "id": "spellcasting-ability",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Spellcasting Ability", "de": "Attribut zum Zauberwirken" },
+            "label": {
+              "en": "Spellcasting Ability",
+              "de": "Attribut zum Zauberwirken"
+            },
             "options": [
               {
                 "id": "int",
-                "label": { "en": "Intelligence", "de": "Intelligenz" },
+                "label": {
+                  "en": "Intelligence",
+                  "de": "Intelligenz"
+                },
                 "summary": {
                   "en": "You cast the spells of your legacy and Otherworldly Presence with Intelligence.",
                   "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Intelligenz."
@@ -15923,7 +16217,10 @@
               },
               {
                 "id": "wis",
-                "label": { "en": "Wisdom", "de": "Weisheit" },
+                "label": {
+                  "en": "Wisdom",
+                  "de": "Weisheit"
+                },
                 "summary": {
                   "en": "You cast the spells of your legacy and Otherworldly Presence with Wisdom.",
                   "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Weisheit."
@@ -15931,7 +16228,10 @@
               },
               {
                 "id": "cha",
-                "label": { "en": "Charisma", "de": "Charisma" },
+                "label": {
+                  "en": "Charisma",
+                  "de": "Charisma"
+                },
                 "summary": {
                   "en": "You cast the spells of your legacy and Otherworldly Presence with Charisma.",
                   "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Charisma."
@@ -15952,7 +16252,11 @@
         },
         "dnd-2024:class:sorcerer#cantrips-1": {
           "owned": [
-            { "id": "owned:dnd-2024:spell:poison-spray", "label": "Poison Spray", "origin": "Species Tiefling" }
+            {
+              "id": "owned:dnd-2024:spell:poison-spray",
+              "label": "Poison Spray",
+              "origin": "Species Tiefling"
+            }
           ],
           "limits": [
             {
@@ -15960,9 +16264,13 @@
               "max": 0,
               "reason": "You already have this spell: Species Tiefling."
             }
-          ]
+          ],
+          "description": "Charisma is your spellcasting ability for these spells."
         },
-        "dnd-2024:class:sorcerer#prepared-spells-1": { "owned": [] }
+        "dnd-2024:class:sorcerer#prepared-spells-1": {
+          "owned": [],
+          "description": "Charisma is your spellcasting ability for these spells."
+        }
       }
     }
   },
@@ -15997,17 +16305,32 @@
             "id": "size",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Size", "de": "Größe" },
+            "label": {
+              "en": "Size",
+              "de": "Größe"
+            },
             "options": [
               {
                 "id": "medium",
-                "label": { "en": "Medium", "de": "Mittelgroß" },
-                "summary": { "en": "You are about 4–7 feet tall.", "de": "Du bist 120–210 cm groß." }
+                "label": {
+                  "en": "Medium",
+                  "de": "Mittelgroß"
+                },
+                "summary": {
+                  "en": "You are about 4–7 feet tall.",
+                  "de": "Du bist 120–210 cm groß."
+                }
               },
               {
                 "id": "small",
-                "label": { "en": "Small", "de": "Klein" },
-                "summary": { "en": "You are about 2–4 feet tall.", "de": "Du bist 60–120 cm groß." }
+                "label": {
+                  "en": "Small",
+                  "de": "Klein"
+                },
+                "summary": {
+                  "en": "You are about 2–4 feet tall.",
+                  "de": "Du bist 60–120 cm groß."
+                }
               }
             ]
           }
@@ -16018,7 +16341,10 @@
             "id": "skillful",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Skillful", "de": "Geschickt" },
+            "label": {
+              "en": "Skillful",
+              "de": "Geschickt"
+            },
             "from": {
               "types": ["skill"],
               "exceptIds": [
@@ -16043,8 +16369,15 @@
             "id": "versatile",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Versatile", "de": "Vielseitig" },
-            "from": { "types": ["feat"], "tags": ["origin"], "exceptIds": ["dnd-2024:feat:alert"] },
+            "label": {
+              "en": "Versatile",
+              "de": "Vielseitig"
+            },
+            "from": {
+              "types": ["feat"],
+              "tags": ["origin"],
+              "exceptIds": ["dnd-2024:feat:alert"]
+            },
             "feature": "dnd-2024:feature:human-versatile"
           }
         },
@@ -16054,7 +16387,10 @@
             "id": "skills-or-tools",
             "type": "pick",
             "count": 3,
-            "label": { "en": "Skills or Tools", "de": "Fertigkeiten oder Werkzeuge" },
+            "label": {
+              "en": "Skills or Tools",
+              "de": "Fertigkeiten oder Werkzeuge"
+            },
             "from": {
               "types": ["skill", "tool"],
               "exceptIds": [
@@ -16077,7 +16413,10 @@
           "choice": {
             "id": "languages",
             "type": "pick",
-            "label": { "en": "Languages", "de": "Sprachen" },
+            "label": {
+              "en": "Languages",
+              "de": "Sprachen"
+            },
             "count": 2,
             "from": {
               "types": ["language"],
@@ -16098,7 +16437,47 @@
             }
           }
         },
-        "dnd-2024:species:human#skillful": { "description": "Du bist in dem geübt, was du wählst." },
+        "dnd-2024:species:human#skillful": {
+          "description": "Du bist in dem geübt, was du wählst.",
+          "options": {
+            "dnd-2024:skill:animal-handling": { "group": { "order": 4, "label": "Fertigkeiten: Weisheit" } },
+            "dnd-2024:skill:arcana": { "group": { "order": 3, "label": "Fertigkeiten: Intelligenz" } },
+            "dnd-2024:skill:athletics": { "group": { "order": 0, "label": "Fertigkeiten: Stärke" } },
+            "dnd-2024:skill:deception": { "group": { "order": 5, "label": "Fertigkeiten: Charisma" } },
+            "dnd-2024:skill:history": { "group": { "order": 3, "label": "Fertigkeiten: Intelligenz" } },
+            "dnd-2024:skill:intimidation": { "group": { "order": 5, "label": "Fertigkeiten: Charisma" } },
+            "dnd-2024:skill:investigation": { "group": { "order": 3, "label": "Fertigkeiten: Intelligenz" } },
+            "dnd-2024:skill:medicine": { "group": { "order": 4, "label": "Fertigkeiten: Weisheit" } },
+            "dnd-2024:skill:nature": { "group": { "order": 3, "label": "Fertigkeiten: Intelligenz" } },
+            "dnd-2024:skill:perception": { "group": { "order": 4, "label": "Fertigkeiten: Weisheit" } },
+            "dnd-2024:skill:performance": { "group": { "order": 5, "label": "Fertigkeiten: Charisma" } },
+            "dnd-2024:skill:persuasion": { "group": { "order": 5, "label": "Fertigkeiten: Charisma" } },
+            "dnd-2024:skill:religion": { "group": { "order": 3, "label": "Fertigkeiten: Intelligenz" } },
+            "dnd-2024:skill:survival": { "group": { "order": 4, "label": "Fertigkeiten: Weisheit" } }
+          },
+          "owned": [
+            {
+              "id": "dnd-2024:skill:acrobatics",
+              "label": "Akrobatik",
+              "origin": "Klasse Mönch"
+            },
+            {
+              "id": "dnd-2024:skill:insight",
+              "label": "Motiv erkennen",
+              "origin": "Klasse Mönch"
+            },
+            {
+              "id": "dnd-2024:skill:sleight-of-hand",
+              "label": "Fingerfertigkeit",
+              "origin": "Hintergrund Krimineller"
+            },
+            {
+              "id": "dnd-2024:skill:stealth",
+              "label": "Heimlichkeit",
+              "origin": "Hintergrund Krimineller"
+            }
+          ]
+        },
         "create#languages": {
           "description": "Wähle 2 Sprachen. Jeder Charakter kennt die Gemeinsprache und wählt 2 Sprachen.",
           "owned": [{ "id": "dnd-2024:language:common", "label": "Gemeinsprache", "origin": "Allgemein" }],
@@ -16176,15 +16555,31 @@
             "dnd-2024:tool:woodcarvers-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } }
           },
           "owned": [
-            { "id": "dnd-2024:skill:acrobatics", "label": "Akrobatik", "origin": "Klasse Mönch" },
-            { "id": "dnd-2024:skill:insight", "label": "Motiv erkennen", "origin": "Klasse Mönch" },
+            {
+              "id": "dnd-2024:skill:acrobatics",
+              "label": "Akrobatik",
+              "origin": "Klasse Mönch"
+            },
+            {
+              "id": "dnd-2024:skill:insight",
+              "label": "Motiv erkennen",
+              "origin": "Klasse Mönch"
+            },
             {
               "id": "dnd-2024:skill:sleight-of-hand",
               "label": "Fingerfertigkeit",
               "origin": "Hintergrund Krimineller"
             },
-            { "id": "dnd-2024:skill:stealth", "label": "Heimlichkeit", "origin": "Hintergrund Krimineller" },
-            { "id": "dnd-2024:tool:thieves-tools", "label": "Diebeswerkzeug", "origin": "Hintergrund Krimineller" }
+            {
+              "id": "dnd-2024:skill:stealth",
+              "label": "Heimlichkeit",
+              "origin": "Hintergrund Krimineller"
+            },
+            {
+              "id": "dnd-2024:tool:thieves-tools",
+              "label": "Diebeswerkzeug",
+              "origin": "Hintergrund Krimineller"
+            }
           ]
         }
       }
@@ -16275,8 +16670,15 @@
             "id": "cantrips-1",
             "type": "pick",
             "count": 2,
-            "label": { "en": "Cantrips", "de": "Zaubertricks" },
-            "from": { "types": ["spell"], "tags": ["druid", "cantrip"], "exceptIds": ["dnd-2024:spell:thaumaturgy"] },
+            "label": {
+              "en": "Cantrips",
+              "de": "Zaubertricks"
+            },
+            "from": {
+              "types": ["spell"],
+              "tags": ["druid", "cantrip"],
+              "exceptIds": ["dnd-2024:spell:thaumaturgy"]
+            },
             "grantAs": "cantrip",
             "list": "druid-cantrips",
             "feature": "dnd-2024:feature:druid-spellcasting",
@@ -16289,7 +16691,10 @@
             "id": "prepared-spells-1",
             "type": "pick",
             "count": 4,
-            "label": { "en": "Prepared Spells", "de": "Vorbereitete Zauber" },
+            "label": {
+              "en": "Prepared Spells",
+              "de": "Vorbereitete Zauber"
+            },
             "from": {
               "types": ["spell"],
               "tags": ["druid", "leveled"],
@@ -16308,11 +16713,17 @@
             "id": "spellcasting-ability",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Spellcasting Ability", "de": "Attribut zum Zauberwirken" },
+            "label": {
+              "en": "Spellcasting Ability",
+              "de": "Attribut zum Zauberwirken"
+            },
             "options": [
               {
                 "id": "int",
-                "label": { "en": "Intelligence", "de": "Intelligenz" },
+                "label": {
+                  "en": "Intelligence",
+                  "de": "Intelligenz"
+                },
                 "summary": {
                   "en": "You cast the spells of your legacy and Otherworldly Presence with Intelligence.",
                   "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Intelligenz."
@@ -16320,7 +16731,10 @@
               },
               {
                 "id": "wis",
-                "label": { "en": "Wisdom", "de": "Weisheit" },
+                "label": {
+                  "en": "Wisdom",
+                  "de": "Weisheit"
+                },
                 "summary": {
                   "en": "You cast the spells of your legacy and Otherworldly Presence with Wisdom.",
                   "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Weisheit."
@@ -16328,7 +16742,10 @@
               },
               {
                 "id": "cha",
-                "label": { "en": "Charisma", "de": "Charisma" },
+                "label": {
+                  "en": "Charisma",
+                  "de": "Charisma"
+                },
                 "summary": {
                   "en": "You cast the spells of your legacy and Otherworldly Presence with Charisma.",
                   "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Charisma."
@@ -16344,8 +16761,15 @@
             "id": "magician-cantrip",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Magician Cantrip", "de": "Zaubertrick des Magiers" },
-            "from": { "types": ["spell"], "tags": ["druid", "cantrip"], "exceptIds": ["dnd-2024:spell:thaumaturgy"] },
+            "label": {
+              "en": "Magician Cantrip",
+              "de": "Zaubertrick des Magiers"
+            },
+            "from": {
+              "types": ["spell"],
+              "tags": ["druid", "cantrip"],
+              "exceptIds": ["dnd-2024:spell:thaumaturgy"]
+            },
             "grantAs": "cantrip",
             "list": "druid-cantrips"
           }
@@ -16356,8 +16780,14 @@
             "id": "cantrips",
             "type": "pick",
             "count": 2,
-            "label": { "en": "Cantrips", "de": "Zaubertricks" },
-            "from": { "types": ["spell"], "tags": ["wizard", "cantrip"] },
+            "label": {
+              "en": "Cantrips",
+              "de": "Zaubertricks"
+            },
+            "from": {
+              "types": ["spell"],
+              "tags": ["wizard", "cantrip"]
+            },
             "grantAs": "cantrip",
             "changes": [{ "at": "level-up", "count": 1 }]
           }
@@ -16368,7 +16798,10 @@
             "id": "level-1-spell",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Level 1 Spell", "de": "Zauber des 1. Grades" },
+            "label": {
+              "en": "Level 1 Spell",
+              "de": "Zauber des 1. Grades"
+            },
             "from": {
               "types": ["spell"],
               "tags": ["wizard", "level-1"],
@@ -16390,11 +16823,17 @@
             "id": "spellcasting-ability",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Spellcasting Ability", "de": "Attribut zum Zauberwirken" },
+            "label": {
+              "en": "Spellcasting Ability",
+              "de": "Attribut zum Zauberwirken"
+            },
             "options": [
               {
                 "id": "int",
-                "label": { "en": "Intelligence", "de": "Intelligenz" },
+                "label": {
+                  "en": "Intelligence",
+                  "de": "Intelligenz"
+                },
                 "description": {
                   "en": "Intelligence is your spellcasting ability for this feat’s spells.",
                   "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Intelligenz."
@@ -16406,7 +16845,10 @@
               },
               {
                 "id": "wis",
-                "label": { "en": "Wisdom", "de": "Weisheit" },
+                "label": {
+                  "en": "Wisdom",
+                  "de": "Weisheit"
+                },
                 "description": {
                   "en": "Wisdom is your spellcasting ability for this feat’s spells.",
                   "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Weisheit."
@@ -16418,7 +16860,10 @@
               },
               {
                 "id": "cha",
-                "label": { "en": "Charisma", "de": "Charisma" },
+                "label": {
+                  "en": "Charisma",
+                  "de": "Charisma"
+                },
                 "description": {
                   "en": "Charisma is your spellcasting ability for this feat’s spells.",
                   "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Charisma."
@@ -16442,8 +16887,16 @@
         },
         "dnd-2024:class:druid#cantrips-1": {
           "owned": [
-            { "id": "owned:dnd-2024:spell:poison-spray", "label": "Poison Spray", "origin": "Species Tiefling" },
-            { "id": "dnd-2024:spell:shillelagh", "label": "Shillelagh", "origin": "Class Druid" }
+            {
+              "id": "owned:dnd-2024:spell:poison-spray",
+              "label": "Poison Spray",
+              "origin": "Species Tiefling"
+            },
+            {
+              "id": "dnd-2024:spell:shillelagh",
+              "label": "Shillelagh",
+              "origin": "Class Druid"
+            }
           ],
           "limits": [
             {
@@ -16451,11 +16904,16 @@
               "max": 0,
               "reason": "You already have this spell: Species Tiefling."
             }
-          ]
+          ],
+          "description": "Wisdom is your spellcasting ability for these spells."
         },
         "dnd-2024:class:druid#prepared-spells-1": {
           "owned": [
-            { "id": "owned:dnd-2024:spell:speak-with-animals", "label": "Speak with Animals", "origin": "Class Druid" }
+            {
+              "id": "owned:dnd-2024:spell:speak-with-animals",
+              "label": "Speak with Animals",
+              "origin": "Class Druid"
+            }
           ],
           "limits": [
             {
@@ -16463,7 +16921,8 @@
               "max": 0,
               "reason": "You already have this spell: Class Druid."
             }
-          ]
+          ],
+          "description": "Wisdom is your spellcasting ability for these spells."
         },
         "dnd-2024:feature:druid-primal-order#magician-cantrip": {
           "owned": [],
@@ -16477,7 +16936,11 @@
         },
         "dnd-2024:feat:magic-initiate-wizard#cantrips": {
           "owned": [
-            { "id": "owned:dnd-2024:spell:poison-spray", "label": "Poison Spray", "origin": "Species Tiefling" }
+            {
+              "id": "owned:dnd-2024:spell:poison-spray",
+              "label": "Poison Spray",
+              "origin": "Species Tiefling"
+            }
           ],
           "description": "You have the feat Magic Initiate (Wizard) from Background Sage. You learn the cantrips you pick. Choose 2 cantrips."
         },
@@ -21006,19 +21469,36 @@
           "choice": {
             "id": "ability-method",
             "type": "pick",
-            "label": { "en": "Method", "de": "Methode" },
+            "label": {
+              "en": "Method",
+              "de": "Methode"
+            },
             "count": 1,
             "options": [
               {
                 "id": "standard-array",
-                "label": { "en": "Standard array", "de": "Standardwerte" },
+                "label": {
+                  "en": "Standard array",
+                  "de": "Standardwerte"
+                },
+                "summary": {
+                  "en": "Assign the scores 15, 14, 13, 12, 10, and 8.",
+                  "de": "Verteile die Werte 15, 14, 13, 12, 10 und 8."
+                },
+                "description": {
+                  "en": "Use the following six scores for your abilities: 15, 14, 13, 12, 10, 8.",
+                  "de": "Verwende die folgenden sechs Werte für deine Attribute: 15, 14, 13, 12, 10, 8."
+                },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "standard-array",
                       "type": "assign",
-                      "label": { "en": "Standard array", "de": "Standardwerte" },
+                      "label": {
+                        "en": "Standard array",
+                        "de": "Standardwerte"
+                      },
                       "targets": ["str", "dex", "con", "int", "wis", "cha"],
                       "patterns": [[15, 14, 13, 12, 10, 8]],
                       "mode": "set"
@@ -21028,23 +21508,61 @@
               },
               {
                 "id": "point-buy",
-                "label": { "en": "Point buy", "de": "Punktekauf" },
+                "label": {
+                  "en": "Point buy",
+                  "de": "Punktekauf"
+                },
+                "summary": {
+                  "en": "Spend 27 points on scores from 8 to 15.",
+                  "de": "Gib 27 Punkte für Werte von 8 bis 15 aus."
+                },
+                "description": {
+                  "en": "You have 27 points to spend on your ability scores. A higher score costs more points. For example, a score of 14 costs 7 of your 27 points.",
+                  "de": "Du hast 27 Punkte, die du für deine Attributswerte verbrauchen kannst. Ein höherer Wert kostet mehr Punkte. Beispiel: Ein Wert von 14 kostet 7 deiner 27 Punkte."
+                },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "point-buy",
                       "type": "budget",
-                      "label": { "en": "Point buy", "de": "Punktekauf" },
+                      "label": {
+                        "en": "Point buy",
+                        "de": "Punktekauf"
+                      },
                       "budget": 27,
                       "mustSpendAll": true,
                       "items": [
-                        { "target": "str", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "dex", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "con", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "int", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "wis", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
-                        { "target": "cha", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] }
+                        {
+                          "target": "str",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "dex",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "con",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "int",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "wis",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        },
+                        {
+                          "target": "cha",
+                          "min": 8,
+                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
+                        }
                       ]
                     }
                   }
@@ -21052,14 +21570,28 @@
               },
               {
                 "id": "roll",
-                "label": { "en": "Roll", "de": "Würfeln" },
+                "label": {
+                  "en": "Roll",
+                  "de": "Würfeln"
+                },
+                "summary": {
+                  "en": "Roll four d6s six times and add the three highest dice each time.",
+                  "de": "Würfle sechsmal mit 4W6 und addiere jeweils die drei höchsten Würfel."
+                },
+                "description": {
+                  "en": "Roll four d6s and record the total of the highest three dice. Do this five more times, so you have six numbers.",
+                  "de": "Würfle mit 4W6 und notiere die Summe der drei höchsten Ergebnisse. Wiederhole dies fünfmal, sodass du sechs Zahlen erhältst."
+                },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "rolled-scores",
                       "type": "roll",
-                      "label": { "en": "Rolled scores", "de": "Gewürfelte Werte" },
+                      "label": {
+                        "en": "Rolled scores",
+                        "de": "Gewürfelte Werte"
+                      },
                       "dice": "4d6kh3",
                       "targets": ["str", "dex", "con", "int", "wis", "cha"],
                       "arrange": "free"
@@ -21075,7 +21607,10 @@
           "choice": {
             "id": "standard-array",
             "type": "assign",
-            "label": { "en": "Standard array", "de": "Standardwerte" },
+            "label": {
+              "en": "Standard array",
+              "de": "Standardwerte"
+            },
             "targets": ["str", "dex", "con", "int", "wis", "cha"],
             "patterns": [[15, 14, 13, 12, 10, 8]],
             "mode": "set"
@@ -21086,7 +21621,10 @@
           "choice": {
             "id": "ability-scores",
             "type": "assign",
-            "label": { "en": "Ability Scores", "de": "Attributswerte" },
+            "label": {
+              "en": "Ability Scores",
+              "de": "Attributswerte"
+            },
             "targets": ["con", "int", "wis"],
             "patterns": [[2, 1], [1, 1, 1]],
             "mode": "add"
@@ -21102,7 +21640,10 @@
           "options": { "int": { "recommended": true } }
         },
         "dnd-2024:background:sage#ability-scores": {
-          "suggestion": { "selection": { "assign": { "int": 2, "wis": 1 } }, "from": "dnd-2024:class:wizard" },
+          "suggestion": {
+            "selection": { "assign": { "int": 2, "wis": 1 } },
+            "from": "dnd-2024:class:wizard"
+          },
           "options": { "int": { "recommended": true } }
         }
       }

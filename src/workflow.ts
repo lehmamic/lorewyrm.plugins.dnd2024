@@ -12,10 +12,10 @@ import type { ActiveCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, isChoiceStep } from './choice-steps';
 import { choiceIssues, isHidden, type OfferedChoice } from './choices';
-import { withFeatChoices } from './feat-choices';
+import { withFeatChoices, withProficiencies } from './feat-choices';
 import { levelUpWorkflow } from './hit-points';
 import { withoutLeftovers } from './kept-choices';
-import { teachesSpells, withKnownSpells } from './known-spells';
+import { teachesSpells, withCastingAbility, withKnownSpells } from './known-spells';
 import {
   creationLanguages,
   type LanguageOffer,
@@ -129,7 +129,7 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   const shown = { choices: offers.map(({ key, choice }) => ({ key, choice })), ...choiceStates(active, offers, host) };
   const listed = step === 'spells' || offers.some(teachesSpells) ? withKnownSpells(shown, active, offers, host) : shown;
   const withFeats = withFeatChoices(
-    withLanguages(listed, languagesOf(step, active, request, host)),
+    withProficiencies(withLanguages(listed, languagesOf(step, active, request, host)), active, offers, host),
     active,
     offers,
     host,
@@ -137,7 +137,7 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   const kept = scope.workflow === changeWorkflow ? request.kept?.choices : undefined;
   const marked = withListPicks(withFeats, active, offers, host, kept);
   const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, request.kept?.choices);
-  return withInitialSuggestions(locked, active, offers);
+  return withInitialSuggestions(withCastingAbility(locked, active, offers, host), active, offers);
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {

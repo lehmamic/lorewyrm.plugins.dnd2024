@@ -60,14 +60,39 @@ const methodChoice: Choice = {
     {
       id: 'standard-array',
       label: { en: 'Standard array', de: 'Standardwerte' },
+      summary: { en: 'Assign the scores 15, 14, 13, 12, 10, and 8.', de: 'Verteile die Werte 15, 14, 13, 12, 10 und 8.' },
+      description: {
+        en: 'Use the following six scores for your abilities: 15, 14, 13, 12, 10, 8.',
+        de: 'Verwende die folgenden sechs Werte für deine Attribute: 15, 14, 13, 12, 10, 8.',
+      },
       grants: [{ type: 'choice', choice: standardArrayChoice }],
     },
     {
       id: 'point-buy',
       label: { en: 'Point buy', de: 'Punktekauf' },
+      summary: {
+        en: 'Spend 27 points on scores from 8 to 15.',
+        de: 'Gib 27 Punkte für Werte von 8 bis 15 aus.',
+      },
+      description: {
+        en: 'You have 27 points to spend on your ability scores. A higher score costs more points. For example, a score of 14 costs 7 of your 27 points.',
+        de: 'Du hast 27 Punkte, die du für deine Attributswerte verbrauchen kannst. Ein höherer Wert kostet mehr Punkte. Beispiel: Ein Wert von 14 kostet 7 deiner 27 Punkte.',
+      },
       grants: [{ type: 'choice', choice: pointBuyChoice }],
     },
-    { id: 'roll', label: { en: 'Roll', de: 'Würfeln' }, grants: [{ type: 'choice', choice: rolledChoice }] },
+    {
+      id: 'roll',
+      label: { en: 'Roll', de: 'Würfeln' },
+      summary: {
+        en: 'Roll four d6s six times and add the three highest dice each time.',
+        de: 'Würfle sechsmal mit 4W6 und addiere jeweils die drei höchsten Würfel.',
+      },
+      description: {
+        en: 'Roll four d6s and record the total of the highest three dice. Do this five more times, so you have six numbers.',
+        de: 'Würfle mit 4W6 und notiere die Summe der drei höchsten Ergebnisse. Wiederhole dies fünfmal, sodass du sechs Zahlen erhältst.',
+      },
+      grants: [{ type: 'choice', choice: rolledChoice }],
+    },
   ],
 };
 

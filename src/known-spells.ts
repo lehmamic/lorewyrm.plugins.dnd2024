@@ -7,9 +7,10 @@ import {
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
-import type { ActiveCharacter } from './character';
+import { type ActiveCharacter, type ClassData, entriesById } from './character';
 import { type OfferedChoice, rememberedByFilter } from './choices';
 import { isGrant, originOf } from './origins';
+import { isAbility, textsFor } from './tables';
 
 type SpellSources = { entry: Entry; sources: EntryOrigin[] };
 type KnownSpell = { entry: Entry; source: EntryOrigin };
@@ -21,10 +22,12 @@ type OwnedList = NonNullable<ChoiceState['owned']>;
 
 const en = {
   owned: (origin: string) => `You already have this spell: ${origin}.`,
+  castWith: (ability: string) => `${ability} is your spellcasting ability for these spells.`,
 };
 
 const de: typeof en = {
   owned: (origin) => `Du hast diesen Zauber schon: ${origin}.`,
+  castWith: (ability) => `${ability} ist dein Attribut zum Wirken dieser Zauber.`,
 };
 
 function textsOf({ locale }: HostApiV1) {
@@ -208,4 +211,41 @@ export function withKnownSpells(
       : { key, choice };
   });
   return { ...options, choices, states };
+}
+
+// Why: the spells of a feat and of a species name their ability themselves, those of the class do not.
+export function withCastingAbility(
+  options: StepOptions,
+  active: ActiveCharacter,
+  offers: readonly OfferedChoice[],
+  host: HostApiV1,
+): StepOptions {
+  const found = active.entries.find(({ entry }) => entry.type === 'class')?.entry;
+  const ability = (found?.data as ClassData | undefined)?.spellcastingAbility;
+  if (!found || !ability || !isAbility(ability)) {
+    return options;
+  }
+  const slug = found.id.split(':')[2];
+  const isOfClass = (key: string) => {
+    const owner = entriesById(active.entries).get(key.split('#')[0]!)?.entry;
+    return (
+      owner?.type === 'class' ||
+      owner?.type === 'subclass' ||
+      (owner?.type === 'feature' && (owner.data as { class?: string } | undefined)?.class === slug)
+    );
+  };
+  const states = { ...options.states };
+  const described = new Set<string>();
+  for (const offer of offers) {
+    const { key, choice } = offer;
+    if (!teachesSpells(offer) || !isOfClass(key)) {
+      continue;
+    }
+    const field = (choice.type === 'pick' && choice.list) || key;
+    if (!described.has(field) && !states[key]?.description) {
+      states[key] = { ...states[key], description: textsOf(host).castWith(textsFor(host.locale).abilities[ability].name) };
+    }
+    described.add(field);
+  }
+  return described.size > 0 ? { ...options, states } : options;
 }

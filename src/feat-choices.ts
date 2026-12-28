@@ -4,6 +4,7 @@ import {
   countRange,
   type Entry,
   type EntryFilter,
+  type EntryOrigin,
   type HostApiV1,
   matchesFilter,
   type OpenChoice,
@@ -31,7 +32,10 @@ const stateLimit = 2000;
 const categoryLine = /^\*[^*\n]+\*$/;
 const toolGroups = ['artisan-tools', 'musical-instrument', 'gaming-set', 'other-tools'] as const;
 const toolGroupOrder = abilityKeys.length;
-const listedIds = [...skillTable, ...toolTable].map(({ id }) => id);
+const listedIds: Record<string, string[]> = {
+  skill: skillTable.map(({ id }) => id),
+  tool: toolTable.map(({ id }) => id),
+};
 
 type Noun = 'skill' | 'tool' | 'cantrip' | 'spell' | 'feat' | 'language' | 'weapon' | 'option';
 
@@ -282,7 +286,8 @@ function groupOf(entry: Entry, host: HostApiV1): { order: number; label: string 
 
 function groups(key: string, choice: PickChoice, active: ActiveCharacter, host: HostApiV1): OptionStates {
   const picked = active.character.choices[key]?.entries ?? [];
-  const ids = [...new Set([...listedIds, ...(choice.from?.ids ?? []), ...picked])];
+  const listed = choice.from?.ids ?? (choice.from?.types ?? Object.keys(listedIds)).flatMap((type) => listedIds[type] ?? []);
+  const ids = [...new Set([...listed, ...picked])];
   return Object.fromEntries(
     ids.flatMap((id) => {
       const entry = active.find(id);
@@ -301,7 +306,16 @@ function knownProficiencies(
   if (!declared) {
     return [];
   }
-  const isElsewhere = proficiencyElsewhere(active, key);
+  return ownedEntries(declared, proficiencyElsewhere(active, key), isTaken, active, host);
+}
+
+function ownedEntries(
+  declared: EntryFilter,
+  isElsewhere: (source: EntryOrigin) => boolean,
+  isTaken: OfferedChoice['isTaken'],
+  active: ActiveCharacter,
+  host: HostApiV1,
+): NonNullable<ChoiceState['owned']> {
   return active.entries.flatMap(({ entry, sources }) => {
     const found = matchesFilter(entry, declared) ? sources.filter(isElsewhere) : [];
     const source = found.find(isGrant) ?? found[0];
@@ -352,6 +366,36 @@ export function withFeatChoices(
   const states = offers.flatMap((offer) => {
     const feat = feats.get(offer.key);
     return feat ? [[offer.key, stateOf(feat, offer, options.states?.[offer.key], active, host)] as const] : [];
+  });
+  return states.length > 0 ? { ...options, states: { ...options.states, ...Object.fromEntries(states) } } : options;
+}
+
+// Why: a skill or tool that the character already has is no option, so the choice names it and where it comes from.
+export function withProficiencies(
+  options: StepOptions,
+  active: ActiveCharacter,
+  offers: readonly OfferedChoice[],
+  host: HostApiV1,
+): StepOptions {
+  const states = offers.flatMap((offer) => {
+    const { key, choice, wholeFilter, isTaken, pickedIn } = offer;
+    const role = choice.type === 'pick' ? choice.grantAs : undefined;
+    if (pickedIn !== undefined || choice.type !== 'pick' || (role !== 'proficiency' && role !== 'expertise')) {
+      return [];
+    }
+    const isElsewhere =
+      role === 'proficiency'
+        ? proficiencyElsewhere(active, key)
+        : (source: EntryOrigin) => source.role === role && source.from !== key;
+    const before = options.states?.[key];
+    const grouped = groups(key, choice, active, host);
+    const owned = wholeFilter ? ownedEntries(wholeFilter, isElsewhere, isTaken, active, host) : [];
+    const state: ChoiceState = {
+      ...before,
+      ...(Object.keys(grouped).length > 0 ? { options: { ...before?.options, ...grouped } } : {}),
+      ...(owned.length > 0 ? { owned } : {}),
+    };
+    return Object.keys(state).length > 0 ? [[key, state] as const] : [];
   });
   return states.length > 0 ? { ...options, states: { ...options.states, ...Object.fromEntries(states) } } : options;
 }
