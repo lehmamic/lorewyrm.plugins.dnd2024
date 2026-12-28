@@ -142,6 +142,42 @@ The sheet reads these from the values and entries of the character:
 
 The damage types are `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, and `thunder`. Give a resistance or an immunity only when it always applies. What applies only for a time stays text.
 
+### Choices in stat blocks
+
+Some stat blocks leave a decision to the game master, such as a skill or a language. The app offers these choices next to the stat block (API 1.46), and the plugin works out the result: `statblockChoices` lists them, and `readStatblock` applies the picks. Everything comes from the `data` of the monster, never from its id or name, so a monster of a content pack works the same way.
+
+`data.size` with two or more sizes gives the choice `size`. Every other choice is an item of `data.choices`, and the app shows them in this order after the size:
+
+| Kind | Fields | Options | Effect of the pick |
+|---|---|---|---|
+| `languages` | `count` | The languages of the SRD that `data.languages` does not name | The names replace "plus one other language" to "plus five other languages" in the text, in German "und eine weitere Sprache" to "und fünf weitere Sprachen". What is not picked yet stays open in the text |
+| `skill` | `label`, `advantage`, `replaces` | The skills that `data.skills` does not have | The skill gets the ability modifier plus the Proficiency Bonus of the challenge rating. Perception also raises Passive Perception by the Proficiency Bonus, and by 5 more with `advantage: true` |
+| `text` | `label`, `options`, `replaces` | `options`, each with `id` and `label` | Only the text changes |
+
+```json
+{
+  "id": "lamp-color",
+  "kind": "text",
+  "label": { "en": "Lamp Color", "de": "Lampenfarbe" },
+  "options": [
+    { "id": "blue", "label": { "en": "Blue", "de": "Blau" } },
+    { "id": "green", "label": { "en": "Green", "de": "Grün" } }
+  ],
+  "replaces": [
+    { "text": { "en": "a color of the GM’s choice", "de": "einer Farbe nach Wahl des SL" }, "with": { "en": "{option}", "de": "{option}" } }
+  ]
+}
+```
+
+- Every item has an `id` of its own. `size` is taken.
+- `replaces` names the phrases of the description that leave the choice open, and what stands there after the pick. `{option}` is the name of the picked skill or option. Each phrase has to stand in the description word for word, in every language of the pack, otherwise the text stays open. Nothing reports a missing phrase in a content pack. A line break or a no-break space in the description matches a space, and every occurrence is replaced.
+- The language of the result is the one of the phrase that was found, so a pack with only English texts stays English for a German reader.
+- For `languages`, the description needs the wording of the table.
+- Without a description, the plugin applies the picks to the lines in `data`, such as `languages` and `resistances`.
+- The plugin ignores an item that it cannot read, and one without an option left.
+
+A choice that is made in play is not data and stays text, such as a target, the damage type of an attack at the moment it hits, or the place where a dead creature revives. `src/statblock-choices.test.ts` checks that every other open decision in the SRD stat blocks is offered, and that no open phrase is left once everything is picked.
+
 ### The texts of species options and languages
 
 The plugin says on each option of a species what it does, in the language of the reader. A `description` that a pack writes on an option wins. Otherwise the plugin uses the first of these, and adds what the data says about the Breath Weapon, the spells of later levels, and a replacement after a Long Rest:

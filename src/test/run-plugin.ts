@@ -16,8 +16,16 @@ function hostFor(entries: readonly Entry[]): HostApiV1 {
 function readMonsters(monsters: readonly Entry[], host: HostApiV1) {
   for (const { id, name, data, description } of monsters) {
     for (const text of ['', (description as { en?: string } | undefined)?.en ?? '']) {
-      const read = plugin.readStatblock!({ name: name.en!, description: text, data }, host);
+      const request = { name: name.en!, description: text, data };
+      const read = plugin.readStatblock!(request, host);
       plugin.describeStatblock!({ data: read }, host);
+      const choices = Object.fromEntries(
+        plugin.statblockChoices!(request, host).map((choice) => [
+          choice.id,
+          { options: choice.options.slice(0, choice.count).map((option) => option.id) },
+        ]),
+      );
+      plugin.readStatblock!({ ...request, choices }, host);
     }
     plugin.difficulty!({ party: [{ level: 5 }], opponents: [{ entry: id }] }, host);
   }

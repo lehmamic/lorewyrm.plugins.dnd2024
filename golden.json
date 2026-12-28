@@ -8603,6 +8603,517 @@
     }
   },
   {
+    "name": "offers the choices of a monster entry",
+    "operation": "statblockChoices",
+    "seed": 1,
+    "input": {
+      "name": "Lamp Keeper",
+      "data": {
+        "cr": 2,
+        "size": [
+          "medium",
+          "small"
+        ],
+        "abilities": {
+          "wis": {
+            "score": 14,
+            "mod": 2,
+            "save": 2
+          }
+        },
+        "skills": {
+          "acrobatics": 1,
+          "animal-handling": 1,
+          "arcana": 1,
+          "athletics": 1,
+          "deception": 1,
+          "history": 1,
+          "insight": 1,
+          "intimidation": 1,
+          "investigation": 1,
+          "medicine": 1,
+          "nature": 1,
+          "performance": 1,
+          "persuasion": 1,
+          "religion": 1,
+          "sleight-of-hand": 1,
+          "survival": 1
+        },
+        "senses": {
+          "passivePerception": 12
+        },
+        "languages": "Abyssal, Celestial, Common, Common Sign Language, Deep Speech, Draconic, Druidic, Dwarvish, Gnomish, Goblin, Halfling, Infernal, Orc, Primordial, Sylvan, Thieves’ Cant, Undercommon",
+        "choices": [
+          {
+            "id": "languages",
+            "kind": "languages",
+            "count": 2
+          },
+          {
+            "id": "apprenticeship",
+            "kind": "skill",
+            "label": {
+              "en": "Apprenticeship",
+              "de": "Lehre"
+            },
+            "advantage": true,
+            "replaces": [
+              {
+                "text": {
+                  "en": "a skill that the lamp shows",
+                  "de": "einer Fertigkeit, die die Lampe zeigt"
+                },
+                "with": {
+                  "en": "{option}",
+                  "de": "{option}"
+                }
+              }
+            ]
+          },
+          {
+            "id": "flame",
+            "kind": "text",
+            "label": {
+              "en": "Flame",
+              "de": "Flamme"
+            },
+            "options": [
+              {
+                "id": "blue",
+                "label": {
+                  "en": "Blue",
+                  "de": "Blau"
+                }
+              },
+              {
+                "id": "green",
+                "label": {
+                  "en": "Green",
+                  "de": "Grün"
+                }
+              }
+            ],
+            "replaces": [
+              {
+                "text": {
+                  "en": "a flame of any color",
+                  "de": "eine Flamme beliebiger Farbe"
+                },
+                "with": {
+                  "en": "a flame ({option})",
+                  "de": "eine Flamme ({option})"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "id": "size",
+        "type": "pick",
+        "label": {
+          "en": "Size",
+          "de": "Größe"
+        },
+        "count": 1,
+        "options": [
+          {
+            "id": "medium",
+            "label": {
+              "en": "Medium",
+              "de": "Mittelgroß"
+            }
+          },
+          {
+            "id": "small",
+            "label": {
+              "en": "Small",
+              "de": "Klein"
+            }
+          }
+        ]
+      },
+      {
+        "id": "languages",
+        "type": "pick",
+        "label": {
+          "en": "Languages",
+          "de": "Sprachen"
+        },
+        "count": 2,
+        "options": [
+          {
+            "id": "elvish",
+            "label": {
+              "en": "Elvish",
+              "de": "Elfisch"
+            },
+            "description": {
+              "en": "Standard language of elves and many fey, such as dryads and satyrs.",
+              "de": "Standardsprache der Elfen und vieler Feenwesen, etwa der Dryaden und Satyrn."
+            }
+          },
+          {
+            "id": "giant",
+            "label": {
+              "en": "Giant",
+              "de": "Riesisch"
+            },
+            "description": {
+              "en": "Standard language, spoken by giants, ogres, and trolls.",
+              "de": "Standardsprache, von Riesen, Ogern und Trollen gesprochen."
+            }
+          }
+        ]
+      },
+      {
+        "id": "apprenticeship",
+        "type": "pick",
+        "label": {
+          "en": "Apprenticeship",
+          "de": "Lehre"
+        },
+        "description": {
+          "en": "The creature gets its bonus with this skill and has Advantage on ability checks with it. Perception also raises its Passive Perception.",
+          "de": "Die Kreatur erhält ihren Bonus mit dieser Fertigkeit und ist bei Attributswürfen damit im Vorteil. Wahrnehmung erhöht auch ihre Passive Wahrnehmung."
+        },
+        "count": 1,
+        "options": [
+          {
+            "id": "perception",
+            "label": {
+              "en": "Perception",
+              "de": "Wahrnehmung"
+            },
+            "description": {
+              "en": "Wisdom: use your senses to notice something that’s easy to miss.",
+              "de": "Weisheit: mit deinen Sinnen etwas bemerken, was einem leicht entgeht."
+            }
+          },
+          {
+            "id": "stealth",
+            "label": {
+              "en": "Stealth",
+              "de": "Heimlichkeit"
+            },
+            "description": {
+              "en": "Dexterity: escape notice by moving quietly and hiding behind things.",
+              "de": "Geschicklichkeit: unbemerkt bleiben, indem du dich leise bewegst und hinter Dingen versteckst."
+            }
+          }
+        ]
+      },
+      {
+        "id": "flame",
+        "type": "pick",
+        "label": {
+          "en": "Flame",
+          "de": "Flamme"
+        },
+        "count": 1,
+        "options": [
+          {
+            "id": "blue",
+            "label": {
+              "en": "Blue",
+              "de": "Blau"
+            }
+          },
+          {
+            "id": "green",
+            "label": {
+              "en": "Green",
+              "de": "Grün"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "offers no choices for a monster entry without any",
+    "operation": "statblockChoices",
+    "seed": 1,
+    "input": {
+      "name": "Cave Toad",
+      "data": {
+        "cr": "1/4",
+        "size": "small"
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "reads a monster entry with every choice picked",
+    "operation": "readStatblock",
+    "seed": 1,
+    "input": {
+      "name": "Lamp Keeper",
+      "description": "Medium or Small Humanoid, Neutral\n\n**AC** 12\n\n**Senses** Passive Perception 12\n\n**Languages** Common plus two other languages\n\n### Traits\n\n***Apprenticeship.*** The keeper has proficiency in a skill that the lamp shows and carries a flame of any color.",
+      "data": {
+        "cr": 2,
+        "size": [
+          "medium",
+          "small"
+        ],
+        "abilities": {
+          "wis": {
+            "score": 14,
+            "mod": 2,
+            "save": 2
+          }
+        },
+        "skills": {
+          "stealth": 4
+        },
+        "senses": {
+          "passivePerception": 12
+        },
+        "languages": "Common plus two other languages",
+        "choices": [
+          {
+            "id": "languages",
+            "kind": "languages",
+            "count": 2
+          },
+          {
+            "id": "apprenticeship",
+            "kind": "skill",
+            "label": {
+              "en": "Apprenticeship",
+              "de": "Lehre"
+            },
+            "advantage": true,
+            "replaces": [
+              {
+                "text": {
+                  "en": "a skill that the lamp shows",
+                  "de": "einer Fertigkeit, die die Lampe zeigt"
+                },
+                "with": {
+                  "en": "{option}",
+                  "de": "{option}"
+                }
+              }
+            ]
+          },
+          {
+            "id": "flame",
+            "kind": "text",
+            "label": {
+              "en": "Flame",
+              "de": "Flamme"
+            },
+            "options": [
+              {
+                "id": "blue",
+                "label": {
+                  "en": "Blue",
+                  "de": "Blau"
+                }
+              },
+              {
+                "id": "green",
+                "label": {
+                  "en": "Green",
+                  "de": "Grün"
+                }
+              }
+            ],
+            "replaces": [
+              {
+                "text": {
+                  "en": "a flame of any color",
+                  "de": "eine Flamme beliebiger Farbe"
+                },
+                "with": {
+                  "en": "a flame ({option})",
+                  "de": "eine Flamme ({option})"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "choices": {
+        "size": {
+          "options": [
+            "small"
+          ]
+        },
+        "languages": {
+          "options": [
+            "giant",
+            "elvish"
+          ]
+        },
+        "apprenticeship": {
+          "options": [
+            "perception"
+          ]
+        },
+        "flame": {
+          "options": [
+            "blue"
+          ]
+        }
+      }
+    },
+    "expected": {
+      "size": "small",
+      "type": "Humanoid",
+      "alignment": "Neutral",
+      "abilities": {
+        "wis": {
+          "score": 14
+        }
+      },
+      "skills": [
+        {
+          "id": "perception",
+          "bonus": 4
+        },
+        {
+          "id": "stealth",
+          "bonus": 4
+        }
+      ],
+      "senses": "Passive Perception 19",
+      "languages": "Common, Elvish, Giant",
+      "cr": "2",
+      "traits": "***Apprenticeship.*** The keeper has proficiency in Perception and carries a flame (Blue)."
+    }
+  },
+  {
+    "name": "reads a German monster entry with a part of the choices picked",
+    "operation": "readStatblock",
+    "seed": 1,
+    "locale": "de",
+    "input": {
+      "name": "Lampenhüter",
+      "description": "Kleiner oder mittelgroßer Humanoide, neutral\n\n**RK** 12\n\n**Sinne** Passive Wahrnehmung 12\n\n**Sprachen** Gemeinsprache und zwei weitere Sprachen\n\n### Merkmale\n\n***Lehre:*** Der Hüter hat Übung in einer Fertigkeit, die die Lampe zeigt, und trägt eine Flamme beliebiger Farbe.",
+      "data": {
+        "cr": 2,
+        "size": [
+          "medium",
+          "small"
+        ],
+        "abilities": {
+          "wis": {
+            "score": 14,
+            "mod": 2,
+            "save": 2
+          }
+        },
+        "skills": {
+          "stealth": 4
+        },
+        "senses": {
+          "passivePerception": 12
+        },
+        "languages": "Common plus two other languages",
+        "choices": [
+          {
+            "id": "languages",
+            "kind": "languages",
+            "count": 2
+          },
+          {
+            "id": "apprenticeship",
+            "kind": "skill",
+            "label": {
+              "en": "Apprenticeship",
+              "de": "Lehre"
+            },
+            "advantage": true,
+            "replaces": [
+              {
+                "text": {
+                  "en": "a skill that the lamp shows",
+                  "de": "einer Fertigkeit, die die Lampe zeigt"
+                },
+                "with": {
+                  "en": "{option}",
+                  "de": "{option}"
+                }
+              }
+            ]
+          },
+          {
+            "id": "flame",
+            "kind": "text",
+            "label": {
+              "en": "Flame",
+              "de": "Flamme"
+            },
+            "options": [
+              {
+                "id": "blue",
+                "label": {
+                  "en": "Blue",
+                  "de": "Blau"
+                }
+              },
+              {
+                "id": "green",
+                "label": {
+                  "en": "Green",
+                  "de": "Grün"
+                }
+              }
+            ],
+            "replaces": [
+              {
+                "text": {
+                  "en": "a flame of any color",
+                  "de": "eine Flamme beliebiger Farbe"
+                },
+                "with": {
+                  "en": "a flame ({option})",
+                  "de": "eine Flamme ({option})"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "choices": {
+        "languages": {
+          "options": [
+            "elvish"
+          ]
+        },
+        "flame": {
+          "options": [
+            "green"
+          ]
+        }
+      }
+    },
+    "expected": {
+      "size": "small-or-medium",
+      "type": "Humanoide",
+      "alignment": "neutral",
+      "abilities": {
+        "wis": {
+          "score": 14
+        }
+      },
+      "skills": [
+        {
+          "id": "stealth",
+          "bonus": 4
+        }
+      ],
+      "senses": "Passive Wahrnehmung 12",
+      "languages": "Gemeinsprache, Elfisch und eine weitere Sprache",
+      "cr": "2",
+      "traits": "***Lehre:*** Der Hüter hat Übung in einer Fertigkeit, die die Lampe zeigt, und trägt eine Flamme (Grün)."
+    }
+  },
+  {
     "name": "scores of the standard array count instead of the plain values",
     "operation": "deriveStats",
     "seed": 0,
