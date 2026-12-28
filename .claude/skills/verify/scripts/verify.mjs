@@ -1252,7 +1252,7 @@ function createDriver(plugin, folder, state, unpictured) {
       }
       const { level } = state.character;
       if (state.workflow === 'create' && !state.kept) {
-        visit('details', 'goto details', `type "Character name" "${characterName}"`);
+        visit('app.name', 'goto app.name', `type "What is your character called?" "${characterName}"`);
       }
       endRun('finish');
       state.workflow = undefined;
