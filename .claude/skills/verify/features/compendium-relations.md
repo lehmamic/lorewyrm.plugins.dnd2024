@@ -58,7 +58,7 @@ answer "Waffen ("
 locale en
 ```
 
-- **Magic variants.** 38 weapons with three bonuses are 114 variants, 12 armors are 36. The Dagger has three.
+- **Magic variants.** 38 weapons with three bonuses are 114 variants, 12 armors are 36. The Dagger has these three, the Dagger of Venom, and one of each magic weapon that can be a Dagger.
 
 ```steps
 relations "Weapon, +1, +2, or +3"
@@ -66,7 +66,7 @@ answer "Variants (114): " "Dagger +1" "Whip +3"
 relations "Armor, +1, +2, or +3"
 answer "Variants (36): " "Plate Armor +1"
 relations "weapon:dagger"
-answer "Magic variants (3): Dagger +1, Dagger +2, Dagger +3"
+answer "Magic variants (12): " "Dagger of Venom" "Holy Avenger (Dagger)" "Dagger +1, Dagger +2, Dagger +3"
 relations "Dagger +1"
 answer "Variant of: Weapon, +1, +2, or +3" "Weapon: Dagger"
 relations "Shield +2"
