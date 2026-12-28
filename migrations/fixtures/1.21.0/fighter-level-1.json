@@ -1,0 +1,91 @@
+{
+  "systemId": "dnd-2024",
+  "level": 1,
+  "values": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+  },
+  "choices": {
+    "create#ability-method": {
+      "options": [
+        "standard-array"
+      ]
+    },
+    "create#standard-array": {
+      "assign": {
+        "str": 15,
+        "dex": 13,
+        "con": 14,
+        "int": 8,
+        "wis": 12,
+        "cha": 10
+      }
+    },
+    "dnd-2024:class:fighter#weapon-mastery-1": {
+      "entries": [
+        "dnd-2024:weapon:blowgun",
+        "dnd-2024:weapon:club",
+        "dnd-2024:weapon:dagger"
+      ]
+    },
+    "dnd-2024:feature:fighter-fighting-style#fighting-style": {
+      "entries": [
+        "dnd-2024:feat:defense"
+      ]
+    },
+    "dnd-2024:background:soldier#ability-scores": {
+      "assign": {
+        "str": 1,
+        "dex": 1,
+        "con": 1
+      }
+    },
+    "dnd-2024:class:fighter#skills": {
+      "entries": [
+        "dnd-2024:skill:animal-handling",
+        "dnd-2024:skill:history"
+      ]
+    },
+    "dnd-2024:background:soldier#tool": {
+      "entries": [
+        "dnd-2024:tool:dragonchess"
+      ]
+    },
+    "create#languages": {
+      "entries": [
+        "dnd-2024:language:draconic",
+        "dnd-2024:language:dwarvish"
+      ]
+    },
+    "dnd-2024:class:fighter#equipment": {
+      "options": [
+        "b"
+      ]
+    },
+    "dnd-2024:background:soldier#equipment": {
+      "options": [
+        "b"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:class:fighter"
+    },
+    {
+      "id": "dnd-2024:background:soldier"
+    },
+    {
+      "id": "dnd-2024:species:orc"
+    }
+  ],
+  "data": {
+    "details": {
+      "alignment": "lawful-good"
+    }
+  }
+}
