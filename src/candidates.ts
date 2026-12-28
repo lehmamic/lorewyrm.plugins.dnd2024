@@ -13,6 +13,7 @@ export type Facts = {
 
 type EntryData = { castingTime?: string; rangeFeet?: number; cr?: number; speed?: { fly?: number } };
 
+// Why: the host finds an entry only by its id, so the plugin carries the ids that a lock can name.
 const tableOfType: Record<string, string> = table;
 const systemPrefix = 'dnd-2024:';
 
@@ -24,7 +25,7 @@ export function factsOfEntry({ type, tags = [], data, rolls }: Entry): Facts {
   return type === 'monster' ? { tags, rolls, cr: found.cr, fly: !!found.speed?.fly } : { tags, rolls };
 }
 
-// Why: no expression and no copies here, because the engine of the server pays for them for every candidate.
+// Why: no regular expression and no copied object, because the engine of the server pays for both for every candidate.
 export function factsOfCandidate(id: string): Facts | undefined {
   const mark = id.indexOf(':', systemPrefix.length);
   const type = id.slice(systemPrefix.length, mark);

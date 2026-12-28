@@ -198,6 +198,19 @@ export function locksOptions(rules: readonly ChoiceRule[]): boolean {
   return false;
 }
 
+export function lockValues(rules: readonly ChoiceRule[]): unknown[] {
+  return lockRules.map((key) => {
+    const value = rules.find((rule) => rule[key] !== undefined)?.[key];
+    return typeof value === 'object'
+      ? Object.entries(value).map(([level, { maxChallengeRating, flySpeed }]) => [level, maxChallengeRating, flySpeed])
+      : value;
+  });
+}
+
+export function changeValues(rules: readonly ChoiceRule[]): string {
+  return rules.map(({ option, change, changeCount }) => `${option} ${change} ${changeCount}`).join();
+}
+
 function checkOf<K extends LockRule>(key: K, rules: readonly ChoiceRule[], context: Context) {
   const value = rules.find((rule) => rule[key] !== undefined)?.[key];
   const check = value === undefined ? undefined : checks[key](value as NonNullable<ChoiceRule[K]>, context);

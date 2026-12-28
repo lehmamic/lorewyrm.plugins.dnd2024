@@ -32,6 +32,7 @@ import { changesFor, isChangedAtRest, levelChangesFor, levelRuleOf, type ListCha
 import { choiceLabel } from './choice-labels';
 import {
   candidatesOf,
+  changeValues,
   type ChoiceRule,
   exclusiveRoles,
   fitsRolls,
@@ -41,6 +42,7 @@ import {
   type LockRule,
   locksOf,
   locksOptions,
+  lockValues,
   rulesOf,
   takenReason,
 } from './choice-rules';
@@ -305,7 +307,6 @@ function changesOpen(active: ActiveCharacter, found: ActiveEntry, { key, choice 
   return changes;
 }
 
-// Why: loops without callbacks, because this runs for every held spell of a wizard and the engine pays for each.
 function isGivenByChange(active: ActiveCharacter, id: string, from: string): boolean {
   const mark = from.indexOf('#');
   const found = entriesById(active.entries).get(mark < 0 ? from : from.slice(0, mark));
@@ -313,6 +314,7 @@ function isGivenByChange(active: ActiveCharacter, id: string, from: string): boo
     return false;
   }
   if (mark >= 0) {
+    // Why: a loop without a callback, because this runs for every held spell of a wizard and the engine pays for each.
     for (const open of found.choices) {
       if (open.key === from && changesOpen(active, found, open)) {
         return true;
@@ -510,7 +512,6 @@ function hopelessPicks(
     return noDoubles;
   }
   const picked = picksIn(active, key, shared);
-  // Why: every choice of an invocation asks, and the answer is the same for all of them.
   const blocked = remembered(blockedInvocations, active, '', () =>
     cantripInvocations.filter((id) => {
       const entry = active.find(id);
@@ -527,7 +528,6 @@ function idsInBoth(left: string[] | undefined, right: string[] | undefined): str
   return left && right ? left.filter((id) => right.includes(id)) : (left ?? right);
 }
 
-// Why: what the choice itself or its list holds must not lock itself.
 function isOwnChoice(active: ActiveCharacter, key: string, choice: Choice): (from: string) => boolean {
   const list = listOf(choice);
   const members = list === undefined ? [] : listMembers(active, list);
@@ -576,8 +576,7 @@ function locked(
     };
   }
   const { exceptIds, ...whole } = filter;
-  // Why: the choices of one list have the same rules and share their locks.
-  const place = JSON.stringify([listOf(choice) ?? key, whole]);
+  const place = JSON.stringify([owner.id, listOf(choice) ?? key, whole, lockValues(rules)]);
   const candidates = candidatesOf(active, rules, whole);
   const ofCandidates = remembered(locksOfActive, active, place, () => locksOf(rules, candidates, context));
   const picked = picksIn(active, key, undefined);
@@ -608,7 +607,6 @@ function narrowedFilter(
   const elsewhere = keepsSkills ? held.filter((id) => !id.includes(':skill:')) : held;
   const doubles = shared ? noDoubles : refusedDoubles(active, { key, choice }).filter((id) => !elsewhere.includes(id));
   const others = types.includes('language') ? doubles.concat(ruleEntryIds.common) : doubles;
-  // Why: only a choice with a rule that locks pays for it, because a character can have dozens of choices.
   const locking = locksOptions(rules) ? lockingOf(active, key, choice, rules) : undefined;
   const all = others.length > 0 ? elsewhere.concat(others) : elsewhere;
   const taken = locking && locking.lacked.size > 0 ? all.filter((id) => !locking.lacked.has(id)) : all;
@@ -616,7 +614,6 @@ function narrowedFilter(
   const fromRoles = requiredRoles(rules);
   const required = isWeapon ? undefined : requiredIds(active, rules, fromRoles);
   const ids = idsInBoth(from.ids, required);
-  // Why: the spellbook is where such a choice picks from, like the role of fromRole.
   const isLockedByRole = rules.some(({ requiresRole }) => requiresRole !== undefined && !isSourceRole(requiresRole));
   const offeredIds = isLockedByRole ? from.ids : ids;
   const mayBeLanguage = types.length === 0 || types.includes('language');
@@ -697,7 +694,6 @@ function changesAtRest(active: ActiveCharacter, choice: Choice, entry: Entry): P
     return atLevel.length > 0 ? { changes: atLevel } : {};
   }
   const list = choice.list;
-  // Why: a wizard has dozens of choices of one list with the same rules, and the engine pays for each calculation.
   const calculate = () => {
     const rested = changesFor(
       rules,
@@ -707,7 +703,7 @@ function changesAtRest(active: ActiveCharacter, choice: Choice, entry: Entry): P
     return levelled.length > 0 ? rested.concat(levelled) : rested;
   };
   const changes =
-    list === undefined ? calculate() : remembered(changesOfList, active, `${list} ${rules[0]?.change}`, calculate);
+    list === undefined ? calculate() : remembered(changesOfList, active, `${list} ${changeValues(rules)}`, calculate);
   return changes.length > 0 ? { changes } : {};
 }
 
@@ -969,7 +965,6 @@ type Sparing = { spared: ReadonlySet<string>; unchanged: boolean; swappedAway: R
 
 const nothingSpared: Sparing = { spared: noIds, unchanged: false, swappedAway: noIds };
 
-// Why: a level-up offers earlier choices to replace picks, so it must not refuse what the character had before.
 function sparingOf(active: ActiveCharacter, { key, earlier }: OfferedChoice, kept: Kept | undefined): Sparing {
   if (!earlier) {
     return nothingSpared;

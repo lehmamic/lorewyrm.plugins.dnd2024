@@ -11,7 +11,7 @@ import { candidateIds } from './candidates';
 import { type ActiveCharacter, type ActiveEntry, idsWithRole } from './character';
 import { levelRuleOf } from './choice-changes';
 import { choiceLabel } from './choice-labels';
-import { locksOptions, rulesOf } from './choice-rules';
+import { changeValues, locksOptions, rulesOf } from './choice-rules';
 import { isFreeLanguageChoice } from './choice-steps';
 import {
   applicableChoices,
@@ -98,10 +98,11 @@ function offersOfLists(active: ActiveCharacter, lists: ReadonlyMap<string, Reado
     const { found: owner, key, choice } = place;
     const list = listOf(choice);
     const shared = list === undefined ? undefined : lists.get(list);
-    if (choice.type !== 'pick' || list === undefined || locksOptions(rulesOf(owner.entry, choice.id))) {
+    const rules = rulesOf(owner.entry, choice.id);
+    if (choice.type !== 'pick' || list === undefined || locksOptions(rules)) {
       return offerOf(active, place, shared);
     }
-    const alike = `${owner.entry.id} ${list} ${JSON.stringify(choice.from)}`;
+    const alike = `${owner.entry.id} ${list} ${changeValues(rules)} ${JSON.stringify(choice.from)}`;
     const same = made.get(alike);
     if (!same || same.choice.type !== 'pick') {
       const offer = offerOf(active, place, shared);
@@ -117,7 +118,6 @@ function offersOfLists(active: ActiveCharacter, lists: ReadonlyMap<string, Reado
 
 function earlierOffer(offer: OfferedChoice, owner: ActiveEntry, kept: Kept, earlier: Earlier): OfferedChoice {
   const { choice } = offer;
-  // Why: what the draft held before stays shown, also when another choice has it too.
   const shown = selectedIds(kept[offer.key]).filter((id) => !earlier.lost.has(id));
   const from = choice.type === 'pick' && choice.from ? withOptionsOf(choice.from, shown) : undefined;
   return {
@@ -171,7 +171,6 @@ export function earlierOffers(
       lists.set(list, (lists.get(list) ?? new Set()).add(found.key));
     }
   }
-  // Why: the picks of one list are marked together, and the engine pays for a list of its own per choice.
   const offerFor = offersOfLists(active, lists);
   return inStep.map(({ place, swap, lost }) =>
     earlierOffer(offerFor(place), place.found, kept, { swap, lost, swappedAway }),

@@ -288,4 +288,37 @@ describe('the swaps of a level-up', () => {
       expect(at(3)).toContain(key);
     });
   });
+
+  it('locks the choices of one list by the rules of each', () => {
+    const choice = (choiceId: string) => ({
+      id: choiceId,
+      type: 'pick' as const,
+      count: 1,
+      list: 'signs',
+      from: { types: ['spell'], tags: ['level-1'] },
+      grantAs: 'prepared',
+    });
+    const seer: Entry = {
+      id: id('class:seer'),
+      type: 'class',
+      name: { en: 'Seer' },
+      data: {
+        hitDie: 8,
+        choiceRules: [
+          { choice: 'slow-sign', castingTime: 'Action', change: 'level' },
+          { choice: 'quick-sign', castingTime: 'Bonus Action', change: 'level', changeCount: 2 },
+        ],
+      },
+      progression: { track: 'level', max: 20, steps: [{ at: 1, choices: [choice('slow-sign'), choice('quick-sign')] }] },
+    };
+    const { offer, state } = levelUp({ classSlug: 'seer', level: 1, before: {} }, 'spells', undefined, [seer]);
+    const signs = ['slow-sign', 'quick-sign'].map((sign) => of('seer', sign));
+
+    expect(signs.map((key) => allowed(state(key).limits, spell('magic-missile')))).toEqual([Infinity, 0]);
+    expect(signs.map((key) => allowed(state(key).limits, spell('healing-word')))).toEqual([0, Infinity]);
+    expect(signs.map((key) => offer(key))).toMatchObject([
+      { changes: [{ at: 'level-up', count: 1 }] },
+      { changes: [{ at: 'level-up', count: 2 }] },
+    ]);
+  });
 });

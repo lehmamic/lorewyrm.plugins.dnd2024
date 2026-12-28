@@ -29,9 +29,9 @@ export function levelRuleOf<R extends ChangeRule>(rules: readonly R[]): R | unde
   return undefined;
 }
 
-// Why: the SRD never allows to replace more than one pick at a level, so a rule needs no changeCount for it.
 const noChanges: ChoiceChange[] = [];
 
+// Why: the SRD never allows to replace more than one pick at a level, so a rule needs no changeCount for it.
 export function levelChangesFor(rules: readonly ChangeRule[]): ChoiceChange[] {
   const rule = levelRuleOf(rules);
   return rule ? [{ at: levelUpOccasion, count: rule.changeCount ?? 1 }] : noChanges;

@@ -17,7 +17,6 @@ export type OfferScope =
 const characters = new WeakMap<HostApiV1, WeakMap<CharacterDraft, ActiveCharacter>>();
 const charactersBefore = new WeakMap<ActiveCharacter, ActiveCharacter>();
 const offers = new WeakMap<ActiveCharacter, Map<string, OfferedChoice[]>>();
-// Why: kept picks belong to a request, so the offers of a level-up are remembered per kept and not per character.
 const levelUpOffersOf = new WeakMap<Kept, WeakMap<ActiveCharacter, Map<LevelUpStep, OfferedChoice[]>>>();
 
 function remembered<K, V>(
@@ -73,7 +72,6 @@ export function levelUpOffers(active: ActiveCharacter, step: LevelUpStep, kept: 
   return remembered(ofCharacter, step, () => {
     const isInStep = (offer: Pick<OfferedChoice, 'step'>) => isOfSpells(offer) === (step === 'spells');
     // Why: kept names what the character had before, so the level before is not calculated, which the engine pays for.
-    // What a replaced pick brings can be new although the character shows it already.
     return newOffers(active, step, (key) => !kept[key]).concat(earlierOffers(active, kept, isInStep));
   });
 }
