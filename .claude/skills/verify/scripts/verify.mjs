@@ -342,6 +342,10 @@ function createDriver(plugin, folder, state, unpictured) {
   const choiceNamed = (name) => {
     const choices = optionsOf(openStep().id).choices ?? [];
     const found = choices.filter(({ key, choice }) => isName(text(choice.label), name) || key.endsWith(`:${name}`));
+    const field = found.length > 1 && fieldsOf(choices).find((open) => open.members?.some(({ key }) => key === found[0].key));
+    if (field && found.every(({ key }) => field.members.some((member) => member.key === key))) {
+      return field;
+    }
     return only(found, `choices are called ${name}`, choices.map(({ key, choice }) => `${text(choice.label)} (${key})`));
   };
   const offersOf = ({ choice }) => [
@@ -457,17 +461,40 @@ function createDriver(plugin, folder, state, unpictured) {
   const finished = () => (state.character && !state.workflow ? state.character : fail('No finished character.', 'Use finish first.'));
   const rememberKept = () => (state.kept = structuredClone({ choices: state.character.choices, entries: topEntries() }));
 
-  function lockOf({ key, choice }, id) {
-    const others = choice.count !== undefined && api.countRange(choice.count).max === 1 ? [] : picksOf(key).filter((pick) => pick !== id);
-    const kept = api.pickedIds(state.kept?.choices[key]);
-    return picksOf(key).includes(id)
+  const keysOf = (open) => (open.members ?? [open]).map(({ key }) => key);
+  const fieldPicks = (open) => keysOf(open).flatMap(picksOf);
+
+  function lockOf(open, id) {
+    const { choice } = open;
+    const picks = fieldPicks(open);
+    const others = choice.count !== undefined && api.countRange(choice.count).max === 1 ? [] : picks.filter((pick) => pick !== id);
+    const kept = keysOf(open).flatMap((key) => api.pickedIds(state.kept?.choices[key]));
+    const limits = keysOf(open).flatMap((key) => stateOf(key)?.limits ?? []);
+    return picks.includes(id)
       ? undefined
-      : stateOf(key)?.limits?.find((limit) => limit.options.includes(id) && api.isLimitBroken(limit, [...others, id], kept))?.reason;
+      : limits.find((limit) => limit.options.includes(id) && api.isLimitBroken(limit, [...others, id], kept))?.reason;
   }
 
-  const questionOf = (key, id) => (picksOf(key).includes(id) ? undefined : stateOf(key)?.options?.[id]?.confirm);
+  const questionOf = (open, id) =>
+    fieldPicks(open).includes(id) ? undefined : keysOf(open).map((key) => stateOf(key)?.options?.[id]?.confirm).find(Boolean);
 
-  function store(key, picked) {
+  // Why: the app keeps each pick at its choice, and gives a new one to the first with room, then to the first below its minimum.
+  function spread(members, picked) {
+    const parts = members.map(({ key, choice }) => ({
+      key,
+      ...api.countRange(choice.count),
+      picks: picked.filter(({ id }) => picksOf(key).includes(id)),
+    }));
+    for (const next of picked.filter(({ id }) => !parts.some(({ picks }) => picks.some((pick) => pick.id === id)))) {
+      const part = parts.find(({ picks, min }) => picks.length < min) ?? parts.find(({ picks, max }) => picks.length < max) ?? parts.at(-1);
+      part.picks.push(next);
+    }
+    return parts.map(({ key, picks }) => storeAt(key, picks)).join('\n');
+  }
+
+  const store = (open, picked) => (open.members ? spread(open.members, picked) : storeAt(open.key, picked));
+
+  function storeAt(key, picked) {
     const selection = Object.fromEntries(
       Object.entries(Object.groupBy(picked, (pick) => pick.in)).map(([part, picks]) => [part, picks.map(({ id }) => id)]),
     );
@@ -481,32 +508,45 @@ function createDriver(plugin, folder, state, unpictured) {
 
   function pick(open, wanted) {
     const { key } = open;
-    const before = state.character.choices[key];
-    const picked = inAppOrder(key, wanted);
-    const stored = picked.filter(({ id }) => picksOf(key).includes(id));
-    store(key, stored);
+    const before = structuredClone(state.character.choices);
+    const picked = open.members ? wanted : inAppOrder(key, wanted);
+    const stored = picked.filter(({ id }) => fieldPicks(open).includes(id));
+    store(open, stored);
     for (const next of picked.filter((candidate) => !stored.includes(candidate))) {
       const locked = lockOf(open, next.id);
-      const question = questionOf(key, next.id);
+      const question = questionOf(open, next.id);
       const isAgreed = state.agreed?.key === key && state.agreed.id === next.id;
       if (locked || (question && !isAgreed)) {
-        before ? select(key, before) : delete state.character.choices[key];
+        state.character.choices = before;
         fail(
           locked ? `${next.name} is locked: ${locked}` : `${next.name} asks first: ${question.title} ${question.description ?? ''}`,
           locked ? undefined : `Choose without it, then: confirm "${text(open.choice.label)}" "${next.name}"`,
         );
       }
       stored.push(next);
-      store(key, stored);
+      store(open, stored);
     }
     delete state.agreed;
-    return store(key, picked);
+    return store(open, picked);
+  }
+
+  // Why: choices of one field that carry one label cannot be told apart, so they are driven as the one field of the app.
+  function fieldsOf(choices) {
+    return joinedLists(choices).flatMap((members) => {
+      const [first] = members;
+      if (members.length < 2 || new Set(members.map(({ choice }) => text(choice.label))).size > 1) {
+        return members;
+      }
+      const counts = members.map(({ choice }) => api.countRange(choice.count));
+      const count = { min: counts.reduce((sum, { min }) => sum + min, 0), max: counts.reduce((sum, { max }) => sum + max, 0) };
+      return [{ key: first.key, choice: { ...first.choice, count }, members }];
+    });
   }
 
   function describeChoice(open) {
     const { key, choice } = open;
     const offers = offersOf(open);
-    const head = `${text(choice.label)} (${key}, ${choice.type}): ${offers.map(({ name }) => name).join(', ')}`;
+    const head = `${text(choice.label)} (${keysOf(open).join(' + ')}, ${choice.type}): ${offers.map(({ name }) => name).join(', ')}`;
     const shown = stateOf(key);
     const ids = offers.filter((offer) => offer.in === 'entries').map(({ id }) => id);
     const described = ids.length > 0 ? run('describeOptions', { entries: ids }) : {};
@@ -520,7 +560,7 @@ function createDriver(plugin, folder, state, unpictured) {
     }
     const { min, max } = api.countRange(choice.count ?? 1);
     const locks = Map.groupBy(offers.filter(({ id }) => lockOf(open, id)), ({ id }) => lockOf(open, id));
-    const asking = offers.filter(({ id }) => !lockOf(open, id) && questionOf(key, id));
+    const asking = offers.filter(({ id }) => !lockOf(open, id) && questionOf(open, id));
     const names = (list) => list.map(({ name }) => name).join(', ');
     return [
       head,
@@ -681,7 +721,7 @@ function createDriver(plugin, folder, state, unpictured) {
     const picked = picks.map((pick) => offered(open, pick));
     const before = structuredClone(state.character);
     const lines = english(() => changeLines(open, choices, picked));
-    store(open.key, inAppOrder(open.key, picked));
+    store(open, inAppOrder(open.key, picked));
     dropOrphans();
     const issues = createSteps().flatMap((step) => run('validateStep', createRequest(step)).map(({ message }) => `${step.id}: ${message}`));
     if (issues.length > 0) {
@@ -1097,7 +1137,7 @@ function createDriver(plugin, folder, state, unpictured) {
         ...(cards.length > 0 ? [`cards: ${cards.join(', ')}`] : []),
         ...(gains.length > 0 ? [`gains: ${gains.map((gain) => nameOf(gain)).join(', ')}`] : []),
         ...(openStep().fields ?? []).map(({ label, section }) => `field: ${text(label)}${section ? ` (${section})` : ''}`),
-        ...choices.map(describeChoice),
+        ...fieldsOf(choices).map(describeChoice),
       ].join('\n');
     },
     fill: ([name, value]) => {
@@ -1155,7 +1195,7 @@ function createDriver(plugin, folder, state, unpictured) {
       dropGranted(ownerOf(open.key), removed);
       dropOrphans();
       // Why: a line of the flow sets the whole field, so it names the picks of the other choices of the field too.
-      const others = fieldOf(open).flatMap(({ key }) => (key === open.key ? [] : picksOf(key)));
+      const others = open.members ? [] : fieldOf(open).flatMap(({ key }) => (key === open.key ? [] : picksOf(key)));
       const picked = [...wanted.map(({ id }) => id), ...others];
       english(() => record(['choose', field, ...picked.map((id) => flowText(offersOf(open).find((offer) => offer.id === id)?.name ?? nameOf(id)))].join(' ')));
       return stored;
@@ -1176,7 +1216,7 @@ function createDriver(plugin, folder, state, unpictured) {
     send: ([name, ...picks]) => {
       const open = choiceNamed(name);
       state.picksBeforeSend = { ...state.picksBeforeSend, [open.key]: state.picksBeforeSend?.[open.key] ?? picksOf(open.key) };
-      const stored = store(open.key, picks.map((wanted) => offered(open, wanted)));
+      const stored = store(open, picks.map((wanted) => offered(open, wanted)));
       dropOrphans();
       return stored;
     },
@@ -1184,7 +1224,7 @@ function createDriver(plugin, folder, state, unpictured) {
       const open = choiceNamed(name);
       const { id } = offered(open, wanted);
       const locked = lockOf(open, id);
-      const question = questionOf(open.key, id);
+      const question = questionOf(open, id);
       if (locked || !question) {
         fail(locked ? `${wanted} is locked: ${locked}` : `${wanted} asks nothing.`);
       }

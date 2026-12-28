@@ -688,7 +688,7 @@ describe('the locks of finished characters', () => {
       for (const offered of choices) {
         const { key } = offered;
         // Why: the server refuses a locked language by the limit itself, not through validateStep.
-        if (key === 'create#languages') {
+        if (offered.choice.type === 'pick' && offered.choice.list === 'create#languages') {
           continue;
         }
         const limits = (states[key]?.limits ?? []).filter(({ max }) => max === 0);

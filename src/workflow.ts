@@ -3,6 +3,7 @@ import {
   type HostApiV1,
   type StepIssue,
   type StepOptions,
+  isLimitBroken,
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
@@ -11,13 +12,15 @@ import { alignmentChoice, alignmentIssues, alignmentKey } from './alignments';
 import type { ActiveCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, isChoiceStep } from './choice-steps';
-import { choiceIssues, isHidden, type OfferedChoice } from './choices';
+import { choiceIssues, isHidden, type Kept, type OfferedChoice } from './choices';
 import { withFeatChoices, withProficiencies } from './feat-choices';
 import { levelUpWorkflow } from './hit-points';
 import { withoutLeftovers } from './kept-choices';
 import { teachesSpells, withCastingAbility, withKnownSpells } from './known-spells';
 import {
   creationLanguages,
+  joinedLanguages,
+  joinedOffer,
   type LanguageOffer,
   type LanguageRules,
   offeredLanguages,
@@ -92,8 +95,8 @@ function scopeOf(workflow: string, step: ChoiceStep): OfferScope {
   return { workflow: workflow === changeWorkflow ? changeWorkflow : createWorkflow, step };
 }
 
-function offersOf(scope: OfferScope, active: ActiveCharacter, language: LanguageOffer | undefined): OfferedChoice[] {
-  return [...stepOffers(active, scope), ...offeredLanguages(language)];
+function offersOf(scope: OfferScope, active: ActiveCharacter, languages: LanguageOffer[]): OfferedChoice[] {
+  return [...stepOffers(active, scope), ...offeredLanguages(languages)];
 }
 
 function languagesOf(
@@ -101,8 +104,36 @@ function languagesOf(
   active: ActiveCharacter,
   rules: LanguageRules,
   host: HostApiV1,
-): LanguageOffer | undefined {
-  return step === 'species' ? creationLanguages(active, rules, host) : undefined;
+): LanguageOffer[] {
+  return step === 'species' ? creationLanguages(active, rules, host) : [];
+}
+
+function languageIssues(
+  active: ActiveCharacter,
+  languages: LanguageOffer[],
+  kept: Kept | undefined,
+  host: HostApiV1,
+): StepIssue[] {
+  const [first] = languages;
+  if (!first) {
+    return [];
+  }
+  const { character } = active;
+  const choices = joinedLanguages(languages, character.choices);
+  const context = { kept: kept && joinedLanguages(languages, kept), isStep: true };
+  const offer = joinedOffer(languages);
+  const issues = choiceIssues({ ...active, character: { ...character, choices } }, [offer], context);
+  const picked = choices[first.key]?.entries ?? [];
+  const own = character.choices[first.key]?.entries ?? [];
+  // Why: the server checks the limits against the picks of the first choice only.
+  const exceeded = (first.state?.limits ?? [])
+    .filter(
+      (limit) =>
+        isLimitBroken(limit, picked, context.kept?.[first.key]?.entries) &&
+        !isLimitBroken(limit, own, kept?.[first.key]?.entries),
+    )
+    .map(({ reason }) => ({ code: 'limit-exceeded', choice: first.key, message: reason }));
+  return [...toStepIssues(issues, [offer], host), ...exceeded];
 }
 
 export function options(request: StepRequest, host: HostApiV1): StepOptions {
@@ -173,12 +204,12 @@ function levelUpIssues(
     return [];
   }
   const kept = sent && withoutLeftovers(active, sent.choices);
-  const offers = [
-    ...levelUpOffers(active, step, kept),
-    ...offeredLanguages(newLanguages(active, step, rules, host)),
-  ];
+  const offers = levelUpOffers(active, step, kept);
   const issues = choiceIssues(active, offers, { kept, isStep: true });
-  return toStepIssues(issues.concat(swapIssues(active, offers)), offers, host);
+  return [
+    ...toStepIssues(issues.concat(swapIssues(active, offers)), offers, host),
+    ...languageIssues(active, newLanguages(active, step, rules, host), kept, host),
+  ];
 }
 
 export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[] {
@@ -194,12 +225,13 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
     return [];
   }
   const active = stepCharacter(character, host);
-  const offers = offersOf(scopeOf(workflow, step), active, languagesOf(step, active, request, host));
+  const offers = stepOffers(active, scopeOf(workflow, step));
   const ofMethod = step === 'abilities' ? toStepIssues(abilityIssues(character), abilityChoices(character), host) : [];
   return [
     ...ofMethod,
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
     ...(step === 'equipment' ? unavailableItems(active, host) : []),
     ...toStepIssues(choiceIssues(active, offers, { kept: request.kept?.choices, isStep: true }), offers, host),
+    ...languageIssues(active, languagesOf(step, active, request, host), request.kept?.choices, host),
   ];
 }

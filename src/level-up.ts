@@ -132,8 +132,8 @@ export function newLanguages(
   step: LevelUpStep,
   rules: LanguageRules,
   host: HostApiV1,
-): LanguageOffer | undefined {
-  return step === LevelUpStep.Features ? levelUpLanguages(active, () => levelBefore(active), rules, host) : undefined;
+): LanguageOffer[] {
+  return step === LevelUpStep.Features ? levelUpLanguages(active, () => levelBefore(active), rules, host) : [];
 }
 
 export function levelUpOptions(request: StepRequest, active: ActiveCharacter, host: HostApiV1): StepOptions {

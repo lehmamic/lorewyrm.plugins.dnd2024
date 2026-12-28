@@ -464,7 +464,7 @@ function listsOf(draft: CharacterDraft) {
   for (const step of creationSteps) {
     const { choices = [] } = options({ workflow: 'create', step, character: draft }, host);
     for (const { key, choice } of choices) {
-      if (choice.type === 'pick' && choice.list) {
+      if (choice.type === 'pick' && choice.list && !choice.from?.types?.includes('language')) {
         const offer = offersOf(draft).find((found) => found.key === key)!;
         lists.set(choice.list, [...(lists.get(choice.list) ?? []), { ...offer, choice }]);
       }

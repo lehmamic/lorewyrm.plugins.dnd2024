@@ -15416,11 +15416,17 @@
             "id": "draconic-ancestry",
             "type": "pick",
             "count": 1,
-            "label": { "en": "Draconic Ancestry", "de": "Drakonische Abstammung" },
+            "label": {
+              "en": "Draconic Ancestry",
+              "de": "Drakonische Abstammung"
+            },
             "options": [
               {
                 "id": "black",
-                "label": { "en": "Black", "de": "Schwarz" },
+                "label": {
+                  "en": "Black",
+                  "de": "Schwarz"
+                },
                 "summary": {
                   "en": "Resistance to Acid damage, and your Breath Weapon deals Acid damage.",
                   "de": "Resistenz gegen Säureschaden, und deine Odemwaffe bewirkt Säureschaden."
@@ -15429,7 +15435,10 @@
               },
               {
                 "id": "blue",
-                "label": { "en": "Blue", "de": "Blau" },
+                "label": {
+                  "en": "Blue",
+                  "de": "Blau"
+                },
                 "summary": {
                   "en": "Resistance to Lightning damage, and your Breath Weapon deals Lightning damage.",
                   "de": "Resistenz gegen Blitzschaden, und deine Odemwaffe bewirkt Blitzschaden."
@@ -15438,7 +15447,10 @@
               },
               {
                 "id": "brass",
-                "label": { "en": "Brass", "de": "Messing" },
+                "label": {
+                  "en": "Brass",
+                  "de": "Messing"
+                },
                 "summary": {
                   "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
                   "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
@@ -15447,7 +15459,10 @@
               },
               {
                 "id": "bronze",
-                "label": { "en": "Bronze", "de": "Bronze" },
+                "label": {
+                  "en": "Bronze",
+                  "de": "Bronze"
+                },
                 "summary": {
                   "en": "Resistance to Lightning damage, and your Breath Weapon deals Lightning damage.",
                   "de": "Resistenz gegen Blitzschaden, und deine Odemwaffe bewirkt Blitzschaden."
@@ -15456,7 +15471,10 @@
               },
               {
                 "id": "copper",
-                "label": { "en": "Copper", "de": "Kupfer" },
+                "label": {
+                  "en": "Copper",
+                  "de": "Kupfer"
+                },
                 "summary": {
                   "en": "Resistance to Acid damage, and your Breath Weapon deals Acid damage.",
                   "de": "Resistenz gegen Säureschaden, und deine Odemwaffe bewirkt Säureschaden."
@@ -15465,7 +15483,10 @@
               },
               {
                 "id": "gold",
-                "label": { "en": "Gold", "de": "Gold" },
+                "label": {
+                  "en": "Gold",
+                  "de": "Gold"
+                },
                 "summary": {
                   "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
                   "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
@@ -15474,7 +15495,10 @@
               },
               {
                 "id": "green",
-                "label": { "en": "Green", "de": "Grün" },
+                "label": {
+                  "en": "Green",
+                  "de": "Grün"
+                },
                 "summary": {
                   "en": "Resistance to Poison damage, and your Breath Weapon deals Poison damage.",
                   "de": "Resistenz gegen Giftschaden, und deine Odemwaffe bewirkt Giftschaden."
@@ -15483,7 +15507,10 @@
               },
               {
                 "id": "red",
-                "label": { "en": "Red", "de": "Rot" },
+                "label": {
+                  "en": "Red",
+                  "de": "Rot"
+                },
                 "summary": {
                   "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
                   "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
@@ -15492,7 +15519,10 @@
               },
               {
                 "id": "silver",
-                "label": { "en": "Silver", "de": "Silber" },
+                "label": {
+                  "en": "Silver",
+                  "de": "Silber"
+                },
                 "summary": {
                   "en": "Resistance to Cold damage, and your Breath Weapon deals Cold damage.",
                   "de": "Resistenz gegen Kälteschaden, und deine Odemwaffe bewirkt Kälteschaden."
@@ -15501,7 +15531,10 @@
               },
               {
                 "id": "white",
-                "label": { "en": "White", "de": "Weiß" },
+                "label": {
+                  "en": "White",
+                  "de": "Weiß"
+                },
                 "summary": {
                   "en": "Resistance to Cold damage, and your Breath Weapon deals Cold damage.",
                   "de": "Resistenz gegen Kälteschaden, und deine Odemwaffe bewirkt Kälteschaden."
@@ -15517,8 +15550,12 @@
           "choice": {
             "id": "languages",
             "type": "pick",
-            "label": { "en": "Languages", "de": "Sprachen" },
+            "label": {
+              "en": "Languages",
+              "de": "Sprachen"
+            },
             "count": 2,
+            "list": "create#languages",
             "from": {
               "types": ["language"],
               "anyTags": ["standard", "rare"],
@@ -15718,8 +15755,31 @@
           "choice": {
             "id": "languages",
             "type": "pick",
-            "label": { "en": "Languages", "de": "Sprachen" },
-            "count": 3,
+            "label": {
+              "en": "Languages",
+              "de": "Sprachen"
+            },
+            "count": 2,
+            "list": "create#languages",
+            "from": {
+              "types": ["language"],
+              "anyTags": ["standard", "rare"],
+              "exceptIds": ["dnd-2024:language:common", "dnd-2024:language:thieves-cant"]
+            }
+          }
+        },
+        {
+          "key": "dnd-2024:feature:rogue-thieves-cant#language",
+          "choice": {
+            "id": "language",
+            "type": "pick",
+            "label": {
+              "en": "Languages",
+              "de": "Sprachen"
+            },
+            "count": 1,
+            "list": "create#languages",
+            "feature": "dnd-2024:feature:rogue-thieves-cant",
             "from": {
               "types": ["language"],
               "anyTags": ["standard", "rare"],
@@ -15732,8 +15792,16 @@
         "create#languages": {
           "description": "Choose 3 languages. Every character knows Common and chooses 2 languages. Thieves’ Cant adds 1.",
           "owned": [
-            { "id": "dnd-2024:language:common", "label": "Common", "origin": "Everyone" },
-            { "id": "dnd-2024:language:thieves-cant", "label": "Thieves’ Cant", "origin": "Rogue" }
+            {
+              "id": "dnd-2024:language:common",
+              "label": "Common",
+              "origin": "Everyone"
+            },
+            {
+              "id": "dnd-2024:language:thieves-cant",
+              "label": "Thieves’ Cant",
+              "origin": "Rogue"
+            }
           ],
           "limits": [
             {
@@ -16418,6 +16486,7 @@
               "de": "Sprachen"
             },
             "count": 2,
+            "list": "create#languages",
             "from": {
               "types": ["language"],
               "anyTags": ["standard", "rare"],

@@ -32,7 +32,9 @@ type Known = { entry: Entry; origin: string };
 
 export type LanguageRules = Pick<StepRequest, 'ruleOptions'>;
 
-export type LanguageOffer = { key: string; choice: PickChoice; state: ChoiceState };
+// Why: the app shows the choices of one list as one field and reads the state of them together, so the first has it.
+export type LanguageOffer = { key: string; choice: PickChoice; state?: ChoiceState };
+type Member = { key: string; choiceId: string; count: Range; feature?: string };
 
 const createKey = choiceKey(createWorkflow, 'languages');
 const commonId = ruleEntryIds.common;
@@ -230,8 +232,8 @@ function originOf({ from, root }: EntryOrigin, active: ActiveCharacter, host: Ho
   return entry ? host.localize(entry.name) : texts.sheet;
 }
 
-function knownLanguages(active: ActiveCharacter, key: string, host: HostApiV1): Map<string, Known> {
-  const picked = picksUnder(active, key);
+function knownLanguages(active: ActiveCharacter, keys: ReadonlySet<string>, host: HostApiV1): Map<string, Known> {
+  const picked = [...keys].flatMap((key) => picksUnder(active, key));
   const common = active.find(commonId);
   const known = new Map<string, Known>(
     common ? [[commonId, { entry: common, origin: textsOf(host).everyone }]] : [],
@@ -241,7 +243,7 @@ function knownLanguages(active: ActiveCharacter, key: string, host: HostApiV1): 
       continue;
     }
     const elsewhere = sources.filter(
-      ({ from }) => from !== key && !(from === addedSource && picked.includes(entry.id)),
+      ({ from }) => !keys.has(from) && !(from === addedSource && picked.includes(entry.id)),
     );
     const source = elsewhere.find(({ from }) => from !== addedSource) ?? elsewhere[0];
     if (source) {
@@ -253,26 +255,33 @@ function knownLanguages(active: ActiveCharacter, key: string, host: HostApiV1): 
 
 type OfferRequest = {
   active: ActiveCharacter;
-  key: string;
-  choiceId: string;
-  count: Range;
+  members: Member[];
   slots: FreeSlot[];
   others: string[];
   sentences: string[];
+  isCreation?: boolean;
 };
 
+function sumOf(ranges: readonly Range[]): Range {
+  return { min: sum(ranges.map(({ min }) => min)), max: sum(ranges.map(({ max }) => max)) };
+}
+
 function offerOf(
-  { active, key, choiceId, count, slots: allSlots, others, sentences }: OfferRequest,
+  { active, members: all, slots: allSlots, others, sentences, isCreation }: OfferRequest,
   { ruleOptions }: LanguageRules,
   host: HostApiV1,
-): LanguageOffer | undefined {
-  if (count.max < 1) {
-    return undefined;
+): LanguageOffer[] {
+  const members = all.filter(({ count }) => count.max > 0);
+  if (members.length === 0) {
+    return [];
   }
+  const count = sumOf(members.map((member) => member.count));
   const texts = textsOf(host);
   const slots = allSlots.filter(hasPlaces);
-  const picks = [...picksUnder(active, key), ...others];
-  const known = knownLanguages(active, key, host);
+  const keys = new Set(members.map(({ key }) => key));
+  const own = [...keys].flatMap((key) => picksUnder(active, key));
+  const picks = [...own, ...others];
+  const known = knownLanguages(active, keys, host);
   const candidates = candidatesOf(active, slots, picks);
   const ids = candidates.map(({ id }) => id);
   const rare = candidates.filter(({ tags }) => !tags?.includes('standard')).map(({ id }) => id);
@@ -308,38 +317,43 @@ function offerOf(
   const confirmed = isAllowed
     ? rare.filter((id) => !known.has(id) && !fits([...staying.filter(isRare), id], covering))
     : [];
-  const offersException = isAllowed && key === createKey && fits(others.filter(isRare), covering);
+  const offersException = isAllowed && isCreation && fits(others.filter(isRare), covering);
+  const state: ChoiceState = {
+    description: [texts.choose(count), ...sentences, ...(offersException ? [texts.exception] : [])].join(' '),
+    owned: [...known].map(([id, { entry, origin }]) => ({ id, label: host.localize(entry.name), origin })),
+    ...(limits.length > 0 ? { limits } : {}),
+    ...(confirmed.length > 0
+      ? {
+          options: Object.fromEntries(
+            confirmed.map((id) => [
+              id,
+              {
+                confirm: {
+                  title: texts.confirmTitle,
+                  description: texts.confirmText(host.localize(active.find(id)!.name)),
+                },
+              },
+            ]),
+          ),
+        }
+      : {}),
+  };
+  const from = { ...pickableLanguages, exceptIds: [...new Set([commonId, ...known.keys()])] };
 
-  return {
+  return members.map(({ key, choiceId, count: { min, max }, feature }, index) => ({
     key,
     choice: {
       id: choiceId,
       type: 'pick',
       label: { en: 'Languages', de: 'Sprachen' },
-      count: count.min === count.max ? count.max : count,
-      from: { ...pickableLanguages, exceptIds: [...new Set([commonId, ...known.keys()])] },
+      count: min === max ? max : { min, max },
+      ...(min === 0 ? { optional: true } : {}),
+      list: createKey,
+      ...(feature ? { feature } : {}),
+      from,
     },
-    state: {
-      description: [texts.choose(count), ...sentences, ...(offersException ? [texts.exception] : [])].join(' '),
-      owned: [...known].map(([id, { entry, origin }]) => ({ id, label: host.localize(entry.name), origin })),
-      ...(limits.length > 0 ? { limits } : {}),
-      ...(confirmed.length > 0
-        ? {
-            options: Object.fromEntries(
-              confirmed.map((id) => [
-                id,
-                {
-                  confirm: {
-                    title: texts.confirmTitle,
-                    description: texts.confirmText(host.localize(active.find(id)!.name)),
-                  },
-                },
-              ]),
-            ),
-          }
-        : {}),
-    },
-  };
+    ...(index === 0 ? { state } : {}),
+  }));
 }
 
 function addedSentences(slots: readonly FreeSlot[], host: HostApiV1): string[] {
@@ -347,23 +361,37 @@ function addedSentences(slots: readonly FreeSlot[], host: HostApiV1): string[] {
   return slots.filter(hasPlaces).map(({ origin, count }) => texts.adds(host.localize(origin.name), count));
 }
 
-export function creationLanguages(
-  active: ActiveCharacter,
-  rules: LanguageRules,
-  host: HostApiV1,
-): LanguageOffer | undefined {
+function memberOf({ key, choiceId, origin, count }: FreeSlot): Member {
+  return { key, choiceId, feature: origin.id, count };
+}
+
+function isPickable(active: ActiveCharacter, id: string): boolean {
+  const entry = id === commonId ? null : active.find(id);
+  return !!entry && matchesFilter(entry, pickableLanguages);
+}
+
+// Why: a pick that cannot be offered, such as Common from an earlier version, stays where it is.
+function isOfferedSlot(active: ActiveCharacter, { key, count }: FreeSlot): boolean {
+  return count.max > 0 && picksUnder(active, key).every((id) => isPickable(active, id));
+}
+
+export function creationLanguages(active: ActiveCharacter, rules: LanguageRules, host: HostApiV1): LanguageOffer[] {
   const texts = textsOf(host);
   const slots = freeSlots(active);
-  const free = countOf(slots);
-  const elsewhere = picksOfSlots(active, slots);
+  const offered = slots.filter((slot) => isOfferedSlot(active, slot));
+  const rest = slots.filter((slot) => !offered.includes(slot));
+  const elsewhere = picksOfSlots(active, rest);
   const others = elsewhere.filter((id) => id !== commonId);
-  const max = chosenByEveryone + free.max - others.length;
+  const max = Math.max(0, chosenByEveryone + countOf(rest).max - others.length);
+  const base = {
+    key: createKey,
+    choiceId: 'languages',
+    count: { min: Math.min(max, chosenByEveryone + Math.max(0, countOf(rest).min - elsewhere.length)), max },
+  };
   return offerOf(
     {
       active,
-      key: createKey,
-      choiceId: 'languages',
-      count: { min: Math.min(max, chosenByEveryone + Math.max(0, free.min - elsewhere.length)), max },
+      members: [base, ...offered.map(memberOf)],
       slots,
       others,
       sentences: [
@@ -372,6 +400,7 @@ export function creationLanguages(
         ...(others.length > 0 ? [texts.earlier(others.length)] : []),
         ...(elsewhere.includes(commonId) ? [texts.common] : []),
       ],
+      isCreation: true,
     },
     rules,
     host,
@@ -383,59 +412,75 @@ export function levelUpLanguages(
   before: () => ActiveCharacter,
   rules: LanguageRules,
   host: HostApiV1,
-): LanguageOffer | undefined {
+): LanguageOffer[] {
   const slots = freeSlots(active);
   // Why: the engine pays for the level before, so it is only calculated when there is a language to compare.
   if (slots.length === 0) {
-    return undefined;
+    return [];
   }
   const earlier = new Set(freeSlots(before()).map(({ key }) => key));
   const added = slots.filter(({ key }) => !earlier.has(key));
-  const [first] = added;
-  if (!first) {
-    return undefined;
+  if (added.length === 0) {
+    return [];
   }
   const elsewhere = [
     ...picksUnder(active, createKey),
     ...picksOfSlots(
       active,
-      slots.filter(({ key }) => key !== first.key),
+      slots.filter((slot) => !added.includes(slot)),
     ),
   ];
   const others = elsewhere.filter((id) => id !== commonId);
   const total = totalCount(slots);
-  const gained = countOf(added);
-  const surplus = Math.max(0, elsewhere.length - (total.max - gained.max));
-  return offerOf(
-    {
-      active,
-      key: first.key,
-      choiceId: first.choiceId,
-      count: {
-        min: Math.max(0, gained.min - surplus),
-        max: Math.min(gained.max, total.max - others.length),
-      },
-      slots,
-      others,
-      sentences: addedSentences(added, host),
-    },
-    rules,
-    host,
-  );
+  let surplus = Math.max(0, elsewhere.length - (total.max - countOf(added).max));
+  let places = Math.max(0, total.max - others.length);
+  const members = added.map((slot) => {
+    const max = Math.min(slot.count.max, places);
+    const min = Math.min(max, Math.max(0, slot.count.min - surplus));
+    surplus = Math.max(0, surplus - slot.count.min);
+    places -= max;
+    return { ...memberOf(slot), count: { min, max } };
+  });
+  return offerOf({ active, members, slots, others, sentences: addedSentences(added, host) }, rules, host);
 }
 
-export function offeredLanguages(offer: LanguageOffer | undefined): OfferedChoice[] {
-  return offer ? [{ key: offer.key, choice: offer.choice, step: 'species', isBlocked: false }] : [];
+export function offeredLanguages(offers: readonly LanguageOffer[]): OfferedChoice[] {
+  return offers.map(({ key, choice }) => ({ key, choice, step: 'species', isBlocked: false }));
 }
 
-export function withLanguages(options: StepOptions, offer: LanguageOffer | undefined): StepOptions {
-  return offer
-    ? {
-        ...options,
-        choices: [...(options.choices ?? []), { key: offer.key, choice: offer.choice }],
-        states: { ...options.states, [offer.key]: offer.state },
-      }
-    : options;
+export function withLanguages(options: StepOptions, offers: readonly LanguageOffer[]): StepOptions {
+  if (offers.length === 0) {
+    return options;
+  }
+  const states = offers.flatMap(({ key, state }) => (state ? [[key, state] as const] : []));
+  return {
+    ...options,
+    choices: [...(options.choices ?? []), ...offers.map(({ key, choice }) => ({ key, choice }))],
+    states: { ...options.states, ...Object.fromEntries(states) },
+  };
+}
+
+// Why: the app spreads the picks of one field over its choices as it likes, so only all of them together can be checked.
+export function joinedLanguages(
+  offers: readonly LanguageOffer[],
+  choices: CharacterDraft['choices'],
+): CharacterDraft['choices'] {
+  const [first, ...others] = offers;
+  const joined = { ...choices };
+  if (!first || !offers.some(({ key }) => choices[key])) {
+    return joined;
+  }
+  joined[first.key] = { entries: offers.flatMap(({ key }) => choices[key]?.entries ?? []) };
+  for (const { key } of others) {
+    delete joined[key];
+  }
+  return joined;
+}
+
+export function joinedOffer(offers: readonly LanguageOffer[]): OfferedChoice {
+  const { key, choice } = offers[0]!;
+  const count = sumOf(offers.map((offer) => countRange(offer.choice.count)));
+  return { key, choice: { ...choice, count, optional: count.min === 0 }, step: 'species', isBlocked: false };
 }
 
 export function openLanguageCount(active: ActiveCharacter): number {
@@ -448,29 +493,37 @@ export function openLanguageCount(active: ActiveCharacter): number {
   return Math.max(0, totalCount(slots).min - picked.length);
 }
 
-export function mergeLanguagePicks(character: CharacterDraft, active: ActiveCharacter): CharacterDraft {
-  const isOffered = (id: string) => {
-    const entry = id === commonId ? null : active.find(id);
-    return !!entry && matchesFilter(entry, pickableLanguages);
-  };
-  const moving = freeSlots(active).flatMap(({ key }) => {
-    const picks = character.choices[key]?.entries?.filter(isOffered) ?? [];
-    return picks.length > 0 ? [{ key, picks }] : [];
-  });
-  if (moving.length === 0) {
+// Why: all picks of earlier versions are under the choice of everyone, so those above 2 go to the choices that take them.
+export function splitLanguagePicks(character: CharacterDraft, active: ActiveCharacter): CharacterDraft {
+  const picks = character.choices[createKey]?.entries ?? [];
+  let surplus = picks.length - chosenByEveryone;
+  if (surplus <= 0) {
     return character;
   }
+  const isStandard = (id: string) => active.find(id)?.tags?.includes('standard') === true;
+  let movable = [...picks.filter((id) => !isStandard(id)), ...picks.filter(isStandard).reverse()];
+  const acceptedBy = (slot: FreeSlot) =>
+    movable.filter((id) => isPickable(active, id) && accepts(slot, active.find(id)!));
+  const slots = freeSlots(active)
+    .filter((slot) => isOfferedSlot(active, slot))
+    .sort((a, b) => acceptedBy(a).length - acceptedBy(b).length);
   const choices = { ...character.choices };
-  for (const { key, picks } of moving) {
-    const rest = choices[key]!.entries!.filter((id) => !picks.includes(id));
-    if (rest.length > 0) {
-      choices[key] = { ...choices[key], entries: rest };
-    } else {
-      delete choices[key];
+  for (const slot of slots) {
+    const held = picksUnder(active, slot.key);
+    const moving = acceptedBy(slot)
+      .filter((id) => !held.includes(id))
+      .slice(0, Math.min(surplus, Math.max(0, slot.count.max - held.length)));
+    if (moving.length > 0) {
+      choices[slot.key] = { ...choices[slot.key], entries: [...held, ...moving] };
+      movable = movable.filter((id) => !moving.includes(id));
+      surplus -= moving.length;
     }
   }
-  const merged = [...(choices[createKey]?.entries ?? []), ...moving.flatMap(({ picks }) => picks)];
-  choices[createKey] = { ...choices[createKey], entries: [...new Set(merged)] };
+  const staying = picks.filter((id) => movable.includes(id));
+  if (staying.length === picks.length) {
+    return character;
+  }
+  choices[createKey] = { ...choices[createKey], entries: staying };
   return { ...character, choices };
 }
 

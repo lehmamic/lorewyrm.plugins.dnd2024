@@ -231,7 +231,7 @@ load fixtures/old-characters/1.4.0/ranger-level-2.json
 see "Dwarvish" "Elvish" "Goblin" "Sylvan"
 change-choices
 goto species
-answer "create#languages" "count: 4"
+answer "create#languages + dnd-2024:feature:ranger-deft-explorer#languages" "count: 4"
 clean
 finish
 load fixtures/old-characters/1.4.0/rogue-level-1.json
@@ -293,7 +293,7 @@ goto features
 choose "Fighter Subclass" "Tide Chronicler"
 answer "tide-chronicler"
 goto features
-answer "count: 1" "Chronicler Notes adds 1" "known: Tidecant (Character creation)"
+answer "count: 1" "Chronicler Notes adds 1" "known: Tidecant (Tidefolk)"
 choose "Languages" "Giant"
 finish
 level-up

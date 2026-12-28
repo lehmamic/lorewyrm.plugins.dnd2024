@@ -454,7 +454,7 @@ A content pack writes the facts into its descriptions itself.
 
 ### Languages
 
-A character has one language choice, called Languages. Every character knows Common and chooses 2 languages. The free choices of its entries add to this number.
+Every character knows Common and chooses 2 languages. The free choices of its entries add to this number. The choice of everyone has the key `create#languages`, and each free choice keeps its own key and names its entry as `feature`. All have the list `create#languages` and offer the same languages, so the app shows one field with one counter, called Languages. The rules count the picks of all of them together: the app puts a pick at any choice of the field, and `validateStep` checks the sum.
 
 A language entry says with a tag which table it is in:
 
@@ -468,7 +468,7 @@ An entry of any type can give languages in two ways:
 
 | Way | How to write it | Effect |
 |---|---|---|
-| Free choice | A `pick` with `types: ["language"]` and no `grantAs` | It raises the number by its `count` and allows that many rare languages. It is not shown as a choice of its own |
+| Free choice | A `pick` with `types: ["language"]` and no `grantAs` | It raises the number by its `count` and allows that many rare languages. It is shown in the field of the languages |
 | Fixed language | A grant of an entry of the type `language` | The character knows it. It uses no pick and allows no rare language |
 
 A free choice can name its languages with `ids`, `tags`, `anyTags`, or `exceptIds`. Then only these languages can fill its picks. With `ids`, its `count` goes down to the number of named languages that the player can still pick: a language without a tag, or one that the character already has from elsewhere, does not count. With `optional: true`, the player can skip its picks.

@@ -74,7 +74,9 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     const { max } = countRange(choice.count);
     return rotated(allowed, turn).reduce<string[]>((picked, { id }) => {
       const next = [...picked, id];
-      return picked.length >= max || limits.some((limit) => isLimitBroken(limit, next)) ? picked : next;
+      return picked.length >= max || limits.some((limit) => isLimitBroken(limit, [...inField, ...next]))
+        ? picked
+        : next;
     }, []);
   }
 
@@ -125,13 +127,27 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     return new Set(offers.filter(({ pickedIn }) => pickedIn !== undefined).map(({ key }) => key));
   }
 
-  // Why: the app shows the choices of one list as one field, where a pick can only be taken once.
-  function picksInFieldOf(draft: CharacterDraft, { choice }: StepChoice, offered: readonly StepChoice[]): string[] {
+  // Why: the app shows the choices of one list as one field, where a pick can only be taken once and the limits of all
+  // count.
+  function fieldOf(
+    draft: CharacterDraft,
+    { key, choice }: StepChoice,
+    offered: readonly StepChoice[],
+    states: NonNullable<StepOptions['states']>,
+  ): { state: ChoiceState; inField: string[] } {
     const listOf = (found: Choice) => (found.type === 'pick' ? found.list : undefined);
     const list = listOf(choice);
-    return list === undefined
-      ? []
-      : offered.filter((other) => listOf(other.choice) === list).flatMap(({ key }) => draft.choices[key]?.entries ?? []);
+    if (list === undefined) {
+      return { state: states[key] ?? {}, inField: [] };
+    }
+    const members = offered.filter((other) => listOf(other.choice) === list);
+    return {
+      state: {
+        ...states[key],
+        limits: members.flatMap((member) => states[member.key]?.limits ?? []),
+      },
+      inField: members.flatMap((member) => draft.choices[member.key]?.entries ?? []),
+    };
   }
 
   // Why: feat choices are picked after the others, and their spells after the step of the spells, so the level 20
@@ -156,11 +172,8 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
       if (!open) {
         return draft;
       }
-      draft = select(
-        draft,
-        open.key,
-        selectionFor(draft, open, states?.[open.key] ?? {}, picksInFieldOf(draft, open, choices!), issuesOf, plan),
-      );
+      const { state, inField } = fieldOf(draft, open, choices!, states ?? {});
+      draft = select(draft, open.key, selectionFor(draft, open, state, inField, issuesOf, plan));
     }
     return draft;
   }
