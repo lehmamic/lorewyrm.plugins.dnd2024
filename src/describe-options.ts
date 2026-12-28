@@ -19,7 +19,7 @@ import { weaponNotes } from './weapon-notes';
 
 type Describer = { host: HostApiV1; texts: ReturnType<typeof optionTexts> };
 type Fact = NonNullable<OptionDescription['facts']>[number];
-type ClassEntryData = ClassData & { primaryAbilities?: string[]; multiclass?: { prerequisites?: object } };
+type ClassEntryData = ClassData & { multiclass?: { prerequisites?: object } };
 type ArmorData = Parameters<typeof armorClassText>[0] & { strength?: number; stealthDisadvantage?: boolean };
 type SpellData = { level?: number; school?: string; concentration?: boolean; ritual?: boolean };
 

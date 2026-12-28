@@ -425,7 +425,7 @@ export function levelUpLanguages(
 }
 
 export function offeredLanguages(offer: LanguageOffer | undefined): OfferedChoice[] {
-  return offer ? [{ key: offer.key, choice: offer.choice, step: 'skills', isBlocked: false }] : [];
+  return offer ? [{ key: offer.key, choice: offer.choice, step: 'species', isBlocked: false }] : [];
 }
 
 export function withLanguages(options: StepOptions, offer: LanguageOffer | undefined): StepOptions {

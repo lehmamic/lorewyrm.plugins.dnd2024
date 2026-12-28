@@ -510,6 +510,62 @@
         ]
       },
       {
+        "id": "saving-throws",
+        "area": "preview",
+        "label": {
+          "en": "Saving Throws",
+          "de": "Rettungswürfe"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "saving-throws",
+            "widget": "entries",
+            "label": {
+              "en": "Proficient",
+              "de": "Geübt"
+            },
+            "bind": "entries:proficiency",
+            "from": {
+              "tags": ["saving-throw"]
+            },
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
+        "id": "skills",
+        "area": "preview",
+        "label": {
+          "en": "Skills",
+          "de": "Fertigkeiten"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "skills",
+            "widget": "entries",
+            "label": {
+              "en": "Proficient",
+              "de": "Geübt"
+            },
+            "bind": "entries:skill",
+            "roles": ["proficiency", "expertise"],
+            "roleLabels": {
+              "proficiency": {
+                "en": "proficient",
+                "de": "geübt"
+              },
+              "expertise": {
+                "en": "expertise",
+                "de": "Expertise"
+              }
+            },
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
         "id": "proficiencies",
         "area": "side",
         "label": {
@@ -2194,7 +2250,7 @@
                   "fields": [
                     {
                       "id": "alignment",
-                      "bind": "data.details.alignment"
+                      "bind": "texts.alignment"
                     }
                   ]
                 }
@@ -2438,8 +2494,8 @@
             "types": ["class"]
           },
           "description": {
-            "en": "The class sets the hit die, the saving throws and the skills to choose from.",
-            "de": "Die Klasse bestimmt den Trefferwürfel, die Rettungswürfe und die wählbaren Fertigkeiten."
+            "en": "The class sets the hit die and the saving throws. You also pick its skills, tools and other options here.",
+            "de": "Die Klasse bestimmt den Trefferwürfel und die Rettungswürfe. Ihre Fertigkeiten, Werkzeuge und weiteren Wahlen triffst du auch hier."
           }
         },
         {
@@ -2453,8 +2509,8 @@
             "types": ["background"]
           },
           "description": {
-            "en": "The background raises ability scores and brings an origin feat and proficiencies. You also make the choices of its feat here.",
-            "de": "Der Hintergrund erhöht Attributswerte und bringt ein Herkunftstalent und Übungen mit. Auch die Wahlen dieses Talents triffst du hier."
+            "en": "The background brings an origin feat and proficiencies and names the abilities it raises. You also make the choices of its tool and its feat here.",
+            "de": "Der Hintergrund bringt ein Herkunftstalent und Übungen mit und nennt die Attribute, die er erhöht. Die Wahlen seines Werkzeugs und seines Talents triffst du auch hier."
           }
         },
         {
@@ -2468,8 +2524,8 @@
             "types": ["species"]
           },
           "description": {
-            "en": "The species brings speed, senses and special traits.",
-            "de": "Die Spezies bringt Bewegungsrate, Sinne und besondere Merkmale mit."
+            "en": "The species brings speed, senses and special traits. You also pick its options and your languages here. Everyone knows Common.",
+            "de": "Die Spezies bringt Bewegungsrate, Sinne und besondere Merkmale mit. Ihre Wahlen und deine Sprachen triffst du auch hier. Die Gemeinsprache kennen alle."
           }
         },
         {
@@ -2480,20 +2536,8 @@
           },
           "kind": "choices",
           "description": {
-            "en": "Choose how you get your six scores. The bonus of the background is added on top.",
-            "de": "Wähle, wie du deine sechs Werte bekommst. Der Bonus des Hintergrunds kommt noch dazu."
-          }
-        },
-        {
-          "id": "skills",
-          "label": {
-            "en": "Skills",
-            "de": "Fertigkeiten"
-          },
-          "kind": "choices",
-          "description": {
-            "en": "Skills, tools and languages your character has learned. Everyone also knows Common.",
-            "de": "Fertigkeiten, Werkzeuge und Sprachen, die dein Charakter gelernt hat. Die Gemeinsprache kennen alle."
+            "en": "Choose how you get your six scores. Then place the bonus of your background on them.",
+            "de": "Wähle, wie du deine sechs Werte bekommst. Verteile dann den Bonus deines Hintergrunds darauf."
           }
         },
         {
@@ -2519,8 +2563,8 @@
           },
           "kind": "choices",
           "description": {
-            "en": "Cantrips and spells of your class and your species.",
-            "de": "Zaubertricks und Zauber deiner Klasse und deiner Spezies."
+            "en": "Cantrips and spells of your class, your species and your feats, and the ability you cast them with.",
+            "de": "Zaubertricks und Zauber deiner Klasse, deiner Spezies und deiner Talente sowie das Attribut, mit dem du sie wirkst."
           },
           "hideEmpty": true
         },
@@ -2532,82 +2576,10 @@
           },
           "kind": "text",
           "description": {
-            "en": "Who your character is. Everything except the name is optional.",
-            "de": "Wer dein Charakter ist. Alles außer dem Namen ist freiwillig."
+            "en": "Who your character is. You need a name and an alignment, everything else is optional.",
+            "de": "Wer dein Charakter ist. Du brauchst einen Namen und eine Gesinnung, alles andere ist freiwillig."
           },
           "fields": [
-            {
-              "id": "alignment",
-              "label": {
-                "en": "Alignment",
-                "de": "Gesinnung"
-              },
-              "options": [
-                {
-                  "id": "lawful-good",
-                  "label": {
-                    "en": "Lawful Good",
-                    "de": "Rechtschaffen gut"
-                  }
-                },
-                {
-                  "id": "neutral-good",
-                  "label": {
-                    "en": "Neutral Good",
-                    "de": "Neutral gut"
-                  }
-                },
-                {
-                  "id": "chaotic-good",
-                  "label": {
-                    "en": "Chaotic Good",
-                    "de": "Chaotisch gut"
-                  }
-                },
-                {
-                  "id": "lawful-neutral",
-                  "label": {
-                    "en": "Lawful Neutral",
-                    "de": "Rechtschaffen neutral"
-                  }
-                },
-                {
-                  "id": "neutral",
-                  "label": {
-                    "en": "Neutral",
-                    "de": "Neutral"
-                  }
-                },
-                {
-                  "id": "chaotic-neutral",
-                  "label": {
-                    "en": "Chaotic Neutral",
-                    "de": "Chaotisch neutral"
-                  }
-                },
-                {
-                  "id": "lawful-evil",
-                  "label": {
-                    "en": "Lawful Evil",
-                    "de": "Rechtschaffen böse"
-                  }
-                },
-                {
-                  "id": "neutral-evil",
-                  "label": {
-                    "en": "Neutral Evil",
-                    "de": "Neutral böse"
-                  }
-                },
-                {
-                  "id": "chaotic-evil",
-                  "label": {
-                    "en": "Chaotic Evil",
-                    "de": "Chaotisch böse"
-                  }
-                }
-              ]
-            },
             {
               "id": "faith",
               "label": {
@@ -2722,7 +2694,18 @@
           "values": ["level", "hitPoints", "hitDice", "armorClass", "str", "dex", "con", "int", "wis", "cha"]
         }
       ],
-      "preview": ["vitals", "overview", "armor-hints", "spellcasting", "ability-scores"]
+      "preview": [
+        "vitals",
+        "overview",
+        "armor-hints",
+        "spellcasting",
+        "ability-scores",
+        "saving-throws",
+        "skills",
+        "proficiencies",
+        "feats",
+        "spells"
+      ]
     },
     {
       "id": "level-up",
@@ -2785,7 +2768,17 @@
           "values": ["level", "hitPoints", "hitDice", "armorClass", "str", "dex", "con", "int", "wis", "cha"]
         }
       ],
-      "preview": ["vitals", "overview", "armor-hints", "spellcasting"]
+      "preview": [
+        "vitals",
+        "overview",
+        "armor-hints",
+        "spellcasting",
+        "saving-throws",
+        "skills",
+        "proficiencies",
+        "feats",
+        "spells"
+      ]
     },
     {
       "id": "change-choices",
@@ -2806,8 +2799,8 @@
             "types": ["class"]
           },
           "description": {
-            "en": "The class sets the hit die, the saving throws and the skills to choose from.",
-            "de": "Die Klasse bestimmt den Trefferwürfel, die Rettungswürfe und die wählbaren Fertigkeiten."
+            "en": "The class sets the hit die and the saving throws. You also pick its skills, tools and other options here.",
+            "de": "Die Klasse bestimmt den Trefferwürfel und die Rettungswürfe. Ihre Fertigkeiten, Werkzeuge und weiteren Wahlen triffst du auch hier."
           }
         },
         {
@@ -2821,8 +2814,8 @@
             "types": ["background"]
           },
           "description": {
-            "en": "The background raises ability scores and brings an origin feat and proficiencies. You also make the choices of its feat here.",
-            "de": "Der Hintergrund erhöht Attributswerte und bringt ein Herkunftstalent und Übungen mit. Auch die Wahlen dieses Talents triffst du hier."
+            "en": "The background brings an origin feat and proficiencies and names the abilities it raises. You also make the choices of its tool and its feat here.",
+            "de": "Der Hintergrund bringt ein Herkunftstalent und Übungen mit und nennt die Attribute, die er erhöht. Die Wahlen seines Werkzeugs und seines Talents triffst du auch hier."
           }
         },
         {
@@ -2836,8 +2829,8 @@
             "types": ["species"]
           },
           "description": {
-            "en": "The species brings speed, senses and special traits.",
-            "de": "Die Spezies bringt Bewegungsrate, Sinne und besondere Merkmale mit."
+            "en": "The species brings speed, senses and special traits. You also pick its options and your languages here. Everyone knows Common.",
+            "de": "Die Spezies bringt Bewegungsrate, Sinne und besondere Merkmale mit. Ihre Wahlen und deine Sprachen triffst du auch hier. Die Gemeinsprache kennen alle."
           }
         },
         {
@@ -2848,20 +2841,8 @@
           },
           "kind": "choices",
           "description": {
-            "en": "Choose how you get your six scores. The bonus of the background is added on top.",
-            "de": "Wähle, wie du deine sechs Werte bekommst. Der Bonus des Hintergrunds kommt noch dazu."
-          }
-        },
-        {
-          "id": "skills",
-          "label": {
-            "en": "Skills",
-            "de": "Fertigkeiten"
-          },
-          "kind": "choices",
-          "description": {
-            "en": "Skills, tools and languages your character has learned. Everyone also knows Common.",
-            "de": "Fertigkeiten, Werkzeuge und Sprachen, die dein Charakter gelernt hat. Die Gemeinsprache kennen alle."
+            "en": "Choose how you get your six scores. Then place the bonus of your background on them.",
+            "de": "Wähle, wie du deine sechs Werte bekommst. Verteile dann den Bonus deines Hintergrunds darauf."
           }
         },
         {
@@ -2887,10 +2868,22 @@
           },
           "kind": "choices",
           "description": {
-            "en": "Cantrips and spells of your class and your species.",
-            "de": "Zaubertricks und Zauber deiner Klasse und deiner Spezies."
+            "en": "Cantrips and spells of your class, your species and your feats, and the ability you cast them with.",
+            "de": "Zaubertricks und Zauber deiner Klasse, deiner Spezies und deiner Talente sowie das Attribut, mit dem du sie wirkst."
           },
           "hideEmpty": true
+        },
+        {
+          "id": "details",
+          "label": {
+            "en": "Details",
+            "de": "Details"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "The alignment of your character.",
+            "de": "Die Gesinnung deines Charakters."
+          }
         },
         {
           "id": "review",
@@ -2902,7 +2895,17 @@
           "values": ["level", "hitPoints", "hitDice", "armorClass", "str", "dex", "con", "int", "wis", "cha"]
         }
       ],
-      "preview": ["vitals", "overview", "armor-hints", "spellcasting"]
+      "preview": [
+        "vitals",
+        "overview",
+        "armor-hints",
+        "spellcasting",
+        "saving-throws",
+        "skills",
+        "proficiencies",
+        "feats",
+        "spells"
+      ]
     }
   ],
   "theme": {

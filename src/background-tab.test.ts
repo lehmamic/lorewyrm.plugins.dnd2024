@@ -19,14 +19,12 @@ describe('the background tab', () => {
     ]);
   });
 
-  it('groups every detail of the step except the alignment in a section that lists it', () => {
-    const [alignment, ...grouped] = step.fields!;
-    const unlisted = grouped.filter(
+  it('groups every detail of the step in a section that lists it', () => {
+    const unlisted = step.fields!.filter(
       ({ id, section }) =>
         !sections.find((other) => other.id === section)?.fields.some(({ bind }) => bind === `data.details.${id}`),
     );
 
-    expect([alignment!.id, alignment!.section]).toEqual(['alignment', undefined]);
     expect(unlisted).toEqual([]);
   });
 
@@ -34,6 +32,5 @@ describe('the background tab', () => {
     const lengths = Object.fromEntries(step.fields!.map(({ id, maxLength }) => [id, maxLength]));
 
     expect(lengths).toMatchObject({ appearance: 2000, personality: 2000, backstory: 10000 });
-    expect(Object.keys(lengths)).toContain('alignment');
   });
 });

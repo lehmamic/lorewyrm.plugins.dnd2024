@@ -5,11 +5,11 @@ import { type Ability, abilityKeys } from './tables';
 export const createWorkflow = 'create';
 
 export const methodKey = choiceKey(createWorkflow, 'ability-method');
-const standardArrayKey = choiceKey(createWorkflow, 'standard-array');
-const pointBuyKey = choiceKey(createWorkflow, 'point-buy');
-const rolledKey = choiceKey(createWorkflow, 'rolled-scores');
+export const standardArrayKey = choiceKey(createWorkflow, 'standard-array');
+export const pointBuyKey = choiceKey(createWorkflow, 'point-buy');
+export const rolledKey = choiceKey(createWorkflow, 'rolled-scores');
 
-const standardArray = [15, 14, 13, 12, 10, 8];
+export const standardArray: readonly number[] = [15, 14, 13, 12, 10, 8];
 const pointBudget = 27;
 const lowestBought = 8;
 const pointCosts = [0, 1, 2, 3, 4, 5, 7, 9];
@@ -23,7 +23,7 @@ const standardArrayChoice: Choice = {
   type: 'assign',
   label: { en: 'Standard array', de: 'Standardwerte' },
   targets,
-  patterns: [standardArray],
+  patterns: [[...standardArray]],
   mode: 'set',
 };
 
@@ -97,8 +97,12 @@ function isSame(left: readonly number[], right: readonly number[]): boolean {
   return sorted(left) === sorted(right);
 }
 
-function costOf(score: number): number {
+export function costOf(score: number): number {
   return pointCosts[score - lowestBought] ?? Number.POSITIVE_INFINITY;
+}
+
+export function isFullRoll(rolls: readonly number[] | undefined): rolls is number[] {
+  return rolls?.length === abilityKeys.length && rolls.every((roll) => roll >= lowestRoll && roll <= highestRoll);
 }
 
 export function abilityIssues(character: CharacterDraft): ChoiceIssue[] {
@@ -117,7 +121,7 @@ export function abilityIssues(character: CharacterDraft): ChoiceIssue[] {
   if (key === standardArrayKey) {
     return isSame(assigned, standardArray) ? [] : [{ choice: key, code: 'scores-unassigned' }];
   }
-  if (rolls?.length !== abilityKeys.length || rolls.some((roll) => roll < lowestRoll || roll > highestRoll)) {
+  if (!isFullRoll(rolls)) {
     return [{ choice: key, code: 'missing' }];
   }
   return isSame(assigned, rolls) ? [] : [{ choice: key, code: 'scores-unassigned' }];

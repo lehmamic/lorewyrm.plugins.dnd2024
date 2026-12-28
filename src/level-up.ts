@@ -27,6 +27,7 @@ import { withLocks } from './lock-states';
 import { arrivalLevel } from './origins';
 import { choiceStates } from './species-options';
 import { levelBefore, levelUpOffers } from './step-character';
+import { withInitialSuggestions } from './suggestions';
 import { withSwaps } from './swaps';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
@@ -141,5 +142,6 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
     ...(onlyEarlier ? withKnownSpells({}, active, [], host) : {}),
   };
   const withFeats = withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
-  return withSwaps(withLocks(withFeats, active, offers, host, kept), active, offers, host);
+  const locked = withLocks(withFeats, active, offers, host, kept);
+  return withSwaps(withInitialSuggestions(locked, active, offers), active, offers, host);
 }

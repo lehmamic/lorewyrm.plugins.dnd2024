@@ -25,7 +25,7 @@ type PickChoice = Extract<Choice, { type: 'pick' }>;
 
 const host = testHost();
 const { playToLevel20 } = createAutoPlayer(packEntries, host);
-const creationSteps = ['class', 'background', 'species', 'abilities', 'skills', 'equipment', 'spells'];
+const creationSteps = ['class', 'background', 'species', 'abilities', 'equipment', 'spells'];
 const local = (id: string) => id.split(':').pop()!;
 const byId = (id: string) => packEntries.find((entry) => entry.id === id)!;
 const text = (value: string) => ({ en: value, de: `${value} (de)` });
@@ -944,7 +944,11 @@ describe('the cantrip of the High Elf', () => {
   const prestidigitation = 'dnd-2024:spell:prestidigitation';
   const elf = (choices: CharacterDraft['choices'] = {}) =>
     hero('fighter', 'elf', 1, {
-      choices: { 'dnd-2024:species:elf#lineage': { options: ['high-elf'] }, ...choices },
+      choices: {
+        'dnd-2024:species:elf#lineage': { options: ['high-elf'] },
+        'dnd-2024:species:elf#spellcasting-ability': { options: ['int'] },
+        ...choices,
+      },
     });
   const spellsStep = (character: CharacterDraft) =>
     validateStep({ workflow: 'create', step: 'spells', character }, host);

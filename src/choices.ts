@@ -736,10 +736,7 @@ function replacementsOf(active: ActiveCharacter, choice: PickChoice, entry: Entr
 export function located(active: ActiveCharacter, found: ActiveEntry, { key, choice }: OpenChoice): LocatedChoice {
   const { entry, sources } = found;
   const source = entry.type === 'feat' ? sourceOfChoice(found, { key, choice }) : sources[0]!;
-  const dependsOnProficiencies = rulesOf(entry, choice.id).some(
-    ({ fromRole, requiresRole }) => fromRole === 'proficiency' || requiresRole === 'proficiency',
-  );
-  const step = stepOfChoice(choice, entry.type, active.find(source.root)?.type, dependsOnProficiencies);
+  const step = stepOfChoice(choice, entry.type, active.find(source.root)?.type);
   return { found, key, choice, step, ...(entry.type === 'feat' ? { pickedIn: source.from } : {}) };
 }
 

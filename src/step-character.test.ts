@@ -37,10 +37,10 @@ describe('the offers of a step', () => {
     }
   });
 
-  it('are at the feat of the background for its spells', () => {
+  it('are in the step of the spells for a feat of the background', () => {
     const sages = highest.filter(({ entries }) => entries.some(({ id }) => id === 'dnd-2024:background:sage'));
     const active = activeCharacter(sages[0]!, testHost());
-    const keys = offeredChoices(active, { isInStep: ({ step }) => step === 'background' }).map(({ key }) => key);
+    const keys = offeredChoices(active, { isInStep: ({ step }) => step === 'spells' }).map(({ key }) => key);
 
     expect(keys).toContain('dnd-2024:feat:magic-initiate-wizard#cantrips');
   });

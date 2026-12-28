@@ -29,6 +29,8 @@ export type ClassData = {
   savingThrows: string[];
   spellcastingAbility?: string;
   weaponProficiencies?: string[];
+  primaryAbilities?: string[];
+  standardArray?: Partial<Record<string, number>>;
 };
 
 type LinkedChoice = { choice: string; sameAs: string };

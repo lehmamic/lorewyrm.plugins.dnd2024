@@ -7,6 +7,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { abilityChoices, abilityIssues, createWorkflow } from './ability-methods';
+import { alignmentChoice, alignmentIssues, alignmentKey } from './alignments';
 import type { ActiveCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, isChoiceStep } from './choice-steps';
@@ -34,6 +35,7 @@ import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
 import { choiceStates } from './species-options';
 import { changeWorkflow, levelUpOffers, type OfferScope, stepCharacter, stepOffers } from './step-character';
+import { abilityStates, withInitialSuggestions } from './suggestions';
 import { swapIssues } from './swaps';
 import { withMasteryTexts } from './weapon-masteries';
 
@@ -78,6 +80,8 @@ const messages = {
 
 type RequiredType = 'class' | 'background' | 'species';
 
+const alignmentStep = 'details';
+
 const requiredTypes: readonly string[] = ['class', 'background', 'species'] satisfies RequiredType[];
 
 function messagesFor(locale: string) {
@@ -98,7 +102,7 @@ function languagesOf(
   rules: LanguageRules,
   host: HostApiV1,
 ): LanguageOffer | undefined {
-  return step === 'skills' ? creationLanguages(active, rules, host) : undefined;
+  return step === 'species' ? creationLanguages(active, rules, host) : undefined;
 }
 
 export function options(request: StepRequest, host: HostApiV1): StepOptions {
@@ -106,8 +110,8 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   if (workflow === levelUpWorkflow) {
     return levelUpOptions(request, stepCharacter(character, host), host);
   }
-  if (step === 'abilities') {
-    return { choices: abilityChoices(character) };
+  if (step === alignmentStep) {
+    return { choices: [{ key: alignmentKey, choice: alignmentChoice }] };
   }
   if (!isChoiceStep(step)) {
     return {};
@@ -115,6 +119,13 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   const active = stepCharacter(character, host);
   const scope = scopeOf(workflow, step);
   const offers = stepOffers(active, scope).filter((offer) => !isHidden(offer, active, request.kept?.choices));
+  if (step === 'abilities') {
+    const methods = abilityChoices(character);
+    return {
+      choices: methods.concat(offers.map(({ key, choice }) => ({ key, choice }))),
+      ...abilityStates(active, methods, offers),
+    };
+  }
   const shown = { choices: offers.map(({ key, choice }) => ({ key, choice })), ...choiceStates(active, offers, host) };
   const listed = step === 'spells' || offers.some(teachesSpells) ? withKnownSpells(shown, active, offers, host) : shown;
   const withFeats = withFeatChoices(
@@ -124,7 +135,8 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
     host,
   );
   const marked = scope.workflow === createWorkflow ? withListPicks(withFeats, active, offers, host) : withFeats;
-  return withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, request.kept?.choices);
+  const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, request.kept?.choices);
+  return withInitialSuggestions(locked, active, offers);
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {
@@ -173,15 +185,18 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
   if (workflow === levelUpWorkflow) {
     return levelUpIssues(request, stepCharacter(character, host), host);
   }
-  if (step === 'abilities') {
-    return toStepIssues(abilityIssues(character), abilityChoices(character), host);
+  if (step === alignmentStep) {
+    const offered = [{ key: alignmentKey, choice: alignmentChoice }];
+    return toStepIssues(alignmentIssues(character, request.kept?.choices), offered, host);
   }
   if (!isChoiceStep(step)) {
     return [];
   }
   const active = stepCharacter(character, host);
   const offers = offersOf(scopeOf(workflow, step), active, languagesOf(step, active, request, host));
+  const ofMethod = step === 'abilities' ? toStepIssues(abilityIssues(character), abilityChoices(character), host) : [];
   return [
+    ...ofMethod,
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
     ...(step === 'equipment' ? unavailableItems(active, host) : []),
     ...toStepIssues(choiceIssues(active, offers, { kept: request.kept?.choices, isStep: true }), offers, host),

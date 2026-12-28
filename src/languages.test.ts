@@ -114,7 +114,7 @@ function character(
 
 function offerOf(
   draft: CharacterDraft,
-  { workflow = 'create', step = 'skills', locale, ...rules }: Request = {},
+  { workflow = 'create', step = 'species', locale, ...rules }: Request = {},
 ): Offer | undefined {
   const result = options(
     { workflow, step, character: draft, ...rules },
@@ -151,7 +151,7 @@ const confirmed = ({ state }: Offer) => Object.keys(state.options ?? {}).sort();
 const owned = ({ state }: Offer) => state.owned!.map(({ label, origin }) => [label, origin]);
 
 function issuesOf(draft: CharacterDraft, request: Partial<StepRequest> = {}): StepIssue[] {
-  const step = { workflow: 'create', step: 'skills', character: draft, ...request };
+  const step = { workflow: 'create', step: 'species', character: draft, ...request };
   const found = server.call('dnd-2024', 'validateStep', step) as StepIssue[];
   return found.filter(({ choice }) => choice?.endsWith('#languages') || choice?.endsWith('#tongue'));
 }
@@ -283,7 +283,7 @@ describe('the language choice', () => {
 
   it('hides Common from a choice that mixes languages with other entries', () => {
     const draft = character(['class:fighter', 'feature:translator']);
-    const mixed = options({ workflow: 'create', step: 'skills', character: draft }, host).choices!.find(
+    const mixed = options({ workflow: 'create', step: 'class', character: draft }, host).choices!.find(
       ({ key }) => key === id('feature:translator#kit'),
     )!.choice as PickChoice;
 
@@ -531,7 +531,7 @@ describe('languages of a content pack', () => {
     'cannot be picked without a tag in the ordinary choice of %s',
     (local) => {
       const picking = (slug: string) =>
-        issuesOf(character(['class:fighter', local], { [tongueOf(local)]: languages(slug) }))
+        issuesOf(character(['class:fighter', local], { [tongueOf(local)]: languages(slug) }), { step: 'class' })
           .filter(({ choice }) => choice === tongueOf(local))
           .map(({ code }) => code);
 
@@ -543,7 +543,7 @@ describe('languages of a content pack', () => {
 
   it('are not offered without a tag by an ordinary choice that names them', () => {
     const offered = (local: string) =>
-      options({ workflow: 'create', step: 'skills', character: character(['class:fighter', local]) }, host)
+      options({ workflow: 'create', step: 'class', character: character(['class:fighter', local]) }, host)
         .choices!.filter(({ key }) => key === tongueOf(local))
         .map(({ choice }) => (choice as PickChoice).from!.ids);
 
@@ -553,7 +553,7 @@ describe('languages of a content pack', () => {
 
   it('are not offered without a tag by an ordinary choice of only languages', () => {
     const offered = options(
-      { workflow: 'create', step: 'skills', character: character(['class:fighter', 'feature:scribe']) },
+      { workflow: 'create', step: 'class', character: character(['class:fighter', 'feature:scribe']) },
       host,
     ).choices!.find(({ key }) => key === tongueOf('feature:scribe'))!.choice as PickChoice;
 

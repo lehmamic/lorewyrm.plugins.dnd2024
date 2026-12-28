@@ -7656,39 +7656,18 @@
     "error": "The opponent dnd-2024:monster:mystery has no XP and no known challenge rating."
   },
   {
-    "name": "offers the open skills without those of the soldier, and languages",
+    "name": "offers the open skills without those of the soldier",
     "operation": "options",
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "skills",
+      "step": "class",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 14,
-          "con": 13,
-          "int": 8,
-          "wis": 10,
-          "cha": 12
-        },
-        "choices": {
-          "dnd-2024:background:soldier#ability-scores": {
-            "assign": {
-              "str": 2,
-              "con": 1
-            }
-          }
-        },
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          }
-        ]
+        "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
+        "choices": { "dnd-2024:background:soldier#ability-scores": { "assign": { "str": 2, "con": 1 } } },
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:background:soldier" }]
       }
     },
     "expected": {
@@ -7699,10 +7678,7 @@
             "id": "skills",
             "type": "pick",
             "count": 2,
-            "label": {
-              "en": "Skills",
-              "de": "Fertigkeiten"
-            },
+            "label": { "en": "Skills", "de": "Fertigkeiten" },
             "from": {
               "types": ["skill"],
               "ids": [
@@ -7719,82 +7695,31 @@
           }
         },
         {
-          "key": "dnd-2024:background:soldier#tool",
+          "key": "dnd-2024:class:fighter#weapon-mastery-1",
           "choice": {
-            "id": "tool",
+            "id": "weapon-mastery-1",
             "type": "pick",
-            "count": 1,
-            "label": {
-              "en": "Gaming Set",
-              "de": "Spielset"
-            },
-            "from": {
-              "types": ["tool"],
-              "tags": ["gaming-set"],
-              "exceptIds": [
-                "dnd-2024:proficiency:save-str",
-                "dnd-2024:proficiency:save-con",
-                "dnd-2024:proficiency:simple-weapons",
-                "dnd-2024:proficiency:martial-weapons",
-                "dnd-2024:proficiency:light-armor",
-                "dnd-2024:proficiency:medium-armor",
-                "dnd-2024:proficiency:heavy-armor",
-                "dnd-2024:proficiency:shields",
-                "dnd-2024:skill:athletics",
-                "dnd-2024:skill:intimidation"
-              ]
-            },
-            "grantAs": "proficiency"
+            "count": 3,
+            "label": { "en": "Weapon Mastery", "de": "Waffenbeherrschung" },
+            "from": { "types": ["weapon"] },
+            "grantAs": "mastery",
+            "feature": "dnd-2024:feature:fighter-weapon-mastery",
+            "list": "fighter-weapon-mastery",
+            "changes": [{ "at": "long-rest", "count": 1 }]
           }
         },
         {
-          "key": "create#languages",
+          "key": "dnd-2024:feature:fighter-fighting-style#fighting-style",
           "choice": {
-            "id": "languages",
+            "id": "fighting-style",
             "type": "pick",
-            "label": {
-              "en": "Languages",
-              "de": "Sprachen"
-            },
-            "count": 2,
-            "from": {
-              "types": ["language"],
-              "anyTags": ["standard", "rare"],
-              "exceptIds": ["dnd-2024:language:common"]
-            }
+            "count": 1,
+            "label": { "en": "Fighting Style", "de": "Kampfstil" },
+            "from": { "types": ["feat"], "tags": ["fighting-style"], "exceptIds": ["dnd-2024:feat:savage-attacker"] },
+            "changes": [{ "at": "level-up", "count": 1 }]
           }
         }
-      ],
-      "states": {
-        "create#languages": {
-          "description": "Choose 2 languages. Every character knows Common and chooses 2 languages.",
-          "owned": [
-            {
-              "id": "dnd-2024:language:common",
-              "label": "Common",
-              "origin": "Everyone"
-            }
-          ],
-          "limits": [
-            {
-              "options": [
-                "dnd-2024:language:abyssal",
-                "dnd-2024:language:celestial",
-                "dnd-2024:language:deep-speech",
-                "dnd-2024:language:druidic",
-                "dnd-2024:language:infernal",
-                "dnd-2024:language:primordial",
-                "dnd-2024:language:sylvan",
-                "dnd-2024:language:thieves-cant",
-                "dnd-2024:language:undercommon"
-              ],
-              "max": 0,
-              "reason": "You get a rare language only from a feature that gives you a language of your choice, or from your game master.",
-              "sparesKept": true
-            }
-          ]
-        }
-      }
+      ]
     }
   },
   {
@@ -7807,40 +7732,43 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 14,
-          "con": 13,
-          "int": 8,
-          "wis": 10,
-          "cha": 12
-        },
+        "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
         "choices": {},
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:background:soldier" }]
       }
     },
     "expected": {
       "choices": [
+        {
+          "key": "dnd-2024:class:fighter#skills",
+          "choice": {
+            "id": "skills",
+            "type": "pick",
+            "count": 2,
+            "label": { "en": "Skills", "de": "Fertigkeiten" },
+            "from": {
+              "types": ["skill"],
+              "ids": [
+                "dnd-2024:skill:acrobatics",
+                "dnd-2024:skill:animal-handling",
+                "dnd-2024:skill:history",
+                "dnd-2024:skill:insight",
+                "dnd-2024:skill:persuasion",
+                "dnd-2024:skill:perception",
+                "dnd-2024:skill:survival"
+              ]
+            },
+            "grantAs": "proficiency"
+          }
+        },
         {
           "key": "dnd-2024:class:fighter#weapon-mastery-1",
           "choice": {
             "id": "weapon-mastery-1",
             "type": "pick",
             "count": 3,
-            "label": {
-              "en": "Weapon Mastery",
-              "de": "Waffenbeherrschung"
-            },
-            "from": {
-              "types": ["weapon"]
-            },
+            "label": { "en": "Weapon Mastery", "de": "Waffenbeherrschung" },
+            "from": { "types": ["weapon"] },
             "grantAs": "mastery",
             "feature": "dnd-2024:feature:fighter-weapon-mastery",
             "list": "fighter-weapon-mastery",
@@ -7850,19 +7778,12 @@
         {
           "key": "dnd-2024:feature:fighter-fighting-style#fighting-style",
           "choice": {
-            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "fighting-style",
             "type": "pick",
             "count": 1,
-            "from": {
-              "types": ["feat"],
-              "tags": ["fighting-style"],
-              "exceptIds": ["dnd-2024:feat:savage-attacker"]
-            },
-            "label": {
-              "en": "Fighting Style",
-              "de": "Kampfstil"
-            }
+            "label": { "en": "Fighting Style", "de": "Kampfstil" },
+            "from": { "types": ["feat"], "tags": ["fighting-style"], "exceptIds": ["dnd-2024:feat:savage-attacker"] },
+            "changes": [{ "at": "level-up", "count": 1 }]
           }
         }
       ]
@@ -7941,80 +7862,70 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 21,
-          "dex": 14,
-          "con": 13,
-          "int": 8,
-          "wis": 10,
-          "cha": 12
-        },
+        "values": { "str": 21, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
         "choices": {},
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:background:soldier" }]
       }
     },
     "locale": "de",
     "expected": [
+      { "code": "missing", "choice": "create#ability-method", "message": "Methode: Triff deine Wahl." },
       {
         "code": "missing",
-        "choice": "create#ability-method",
-        "message": "Methode: Triff deine Wahl."
+        "choice": "dnd-2024:background:soldier#ability-scores",
+        "message": "Attributswerte: Triff deine Wahl."
       }
     ]
   },
   {
-    "name": "reports open skills and languages",
+    "name": "reports the open skills of the class",
     "operation": "validateStep",
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "skills",
+      "step": "class",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 14,
-          "con": 13,
-          "int": 8,
-          "wis": 10,
-          "cha": 12
-        },
+        "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
         "choices": {},
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:background:soldier" }]
       }
     },
     "expected": [
+      { "code": "missing", "choice": "dnd-2024:class:fighter#skills", "message": "Skills: make your choice." },
       {
         "code": "missing",
-        "choice": "dnd-2024:class:fighter#skills",
-        "message": "Skills: make your choice."
+        "choice": "dnd-2024:class:fighter#weapon-mastery-1",
+        "message": "Weapon Mastery: make your choice."
       },
       {
         "code": "missing",
-        "choice": "dnd-2024:background:soldier#tool",
-        "message": "Gaming Set: make your choice."
-      },
-      {
-        "code": "missing",
-        "choice": "create#languages",
-        "message": "Languages: make your choice."
+        "choice": "dnd-2024:feature:fighter-fighting-style#fighting-style",
+        "message": "Fighting Style: make your choice."
       }
     ]
+  },
+  {
+    "name": "reports the open languages in the step of the species",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "species",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
+        "choices": {},
+        "entries": [
+          { "id": "dnd-2024:class:fighter" },
+          { "id": "dnd-2024:background:soldier" },
+          { "id": "dnd-2024:species:orc" }
+        ]
+      }
+    },
+    "expected": [{ "code": "missing", "choice": "create#languages", "message": "Languages: make your choice." }]
   },
   {
     "name": "reports the open ability bonus in German",
@@ -8022,31 +7933,18 @@
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "background",
+      "step": "abilities",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 14,
-          "con": 13,
-          "int": 8,
-          "wis": 10,
-          "cha": 12
-        },
+        "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
         "choices": {},
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:background:soldier" }]
       }
     },
     "locale": "de",
     "expected": [
+      { "code": "missing", "choice": "create#ability-method", "message": "Methode: Triff deine Wahl." },
       {
         "code": "missing",
         "choice": "dnd-2024:background:soldier#ability-scores",
@@ -8064,33 +7962,13 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 14,
-          "con": 13,
-          "int": 8,
-          "wis": 10,
-          "cha": 12
-        },
+        "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
         "choices": {
-          "dnd-2024:background:soldier#ability-scores": {
-            "assign": {
-              "str": 2,
-              "con": 1
-            }
-          },
-          "dnd-2024:class:fighter#skills": {
-            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
-          }
+          "dnd-2024:background:soldier#ability-scores": { "assign": { "str": 2, "con": 1 } },
+          "dnd-2024:class:fighter#skills": { "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"] },
+          "dnd-2024:background:soldier#tool": { "entries": ["dnd-2024:tool:dice"] }
         },
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:background:soldier" }]
       }
     },
     "expected": []
@@ -10233,33 +10111,12 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 8,
-          "dex": 8,
-          "con": 8,
-          "int": 8,
-          "wis": 8,
-          "cha": 8
-        },
+        "values": { "str": 8, "dex": 8, "con": 8, "int": 8, "wis": 8, "cha": 8 },
         "choices": {
-          "dnd-2024:background:soldier#ability-scores": {
-            "assign": {
-              "str": 2,
-              "con": 1
-            }
-          },
-          "dnd-2024:class:fighter#skills": {
-            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
-          }
+          "dnd-2024:background:soldier#ability-scores": { "assign": { "str": 2, "con": 1 } },
+          "dnd-2024:class:fighter#skills": { "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"] }
         },
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:background:soldier" }]
       }
     },
     "expected": {
@@ -10269,28 +10126,19 @@
           "choice": {
             "id": "ability-method",
             "type": "pick",
-            "label": {
-              "en": "Method",
-              "de": "Methode"
-            },
+            "label": { "en": "Method", "de": "Methode" },
             "count": 1,
             "options": [
               {
                 "id": "standard-array",
-                "label": {
-                  "en": "Standard array",
-                  "de": "Standardwerte"
-                },
+                "label": { "en": "Standard array", "de": "Standardwerte" },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "standard-array",
                       "type": "assign",
-                      "label": {
-                        "en": "Standard array",
-                        "de": "Standardwerte"
-                      },
+                      "label": { "en": "Standard array", "de": "Standardwerte" },
                       "targets": ["str", "dex", "con", "int", "wis", "cha"],
                       "patterns": [[15, 14, 13, 12, 10, 8]],
                       "mode": "set"
@@ -10300,53 +10148,23 @@
               },
               {
                 "id": "point-buy",
-                "label": {
-                  "en": "Point buy",
-                  "de": "Punktekauf"
-                },
+                "label": { "en": "Point buy", "de": "Punktekauf" },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "point-buy",
                       "type": "budget",
-                      "label": {
-                        "en": "Point buy",
-                        "de": "Punktekauf"
-                      },
+                      "label": { "en": "Point buy", "de": "Punktekauf" },
                       "budget": 27,
                       "mustSpendAll": true,
                       "items": [
-                        {
-                          "target": "str",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        },
-                        {
-                          "target": "dex",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        },
-                        {
-                          "target": "con",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        },
-                        {
-                          "target": "int",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        },
-                        {
-                          "target": "wis",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        },
-                        {
-                          "target": "cha",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        }
+                        { "target": "str", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "dex", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "con", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "int", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "wis", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "cha", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] }
                       ]
                     }
                   }
@@ -10354,20 +10172,14 @@
               },
               {
                 "id": "roll",
-                "label": {
-                  "en": "Roll",
-                  "de": "Würfeln"
-                },
+                "label": { "en": "Roll", "de": "Würfeln" },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "rolled-scores",
                       "type": "roll",
-                      "label": {
-                        "en": "Rolled scores",
-                        "de": "Gewürfelte Werte"
-                      },
+                      "label": { "en": "Rolled scores", "de": "Gewürfelte Werte" },
                       "dice": "4d6kh3",
                       "targets": ["str", "dex", "con", "int", "wis", "cha"],
                       "arrange": "free"
@@ -10377,8 +10189,25 @@
               }
             ]
           }
+        },
+        {
+          "key": "dnd-2024:background:soldier#ability-scores",
+          "choice": {
+            "id": "ability-scores",
+            "type": "assign",
+            "label": { "en": "Ability Scores", "de": "Attributswerte" },
+            "targets": ["str", "dex", "con"],
+            "patterns": [[2, 1], [1, 1, 1]],
+            "mode": "add"
+          }
         }
-      ]
+      ],
+      "states": {
+        "dnd-2024:background:soldier#ability-scores": {
+          "suggestion": { "selection": { "assign": { "str": 2, "dex": 1 } }, "from": "dnd-2024:class:fighter" },
+          "options": { "str": { "recommended": true }, "dex": { "recommended": true } }
+        }
+      }
     }
   },
   {
@@ -10391,36 +10220,13 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 8,
-          "dex": 8,
-          "con": 8,
-          "int": 8,
-          "wis": 8,
-          "cha": 8
-        },
+        "values": { "str": 8, "dex": 8, "con": 8, "int": 8, "wis": 8, "cha": 8 },
         "choices": {
-          "dnd-2024:background:soldier#ability-scores": {
-            "assign": {
-              "str": 2,
-              "con": 1
-            }
-          },
-          "dnd-2024:class:fighter#skills": {
-            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
-          },
-          "create#ability-method": {
-            "options": ["point-buy"]
-          }
+          "dnd-2024:background:soldier#ability-scores": { "assign": { "str": 2, "con": 1 } },
+          "dnd-2024:class:fighter#skills": { "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"] },
+          "create#ability-method": { "options": ["point-buy"] }
         },
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:background:soldier" }]
       }
     },
     "expected": {
@@ -10430,28 +10236,19 @@
           "choice": {
             "id": "ability-method",
             "type": "pick",
-            "label": {
-              "en": "Method",
-              "de": "Methode"
-            },
+            "label": { "en": "Method", "de": "Methode" },
             "count": 1,
             "options": [
               {
                 "id": "standard-array",
-                "label": {
-                  "en": "Standard array",
-                  "de": "Standardwerte"
-                },
+                "label": { "en": "Standard array", "de": "Standardwerte" },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "standard-array",
                       "type": "assign",
-                      "label": {
-                        "en": "Standard array",
-                        "de": "Standardwerte"
-                      },
+                      "label": { "en": "Standard array", "de": "Standardwerte" },
                       "targets": ["str", "dex", "con", "int", "wis", "cha"],
                       "patterns": [[15, 14, 13, 12, 10, 8]],
                       "mode": "set"
@@ -10461,53 +10258,23 @@
               },
               {
                 "id": "point-buy",
-                "label": {
-                  "en": "Point buy",
-                  "de": "Punktekauf"
-                },
+                "label": { "en": "Point buy", "de": "Punktekauf" },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "point-buy",
                       "type": "budget",
-                      "label": {
-                        "en": "Point buy",
-                        "de": "Punktekauf"
-                      },
+                      "label": { "en": "Point buy", "de": "Punktekauf" },
                       "budget": 27,
                       "mustSpendAll": true,
                       "items": [
-                        {
-                          "target": "str",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        },
-                        {
-                          "target": "dex",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        },
-                        {
-                          "target": "con",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        },
-                        {
-                          "target": "int",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        },
-                        {
-                          "target": "wis",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        },
-                        {
-                          "target": "cha",
-                          "min": 8,
-                          "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-                        }
+                        { "target": "str", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "dex", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "con", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "int", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "wis", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "cha", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] }
                       ]
                     }
                   }
@@ -10515,20 +10282,14 @@
               },
               {
                 "id": "roll",
-                "label": {
-                  "en": "Roll",
-                  "de": "Würfeln"
-                },
+                "label": { "en": "Roll", "de": "Würfeln" },
                 "grants": [
                   {
                     "type": "choice",
                     "choice": {
                       "id": "rolled-scores",
                       "type": "roll",
-                      "label": {
-                        "en": "Rolled scores",
-                        "de": "Gewürfelte Werte"
-                      },
+                      "label": { "en": "Rolled scores", "de": "Gewürfelte Werte" },
                       "dice": "4d6kh3",
                       "targets": ["str", "dex", "con", "int", "wis", "cha"],
                       "arrange": "free"
@@ -10544,47 +10305,44 @@
           "choice": {
             "id": "point-buy",
             "type": "budget",
-            "label": {
-              "en": "Point buy",
-              "de": "Punktekauf"
-            },
+            "label": { "en": "Point buy", "de": "Punktekauf" },
             "budget": 27,
             "mustSpendAll": true,
             "items": [
-              {
-                "target": "str",
-                "min": 8,
-                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-              },
-              {
-                "target": "dex",
-                "min": 8,
-                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-              },
-              {
-                "target": "con",
-                "min": 8,
-                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-              },
-              {
-                "target": "int",
-                "min": 8,
-                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-              },
-              {
-                "target": "wis",
-                "min": 8,
-                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-              },
-              {
-                "target": "cha",
-                "min": 8,
-                "costs": [0, 1, 2, 3, 4, 5, 7, 9]
-              }
+              { "target": "str", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+              { "target": "dex", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+              { "target": "con", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+              { "target": "int", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+              { "target": "wis", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+              { "target": "cha", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] }
             ]
           }
+        },
+        {
+          "key": "dnd-2024:background:soldier#ability-scores",
+          "choice": {
+            "id": "ability-scores",
+            "type": "assign",
+            "label": { "en": "Ability Scores", "de": "Attributswerte" },
+            "targets": ["str", "dex", "con"],
+            "patterns": [[2, 1], [1, 1, 1]],
+            "mode": "add"
+          }
         }
-      ]
+      ],
+      "states": {
+        "create#point-buy": {
+          "suggestion": {
+            "selection": { "spend": { "str": 9, "dex": 7, "con": 5, "int": 0, "wis": 2, "cha": 4 } },
+            "from": "dnd-2024:class:fighter"
+          },
+          "options": { "str": { "recommended": true }, "dex": { "recommended": true } }
+        },
+        "dnd-2024:background:soldier#ability-scores": {
+          "suggestion": { "selection": { "assign": { "str": 2, "dex": 1 } }, "from": "dnd-2024:class:fighter" },
+          "options": { "str": { "recommended": true }, "dex": { "recommended": true } }
+        }
+      }
     }
   },
   {
@@ -10936,40 +10694,17 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 8,
-          "dex": 8,
-          "con": 8,
-          "int": 8,
-          "wis": 8,
-          "cha": 8
-        },
+        "values": { "str": 8, "dex": 8, "con": 8, "int": 8, "wis": 8, "cha": 8 },
         "choices": {
-          "dnd-2024:background:soldier#ability-scores": {
-            "assign": {
-              "str": 2,
-              "con": 1
-            }
-          },
-          "dnd-2024:class:fighter#skills": {
-            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
-          }
+          "dnd-2024:background:soldier#ability-scores": { "assign": { "str": 2, "con": 1 } },
+          "dnd-2024:class:fighter#skills": { "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"] }
         },
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:background:soldier" }]
       }
     },
     "expected": [
-      {
-        "code": "missing-species",
-        "message": "Choose a species."
-      }
+      { "code": "missing-species", "message": "Choose a species." },
+      { "code": "missing", "choice": "create#languages", "message": "Languages: make your choice." }
     ]
   },
   {
@@ -10982,35 +10717,16 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 8,
-          "dex": 8,
-          "con": 8,
-          "int": 8,
-          "wis": 8,
-          "cha": 8
-        },
+        "values": { "str": 8, "dex": 8, "con": 8, "int": 8, "wis": 8, "cha": 8 },
         "choices": {
-          "dnd-2024:background:soldier#ability-scores": {
-            "assign": {
-              "str": 2,
-              "con": 1
-            }
-          },
-          "dnd-2024:class:fighter#skills": {
-            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
-          }
+          "dnd-2024:background:soldier#ability-scores": { "assign": { "str": 2, "con": 1 } },
+          "dnd-2024:class:fighter#skills": { "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"] },
+          "create#languages": { "entries": ["dnd-2024:language:elvish", "dnd-2024:language:giant"] }
         },
         "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          },
-          {
-            "id": "dnd-2024:species:orc"
-          }
+          { "id": "dnd-2024:class:fighter" },
+          { "id": "dnd-2024:background:soldier" },
+          { "id": "dnd-2024:species:orc" }
         ]
       }
     },
@@ -11069,40 +10785,17 @@
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "skills",
+      "step": "class",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 8,
-          "dex": 8,
-          "con": 8,
-          "int": 8,
-          "wis": 8,
-          "cha": 8
-        },
+        "values": { "str": 8, "dex": 8, "con": 8, "int": 8, "wis": 8, "cha": 8 },
         "choices": {
-          "dnd-2024:background:soldier#ability-scores": {
-            "assign": {
-              "str": 2,
-              "con": 1
-            }
-          },
-          "dnd-2024:class:fighter#skills": {
-            "entries": ["dnd-2024:skill:athletics", "dnd-2024:skill:history"]
-          },
-          "create#languages": {
-            "entries": ["dnd-2024:language:elvish", "dnd-2024:language:giant"]
-          }
+          "dnd-2024:background:soldier#ability-scores": { "assign": { "str": 2, "con": 1 } },
+          "dnd-2024:class:fighter#skills": { "entries": ["dnd-2024:skill:athletics", "dnd-2024:skill:history"] },
+          "create#languages": { "entries": ["dnd-2024:language:elvish", "dnd-2024:language:giant"] }
         },
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:soldier"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:background:soldier" }]
       }
     },
     "expected": [
@@ -11113,8 +10806,13 @@
       },
       {
         "code": "missing",
-        "choice": "dnd-2024:background:soldier#tool",
-        "message": "Gaming Set: make your choice."
+        "choice": "dnd-2024:class:fighter#weapon-mastery-1",
+        "message": "Weapon Mastery: make your choice."
+      },
+      {
+        "code": "missing",
+        "choice": "dnd-2024:feature:fighter-fighting-style#fighting-style",
+        "message": "Fighting Style: make your choice."
       }
     ]
   },
@@ -11189,55 +10887,21 @@
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "skills",
+      "step": "class",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 8,
-          "dex": 8,
-          "con": 8,
-          "int": 8,
-          "wis": 8,
-          "cha": 8
-        },
-        "choices": {
-          "create#languages": {
-            "entries": ["dnd-2024:language:elvish", "dnd-2024:language:giant"]
-          }
-        },
+        "values": { "str": 8, "dex": 8, "con": 8, "int": 8, "wis": 8, "cha": 8 },
+        "choices": { "create#languages": { "entries": ["dnd-2024:language:elvish", "dnd-2024:language:giant"] } },
         "entries": [
-          {
-            "id": "dnd-2024:class:wizard"
-          },
-          {
-            "id": "dnd-2024:skill:arcana",
-            "as": "proficiency"
-          },
-          {
-            "id": "dnd-2024:skill:history",
-            "as": "proficiency"
-          },
-          {
-            "id": "dnd-2024:skill:insight",
-            "as": "proficiency"
-          },
-          {
-            "id": "dnd-2024:skill:investigation",
-            "as": "proficiency"
-          },
-          {
-            "id": "dnd-2024:skill:medicine",
-            "as": "proficiency"
-          },
-          {
-            "id": "dnd-2024:skill:nature",
-            "as": "proficiency"
-          },
-          {
-            "id": "dnd-2024:skill:religion",
-            "as": "proficiency"
-          }
+          { "id": "dnd-2024:class:wizard" },
+          { "id": "dnd-2024:skill:arcana", "as": "proficiency" },
+          { "id": "dnd-2024:skill:history", "as": "proficiency" },
+          { "id": "dnd-2024:skill:insight", "as": "proficiency" },
+          { "id": "dnd-2024:skill:investigation", "as": "proficiency" },
+          { "id": "dnd-2024:skill:medicine", "as": "proficiency" },
+          { "id": "dnd-2024:skill:nature", "as": "proficiency" },
+          { "id": "dnd-2024:skill:religion", "as": "proficiency" }
         ]
       }
     },
@@ -15438,23 +15102,9 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 14,
-          "con": 13,
-          "int": 8,
-          "wis": 10,
-          "cha": 12
-        },
+        "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
         "choices": {},
-        "entries": [
-          {
-            "id": "dnd-2024:class:wizard"
-          },
-          {
-            "id": "dnd-2024:species:dragonborn"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:wizard" }, { "id": "dnd-2024:species:dragonborn" }]
       }
     },
     "expected": {
@@ -15465,202 +15115,113 @@
             "id": "draconic-ancestry",
             "type": "pick",
             "count": 1,
+            "label": { "en": "Draconic Ancestry", "de": "Drakonische Abstammung" },
             "options": [
               {
                 "id": "black",
-                "label": {
-                  "en": "Black",
-                  "de": "Schwarz"
-                },
+                "label": { "en": "Black", "de": "Schwarz" },
                 "summary": {
                   "en": "Resistance to Acid damage, and your Breath Weapon deals Acid damage.",
                   "de": "Resistenz gegen Säureschaden, und deine Odemwaffe bewirkt Säureschaden."
                 },
-                "grants": [
-                  {
-                    "type": "value",
-                    "target": "resistance.acid",
-                    "amount": 1,
-                    "mode": "set"
-                  }
-                ]
+                "grants": [{ "type": "value", "target": "resistance.acid", "amount": 1, "mode": "set" }]
               },
               {
                 "id": "blue",
-                "label": {
-                  "en": "Blue",
-                  "de": "Blau"
-                },
+                "label": { "en": "Blue", "de": "Blau" },
                 "summary": {
                   "en": "Resistance to Lightning damage, and your Breath Weapon deals Lightning damage.",
                   "de": "Resistenz gegen Blitzschaden, und deine Odemwaffe bewirkt Blitzschaden."
                 },
-                "grants": [
-                  {
-                    "type": "value",
-                    "target": "resistance.lightning",
-                    "amount": 1,
-                    "mode": "set"
-                  }
-                ]
+                "grants": [{ "type": "value", "target": "resistance.lightning", "amount": 1, "mode": "set" }]
               },
               {
                 "id": "brass",
-                "label": {
-                  "en": "Brass",
-                  "de": "Messing"
-                },
+                "label": { "en": "Brass", "de": "Messing" },
                 "summary": {
                   "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
                   "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
                 },
-                "grants": [
-                  {
-                    "type": "value",
-                    "target": "resistance.fire",
-                    "amount": 1,
-                    "mode": "set"
-                  }
-                ]
+                "grants": [{ "type": "value", "target": "resistance.fire", "amount": 1, "mode": "set" }]
               },
               {
                 "id": "bronze",
-                "label": {
-                  "en": "Bronze",
-                  "de": "Bronze"
-                },
+                "label": { "en": "Bronze", "de": "Bronze" },
                 "summary": {
                   "en": "Resistance to Lightning damage, and your Breath Weapon deals Lightning damage.",
                   "de": "Resistenz gegen Blitzschaden, und deine Odemwaffe bewirkt Blitzschaden."
                 },
-                "grants": [
-                  {
-                    "type": "value",
-                    "target": "resistance.lightning",
-                    "amount": 1,
-                    "mode": "set"
-                  }
-                ]
+                "grants": [{ "type": "value", "target": "resistance.lightning", "amount": 1, "mode": "set" }]
               },
               {
                 "id": "copper",
-                "label": {
-                  "en": "Copper",
-                  "de": "Kupfer"
-                },
+                "label": { "en": "Copper", "de": "Kupfer" },
                 "summary": {
                   "en": "Resistance to Acid damage, and your Breath Weapon deals Acid damage.",
                   "de": "Resistenz gegen Säureschaden, und deine Odemwaffe bewirkt Säureschaden."
                 },
-                "grants": [
-                  {
-                    "type": "value",
-                    "target": "resistance.acid",
-                    "amount": 1,
-                    "mode": "set"
-                  }
-                ]
+                "grants": [{ "type": "value", "target": "resistance.acid", "amount": 1, "mode": "set" }]
               },
               {
                 "id": "gold",
-                "label": {
-                  "en": "Gold",
-                  "de": "Gold"
-                },
+                "label": { "en": "Gold", "de": "Gold" },
                 "summary": {
                   "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
                   "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
                 },
-                "grants": [
-                  {
-                    "type": "value",
-                    "target": "resistance.fire",
-                    "amount": 1,
-                    "mode": "set"
-                  }
-                ]
+                "grants": [{ "type": "value", "target": "resistance.fire", "amount": 1, "mode": "set" }]
               },
               {
                 "id": "green",
-                "label": {
-                  "en": "Green",
-                  "de": "Grün"
-                },
+                "label": { "en": "Green", "de": "Grün" },
                 "summary": {
                   "en": "Resistance to Poison damage, and your Breath Weapon deals Poison damage.",
                   "de": "Resistenz gegen Giftschaden, und deine Odemwaffe bewirkt Giftschaden."
                 },
-                "grants": [
-                  {
-                    "type": "value",
-                    "target": "resistance.poison",
-                    "amount": 1,
-                    "mode": "set"
-                  }
-                ]
+                "grants": [{ "type": "value", "target": "resistance.poison", "amount": 1, "mode": "set" }]
               },
               {
                 "id": "red",
-                "label": {
-                  "en": "Red",
-                  "de": "Rot"
-                },
+                "label": { "en": "Red", "de": "Rot" },
                 "summary": {
                   "en": "Resistance to Fire damage, and your Breath Weapon deals Fire damage.",
                   "de": "Resistenz gegen Feuerschaden, und deine Odemwaffe bewirkt Feuerschaden."
                 },
-                "grants": [
-                  {
-                    "type": "value",
-                    "target": "resistance.fire",
-                    "amount": 1,
-                    "mode": "set"
-                  }
-                ]
+                "grants": [{ "type": "value", "target": "resistance.fire", "amount": 1, "mode": "set" }]
               },
               {
                 "id": "silver",
-                "label": {
-                  "en": "Silver",
-                  "de": "Silber"
-                },
+                "label": { "en": "Silver", "de": "Silber" },
                 "summary": {
                   "en": "Resistance to Cold damage, and your Breath Weapon deals Cold damage.",
                   "de": "Resistenz gegen Kälteschaden, und deine Odemwaffe bewirkt Kälteschaden."
                 },
-                "grants": [
-                  {
-                    "type": "value",
-                    "target": "resistance.cold",
-                    "amount": 1,
-                    "mode": "set"
-                  }
-                ]
+                "grants": [{ "type": "value", "target": "resistance.cold", "amount": 1, "mode": "set" }]
               },
               {
                 "id": "white",
-                "label": {
-                  "en": "White",
-                  "de": "Weiß"
-                },
+                "label": { "en": "White", "de": "Weiß" },
                 "summary": {
                   "en": "Resistance to Cold damage, and your Breath Weapon deals Cold damage.",
                   "de": "Resistenz gegen Kälteschaden, und deine Odemwaffe bewirkt Kälteschaden."
                 },
-                "grants": [
-                  {
-                    "type": "value",
-                    "target": "resistance.cold",
-                    "amount": 1,
-                    "mode": "set"
-                  }
-                ]
+                "grants": [{ "type": "value", "target": "resistance.cold", "amount": 1, "mode": "set" }]
               }
             ],
-            "feature": "dnd-2024:feature:dragonborn-draconic-ancestry",
-            "label": {
-              "en": "Draconic Ancestry",
-              "de": "Drakonische Abstammung"
+            "feature": "dnd-2024:feature:dragonborn-draconic-ancestry"
+          }
+        },
+        {
+          "key": "create#languages",
+          "choice": {
+            "id": "languages",
+            "type": "pick",
+            "label": { "en": "Languages", "de": "Sprachen" },
+            "count": 2,
+            "from": {
+              "types": ["language"],
+              "anyTags": ["standard", "rare"],
+              "exceptIds": ["dnd-2024:language:common"]
             }
           }
         }
@@ -15668,37 +15229,39 @@
       "states": {
         "dnd-2024:species:dragonborn#draconic-ancestry": {
           "options": {
-            "black": {
-              "description": "Resistenz gegen Säureschaden. Deine Odemwaffe verursacht Säureschaden."
-            },
-            "blue": {
-              "description": "Resistenz gegen Blitzschaden. Deine Odemwaffe verursacht Blitzschaden."
-            },
-            "brass": {
-              "description": "Resistenz gegen Feuerschaden. Deine Odemwaffe verursacht Feuerschaden."
-            },
-            "bronze": {
-              "description": "Resistenz gegen Blitzschaden. Deine Odemwaffe verursacht Blitzschaden."
-            },
-            "copper": {
-              "description": "Resistenz gegen Säureschaden. Deine Odemwaffe verursacht Säureschaden."
-            },
-            "gold": {
-              "description": "Resistenz gegen Feuerschaden. Deine Odemwaffe verursacht Feuerschaden."
-            },
-            "green": {
-              "description": "Resistenz gegen Giftschaden. Deine Odemwaffe verursacht Giftschaden."
-            },
-            "red": {
-              "description": "Resistenz gegen Feuerschaden. Deine Odemwaffe verursacht Feuerschaden."
-            },
-            "silver": {
-              "description": "Resistenz gegen Kälteschaden. Deine Odemwaffe verursacht Kälteschaden."
-            },
-            "white": {
-              "description": "Resistenz gegen Kälteschaden. Deine Odemwaffe verursacht Kälteschaden."
-            }
+            "black": { "description": "Resistenz gegen Säureschaden. Deine Odemwaffe verursacht Säureschaden." },
+            "blue": { "description": "Resistenz gegen Blitzschaden. Deine Odemwaffe verursacht Blitzschaden." },
+            "brass": { "description": "Resistenz gegen Feuerschaden. Deine Odemwaffe verursacht Feuerschaden." },
+            "bronze": { "description": "Resistenz gegen Blitzschaden. Deine Odemwaffe verursacht Blitzschaden." },
+            "copper": { "description": "Resistenz gegen Säureschaden. Deine Odemwaffe verursacht Säureschaden." },
+            "gold": { "description": "Resistenz gegen Feuerschaden. Deine Odemwaffe verursacht Feuerschaden." },
+            "green": { "description": "Resistenz gegen Giftschaden. Deine Odemwaffe verursacht Giftschaden." },
+            "red": { "description": "Resistenz gegen Feuerschaden. Deine Odemwaffe verursacht Feuerschaden." },
+            "silver": { "description": "Resistenz gegen Kälteschaden. Deine Odemwaffe verursacht Kälteschaden." },
+            "white": { "description": "Resistenz gegen Kälteschaden. Deine Odemwaffe verursacht Kälteschaden." }
           }
+        },
+        "create#languages": {
+          "description": "Wähle 2 Sprachen. Jeder Charakter kennt die Gemeinsprache und wählt 2 Sprachen.",
+          "owned": [{ "id": "dnd-2024:language:common", "label": "Gemeinsprache", "origin": "Allgemein" }],
+          "limits": [
+            {
+              "options": [
+                "dnd-2024:language:abyssal",
+                "dnd-2024:language:celestial",
+                "dnd-2024:language:deep-speech",
+                "dnd-2024:language:druidic",
+                "dnd-2024:language:infernal",
+                "dnd-2024:language:primordial",
+                "dnd-2024:language:sylvan",
+                "dnd-2024:language:thieves-cant",
+                "dnd-2024:language:undercommon"
+              ],
+              "max": 0,
+              "reason": "Eine seltene Sprache bekommst du nur durch ein Merkmal, das dir eine Sprache nach Wahl gibt, oder von deinem Spielleiter.",
+              "sparesKept": true
+            }
+          ]
         }
       }
     }
@@ -15728,31 +15291,16 @@
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "skills",
+      "step": "species",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 14,
-          "con": 13,
-          "int": 8,
-          "wis": 10,
-          "cha": 12
-        },
+        "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
         "choices": {
-          "dnd-2024:class:fighter#skills": {
-            "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"]
-          },
-          "create#languages": {
-            "entries": ["dnd-2024:language:abyssal", "dnd-2024:language:elvish"]
-          }
+          "dnd-2024:class:fighter#skills": { "entries": ["dnd-2024:skill:history", "dnd-2024:skill:perception"] },
+          "create#languages": { "entries": ["dnd-2024:language:abyssal", "dnd-2024:language:elvish"] }
         },
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:species:orc" }]
       }
     },
     "expected": [
@@ -15769,18 +15317,11 @@
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "skills",
+      "step": "species",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 14,
-          "con": 13,
-          "int": 8,
-          "wis": 10,
-          "cha": 12
-        },
+        "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
         "choices": {
           "dnd-2024:class:rogue#skills": {
             "entries": [
@@ -15797,11 +15338,7 @@
             "entries": ["dnd-2024:language:abyssal", "dnd-2024:language:celestial", "dnd-2024:language:elvish"]
           }
         },
-        "entries": [
-          {
-            "id": "dnd-2024:class:rogue"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:rogue" }, { "id": "dnd-2024:species:orc" }]
       }
     },
     "expected": [
@@ -15864,82 +15401,23 @@
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "skills",
+      "step": "species",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 8,
-          "dex": 15,
-          "con": 13,
-          "int": 12,
-          "wis": 10,
-          "cha": 14
-        },
+        "values": { "str": 8, "dex": 15, "con": 13, "int": 12, "wis": 10, "cha": 14 },
         "choices": {},
-        "entries": [
-          {
-            "id": "dnd-2024:class:rogue"
-          }
-        ]
+        "entries": [{ "id": "dnd-2024:class:rogue" }]
       }
     },
     "expected": {
       "choices": [
         {
-          "key": "dnd-2024:class:rogue#skills",
-          "choice": {
-            "id": "skills",
-            "type": "pick",
-            "count": 4,
-            "label": {
-              "en": "Skills",
-              "de": "Fertigkeiten"
-            },
-            "from": {
-              "types": ["skill"],
-              "ids": [
-                "dnd-2024:skill:acrobatics",
-                "dnd-2024:skill:athletics",
-                "dnd-2024:skill:deception",
-                "dnd-2024:skill:insight",
-                "dnd-2024:skill:intimidation",
-                "dnd-2024:skill:investigation",
-                "dnd-2024:skill:perception",
-                "dnd-2024:skill:persuasion",
-                "dnd-2024:skill:sleight-of-hand",
-                "dnd-2024:skill:stealth"
-              ]
-            },
-            "grantAs": "proficiency"
-          }
-        },
-        {
-          "key": "dnd-2024:feature:rogue-expertise#expertise",
-          "choice": {
-            "id": "expertise",
-            "type": "pick",
-            "count": 2,
-            "from": {
-              "types": ["skill"]
-            },
-            "grantAs": "expertise",
-            "list": "rogue-expertise",
-            "label": {
-              "en": "Expertise",
-              "de": "Expertise"
-            }
-          }
-        },
-        {
           "key": "create#languages",
           "choice": {
             "id": "languages",
             "type": "pick",
-            "label": {
-              "en": "Languages",
-              "de": "Sprachen"
-            },
+            "label": { "en": "Languages", "de": "Sprachen" },
             "count": 3,
             "from": {
               "types": ["language"],
@@ -15950,48 +15428,11 @@
         }
       ],
       "states": {
-        "dnd-2024:feature:rogue-expertise#expertise": {
-          "limits": [
-            {
-              "options": [
-                "dnd-2024:skill:acrobatics",
-                "dnd-2024:skill:animal-handling",
-                "dnd-2024:skill:arcana",
-                "dnd-2024:skill:athletics",
-                "dnd-2024:skill:deception",
-                "dnd-2024:skill:history",
-                "dnd-2024:skill:insight",
-                "dnd-2024:skill:intimidation",
-                "dnd-2024:skill:investigation",
-                "dnd-2024:skill:medicine",
-                "dnd-2024:skill:nature",
-                "dnd-2024:skill:perception",
-                "dnd-2024:skill:performance",
-                "dnd-2024:skill:persuasion",
-                "dnd-2024:skill:religion",
-                "dnd-2024:skill:sleight-of-hand",
-                "dnd-2024:skill:stealth",
-                "dnd-2024:skill:survival"
-              ],
-              "max": 0,
-              "sparesKept": true,
-              "reason": "You are not proficient in this skill."
-            }
-          ]
-        },
         "create#languages": {
           "description": "Choose 3 languages. Every character knows Common and chooses 2 languages. Thieves’ Cant adds 1.",
           "owned": [
-            {
-              "id": "dnd-2024:language:common",
-              "label": "Common",
-              "origin": "Everyone"
-            },
-            {
-              "id": "dnd-2024:language:thieves-cant",
-              "label": "Thieves’ Cant",
-              "origin": "Rogue"
-            }
+            { "id": "dnd-2024:language:common", "label": "Common", "origin": "Everyone" },
+            { "id": "dnd-2024:language:thieves-cant", "label": "Thieves’ Cant", "origin": "Rogue" }
           ],
           "limits": [
             {
@@ -16402,29 +15843,9 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 8,
-          "dex": 14,
-          "con": 13,
-          "int": 10,
-          "wis": 12,
-          "cha": 15
-        },
-        "choices": {
-          "dnd-2024:species:tiefling#legacy": {
-            "options": [
-              "abyssal"
-            ]
-          }
-        },
-        "entries": [
-          {
-            "id": "dnd-2024:class:sorcerer"
-          },
-          {
-            "id": "dnd-2024:species:tiefling"
-          }
-        ]
+        "values": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+        "choices": { "dnd-2024:species:tiefling#legacy": { "options": ["abyssal"] } },
+        "entries": [{ "id": "dnd-2024:class:sorcerer" }, { "id": "dnd-2024:species:tiefling" }]
       }
     },
     "expected": {
@@ -16432,82 +15853,93 @@
         {
           "key": "dnd-2024:class:sorcerer#cantrips-1",
           "choice": {
-            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "cantrips-1",
             "type": "pick",
             "count": 4,
-            "label": {
-              "en": "Cantrips",
-              "de": "Zaubertricks"
-            },
+            "label": { "en": "Cantrips", "de": "Zaubertricks" },
             "from": {
-              "types": [
-                "spell"
-              ],
-              "tags": [
-                "sorcerer",
-                "cantrip"
-              ],
-              "exceptIds": [
-                "dnd-2024:spell:thaumaturgy"
-              ]
+              "types": ["spell"],
+              "tags": ["sorcerer", "cantrip"],
+              "exceptIds": ["dnd-2024:spell:thaumaturgy"]
             },
             "grantAs": "cantrip",
             "list": "sorcerer-cantrips",
-            "feature": "dnd-2024:feature:sorcerer-spellcasting"
+            "feature": "dnd-2024:feature:sorcerer-spellcasting",
+            "changes": [{ "at": "level-up", "count": 1 }]
           }
         },
         {
           "key": "dnd-2024:class:sorcerer#prepared-spells-1",
           "choice": {
-            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "prepared-spells-1",
             "type": "pick",
             "count": 2,
-            "label": {
-              "en": "Prepared Spells",
-              "de": "Vorbereitete Zauber"
-            },
-            "from": {
-              "types": [
-                "spell"
-              ],
-              "tags": [
-                "sorcerer",
-                "leveled"
-              ],
-              "anyTags": [
-                "level-1"
-              ]
-            },
+            "label": { "en": "Prepared Spells", "de": "Vorbereitete Zauber" },
+            "from": { "types": ["spell"], "tags": ["sorcerer", "leveled"], "anyTags": ["level-1"] },
             "grantAs": "prepared",
             "list": "sorcerer-prepared-spells",
-            "feature": "dnd-2024:feature:sorcerer-spellcasting"
+            "feature": "dnd-2024:feature:sorcerer-spellcasting",
+            "changes": [{ "at": "level-up", "count": 1 }]
+          }
+        },
+        {
+          "key": "dnd-2024:species:tiefling#spellcasting-ability",
+          "choice": {
+            "id": "spellcasting-ability",
+            "type": "pick",
+            "count": 1,
+            "label": { "en": "Spellcasting Ability", "de": "Attribut zum Zauberwirken" },
+            "options": [
+              {
+                "id": "int",
+                "label": { "en": "Intelligence", "de": "Intelligenz" },
+                "summary": {
+                  "en": "You cast the spells of your legacy and Otherworldly Presence with Intelligence.",
+                  "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Intelligenz."
+                }
+              },
+              {
+                "id": "wis",
+                "label": { "en": "Wisdom", "de": "Weisheit" },
+                "summary": {
+                  "en": "You cast the spells of your legacy and Otherworldly Presence with Wisdom.",
+                  "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Weisheit."
+                }
+              },
+              {
+                "id": "cha",
+                "label": { "en": "Charisma", "de": "Charisma" },
+                "summary": {
+                  "en": "You cast the spells of your legacy and Otherworldly Presence with Charisma.",
+                  "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Charisma."
+                }
+              }
+            ],
+            "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
           }
         }
       ],
       "states": {
+        "dnd-2024:species:tiefling#spellcasting-ability": {
+          "options": {
+            "int": { "description": "Intelligence is your spellcasting ability for the spells of this species." },
+            "wis": { "description": "Wisdom is your spellcasting ability for the spells of this species." },
+            "cha": { "description": "Charisma is your spellcasting ability for the spells of this species." }
+          }
+        },
         "dnd-2024:class:sorcerer#cantrips-1": {
           "owned": [
-            {
-              "id": "owned:dnd-2024:spell:poison-spray",
-              "label": "Poison Spray",
-              "origin": "Species Tiefling"
-            }
+            { "id": "owned:dnd-2024:spell:poison-spray", "label": "Poison Spray", "origin": "Species Tiefling" }
           ],
           "limits": [
             {
-              "options": [
-                "dnd-2024:spell:poison-spray"
-              ],
+              "options": ["dnd-2024:spell:poison-spray"],
               "max": 0,
               "reason": "You already have this spell: Species Tiefling."
             }
           ]
         },
-        "dnd-2024:class:sorcerer#prepared-spells-1": {
-          "owned": []
-        }
+        "dnd-2024:class:sorcerer#prepared-spells-1": { "owned": [] }
       }
     }
   },
@@ -16522,32 +15954,15 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 14,
-          "con": 13,
-          "int": 8,
-          "wis": 10,
-          "cha": 12
-        },
+        "values": { "str": 15, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
         "choices": {
-          "dnd-2024:species:human#versatile": {
-            "entries": ["dnd-2024:feat:skilled"]
-          },
-          "dnd-2024:class:monk#skills": {
-            "entries": ["dnd-2024:skill:acrobatics", "dnd-2024:skill:insight"]
-          }
+          "dnd-2024:species:human#versatile": { "entries": ["dnd-2024:feat:skilled"] },
+          "dnd-2024:class:monk#skills": { "entries": ["dnd-2024:skill:acrobatics", "dnd-2024:skill:insight"] }
         },
         "entries": [
-          {
-            "id": "dnd-2024:class:monk"
-          },
-          {
-            "id": "dnd-2024:species:human"
-          },
-          {
-            "id": "dnd-2024:background:criminal"
-          }
+          { "id": "dnd-2024:class:monk" },
+          { "id": "dnd-2024:species:human" },
+          { "id": "dnd-2024:background:criminal" }
         ]
       }
     },
@@ -16559,34 +15974,44 @@
             "id": "size",
             "type": "pick",
             "count": 1,
-            "label": {
-              "en": "Size",
-              "de": "Größe"
-            },
+            "label": { "en": "Size", "de": "Größe" },
             "options": [
               {
                 "id": "medium",
-                "label": {
-                  "en": "Medium",
-                  "de": "Mittelgroß"
-                },
-                "summary": {
-                  "en": "You are about 4–7 feet tall.",
-                  "de": "Du bist 120–210 cm groß."
-                }
+                "label": { "en": "Medium", "de": "Mittelgroß" },
+                "summary": { "en": "You are about 4–7 feet tall.", "de": "Du bist 120–210 cm groß." }
               },
               {
                 "id": "small",
-                "label": {
-                  "en": "Small",
-                  "de": "Klein"
-                },
-                "summary": {
-                  "en": "You are about 2–4 feet tall.",
-                  "de": "Du bist 60–120 cm groß."
-                }
+                "label": { "en": "Small", "de": "Klein" },
+                "summary": { "en": "You are about 2–4 feet tall.", "de": "Du bist 60–120 cm groß." }
               }
             ]
+          }
+        },
+        {
+          "key": "dnd-2024:species:human#skillful",
+          "choice": {
+            "id": "skillful",
+            "type": "pick",
+            "count": 1,
+            "label": { "en": "Skillful", "de": "Geschickt" },
+            "from": {
+              "types": ["skill"],
+              "exceptIds": [
+                "dnd-2024:proficiency:save-str",
+                "dnd-2024:proficiency:save-dex",
+                "dnd-2024:proficiency:simple-weapons",
+                "dnd-2024:proficiency:martial-weapons-light",
+                "dnd-2024:skill:acrobatics",
+                "dnd-2024:skill:insight",
+                "dnd-2024:skill:sleight-of-hand",
+                "dnd-2024:skill:stealth",
+                "dnd-2024:tool:thieves-tools"
+              ]
+            },
+            "grantAs": "proficiency",
+            "feature": "dnd-2024:feature:human-skillful"
           }
         },
         {
@@ -16595,16 +16020,9 @@
             "id": "versatile",
             "type": "pick",
             "count": 1,
-            "from": {
-              "types": ["feat"],
-              "tags": ["origin"],
-              "exceptIds": ["dnd-2024:feat:alert"]
-            },
-            "feature": "dnd-2024:feature:human-versatile",
-            "label": {
-              "en": "Versatile",
-              "de": "Vielseitig"
-            }
+            "label": { "en": "Versatile", "de": "Vielseitig" },
+            "from": { "types": ["feat"], "tags": ["origin"], "exceptIds": ["dnd-2024:feat:alert"] },
+            "feature": "dnd-2024:feature:human-versatile"
           }
         },
         {
@@ -16613,6 +16031,7 @@
             "id": "skills-or-tools",
             "type": "pick",
             "count": 3,
+            "label": { "en": "Skills or Tools", "de": "Fertigkeiten oder Werkzeuge" },
             "from": {
               "types": ["skill", "tool"],
               "exceptIds": [
@@ -16627,10 +16046,20 @@
                 "dnd-2024:tool:thieves-tools"
               ]
             },
-            "grantAs": "proficiency",
-            "label": {
-              "en": "Skills or Tools",
-              "de": "Fertigkeiten oder Werkzeuge"
+            "grantAs": "proficiency"
+          }
+        },
+        {
+          "key": "create#languages",
+          "choice": {
+            "id": "languages",
+            "type": "pick",
+            "label": { "en": "Languages", "de": "Sprachen" },
+            "count": 2,
+            "from": {
+              "types": ["language"],
+              "anyTags": ["standard", "rare"],
+              "exceptIds": ["dnd-2024:language:common"]
             }
           }
         }
@@ -16646,336 +16075,93 @@
             }
           }
         },
+        "dnd-2024:species:human#skillful": { "description": "Du bist in dem geübt, was du wählst." },
+        "create#languages": {
+          "description": "Wähle 2 Sprachen. Jeder Charakter kennt die Gemeinsprache und wählt 2 Sprachen.",
+          "owned": [{ "id": "dnd-2024:language:common", "label": "Gemeinsprache", "origin": "Allgemein" }],
+          "limits": [
+            {
+              "options": [
+                "dnd-2024:language:abyssal",
+                "dnd-2024:language:celestial",
+                "dnd-2024:language:deep-speech",
+                "dnd-2024:language:druidic",
+                "dnd-2024:language:infernal",
+                "dnd-2024:language:primordial",
+                "dnd-2024:language:sylvan",
+                "dnd-2024:language:thieves-cant",
+                "dnd-2024:language:undercommon"
+              ],
+              "max": 0,
+              "reason": "Eine seltene Sprache bekommst du nur durch ein Merkmal, das dir eine Sprache nach Wahl gibt, oder von deinem Spielleiter.",
+              "sparesKept": true
+            }
+          ]
+        },
         "dnd-2024:feat:skilled#skills-or-tools": {
           "description": "Du hast das Talent Begabt. Herkunft: Spezies Mensch. Du bist in dem geübt, was du wählst. Wähle 3 Fertigkeiten oder Werkzeuge in beliebiger Kombination.",
           "options": {
-            "dnd-2024:skill:animal-handling": {
-              "group": {
-                "order": 4,
-                "label": "Fertigkeiten: Weisheit"
-              }
-            },
-            "dnd-2024:skill:arcana": {
-              "group": {
-                "order": 3,
-                "label": "Fertigkeiten: Intelligenz"
-              }
-            },
-            "dnd-2024:skill:athletics": {
-              "group": {
-                "order": 0,
-                "label": "Fertigkeiten: Stärke"
-              }
-            },
-            "dnd-2024:skill:deception": {
-              "group": {
-                "order": 5,
-                "label": "Fertigkeiten: Charisma"
-              }
-            },
-            "dnd-2024:skill:history": {
-              "group": {
-                "order": 3,
-                "label": "Fertigkeiten: Intelligenz"
-              }
-            },
-            "dnd-2024:skill:intimidation": {
-              "group": {
-                "order": 5,
-                "label": "Fertigkeiten: Charisma"
-              }
-            },
-            "dnd-2024:skill:investigation": {
-              "group": {
-                "order": 3,
-                "label": "Fertigkeiten: Intelligenz"
-              }
-            },
-            "dnd-2024:skill:medicine": {
-              "group": {
-                "order": 4,
-                "label": "Fertigkeiten: Weisheit"
-              }
-            },
-            "dnd-2024:skill:nature": {
-              "group": {
-                "order": 3,
-                "label": "Fertigkeiten: Intelligenz"
-              }
-            },
-            "dnd-2024:skill:perception": {
-              "group": {
-                "order": 4,
-                "label": "Fertigkeiten: Weisheit"
-              }
-            },
-            "dnd-2024:skill:performance": {
-              "group": {
-                "order": 5,
-                "label": "Fertigkeiten: Charisma"
-              }
-            },
-            "dnd-2024:skill:persuasion": {
-              "group": {
-                "order": 5,
-                "label": "Fertigkeiten: Charisma"
-              }
-            },
-            "dnd-2024:skill:religion": {
-              "group": {
-                "order": 3,
-                "label": "Fertigkeiten: Intelligenz"
-              }
-            },
-            "dnd-2024:skill:survival": {
-              "group": {
-                "order": 4,
-                "label": "Fertigkeiten: Weisheit"
-              }
-            },
-            "dnd-2024:tool:alchemists-supplies": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:bagpipes": {
-              "group": {
-                "order": 7,
-                "label": "Werkzeuge: Musikinstrumente"
-              }
-            },
-            "dnd-2024:tool:brewers-supplies": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:calligraphers-supplies": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:carpenters-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:cartographers-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:cobblers-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:cooks-utensils": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:dice": {
-              "group": {
-                "order": 8,
-                "label": "Werkzeuge: Spiele"
-              }
-            },
-            "dnd-2024:tool:disguise-kit": {
-              "group": {
-                "order": 9,
-                "label": "Werkzeuge: Andere"
-              }
-            },
-            "dnd-2024:tool:dragonchess": {
-              "group": {
-                "order": 8,
-                "label": "Werkzeuge: Spiele"
-              }
-            },
-            "dnd-2024:tool:drum": {
-              "group": {
-                "order": 7,
-                "label": "Werkzeuge: Musikinstrumente"
-              }
-            },
-            "dnd-2024:tool:dulcimer": {
-              "group": {
-                "order": 7,
-                "label": "Werkzeuge: Musikinstrumente"
-              }
-            },
-            "dnd-2024:tool:flute": {
-              "group": {
-                "order": 7,
-                "label": "Werkzeuge: Musikinstrumente"
-              }
-            },
-            "dnd-2024:tool:forgery-kit": {
-              "group": {
-                "order": 9,
-                "label": "Werkzeuge: Andere"
-              }
-            },
-            "dnd-2024:tool:glassblowers-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:herbalism-kit": {
-              "group": {
-                "order": 9,
-                "label": "Werkzeuge: Andere"
-              }
-            },
-            "dnd-2024:tool:horn": {
-              "group": {
-                "order": 7,
-                "label": "Werkzeuge: Musikinstrumente"
-              }
-            },
-            "dnd-2024:tool:jewelers-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:leatherworkers-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:lute": {
-              "group": {
-                "order": 7,
-                "label": "Werkzeuge: Musikinstrumente"
-              }
-            },
-            "dnd-2024:tool:lyre": {
-              "group": {
-                "order": 7,
-                "label": "Werkzeuge: Musikinstrumente"
-              }
-            },
-            "dnd-2024:tool:masons-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:navigators-tools": {
-              "group": {
-                "order": 9,
-                "label": "Werkzeuge: Andere"
-              }
-            },
-            "dnd-2024:tool:painters-supplies": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:pan-flute": {
-              "group": {
-                "order": 7,
-                "label": "Werkzeuge: Musikinstrumente"
-              }
-            },
-            "dnd-2024:tool:playing-cards": {
-              "group": {
-                "order": 8,
-                "label": "Werkzeuge: Spiele"
-              }
-            },
-            "dnd-2024:tool:poisoners-kit": {
-              "group": {
-                "order": 9,
-                "label": "Werkzeuge: Andere"
-              }
-            },
-            "dnd-2024:tool:potters-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:shawm": {
-              "group": {
-                "order": 7,
-                "label": "Werkzeuge: Musikinstrumente"
-              }
-            },
-            "dnd-2024:tool:smiths-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:three-dragon-ante": {
-              "group": {
-                "order": 8,
-                "label": "Werkzeuge: Spiele"
-              }
-            },
-            "dnd-2024:tool:tinkers-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:viol": {
-              "group": {
-                "order": 7,
-                "label": "Werkzeuge: Musikinstrumente"
-              }
-            },
-            "dnd-2024:tool:weavers-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            },
-            "dnd-2024:tool:woodcarvers-tools": {
-              "group": {
-                "order": 6,
-                "label": "Werkzeuge: Handwerkszeug"
-              }
-            }
+            "dnd-2024:skill:animal-handling": { "group": { "order": 4, "label": "Fertigkeiten: Weisheit" } },
+            "dnd-2024:skill:arcana": { "group": { "order": 3, "label": "Fertigkeiten: Intelligenz" } },
+            "dnd-2024:skill:athletics": { "group": { "order": 0, "label": "Fertigkeiten: Stärke" } },
+            "dnd-2024:skill:deception": { "group": { "order": 5, "label": "Fertigkeiten: Charisma" } },
+            "dnd-2024:skill:history": { "group": { "order": 3, "label": "Fertigkeiten: Intelligenz" } },
+            "dnd-2024:skill:intimidation": { "group": { "order": 5, "label": "Fertigkeiten: Charisma" } },
+            "dnd-2024:skill:investigation": { "group": { "order": 3, "label": "Fertigkeiten: Intelligenz" } },
+            "dnd-2024:skill:medicine": { "group": { "order": 4, "label": "Fertigkeiten: Weisheit" } },
+            "dnd-2024:skill:nature": { "group": { "order": 3, "label": "Fertigkeiten: Intelligenz" } },
+            "dnd-2024:skill:perception": { "group": { "order": 4, "label": "Fertigkeiten: Weisheit" } },
+            "dnd-2024:skill:performance": { "group": { "order": 5, "label": "Fertigkeiten: Charisma" } },
+            "dnd-2024:skill:persuasion": { "group": { "order": 5, "label": "Fertigkeiten: Charisma" } },
+            "dnd-2024:skill:religion": { "group": { "order": 3, "label": "Fertigkeiten: Intelligenz" } },
+            "dnd-2024:skill:survival": { "group": { "order": 4, "label": "Fertigkeiten: Weisheit" } },
+            "dnd-2024:tool:alchemists-supplies": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:bagpipes": { "group": { "order": 7, "label": "Werkzeuge: Musikinstrumente" } },
+            "dnd-2024:tool:brewers-supplies": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:calligraphers-supplies": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:carpenters-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:cartographers-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:cobblers-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:cooks-utensils": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:dice": { "group": { "order": 8, "label": "Werkzeuge: Spiele" } },
+            "dnd-2024:tool:disguise-kit": { "group": { "order": 9, "label": "Werkzeuge: Andere" } },
+            "dnd-2024:tool:dragonchess": { "group": { "order": 8, "label": "Werkzeuge: Spiele" } },
+            "dnd-2024:tool:drum": { "group": { "order": 7, "label": "Werkzeuge: Musikinstrumente" } },
+            "dnd-2024:tool:dulcimer": { "group": { "order": 7, "label": "Werkzeuge: Musikinstrumente" } },
+            "dnd-2024:tool:flute": { "group": { "order": 7, "label": "Werkzeuge: Musikinstrumente" } },
+            "dnd-2024:tool:forgery-kit": { "group": { "order": 9, "label": "Werkzeuge: Andere" } },
+            "dnd-2024:tool:glassblowers-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:herbalism-kit": { "group": { "order": 9, "label": "Werkzeuge: Andere" } },
+            "dnd-2024:tool:horn": { "group": { "order": 7, "label": "Werkzeuge: Musikinstrumente" } },
+            "dnd-2024:tool:jewelers-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:leatherworkers-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:lute": { "group": { "order": 7, "label": "Werkzeuge: Musikinstrumente" } },
+            "dnd-2024:tool:lyre": { "group": { "order": 7, "label": "Werkzeuge: Musikinstrumente" } },
+            "dnd-2024:tool:masons-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:navigators-tools": { "group": { "order": 9, "label": "Werkzeuge: Andere" } },
+            "dnd-2024:tool:painters-supplies": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:pan-flute": { "group": { "order": 7, "label": "Werkzeuge: Musikinstrumente" } },
+            "dnd-2024:tool:playing-cards": { "group": { "order": 8, "label": "Werkzeuge: Spiele" } },
+            "dnd-2024:tool:poisoners-kit": { "group": { "order": 9, "label": "Werkzeuge: Andere" } },
+            "dnd-2024:tool:potters-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:shawm": { "group": { "order": 7, "label": "Werkzeuge: Musikinstrumente" } },
+            "dnd-2024:tool:smiths-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:three-dragon-ante": { "group": { "order": 8, "label": "Werkzeuge: Spiele" } },
+            "dnd-2024:tool:tinkers-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:viol": { "group": { "order": 7, "label": "Werkzeuge: Musikinstrumente" } },
+            "dnd-2024:tool:weavers-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } },
+            "dnd-2024:tool:woodcarvers-tools": { "group": { "order": 6, "label": "Werkzeuge: Handwerkszeug" } }
           },
           "owned": [
-            {
-              "id": "dnd-2024:skill:acrobatics",
-              "label": "Akrobatik",
-              "origin": "Klasse Mönch"
-            },
-            {
-              "id": "dnd-2024:skill:insight",
-              "label": "Motiv erkennen",
-              "origin": "Klasse Mönch"
-            },
+            { "id": "dnd-2024:skill:acrobatics", "label": "Akrobatik", "origin": "Klasse Mönch" },
+            { "id": "dnd-2024:skill:insight", "label": "Motiv erkennen", "origin": "Klasse Mönch" },
             {
               "id": "dnd-2024:skill:sleight-of-hand",
               "label": "Fingerfertigkeit",
               "origin": "Hintergrund Krimineller"
             },
-            {
-              "id": "dnd-2024:skill:stealth",
-              "label": "Heimlichkeit",
-              "origin": "Hintergrund Krimineller"
-            },
-            {
-              "id": "dnd-2024:tool:thieves-tools",
-              "label": "Diebeswerkzeug",
-              "origin": "Hintergrund Krimineller"
-            }
+            { "id": "dnd-2024:skill:stealth", "label": "Heimlichkeit", "origin": "Hintergrund Krimineller" },
+            { "id": "dnd-2024:tool:thieves-tools", "label": "Diebeswerkzeug", "origin": "Hintergrund Krimineller" }
           ]
         }
       }
@@ -16991,27 +16177,12 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 8,
-          "dex": 12,
-          "con": 14,
-          "int": 13,
-          "wis": 15,
-          "cha": 10
-        },
+        "values": { "str": 8, "dex": 12, "con": 14, "int": 13, "wis": 15, "cha": 10 },
         "choices": {
-          "dnd-2024:species:tiefling#legacy": {
-            "options": ["abyssal"]
-          },
-          "dnd-2024:feature:druid-primal-order#primal-order": {
-            "options": ["magician"]
-          },
-          "dnd-2024:feature:druid-primal-order#magician-cantrip": {
-            "entries": ["dnd-2024:spell:shillelagh"]
-          },
-          "dnd-2024:class:druid#cantrips-1": {
-            "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:produce-flame"]
-          },
+          "dnd-2024:species:tiefling#legacy": { "options": ["abyssal"] },
+          "dnd-2024:feature:druid-primal-order#primal-order": { "options": ["magician"] },
+          "dnd-2024:feature:druid-primal-order#magician-cantrip": { "entries": ["dnd-2024:spell:shillelagh"] },
+          "dnd-2024:class:druid#cantrips-1": { "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:produce-flame"] },
           "dnd-2024:class:druid#prepared-spells-1": {
             "entries": [
               "dnd-2024:spell:cure-wounds",
@@ -17023,23 +16194,14 @@
           "dnd-2024:feat:magic-initiate-wizard#cantrips": {
             "entries": ["dnd-2024:spell:light", "dnd-2024:spell:mage-hand"]
           },
-          "dnd-2024:feat:magic-initiate-wizard#level-1-spell": {
-            "entries": ["dnd-2024:spell:magic-missile"]
-          },
-          "dnd-2024:feat:magic-initiate-wizard#spellcasting-ability": {
-            "options": ["int"]
-          }
+          "dnd-2024:feat:magic-initiate-wizard#level-1-spell": { "entries": ["dnd-2024:spell:magic-missile"] },
+          "dnd-2024:feat:magic-initiate-wizard#spellcasting-ability": { "options": ["int"] },
+          "dnd-2024:species:tiefling#spellcasting-ability": { "options": ["wis"] }
         },
         "entries": [
-          {
-            "id": "dnd-2024:class:druid"
-          },
-          {
-            "id": "dnd-2024:background:sage"
-          },
-          {
-            "id": "dnd-2024:species:tiefling"
-          }
+          { "id": "dnd-2024:class:druid" },
+          { "id": "dnd-2024:background:sage" },
+          { "id": "dnd-2024:species:tiefling" }
         ]
       }
     },
@@ -17055,27 +16217,12 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 8,
-          "dex": 12,
-          "con": 14,
-          "int": 13,
-          "wis": 15,
-          "cha": 10
-        },
+        "values": { "str": 8, "dex": 12, "con": 14, "int": 13, "wis": 15, "cha": 10 },
         "choices": {
-          "dnd-2024:species:tiefling#legacy": {
-            "options": ["abyssal"]
-          },
-          "dnd-2024:feature:druid-primal-order#primal-order": {
-            "options": ["magician"]
-          },
-          "dnd-2024:feature:druid-primal-order#magician-cantrip": {
-            "entries": ["dnd-2024:spell:shillelagh"]
-          },
-          "dnd-2024:class:druid#cantrips-1": {
-            "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:produce-flame"]
-          },
+          "dnd-2024:species:tiefling#legacy": { "options": ["abyssal"] },
+          "dnd-2024:feature:druid-primal-order#primal-order": { "options": ["magician"] },
+          "dnd-2024:feature:druid-primal-order#magician-cantrip": { "entries": ["dnd-2024:spell:shillelagh"] },
+          "dnd-2024:class:druid#cantrips-1": { "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:produce-flame"] },
           "dnd-2024:class:druid#prepared-spells-1": {
             "entries": [
               "dnd-2024:spell:cure-wounds",
@@ -17087,23 +16234,13 @@
           "dnd-2024:feat:magic-initiate-wizard#cantrips": {
             "entries": ["dnd-2024:spell:light", "dnd-2024:spell:mage-hand"]
           },
-          "dnd-2024:feat:magic-initiate-wizard#level-1-spell": {
-            "entries": ["dnd-2024:spell:magic-missile"]
-          },
-          "dnd-2024:feat:magic-initiate-wizard#spellcasting-ability": {
-            "options": ["int"]
-          }
+          "dnd-2024:feat:magic-initiate-wizard#level-1-spell": { "entries": ["dnd-2024:spell:magic-missile"] },
+          "dnd-2024:feat:magic-initiate-wizard#spellcasting-ability": { "options": ["int"] }
         },
         "entries": [
-          {
-            "id": "dnd-2024:class:druid"
-          },
-          {
-            "id": "dnd-2024:background:sage"
-          },
-          {
-            "id": "dnd-2024:species:tiefling"
-          }
+          { "id": "dnd-2024:class:druid" },
+          { "id": "dnd-2024:background:sage" },
+          { "id": "dnd-2024:species:tiefling" }
         ]
       }
     },
@@ -17112,22 +16249,15 @@
         {
           "key": "dnd-2024:class:druid#cantrips-1",
           "choice": {
-            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "cantrips-1",
             "type": "pick",
             "count": 2,
-            "label": {
-              "en": "Cantrips",
-              "de": "Zaubertricks"
-            },
-            "from": {
-              "types": ["spell"],
-              "tags": ["druid", "cantrip"],
-              "exceptIds": ["dnd-2024:spell:thaumaturgy"]
-            },
+            "label": { "en": "Cantrips", "de": "Zaubertricks" },
+            "from": { "types": ["spell"], "tags": ["druid", "cantrip"], "exceptIds": ["dnd-2024:spell:thaumaturgy"] },
             "grantAs": "cantrip",
             "list": "druid-cantrips",
-            "feature": "dnd-2024:feature:druid-spellcasting"
+            "feature": "dnd-2024:feature:druid-spellcasting",
+            "changes": [{ "at": "level-up", "count": 1 }]
           }
         },
         {
@@ -17136,10 +16266,7 @@
             "id": "prepared-spells-1",
             "type": "pick",
             "count": 4,
-            "label": {
-              "en": "Prepared Spells",
-              "de": "Vorbereitete Zauber"
-            },
+            "label": { "en": "Prepared Spells", "de": "Vorbereitete Zauber" },
             "from": {
               "types": ["spell"],
               "tags": ["druid", "leveled"],
@@ -17153,38 +16280,147 @@
           }
         },
         {
+          "key": "dnd-2024:species:tiefling#spellcasting-ability",
+          "choice": {
+            "id": "spellcasting-ability",
+            "type": "pick",
+            "count": 1,
+            "label": { "en": "Spellcasting Ability", "de": "Attribut zum Zauberwirken" },
+            "options": [
+              {
+                "id": "int",
+                "label": { "en": "Intelligence", "de": "Intelligenz" },
+                "summary": {
+                  "en": "You cast the spells of your legacy and Otherworldly Presence with Intelligence.",
+                  "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Intelligenz."
+                }
+              },
+              {
+                "id": "wis",
+                "label": { "en": "Wisdom", "de": "Weisheit" },
+                "summary": {
+                  "en": "You cast the spells of your legacy and Otherworldly Presence with Wisdom.",
+                  "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Weisheit."
+                }
+              },
+              {
+                "id": "cha",
+                "label": { "en": "Charisma", "de": "Charisma" },
+                "summary": {
+                  "en": "You cast the spells of your legacy and Otherworldly Presence with Charisma.",
+                  "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Charisma."
+                }
+              }
+            ],
+            "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
+          }
+        },
+        {
           "key": "dnd-2024:feature:druid-primal-order#magician-cantrip",
           "choice": {
             "id": "magician-cantrip",
             "type": "pick",
             "count": 1,
+            "label": { "en": "Magician Cantrip", "de": "Zaubertrick des Magiers" },
+            "from": { "types": ["spell"], "tags": ["druid", "cantrip"], "exceptIds": ["dnd-2024:spell:thaumaturgy"] },
+            "grantAs": "cantrip",
+            "list": "druid-cantrips"
+          }
+        },
+        {
+          "key": "dnd-2024:feat:magic-initiate-wizard#cantrips",
+          "choice": {
+            "id": "cantrips",
+            "type": "pick",
+            "count": 2,
+            "label": { "en": "Cantrips", "de": "Zaubertricks" },
+            "from": { "types": ["spell"], "tags": ["wizard", "cantrip"] },
+            "grantAs": "cantrip",
+            "changes": [{ "at": "level-up", "count": 1 }]
+          }
+        },
+        {
+          "key": "dnd-2024:feat:magic-initiate-wizard#level-1-spell",
+          "choice": {
+            "id": "level-1-spell",
+            "type": "pick",
+            "count": 1,
+            "label": { "en": "Level 1 Spell", "de": "Zauber des 1. Grades" },
             "from": {
               "types": ["spell"],
-              "tags": ["druid", "cantrip"],
-              "exceptIds": ["dnd-2024:spell:thaumaturgy"]
+              "tags": ["wizard", "level-1"],
+              "exceptIds": [
+                "dnd-2024:spell:cure-wounds",
+                "dnd-2024:spell:entangle",
+                "dnd-2024:spell:faerie-fire",
+                "dnd-2024:spell:healing-word",
+                "dnd-2024:spell:speak-with-animals"
+              ]
             },
-            "grantAs": "cantrip",
-            "label": {
-              "en": "Magician Cantrip",
-              "de": "Zaubertrick des Magiers"
-            },
-            "list": "druid-cantrips"
+            "grantAs": "always-prepared",
+            "changes": [{ "at": "level-up", "count": 1 }]
+          }
+        },
+        {
+          "key": "dnd-2024:feat:magic-initiate-wizard#spellcasting-ability",
+          "choice": {
+            "id": "spellcasting-ability",
+            "type": "pick",
+            "count": 1,
+            "label": { "en": "Spellcasting Ability", "de": "Attribut zum Zauberwirken" },
+            "options": [
+              {
+                "id": "int",
+                "label": { "en": "Intelligence", "de": "Intelligenz" },
+                "description": {
+                  "en": "Intelligence is your spellcasting ability for this feat’s spells.",
+                  "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Intelligenz."
+                },
+                "summary": {
+                  "en": "You cast this feat’s spells with Intelligence.",
+                  "de": "Du wirkst die Zauber dieses Talents mit Intelligenz."
+                }
+              },
+              {
+                "id": "wis",
+                "label": { "en": "Wisdom", "de": "Weisheit" },
+                "description": {
+                  "en": "Wisdom is your spellcasting ability for this feat’s spells.",
+                  "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Weisheit."
+                },
+                "summary": {
+                  "en": "You cast this feat’s spells with Wisdom.",
+                  "de": "Du wirkst die Zauber dieses Talents mit Weisheit."
+                }
+              },
+              {
+                "id": "cha",
+                "label": { "en": "Charisma", "de": "Charisma" },
+                "description": {
+                  "en": "Charisma is your spellcasting ability for this feat’s spells.",
+                  "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Charisma."
+                },
+                "summary": {
+                  "en": "You cast this feat’s spells with Charisma.",
+                  "de": "Du wirkst die Zauber dieses Talents mit Charisma."
+                }
+              }
+            ]
           }
         }
       ],
       "states": {
+        "dnd-2024:species:tiefling#spellcasting-ability": {
+          "options": {
+            "int": { "description": "Intelligence is your spellcasting ability for the spells of this species." },
+            "wis": { "description": "Wisdom is your spellcasting ability for the spells of this species." },
+            "cha": { "description": "Charisma is your spellcasting ability for the spells of this species." }
+          }
+        },
         "dnd-2024:class:druid#cantrips-1": {
           "owned": [
-            {
-              "id": "owned:dnd-2024:spell:poison-spray",
-              "label": "Poison Spray",
-              "origin": "Species Tiefling"
-            },
-            {
-              "id": "dnd-2024:spell:shillelagh",
-              "label": "Shillelagh",
-              "origin": "Class Druid"
-            }
+            { "id": "owned:dnd-2024:spell:poison-spray", "label": "Poison Spray", "origin": "Species Tiefling" },
+            { "id": "dnd-2024:spell:shillelagh", "label": "Shillelagh", "origin": "Class Druid" }
           ],
           "limits": [
             {
@@ -17196,11 +16432,7 @@
         },
         "dnd-2024:class:druid#prepared-spells-1": {
           "owned": [
-            {
-              "id": "owned:dnd-2024:spell:speak-with-animals",
-              "label": "Speak with Animals",
-              "origin": "Class Druid"
-            }
+            { "id": "owned:dnd-2024:spell:speak-with-animals", "label": "Speak with Animals", "origin": "Class Druid" }
           ],
           "limits": [
             {
@@ -17212,16 +16444,8 @@
         },
         "dnd-2024:feature:druid-primal-order#magician-cantrip": {
           "owned": [
-            {
-              "id": "dnd-2024:spell:guidance",
-              "label": "Guidance",
-              "origin": "Class Druid"
-            },
-            {
-              "id": "dnd-2024:spell:produce-flame",
-              "label": "Produce Flame",
-              "origin": "Class Druid"
-            }
+            { "id": "dnd-2024:spell:guidance", "label": "Guidance", "origin": "Class Druid" },
+            { "id": "dnd-2024:spell:produce-flame", "label": "Produce Flame", "origin": "Class Druid" }
           ],
           "limits": [
             {
@@ -17230,6 +16454,19 @@
               "reason": "You already have this spell: Species Tiefling."
             }
           ]
+        },
+        "dnd-2024:feat:magic-initiate-wizard#cantrips": {
+          "owned": [
+            { "id": "owned:dnd-2024:spell:poison-spray", "label": "Poison Spray", "origin": "Species Tiefling" }
+          ],
+          "description": "You have the feat Magic Initiate (Wizard) from Background Sage. You learn the cantrips you pick. Choose 2 cantrips."
+        },
+        "dnd-2024:feat:magic-initiate-wizard#level-1-spell": {
+          "owned": [],
+          "description": "You have the feat Magic Initiate (Wizard) from Background Sage. Choose a level 1 spell from the same list you selected for this feat’s cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have. Choose 1 spell."
+        },
+        "dnd-2024:feat:magic-initiate-wizard#spellcasting-ability": {
+          "description": "You have the feat Magic Initiate (Wizard) from Background Sage. You cast the spells of this feat with the ability you pick. Choose 1 option."
         }
       }
     }
@@ -17288,106 +16525,92 @@
     "expected": []
   },
   {
-    "name": "shows a Fighter the spells it has at the feat of the background",
+    "name": "shows a Fighter the spells it has at the spells of the feat of the background",
     "operation": "options",
     "seed": 0,
     "input": {
       "workflow": "create",
-      "step": "background",
+      "step": "spells",
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 13,
-          "con": 14,
-          "int": 8,
-          "wis": 12,
-          "cha": 10
-        },
+        "values": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
         "choices": {
-          "dnd-2024:species:tiefling#legacy": {
-            "options": ["infernal"]
-          },
-          "dnd-2024:background:acolyte#ability-scores": {
-            "assign": {
-              "wis": 2,
-              "cha": 1
-            }
-          },
+          "dnd-2024:species:tiefling#legacy": { "options": ["infernal"] },
+          "dnd-2024:background:acolyte#ability-scores": { "assign": { "wis": 2, "cha": 1 } },
           "dnd-2024:feat:magic-initiate-cleric#cantrips": {
             "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:sacred-flame"]
           },
-          "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
-            "entries": ["dnd-2024:spell:bless"]
-          },
-          "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": {
-            "options": ["wis"]
-          }
+          "dnd-2024:feat:magic-initiate-cleric#level-1-spell": { "entries": ["dnd-2024:spell:bless"] },
+          "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": { "options": ["wis"] }
         },
         "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:acolyte"
-          },
-          {
-            "id": "dnd-2024:species:tiefling"
-          }
+          { "id": "dnd-2024:class:fighter" },
+          { "id": "dnd-2024:background:acolyte" },
+          { "id": "dnd-2024:species:tiefling" }
         ]
       }
     },
     "expected": {
       "choices": [
         {
-          "key": "dnd-2024:background:acolyte#ability-scores",
+          "key": "dnd-2024:species:tiefling#spellcasting-ability",
           "choice": {
-            "id": "ability-scores",
-            "type": "assign",
-            "label": {
-              "en": "Ability Scores",
-              "de": "Attributswerte"
-            },
-            "targets": ["int", "wis", "cha"],
-            "patterns": [[2, 1], [1, 1, 1]],
-            "mode": "add"
+            "id": "spellcasting-ability",
+            "type": "pick",
+            "count": 1,
+            "label": { "en": "Spellcasting Ability", "de": "Attribut zum Zauberwirken" },
+            "options": [
+              {
+                "id": "int",
+                "label": { "en": "Intelligence", "de": "Intelligenz" },
+                "summary": {
+                  "en": "You cast the spells of your legacy and Otherworldly Presence with Intelligence.",
+                  "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Intelligenz."
+                }
+              },
+              {
+                "id": "wis",
+                "label": { "en": "Wisdom", "de": "Weisheit" },
+                "summary": {
+                  "en": "You cast the spells of your legacy and Otherworldly Presence with Wisdom.",
+                  "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Weisheit."
+                }
+              },
+              {
+                "id": "cha",
+                "label": { "en": "Charisma", "de": "Charisma" },
+                "summary": {
+                  "en": "You cast the spells of your legacy and Otherworldly Presence with Charisma.",
+                  "de": "Du wirkst die Zauber deines Erbes und der Außerweltlichen Präsenz mit Charisma."
+                }
+              }
+            ],
+            "feature": "dnd-2024:feature:tiefling-fiendish-legacy"
           }
         },
         {
           "key": "dnd-2024:feat:magic-initiate-cleric#cantrips",
           "choice": {
-            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "cantrips",
             "type": "pick",
             "count": 2,
-            "from": {
-              "types": ["spell"],
-              "tags": ["cleric", "cantrip"]
-            },
+            "label": { "en": "Cantrips", "de": "Zaubertricks" },
+            "from": { "types": ["spell"], "tags": ["cleric", "cantrip"] },
             "grantAs": "cantrip",
-            "label": {
-              "en": "Cantrips",
-              "de": "Zaubertricks"
-            }
+            "changes": [{ "at": "level-up", "count": 1 }]
           }
         },
         {
           "key": "dnd-2024:feat:magic-initiate-cleric#level-1-spell",
           "choice": {
-            "changes": [{ "at": "level-up", "count": 1 }],
             "id": "level-1-spell",
             "type": "pick",
             "count": 1,
-            "from": {
-              "types": ["spell"],
-              "tags": ["cleric", "level-1"]
-            },
+            "label": { "en": "Level 1 Spell", "de": "Zauber des 1. Grades" },
+            "from": { "types": ["spell"], "tags": ["cleric", "level-1"] },
             "grantAs": "always-prepared",
-            "label": {
-              "en": "Level 1 Spell",
-              "de": "Zauber des 1. Grades"
-            }
+            "changes": [{ "at": "level-up", "count": 1 }]
           }
         },
         {
@@ -17396,17 +16619,11 @@
             "id": "spellcasting-ability",
             "type": "pick",
             "count": 1,
-            "label": {
-              "en": "Spellcasting Ability",
-              "de": "Attribut zum Zauberwirken"
-            },
+            "label": { "en": "Spellcasting Ability", "de": "Attribut zum Zauberwirken" },
             "options": [
               {
                 "id": "int",
-                "label": {
-                  "en": "Intelligence",
-                  "de": "Intelligenz"
-                },
+                "label": { "en": "Intelligence", "de": "Intelligenz" },
                 "description": {
                   "en": "Intelligence is your spellcasting ability for this feat’s spells.",
                   "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Intelligenz."
@@ -17418,10 +16635,7 @@
               },
               {
                 "id": "wis",
-                "label": {
-                  "en": "Wisdom",
-                  "de": "Weisheit"
-                },
+                "label": { "en": "Wisdom", "de": "Weisheit" },
                 "description": {
                   "en": "Wisdom is your spellcasting ability for this feat’s spells.",
                   "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Weisheit."
@@ -17433,10 +16647,7 @@
               },
               {
                 "id": "cha",
-                "label": {
-                  "en": "Charisma",
-                  "de": "Charisma"
-                },
+                "label": { "en": "Charisma", "de": "Charisma" },
                 "description": {
                   "en": "Charisma is your spellcasting ability for this feat’s spells.",
                   "de": "Dein Attribut zum Wirken der Zauber dieses Talents ist Charisma."
@@ -17451,14 +16662,15 @@
         }
       ],
       "states": {
+        "dnd-2024:species:tiefling#spellcasting-ability": {
+          "options": {
+            "int": { "description": "Intelligence is your spellcasting ability for the spells of this species." },
+            "wis": { "description": "Wisdom is your spellcasting ability for the spells of this species." },
+            "cha": { "description": "Charisma is your spellcasting ability for the spells of this species." }
+          }
+        },
         "dnd-2024:feat:magic-initiate-cleric#cantrips": {
-          "owned": [
-            {
-              "id": "owned:dnd-2024:spell:thaumaturgy",
-              "label": "Thaumaturgy",
-              "origin": "Species Tiefling"
-            }
-          ],
+          "owned": [{ "id": "owned:dnd-2024:spell:thaumaturgy", "label": "Thaumaturgy", "origin": "Species Tiefling" }],
           "description": "You have the feat Magic Initiate (Cleric) from Background Acolyte. You learn the cantrips you pick. Choose 2 cantrips."
         },
         "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
@@ -17481,104 +16693,25 @@
       "character": {
         "systemId": "dnd-2024",
         "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 13,
-          "con": 14,
-          "int": 8,
-          "wis": 12,
-          "cha": 10
-        },
+        "values": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
         "choices": {
-          "dnd-2024:species:tiefling#legacy": {
-            "options": ["infernal"]
-          },
-          "dnd-2024:background:acolyte#ability-scores": {
-            "assign": {
-              "wis": 2,
-              "cha": 1
-            }
-          },
+          "dnd-2024:species:tiefling#legacy": { "options": ["infernal"] },
+          "dnd-2024:background:acolyte#ability-scores": { "assign": { "wis": 2, "cha": 1 } },
           "dnd-2024:feat:magic-initiate-cleric#cantrips": {
             "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:sacred-flame"]
           },
-          "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
-            "entries": ["dnd-2024:spell:bless"]
-          },
-          "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": {
-            "options": ["wis"]
-          }
+          "dnd-2024:feat:magic-initiate-cleric#level-1-spell": { "entries": ["dnd-2024:spell:bless"] },
+          "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": { "options": ["wis"] },
+          "dnd-2024:species:tiefling#spellcasting-ability": { "options": ["cha"] }
         },
         "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:acolyte"
-          },
-          {
-            "id": "dnd-2024:species:tiefling"
-          }
+          { "id": "dnd-2024:class:fighter" },
+          { "id": "dnd-2024:background:acolyte" },
+          { "id": "dnd-2024:species:tiefling" }
         ]
       }
     },
     "expected": []
-  },
-  {
-    "name": "offers a Fighter with the spells of a feat no choice in the spells",
-    "operation": "options",
-    "seed": 0,
-    "input": {
-      "workflow": "create",
-      "step": "spells",
-      "character": {
-        "systemId": "dnd-2024",
-        "level": 1,
-        "values": {
-          "str": 15,
-          "dex": 13,
-          "con": 14,
-          "int": 8,
-          "wis": 12,
-          "cha": 10
-        },
-        "choices": {
-          "dnd-2024:species:tiefling#legacy": {
-            "options": ["infernal"]
-          },
-          "dnd-2024:background:acolyte#ability-scores": {
-            "assign": {
-              "wis": 2,
-              "cha": 1
-            }
-          },
-          "dnd-2024:feat:magic-initiate-cleric#cantrips": {
-            "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:sacred-flame"]
-          },
-          "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
-            "entries": ["dnd-2024:spell:bless"]
-          },
-          "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": {
-            "options": ["wis"]
-          }
-        },
-        "entries": [
-          {
-            "id": "dnd-2024:class:fighter"
-          },
-          {
-            "id": "dnd-2024:background:acolyte"
-          },
-          {
-            "id": "dnd-2024:species:tiefling"
-          }
-        ]
-      }
-    },
-    "expected": {
-      "choices": [],
-      "gains": ["dnd-2024:spell:thaumaturgy", "dnd-2024:spell:fire-bolt"]
-    }
   },
   {
     "name": "a druid as magician with sage adds the wisdom modifier to arcana and nature",
@@ -21827,6 +20960,254 @@
           "entry": "dnd-2024:weapon:longsword",
           "quantity": 1,
           "equipped": true
+        }
+      }
+    }
+  },
+  {
+    "name": "suggests the scores and the background bonus of a Wizard",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "abilities",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": { "str": 21, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
+        "choices": { "create#ability-method": { "options": ["standard-array"] } },
+        "entries": [{ "id": "dnd-2024:class:wizard" }, { "id": "dnd-2024:background:sage" }]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "create#ability-method",
+          "choice": {
+            "id": "ability-method",
+            "type": "pick",
+            "label": { "en": "Method", "de": "Methode" },
+            "count": 1,
+            "options": [
+              {
+                "id": "standard-array",
+                "label": { "en": "Standard array", "de": "Standardwerte" },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "standard-array",
+                      "type": "assign",
+                      "label": { "en": "Standard array", "de": "Standardwerte" },
+                      "targets": ["str", "dex", "con", "int", "wis", "cha"],
+                      "patterns": [[15, 14, 13, 12, 10, 8]],
+                      "mode": "set"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "point-buy",
+                "label": { "en": "Point buy", "de": "Punktekauf" },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "point-buy",
+                      "type": "budget",
+                      "label": { "en": "Point buy", "de": "Punktekauf" },
+                      "budget": 27,
+                      "mustSpendAll": true,
+                      "items": [
+                        { "target": "str", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "dex", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "con", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "int", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "wis", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] },
+                        { "target": "cha", "min": 8, "costs": [0, 1, 2, 3, 4, 5, 7, 9] }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "roll",
+                "label": { "en": "Roll", "de": "Würfeln" },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "rolled-scores",
+                      "type": "roll",
+                      "label": { "en": "Rolled scores", "de": "Gewürfelte Werte" },
+                      "dice": "4d6kh3",
+                      "targets": ["str", "dex", "con", "int", "wis", "cha"],
+                      "arrange": "free"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "create#standard-array",
+          "choice": {
+            "id": "standard-array",
+            "type": "assign",
+            "label": { "en": "Standard array", "de": "Standardwerte" },
+            "targets": ["str", "dex", "con", "int", "wis", "cha"],
+            "patterns": [[15, 14, 13, 12, 10, 8]],
+            "mode": "set"
+          }
+        },
+        {
+          "key": "dnd-2024:background:sage#ability-scores",
+          "choice": {
+            "id": "ability-scores",
+            "type": "assign",
+            "label": { "en": "Ability Scores", "de": "Attributswerte" },
+            "targets": ["con", "int", "wis"],
+            "patterns": [[2, 1], [1, 1, 1]],
+            "mode": "add"
+          }
+        }
+      ],
+      "states": {
+        "create#standard-array": {
+          "suggestion": {
+            "selection": { "assign": { "int": 15, "wis": 14, "con": 13, "dex": 12, "cha": 10, "str": 8 } },
+            "from": "dnd-2024:class:wizard"
+          },
+          "options": { "int": { "recommended": true } }
+        },
+        "dnd-2024:background:sage#ability-scores": {
+          "suggestion": { "selection": { "assign": { "int": 2, "wis": 1 } }, "from": "dnd-2024:class:wizard" },
+          "options": { "int": { "recommended": true } }
+        }
+      }
+    }
+  },
+  {
+    "name": "asks a new character for an alignment",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "details",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": { "str": 21, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
+        "choices": {},
+        "entries": [{ "id": "dnd-2024:class:wizard" }]
+      }
+    },
+    "expected": [{ "code": "missing", "choice": "create#alignment", "message": "Alignment: make your choice." }]
+  },
+  {
+    "name": "spares a finished character without an alignment",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "kept": { "choices": {}, "entries": ["dnd-2024:class:wizard"] },
+      "workflow": "create",
+      "step": "details",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": { "str": 21, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
+        "choices": {},
+        "entries": [{ "id": "dnd-2024:class:wizard" }]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "suggests the cantrip of a High Elf",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "spells",
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 1,
+        "values": { "str": 21, "dex": 14, "con": 13, "int": 8, "wis": 10, "cha": 12 },
+        "choices": { "dnd-2024:species:elf#lineage": { "options": ["high-elf"] } },
+        "entries": [{ "id": "dnd-2024:class:fighter" }, { "id": "dnd-2024:species:elf" }]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "dnd-2024:species:elf#spellcasting-ability",
+          "choice": {
+            "id": "spellcasting-ability",
+            "type": "pick",
+            "count": 1,
+            "label": { "en": "Spellcasting Ability", "de": "Attribut zum Zauberwirken" },
+            "options": [
+              {
+                "id": "int",
+                "label": { "en": "Intelligence", "de": "Intelligenz" },
+                "summary": {
+                  "en": "You cast the spells of your lineage with Intelligence.",
+                  "de": "Du wirkst die Zauber deiner Abstammungslinie mit Intelligenz."
+                }
+              },
+              {
+                "id": "wis",
+                "label": { "en": "Wisdom", "de": "Weisheit" },
+                "summary": {
+                  "en": "You cast the spells of your lineage with Wisdom.",
+                  "de": "Du wirkst die Zauber deiner Abstammungslinie mit Weisheit."
+                }
+              },
+              {
+                "id": "cha",
+                "label": { "en": "Charisma", "de": "Charisma" },
+                "summary": {
+                  "en": "You cast the spells of your lineage with Charisma.",
+                  "de": "Du wirkst die Zauber deiner Abstammungslinie mit Charisma."
+                }
+              }
+            ],
+            "feature": "dnd-2024:feature:elf-elven-lineage"
+          }
+        },
+        {
+          "key": "dnd-2024:species:elf#high-elf-cantrip",
+          "choice": {
+            "id": "high-elf-cantrip",
+            "type": "pick",
+            "count": 1,
+            "label": { "en": "High Elf Cantrip", "de": "Zaubertrick der Hochelfen" },
+            "description": {
+              "en": "You start with the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace it with a different cantrip from the Wizard spell list.",
+              "de": "Du beginnst mit dem Zaubertrick Taschenspielerei. Immer wenn du eine lange Rast beendest, kannst du ihn durch einen anderen Zaubertrick von der Zauberliste des Magiers ersetzen."
+            },
+            "from": { "types": ["spell"], "tags": ["wizard", "cantrip"] },
+            "grantAs": "cantrip",
+            "feature": "dnd-2024:feature:elf-elven-lineage",
+            "changes": [{ "at": "long-rest", "count": 1 }]
+          }
+        }
+      ],
+      "states": {
+        "dnd-2024:species:elf#spellcasting-ability": {
+          "options": {
+            "int": { "description": "Intelligence is your spellcasting ability for the spells of this species." },
+            "wis": { "description": "Wisdom is your spellcasting ability for the spells of this species." },
+            "cha": { "description": "Charisma is your spellcasting ability for the spells of this species." }
+          }
+        },
+        "dnd-2024:species:elf#high-elf-cantrip": {
+          "owned": [],
+          "suggestion": {
+            "selection": { "entries": ["dnd-2024:spell:prestidigitation"] },
+            "from": "dnd-2024:species:elf"
+          }
         }
       }
     }

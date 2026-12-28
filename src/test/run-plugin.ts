@@ -40,7 +40,7 @@ function deriveWithEverything(entries: readonly Entry[], host: HostApiV1) {
   ];
   for (const { id } of ofType(entries, 'species')) {
     const character = fighter({ entries: [{ id: 'dnd-2024:class:fighter' }, { id }] });
-    for (const step of ['species', 'skills']) {
+    for (const step of ['class', 'species', 'abilities']) {
       plugin.options!({ workflow: 'create', step, character }, host);
     }
   }

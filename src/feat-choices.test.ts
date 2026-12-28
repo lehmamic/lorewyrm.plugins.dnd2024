@@ -275,7 +275,7 @@ describe('the choice of Skilled at a Human', () => {
   it('groups skills by ability and then tools by kind', () => {
     const draft = fighter({ additions: [{ id: id('feat:skilled') }] });
 
-    expect(groupsOf(draft, skilled, { step: 'skills' })).toEqual([
+    expect(groupsOf(draft, skilled, { step: 'class' })).toEqual([
       ['Skills: Strength', ['athletics']],
       ['Skills: Dexterity', ['acrobatics', 'sleight-of-hand', 'stealth']],
       ['Skills: Intelligence', ['arcana', 'history', 'investigation', 'nature', 'religion']],
@@ -283,7 +283,7 @@ describe('the choice of Skilled at a Human', () => {
       ['Skills: Charisma', ['deception', 'intimidation', 'performance', 'persuasion']],
       ...toolGroups,
     ]);
-    expect(groupsOf(draft, skilled, { step: 'skills', locale: 'de' }).map(([label]) => label)).toEqual([
+    expect(groupsOf(draft, skilled, { step: 'class', locale: 'de' }).map(([label]) => label)).toEqual([
       'Fertigkeiten: Stärke',
       'Fertigkeiten: Geschicklichkeit',
       'Fertigkeiten: Intelligenz',
@@ -296,12 +296,17 @@ describe('the choice of Skilled at a Human', () => {
     ]);
   });
 
-  it('stays one choice of three, right after the pick of the feat and not in the skills', () => {
+  it('stays one choice of three, right after the pick of the feat', () => {
     const draft = humanMonk();
 
-    expect(keysOf(draft)).toEqual(['species:human#size', 'species:human#versatile', skilled]);
-    expect(keysOf(draft, { step: 'skills' })).not.toContain(skilled);
-    expect(stepOf(draft).choices!.at(-1)!.choice).toMatchObject({ count: 3 });
+    expect(keysOf(draft)).toEqual([
+      'species:human#size',
+      'species:human#skillful',
+      'species:human#versatile',
+      skilled,
+      'create#languages',
+    ]);
+    expect(stepOf(draft).choices!.at(-2)!.choice).toMatchObject({ count: 3 });
   });
 
   it.each([
@@ -347,20 +352,18 @@ describe('the place of the choices of a feat', () => {
     expect(stepOf(draft, request).gains).toEqual([]);
   });
 
-  it('puts the spells of a feat picked at a level-up into the features, with the known list and locks', () => {
-    const request = { workflow: 'level-up', step: 'features' };
+  it('puts the spells of a feat picked at a level-up into the spells, with the known list and locks', () => {
+    const request = { workflow: 'level-up', step: 'spells' };
     const draft = character(
       ['class:fighter', 'species:tiefling'],
       {
         [id('species:tiefling#legacy')]: { options: ['infernal'] },
+        [id('species:tiefling#spellcasting-ability')]: { options: ['cha'] },
         [id('class:fighter#feat-4')]: picks('feat:magic-initiate-wizard'),
       },
       { level: 4 },
     );
-    const keys = keysOf(draft, request);
-    const at = keys.indexOf('class:fighter#feat-4');
-
-    expect(keys.slice(at + 1, at + 4)).toEqual([
+    expect(keysOf(draft, request)).toEqual([
       'feat:magic-initiate-wizard#cantrips',
       'feat:magic-initiate-wizard#level-1-spell',
       'feat:magic-initiate-wizard#spellcasting-ability',
@@ -369,7 +372,9 @@ describe('the place of the choices of a feat', () => {
       'Fire Bolt',
       'Species Tiefling',
     ]);
-    expect(keysOf(draft, { workflow: 'level-up', step: 'spells' })).toEqual([]);
+    expect(keysOf(draft, { workflow: 'level-up', step: 'features' })).not.toContain(
+      'feat:magic-initiate-wizard#cantrips',
+    );
   });
 
   it('follows the pick below an invocation', () => {
@@ -393,7 +398,7 @@ describe('the place of the choices of a feat', () => {
       [id('species:glass-twins#twins')]: picks('feat:skilled', 'feat:glass-lore'),
     });
 
-    expect(keysOf(draft)).toEqual(['species:glass-twins#twins', skilled, 'feat:glass-lore#lore']);
+    expect(keysOf(draft)).toEqual(['species:glass-twins#twins', skilled, 'feat:glass-lore#lore', 'create#languages']);
   });
 
   it('does not move a choice whose pick is in another step', () => {
@@ -401,7 +406,7 @@ describe('the place of the choices of a feat', () => {
       [id('feat:glass-root#equipment-root')]: picks('feat:skilled'),
     });
 
-    expect(keysOf(draft)).toEqual([skilled]);
+    expect(keysOf(draft)).toEqual([skilled, 'create#languages']);
     expect(keysOf(draft, { step: 'equipment' })).toContain('feat:glass-root#equipment-root');
   });
 
@@ -424,15 +429,15 @@ describe('the place of the choices of a feat', () => {
   it('leaves a feat that the game master added where it was and names the game master', () => {
     const draft = fighter({ additions: [{ id: id('feat:skilled') }] });
 
-    expect(keysOf(draft, { step: 'skills' })).toContain(skilled);
-    expect(stateOf(draft, skilled, { step: 'skills' })?.description).toContain('from your game master.');
-    expect(stateOf(draft, skilled, { step: 'skills', locale: 'de' })?.description).toContain('Herkunft: Spielleiter.');
+    expect(keysOf(draft, { step: 'class' })).toContain(skilled);
+    expect(stateOf(draft, skilled, { step: 'class' })?.description).toContain('from your game master.');
+    expect(stateOf(draft, skilled, { step: 'class', locale: 'de' })?.description).toContain('Herkunft: Spielleiter.');
   });
 
   it('names only the feat when the origin is unknown', () => {
     const draft = character(['class:fighter', 'feat:skilled']);
 
-    expect(stateOf(draft, skilled, { step: 'skills' })?.description).toMatch(/^You have the feat Skilled\. You gain/);
+    expect(stateOf(draft, skilled, { step: 'class' })?.description).toMatch(/^You have the feat Skilled\. You gain/);
   });
 
   it('puts the choice of a background that brings Skilled into the background', () => {
@@ -445,7 +450,7 @@ describe('the place of the choices of a feat', () => {
 
 describe('what a feat gives', () => {
   const sage = character(['class:fighter', 'background:sage']);
-  const background = { step: 'background' };
+  const spells = { step: 'spells' };
   const wizard = 'feat:magic-initiate-wizard';
 
   it.each([
@@ -464,21 +469,21 @@ describe('what a feat gives', () => {
       /Weiser\. Die Zauber dieses Talents wirkst du mit dem Attribut, das du wählst\. Wähle 1 Option\.$/,
     ],
   ])('explains in %s the choice %s', (locale, key, text) => {
-    expect(stateOf(sage, key, { ...background, locale })?.description).toMatch(text);
+    expect(stateOf(sage, key, { ...spells, locale })?.description).toMatch(text);
   });
 
   it('prefers the description of the choice', () => {
     const draft = character(['class:fighter', 'feat:glass-lore']);
 
-    expect(stateOf(draft, 'feat:glass-lore#lore', { step: 'class' })).toBeUndefined();
-    expect(stateOf(draft, 'feat:glass-lore#lore', { step: 'skills' })?.description).toBe(
+    expect(stateOf(draft, 'feat:glass-lore#lore', { step: 'species' })).toBeUndefined();
+    expect(stateOf(draft, 'feat:glass-lore#lore', { step: 'class' })?.description).toBe(
       'You have the feat glass-lore. Pick what the glass taught you. Choose 1 skill.',
     );
   });
 
   it('cuts a long text short and keeps how much to choose', () => {
     const draft = character(['class:fighter', 'feat:glass-saga']);
-    const text = stateOf(draft, 'feat:glass-saga#saga', { step: 'skills' })!.description!;
+    const text = stateOf(draft, 'feat:glass-saga#saga', { step: 'class' })!.description!;
 
     expect(text.length).toBeLessThanOrEqual(2000);
     expect(text).toMatch(/… Choose 2 tools\.$/);
@@ -489,7 +494,7 @@ describe('what a feat gives', () => {
     const draft = character(['class:fighter', 'feat:glass-study'], {
       [id('class:fighter#skills')]: picks('skill:history', 'skill:perception'),
     });
-    const request = { step: 'skills' };
+    const request = { step: 'class' };
     const owned = stateOf(draft, 'feat:glass-study#study', request)!.owned!;
 
     expect(owned.map(({ id: option }) => option)).toContain(`owned:${skill('history')}`);
@@ -504,7 +509,7 @@ describe('what a feat gives', () => {
       codesOf(
         { ...draft, choices: { ...draft.choices, [id('feat:glass-study#study')]: picks('skill:history') } },
         'feat:glass-study#study',
-        'skills',
+        'class',
       ),
     ).toEqual([]);
   });
@@ -519,7 +524,7 @@ describe('what a feat gives', () => {
 describe('a feat that names the skills to pick from', () => {
   const named = [
     ['feat:glass-named', { step: 'class' }],
-    ['feat:glass-typed', { step: 'skills' }],
+    ['feat:glass-typed', { step: 'class' }],
   ] as const;
   const fighterWith = (feat: string, ...taken: string[]) =>
     character(['class:fighter', feat], { [id('class:fighter#skills')]: picks(...taken) });
@@ -547,24 +552,24 @@ describe('a feat choice that depends on proficiencies', () => {
     character(['class:fighter', 'species:human'], { [id('species:human#versatile')]: picks(feat), ...choices });
   const trained = { [id('class:fighter#skills')]: picks('skill:athletics', 'skill:perception') };
 
-  it.each([master, 'feat:glass-adept'])('of %s stands after the other skills, and the others stay at the feat', (feat) => {
-    expect(keysOf(human(feat))).toEqual(['species:human#size', 'species:human#versatile', `${feat}#hue`]);
-    expect(keysOf(human(feat), { step: 'skills' })).toEqual([
-      'class:fighter#skills',
+  it.each([master, 'feat:glass-adept'])('of %s stands at the feat with the reasons of its locks', (feat) => {
+    expect(keysOf(human(feat))).toEqual([
+      'species:human#size',
       'species:human#skillful',
+      'species:human#versatile',
       `${feat}#expertise`,
+      `${feat}#hue`,
       'create#languages',
     ]);
-    expect(codesOf(human(feat), `${feat}#expertise`)).toEqual([]);
-    expect(codesOf(human(feat), `${feat}#expertise`, 'skills')).toEqual([feat === master ? 'blocked' : 'missing']);
+    expect(codesOf(human(feat), `${feat}#expertise`)).toEqual([feat === master ? 'blocked' : 'missing']);
   });
 
   it('offers and takes the skills picked in the same step', () => {
     const picked = { ...trained, [id(`${master}#expertise`)]: picks('skill:athletics') };
 
-    const { limits = [] } = stateOf(human(master, trained), `${master}#expertise`, { step: 'skills' }) ?? {};
+    const { limits = [] } = stateOf(human(master, trained), `${master}#expertise`, {}) ?? {};
     const locked = limits.flatMap((limit) => (limit.max === 0 ? limit.options : [])).map((option) => option.split(':')[2]);
-    const free = groupsOf(human(master, trained), `${master}#expertise`, { step: 'skills' })
+    const free = groupsOf(human(master, trained), `${master}#expertise`, {})
       .map(([label, slugs]) => [label, slugs.filter((slug) => !locked.includes(slug))] as const)
       .filter(([, slugs]) => slugs.length > 0);
 
@@ -572,31 +577,30 @@ describe('a feat choice that depends on proficiencies', () => {
       ['Skills: Strength', ['athletics']],
       ['Skills: Wisdom', ['perception']],
     ]);
-    expect(codesOf(human(master, picked), `${master}#expertise`, 'skills')).toEqual([]);
+    expect(codesOf(human(master, picked), `${master}#expertise`)).toEqual([]);
   });
 
   it.each([
     ['en', 'You have the feat glass-master from Species Human. Choose 1 skill.'],
     ['de', 'Du hast das Talent glass-master. Herkunft: Spezies Mensch. Wähle 1 Fertigkeit.'],
   ])('is explained in %s', (locale, text) => {
-    const request = { step: 'skills', locale };
+    const request = { locale };
 
     expect(stateOf(human(master, trained), `${master}#expertise`, request)?.description).toBe(text);
   });
 
-  it('stands in the skills for a feat of a background or a class', () => {
+  it('stands at the background or the class that brings the feat', () => {
     const ofGuild = character(['class:fighter', 'background:glass-guild'], trained);
     const ofClass = character(
       ['class:fighter'],
       { ...trained, [id('class:fighter#feat-4')]: picks(master) },
       { level: 4 },
     );
-    const inSkills = ['class:fighter#skills', `${master}#expertise`, 'create#languages'];
 
-    expect(keysOf(ofGuild, { step: 'background' })).toEqual([`${master}#hue`]);
-    expect(keysOf(ofGuild, { step: 'skills' })).toEqual(inSkills);
-    expect(keysOf(ofClass, { step: 'class' })).not.toContain(`${master}#expertise`);
-    expect(keysOf(ofClass, { step: 'skills' })).toEqual(inSkills);
+    expect(keysOf(ofGuild, { step: 'background' })).toEqual([`${master}#expertise`, `${master}#hue`]);
+    expect(keysOf(ofClass, { step: 'class' })).toEqual(
+      expect.arrayContaining(['class:fighter#skills', 'class:fighter#feat-4', `${master}#expertise`]),
+    );
   });
 
   it('follows its pick at a level-up', () => {
@@ -633,7 +637,7 @@ describe('how much to choose', () => {
     ['en', 'feat:glass-maybe', 'Choose 1 skill. You may skip this choice.'],
     ['de', 'feat:glass-maybe', 'Wähle 1 Fertigkeit. Du kannst diese Wahl auslassen.'],
   ])('tells in %s the most picks of %s', (locale, feat, text) => {
-    expect(textOf(feat, 'pick', 'skills', locale)?.endsWith(`. ${text}`)).toBe(true);
+    expect(textOf(feat, 'pick', 'class', locale)?.endsWith(`. ${text}`)).toBe(true);
   });
 
   it.each([
@@ -650,7 +654,7 @@ describe('how much to choose', () => {
   it.each(endings.map(([given, text], index) => ({ given, text, index })))(
     'reads $given as $text before the amount',
     ({ text, index }) => {
-      expect(textOf(`feat:glass-end-${index}`, 'pick', 'skills', 'en')).toBe(
+      expect(textOf(`feat:glass-end-${index}`, 'pick', 'class', 'en')).toBe(
         `You have the feat glass-end-${index}. ${text} Choose 1 skill.`,
       );
     },
@@ -661,7 +665,7 @@ describe('the rules of finished characters', () => {
   const highest = JSON.parse(
     readFileSync(`${import.meta.dirname}/test/level-20-characters.snap.json`, 'utf8'),
   ) as CharacterDraft[];
-  const steps = ['class', 'background', 'species', 'skills', 'equipment', 'spells'];
+  const steps = ['class', 'background', 'species', 'abilities', 'equipment', 'spells'];
 
   function reported(draft: CharacterDraft): string[] {
     return steps

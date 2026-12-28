@@ -279,6 +279,30 @@ A content pack that replaces an SRD entry loses nothing without the following. T
 
 A species in the older form, which grants the cantrip of an option and says with `option` and `replace` in `data.choiceRules` that it can be replaced, still gets the text of the option, but no pencil. In the newer form, the option opens a nested choice whose rule has `change` and `initial`. A character that was created with the older form has no stored pick. It gets one only at a migration, so a pack that moves to the newer form needs a release of this plugin after it.
 
+### The steps of the choices
+
+`create` and `change-choices` have the steps Class, Background, Species, Ability Scores, Equipment, Spells, and Details. A choice stands in the step of what brings it: the class and its features, the background, or the species. Four kinds stand elsewhere:
+
+- The raise of ability scores of a background is in Ability Scores.
+- Spells and the spellcasting ability are in Spells.
+- Equipment is in Equipment.
+- The languages of the character are in Species.
+
+A choice that depends on proficiencies, such as Expertise, offers what the character has at that moment and gives the reason for each locked option. The preview beside the steps lists saving throws, skills, and proficiencies.
+
+The alignment is a required choice of the step Details, stored as `create#alignment`. The nine options and their texts are in `src/alignments.ts`. A finished character without an alignment stays valid. The migration moves one of the nine ids from `data.details.alignment` into the choice and leaves a typed text where it is.
+
+### Suggestions
+
+`options` suggests picks, and the player takes them over with one button. A class suggests with these fields:
+
+| Field | Suggestion |
+|---|---|
+| `data.standardArray` | The six scores of the standard array, from the table "Standard Array by Class". With point buy the same scores, with rolled scores the rolled numbers in the same order of abilities. The raise of the background goes to the highest of them. All six abilities are needed, else there is no suggestion |
+| `data.primaryAbilities` | These abilities are marked as important |
+
+An owner of a choice with `initial` in its rule, such as the High Elf, suggests that pick for a new character.
+
 ### The background tab
 
 The tab "Background" shows what the background gives the character: the raised ability scores, the feat, the two skills, and the tool, also a picked one. Below, it shows the alignment, the further details of the person, the size category of the species, and the texts for personality, appearance, and backstory. A line is missing while its pick is open.
@@ -474,6 +498,7 @@ A content pack also follows these conventions:
 Each spell choice lists the spells that the character already has and that it could offer, with their origin. So a cantrip never stands at the prepared spells, and a spell of another class list is not shown. They do not count towards a choice. A content pack needs nothing extra for this:
 
 - A spell is listed when an entry grants it or an earlier pick chose it, and only with a role, which is `as` of a grant or `grantAs` of a pick.
+- A choice also lists the spells picked at another choice of the same step, unless both share a `list`.
 - The origin is the nearest entry of the type `species`, `class`, `subclass`, `feat`, or `background` that leads to the spell. Without one it is the character sheet.
 - The `from` of the choice decides, also with `maxSpellLevel` and the rules in `data.choiceRules`. So the tags of a spell must fit its `data.level`: `cantrip` for 0, else `leveled` and `level-<n>`.
 - A spell that comes at a later level is not listed before that level.
@@ -485,7 +510,7 @@ Each spell choice lists the spells that the character already has and that it co
 
 ### Choices of feats
 
-A choice of a feat stands where the character gets the feat. It is in the step of the background, species, or class that brings the feat, and directly after the pick when the feat is picked in that step. At a level-up it is in the step Features. A choice of equipment stays in the step Equipment. A choice whose `from` names only `skill`, `tool`, or `language` in `types`, and whose `choiceRules` have `fromRole` or `requiresRole` of `proficiency`, stands in the step Skills, because its options come from the picks there. With only `ids` and no `types` it stays at the feat. At a level-up it is in Features like the others. A feat that the game master added, or that no background, species, or class brings, keeps the steps of other choices.
+A choice of a feat stands where the character gets the feat. It is in the step of the background, species, or class that brings the feat, and directly after the pick when the feat is picked in that step. At a level-up it is in the step Features. Its spells and its spellcasting ability stand in the step Spells, in both workflows, and its equipment in the step Equipment. A feat that the game master added, or that no background, species, or class brings, keeps the steps of other choices.
 
 The plugin explains each of these choices: the feat and where it comes from, what it gives, and how much to choose. What it gives is the first of these:
 

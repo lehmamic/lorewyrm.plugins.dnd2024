@@ -186,7 +186,9 @@ describe('the known spells of a Tiefling', () => {
 
   it('keeps the counts of the choices', () => {
     const counts = (draft: CharacterDraft) =>
-      (stepOf(draft).choices ?? []).map(({ key, choice }) => [key, (choice as PickChoice).count]);
+      (stepOf(draft).choices ?? [])
+        .filter(({ key }) => !key.endsWith('#spellcasting-ability'))
+        .map(({ key, choice }) => [key, (choice as PickChoice).count]);
 
     expect(counts(tiefling('sorcerer'))).toEqual(counts(character(['class:sorcerer', 'species:dwarf'])));
   });
@@ -287,13 +289,13 @@ describe('a granted spell on the class list', () => {
 
   it('stays open where the rule allows it', () => {
     const sage = character(['class:fighter', 'background:sage', 'species:tiefling'], legacy('abyssal'));
-    const result = stepOf(sage, { step: 'background' });
+    const result = stepOf(sage);
     const [first] = teachingKeys(result);
 
     expect(first).toBe(id('feat:magic-initiate-wizard#cantrips'));
     expect(isOffered(result, first!, 'poison-spray')).toBe(true);
     expect(reasonsAgainst(result, first!, 'poison-spray')).toEqual([]);
-    expect(known(sage, { step: 'background' })).toContainEqual(['Poison Spray', fromTiefling]);
+    expect(known(sage)).toContainEqual(['Poison Spray', fromTiefling]);
   });
 
   it('is locked among the spells of a subclass', () => {
@@ -419,10 +421,18 @@ describe('the origin of a known spell', () => {
 
 describe('a step without a spell choice', () => {
   it.each(['create', 'change-choices'])('gains the granted spells in %s', (workflow) => {
-    const result = stepOf(tiefling('fighter'), { workflow });
+    const result = stepOf(character(['class:fighter', 'feature:glass-right']), { workflow });
 
     expect(result.choices).toEqual([]);
-    expect(result.gains?.sort()).toEqual([spell('poison-spray'), spell('thaumaturgy')]);
+    expect(result.gains).toEqual([spell('sand-veil')]);
+  });
+
+  it.each(['create', 'change-choices'])('lists the spells of a species at its casting ability in %s', (workflow) => {
+    const result = stepOf(tiefling('fighter'), { workflow });
+    const ability = id('species:tiefling#spellcasting-ability');
+
+    expect(result.choices?.map(({ key }) => key)).toEqual([ability]);
+    expect(knownAt(result, ability).map(([name]) => name).sort()).toEqual(['Poison Spray', 'Thaumaturgy']);
   });
 
   it('stays empty without a granted spell', () => {
@@ -479,10 +489,19 @@ describe('the spellbook of a Wizard', () => {
 
   it('is not listed at the cantrips that a background or a feat gives', () => {
     const sage = character(['class:wizard', 'background:sage'], book);
-    const result = stepOf(sage, { step: 'background' });
+    const result = stepOf(sage);
 
     expect(knownAt(result, id('feat:magic-initiate-wizard#cantrips'))).toEqual([]);
     expect(knownAt(result, id('feat:magic-initiate-wizard#level-1-spell')).sort()).toEqual(fromWizard);
+  });
+
+  it('lists the picks of the class and of a feat at each other in the one step of spells', () => {
+    const [own, feat] = [id('class:wizard#cantrips-1'), id('feat:magic-initiate-wizard#cantrips')];
+    const sage = character(['class:wizard', 'background:sage'], { [own]: picks('light'), [feat]: picks('message') });
+    const result = stepOf(sage);
+
+    expect(knownAt(result, own)).toEqual([['Message', 'Feat Magic Initiate (Wizard)']]);
+    expect(knownAt(result, feat)).toEqual([['Light', 'Class Wizard']]);
   });
 
   it('is listed at the new spells of the book, and only prepared spells at the prepared ones', () => {
@@ -669,6 +688,10 @@ describe('the locks of finished characters', () => {
       }) as StepOptions;
       for (const offered of choices) {
         const { key } = offered;
+        // Why: the server refuses a locked language by the limit itself, not through validateStep.
+        if (key === 'create#languages') {
+          continue;
+        }
         const limits = (states[key]?.limits ?? []).filter(({ max }) => max === 0);
         const byRule = limits.filter(({ sparesKept }) => sparesKept).flatMap((limit) => limit.options);
         for (const locked of limits.flatMap((limit) => limit.options)) {

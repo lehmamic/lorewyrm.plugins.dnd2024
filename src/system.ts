@@ -1,5 +1,6 @@
 import { type CharacterDraft, definePlugin, type HostApiV1 } from '@lorewyrm/plugin-api';
 
+import { withAlignmentChoice } from './alignments';
 import { activeCharacter } from './character';
 import { validateChoices, withInitialPicks, withKeptDoubles, withKeptPicks } from './choices';
 import { describeRolls } from './describe';
@@ -15,7 +16,7 @@ import { options, validateStep } from './workflow';
 function migrate(character: CharacterDraft, _fromVersion: string, host: HostApiV1): CharacterDraft {
   const active = activeCharacter(character, host, { isTolerant: true });
   const migrated = withKeptDoubles(withInitialPicks(mergeLanguagePicks(character, active), active), active);
-  return withKeptPicks(migrated, active);
+  return withAlignmentChoice(withKeptPicks(migrated, active));
 }
 
 export default definePlugin({

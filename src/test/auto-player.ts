@@ -35,7 +35,7 @@ export type AutoPlayResult = { draft: CharacterDraft; issues: string[] };
 
 export type PlayedLevel = { draft: CharacterDraft; finished: CharacterDraft };
 
-const creationSteps = ['class', 'background', 'species', 'abilities', 'skills', 'equipment', 'spells'];
+const creationSteps = ['class', 'background', 'species', 'abilities', 'equipment', 'spells', 'details'];
 const levelUpSteps = Object.values(LevelUpStep);
 const highestLevel = 20;
 const maxPicksPerStep = 60;
