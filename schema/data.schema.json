@@ -996,7 +996,7 @@
           "items": { "type": "string" }
         },
         "cost": {
-          "description": "The price, which the app shows.",
+          "description": "The price, which the app shows and for which the shop of the equipment step sells the entry. An entry without it is not sold.",
           "type": "object",
           "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
         },
@@ -1006,7 +1006,7 @@
           "exclusiveMinimum": 0
         },
         "bundles": {
-          "description": "Not read by the plugin. How ammunition is sold: the number of pieces with their weight in pounds and their price. The SRD pack writes the weight and the price in the description from it.",
+          "description": "How ammunition is sold: the number of pieces with their weight in pounds and their price. The shop of the equipment step offers every bundle. The SRD pack writes the weight and the price in the description from it.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -1415,6 +1415,10 @@
         "spokenBy": {
           "description": "One sentence on who speaks the language. It is written for this plugin and is not SRD text.",
           "$ref": "#/$defs/LocalizedText"
+        },
+        "tableOrder": {
+          "description": "Not read by the plugin. The place of the language before the alphabetical ones of its table, as Common heads the standard languages. The app orders lists of languages by it.",
+          "type": "number"
         }
       }
     },

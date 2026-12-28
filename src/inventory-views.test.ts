@@ -44,10 +44,10 @@ describe('the views of the inventory', () => {
     }
   });
 
-  it('have a price for the variants of the focuses and the book', () => {
+  it('have a price for the variants of the focuses, the holy symbol, and the book', () => {
     const variants = entriesOf('item').filter((entry) => entry.data?.base);
 
-    expect(variants).toHaveLength(8);
+    expect(variants).toHaveLength(14);
     expect(variants.filter((entry) => !entry.data?.cost)).toEqual([]);
   });
 

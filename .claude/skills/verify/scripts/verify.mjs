@@ -55,6 +55,10 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
                                         The choice lists exactly these as already known, none without names
   issue <code> ["<message>"]            The open step reports this problem
   clean                                 The open step reports no problem
+  buy "<item>" [times]                  Presses Add in the shop of the open step, once per piece or bundle. A bundle is named as
+                                        the shop names it, such as "Arrow, 20" or "Bullet, 20 Sling"
+  refuses-buy "<item>"                  Fails unless the money does not suffice or the shop does not sell it
+  give-back "<item>"                    Takes back what was bought of it
   finish                                Ends the workflow, fails when a step has a problem
   level-up                              Next level, workflow level-up
   change-choices                        Opens the steps of create again on a finished character
@@ -492,6 +496,13 @@ function createDriver(plugin, folder, state, unpictured) {
     return store(key, picked);
   }
 
+  function viewGroupOf(id) {
+    const entry = find(id);
+    const view = entry && pack.entryViews?.[entry.type];
+    const group = view && api.groupOf(view, entry);
+    return group && { label: text(group.label), order: view.groups.findIndex((other) => other.id === group.id) };
+  }
+
   function describeChoice(open) {
     const { key, choice } = open;
     const offers = offersOf(open);
@@ -499,7 +510,7 @@ function createDriver(plugin, folder, state, unpictured) {
     const shown = stateOf(key);
     const ids = offers.filter((offer) => offer.in === 'entries').map(({ id }) => id);
     const described = ids.length > 0 ? run('describeOptions', { entries: ids }) : {};
-    const groupOf = ({ id }) => shown?.options?.[id]?.group ?? described[id]?.group;
+    const groupOf = ({ id }) => shown?.options?.[id]?.group ?? described[id]?.group ?? viewGroupOf(id);
     const groups = Map.groupBy(
       offers.filter((offer) => groupOf(offer)).sort((a, b) => groupOf(a).order - groupOf(b).order),
       (offer) => groupOf(offer).label,
@@ -1074,6 +1085,73 @@ function createDriver(plugin, folder, state, unpictured) {
     return missing.length > 0 ? fail(`${problem}: ${missing.join(', ')}`) : names.join(', ');
   }
 
+  function shopNow() {
+    return optionsOf(openStep().id).shop ?? fail(`The step ${openStep().id} has no shop.`, 'Use goto equipment.');
+  }
+
+  const offerLabel = (entry, { bundle, label }, locale = state.locale) =>
+    bundle === undefined ? text(entry.name, locale) : `${text(entry.name, locale)}, ${bundle}${label ? ` ${text(label, locale)}` : ''}`;
+
+  function saleNamed(name) {
+    const shop = shopNow();
+    const sales = known().flatMap((entry) => api.shopOffers(shop, entry).map((offer) => ({ entry, offer })));
+    const exact = sales.filter(({ entry, offer }) => isName(offerLabel(entry, offer), name));
+    const found = exact.length > 0 ? exact : sales.filter(({ entry }) => isName(text(entry.name), name));
+    const offered = found.map(({ entry, offer }) => offerLabel(entry, offer));
+    return { shop, ...only(found, `offers of the shop are called ${name}`, offered) };
+  }
+
+  const isPurchaseOf = (entry, offer) => (owned) =>
+    owned.id === entry.id && owned.as === api.purchasedRole && owned.bundle === offer.bundle;
+
+  const coinsText = (shop, worth) =>
+    api.coinsFor(shop, worth).map(({ currency, amount }) => `${amount} ${text(shop.currencies.find(({ key }) => key === currency).label)}`).join(' ') || 'nothing';
+
+  function recordInShop(entry, line) {
+    english(() => {
+      const lines = state.trail?.runs.at(-1)?.steps.at(-1)?.lines ?? [];
+      record(
+        ...(lines.includes('click "Shopping"') ? [] : ['click "Shopping"']),
+        `type "Search the shop" ${flowText(text(entry.name))}`,
+        line(),
+      );
+    });
+  }
+
+  function buy([name, times = '1']) {
+    const { shop, entry, offer } = saleNamed(name);
+    for (let count = 0; count < Number(times); count++) {
+      const { left } = api.shopAccount(shop, state.character, find);
+      if (offer.worth > left) {
+        const { amount, currency } = offer.price;
+        const price = `${amount} ${text(shop.currencies.find(({ key }) => key === currency).label)}`;
+        fail(`${offerLabel(entry, offer)} costs ${price}, only ${coinsText(shop, left)} is left.`);
+      }
+      const size = offer.bundle ?? 1;
+      const owned = state.character.entries.find(isPurchaseOf(entry, offer));
+      if (owned) {
+        owned.quantity += size;
+      } else {
+        state.character.entries = [
+          ...state.character.entries,
+          { id: entry.id, as: api.purchasedRole, quantity: size, ...(offer.bundle ? { bundle: offer.bundle } : {}) },
+        ];
+      }
+      recordInShop(entry, () => `click ${flowText(`Add ${offerLabel(entry, offer)}`)}`);
+    }
+    return `bought ${offerLabel(entry, offer)} × ${times}, left ${coinsText(shop, api.shopAccount(shop, state.character, find).left)}`;
+  }
+
+  function giveBack([name]) {
+    const { shop, entry, offer } = saleNamed(name);
+    if (!state.character.entries.some(isPurchaseOf(entry, offer))) {
+      fail(`${offerLabel(entry, offer)} is not bought.`);
+    }
+    state.character.entries = state.character.entries.filter((owned) => !isPurchaseOf(entry, offer)(owned));
+    english(() => record(`click ${flowText(`Give back ${offerLabel(entry, offer)}`)}`));
+    return `gave back ${offerLabel(entry, offer)}, left ${coinsText(shop, api.shopAccount(shop, state.character, find).left)}`;
+  }
+
   const driver = {
     locale: ([locale]) => (state.locale = manifest.languages.includes(locale) ? locale : fail(`No language ${locale}.`)),
     create: ([level = '1']) => {
@@ -1426,6 +1504,21 @@ function createDriver(plugin, folder, state, unpictured) {
       return name;
     },
     unpack,
+    buy,
+    'give-back': giveBack,
+    'refuses-buy': ([name]) => {
+      const before = structuredClone(state.character.entries);
+      try {
+        buy([name]);
+      } catch (error) {
+        if (error instanceof VerifyError) {
+          return `refused: ${error.message}`;
+        }
+        throw error;
+      }
+      state.character.entries = before;
+      return fail(`${name} could be bought.`);
+    },
     play,
     override,
     note,

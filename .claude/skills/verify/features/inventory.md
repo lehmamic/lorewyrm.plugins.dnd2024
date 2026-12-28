@@ -148,10 +148,10 @@ add "Arrow"
 add "Holy Symbol"
 add "Wand of the War Mage, +1, +2, or +3"
 add-own "Lucky coin"
-see "Lucky coin ×1" "Leather Armor ×1 (equipped)" "Arrow ×1 [Ammunition]" "Holy Symbol ×1 [Adventuring gear]" "Wand of the War Mage, +1, +2, or +3 ×1 (locked: Attunement only by: spellcaster.) [Wand]"
+see "Lucky coin ×1" "Leather Armor ×1 (equipped)" "Arrow ×1 [Ammunition]" "Holy Symbol ×1 [Adventuring Gear]" "Wand of the War Mage, +1, +2, or +3 ×1 (locked: Attunement only by: spellcaster.) [Wand]"
 shot inventory inventory
 locale de
-see "Zwergischer Wurfhammer ×1 (locked: Einstimmung nur durch: Zwerg oder ein Wesen, das auf „Zwergischer Gürtel“ eingestimmt ist.)" "Stab der Magier ×1 (locked: Einstimmung nur durch: Zauberer, Hexenmeister oder Magier.)" "Pfeil ×1 [Munition]" "Heiliges Symbol ×1 [Abenteuerausrüstung]"
+see "Zwergischer Wurfhammer ×1 (locked: Einstimmung nur durch: Zwerg oder ein Wesen, das auf „Zwergischer Gürtel“ eingestimmt ist.)" "Stab der Magier ×1 (locked: Einstimmung nur durch: Zauberer, Hexenmeister oder Magier.)" "Pfeil ×1 [Geschosse]" "Heiliges Symbol ×1 [Abenteurerausrüstung]"
 locale en
 ```
 

@@ -1,4 +1,5 @@
 import {
+  coinsFor,
   type CharacterDraft,
   type DerivedStats,
   type Entry,
@@ -6,6 +7,8 @@ import {
   type Inventory,
   sum,
   type ValueGrant,
+  purchasedRole,
+  shopAccount,
 } from '@lorewyrm/plugin-api';
 
 import { baseScore } from './ability-methods';
@@ -36,6 +39,7 @@ import { withCommon } from './languages';
 import { baseItemOf } from './item-kinds';
 import { originKindOf, ownerWhere } from './origins';
 import { resourcesOf } from './resources';
+import { shopOf } from './shop';
 import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
 import { derivedTexts } from './stat-texts';
 import {
@@ -320,10 +324,11 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   for (const { entry } of entries) {
     Object.assign(values, progressionValues(entry, level));
   }
-  const currencies = entries.flatMap(({ grants }) => grants.filter((grant) => grant.type === 'currency'));
-  if (currencies.length > 0) {
+  const shop = shopOf(entries);
+  if (shop.budget.length > 0) {
+    const purse = coinsFor(shop, shopAccount(shop, active.character, active.find).left);
     for (const [key, coin] of Object.entries(coins)) {
-      values[key] = sum(currencies.filter(({ currency }) => currency === coin).map(({ amount }) => amount));
+      values[key] = purse.find(({ currency }) => currency === coin)?.amount ?? 0;
     }
   }
 
@@ -440,7 +445,7 @@ function listedEntries(
   const listed = entries.flatMap((active): { found: ListedEntry; order: number }[] => {
     const { entry, sources } = active;
     const roles = [...new Set(sources.map(({ role }) => role ?? ownedRole))].filter(
-      (role) => !isItem(entry) || (role !== ownedRole && role !== 'equipped'),
+      (role) => !isItem(entry) || (role !== ownedRole && role !== 'equipped' && role !== purchasedRole),
     );
     if (roles.length === 0 || (entry.type === 'feature' && isUnlistedFeature(entry))) {
       return [];
