@@ -4001,6 +4001,117 @@
     }
   },
   "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints", "roll": "initiative" },
+  "entryTypes": [
+    { "type": "class", "name": { "en": "Class", "de": "Klasse" }, "plural": { "en": "Classes", "de": "Klassen" } },
+    {
+      "type": "subclass",
+      "name": { "en": "Subclass", "de": "Unterklasse" },
+      "plural": { "en": "Subclasses", "de": "Unterklassen" }
+    },
+    {
+      "type": "feature",
+      "name": { "en": "Feature", "de": "Merkmal" },
+      "plural": { "en": "Features", "de": "Merkmale" }
+    },
+    { "type": "species", "name": { "en": "Species", "de": "Spezies" }, "plural": { "en": "Species", "de": "Spezies" } },
+    {
+      "type": "background",
+      "name": { "en": "Background", "de": "Hintergrund" },
+      "plural": { "en": "Backgrounds", "de": "Hintergründe" }
+    },
+    { "type": "feat", "name": { "en": "Feat", "de": "Talent" }, "plural": { "en": "Feats", "de": "Talente" } },
+    { "type": "spell", "name": { "en": "Spell", "de": "Zauber" }, "plural": { "en": "Spells", "de": "Zauber" } },
+    {
+      "type": "skill",
+      "name": { "en": "Skill", "de": "Fertigkeit" },
+      "plural": { "en": "Skills", "de": "Fertigkeiten" }
+    },
+    {
+      "type": "proficiency",
+      "name": { "en": "Proficiency", "de": "Übung" },
+      "plural": { "en": "Proficiencies", "de": "Übungen" }
+    },
+    {
+      "type": "language",
+      "name": { "en": "Language", "de": "Sprache" },
+      "plural": { "en": "Languages", "de": "Sprachen" }
+    },
+    { "type": "weapon", "name": { "en": "Weapon", "de": "Waffe" }, "plural": { "en": "Weapons", "de": "Waffen" } },
+    { "type": "armor", "name": { "en": "Armor", "de": "Rüstung" }, "plural": { "en": "Armor", "de": "Rüstungen" } },
+    { "type": "item", "name": { "en": "Item", "de": "Gegenstand" }, "plural": { "en": "Items", "de": "Gegenstände" } },
+    { "type": "tool", "name": { "en": "Tool", "de": "Werkzeug" }, "plural": { "en": "Tools", "de": "Werkzeuge" } },
+    {
+      "type": "magic-item",
+      "name": { "en": "Magic Item", "de": "Magischer Gegenstand" },
+      "plural": { "en": "Magic Items", "de": "Magische Gegenstände" }
+    },
+    {
+      "type": "vehicle",
+      "name": { "en": "Vehicle", "de": "Fahrzeug" },
+      "plural": { "en": "Vehicles", "de": "Fahrzeuge" },
+      "icon": { "name": "anchor" }
+    },
+    {
+      "type": "siege-equipment",
+      "name": { "en": "Siege Equipment", "de": "Belagerungswaffe" },
+      "plural": { "en": "Siege Equipment", "de": "Belagerungswaffen" },
+      "icon": { "name": "target" }
+    },
+    {
+      "type": "monster",
+      "name": { "en": "Monster", "de": "Monster" },
+      "plural": { "en": "Monsters", "de": "Monster" }
+    },
+    {
+      "type": "trap",
+      "name": { "en": "Trap", "de": "Falle" },
+      "plural": { "en": "Traps", "de": "Fallen" },
+      "icon": { "name": "bomb" }
+    },
+    {
+      "type": "hazard",
+      "name": { "en": "Hazard", "de": "Gefahr" },
+      "plural": { "en": "Hazards", "de": "Gefahren" },
+      "icon": { "name": "zap" }
+    },
+    {
+      "type": "environmental-effect",
+      "name": { "en": "Environmental Effect", "de": "Umgebungseffekt" },
+      "plural": { "en": "Environmental Effects", "de": "Umgebungseffekte" },
+      "icon": { "name": "cloud-fog" }
+    },
+    {
+      "type": "contagion",
+      "name": { "en": "Magical Contagion", "de": "Magische Krankheit" },
+      "plural": { "en": "Magical Contagions", "de": "Magische Krankheiten" },
+      "icon": { "name": "biohazard" }
+    },
+    {
+      "type": "curse",
+      "name": { "en": "Curse", "de": "Fluch" },
+      "plural": { "en": "Curses", "de": "Flüche" },
+      "icon": { "name": "ghost" }
+    },
+    {
+      "type": "blessing",
+      "name": { "en": "Blessing", "de": "Segen" },
+      "plural": { "en": "Blessings", "de": "Segen" },
+      "icon": { "name": "crown" }
+    },
+    {
+      "type": "charm",
+      "name": { "en": "Charm", "de": "Zauberkraft" },
+      "plural": { "en": "Charms", "de": "Zauberkräfte" },
+      "icon": { "name": "sparkles" }
+    },
+    {
+      "type": "bastion-facility",
+      "name": { "en": "Bastion Facility", "de": "Bastion-Einrichtung" },
+      "plural": { "en": "Bastion Facilities", "de": "Bastion-Einrichtungen" },
+      "icon": { "path": "M4 21V9h2V6h3v3h2V6h2v3h2V6h3v3h2v12ZM10 21v-5a2 2 0 0 1 4 0v5" }
+    },
+    { "type": "rule", "name": { "en": "Rule", "de": "Regel" }, "plural": { "en": "Rules", "de": "Regeln" } }
+  ],
   "entryViews": {
     "subclass": {
       "relations": [
@@ -4547,7 +4658,8 @@
       ],
       "groups": [
         { "id": "ammunition", "label": { "en": "Ammunition", "de": "Munition" }, "tags": ["ammunition"] },
-        { "id": "gear", "label": { "en": "Adventuring gear", "de": "Abenteuerausrüstung" }, "tags": ["gear"] }
+        { "id": "gear", "label": { "en": "Adventuring gear", "de": "Abenteuerausrüstung" }, "tags": ["gear"] },
+        { "id": "poison", "label": { "en": "Poison", "de": "Gift" }, "tags": ["poison"] }
       ],
       "relations": [
         {
@@ -4558,7 +4670,9 @@
               "de": "Varianten"
             }
           }
-        }
+        },
+        { "facet": "poisonType" },
+        { "facet": "conditions", "reverse": { "label": { "en": "Poisons", "de": "Gifte" } } }
       ]
     },
     "tool": {
@@ -4919,6 +5033,115 @@
         {
           "facet": "category"
         }
+      ]
+    },
+    "vehicle": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        },
+        { "id": "speed", "label": { "en": "Speed (mph)", "de": "Geschwindigkeit (Meilen pro Stunde)" }, "path": "speedMph" },
+        { "id": "crew", "label": { "en": "Crew", "de": "Besatzung" }, "path": "crew" },
+        { "id": "passengers", "label": { "en": "Passengers", "de": "Passagiere" }, "path": "passengers" },
+        { "id": "cargo", "label": { "en": "Cargo (tons)", "de": "Fracht (Tonnen)" }, "path": "cargoTons" },
+        { "id": "ac", "label": { "en": "AC", "de": "RK" }, "path": "ac" },
+        { "id": "hp", "label": { "en": "HP", "de": "TP" }, "path": "hp" },
+        { "id": "damageThreshold", "label": { "en": "Damage Threshold", "de": "Schadensschwellenwert" }, "path": "damageThreshold" }
+      ],
+      "relations": [
+        { "facet": "kind" }
+      ]
+    },
+    "siege-equipment": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        },
+        { "id": "ac", "label": { "en": "AC", "de": "RK" }, "path": "ac" },
+        { "id": "hp", "label": { "en": "HP", "de": "TP" }, "path": "hp" },
+        { "id": "damageThreshold", "label": { "en": "Damage Threshold", "de": "Schadensschwellenwert" }, "path": "damageThreshold" }
+      ]
+    },
+    "trap": {
+      "relations": [
+        { "facet": "severity" },
+        { "facet": "levels" },
+        { "facet": "conditions", "reverse": { "label": { "en": "Traps", "de": "Fallen" } } }
+      ]
+    },
+    "hazard": {
+      "relations": [
+        { "facet": "severity" },
+        { "facet": "levels" },
+        { "facet": "conditions", "reverse": { "label": { "en": "Hazards", "de": "Gefahren" } } }
+      ]
+    },
+    "environmental-effect": {
+      "relations": [
+        { "facet": "conditions", "reverse": { "label": { "en": "Environmental Effects", "de": "Umgebungseffekte" } } }
+      ]
+    },
+    "contagion": {
+      "relations": [
+        { "facet": "creatureTypes" },
+        { "facet": "conditions", "reverse": { "label": { "en": "Magical Contagions", "de": "Magische Krankheiten" } } },
+        { "facet": "endedBy", "reverse": { "label": { "en": "Ends magical contagions", "de": "Beendet magische Krankheiten" } } }
+      ]
+    },
+    "curse": {
+      "relations": [
+        { "facet": "conditions", "reverse": { "label": { "en": "Curses", "de": "Flüche" } } },
+        { "facet": "endedBy", "reverse": { "label": { "en": "Ends curses", "de": "Beendet Flüche" } } }
+      ]
+    },
+    "blessing": {
+      "relations": [
+        { "facet": "spells", "reverse": { "label": { "en": "Blessings", "de": "Segen" } } }
+      ]
+    },
+    "charm": {
+      "relations": [
+        { "facet": "spells", "reverse": { "label": { "en": "Charms", "de": "Zauberkräfte" } } }
+      ]
+    },
+    "bastion-facility": {
+      "facts": [
+        {
+          "id": "price",
+          "label": { "en": "Price", "de": "Preis" },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            { "key": "cp", "label": { "en": "CP", "de": "KM" } },
+            { "key": "sp", "label": { "en": "SP", "de": "SM" } },
+            { "key": "ep", "label": { "en": "EP", "de": "EM" } },
+            { "key": "gp", "label": { "en": "GP", "de": "GM" } },
+            { "key": "pp", "label": { "en": "PP", "de": "PM" } }
+          ]
+        }
+      ],
+      "relations": [
+        { "facet": "level" }
       ]
     }
   },
@@ -5956,6 +6179,18 @@
       "entryType": "item"
     },
     {
+      "type": "item",
+      "key": "poisonType",
+      "label": { "en": "Poison type", "de": "Giftart" },
+      "values": {
+        "contact": { "en": "Contact", "de": "Kontakt" },
+        "ingested": { "en": "Ingested", "de": "Einnahme" },
+        "inhaled": { "en": "Inhaled", "de": "Einatmung" },
+        "injury": { "en": "Injury", "de": "Verletzung" }
+      }
+    },
+    { "type": "item", "key": "conditions", "label": { "en": "Conditions", "de": "Zustände" }, "entryType": "rule" },
+    {
       "type": "magic-item",
       "key": "attunementClasses",
       "label": {
@@ -6131,7 +6366,91 @@
           "de": "1/2"
         }
       }
-    }
+    },
+    {
+      "type": "vehicle",
+      "key": "kind",
+      "label": { "en": "Kind", "de": "Art" },
+      "values": {
+        "land": { "en": "Land", "de": "Land" },
+        "water": { "en": "Water", "de": "Wasser" },
+        "air": { "en": "Air", "de": "Luft" }
+      }
+    },
+    {
+      "type": "trap",
+      "key": "severity",
+      "label": { "en": "Severity", "de": "Grad" },
+      "values": {
+        "nuisance": { "en": "Nuisance", "de": "Lästig" },
+        "deadly": { "en": "Deadly", "de": "Tödlich" }
+      }
+    },
+    {
+      "type": "trap",
+      "key": "levels",
+      "label": { "en": "Levels", "de": "Stufen" },
+      "values": {
+        "1-4": { "en": "1–4", "de": "1–4" },
+        "5-10": { "en": "5–10", "de": "5–10" },
+        "11-16": { "en": "11–16", "de": "11–16" },
+        "17-20": { "en": "17–20", "de": "17–20" }
+      }
+    },
+    { "type": "trap", "key": "conditions", "label": { "en": "Conditions", "de": "Zustände" }, "entryType": "rule" },
+    {
+      "type": "hazard",
+      "key": "severity",
+      "label": { "en": "Severity", "de": "Grad" },
+      "values": {
+        "nuisance": { "en": "Nuisance", "de": "Lästig" },
+        "deadly": { "en": "Deadly", "de": "Tödlich" }
+      }
+    },
+    {
+      "type": "hazard",
+      "key": "levels",
+      "label": { "en": "Levels", "de": "Stufen" },
+      "values": {
+        "1-4": { "en": "1–4", "de": "1–4" },
+        "5-10": { "en": "5–10", "de": "5–10" },
+        "11-16": { "en": "11–16", "de": "11–16" },
+        "17-20": { "en": "17–20", "de": "17–20" }
+      }
+    },
+    { "type": "hazard", "key": "conditions", "label": { "en": "Conditions", "de": "Zustände" }, "entryType": "rule" },
+    {
+      "type": "environmental-effect",
+      "key": "conditions",
+      "label": { "en": "Conditions", "de": "Zustände" },
+      "entryType": "rule"
+    },
+    {
+      "type": "contagion",
+      "key": "creatureTypes",
+      "label": { "en": "Creature types", "de": "Kreaturentypen" },
+      "values": {
+        "beast": { "en": "Beast", "de": "Tier" },
+        "humanoid": { "en": "Humanoid", "de": "Humanoider" }
+      }
+    },
+    {
+      "type": "contagion",
+      "key": "conditions",
+      "label": { "en": "Conditions", "de": "Zustände" },
+      "entryType": "rule"
+    },
+    {
+      "type": "contagion",
+      "key": "endedBy",
+      "label": { "en": "Ended by", "de": "Beendet durch" },
+      "entryType": "spell"
+    },
+    { "type": "curse", "key": "conditions", "label": { "en": "Conditions", "de": "Zustände" }, "entryType": "rule" },
+    { "type": "curse", "key": "endedBy", "label": { "en": "Ended by", "de": "Beendet durch" }, "entryType": "spell" },
+    { "type": "blessing", "key": "spells", "label": { "en": "Spells", "de": "Zauber" }, "entryType": "spell" },
+    { "type": "charm", "key": "spells", "label": { "en": "Spells", "de": "Zauber" }, "entryType": "spell" },
+    { "type": "bastion-facility", "key": "level", "label": { "en": "Level", "de": "Stufe" } }
   ],
   "attribution": {
     "en": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at [dndbeyond.com/srd](https://www.dndbeyond.com/srd). The SRD 5.2.1 is licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode).",
