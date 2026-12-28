@@ -52,6 +52,7 @@ describe('the views of the inventory', () => {
   });
 
   it.each([
+    ['weapon', 'display.damage'],
     ['weapon', 'display.properties'],
     ['weapon', 'display.mastery'],
     ['magic-item', 'display.rarities'],
@@ -64,6 +65,20 @@ describe('the views of the inventory', () => {
     expect(Object.keys(labelsOf(fact.flags))).toEqual(expect.arrayContaining(used));
   });
 
+  it('name the weight alike with its unit, so that the app can add it up and convert it', () => {
+    const weights = types.map((type) => factsOf(type, 'weight'));
+    const [first] = weights;
+
+    expect(first).toEqual({ id: 'weight', label: { en: 'Weight (lb.)', de: 'Gewicht (Pfund)' }, path: 'weight' });
+    expect(weights).toEqual(types.map(() => first));
+  });
+
+  it('compare the carried weight with the carrying capacity', () => {
+    const fields = (pack as PluginPack).sheet!.sections.flatMap((section) => section.fields ?? []);
+
+    expect(fields.find(({ widget }) => widget === 'inventory')).toMatchObject({ max: 'values.carryingCapacity' });
+  });
+
   it('name every class and spellcasters as prerequisites of attunement', () => {
     const keys = Object.keys(labelsOf(factsOf('magic-item', 'attunementBy')!.flags));
 
@@ -73,6 +88,20 @@ describe('the views of the inventory', () => {
   it('name the properties and masteries as the rest of the plugin does', () => {
     expect(labelsOf(factsOf('weapon', 'properties')!.flags)).toEqual(weaponProperties);
     expect(labelsOf(factsOf('weapon', 'mastery')!.flags)).toEqual(weaponMasteries);
+  });
+
+  it('write the damage as the texts of the weapons do', () => {
+    const labels = labelsOf(factsOf('weapon', 'damage')!.flags);
+
+    for (const weapon of entriesOf('weapon')) {
+      const [key] = Object.keys(valueAt(weapon, 'display.damage') as object);
+      const written = { en: /\*\*Damage:\*\* (.+)/, de: /\*\*Schaden:\*\* (.+)/ };
+
+      expect(labels[key!], weapon.id).toEqual({
+        en: written.en.exec(weapon.description!.en)![1],
+        de: written.de.exec(weapon.description!.de!)![1],
+      });
+    }
   });
 
   it('name the rarities as the badge of the app does', () => {
@@ -102,16 +131,32 @@ describe('the views of the inventory', () => {
       return [...facts, ...badges].filter((part) => valueAt(entry, part.path) !== undefined).map((part) => part.id);
     };
 
-    expect(shown('dnd-2024:armor:shield')).toEqual(['price', 'armorClassBonus']);
-    expect(shown('dnd-2024:armor:leather')).toEqual(['price', 'baseArmorClass']);
+    expect(shown('dnd-2024:armor:shield')).toEqual(['price', 'weight', 'armorClassBonus']);
+    expect(shown('dnd-2024:armor:leather')).toEqual(['price', 'weight', 'baseArmorClass']);
     expect(shown('dnd-2024:armor:plate')).toEqual([
       'price',
+      'weight',
       'baseArmorClass',
       'strength',
       'stealthDisadvantage',
     ]);
-    expect(shown('dnd-2024:weapon:longsword')).toEqual(['price', 'properties', 'versatileDice', 'mastery']);
-    expect(shown('dnd-2024:weapon:longbow')).toEqual(['price', 'properties', 'normalRange', 'longRange', 'mastery']);
+    expect(shown('dnd-2024:weapon:longsword')).toEqual([
+      'price',
+      'weight',
+      'damage',
+      'properties',
+      'versatileDice',
+      'mastery',
+    ]);
+    expect(shown('dnd-2024:weapon:longbow')).toEqual([
+      'price',
+      'weight',
+      'damage',
+      'properties',
+      'normalRange',
+      'longRange',
+      'mastery',
+    ]);
   });
 
   it('use only paths and formats that the app can show', () => {

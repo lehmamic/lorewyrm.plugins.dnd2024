@@ -11,6 +11,7 @@ import {
 import { baseScore } from './ability-methods';
 import { actionList } from './actions';
 import { withAttunement } from './attunement';
+import { carryingCapacity } from './carrying-capacity';
 import {
   type ActiveCharacter,
   activeCharacter,
@@ -247,6 +248,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   const valueRules = activeValueRules(active, entries);
   const isHalfProficient = hasHalfProficiency(valueRules);
   values.armorClass = armorClass(entries, worn, values);
+  values.carryingCapacity = carryingCapacity({ active, entries, valueRules, values });
   values.initiative = values.dexModifier! + (entries.some(({ entry }) => entry.id === ruleEntryIds.alert) ? bonus : 0);
   for (const key of abilityKeys) {
     values[`save.${key}`] = values[`${key}Modifier`]! + (isSaveProficient(entries, key) ? bonus : 0);

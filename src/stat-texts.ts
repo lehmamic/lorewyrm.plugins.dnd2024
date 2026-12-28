@@ -3,9 +3,10 @@ import type { HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 import { alignmentText } from './alignments';
 import { armorTexts, conditionText } from './armor-texts';
 import { backgroundTexts } from './background-texts';
+import { sizeOf } from './carrying-capacity';
 import { formatModifier } from './expressions';
 import { openLanguageCount } from './languages';
-import { isSize, type Size, statblockTexts } from './statblock-texts';
+import { statblockTexts } from './statblock-texts';
 import type { CharacterSheet } from './stats';
 import { textsFor } from './tables';
 import { masteryList } from './weapon-masteries';
@@ -22,17 +23,6 @@ const openLanguages = {
 
 function inEveryLanguage(text: (locale: string) => string): LocalizedText {
   return { en: text('en'), de: text('de') };
-}
-
-function sizeOf({ active, entries }: CharacterSheet): Size | undefined {
-  const species = entries.find(({ entry }) => entry.type === 'species')?.entry;
-  if (!species) {
-    return undefined;
-  }
-  const sizes = [(species.data as { size?: string | string[] } | undefined)?.size ?? []].flat();
-  const chosen = active.character.choices[`${species.id}#size`]?.options?.[0];
-  return [chosen, sizes.length === 1 ? sizes[0] : undefined].find((size) => size !== undefined && isSize(size)) as
-    Size | undefined;
 }
 
 function armorHints({ entries, worn, values }: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
