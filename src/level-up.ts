@@ -24,6 +24,7 @@ import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages
 import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
 import { choiceStates } from './species-options';
+import { arrivalLevel } from './origins';
 import { levelBefore, levelUpOffers } from './step-character';
 import { withSwaps } from './swaps';
 
@@ -95,10 +96,12 @@ export function hitPointIssues(active: ActiveCharacter): ChoiceIssue[] {
 }
 
 function gains(active: ActiveCharacter): string[] {
-  const known = new Set(levelBefore(active).entries.map(({ entry }) => entry.id));
   return active.entries
     .filter(
-      ({ entry, sources }) => !isItem(entry) && !known.has(entry.id) && sources.some(({ from }) => !from.includes('#')),
+      ({ entry, sources }) =>
+        !isItem(entry) &&
+        arrivalLevel(entry.id, active) >= active.level &&
+        sources.some(({ from }) => !from.includes('#')),
     )
     .map(({ entry }) => entry.id);
 }
@@ -109,7 +112,7 @@ export function newLanguages(
   rules: LanguageRules,
   host: HostApiV1,
 ): LanguageOffer | undefined {
-  return step === LevelUpStep.Features ? levelUpLanguages(active, levelBefore(active), rules, host) : undefined;
+  return step === LevelUpStep.Features ? levelUpLanguages(active, () => levelBefore(active), rules, host) : undefined;
 }
 
 export function levelUpOptions(request: StepRequest, active: ActiveCharacter, host: HostApiV1): StepOptions {

@@ -88,16 +88,18 @@ function ownedByChoice(
   }
   const owned = new Map<string, OwnedList>();
   const firstWithFilter = rememberedByFilter<string>();
-  const listed = new Set<string>();
+  const listed = new Map<string, Set<string>>();
   for (const offer of teaching) {
     const { key, choice, wholeFilter, fromRoles = [] } = offer;
     const place = (choice.type === 'pick' && choice.list) || key;
     const own: KnownSpell[] = [];
+    const listedHere = listed.get(place) ?? new Set<string>();
+    listed.set(place, listedHere);
     if (place === key || firstWithFilter(offer, () => key) === key) {
       for (const spell of fromRoles.length > 0 ? knownSpells(spells, fromRoles) : now) {
         const { id } = spell.entry;
-        if (!listed.has(`${place} ${id}`) && matchesFilter(spell.entry, wholeFilter)) {
-          listed.add(`${place} ${id}`);
+        if (!listedHere.has(id) && matchesFilter(spell.entry, wholeFilter)) {
+          listedHere.add(id);
           own.push(spell);
         }
       }

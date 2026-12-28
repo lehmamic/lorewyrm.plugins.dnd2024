@@ -2,6 +2,7 @@ import {
   type CharacterDraft,
   type CharacterEntry,
   choiceKey,
+  type ChoiceSelection,
   type Entry,
   type EntryOrigin,
   type FindEntry,
@@ -31,6 +32,8 @@ export type ClassData = {
 };
 
 type LinkedChoice = { choice: string; sameAs: string };
+
+const noLinks: LinkedChoice[] = [];
 
 export type ActiveCharacter = {
   character: CharacterDraft;
@@ -69,7 +72,7 @@ export function ownedEntries(entries: readonly CharacterEntry[]): CharacterEntry
 }
 
 export function linkedChoices(entry: Entry): LinkedChoice[] {
-  return (entry.data as { linkedChoices?: LinkedChoice[] } | undefined)?.linkedChoices ?? [];
+  return (entry.data as { linkedChoices?: LinkedChoice[] } | undefined)?.linkedChoices ?? noLinks;
 }
 
 function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
@@ -77,17 +80,15 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
   let character = draft;
 
   const applyLinks = (entries: readonly (Entry | null)[]): 'unchanged' | 'changed' => {
-    const links = entries.flatMap((entry) =>
-      entry
-        ? linkedChoices(entry).map(({ choice, sameAs }) => ({
-            key: choiceKey(entry.id, choice),
-            selection: character.choices[choiceKey(entry.id, sameAs)],
-          }))
-        : [],
-    );
-    const added = links.filter(({ key }) => !linkedKeys.has(key));
-    for (const { key } of added) {
-      linkedKeys.add(key);
+    const added: { key: string; selection: ChoiceSelection | undefined }[] = [];
+    for (const entry of entries) {
+      for (const { choice, sameAs } of entry ? linkedChoices(entry) : noLinks) {
+        const key = choiceKey(entry!.id, choice);
+        if (!linkedKeys.has(key)) {
+          added.push({ key, selection: character.choices[choiceKey(entry!.id, sameAs)] });
+          linkedKeys.add(key);
+        }
+      }
     }
     if (added.every(({ key, selection }) => character.choices[key] === selection)) {
       return 'unchanged';
@@ -113,26 +114,22 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
     traced = traceEntries(character, find);
   }
 
-  const owned = ownedEntries(draft.entries);
+  const equipped = new Set(ownedEntries(draft.entries).flatMap(({ id, as }) => (as === 'equipped' ? id : [])));
+  // Why: loops without callbacks, because every entry passes here and the engine pays for each call.
+  const active: ActiveEntry[] = [];
+  for (const { entry, sources, grants, choices } of traced) {
+    if (entry) {
+      const perPick = choicesPerPick({ entry, sources, choices }, character.choices);
+      active.push({ entry, sources, grants, choices: perPick, equipped: equipped.has(entry.id) });
+    }
+  }
   const unknownIds = traced
     .filter(({ entry, sources }) => !entry && sources.some(({ from }) => from === ownedSource))
     .map(({ id }) => id);
   return {
     character,
     level: characterLevel(character),
-    entries: traced.flatMap(({ entry, sources, grants, choices }) =>
-      entry
-        ? [
-            {
-              entry,
-              sources,
-              grants,
-              choices: choicesPerPick({ entry, sources, choices }, character.choices),
-              equipped: owned.some(({ id, as }) => id === entry.id && as === 'equipped'),
-            },
-          ]
-        : [],
-    ),
+    entries: active,
     linkedKeys,
     unknownIds,
     find,
@@ -183,13 +180,23 @@ export function holdersOf(entries: readonly ActiveEntry[], roles: readonly strin
   const known = holders.get(entries) ?? new Map<string, RoleHolder[]>();
   holders.set(entries, known);
   const key = roles.join();
-  const found =
-    known.get(key) ??
-    entries.flatMap(({ entry, sources }) => {
-      const froms = sources.flatMap(({ from, role }) => (role !== undefined && roles.includes(role) ? from : []));
-      return froms.length > 0 ? { entry, froms } : [];
-    });
-  known.set(key, found);
+  let found = known.get(key);
+  if (!found) {
+    found = [];
+    // Why: loops without callbacks, because every entry passes here for each role and the engine pays for each call.
+    for (const { entry, sources } of entries) {
+      let froms: string[] | undefined;
+      for (const { from, role } of sources) {
+        if (role !== undefined && roles.includes(role)) {
+          (froms ??= []).push(from);
+        }
+      }
+      if (froms) {
+        found.push({ entry, froms });
+      }
+    }
+    known.set(key, found);
+  }
   return found;
 }
 

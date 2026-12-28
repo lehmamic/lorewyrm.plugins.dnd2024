@@ -380,12 +380,16 @@ export function creationLanguages(
 
 export function levelUpLanguages(
   active: ActiveCharacter,
-  before: ActiveCharacter,
+  before: () => ActiveCharacter,
   rules: LanguageRules,
   host: HostApiV1,
 ): LanguageOffer | undefined {
   const slots = freeSlots(active);
-  const earlier = new Set(freeSlots(before).map(({ key }) => key));
+  // Why: the engine pays for the level before, so it is only calculated when there is a language to compare.
+  if (slots.length === 0) {
+    return undefined;
+  }
+  const earlier = new Set(freeSlots(before()).map(({ key }) => key));
   const added = slots.filter(({ key }) => !earlier.has(key));
   const [first] = added;
   if (!first) {
