@@ -7,7 +7,7 @@ import { armorTexts, conditionText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
 import { type EntryRolls, entryRolls, slugOf } from './entry-rolls';
 import { isInUse, isItem } from './inventory';
-import { isWeapon } from './item-kinds';
+import { baseWeaponId, isWeapon } from './item-kinds';
 import { magicAmmunition } from './magic-ammunition';
 import { optionTexts } from './option-texts';
 import { spellRange, unarmedRange, weaponRange } from './ranges';
@@ -139,7 +139,7 @@ function entryAction({ entry }: ActiveEntry, rolls: EntryRolls['rolls'], group?:
 
 function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Listed {
   const mastery = usedMastery(active, sheet.entries);
-  const ammunition = magicAmmunition(sheet, active.entry)?.entry;
+  const ammunition = magicAmmunition(sheet, baseWeaponId(active.entry) ?? active.entry.id)?.entry;
   const explained = mastery ? sheet.active.find(`${systemId}:rule:weapon-mastery-${mastery}`) : null;
   const marked = [explained, ammunition].filter((entry) => !!entry);
   const range = weaponRange(sheet, active.entry);

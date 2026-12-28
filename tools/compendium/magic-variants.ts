@@ -25,7 +25,7 @@ const summaryTexts = {
     mastery: 'Mastery',
     armor: (armorClass: string, bonus: string) => `Armor Class ${armorClass}, with the magic bonus of ${bonus}`,
     shield: (armorClass: string, bonus: string) =>
-      `${armorClass} bonus to Armor Class while you hold it, with the magic bonus of ${bonus}, but only if you have training with Shields`,
+      `${armorClass} bonus to Armor Class (including the magic bonus of ${bonus}) while you hold it, but only if you have training with Shields`,
     ammunition: (bonus: string) =>
       `${bonus} to attack rolls and damage rolls made with it. Once it hits a target, it is no longer magical.`,
   },
@@ -34,7 +34,7 @@ const summaryTexts = {
     mastery: 'Beherrschung',
     armor: (armorClass: string, bonus: string) => `Rüstungsklasse ${armorClass}, mit dem magischen Bonus von ${bonus}`,
     shield: (armorClass: string, bonus: string) =>
-      `Bonus von ${armorClass} auf die Rüstungsklasse, solange du ihn hältst und mit Schilden vertraut bist, mit dem magischen Bonus von ${bonus}`,
+      `Bonus von ${armorClass} auf die Rüstungsklasse (einschließlich des magischen Bonus von ${bonus}), solange du ihn hältst und mit Schilden vertraut bist`,
     ammunition: (bonus: string) =>
       `${bonus} auf Angriffs- und Schadenswürfe mit diesem Geschoss. Sobald es ein Ziel trifft, ist es nicht mehr magisch.`,
   },

@@ -98,6 +98,21 @@ function swapRequests(name: string, draft: CharacterDraft, before: CharacterDraf
     : [];
 }
 
+const magicItems = ['longbow-1', 'arrow-2', 'dagger-1', 'chain-mail-1', 'shield-3'];
+
+function withMagicItems(character: CharacterDraft): CharacterDraft {
+  const inventory = Object.fromEntries(
+    magicItems.map((slug) => [slug, { entry: `dnd-2024:magic-item:${slug}`, quantity: 1, equipped: true }]),
+  );
+  return { ...character, play: { ...character.play, inventory } };
+}
+
+function magicItemRequests(name: string, finished: CharacterDraft): EngineRequest[] {
+  const character = withMagicItems(finished);
+  const carrier = `${name}, magic items`;
+  return [...stepRequests(carrier, workflows.change, character, character), ...sheetRequests(carrier, character)];
+}
+
 function laterRequests(name: string, { draft, finished }: PlayedLevel, before: CharacterDraft | undefined) {
   return [
     ...(before ? stepRequests(name, workflows.levelUp, draft, before) : []),
@@ -136,6 +151,7 @@ function* requestsOf(plan: AutoPlay): Generator<EngineRequest> {
     yield* laterRequests(name, level, before);
     if (level.finished.level === 20) {
       yield* finishedRequests(name, playToLevel20(plan).draft);
+      yield* magicItemRequests(name, level.finished);
     }
     before = level.finished;
   }

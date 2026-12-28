@@ -11,7 +11,7 @@ import type {
 import { isMet, type WeaponFilter, type WornCondition } from './armor-rules';
 import type { HindranceKind } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
-import { magicAmmunition } from './magic-ammunition';
+import { magicAmmunition, weaponWith } from './magic-ammunition';
 import { buildSheet, camelCase, type CharacterSheet, skillBonus, skillId } from './stats';
 import { type Ability, isAbility, skills, systemId } from './tables';
 import { type AdvantageTarget, advantageSources, hasHalfProficiency } from './value-rules';
@@ -95,18 +95,6 @@ export function abilityFor(stat: string, data: RollData, sheet: CharacterSheet |
     return abilityModifier(sheet, 'dex') > abilityModifier(sheet, 'str') ? 'dex' : 'str';
   }
   return stat;
-}
-
-function weaponWith(sheet: CharacterSheet, id: string | undefined): Entry | undefined {
-  if (id === undefined) {
-    return undefined;
-  }
-  return sheet.entries.find(({ entry }) => entry.id === id)?.entry ?? sheet.active.find(id) ?? undefined;
-}
-
-function ammunitionBonus(sheet: CharacterSheet, weaponId: string | undefined): number {
-  const weapon = weaponWith(sheet, weaponId);
-  return (weapon && magicAmmunition(sheet, weapon)?.bonus) ?? 0;
 }
 
 function isProficient(roll: AttackRoll, data: RollData, sheet: CharacterSheet) {
@@ -242,7 +230,7 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
         abilityModifier(sheet, used) +
         (isProficient(roll, data, sheet) ? bonusOf : 0) +
         bonus +
-        ammunitionBonus(sheet, data.weapon),
+        (magicAmmunition(sheet, data.weapon)?.bonus ?? 0),
       ability: isAbility(used) ? used : undefined,
       ...(unmet && unmet.length > 0 ? { unmet } : {}),
     };
@@ -288,7 +276,8 @@ export function damageExpression(roll: DamageRoll, context: RollContext, attackW
   const base = parseDice(roll.dice);
   let modifier = base.bonus + (roll.bonus ?? 0);
   if (sheet && roll.stat) {
-    modifier += abilityModifier(sheet, attackAbility(roll.stat, data, sheet, weapon)) + ammunitionBonus(sheet, weapon);
+    modifier += abilityModifier(sheet, attackAbility(roll.stat, data, sheet, weapon));
+    modifier += magicAmmunition(sheet, weapon)?.bonus ?? 0;
   }
   if (sheet && data.addModifier === 'spellcasting' && sheet.spellcastingAbility) {
     modifier += abilityModifier(sheet, sheet.spellcastingAbility);

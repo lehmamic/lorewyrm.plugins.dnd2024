@@ -1,5 +1,7 @@
 import type { Entry } from '@lorewyrm/plugin-api';
 
+import { systemId } from './tables.ts';
+
 type ItemData = {
   category?: string;
   baseCategory?: string;
@@ -29,7 +31,8 @@ export function baseWeaponId(entry: Entry): string | undefined {
 }
 
 export function ammunitionOf(weapon: Entry): string | undefined {
-  return dataOf(weapon).ammunition;
+  const { ammunition } = dataOf(weapon);
+  return ammunition === undefined || ammunition.includes(':') ? ammunition : `${systemId}:item:${ammunition}`;
 }
 
 export function ammunitionBonus(entry: Entry, ammunition: string): number {

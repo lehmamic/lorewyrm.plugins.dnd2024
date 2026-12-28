@@ -26,7 +26,7 @@ function readMonsters(monsters: readonly Entry[], host: HostApiV1) {
 function deriveWithEverything(entries: readonly Entry[], host: HostApiV1) {
   const carried = entries
     .filter(({ type }) => carriedTypes.includes(type))
-    .map(({ id, type }) => (type === 'weapon' ? { id, as: 'equipped' } : { id }));
+    .map(({ id, type }) => (type === 'weapon' || type === 'magic-item' ? { id, as: 'equipped' } : { id }));
   const characters: CharacterDraft[] = [
     ...ofType(entries, 'class').map(({ id }) => fighter({ level: 20, entries: [{ id }, ...carried] })),
     ...ofType(entries, 'armor').map((armor) =>

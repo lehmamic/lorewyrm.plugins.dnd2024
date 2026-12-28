@@ -65,9 +65,15 @@ describe('the magic variants of the SRD pack', () => {
   });
 });
 
-type Carrier = { classId: string; items: string[]; abilities?: Parameters<typeof armored>[0]['abilities']; mastered?: string[] };
+type Carrier = {
+  classId: string;
+  items: string[];
+  abilities?: Parameters<typeof armored>[0]['abilities'];
+  mastered?: string[];
+  extra?: Entry[];
+};
 
-function carrying({ classId, items, abilities, mastered = [] }: Carrier) {
+function carrying({ classId, items, abilities, mastered = [], extra = [] }: Carrier) {
   const inventory = Object.fromEntries(
     items.map((entry, index): [string, InventoryItem] => [`row-${index}`, { entry, quantity: 1, equipped: true }]),
   );
@@ -76,7 +82,7 @@ function carrying({ classId, items, abilities, mastered = [] }: Carrier) {
     choices: { [id(`class:${classId}#weapon-mastery-1`)]: { entries: mastered } },
     play: { inventory },
   };
-  const host = testHost();
+  const host = testHost({ extra });
   const stats = deriveStats(character, host);
   const rolls = describeRolls({ character }, host);
   const roll = (rollId: string) => rolls.find((found) => found.id === rollId)!;
@@ -224,6 +230,27 @@ describe('equipped magic ammunition', () => {
     const { attack } = carrying({ classId: 'fighter', items: [magic('longbow-1'), magic('arrow-1')] });
 
     expect(attack('longbow-1')).toEqual(['1d20+7', '1d8+5']);
+  });
+
+  it('counts and is marked for a magic bow of a pack without data on its ammunition, whose base names it by slug', () => {
+    const base = packEntries.find((entry) => entry.id === longbow)!;
+    const plain = { ...base, id: id('weapon:glass-bow'), data: { ...base.data, ammunition: 'arrow' } };
+    const rolls = JSON.parse(JSON.stringify(base.rolls).replaceAll(longbow, plain.id)) as Entry['rolls'];
+    const glimmering: Entry = {
+      id: magic('glimmer-bow'),
+      type: 'magic-item',
+      name: { en: 'Glimmer Bow' },
+      data: { baseWeapon: plain.id, baseCategory: 'martial' },
+      rolls,
+    };
+    const { attack, action } = carrying({
+      classId: 'fighter',
+      items: [glimmering.id, magic('arrow-1')],
+      extra: [{ ...plain, rolls }, glimmering],
+    });
+
+    expect(attack('glimmer-bow')).toEqual(['1d20+6', '1d8+4']);
+    expect(action('glimmer-bow').marks).toEqual([expect.objectContaining({ entry: magic('arrow-1') })]);
   });
 
   it('counts once, with the highest bonus', () => {
