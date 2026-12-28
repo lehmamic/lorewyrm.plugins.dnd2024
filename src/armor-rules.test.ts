@@ -58,7 +58,7 @@ const worn = (wear: string[], extra: Entry = scales) =>
 
 describe('armor rules', () => {
   it('are in the entries of the SRD as in armor-rules.json', () => {
-    const inEntries = packEntries.flatMap(({ id, data }) => {
+    const inEntries = packEntries.filter(({ type }) => type !== 'magic-item').flatMap(({ id, data }) => {
       const rules = (data as { armorRules?: unknown } | undefined)?.armorRules;
       return rules ? [[id, rules]] : [];
     });
@@ -96,10 +96,10 @@ describe('armor rules', () => {
 
     expect(carried).toMatchObject({ armorClass: 13, speed: 30 });
     expect(carried.roll('club-attack').modifier).toBe(2 + 2);
-    expect(carried.texts.inactiveFeatures).toBeUndefined();
+    expect(carried.texts.inactiveItems).toBeUndefined();
     expect(equipped).toMatchObject({ armorClass: 15, speed: 35 });
     expect(equipped.roll('club-attack').modifier).toBe(3 + 2);
-    expect(equipped.texts.inactiveFeatures?.en).toBe('Warded Blade (only with a shield)');
+    expect(equipped.texts.inactiveItems?.en).toBe('Warded Blade (only with a shield)');
   });
 
   it('take the best formula and never add two', () => {

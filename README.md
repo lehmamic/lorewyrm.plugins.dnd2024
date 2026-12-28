@@ -106,11 +106,11 @@ The plugin also knows some things by name:
 
 ### Bonuses, ranges, and reach
 
-`data.valueRules` of an entry holds what depends on another value of the character and always applies. An effect that applies only in play, such as after an activation, stays text. The rules count while the entry is in use: armor, weapons, and magic items have to be equipped. The plugin does not know any of these rules by the id of an entry, so an entry of a content pack works the same way.
+`data.valueRules` of an entry holds what depends on another value of the character and always applies. An effect that applies only in play, such as after an activation, stays text. The rules count while the entry is in use: armor, weapons, and magic items have to be equipped, and a magic item that requires attunement has to be attuned too, see [Magic items](#magic-items). The plugin does not know any of these rules by the id of an entry, so an entry of a content pack works the same way.
 
 | Kind | Fields | Effect |
 |---|---|---|
-| `bonus` | `targets`, `amount` | Adds the amount to each target, a derived value such as `skill.arcana` or `save.wis`, not an ability. Passive values follow their skill, so do not name both |
+| `bonus` | `targets`, `amount` | Adds the amount to each target, a derived value such as `skill.arcana` or `save.wis`, not an ability. Passive values follow their skill, so do not name both. `save.all` stands for every saving throw, and `check.all` for every ability check with the skills and Initiative. `spellAttack` and `spellSaveDc` count only for a character that casts spells, for every spellcasting ability |
 | `half-proficiency` | | Half the Proficiency Bonus, rounded down, on skills without proficiency. It counts once |
 | `advantage` | `targets` | Advantage that always applies on each target: `initiative`, `save.<ability>`, or `skill.<name>`, such as `skill.sleightOfHand`. The roll uses two dice and names the entry, and a disadvantage at the same time cancels it. On Perception, Investigation, and Insight it also adds 5 to the passive value |
 | `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
@@ -119,10 +119,15 @@ The plugin also knows some things by name:
 | `spell-range` | `spells`, `feet`, `minRangeFeet` | Adds the feet to the range of these spells. With `minRangeFeet`, only to spells whose range is at least this long. A spell without `rangeFeet`, such as a Touch or Self spell, never changes |
 | `carrying-size` | `steps` | The character counts as this many sizes larger for the carrying capacity, such as 1 for Powerful Build. Gargantuan is the largest size |
 | `reach` | `attacks`, `feet`, `during` | Adds the feet to the reach. `attacks` is `{ "by": "unarmed" }` for the Unarmed Strike, or `{ "by": "weapons", "properties" }` for the melee weapons with any of these properties, without `properties` for every melee weapon. With `during: "own-turn"`, the action shows both distances |
+| `ability-increase` | `ability`, `amount`, `max` | Adds the amount to the ability score, up to `max`. A score that is already higher stays. |
+| `raise-minimum` | `items`, `amount`, `max` | The score that one of these magic items sets, a grant with `mode: "min"` on an ability, is higher by the amount, up to `max`. |
+| `weapon` | `weapons`, `proficient`, `damage` | Attacks with these weapons, given by their ids, count as proficient with `proficient: true` and have the bonus `damage`. A magic weapon counts as its base |
+| `unarmed` | `attack`, `damage`, `dice`, `damageType` | The Unarmed Strike has these bonuses, dice, and damage type |
+| `unhindered` | | Armor does not reduce the Speed |
 
 `spells` can also be `{ "by": "ids", "ids" }` for the spells with one of these ids, or `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
 
-`amount` is `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. The plugin ignores a rule that it cannot read.
+`amount` of a `bonus` is a whole number, or as in `spell-damage` `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. The plugin ignores a rule that it cannot read.
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
@@ -431,7 +436,7 @@ Class features, species traits, and feats print their `summary` after the name. 
 
 When a list does not fit its block, the app uses empty space of the blocks above and below, then a smaller text, and only then shortens the short texts. So the blocks have the heights that a character of level 10 needs. At level 20, some classes with many features or feats get shortened texts, more often in German. So does a character of level 10 whose armor prints hints below the class features, such as a missing training. A part with a `height` in `pack.json` never gets more than that, so give it the room that its longest text needs.
 
-`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield. It needs Chrome or Chromium, or `CHROME_PATH` set to its program, and does not run in CI. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
+`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield, and with six of the magic items worn. What the magic items change stands below the proficiencies. It needs Chrome or Chromium, or `CHROME_PATH` set to its program, and does not run in CI. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
 
 The npm packages do not contain the print view of the app. The check follows the rules in the section "Print" of the README of `@lorewyrm/plugin-api`, with its own fonts, margins, and spacing. It shows whether the blocks have the right sizes, not how the app draws them. Print a character in the app to see that.
 
@@ -517,6 +522,28 @@ A text, or an object without a key set to `true`, gives no lock.
 
 The build derives `display` and the fields of the [relationships](#relationships) of the SRD pack from the entries in `srd/entries/`, so they do not hold them. A content pack writes them into its entries, derived from the other fields.
 
+### Magic items
+
+A magic item changes values only while it works: it is equipped and, with `attunement: true` in its `data`, also attuned. Its effects are data of the item. The plugin does not know any magic item by its id, so an item of a content pack works the same way.
+
+| Effect | How the item gives it |
+|---|---|
+| An ability score of at least a number, such as "your Strength is 19" | A grant of the value of the ability, such as `str`, with `mode: "min"`. It does not lower a higher score |
+| A higher ability score with a limit | `ability-increase` in `data.valueRules` |
+| A bonus to Armor Class, saving throws, skills, spells, or the Proficiency Bonus | `bonus` in `data.valueRules`. Of the variants of one item, which have the same `base`, only the highest counts, because a character cannot attune to two copies of an item |
+| Advantage that always applies | `advantage` in `data.valueRules` |
+| A sense, a speed, a resistance, or an immunity | A grant of the value, as in [Senses, defenses, and proficiencies](#senses-defenses-and-proficiencies) |
+| Armor Class only without armor or shield, or a formula for it | `data.armorRules`. Of all formulas that are allowed, the best counts |
+| Armor or a shield that everyone is trained with | `data.trained: true` |
+
+An effect that needs an activation, a charge, or a certain situation stays text, and so does one whose kind the game master chooses.
+
+An item that is equipped but not attuned keeps what it has from `baseWeapon` or `baseArmor`, so it is still a weapon or armor. The plugin leaves out everything else.
+
+A character can attune to three items. A grant of the resource `attunement` with a higher `max` on an entry that is not an item raises this number, such as Use Magic Device of the Thief. An attuned item takes a place even when it is not equipped. Two copies of an item count once. When more items are attuned than there are places, the first ones in the inventory work. A number that the player set by hand for `attunement.max` counts instead.
+
+The sheet names the source of each change in the section "Magic Item Effects", from `texts.itemEffects`. A value that the player set by hand is not in it. The section "Inactive Item Effects" in the tab "Inventory", from `texts.inactiveItems`, names each equipped item whose calculated effects do not count, with the reason.
+
 ### The facts in the text of an item
 
 The page of an item shows the facts at the head of its `description`, and the popover the first four of them with the summary. The app does not read `entryViews` for the popover. So the build puts a paragraph of facts before the description of every item in the SRD pack, one `**Label:** value` per line. The entries in `srd/entries/` and the book do not have it.
@@ -562,6 +589,20 @@ A variant holds all its data itself and names its base only for what the charact
 The rolls of a magic weapon have the bonus, and `data.weapon` in them is the id of the base. So proficiency and Martial Arts count as for the base, and so does a weapon mastery that was chosen for the base.
 
 Magic ammunition counts while it is equipped: the plugin adds the highest `bonus` to attack and damage of every equipped weapon whose `ammunition` is its base, on top of the bonus of the weapon, and marks the ammunition at the attack. The plugin does not count the pieces. An item of a content pack with these fields works the same way.
+
+The other magic items in `srd/entries/` hold their effects as described in [Magic items](#magic-items). What the build needs to complete them is in `data.magic`, which is not in the pack. `tools/compendium/magic-kinds.ts` reads it:
+
+| Field of `data.magic` | Meaning |
+|---|---|
+| `bonus` | The bonus to attack and damage of a weapon, or to the Armor Class of armor and shields |
+| `extraDamage` | Damage that every hit adds, as a list of `dice` and `damageType`. Without `damageType` it is that of the weapon |
+| `damageType`, `properties`, `range` | What differs from the base: another damage type, properties on top, another range |
+| `without` | Fields of the base that the item does not have, such as `stealthDisadvantage`. Without `ammunition`, magic ammunition adds nothing |
+| `proficientWith` | Ids of other weapons. Proficiency with one of them is enough |
+| `base` | The id of the base, when the `subtype` does not name it |
+| `kinds` | The kinds of an item, such as those of the Belt of Giant Strength, each with `slug`, `label`, `rarity`, `summary`, its own `grants` or `valueRules`, and optionally `name` |
+
+An item with one possible base stays one entry and gets the data of the base. For an item with several, such as "Weapon (Glaive, Greatsword, Longsword, or Scimitar)", the build writes a variant for each base, such as `dnd-2024:magic-item:vorpal-sword-longsword`, and for an item with `kinds` one for each kind, such as `dnd-2024:magic-item:belt-of-giant-strength-hill`. These variants are `unlisted`, name the collective entry in `base`, and carry its effects. The collective entry of an item with `kinds` has no effect, because it does not say which kind it is.
 
 ### Languages
 

@@ -77,7 +77,7 @@ choose "Druid Subclass" "Circle of the Land"
 choose "Feat" "Ability Score Improvement"
 assign "Ability Scores" int=1 con=1
 choose "druid-wild-shape#known-forms" "Badger" "Cat" "Deer" "Frog"
-choose "druid-wild-shape#known-forms-4" "Crab" "Eagle"
+choose "druid-wild-shape#known-forms-4" "Crab" "Rat"
 choose "Elemental Fury" "Potent Spellcasting"
 choose "Land" "Temperate Land"
 goto skills
@@ -134,7 +134,7 @@ offers "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 goto spells
 offers "warlock-agonizing-blast#cantrip" "Eldritch Blast"
-withholds "warlock-agonizing-blast#cantrip" "Mage Hand"
+locked "warlock-agonizing-blast#cantrip" "Mage Hand" "This cantrip deals no damage."
 choose "warlock-agonizing-blast#cantrip" "Eldritch Blast"
 choose "warlock-eldritch-spear#cantrip" "Eldritch Blast"
 goto skills

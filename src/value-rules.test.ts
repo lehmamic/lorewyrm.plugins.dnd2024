@@ -383,10 +383,15 @@ describe('a magic item with a speed equal to the Speed', () => {
     { item: 'cloak-of-arachnida', speeds: [30, 30, undefined] },
     { item: 'gloves-of-swimming-and-climbing', speeds: [30, 30, 30] },
   ])('counts only while it is equipped: $item', ({ item, speeds }) => {
-    const local = `magic-item:${item}`;
+    const entry = id(`magic-item:${item}`);
+    const speedsWith = (equipped: boolean) => {
+      const inventory = { row: { entry, quantity: 1, equipped, states: { attuned: true } } };
+      const { values } = deriveStats({ ...armored({ classId: 'fighter' }), play: { inventory } }, testHost());
+      return ['speed.walk', 'speed.climb', 'speed.swim'].map((key) => values[key]);
+    };
 
-    expect(speedsOf({ classId: 'fighter', owned: [local] })).toEqual([30, undefined, undefined]);
-    expect(speedsOf({ classId: 'fighter', equipped: [local] })).toEqual(speeds);
+    expect(speedsWith(false)).toEqual([30, undefined, undefined]);
+    expect(speedsWith(true)).toEqual(speeds);
   });
 });
 
@@ -436,7 +441,7 @@ describe('a rule that cannot be read', () => {
     { kind: 'bonus', targets: ['str'], amount },
     { kind: 'bonus', targets: 'skill.stealth', amount },
     { kind: 'bonus', targets: [], amount },
-    { kind: 'bonus', targets: ['skill.stealth'], amount: 2 },
+    { kind: 'bonus', targets: ['skill.stealth'], amount: 'two' },
     { kind: 'bonus', targets: ['skill.stealth'], amount: { value: 'wisModifier', min: '1' } },
     { kind: 'bonus', targets: ['skill.stealth'], amount, option: { choice: 'gift' } },
     { kind: 'half-proficiency', option: 'gift' },

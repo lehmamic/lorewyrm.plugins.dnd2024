@@ -29,8 +29,8 @@ import {
 import { isItem } from './inventory';
 import { isWeapon } from './item-kinds';
 import { optionTexts, weaponProperties } from './option-texts';
-import { camelCase, type CharacterSheet, isSaveProficient, skillId } from './stats';
-import { type Ability, abilityKeys, damageTypeText, ruleEntryIds, skills, textsFor } from './tables';
+import { type CharacterSheet, isSaveProficient } from './stats';
+import { type Ability, abilityKeys, camelCase, damageTypeText, ruleEntryIds, skillId, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
 import { hasHalfProficiency } from './value-rules';
 import { attackNotes } from './weapon-notes';
@@ -283,7 +283,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   ];
   for (const ability of abilityKeys) {
     const label = texts.abilities[ability].name;
-    const modifier = values[`${ability}Modifier`]!;
+    const modifier = values[`${ability}Modifier`]! + sheet.checkBonus;
     rolls.push(ownRoll(describer, { id: `check-${ability}`, type: 'check', label, ability, modifier }));
   }
   for (const ability of abilityKeys) {

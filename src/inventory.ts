@@ -18,7 +18,6 @@ type StartingRow = { entry: string; quantity: number; equipped: boolean };
 const itemTypes = ['armor', 'weapon', 'item', 'tool', 'magic-item'];
 const equippableTypes = ['armor', 'weapon', 'magic-item'];
 const equippedRole = 'equipped';
-const inventorySource = 'inventory';
 
 export function isItem({ type }: Pick<Entry, 'type'>): boolean {
   return itemTypes.includes(type);
@@ -28,7 +27,7 @@ export function isInUse({ entry, equipped }: Pick<ActiveEntry, 'entry' | 'equipp
   return equipped || !equippableTypes.includes(entry.type);
 }
 
-function isPlain(role: string | undefined): boolean {
+export function isPlain(role: string | undefined): boolean {
   return role === undefined || role === equippedRole || role === purchasedRole;
 }
 
@@ -139,29 +138,6 @@ function withSlots(inventory: Inventory, { find }: ActiveCharacter): Inventory {
   );
 }
 
-function carriedEntries(active: ActiveCharacter, inventory: Inventory): ActiveEntry[] {
-  const items = Object.values(inventory).filter((item) => 'entry' in item);
-  const isEquipped = (id: string) => items.some((item) => item.entry === id && item.equipped);
-  const isKept = ({ entry, sources }: ActiveEntry) =>
-    !isItem(entry) || items.some((item) => item.entry === entry.id) || sources.some(({ role }) => !isPlain(role));
-  const kept = active.entries.filter(isKept).map((found) => {
-    const equipped = isEquipped(found.entry.id);
-    return { ...found, equipped, grants: isInUse({ entry: found.entry, equipped }) ? found.grants : [] };
-  });
-  const added = [...new Set(items.map((item) => item.entry))]
-    .filter((id) => !kept.some(({ entry }) => entry.id === id))
-    .flatMap((id) => active.find(id) ?? [])
-    .map((entry) => ({
-      entry,
-      sources: [{ from: inventorySource, root: entry.id }],
-      grants: isEquipped(entry.id) ? (entry.grants ?? []) : [],
-      choices: [],
-      equipped: isEquipped(entry.id),
-    }));
-  return [...kept, ...added];
-}
-
-export function carryInventory(active: ActiveCharacter): { entries: ActiveEntry[]; inventory: Inventory } {
-  const inventory = withSlots(active.character.play?.inventory ?? startingInventory(active), active);
-  return { entries: carriedEntries(active, inventory), inventory };
+export function placedInventory(active: ActiveCharacter): Inventory {
+  return withSlots(active.character.play?.inventory ?? startingInventory(active), active);
 }

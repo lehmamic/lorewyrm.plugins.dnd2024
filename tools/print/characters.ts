@@ -11,6 +11,19 @@ import type { PrintedCharacter, SheetTexts } from './sheet-html';
 const printedLevels: readonly (number | undefined)[] = [10, 20];
 const treasures = ofType(packEntries, 'magic-item').slice(0, 8);
 const heavyArmor = ['armor:plate', 'armor:shield'].map((local) => ({ id: `dnd-2024:${local}`, as: 'equipped' }));
+const wornItems = [
+  'ring-of-protection',
+  'gauntlets-of-ogre-power',
+  'stone-of-good-luck-luckstone',
+  'cloak-of-protection',
+  'boots-of-elvenkind',
+  'goggles-of-night',
+].map((slug, index) => ({
+  entry: `dnd-2024:magic-item:${slug}`,
+  quantity: 1,
+  equipped: true,
+  states: { attuned: index < 3 },
+}));
 const data = {
   details: {
     appearance: 'Tall, with a scar on the left hand and a grey coat that smells of rain.',
@@ -40,6 +53,10 @@ function* playedCharacters(): Generator<{ name: string; character: CharacterDraf
           const [className, speciesName] = [plan.classId, plan.speciesId].map((id) => id.split(':')[2]);
           const character = { ...finished, data };
           yield { name: `${className}-${speciesName}-${finished.level}`, character };
+          if (turn === 0 && finished.level === 10) {
+            const inventory = { ...deriveStats(character, testHost()).inventory, ...Object.fromEntries(wornItems.map((item) => [item.entry, item])) };
+            yield { name: `${className}-${speciesName}-with-magic-10`, character: { ...character, play: { inventory } } };
+          }
           if (turn === 1 && finished.level === 10) {
             const entries = [...finished.entries, ...heavyArmor];
             yield { name: `${className}-${speciesName}-in-plate-10`, character: { ...character, entries } };
@@ -56,7 +73,9 @@ function itemsOf({ inventory = {} }: DerivedStats, nameOf: (id: string) => strin
   const items = Object.values(inventory).flatMap((item) =>
     'entry' in item && typeof item.entry === 'string' ? [`${item.quantity} × ${nameOf(item.entry)}`] : [],
   );
-  return [...items, ...treasures.map(({ id }) => `1 × ${nameOf(id)}`)];
+  const isWorn = Object.values(inventory).some((item) => 'entry' in item && item.entry === wornItems[0]!.entry);
+  const more = treasures.slice(isWorn ? wornItems.length : 0);
+  return [...items, ...more.map(({ id }) => `1 × ${nameOf(id)}`)];
 }
 
 export function printedCharacters(locale: string): { characters: PrintedCharacter[]; texts: SheetTexts } {

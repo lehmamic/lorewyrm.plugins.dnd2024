@@ -6,7 +6,8 @@ import { createAutoPlayer } from './auto-player';
 import { fighter, testHost, wizard } from './characters';
 import { classOf, ofType } from './play-every-subclass';
 
-const carriedTypes = ['feat', 'feature', 'spell', 'skill', 'tool', 'proficiency', 'item', 'magic-item', 'weapon'];
+const ownedTypes = ['feat', 'feature', 'spell', 'skill', 'tool', 'proficiency', 'item'];
+const shares = 5;
 
 function hostFor(entries: readonly Entry[]): HostApiV1 {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
@@ -32,16 +33,29 @@ function readMonsters(monsters: readonly Entry[], host: HostApiV1) {
 }
 
 function deriveWithEverything(entries: readonly Entry[], host: HostApiV1) {
-  const carried = entries
-    .filter(({ type }) => carriedTypes.includes(type))
-    .map(({ id, type }) => (type === 'weapon' || type === 'magic-item' ? { id, as: 'equipped' } : { id }));
+  const owned = entries.filter(({ type }) => ownedTypes.includes(type)).map(({ id }) => ({ id }));
+  const weapons = ofType(entries, 'weapon');
+  const magicItems = ofType(entries, 'magic-item');
+  const attunedTo = (index: number, armor: readonly Entry[] = []): CharacterDraft['play'] => {
+    const shared = magicItems.filter((_, at) => at % shares === index % shares);
+    const used = [...armor, ...weapons, ...shared].map(({ id }) => ({
+      entry: id,
+      quantity: 1,
+      equipped: true,
+      states: { attuned: true },
+    }));
+    return { inventory: Object.fromEntries(used.entries()), overrides: { 'attunement.max': used.length } };
+  };
   const characters: CharacterDraft[] = [
-    ...ofType(entries, 'class').map(({ id }) => fighter({ level: 20, entries: [{ id }, ...carried] })),
-    ...ofType(entries, 'armor').map((armor) =>
+    ...ofType(entries, 'class').map(({ id }, index) =>
+      fighter({ level: 20, entries: [{ id }, ...owned], play: attunedTo(index) }),
+    ),
+    ...ofType(entries, 'armor').map((armor, index) =>
       fighter({
         level: 20,
         values: { str: 8, dex: 14, con: 13, int: 8, wis: 10, cha: 12 },
-        entries: [{ id: 'dnd-2024:class:monk' }, ...carried, { id: armor.id, as: 'equipped' }],
+        entries: [{ id: 'dnd-2024:class:monk' }, ...owned],
+        play: attunedTo(index, [armor]),
       }),
     ),
     ...ofType(entries, 'species').map(({ id }) => fighter({ entries: [{ id: 'dnd-2024:class:fighter' }, { id }] })),

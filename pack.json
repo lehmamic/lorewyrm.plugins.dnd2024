@@ -510,6 +510,27 @@
         ]
       },
       {
+        "id": "item-effects",
+        "area": "start",
+        "label": {
+          "en": "Magic Item Effects",
+          "de": "Wirkung magischer Gegenstände"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "item-effects",
+            "widget": "text",
+            "bind": "texts.itemEffects",
+            "label": {
+              "en": "Magic Item Effects",
+              "de": "Wirkung magischer Gegenstände"
+            },
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
         "id": "proficiencies",
         "area": "side",
         "label": {
@@ -828,6 +849,27 @@
             "widget": "number",
             "bind": "values.copper",
             "edit": "play"
+          }
+        ]
+      },
+      {
+        "id": "inactive-items",
+        "tab": "inventory",
+        "label": {
+          "en": "Inactive Item Effects",
+          "de": "Inaktive Wirkungen von Gegenständen"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "inactive-items",
+            "widget": "text",
+            "bind": "texts.inactiveItems",
+            "label": {
+              "en": "Inactive Item Effects",
+              "de": "Inaktive Wirkungen von Gegenständen"
+            },
+            "hideEmpty": true
           }
         ]
       },
@@ -1741,6 +1783,18 @@
                   "bind": "entries:tool",
                   "roles": ["proficiency", "expertise"],
                   "columns": 2
+                },
+                {
+                  "kind": "text",
+                  "height": 67,
+                  "label": {
+                    "en": "Magic Item Effects",
+                    "de": "Wirkung magischer Gegenstände"
+                  },
+                  "fields": [
+                    { "id": "item-effects", "bind": "texts.itemEffects" },
+                    { "id": "inactive-items", "bind": "texts.inactiveItems" }
+                  ]
                 }
               ]
             },
@@ -4742,7 +4796,10 @@
             { "key": "1d8-slashing", "label": { "en": "1d8 Slashing", "de": "1W8 Hiebschaden" } },
             { "key": "1d10-slashing", "label": { "en": "1d10 Slashing", "de": "1W10 Hiebschaden" } },
             { "key": "1d12-slashing", "label": { "en": "1d12 Slashing", "de": "1W12 Hiebschaden" } },
-            { "key": "2d6-slashing", "label": { "en": "2d6 Slashing", "de": "2W6 Hiebschaden" } }
+            { "key": "2d6-slashing", "label": { "en": "2d6 Slashing", "de": "2W6 Hiebschaden" } },
+            { "key": "1d8-radiant", "label": { "en": "1d8 Radiant", "de": "1W8 gleißender Schaden" } },
+            { "key": "1d6-force", "label": { "en": "1d6 Force", "de": "1W6 Energieschaden" } },
+            { "key": "1d8-force", "label": { "en": "1d8 Force", "de": "1W8 Energieschaden" } }
           ]
         },
         {

@@ -5,9 +5,11 @@ import { packEntries } from './pack';
 
 const entryId = /^[a-z0-9-]+(:[a-z0-9-]+){2}$/;
 
+const packHost = createTestHostApi({ entries: packEntries });
+
 export function testHost(options: { extra?: Entry[]; seed?: number; locale?: string } = {}): HostApiV1 {
   const host = createTestHostApi({
-    entries: [...packEntries, ...(options.extra ?? [])],
+    entries: options.extra,
     seed: options.seed,
     locale: options.locale,
   });
@@ -18,7 +20,7 @@ export function testHost(options: { extra?: Entry[]; seed?: number; locale?: str
         if (!entryId.test(id)) {
           throw new Error(`The plugin asked for "${id}", which is no entry id.`);
         }
-        return host.entries.get(id);
+        return host.entries.get(id) ?? packHost.entries.get(id);
       },
     },
   };
