@@ -262,13 +262,13 @@ describe('the choice of Skilled at a Human', () => {
       ],
     ],
     [
-      'Tools: Musical Instruments',
-      ['bagpipes', 'drum', 'dulcimer', 'flute', 'horn', 'lute', 'lyre', 'pan-flute', 'shawm', 'viol'],
+      'Tools: Other',
+      ['disguise-kit', 'forgery-kit', 'herbalism-kit', 'navigators-tools', 'poisoners-kit', 'thieves-tools'],
     ],
     ['Tools: Gaming Sets', ['dice', 'dragonchess', 'playing-cards', 'three-dragon-ante']],
     [
-      'Tools: Other',
-      ['disguise-kit', 'forgery-kit', 'herbalism-kit', 'navigators-tools', 'poisoners-kit', 'thieves-tools'],
+      'Tools: Musical Instruments',
+      ['bagpipes', 'drum', 'dulcimer', 'flute', 'horn', 'lute', 'lyre', 'pan-flute', 'shawm', 'viol'],
     ],
   ];
 
@@ -290,9 +290,9 @@ describe('the choice of Skilled at a Human', () => {
       'Fertigkeiten: Weisheit',
       'Fertigkeiten: Charisma',
       'Werkzeuge: Handwerkszeug',
-      'Werkzeuge: Musikinstrumente',
-      'Werkzeuge: Spiele',
       'Werkzeuge: Andere',
+      'Werkzeuge: Spiele',
+      'Werkzeuge: Musikinstrumente',
     ]);
   });
 
@@ -317,6 +317,18 @@ describe('the choice of Skilled at a Human', () => {
     ['four', ['skill:arcana', 'skill:history', 'tool:lute', 'tool:dice'], ['count-mismatch']],
   ])('takes %s', (_name, picked, codes) => {
     expect(codesOf(humanMonk({ [id(skilled)]: picks(...picked) }), skilled)).toEqual(codes);
+  });
+});
+
+describe('a choice of only tools', () => {
+  it.each([
+    ['class', 'class:monk#tool'],
+    ['background', 'background:soldier#tool'],
+  ])('in the step %s leaves the groups to the list of tools', (step, key) => {
+    const draft = character(['class:monk', 'background:soldier']);
+
+    expect(keysOf(draft, { step })).toContain(key);
+    expect(stateOf(draft, key, { step })?.options).toBeUndefined();
   });
 });
 

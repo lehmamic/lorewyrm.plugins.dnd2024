@@ -33,6 +33,7 @@ import {
 } from './level-up';
 import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
+import { shopOf } from './shop';
 import { choiceStates } from './species-options';
 import { changeWorkflow, levelUpOffers, type OfferScope, stepCharacter, stepOffers } from './step-character';
 import { abilityStates, withInitialSuggestions } from './suggestions';
@@ -138,7 +139,8 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   const kept = request.kept?.choices;
   const marked = withListPicks(withFeats, active, offers, host, { kept, isJoined: !requiredTypes.includes(step) });
   const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, kept);
-  return withInitialSuggestions(withCastingAbility(locked, active, offers, host), active, offers);
+  const offered = withInitialSuggestions(withCastingAbility(locked, active, offers, host), active, offers);
+  return step === 'equipment' ? { ...offered, entries: [], shop: shopOf(active.entries) } : offered;
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {

@@ -5,6 +5,7 @@ import {
   type Inventory,
   type InventoryItem,
   ownedSource,
+  purchasedRole,
   sum,
 } from '@lorewyrm/plugin-api';
 
@@ -28,7 +29,7 @@ export function isInUse({ entry, equipped }: Pick<ActiveEntry, 'entry' | 'equipp
 }
 
 function isPlain(role: string | undefined): boolean {
-  return role === undefined || role === equippedRole;
+  return role === undefined || role === equippedRole || role === purchasedRole;
 }
 
 function isPossession({ entry, sources }: ActiveEntry): boolean {
@@ -51,7 +52,10 @@ function quantityOf({ entry, sources }: ActiveEntry, { entries }: ActiveCharacte
   return sum(
     origins.map((from) => {
       if (from === ownedSource) {
-        return sum(ownedEntries(draft.entries).map(({ id, quantity }) => (id === entry.id ? (quantity ?? 1) : 0)));
+        const pieces = ownedEntries(draft.entries).map(({ id, as, quantity }) =>
+          id === entry.id && isPlain(as) ? (quantity ?? 1) : 0,
+        );
+        return sum(pieces);
       }
       const grants = entries.find((candidate) => candidate.entry.id === from)?.grants ?? [];
       const granted = grants.map((grant) =>
@@ -62,14 +66,25 @@ function quantityOf({ entry, sources }: ActiveEntry, { entries }: ActiveCharacte
   );
 }
 
+function isBought({ sources }: ActiveEntry): boolean {
+  return sources.some(({ role }) => role === purchasedRole);
+}
+
 function startingItems(active: ActiveCharacter): ActiveEntry[] {
-  const isCarried = ({ sources, equipped }: ActiveEntry) =>
-    equipped || sources.some(({ from, role }) => from !== ownedSource && role === undefined);
+  const isCarried = (item: ActiveEntry) =>
+    item.equipped ||
+    isBought(item) ||
+    item.sources.some(({ from, role }) => from !== ownedSource && role === undefined);
   const items = active.entries.filter(isPossession).map((item) => ({ ...item, equipped: isCarried(item) }));
-  const chosen = active.entries.filter(({ entry, equipped }) => equipped && slotOf(entry));
+  const worn = active.entries.filter(({ entry }) => slotOf(entry));
+  const preferred = [worn.filter(({ equipped }) => equipped), worn.filter(isBought)];
   return items.map((item) => {
-    const isReplaced = chosen.some(({ entry }) => slotOf(entry) === slotOf(item.entry) && entry.id !== item.entry.id);
-    return isReplaced && !chosen.some(({ entry }) => entry.id === item.entry.id) ? { ...item, equipped: false } : item;
+    const slot = slotOf(item.entry);
+    const winners = preferred
+      .map((found) => found.filter(({ entry }) => slotOf(entry) === slot))
+      .find((found) => found.length > 0);
+    const isReplaced = slot && winners && !winners.some(({ entry }) => entry.id === item.entry.id);
+    return isReplaced ? { ...item, equipped: false } : item;
   });
 }
 

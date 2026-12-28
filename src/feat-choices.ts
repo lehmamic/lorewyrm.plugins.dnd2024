@@ -11,6 +11,7 @@ import {
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
+import { entryViews } from '../pack.json';
 import skillTable from '../srd/entries/skill.json';
 import toolTable from '../srd/entries/tool.json';
 import type { ActiveCharacter, ActiveEntry } from './character';
@@ -30,7 +31,7 @@ type FeatChoice = { found: ActiveEntry; open: OpenChoice };
 
 const stateLimit = 2000;
 const categoryLine = /^\*[^*\n]+\*$/;
-const toolGroups = ['artisan-tools', 'musical-instrument', 'gaming-set', 'other-tools'] as const;
+const toolGroups = entryViews.tool.groups.map(({ id }) => id as keyof typeof en.tools);
 const toolGroupOrder = abilityKeys.length;
 const listedIds: Record<string, string[]> = {
   skill: skillTable.map(({ id }) => id),
@@ -181,8 +182,8 @@ function declaredFilter({ open: { choice } }: FeatChoice): EntryFilter | undefin
   return choice.type === 'pick' ? choice.from : undefined;
 }
 
-function offeredTypes(feat: FeatChoice, active: ActiveCharacter): string[] {
-  const { types, ids = [] } = declaredFilter(feat) ?? {};
+function offeredTypes(declared: EntryFilter | undefined, active: ActiveCharacter): string[] {
+  const { types, ids = [] } = declared ?? {};
   return types ?? [...new Set(ids.flatMap((id) => active.find(id)?.type ?? []))];
 }
 
@@ -340,8 +341,8 @@ function stateOf(
   host: HostApiV1,
 ): ChoiceState {
   const { key, choice } = offer;
-  const offered = offeredTypes(feat, active);
-  const hasGroups = offered.includes('skill') || offered.includes('tool');
+  const offered = offeredTypes(declaredFilter(feat), active);
+  const hasGroups = offered.includes('skill');
   const grouped = choice.type === 'pick' && hasGroups ? groups(key, choice, active, host) : {};
   const isProficiency = choice.type === 'pick' && choice.grantAs === 'proficiency';
   return {
@@ -387,7 +388,8 @@ export function withProficiencies(
         ? proficiencyElsewhere(active, key)
         : (source: EntryOrigin) => source.role === role && source.from !== key;
     const before = options.states?.[key];
-    const grouped = groups(key, choice, active, host);
+    const hasGroups = offeredTypes(wholeFilter, active).includes('skill');
+    const grouped = hasGroups ? groups(key, choice, active, host) : {};
     const owned = wholeFilter ? ownedEntries(wholeFilter, isElsewhere, isTaken, active, host) : [];
     const state: ChoiceState = {
       ...before,

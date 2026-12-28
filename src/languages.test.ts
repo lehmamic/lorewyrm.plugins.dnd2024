@@ -6,7 +6,9 @@ import {
   countRange,
   type Entry,
   type EntryFilter,
+  entrySections,
   isLimitBroken,
+  type PluginPack,
   type StepIssue,
   type StepOptions,
   type StepRequest,
@@ -14,10 +16,10 @@ import {
 } from '@lorewyrm/plugin-api';
 import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testing';
 
-import { describeOptions } from './describe-options';
 import { deriveStats } from './stats';
 import plugin from './system';
 import { fighter, testHost } from './test/characters';
+import { pack } from './test/pack';
 import { options } from './workflow';
 
 type PickChoice = Extract<Choice, { type: 'pick' }>;
@@ -576,10 +578,24 @@ describe('an optional free choice', () => {
 
 describe('languages of a content pack', () => {
   it('follow their tag', () => {
-    const groupOf = (slug: string) =>
-      describeOptions({ entries: [language(slug)] }, host)[language(slug)]?.group?.label;
+    const found = ['glimmer', 'pebble-talk', 'hum'].map((slug) => host.entries.get<Entry>(language(slug))!);
+    const listed = entrySections(found, {
+      entryOf: (entry) => entry,
+      types: ['language'],
+      views: (pack as PluginPack).entryViews,
+      compareNames: (left, right) => left.id.localeCompare(right.id),
+    });
 
-    expect(['glimmer', 'pebble-talk', 'hum'].map(groupOf)).toEqual(['Rare Languages', 'Standard Languages', undefined]);
+    expect(
+      listed.map((section) => [
+        section.kind === 'group' ? section.group.label.en : section.kind,
+        section.items.map(({ id }) => id),
+      ]),
+    ).toEqual([
+      ['Standard Languages', [language('pebble-talk')]],
+      ['Rare Languages', [language('glimmer')]],
+      ['other', [language('hum')]],
+    ]);
   });
 
   it('count as rare once picked, and cannot be picked without a tag', () => {

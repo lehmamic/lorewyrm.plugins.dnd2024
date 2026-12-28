@@ -202,8 +202,8 @@ surface rogue abilities species
   the output of `goto`, change one choice after a rest, and look at the pictures. In the report write "a subclass of the book", never its name.
 
 ```sh
-$V do book 'pack "/path/to/the/book"' create 'goto class' 'select "…"' 'goto background' 'select "…"' 'goto skills' 'choose "…" "<tool>"' …
-$V do book finish level-up … level-up 'goto features' 'choose "… Subclass" "…"' finish 'change "…" "…"' 'surface book skills features change'
+$V do book 'pack "/path/to/the/book"' create 'goto class' 'select "…"' 'goto background' 'select "…"' 'choose "…" "<tool>"' …
+$V do book finish level-up … level-up 'goto features' 'choose "… Subclass" "…"' finish 'change "…" "…"' 'surface book background features change'
 ```
 
 ## Gotchas
