@@ -21,7 +21,8 @@ A player spends the money of the starting packages on weapons, armor, tools and 
 Preconditions: launched. A level 1 orc fighter takes 155 GP and, as a soldier, 50 GP: 205 GP in all.
 
 - **Buy.** A longsword costs 15 GP, chain mail 75 GP, a shield 10 GP, 40 arrows 2 × 1 GP, 20 sling bullets 4 CP. Plate armor at 1,500 GP
-  is more than the purse holds. A lute is bought for 35 GP and given back.
+  is more than the purse holds. A lute at 35 GP, the amulet of a Holy Symbol at 5 GP and a Spell Scroll of level 1 at 50 GP are bought and
+  given back. The Holy Symbol itself has no price, only its forms do.
 
 ```steps
 create
@@ -52,6 +53,11 @@ buy "Bullet, 20 Sling"
 refuses-buy "Plate Armor"
 buy "Lute"
 give-back "Lute"
+refuses-buy "Holy Symbol"
+buy "Holy Symbol (amulet)"
+give-back "Holy Symbol (amulet)"
+buy "Spell Scroll (Level 1)"
+give-back "Spell Scroll (Level 1)"
 finish
 ```
 
@@ -66,6 +72,7 @@ value values.copper 6
 value values.armorClass 19
 see "Longsword ×1 (equipped)" "Chain Mail ×1 (equipped)" "Arrow ×40" "Bullet ×20"
 gone "Lute"
+gone "Holy Symbol (amulet)"
 surface shop equipment
 shot sheet inventory
 ```
