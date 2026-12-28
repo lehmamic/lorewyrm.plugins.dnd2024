@@ -20,6 +20,16 @@ describe('withDisplayData', () => {
     });
   });
 
+  it.each([
+    { dice: '2d6', key: '2d6-slashing' },
+    { dice: '1d1', key: '1-slashing' },
+  ])('repeats the damage $dice of a weapon as a flag', ({ dice, key }) => {
+    const damage = [{ id: 'damage', type: 'damage' as const, dice, damageType: 'slashing' }];
+    const weapon: Entry = { ...entry({}, 'weapon'), rolls: [{ id: 'attack', type: 'attack', stat: 'str', damage }] };
+
+    expect(withDisplayData(weapon, itemTypes).data?.display).toEqual({ damage: { [key]: true } });
+  });
+
   it('repeats several rarities as flags', () => {
     expect(withDisplayData(entry({ rarity: ['uncommon', 'rare'] }), itemTypes).data?.display).toEqual({
       rarities: { uncommon: true, rare: true },

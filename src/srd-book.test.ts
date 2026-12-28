@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import type { ContentPack } from '@lorewyrm/plugin-api';
+import type { ContentPack, Entry } from '@lorewyrm/plugin-api';
 
 const root = join(import.meta.dirname, '..');
 const srdPack = JSON.parse(readFileSync(join(root, 'dist/compendium/dnd-2024-srd/pack.json'), 'utf8')) as ContentPack;
@@ -183,7 +183,9 @@ describe('the book of the built SRD pack', () => {
     expect(texts.filter(({ markdown }) => markdown.length > 300_000).map(({ path }) => path)).toEqual([]);
   });
 
-  const described = srdPack.entries.filter(({ description }) => description);
+  const described = readdirSync(join(root, 'srd/entries'))
+    .flatMap((file) => JSON.parse(readFileSync(join(root, 'srd/entries', file), 'utf8')) as Entry[])
+    .filter(({ description }) => description);
 
   it('describes every entry', () => {
     const kinds: Record<string, number> = {};
