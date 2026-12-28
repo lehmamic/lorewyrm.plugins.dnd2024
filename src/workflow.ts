@@ -126,7 +126,7 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   );
   const marked = scope.workflow === createWorkflow ? withListPicks(withFeats, active, offers, host) : withFeats;
   const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, request.kept?.choices);
-  return step === 'equipment' ? { ...locked, shop: shopOf(active.entries) } : locked;
+  return step === 'equipment' ? { ...locked, entries: [], shop: shopOf(active.entries) } : locked;
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {

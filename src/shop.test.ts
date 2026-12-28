@@ -81,12 +81,10 @@ describe('the shop of the equipment step', () => {
     expect(shop.currencies.map(({ key, label }) => ({ key, label }))).toEqual(price.currencies);
   });
 
-  it('leaves no equipment for free next to it', () => {
-    const steps = (pack as PluginPack).workflows!.flatMap((workflow) => workflow.steps);
-    const equipment = steps.filter((step) => step.id === 'equipment');
+  it.each(['create', 'change-choices'])('offers no item for free next to it in the workflow %s', (workflow) => {
+    const request: StepRequest = { workflow, step: 'equipment', character: adventurer('c', 'b') };
 
-    expect(equipment).toHaveLength(2);
-    expect(equipment.map((step) => step.entries)).toEqual([undefined, undefined]);
+    expect(options(request, host).entries).toEqual([]);
   });
 
   it('sells ammunition by the bundle, bullets of both kinds', () => {
