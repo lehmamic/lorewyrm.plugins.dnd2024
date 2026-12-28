@@ -249,7 +249,8 @@ describe('the facts of a magic item', () => {
   });
 
   it('have no table for the magic weapon of any kind', () => {
-    const collective = { ...magic('Any Simple or Martial', ...line), id: 'dnd-2024:magic-item:weapon-1-2-or-3' };
+    const rarity = ['uncommon', 'rare', 'very-rare'];
+    const collective = magic('Any Simple or Martial', ...line, { rarity });
 
     expect(described(collective, bases).description!.en).not.toContain('|');
   });

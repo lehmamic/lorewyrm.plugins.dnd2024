@@ -106,6 +106,11 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ['an unknown armor category', entry('armor', { category: 'huge', baseArmorClass: 11 }), '/data/category'],
   ['a range without a long range', entry('weapon', { range: { normal: 20 } }), '/data/range'],
   ['weapon properties that are no list', entry('weapon', { properties: 'light' }), '/data/properties'],
+  ['a magic weapon that names its base by slug', entry('magic-item', { baseWeapon: 'glass', baseCategory: 'simple' }), '/data/baseWeapon'],
+  ['a magic weapon without the category of its base', entry('magic-item', { baseWeapon: 'dnd-2024:weapon:glass' }), '/data'],
+  ['magic armor without an armor class', entry('magic-item', { baseArmor: 'dnd-2024:armor:glass', baseCategory: 'light' }), '/data'],
+  ['a magic shield without its bonus', entry('magic-item', { baseArmor: 'dnd-2024:armor:glass', baseCategory: 'shield' }), '/data'],
+  ['magic ammunition without a bonus', entry('magic-item', { baseAmmunition: 'dnd-2024:item:glass' }), '/data'],
   ['properties of a magic item that are no list', entry('magic-item', { properties: 'light' }), '/data/properties'],
   ['a price that is a text', entry('item', { cost: '1 GP' }), '/data/cost'],
   ['an attunement that is a text', entry('magic-item', { attunement: 'yes' }), '/data/attunement'],
@@ -455,7 +460,7 @@ describe('the schema of the data of entries', () => {
   it('accepts every entry of the SRD pack', () => {
     const { entries } = read<ContentPack>('dist/compendium/dnd-2024-srd/pack.json');
 
-    expect(entries).toHaveLength(srdEntries.length);
+    expect(entries.filter(({ unlisted }) => !unlisted)).toHaveLength(srdEntries.length);
     expect(failuresOf(entries)).toEqual([]);
   });
 

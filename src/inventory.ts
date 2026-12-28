@@ -9,6 +9,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, type ActiveEntry, ownedEntries } from './character';
+import { isArmor, itemCategory } from './item-kinds';
 
 type CompendiumItem = Extract<InventoryItem, { entry: string }>;
 type StartingRow = { entry: string; quantity: number; equipped: boolean };
@@ -35,10 +36,10 @@ function isPossession({ entry, sources }: ActiveEntry): boolean {
 }
 
 function slotOf(entry: Entry): string | undefined {
-  if (entry.type !== 'armor') {
+  if (!isArmor(entry)) {
     return undefined;
   }
-  return (entry.data as { category?: string } | undefined)?.category === 'shield' ? 'shield' : 'armor';
+  return itemCategory(entry) === 'shield' ? 'shield' : 'armor';
 }
 
 function itemId(entryId: string): string {

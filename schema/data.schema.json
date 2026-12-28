@@ -145,6 +145,7 @@
       "type": "string",
       "pattern": "^(?:[a-z0-9-]+:[a-z0-9-]+:)?[a-z0-9-]+$"
     },
+    "EntryId": { "type": "string", "pattern": "^[a-z0-9-]+:[a-z0-9-]+:[a-z0-9-]+$" },
     "EntryRefs": { "type": "array", "items": { "$ref": "#/$defs/EntryRef" }, "uniqueItems": true },
     "Grant": {
       "type": "object",
@@ -1381,8 +1382,56 @@
         "attunementClasses": {
           "description": "The classes that can attune. The SRD pack derives it from attunementBy.",
           "$ref": "#/$defs/EntryRefs"
+        },
+        "base": { "description": "The collective entry that this item is a variant of.", "$ref": "#/$defs/EntryRef" },
+        "baseWeapon": {
+          "description": "The whole id of the weapon that this item is. The item then counts as a weapon, with rolls of its own.",
+          "$ref": "#/$defs/EntryId"
+        },
+        "baseArmor": {
+          "description": "The whole id of the armor or shield that this item is. The item then counts as armor.",
+          "$ref": "#/$defs/EntryId"
+        },
+        "baseAmmunition": {
+          "description": "The whole id of the ammunition that this item is. While it is equipped, bonus counts for the weapons that shoot it.",
+          "$ref": "#/$defs/EntryId"
+        },
+        "baseCategory": {
+          "description": "The category of the weapon or armor, because category is that of the magic item.",
+          "enum": ["simple", "martial", "light", "medium", "heavy", "shield"]
+        },
+        "bonus": {
+          "description": "The bonus to attack rolls and damage rolls. For ammunition the plugin adds it. A weapon has it in its rolls too.",
+          "type": "integer"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["baseWeapon"] },
+          "then": {
+            "$ref": "#/$defs/WeaponData",
+            "properties": { "baseCategory": { "enum": ["simple", "martial"] } },
+            "required": ["baseCategory"]
+          }
+        },
+        {
+          "if": { "required": ["baseArmor"] },
+          "then": {
+            "properties": {
+              "baseCategory": { "enum": ["light", "medium", "heavy", "shield"] },
+              "baseArmorClass": { "$ref": "#/$defs/ArmorData/properties/baseArmorClass" },
+              "armorClassBonus": { "$ref": "#/$defs/ArmorData/properties/armorClassBonus" },
+              "strength": { "$ref": "#/$defs/ArmorData/properties/strength" },
+              "stealthDisadvantage": { "$ref": "#/$defs/ArmorData/properties/stealthDisadvantage" }
+            },
+            "required": ["baseCategory"],
+            "if": { "properties": { "baseCategory": { "const": "shield" } } },
+            "then": { "required": ["armorClassBonus"] },
+            "else": { "required": ["baseArmorClass"] }
+          }
+        },
+        { "if": { "required": ["baseAmmunition"] }, "then": { "required": ["bonus"] } }
+      ]
     },
     "RuleData": {
       "type": "object",

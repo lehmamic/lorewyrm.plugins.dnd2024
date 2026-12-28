@@ -8,6 +8,7 @@ A reader of the compendium sees on an entry what it belongs to, and on the other
 - `relations-subclass` shows the class of a subclass, its always prepared spells and its features.
 - `relations-background` shows the fixed feat, skills and tools of a background.
 - `relations-other` leads from a weapon to its mastery and back.
+- `relations-variants` leads from "Weapon, +1, +2, or +3" and from a base item to the magic variants, and back.
 
 ## How to get to it (user POV)
 
@@ -56,7 +57,25 @@ answer "Waffen ("
 locale en
 ```
 
+- **Magic variants.** 38 weapons with three bonuses are 114 variants, 12 armors are 36. The Dagger has three.
+
+```steps
+relations "Weapon, +1, +2, or +3"
+answer "Variants (114): " "Dagger +1" "Whip +3"
+relations "Armor, +1, +2, or +3"
+answer "Variants (36): " "Plate Armor +1"
+relations "weapon:dagger"
+answer "Magic variants (3): Dagger +1, Dagger +2, Dagger +3"
+relations "Dagger +1"
+answer "Variant of: Weapon, +1, +2, or +3" "Weapon: Dagger"
+relations "Shield +2"
+answer "Variant of: Shield, +1, +2, or +3" "Armor: Shield"
+relations "item:arrow"
+answer "Magic variants (3): Arrow +1, Arrow +2, Arrow +3"
+```
+
 ## Gotchas
 
 - The driver reads `pack.json` and the entries as the plugin API describes it. How the app renders the relationships is not driven.
 - The app lists up to 12 entries of the other side and then links to the filtered list. The driver names all of them.
+- The variants are unlisted: the app leaves them out of the list of all magic items, which is not driven.

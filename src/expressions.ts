@@ -11,6 +11,7 @@ import type {
 import { isMet, type WeaponFilter, type WornCondition } from './armor-rules';
 import type { HindranceKind } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
+import { magicAmmunition, weaponWith } from './magic-ammunition';
 import { buildSheet, camelCase, type CharacterSheet, skillBonus, skillId } from './stats';
 import { type Ability, isAbility, skills, systemId } from './tables';
 import { type AdvantageTarget, advantageSources, hasHalfProficiency } from './value-rules';
@@ -106,7 +107,7 @@ function isProficient(roll: AttackRoll, data: RollData, sheet: CharacterSheet) {
   if (data.weapon === undefined) {
     return false;
   }
-  const weapon = sheet.entries.find(({ entry }) => entry.id === data.weapon)?.entry.data as WeaponData | undefined;
+  const weapon = weaponWith(sheet, data.weapon)?.data as WeaponData | undefined;
   return (
     proficiencyFactor(sheet.entries, data.weapon) > 0 ||
     (weapon?.properties ?? []).some(
@@ -126,15 +127,8 @@ function matchesWeapon(entry: Entry, { category, range, property }: WeaponFilter
   );
 }
 
-function styledWeapon(sheet: CharacterSheet, weaponId: string | undefined): Entry | undefined {
-  if (weaponId === undefined) {
-    return undefined;
-  }
-  return sheet.entries.find(({ entry }) => entry.id === weaponId)?.entry ?? sheet.active.find(weaponId) ?? undefined;
-}
-
 function weaponStyles(sheet: CharacterSheet, data: RollData, weaponId: string | undefined) {
-  const weapon = data.unarmed ? undefined : styledWeapon(sheet, weaponId);
+  const weapon = data.unarmed ? undefined : weaponWith(sheet, weaponId);
   if (!data.unarmed && !weapon) {
     return [];
   }
@@ -232,7 +226,11 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
     const used = attackAbility(stat, data, sheet, data.weapon);
     const unmet = data.requires?.filter((condition) => !isMet(condition, wornState(sheet.worn)));
     return {
-      modifier: abilityModifier(sheet, used) + (isProficient(roll, data, sheet) ? bonusOf : 0) + bonus,
+      modifier:
+        abilityModifier(sheet, used) +
+        (isProficient(roll, data, sheet) ? bonusOf : 0) +
+        bonus +
+        (magicAmmunition(sheet, data.weapon)?.bonus ?? 0),
       ability: isAbility(used) ? used : undefined,
       ...(unmet && unmet.length > 0 ? { unmet } : {}),
     };
@@ -279,6 +277,7 @@ export function damageExpression(roll: DamageRoll, context: RollContext, attackW
   let modifier = base.bonus + (roll.bonus ?? 0);
   if (sheet && roll.stat) {
     modifier += abilityModifier(sheet, attackAbility(roll.stat, data, sheet, weapon));
+    modifier += magicAmmunition(sheet, weapon)?.bonus ?? 0;
   }
   if (sheet && data.addModifier === 'spellcasting' && sheet.spellcastingAbility) {
     modifier += abilityModifier(sheet, sheet.spellcastingAbility);
