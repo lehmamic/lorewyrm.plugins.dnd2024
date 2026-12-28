@@ -56,6 +56,11 @@ function magicItemLabels({ data }: Entry, locale: Locale): string[] {
   return data!.weight ? [...labels, expected.item![locale][0]!] : labels;
 }
 
+const poisonLabels: Record<Locale, string[]> = {
+  en: ['Type', ...expected.item!.en],
+  de: ['Art', ...expected.item!.de],
+};
+
 const find = (id: string) => packEntries.find((entry) => entry.id === `dnd-2024:${id}`)!;
 const cases = Object.keys(expected).flatMap((type) => (['en', 'de'] as const).map((locale) => ({ type, locale })));
 
@@ -64,7 +69,12 @@ describe('the head of the texts of the SRD items', () => {
     const entries = packEntries.filter((entry) => entry.type === type);
     const wrong = entries.filter((entry) => {
       const labels = factsOf(entry, locale).map(([label]) => label);
-      const wanted = type === 'magic-item' ? magicItemLabels(entry, locale) : expected[type]![locale];
+      const wanted =
+        type === 'magic-item'
+          ? magicItemLabels(entry, locale)
+          : entry.data!.poisonType
+            ? poisonLabels[locale]
+            : expected[type]![locale];
       return JSON.stringify(labels) !== JSON.stringify(wanted);
     });
 
@@ -76,6 +86,8 @@ describe('the head of the texts of the SRD items', () => {
     ['weapon:dagger', 'en', ['Simple Melee weapon', '1d4 Piercing', 'Finesse, Light, Thrown (20/60 ft.)', 'Nick', '1 lb.', '2 GP']],
     ['armor:plate', 'de', ['Schwere Rüstung', '18', 'Stä. 15', 'Nachteil', '65 Pfund', '1.500 GM']],
     ['item:arrow', 'en', ['1 lb. per 20', '1 GP per 20']],
+    ['item:wyvern-poison', 'en', ['Injury Poison', '—', '1,200 GP']],
+    ['item:essence-of-ether', 'de', ['Inhalationsgift', '—', '300 GM']],
     ['tool:thieves-tools', 'de', ['Geschicklichkeit', '1 Pfund', '25 GM']],
     [
       'magic-item:dagger-1',

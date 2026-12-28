@@ -5,8 +5,9 @@ import options
 import pdf
 
 SECTION_TYPES = ('spell', 'rule', 'magic-item', 'monster', 'class', 'subclass', 'feature', 'species', 'background',
-                 'feat')
+                 'feat', 'poison', 'trap', 'contagion', 'environmental-effect')
 CATEGORY = re.compile(r' (?:\[[^\]]*\]|\((?:Aktion|Wirkungsbereich|Zustand|Gefahr|Haltung)\))$')
+PRICE = re.compile(r' \((\d[\d.,]*) G[PM]\)$')
 
 
 @dataclass(frozen=True)
@@ -25,7 +26,11 @@ class Book:
 
 
 def name_key(name):
-    return fold(CATEGORY.sub('', name))
+    return fold(PRICE.sub('', CATEGORY.sub('', name)))
+
+
+def srd_kind(entry):
+    return 'poison' if entry['type'] == 'item' and 'poisonType' in entry.get('data', {}) else entry['type']
 
 
 def fold(text):

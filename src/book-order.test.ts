@@ -112,6 +112,9 @@ const captions = {
     armor: 'Armor',
     gear: 'Adventuring Gear',
     ammunition: 'Ammunition',
+    tack: 'Tack, Harness, and Drawn Vehicles',
+    poison: 'Poison',
+    stabling: 'Stabling per day',
     disadvantage: 'Disadvantage',
     varies: 'Varies',
     artisan: "### Artisan’s Tools\n",
@@ -131,6 +134,9 @@ const captions = {
     armor: 'Rüstung',
     gear: 'Abenteurerausrüstung',
     ammunition: 'Geschosse',
+    tack: 'Sattel und Zaumzeug, Geschirr und Fuhrwerke',
+    poison: 'Gift',
+    stabling: 'Stallmiete (pro Tag)',
     disadvantage: 'Nachteil',
     varies: 'Variiert',
     artisan: '### Handwerkszeug\n',
@@ -285,11 +291,10 @@ describe.each(locales)('the order of the SRD in %s', (locale) => {
   });
 
   it('lists the ammunition after the gear, as its table does, with every bundle', () => {
-    const [, ammunition, ...others] = sectionsOf('item', entriesOf('item'), locale);
+    const [, ammunition] = sectionsOf('item', entriesOf('item'), locale);
     const rows = tableAfter(equipment, words.ammunition).body;
     const idOf = (row: Row) => `dnd-2024:item:${ammunitionRows[locale][row[0]!]}`;
 
-    expect(others).toEqual([]);
     expect(ammunition!.label).toBe(words.ammunition);
     expect(ammunition!.items.map(({ id }) => id).sort()).toEqual(unique(rows.map(idOf)).sort());
     expect(ammunition!.items.map((entry) => nameOf(entry, locale))).toEqual(
@@ -305,6 +310,18 @@ describe.each(locales)('the order of the SRD in %s', (locale) => {
         name,
       ).toContain(`${count} ${cost}`);
     }
+  });
+
+  it('lists the tack and the drawn vehicles of their table after it, and then the poisons', () => {
+    const [, , tack, poisons, ...others] = sectionsOf('item', entriesOf('item'), locale);
+    const rows = tableAfter(equipment, words.tack).body.filter(([name]) => name !== words.stabling && !name!.startsWith('*'));
+    const prices = tack!.items.map(({ data }) => priceText(data!.cost, locale));
+
+    expect(others).toEqual([]);
+    expect(tack!.label).toBe(words.tack);
+    expect(prices.sort()).toEqual(rows.map((row) => row[2]!).sort());
+    expect(poisons!.label).toBe(words.poison);
+    expect(poisons!.items.every(({ data }) => data!.poisonType)).toBe(true);
   });
 
   it('lists the tools under the headings of the chapter and the variants of their sets', () => {

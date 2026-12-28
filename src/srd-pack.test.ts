@@ -50,6 +50,7 @@ describe('the SRD pack of the built plugin', () => {
   });
 
   it('names only entries that it holds in every relationship between entries', () => {
+    const onlyInContentPacks = ['hazard.conditions', 'curse.conditions', 'blessing.spells', 'charm.spells'];
     const referring = pluginPack.facets!.filter(({ entryType }) => entryType);
     const missing = referring.flatMap(({ type, key, entryType }) => {
       const known = new Set(
@@ -60,7 +61,7 @@ describe('the SRD pack of the built plugin', () => {
       const named = srdPack.entries
         .filter((entry) => entry.type === type)
         .flatMap(({ data }) => [data?.[key] ?? []].flat());
-      expect(named, `${type}.${key}`).not.toEqual([]);
+      expect(named.length === 0, `${type}.${key}`).toBe(onlyInContentPacks.includes(`${type}.${key}`));
       return named.filter((value) => !known.has(String(value))).map((value) => `${type}.${key} ${String(value)}`);
     });
 

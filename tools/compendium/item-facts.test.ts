@@ -163,6 +163,17 @@ describe('the facts of an item', () => {
     );
   });
 
+  it('of a poison replace the line of the SRD that names its type', () => {
+    const data = { poisonType: 'contact', cost: { amount: 1200, currency: 'gp' } };
+    const description = both('*Contact Poison*\n\nIt *tingles*.', '*Kontaktgift*\n\nEs kribbelt.');
+
+    expect(described(entry('item', 'drip', { data, description })).description).toEqual({
+      en: '**Type:** Contact Poison\n**Weight:** —\n**Price:** 1,200 GP\n\nIt *tingles*.',
+      de: '**Art:** Kontaktgift\n**Gewicht:** —\n**Preis:** 1.200 GM\n\nEs kribbelt.',
+    });
+    expect(() => described(entry('item', 'drip', { data }))).toThrow('dnd-2024:item:drip');
+  });
+
   it('leave the other types as they are', () => {
     const rule = entry('rule', 'glass');
 
