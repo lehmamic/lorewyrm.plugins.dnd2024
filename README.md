@@ -19,12 +19,13 @@ npm run check:engine
 
 | Command | What it does |
 |---|---|
-| `npm run typecheck` | Checks the types of `src/`, `tools/compendium/`, `tools/engine/`, and `tools/release/` |
+| `npm run typecheck` | Checks the types of `src/`, `tools/compendium/`, `tools/engine/`, `tools/print/`, and `tools/release/` |
 | `npm run build` | Writes the SRD pack with its entries and its book to `compendium/`, then checks the manifest, the SRD pack, the tabs and preview sections that the pack names, the theme, and the schema of the golden cases. Writes the package to `dist/` |
 | `npm test` | Builds, runs the cases in `golden.json` against the built package, migrates the characters in `migrations/fixtures/`, and runs the unit tests, which also check the other references in `pack.json`, such as values, resources, rolls, entry ids, and data paths, and the `data` of the SRD entries against `schema/data.schema.json` |
 | `npm run snapshots` | Builds, then writes the characters of the version in `manifest.json` to `migrations/fixtures/` |
 | `npm run check:srd` | Writes the SRD pack, runs the tests of `tools/srd/`, then compares the entries in `srd/entries/` with the name lists and both SRD PDFs, and the book of the pack with both PDFs. It also fails when an entry or an option has no texts, see [The texts of entries and options](#the-texts-of-entries-and-options). The check `trait` compares the species traits with the text of their species, see [Species traits](#species-traits). The check `spell` requires that the casting time, range, components, and duration of each spell are a paragraph each |
 | `npm run check:engine` | Builds, then measures how much memory each step of a workflow needs in the engine of the server. See [The memory limit of the server](#the-memory-limit-of-the-server) |
+| `npm run check:print` | Builds, then lays out the printed sheets of characters of every class on A4 and Letter, in English and German. See [The printed sheet](#the-printed-sheet) |
 
 GitHub Actions runs `npm ci`, `typecheck`, `build`, `test`, `check:srd`, and `check:engine` on every pull request. It also rejects a pull request that changes, renames, or deletes a file in `migrations/fixtures/` that is already on the base branch.
 
@@ -262,7 +263,7 @@ The same holds for a spell that arrives at a later level than the choice that ho
 
 ### Species traits
 
-Each trait of an SRD species is an entry of the type `feature` in `srd/entries/feature.json`, with the slug of the species in `data.species`, and with `data.level` when it comes later than level 1. The species grants it with `as: "species-trait"`, at a later level through its `progression`. This role keeps the traits out of the class features of the printed sheet. Choices, values, speeds, actions, and uses stay on the species, and point to their trait with `feature`.
+Each trait of an SRD species is an entry of the type `feature` in `srd/entries/feature.json`, with the slug of the species in `data.species`, and with `data.level` when it comes later than level 1. The species grants it with `as: "species-trait"`, at a later level through its `progression`. On the printed sheet, this role puts a trait under the species traits and keeps it out of the class features. Choices, values, speeds, actions, and uses stay on the species, and point to their trait with `feature`.
 
 The text of a trait stands twice, in the species and in the trait. The check `trait` of `npm run check:srd` requires that the paragraphs of the traits of a species are exactly the paragraphs of its text after the introduction, in both languages, and that each name equals its heading.
 
@@ -295,6 +296,18 @@ The tab "Notes" has the groups General, Organizations, Allies, and Enemies, each
 General is the bind `notes`, the one text that characters already had, so it stands there unchanged. The other groups are bound as `notes.organizations`, `notes.allies`, and `notes.enemies`. These ids are stored with the character and must not change.
 
 Notes change no value and are not printed.
+
+### The printed sheet
+
+`sheet.print` in `pack.json` has two pages, arranged like the character sheet of 2024. The second page holds the spells next to equipment and languages, so a spellcaster needs no third page. The app never prints more pages than the layout has.
+
+Class features, species traits, and feats print their `summary` after the name. A species trait is printed only when it is an entry with the role `species-trait`, see [Species traits](#species-traits), so a species of a content pack without such entries has an empty block. The explanations of the chosen weapon masteries stand below the attacks.
+
+When a list does not fit its block, the app uses empty space of the blocks above and below, then a smaller text, and only then shortens the short texts. So the blocks have the heights that a character of level 10 needs. At level 20, some classes with many features or feats get shortened texts, more often in German. So does a character of level 10 whose armor prints hints below the class features, such as a missing training. A part with a `height` in `pack.json` never gets more than that, so give it the room that its longest text needs.
+
+`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield. It needs Chrome or Chromium, or `CHROME_PATH` set to its program, and does not run in CI. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
+
+The npm packages do not contain the print view of the app. The check follows the rules in the section "Print" of the README of `@lorewyrm/plugin-api`, with its own fonts, margins, and spacing. It shows whether the blocks have the right sizes, not how the app draws them. Print a character in the app to see that.
 
 ### The inventory
 
@@ -489,6 +502,7 @@ If the plugin has to change, merge the fix. After a successful upload, the fix n
 | `srd/exceptions.yaml` | Known differences between the entries, the name lists, and the PDFs, each with a reason |
 | `tools/srd/` | The Python check behind `npm run check:srd` and its tests |
 | `tools/engine/` | The check of the memory limit behind `npm run check:engine` |
+| `tools/print/` | The check of the printed sheet behind `npm run check:print` |
 | `tools/compendium/` | The script that writes the SRD pack, the facts of the items, the assembly and the links of the book, and their tests |
 | `tools/release/` | The scripts of the release and their tests |
 | `compendium/` | The generated SRD pack. It is not in Git |

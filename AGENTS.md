@@ -6,11 +6,12 @@ Rule plugin `dnd-2024` (D&D 2024 with the SRD 5.2.1) for Lorewyrm, built against
 
 | Command | What it proves |
 |---|---|
-| `npm run typecheck` | The types of `src/`, `tools/compendium/`, `tools/engine/`, and `tools/release/` are correct |
+| `npm run typecheck` | The types of `src/`, `tools/compendium/`, `tools/engine/`, `tools/print/`, and `tools/release/` are correct |
 | `npm run build` | The SRD pack is written to `compendium/`, the references of the book lead somewhere, manifest, both packs, and golden cases match their schemas, the tabs and preview sections that the sheet and the workflows name exist, and the theme has enough contrast |
 | `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every other reference in `pack.json` resolves, such as values, resources, rolls, entry ids, and data paths, the SRD entries match `schema/data.schema.json`, the schema describes every `data` field that the plugin reads, and the other unit tests pass |
 | `npm run check:srd` | The entries in `srd/entries/` match the SRD name lists and both PDFs, every entry and fixed option has a description and a summary that agree with its data, and the book of the pack matches both PDFs. It needs `uv` |
 | `npm run check:engine` | Every step of the workflows stays within 16 MB per call in the engine of the server, for characters of every class. It needs the .NET 10 SDK and takes about a minute |
+| `npm run check:print` | The printed sheet has room for characters of every class. It needs Chrome or Chromium. Run it after a change of `sheet.print` or of a `summary` |
 | `npx lorewyrm pack check-options <pack> --plugin .` | The plugin offers every class and option of a content pack |
 
 Run the first five before you open a pull request.

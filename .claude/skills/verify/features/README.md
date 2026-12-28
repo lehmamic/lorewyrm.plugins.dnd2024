@@ -64,4 +64,5 @@ Not mapped, and what covers it instead:
 - Options of a content pack: `npx lorewyrm pack check-options <pack> --plugin .`
 - The explanations of species options and languages: `src/species-options.test.ts` and `src/content-pack.test.ts`.
 - The actions of every class, subclass, species and feat: `src/actions.test.ts` and `src/action-table.test.ts`.
-- Theme, facets, print layout, rests, and `Change choices` for anything but weapon masteries, the choices of [Features and traits](features-tab.md), the spell lists of [The tab Spells](spells-tab.md), and languages.
+- The printed sheet: `npm run check:print` writes it as PDF for every class. Look at the pages in `tools/print/obj/`. The print view of the app itself is not in the npm packages.
+- Theme, facets, rests, and `Change choices` for anything but weapon masteries, the choices of [Features and traits](features-tab.md), the spell lists of [The tab Spells](spells-tab.md), and languages.
