@@ -12,6 +12,7 @@ import type {
 import type { ClassData } from './character';
 import { armorClassText, diceText, itemTexts } from './item-texts';
 import { featCategories, optionTexts, schools } from './option-texts';
+import { requirementText } from './prerequisites';
 import { clamp, plainText } from './plain-text';
 import { type Size, statblockTexts } from './statblock-texts';
 import { type Ability, damageTypeText, isAbility, textsFor } from './tables';
@@ -185,16 +186,35 @@ function describeByAbility(entry: Entry, describer: Describer): OptionDescriptio
   return subtitle ? { subtitle } : {};
 }
 
-function describeFeat(entry: Entry, { host }: Describer): OptionDescription {
+function requirementOf({ prerequisites }: Entry, { host }: Describer): string | undefined {
+  return prerequisites && host.localize(requirementText(prerequisites, (id) => host.entries.get<Entry>(id) ?? undefined));
+}
+
+function describeRequirement(entry: Entry, describer: Describer): OptionDescription {
+  const requirement = requirementOf(entry, describer);
+  return requirement
+    ? { subtitle: clamp(requirement, subtitleLimit), facts: facts([[describer.texts.requirement, requirement]]) }
+    : {};
+}
+
+function describeFeat(entry: Entry, describer: Describer): OptionDescription {
+  const { host } = describer;
+  const requirement = requirementOf(entry, describer);
   const { category } = (entry.data ?? {}) as { category?: string };
   const description = entry.description ? host.localize(entry.description) : '';
   const subtitle = [
     category ? host.localize(featCategories[category]) : '',
+    requirement,
     plainText(description.replace(categoryLine, '')),
   ]
     .filter(Boolean)
     .join(' · ');
-  return subtitle ? { subtitle: clamp(subtitle, subtitleLimit) } : {};
+  return subtitle
+    ? {
+        subtitle: clamp(subtitle, subtitleLimit),
+        ...(requirement ? { facts: facts([[describer.texts.requirement, requirement]]) } : {}),
+      }
+    : {};
 }
 
 function describeLanguage(entry: Entry, { host, texts }: Describer): OptionDescription {
@@ -240,6 +260,7 @@ const describers: Record<string, (entry: Entry, describer: Describer) => OptionD
   skill: describeByAbility,
   tool: describeByAbility,
   feat: describeFeat,
+  feature: describeRequirement,
   language: describeLanguage,
   weapon: describeWeapon,
   armor: describeArmor,

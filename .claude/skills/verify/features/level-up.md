@@ -88,7 +88,7 @@ value resources.hitPoints.max 29
 see "Subclass: Champion" "Improved Critical"
 ```
 
-- **Level 4, a feat.** An epic boon needs level 19. Constitution 15 becomes 16, so all four levels gain one more: 29 + 6 + 2 + 1 + 4.
+- **Level 4, a feat.** An epic boon needs level 19 and is locked with that reason. Constitution 15 becomes 16, so all four levels gain one more: 29 + 6 + 2 + 1 + 4.
 
 ```steps
 level-up
@@ -96,7 +96,9 @@ goto hit-points
 choose "Hit Points" "Average (6)"
 goto features
 choose "Weapon Mastery (Level 4)" "Longsword"
-choose "Feat" "Boon of Fate"
+locked "Feat" "Boon of Fate" "From level 19."
+refuses "Feat" "Boon of Fate"
+send "Feat" "Boon of Fate"
 issue prerequisite-unmet
 choose "Feat" "Ability Score Improvement"
 issue missing "Ability Scores"

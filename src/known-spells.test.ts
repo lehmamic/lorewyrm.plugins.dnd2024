@@ -698,7 +698,10 @@ describe('the locks of finished characters', () => {
           const expected =
             byRule.includes(locked) || isPickedInList(choices, key, locked) ? 'refused' : lockOf(offered, locked);
           count[expected] += 1;
-          if (codesOf(picked, key, request).includes('not-allowed') !== (expected === 'refused')) {
+          const isRefused = codesOf(picked, key, request).some(
+            (code) => code === 'not-allowed' || code === 'prerequisite-unmet',
+          );
+          if (isRefused !== (expected === 'refused')) {
             wrong.push(`${workflow} ${draft.level} ${key} ${locked} is not ${expected}`);
           }
         }

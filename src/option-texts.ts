@@ -67,6 +67,7 @@ const en = {
   spellLevel: (level: number) => `Level ${level}`,
   concentration: 'Concentration',
   ritual: 'Ritual',
+  requirement: 'Prerequisite',
   pick: (count: number, names: string) => `Choose ${count}: ${names}`,
   pickAny: (count: number) => `Choose any ${count}`,
   damage: {
@@ -138,6 +139,7 @@ const de: typeof en = {
   spellLevel: (level) => `${level}. Grad`,
   concentration: 'Konzentration',
   ritual: 'Ritual',
+  requirement: 'Voraussetzung',
   pick: (count, names) => `Wähle ${count}: ${names}`,
   pickAny: (count) => `Wähle ${count} beliebige`,
   damage: {

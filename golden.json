@@ -12441,6 +12441,29 @@
       ],
       "gains": [],
       "states": {
+        "dnd-2024:class:fighter#feat-4": {
+          "limits": [
+            {
+              "options": [
+                "dnd-2024:feat:boon-of-combat-prowess",
+                "dnd-2024:feat:boon-of-dimensional-travel",
+                "dnd-2024:feat:boon-of-fate",
+                "dnd-2024:feat:boon-of-irresistible-offense",
+                "dnd-2024:feat:boon-of-the-night-spirit",
+                "dnd-2024:feat:boon-of-truesight"
+              ],
+              "max": 0,
+              "sparesKept": true,
+              "reason": "From level 19."
+            },
+            {
+              "options": ["dnd-2024:feat:boon-of-spell-recall"],
+              "max": 0,
+              "sparesKept": true,
+              "reason": "From level 19, needs Spellcasting."
+            }
+          ]
+        },
         "dnd-2024:feat:ability-score-improvement#abilities": {
           "description": "You have the feat Ability Score Improvement from Class Fighter. Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can’t increase an ability score above 20. Repeatable. You can take this feat more than once. Assign +2 to one ability, or +1 to two."
         }

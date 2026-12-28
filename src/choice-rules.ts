@@ -1,7 +1,16 @@
-import { type Entry, type LocalizedText, matchesFilter, type Prerequisite, type Roll } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type Entry,
+  type LocalizedText,
+  matchesFilter,
+  meetsPrerequisite,
+  type Prerequisite,
+  type Roll,
+} from '@lorewyrm/plugin-api';
 
 import { candidateIds, type Facts, factsOfCandidate, factsOfEntry } from './candidates';
 import { type ActiveCharacter, entriesById, fromsById, idsWithRole } from './character';
+import { requirementText } from './prerequisites';
 import { castingTimeReason, challengeRatingReason, lockReasons } from './rule-texts';
 import { weaponTags } from './stats';
 
@@ -32,7 +41,8 @@ export type LockRule =
   | 'minRangeFeet'
   | 'castingTime'
   | 'maxSpellLevel'
-  | 'byLevel';
+  | 'byLevel'
+  | 'prerequisites';
 
 export type Lock = { rule: LockRule; ids: string[]; reason: LocalizedText };
 
@@ -67,6 +77,7 @@ type Context = {
   isSourced: boolean;
   isOwn: (from: string) => boolean;
   spellLevelTags: () => readonly string[] | undefined;
+  owned: () => CharacterDraft;
 };
 
 type Check = (id: string, facts: () => Facts | undefined) => LocalizedText | undefined;
@@ -120,7 +131,9 @@ function ratingOf(text: string): number {
   return Number(top) / Number(bottom);
 }
 
-const checks: { [K in LockRule]: (value: NonNullable<ChoiceRule[K]>, context: Context) => Check | undefined } = {
+type ValueRule = Exclude<LockRule, 'prerequisites'>;
+
+const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: Context) => Check | undefined } = {
   requiresRole: (role, { active, type }) => {
     if (isSourceRole(role)) {
       return undefined;
@@ -185,7 +198,32 @@ const checks: { [K in LockRule]: (value: NonNullable<ChoiceRule[K]>, context: Co
   },
 };
 
-const lockRules = Object.keys(checks) as LockRule[];
+const lockRules = Object.keys(checks) as ValueRule[];
+
+// Why: one reason object for equal prerequisites, so that their entries share one limit.
+const requirements = new Map<string, LocalizedText>();
+
+// Why: an entry of a pack states its prerequisites itself, so they need no rule of a choice.
+export function isRestrictable(types: readonly string[]): boolean {
+  return types.includes('feat') || types.includes('feature');
+}
+
+function prerequisiteCheck({ active, type, owned }: Context): Check | undefined {
+  if (type === undefined || !isRestrictable([type])) {
+    return undefined;
+  }
+  let character: CharacterDraft | undefined;
+  return (_, facts) => {
+    const prerequisites = facts()?.prerequisites;
+    if (!prerequisites || meetsPrerequisite(prerequisites, (character ??= owned()))) {
+      return undefined;
+    }
+    const place = JSON.stringify(prerequisites);
+    const reason = requirements.get(place) ?? requirementText(prerequisites, (id) => active.find(id) ?? undefined);
+    requirements.set(place, reason);
+    return reason;
+  };
+}
 
 // Why: the spellbook is where a choice picks from, so what is not in it is no option, and no lock.
 export function isSourceRole(role: ChoiceRule['requiresRole']): boolean {
@@ -216,14 +254,18 @@ export function changeValues(rules: readonly ChoiceRule[]): string {
   return rules.map(({ option, change, changeCount }) => `${option} ${change} ${changeCount}`).join();
 }
 
-function checkOf<K extends LockRule>(key: K, rules: readonly ChoiceRule[], context: Context) {
+function checkOf<K extends ValueRule>(key: K, rules: readonly ChoiceRule[], context: Context) {
   const value = rules.find((rule) => rule[key] !== undefined)?.[key];
   const check = value === undefined ? undefined : checks[key](value as NonNullable<ChoiceRule[K]>, context);
   return check ? [{ rule: key, check }] : [];
 }
 
 export function locksOf(rules: readonly ChoiceRule[], ids: readonly string[], context: Context): Lock[] {
-  const found = lockRules.flatMap((key) => checkOf(key, rules, context));
+  const found: { rule: LockRule; check: Check }[] = lockRules.flatMap((key) => checkOf(key, rules, context));
+  const ofPrerequisites = prerequisiteCheck(context);
+  if (ofPrerequisites) {
+    found.push({ rule: 'prerequisites', check: ofPrerequisites });
+  }
   if (found.length === 0) {
     return [];
   }

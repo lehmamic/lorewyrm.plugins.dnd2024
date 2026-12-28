@@ -1,4 +1,4 @@
-import type { Entry, EntryFilter, Roll } from '@lorewyrm/plugin-api';
+import type { Entry, EntryFilter, Prerequisite, Roll } from '@lorewyrm/plugin-api';
 
 import table from './candidates.json';
 
@@ -10,6 +10,7 @@ export type Facts = {
   weaponAttack?: boolean;
   cr?: number;
   fly?: boolean;
+  prerequisites?: Prerequisite;
 };
 
 type EntryData = {
@@ -24,13 +25,15 @@ type EntryData = {
 const tableOfType: Record<string, string> = table;
 const systemPrefix = 'dnd-2024:';
 
-export function factsOfEntry({ type, tags = [], data, rolls }: Entry): Facts {
+export function factsOfEntry({ type, tags = [], data, rolls, prerequisites }: Entry): Facts {
   const found = (data ?? {}) as EntryData;
   if (type === 'spell') {
     const { castingTime, rangeFeet, weaponAttack } = found;
     return { tags, rolls, castingTime, rangeFeet, weaponAttack };
   }
-  return type === 'monster' ? { tags, rolls, cr: found.cr, fly: !!found.speed?.fly } : { tags, rolls };
+  return type === 'monster'
+    ? { tags, rolls, cr: found.cr, fly: !!found.speed?.fly }
+    : { tags, rolls, prerequisites };
 }
 
 // Why: no regular expression and no copied object, because the engine of the server pays for both for every candidate.

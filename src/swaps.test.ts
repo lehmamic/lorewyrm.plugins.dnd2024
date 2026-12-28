@@ -546,7 +546,7 @@ describe('the swaps of a level-up', () => {
             const keys = Object.keys(chosen);
             const isRefused = keys.some((changed) => isRefusedByLimits(request, changed, host));
             const issues = keys.flatMap((changed) => issuesAt(request, changed, host));
-            if (isRefused !== issues.some((code) => code !== 'prerequisite-unmet')) {
+            if (isRefused !== issues.length > 0) {
               differing.push(`${draft.level} ${JSON.stringify(chosen)} ${issues.join()}`);
             }
             count[isRefused ? 'refused' : 'accepted'] += 1;

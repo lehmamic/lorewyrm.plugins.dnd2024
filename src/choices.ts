@@ -36,6 +36,7 @@ import {
   type ChoiceRule,
   exclusiveRoles,
   fitsRolls,
+  isRestrictable,
   isSourceRole,
   lackedIds,
   type Lock,
@@ -123,6 +124,15 @@ export function asOwned(active: ActiveCharacter): CharacterDraft {
     values: prerequisiteValues(active),
     entries: active.entries.map(({ entry }) => ({ id: entry.id })),
   };
+}
+
+const ownedCharacters = new WeakMap<ActiveCharacter, CharacterDraft>();
+
+// Why: the ability scores are calculated for it, and the engine pays for that at every call.
+function ownedOf(active: ActiveCharacter): CharacterDraft {
+  const owned = ownedCharacters.get(active) ?? asOwned(active);
+  ownedCharacters.set(active, owned);
+  return owned;
 }
 
 function sourcesOfEverySkill(active: ActiveCharacter): string[] {
@@ -572,6 +582,7 @@ function locked(
     isSourced: rules.some(({ fromRole, requiresRole }) => (fromRole ?? requiresRole) !== undefined),
     isOwn,
     spellLevelTags: () => spellLevelTags(active, owner),
+    owned: () => ownedOf(active),
   };
   if (choice.options) {
     const ids = choice.options
@@ -585,7 +596,10 @@ function locked(
     };
   }
   const { exceptIds, ...whole } = filter;
-  const place = JSON.stringify([owner.id, listOf(choice) ?? key, whole, lockValues(rules)]);
+  // Why: without a rule of the choice the locks depend on the candidates only, so equal filters share them.
+  const place = JSON.stringify(
+    locksOptions(rules) ? [owner.id, listOf(choice) ?? key, whole, lockValues(rules)] : [whole],
+  );
   const candidates = candidatesOf(active, rules, whole);
   const ofCandidates = remembered(locksOfActive, active, place, () => locksOf(rules, candidates, context));
   const picked = picksIn(active, key, undefined);
@@ -599,7 +613,9 @@ function locked(
     const unavailable = new Set(some.flatMap(({ ids }) => ids).concat(hidden));
     return candidates.every((id) => unavailable.has(id));
   };
-  const isAllLocked = isLeftNoneBy(ofCandidates);
+  // Why: the table of candidates has no entry of a content pack, so prerequisites alone never block a choice.
+  const ofRules = ofCandidates.filter(({ rule }) => rule !== 'prerequisites');
+  const isAllLocked = ofRules.length > 0 && isLeftNoneBy(ofRules);
   const always = isAllLocked ? ofCandidates.filter(({ rule }) => rulesOfEveryCharacter.includes(rule)) : [];
   return { locks, isAllLocked, isBlockedOnlyInStep: isAllLocked && !(always.length > 0 && isLeftNoneBy(always)) };
 }
@@ -621,7 +637,7 @@ function narrowedFilter(
   const elsewhere = keepsSkills ? held.filter((id) => !id.includes(':skill:')) : held;
   const doubles = refusedDoubles(active, { key, choice }, shared).filter((id) => !elsewhere.includes(id));
   const others = types.includes('language') ? doubles.concat(ruleEntryIds.common) : doubles;
-  const locking = locksOptions(rules) ? lockingOf(active, key, choice, rules) : undefined;
+  const locking = locksOptions(rules) || isRestrictable(types) ? lockingOf(active, key, choice, rules) : undefined;
   const all = others.length > 0 ? elsewhere.concat(others) : elsewhere;
   const taken = locking && locking.lacked.size > 0 ? all.filter((id) => !locking.lacked.has(id)) : all;
   const isWeapon = types.length === 1 && types[0] === 'weapon';
@@ -926,7 +942,8 @@ function pickIssues(
 }
 
 // Why: these rules held before a finished character was stored, so they hold without its kept picks too.
-const rulesOfEveryCharacter: readonly LockRule[] = ['requiresRole', 'requiresRoll', 'minRangeFeet'];
+// Why: prerequisites are checked for every pick and have an issue of their own, so their locks refuse nothing here.
+const rulesOfEveryCharacter: readonly LockRule[] = ['requiresRole', 'requiresRoll', 'minRangeFeet', 'prerequisites'];
 
 export type Kept = NonNullable<StepRequest['kept']>['choices'];
 
@@ -947,7 +964,7 @@ function refusedByRules(
   const spared = new Set(sparedPicks(character, kept, key).filter((id) => !earlier?.lost.has(id)));
   return new Set(
     locks
-      .filter(({ rule }) => isStep || rulesOfEveryCharacter.includes(rule))
+      .filter(({ rule }) => rule !== 'prerequisites' && (isStep || rulesOfEveryCharacter.includes(rule)))
       .flatMap(({ ids }) => ids)
       .filter((id) => !spared.has(id)),
   );
