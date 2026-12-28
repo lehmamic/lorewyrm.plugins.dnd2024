@@ -54,6 +54,7 @@ An H1, a paragraph about what the user gets, then exactly four sections: `Sub-fe
 | [Features and traits](features-tab.md) | rows grouped by class, species and feats, uses, chosen picks, changes after a rest | `feature-groups.ts`, `choice-changes.ts`, `choices.ts`, `list-states.ts`, `resources.ts`, `action-rules.*`, `stats.ts`, `origins.ts`, `system.ts`, section `feats` in `pack.json`, `srd/entries/` features, classes and species |
 | [The tab Spells](spells-tab.md) | values on top, rows by level with slots, marks, own ability, spellbook, spell lists that change at a rest | `spell-groups.ts`, `stats.ts`, `describe.ts`, `choices.ts`, `choice-changes.ts`, `list-states.ts`, `stat-texts.ts`, `entryViews.spell` and the tab `spells` in `pack.json`, `srd/entries/` spells, classes and features |
 | [Prepare a fight](prepare-fight.md) | stat blocks, difficulty, dice of an entry | `read-statblock.ts`, `describe-statblock.ts`, `difficulty.ts`, `challenge-rating.ts`, `tables.ts`, `rolls.ts`, `expressions.ts`, `statblock-texts.ts`, `srd/entries/` monsters |
+| [Relationships in the compendium](compendium-relations.md) | what an entry belongs to and what belongs to it, in both directions, German | `relations` in `entryViews` and `facets` in `pack.json`, `tools/compendium/relation-data.ts`, the fields that they name in `srd/entries/` |
 | [Read the rules as a book](read-book.md) | chapters, text, entries in the text, links, German | `srd/book/`, `srd/entries/`, `tools/compendium/` |
 
 Not mapped, and what covers it instead:
@@ -65,4 +66,4 @@ Not mapped, and what covers it instead:
 - The explanations of species options and languages: `src/species-options.test.ts` and `src/content-pack.test.ts`.
 - The actions of every class, subclass, species and feat: `src/actions.test.ts` and `src/action-table.test.ts`.
 - The printed sheet: `npm run check:print` writes it as PDF for every class. Look at the pages in `tools/print/obj/`. The print view of the app itself is not in the npm packages.
-- Theme, facets, rests, and `Change choices` for anything but weapon masteries, the choices of [Features and traits](features-tab.md), the spell lists of [The tab Spells](spells-tab.md), and languages.
+- Theme, the filters and columns that the app makes of facets, rests, and `Change choices` for anything but weapon masteries, the choices of [Features and traits](features-tab.md), the spell lists of [The tab Spells](spells-tab.md), and languages.

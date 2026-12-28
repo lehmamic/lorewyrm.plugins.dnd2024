@@ -2,6 +2,7 @@ import type { Entry, HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
+import { diceText } from './item-texts';
 import { optionTexts, weaponMasteries, weaponProperties } from './option-texts';
 import { weaponRange } from './ranges';
 import type { CharacterSheet } from './stats';
@@ -38,7 +39,7 @@ export function weaponNotes(entry: Entry, hasMastery: boolean, host: HostApiV1):
   const details: Record<string, string | undefined> = {
     ammunition: distance,
     thrown: distance,
-    versatile: versatileDice,
+    versatile: versatileDice && diceText(versatileDice, host.locale),
   };
   return [
     ...properties.map((property) => {

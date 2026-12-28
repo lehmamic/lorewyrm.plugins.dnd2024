@@ -208,6 +208,10 @@ lacks "Matching Weapons"
 locale de
 text "Dolch"
 answer "**Schaden:** 1W4 Stichschaden" "Wurfwaffe (20/60 Fuß)" "**Gewicht:** 1 Pfund"
+describe "Ritterrüstung"
+answer "RK 18 · Stä. 15 · Nachteil bei Heimlichkeit"
+describe "Blasrohr"
+answer "1 Stich · Geschosse (25/100 Fuß), Laden, Plagen"
 locale en
 ```
 

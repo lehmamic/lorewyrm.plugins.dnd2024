@@ -1,5 +1,6 @@
 import type { Entry } from '@lorewyrm/plugin-api';
 
+import { diceText } from '../../src/item-texts.ts';
 import { optionTexts, weaponMasteries, weaponProperties } from '../../src/option-texts.ts';
 
 export const itemLocales = ['en', 'de'] as const;
@@ -58,8 +59,6 @@ export function damageOf(entry: Entry): { dice: string; type: string } {
   if (!damage?.dice || !damage.damageType) throw new Error(`${entry.id} has no damage.`);
   return { dice: damage.dice === '1d1' ? '1' : damage.dice, type: damage.damageType };
 }
-
-const diceText = (dice: string, locale: ItemLocale) => (locale === 'de' ? dice.replace('d', 'W') : dice);
 
 export function damageText(weapon: Entry, locale: ItemLocale): string {
   const { dice, type } = damageOf(weapon);

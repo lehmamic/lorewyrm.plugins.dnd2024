@@ -77,13 +77,13 @@ The SRD pack is generated, so run `npm run build` before you upload `dist/`. A b
 
 The plugin reads rules from the `data` of compendium entries. The JSON Schema `schema/data.schema.json` describes them for each entry type, together with the roles in `as` and `grantAs`. It validates one entry. Each release attaches it as `data.schema.json` to the GitHub release, and its `$id` is the download address of that file.
 
-`npm test` checks every entry in `srd/entries/` against the schema, and it fails when the plugin reads a field that the schema does not describe. When you change what the code reads from `data`, change the schema too.
+The build and `npm test` check every entry of the SRD pack against the schema, and it fails when the plugin reads a field that the schema does not describe. When you change what the code reads from `data`, change the schema too.
 
 The schema does not check these things:
 
 - Fields that the plugin does not read have any value, so a misspelled field name passes. A property whose description starts with "Not read by the plugin" records a convention and is not checked.
 - The fields that the plugin API requires, and its id patterns. Use the schema of [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) for them.
-- References, such as whether `choice` in `choiceRules`, `linkedChoices`, or `valueRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists.
+- References, such as whether `choice` in `choiceRules`, `linkedChoices`, or `valueRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists. A reference to another entry can also name a missing entry or one of the wrong type.
 - The `data` of characters and of stat blocks that users write.
 
 The plugin also knows some things by name:
@@ -157,7 +157,7 @@ The plugin says on each option of a species what it does, in the language of the
 
 A fixed option (in `options`) without a `description`, a paragraph, or a grant that the plugin knows has no text, and `check-options` reports it. Such an option needs a `description`.
 
-When a species choice offers entries (`from`), the text on each entry is the subtitle from `describeOptions`. Only these entry types can have one: `class`, `subclass`, `background`, `species`, `spell`, `skill`, `tool`, `feat`, `language`, and `weapon`. The `description` of an entry of another type does not count, and `check-options` reports the entry.
+When a species choice offers entries (`from`), the text on each entry is the subtitle from `describeOptions`. Only these entry types can have one: `class`, `subclass`, `background`, `species`, `spell`, `skill`, `tool`, `feat`, `language`, `weapon`, and `armor`. The `description` of an entry of another type does not count, and `check-options` reports the entry.
 
 The plugin derives texts only for choices on the species entry itself, in `choices` or `progression`. Fixed options in the choices of a feature that the species grants get no text, and `check-options` does not report them.
 
@@ -297,6 +297,53 @@ General is the bind `notes`, the one text that characters already had, so it sta
 
 Notes change no value and are not printed.
 
+### Relationships
+
+The compendium shows on an entry what it belongs to, and what belongs to it (API 1.39). `facets` in `pack.json` name the type that a field refers to, and `entryViews` list the relationships of a type. A reference is a slug or a whole id `<system>:<type>:<slug>`.
+
+| Field of `data` | On the entry | On the entry that is named | In the SRD pack |
+|---|---|---|---|
+| `class` of a subclass | Class | Subclasses | maintained |
+| `alwaysPrepared` of a subclass | Always prepared spells | Always prepared by | derived: the spells that the subclass or a feature that it grants gives with `as: always-prepared`, also in options of choices, so Circle of the Land lists the spells of every land |
+| `class` of a feature | Class | Features | maintained |
+| `subclass` of a feature | Subclass | Features | maintained |
+| `species` of a feature | Species | Traits | maintained |
+| `level` of a feature | Level | | maintained |
+| `school`, `level` of a spell | School, Level | | maintained |
+| `classes` of a spell | Classes | Spells | maintained |
+| `category` of a feat | Category | | maintained |
+| `prerequisites` of a feat | Prerequisite | | derived from `prerequisites` of the entry |
+| `feat` of a background | Feat | Backgrounds | derived: the granted feat |
+| `skills`, `tools` of a background | Skill Proficiencies, Tool Proficiency | Backgrounds | derived: the skills and tools granted with `as: proficiency`, not a chosen one |
+| `masteryRule` of a weapon | Mastery | Weapons | derived: `weapon-mastery-<mastery>` |
+| `ammunition` of a weapon | Ammunition | Weapons | maintained |
+| `base` of an item | Kind | Variants | maintained |
+| `attunementClasses` of a magic item | Attunement by | Magic items | derived: the classes in `attunementBy` |
+| `ability` of a skill, a tool, a proficiency | Ability | | maintained |
+| `category` of a rule | Category | | maintained |
+
+Monsters, armor and languages have no relationship: nothing in their data refers to another entry by its id, monsters name gear and skills only as text, and the compendium shows their attributes already. Classes and species only show the other side.
+
+The keys of `prerequisites` are `level-<n>`, `<slug>-feature` for a feature, `<ability>-<min>`, and `<ability>-or-<ability>-<min>`. Other prerequisites have no key.
+
+The build also changes this in the SRD pack. The book keeps the maintained text.
+
+- A feature with `level` gets the tag `level-<n>`, by which the list of features is grouped.
+- The first line in italics of the description of a spell and of a feat is left out, because the relationships say the same.
+- The description of a class and a subclass gets a table of its features by level at the end, with a link to each. The features of the subclasses stand only at the subclass. The table lists feature entries only, so the levels at which a class gives a subclass or a feat are not in it.
+- A background gets `display.abilities`, the abilities of its `assign` choice as flags, which the compendium shows as Ability Scores.
+
+A content pack gets none of this from the build. It writes the fields into its entries itself, and also:
+
+- the tag `level-<n>` on a feature with a level
+- no line in italics with the category at the start of the description of a spell or a feat
+- `display.abilities` on a background
+- the table of the features by level in the description of a class or a subclass, if the reader should see the levels there. The relationship Features names or counts the features without their level
+- labels for keys of `prerequisites` of its own, in `facets` of its manifest
+- in the description of a background, the same labels in bold as the SRD, such as `**Skill Proficiencies:**`, so that the app does not show a line twice
+
+The schema requires `level`, `school` and `classes` of a spell, `class` of a subclass, `category` of a feat, and `skills` of a background. A background also needs `feat`, unless the feat is chosen, and the schema cannot check that. A feature with a level needs a class, a subclass or a species, and a feature of a subclass needs `class`, so that the filter by class finds it. It has no level when it is an option to choose.
+
 ### The printed sheet
 
 `sheet.print` in `pack.json` has two pages, arranged like the character sheet of 2024. The second page holds the spells next to equipment and languages, so a spellcaster needs no third page. The app never prints more pages than the layout has.
@@ -354,7 +401,7 @@ The plugin locks attunement while the character meets none of the keys:
 
 A text, or an object without a key set to `true`, gives no lock.
 
-The build derives `display` of the SRD pack from the entries in `srd/entries/`, so they do not hold it. A content pack writes it into its entries, derived from the other fields.
+The build derives `display` and the fields of the [relationships](#relationships) of the SRD pack from the entries in `srd/entries/`, so they do not hold them. A content pack writes them into its entries, derived from the other fields.
 
 ### The facts in the text of an item
 
@@ -529,7 +576,7 @@ Every entry has a `description` and a `summary` in English and German, and so ha
 
 | Text | Where it comes from |
 |---|---|
-| `description` of an entry with a section in the SRD | The SRD text, word for word. The book takes it from the entry with `{{entry <id>}}` or `{{text <id>}}` |
+| `description` of an entry with a section in the SRD | The SRD text, word for word. The book takes it from the entry with `{{entry <id>}}` or `{{text <id>}}`. The SRD pack leaves out the first line in italics of a spell and a feat, and adds a table to a class and a subclass, see [Relationships](#relationships) |
 | `description` of an entry that the SRD has only as a row of a table or a list, such as weapons, armor, skills, and languages | Written for this plugin. A paragraph without a label says in own words what the table says. A paragraph with a label in bold, such as `**Finesse.**`, quotes the rule of the SRD |
 | `description` of an option | The part of the text of its entry that describes the option, or written for this plugin when the SRD has only one sentence or a table for all options |
 | `summary` | Written for this plugin. It is plain text in one line, with at most 300 characters |

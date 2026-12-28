@@ -38,9 +38,11 @@ function entry(type: string, data?: Entry['data'], rest: object = {}): Entry {
 
 const glassPrice = { amount: 1, currency: 'gp' };
 const classData = { hitDie: 8, savingThrows: ['str', 'dex'] };
+const spellData = { level: 1, school: 'glass', classes: [] as string[] };
+const backgroundData = { feat: 'glass', skills: ['dnd-2024:skill:glass'] };
 const armorRule = (rule: object) => entry('feature', { armorRules: [rule] });
 const rollData = (data: object) =>
-  entry('spell', undefined, {
+  entry('spell', spellData, {
     rolls: [{ id: 'attack', type: 'attack', damage: [{ type: 'damage', dice: '1d6', data }] }],
   });
 
@@ -305,6 +307,17 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/rolls/0/damage/0/data/scaling/dice',
   ],
   ['an unknown modifier of a roll', rollData({ addModifier: 'wisdom' }), '/rolls/0/damage/0/data/addModifier'],
+  ['a spell without data', entry('spell'), ''],
+  ['a spell without its classes', entry('spell', { level: 1, school: 'glass' }), '/data'],
+  ['a class of a spell that is no id', entry('spell', { ...spellData, classes: ['Glass Class'] }), '/data/classes/0'],
+  ['a class of a spell twice', entry('spell', { ...spellData, classes: ['glass', 'glass'] }), '/data/classes'],
+  ['a subclass without its class', entry('subclass', { spellcastingAbility: 'int' }), '/data'],
+  ['a feat without its category', entry('feat', { repeatable: true }), '/data'],
+  ['a background without its skills', entry('background', { feat: 'glass' }), '/data'],
+  ['a feature with a level and no origin', entry('feature', { level: 3 }), '/data'],
+  ['a feature of a subclass without its class', entry('feature', { subclass: 'glass', level: 3 }), '/data'],
+  ['a feature of level 21', entry('feature', { class: 'glass', level: 21 }), '/data/level'],
+  ['an id of another type as reference', entry('item', { base: 'dnd-2024:item' }), '/data/base'],
   [
     'a role that is no text',
     entry('feature', undefined, { grants: [{ type: 'entry', entry: 'dnd-2024:spell:x', as: 1 }] }),
@@ -323,7 +336,15 @@ const invalid: [name: string, entry: Entry, path: string][] = [
 
 const valid: [name: string, entry: Entry][] = [
   ['a scaling of the attacks', rollData({ scaling: { kind: 'cantrip-attacks', levels: [5, 11, 17] } })],
-  ['a spellcasting ability of a subclass', entry('subclass', { spellcastingAbility: 'int' })],
+  ['a spellcasting ability of a subclass', entry('subclass', { class: 'glass', spellcastingAbility: 'int' })],
+  [
+    'what a subclass and its feature belong to',
+    entry('feature', { class: 'dnd-2024:class:glass', subclass: 'glass', level: 3 }),
+  ],
+  ['an option of a subclass without a level', entry('feature', { subclass: 'glass', class: 'glass' })],
+  ['a background whose feat is chosen', entry('background', { skills: ['glass'] })],
+  ['a background with its relationships', entry('background', { ...backgroundData, tools: [] })],
+  ['a spell that no class has', entry('spell', spellData)],
   [
     'a change of a list that a feature allows',
     entry('feature', { listChanges: [{ list: 'glassmage-prepared-spells', change: 'short-rest', changeCount: 1 }] }),
@@ -375,8 +396,11 @@ const valid: [name: string, entry: Entry][] = [
 ];
 
 describe('the schema of the data of entries', () => {
-  it('accepts every entry of the SRD', () => {
-    expect(failuresOf(srdEntries)).toEqual([]);
+  it('accepts every entry of the SRD pack', () => {
+    const { entries } = read<ContentPack>('dist/compendium/dnd-2024-srd/pack.json');
+
+    expect(entries).toHaveLength(srdEntries.length);
+    expect(failuresOf(entries)).toEqual([]);
   });
 
   it('accepts the actions and uses of action-rules.json', () => {

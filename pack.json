@@ -4002,6 +4002,264 @@
   },
   "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints", "roll": "initiative" },
   "entryViews": {
+    "subclass": {
+      "relations": [
+        {
+          "facet": "class",
+          "reverse": {
+            "label": {
+              "en": "Subclasses",
+              "de": "Unterklassen"
+            }
+          }
+        },
+        {
+          "facet": "alwaysPrepared",
+          "reverse": {
+            "label": {
+              "en": "Always prepared by",
+              "de": "Immer vorbereitet durch"
+            }
+          }
+        }
+      ]
+    },
+    "feature": {
+      "groups": [
+        {
+          "id": "level-1",
+          "label": {
+            "en": "Level 1",
+            "de": "Stufe 1"
+          },
+          "tags": [
+            "level-1"
+          ]
+        },
+        {
+          "id": "level-2",
+          "label": {
+            "en": "Level 2",
+            "de": "Stufe 2"
+          },
+          "tags": [
+            "level-2"
+          ]
+        },
+        {
+          "id": "level-3",
+          "label": {
+            "en": "Level 3",
+            "de": "Stufe 3"
+          },
+          "tags": [
+            "level-3"
+          ]
+        },
+        {
+          "id": "level-4",
+          "label": {
+            "en": "Level 4",
+            "de": "Stufe 4"
+          },
+          "tags": [
+            "level-4"
+          ]
+        },
+        {
+          "id": "level-5",
+          "label": {
+            "en": "Level 5",
+            "de": "Stufe 5"
+          },
+          "tags": [
+            "level-5"
+          ]
+        },
+        {
+          "id": "level-6",
+          "label": {
+            "en": "Level 6",
+            "de": "Stufe 6"
+          },
+          "tags": [
+            "level-6"
+          ]
+        },
+        {
+          "id": "level-7",
+          "label": {
+            "en": "Level 7",
+            "de": "Stufe 7"
+          },
+          "tags": [
+            "level-7"
+          ]
+        },
+        {
+          "id": "level-8",
+          "label": {
+            "en": "Level 8",
+            "de": "Stufe 8"
+          },
+          "tags": [
+            "level-8"
+          ]
+        },
+        {
+          "id": "level-9",
+          "label": {
+            "en": "Level 9",
+            "de": "Stufe 9"
+          },
+          "tags": [
+            "level-9"
+          ]
+        },
+        {
+          "id": "level-10",
+          "label": {
+            "en": "Level 10",
+            "de": "Stufe 10"
+          },
+          "tags": [
+            "level-10"
+          ]
+        },
+        {
+          "id": "level-11",
+          "label": {
+            "en": "Level 11",
+            "de": "Stufe 11"
+          },
+          "tags": [
+            "level-11"
+          ]
+        },
+        {
+          "id": "level-12",
+          "label": {
+            "en": "Level 12",
+            "de": "Stufe 12"
+          },
+          "tags": [
+            "level-12"
+          ]
+        },
+        {
+          "id": "level-13",
+          "label": {
+            "en": "Level 13",
+            "de": "Stufe 13"
+          },
+          "tags": [
+            "level-13"
+          ]
+        },
+        {
+          "id": "level-14",
+          "label": {
+            "en": "Level 14",
+            "de": "Stufe 14"
+          },
+          "tags": [
+            "level-14"
+          ]
+        },
+        {
+          "id": "level-15",
+          "label": {
+            "en": "Level 15",
+            "de": "Stufe 15"
+          },
+          "tags": [
+            "level-15"
+          ]
+        },
+        {
+          "id": "level-16",
+          "label": {
+            "en": "Level 16",
+            "de": "Stufe 16"
+          },
+          "tags": [
+            "level-16"
+          ]
+        },
+        {
+          "id": "level-17",
+          "label": {
+            "en": "Level 17",
+            "de": "Stufe 17"
+          },
+          "tags": [
+            "level-17"
+          ]
+        },
+        {
+          "id": "level-18",
+          "label": {
+            "en": "Level 18",
+            "de": "Stufe 18"
+          },
+          "tags": [
+            "level-18"
+          ]
+        },
+        {
+          "id": "level-19",
+          "label": {
+            "en": "Level 19",
+            "de": "Stufe 19"
+          },
+          "tags": [
+            "level-19"
+          ]
+        },
+        {
+          "id": "level-20",
+          "label": {
+            "en": "Level 20",
+            "de": "Stufe 20"
+          },
+          "tags": [
+            "level-20"
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "facet": "class",
+          "reverse": {
+            "label": {
+              "en": "Features",
+              "de": "Merkmale"
+            }
+          }
+        },
+        {
+          "facet": "subclass",
+          "reverse": {
+            "label": {
+              "en": "Features",
+              "de": "Merkmale"
+            }
+          }
+        },
+        {
+          "facet": "species",
+          "reverse": {
+            "label": {
+              "en": "Traits",
+              "de": "Merkmale"
+            }
+          }
+        },
+        {
+          "facet": "level"
+        }
+      ]
+    },
     "spell": {
       "facts": [
         { "id": "level", "label": { "en": "Level", "de": "Grad" }, "path": "level", "listOnly": true },
@@ -4029,6 +4287,23 @@
           "label": { "en": "Material component", "de": "Materialkomponente" },
           "path": "components.material",
           "listOnly": true
+        }
+      ],
+      "relations": [
+        {
+          "facet": "school"
+        },
+        {
+          "facet": "level"
+        },
+        {
+          "facet": "classes",
+          "reverse": {
+            "label": {
+              "en": "Spells",
+              "de": "Zauber"
+            }
+          }
         }
       ]
     },
@@ -4231,6 +4506,26 @@
       "groups": [
         { "id": "simple", "label": { "en": "Simple weapon", "de": "Einfache Waffe" }, "tags": ["simple"] },
         { "id": "martial", "label": { "en": "Martial weapon", "de": "Kriegswaffe" }, "tags": ["martial"] }
+      ],
+      "relations": [
+        {
+          "facet": "masteryRule",
+          "reverse": {
+            "label": {
+              "en": "Weapons",
+              "de": "Waffen"
+            }
+          }
+        },
+        {
+          "facet": "ammunition",
+          "reverse": {
+            "label": {
+              "en": "Weapons",
+              "de": "Waffen"
+            }
+          }
+        }
       ]
     },
     "item": {
@@ -4253,6 +4548,17 @@
       "groups": [
         { "id": "ammunition", "label": { "en": "Ammunition", "de": "Munition" }, "tags": ["ammunition"] },
         { "id": "gear", "label": { "en": "Adventuring gear", "de": "Abenteuerausrüstung" }, "tags": ["gear"] }
+      ],
+      "relations": [
+        {
+          "facet": "base",
+          "reverse": {
+            "label": {
+              "en": "Variants",
+              "de": "Varianten"
+            }
+          }
+        }
       ]
     },
     "tool": {
@@ -4285,6 +4591,11 @@
         },
         { "id": "gaming-set", "label": { "en": "Gaming set", "de": "Spielset" }, "tags": ["gaming-set"] },
         { "id": "other-tools", "label": { "en": "Other tool", "de": "Anderes Werkzeug" }, "tags": ["other-tools"] }
+      ],
+      "relations": [
+        {
+          "facet": "ability"
+        }
       ]
     },
     "magic-item": {
@@ -4371,6 +4682,142 @@
           "id": "wondrous-item",
           "label": { "en": "Wondrous item", "de": "Wundersamer Gegenstand" },
           "tags": ["wondrous-item"]
+        }
+      ],
+      "relations": [
+        {
+          "facet": "attunementClasses",
+          "reverse": {
+            "label": {
+              "en": "Magic items",
+              "de": "Magische Gegenstände"
+            }
+          }
+        }
+      ]
+    },
+    "feat": {
+      "relations": [
+        {
+          "facet": "category"
+        },
+        {
+          "facet": "prerequisites"
+        }
+      ]
+    },
+    "background": {
+      "facts": [
+        {
+          "id": "abilityScores",
+          "label": {
+            "en": "Ability Scores",
+            "de": "Attributswerte"
+          },
+          "path": "display.abilities",
+          "format": "flags",
+          "flags": [
+            {
+              "key": "str",
+              "label": {
+                "en": "Strength",
+                "de": "Stärke"
+              }
+            },
+            {
+              "key": "dex",
+              "label": {
+                "en": "Dexterity",
+                "de": "Geschicklichkeit"
+              }
+            },
+            {
+              "key": "con",
+              "label": {
+                "en": "Constitution",
+                "de": "Konstitution"
+              }
+            },
+            {
+              "key": "int",
+              "label": {
+                "en": "Intelligence",
+                "de": "Intelligenz"
+              }
+            },
+            {
+              "key": "wis",
+              "label": {
+                "en": "Wisdom",
+                "de": "Weisheit"
+              }
+            },
+            {
+              "key": "cha",
+              "label": {
+                "en": "Charisma",
+                "de": "Charisma"
+              }
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "facet": "feat",
+          "reverse": {
+            "label": {
+              "en": "Backgrounds",
+              "de": "Hintergründe"
+            }
+          }
+        },
+        {
+          "facet": "skills",
+          "label": {
+            "en": "Skill Proficiencies",
+            "de": "Fertigkeiten, in denen du geübt bist"
+          },
+          "reverse": {
+            "label": {
+              "en": "Backgrounds",
+              "de": "Hintergründe"
+            }
+          }
+        },
+        {
+          "facet": "tools",
+          "label": {
+            "en": "Tool Proficiency",
+            "de": "Übung im Umgang mit Werkzeug"
+          },
+          "reverse": {
+            "label": {
+              "en": "Backgrounds",
+              "de": "Hintergründe"
+            }
+          }
+        }
+      ]
+    },
+    "skill": {
+      "relations": [
+        {
+          "facet": "ability"
+        }
+      ]
+    },
+    "proficiency": {
+      "relations": [
+        {
+          "facet": "ability"
+        }
+      ]
+    },
+    "rule": {
+      "relations": [
+        {
+          "facet": "category"
         }
       ]
     }
@@ -5145,6 +5592,101 @@
   },
   "facets": [
     {
+      "type": "subclass",
+      "key": "class",
+      "label": {
+        "en": "Class",
+        "de": "Klasse"
+      },
+      "entryType": "class"
+    },
+    {
+      "type": "subclass",
+      "key": "alwaysPrepared",
+      "label": {
+        "en": "Always prepared spells",
+        "de": "Immer vorbereitete Zauber"
+      },
+      "entryType": "spell"
+    },
+    {
+      "type": "feature",
+      "key": "class",
+      "label": {
+        "en": "Class",
+        "de": "Klasse"
+      },
+      "entryType": "class"
+    },
+    {
+      "type": "feature",
+      "key": "subclass",
+      "label": {
+        "en": "Subclass",
+        "de": "Unterklasse"
+      },
+      "entryType": "subclass"
+    },
+    {
+      "type": "feature",
+      "key": "species",
+      "label": {
+        "en": "Species",
+        "de": "Spezies"
+      },
+      "entryType": "species"
+    },
+    {
+      "type": "feature",
+      "key": "level",
+      "label": {
+        "en": "Level",
+        "de": "Stufe"
+      }
+    },
+    {
+      "type": "spell",
+      "key": "school",
+      "label": {
+        "en": "School",
+        "de": "Schule"
+      },
+      "values": {
+        "abjuration": {
+          "en": "Abjuration",
+          "de": "Bannzauber"
+        },
+        "conjuration": {
+          "en": "Conjuration",
+          "de": "Beschwörung"
+        },
+        "divination": {
+          "en": "Divination",
+          "de": "Erkenntniszauber"
+        },
+        "enchantment": {
+          "en": "Enchantment",
+          "de": "Verzauberung"
+        },
+        "evocation": {
+          "en": "Evocation",
+          "de": "Hervorrufung"
+        },
+        "illusion": {
+          "en": "Illusion",
+          "de": "Illusion"
+        },
+        "necromancy": {
+          "en": "Necromancy",
+          "de": "Nekromantie"
+        },
+        "transmutation": {
+          "en": "Transmutation",
+          "de": "Verwandlung"
+        }
+      }
+    },
+    {
       "type": "spell",
       "key": "level",
       "label": {
@@ -5196,43 +5738,261 @@
     },
     {
       "type": "spell",
-      "key": "school",
+      "key": "classes",
       "label": {
-        "en": "School",
-        "de": "Schule"
+        "en": "Classes",
+        "de": "Klassen"
+      },
+      "entryType": "class"
+    },
+    {
+      "type": "feat",
+      "key": "category",
+      "label": {
+        "en": "Category",
+        "de": "Kategorie"
       },
       "values": {
-        "abjuration": {
-          "en": "Abjuration",
-          "de": "Bannzauber"
+        "origin": {
+          "en": "Origin",
+          "de": "Herkunft"
         },
-        "conjuration": {
-          "en": "Conjuration",
-          "de": "Beschwörung"
+        "general": {
+          "en": "General",
+          "de": "Allgemein"
         },
-        "divination": {
-          "en": "Divination",
-          "de": "Erkenntniszauber"
+        "fighting-style": {
+          "en": "Fighting Style",
+          "de": "Kampfstil"
         },
-        "enchantment": {
-          "en": "Enchantment",
-          "de": "Verzauberung"
+        "epic-boon": {
+          "en": "Epic Boon",
+          "de": "Epische Gabe"
+        }
+      }
+    },
+    {
+      "type": "feat",
+      "key": "prerequisites",
+      "label": {
+        "en": "Prerequisite",
+        "de": "Voraussetzung"
+      },
+      "values": {
+        "level-4": {
+          "en": "Level 4+",
+          "de": "Min. 4. Stufe"
         },
-        "evocation": {
-          "en": "Evocation",
-          "de": "Hervorrufung"
+        "level-19": {
+          "en": "Level 19+",
+          "de": "Min. 19. Stufe"
         },
-        "illusion": {
-          "en": "Illusion",
-          "de": "Illusion"
+        "fighting-style-feature": {
+          "en": "Fighting Style Feature",
+          "de": "Kampfstil-Merkmal"
         },
-        "necromancy": {
-          "en": "Necromancy",
-          "de": "Nekromantie"
+        "spellcasting-feature": {
+          "en": "Spellcasting Feature",
+          "de": "Merkmal Zauberwirken"
         },
-        "transmutation": {
-          "en": "Transmutation",
-          "de": "Verwandlung"
+        "str-or-dex-13": {
+          "en": "Strength or Dexterity 13+",
+          "de": "Min. Stärke oder Geschicklichkeit 13"
+        }
+      }
+    },
+    {
+      "type": "background",
+      "key": "feat",
+      "label": {
+        "en": "Feat",
+        "de": "Talent"
+      },
+      "entryType": "feat"
+    },
+    {
+      "type": "background",
+      "key": "skills",
+      "label": {
+        "en": "Skills",
+        "de": "Fertigkeiten"
+      },
+      "entryType": "skill"
+    },
+    {
+      "type": "background",
+      "key": "tools",
+      "label": {
+        "en": "Tools",
+        "de": "Werkzeug"
+      },
+      "entryType": "tool"
+    },
+    {
+      "type": "weapon",
+      "key": "masteryRule",
+      "label": {
+        "en": "Mastery",
+        "de": "Beherrschung"
+      },
+      "entryType": "rule"
+    },
+    {
+      "type": "weapon",
+      "key": "ammunition",
+      "label": {
+        "en": "Ammunition",
+        "de": "Munition"
+      },
+      "entryType": "item"
+    },
+    {
+      "type": "item",
+      "key": "base",
+      "label": {
+        "en": "Kind",
+        "de": "Art"
+      },
+      "entryType": "item"
+    },
+    {
+      "type": "magic-item",
+      "key": "attunementClasses",
+      "label": {
+        "en": "Attunement by",
+        "de": "Einstimmung durch"
+      },
+      "entryType": "class"
+    },
+    {
+      "type": "skill",
+      "key": "ability",
+      "label": {
+        "en": "Ability",
+        "de": "Attribut"
+      },
+      "values": {
+        "str": {
+          "en": "Strength",
+          "de": "Stärke"
+        },
+        "dex": {
+          "en": "Dexterity",
+          "de": "Geschicklichkeit"
+        },
+        "con": {
+          "en": "Constitution",
+          "de": "Konstitution"
+        },
+        "int": {
+          "en": "Intelligence",
+          "de": "Intelligenz"
+        },
+        "wis": {
+          "en": "Wisdom",
+          "de": "Weisheit"
+        },
+        "cha": {
+          "en": "Charisma",
+          "de": "Charisma"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "key": "ability",
+      "label": {
+        "en": "Ability",
+        "de": "Attribut"
+      },
+      "values": {
+        "str": {
+          "en": "Strength",
+          "de": "Stärke"
+        },
+        "dex": {
+          "en": "Dexterity",
+          "de": "Geschicklichkeit"
+        },
+        "con": {
+          "en": "Constitution",
+          "de": "Konstitution"
+        },
+        "int": {
+          "en": "Intelligence",
+          "de": "Intelligenz"
+        },
+        "wis": {
+          "en": "Wisdom",
+          "de": "Weisheit"
+        },
+        "cha": {
+          "en": "Charisma",
+          "de": "Charisma"
+        }
+      }
+    },
+    {
+      "type": "proficiency",
+      "key": "ability",
+      "label": {
+        "en": "Ability",
+        "de": "Attribut"
+      },
+      "values": {
+        "str": {
+          "en": "Strength",
+          "de": "Stärke"
+        },
+        "dex": {
+          "en": "Dexterity",
+          "de": "Geschicklichkeit"
+        },
+        "con": {
+          "en": "Constitution",
+          "de": "Konstitution"
+        },
+        "int": {
+          "en": "Intelligence",
+          "de": "Intelligenz"
+        },
+        "wis": {
+          "en": "Wisdom",
+          "de": "Weisheit"
+        },
+        "cha": {
+          "en": "Charisma",
+          "de": "Charisma"
+        }
+      }
+    },
+    {
+      "type": "rule",
+      "key": "category",
+      "label": {
+        "en": "Category",
+        "de": "Kategorie"
+      },
+      "values": {
+        "action": {
+          "en": "Action",
+          "de": "Aktion"
+        },
+        "condition": {
+          "en": "Condition",
+          "de": "Zustand"
+        },
+        "hazard": {
+          "en": "Hazard",
+          "de": "Gefahr"
+        },
+        "area-of-effect": {
+          "en": "Area of Effect",
+          "de": "Wirkungsbereich"
+        },
+        "attitude": {
+          "en": "Attitude",
+          "de": "Haltung"
         }
       }
     },

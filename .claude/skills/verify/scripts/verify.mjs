@@ -94,6 +94,7 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
                                         when its character differs from the one of the script host
   describe "<entry>"                    What a player reads on the card before choosing
   browse <type> [key=value]…            Entries of a type, filtered by their data
+  relations "<entry>"                   The relationships that the compendium shows on an entry, both sides
   roll "<entry>" [seed=1]               Rolls the dice of an entry
   text "<entry>"                        The description of an entry, for answer
   statblock "<monster>"                 Reads and describes a monster
@@ -1269,7 +1270,7 @@ function createDriver(plugin, folder, state, unpictured) {
       }
       const { level } = state.character;
       if (state.workflow === 'create' && !state.kept) {
-        visit('details', 'goto details', `type "Character name" "${characterName}"`);
+        visit('app.name', 'goto app.name', `type "What is your character called?" "${characterName}"`);
       }
       endRun('finish');
       state.workflow = undefined;
@@ -1473,6 +1474,35 @@ function createDriver(plugin, folder, state, unpictured) {
       const filter = Object.entries(pairsOf(pairs));
       const found = known().filter((entry) => entry.type === type && filter.every(([key, value]) => entry.data?.[key] === value));
       return `${found.length} found: ${found.map((entry) => text(entry.name)).join(', ')}`;
+    },
+    relations: ([name]) => {
+      const entry = entryNamed(name);
+      const facetOf = (type, key) => pack.facets.find((facet) => facet.type === type && facet.key === key);
+      const relationsOf = (type) =>
+        (pack.entryViews[type]?.relations ?? []).map((relation) => ({ type, ...facetOf(type, relation.facet), ...relation }));
+      const valuesOf = (other, key) => [other.data?.[key] ?? []].flat();
+      const isNamed = (value, target, type) =>
+        target.type === type && (value === target.id || target.id === `${target.id.split(':')[0]}:${type}:${value}`);
+      const nameOfValue = (value, { entryType, values }) => {
+        if (!entryType) return text(values?.[value]) || value;
+        const target = known().find((other) => isNamed(value, other, entryType));
+        return target ? text(target.name) : fail(`${entry.id} names ${value}, which is no ${entryType}.`);
+      };
+      const lines = relationsOf(entry.type).flatMap((relation) => {
+        const names = valuesOf(entry, relation.facet).map((value) => nameOfValue(value, relation));
+        return names.length > 0 ? [`${text(relation.label)}: ${names.join(', ')}`] : [];
+      });
+      const reverse = Object.keys(pack.entryViews)
+        .flatMap(relationsOf)
+        .filter((relation) => relation.reverse && relation.entryType === entry.type)
+        .flatMap((relation) => {
+          const names = known()
+            .filter((other) => other.type === relation.type)
+            .filter((other) => valuesOf(other, relation.facet).some((value) => isNamed(value, entry, entry.type)))
+            .map((other) => text(other.name));
+          return names.length > 0 ? [`${text(relation.reverse.label)} (${names.length}): ${names.join(', ')}`] : [];
+        });
+      return [...lines, ...reverse].join('\n') || 'none';
     },
     roll: ([name, seed = 'seed=1']) => {
       const entry = entryNamed(name);

@@ -42,6 +42,16 @@ describe('withDisplayData', () => {
     });
   });
 
+  it('repeats the abilities that a background can raise as flags', () => {
+    const choices: Entry['choices'] = [
+      { id: 'raise', type: 'assign', label: { en: 'Raise' }, targets: ['str', 'wis'], patterns: [[2, 1]], mode: 'add' },
+    ];
+
+    expect(withDisplayData({ ...entry(undefined, 'background'), choices }, itemTypes).data).toEqual({
+      display: { abilities: { str: true, wis: true } },
+    });
+  });
+
   it.each([
     ['one rarity', { rarity: 'rare' }],
     ['one rarity in a list', { rarity: ['rare'] }],

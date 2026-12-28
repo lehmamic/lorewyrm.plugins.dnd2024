@@ -1,5 +1,6 @@
 import type { Entry } from '@lorewyrm/plugin-api';
 
+import { armorClassText, itemTexts } from '../../src/item-texts.ts';
 import { textsFor } from '../../src/tables.ts';
 import { baseItemsOf, weaponTable } from './base-items.ts';
 import {
@@ -54,8 +55,6 @@ const labels = {
 
 const words = {
   en: {
-    dexterity: { light: ' + Dex modifier', medium: ' + Dex modifier (max 2)' } as Record<string, string>,
-    strength: 'Str',
     disadvantage: 'Disadvantage',
     varies: 'Varies',
     per: 'per',
@@ -63,8 +62,6 @@ const words = {
     no: 'No',
   },
   de: {
-    dexterity: { light: ' + GES-Modifikator', medium: ' + GES-Modifikator (max. 2)' } as Record<string, string>,
-    strength: 'Stä.',
     disadvantage: 'Nachteil',
     varies: 'Variiert',
     per: 'je',
@@ -134,20 +131,14 @@ function weaponFacts(entry: Entry, locale: ItemLocale, byId: ById): Fact[] {
 function armorFacts(entry: Entry, locale: ItemLocale): Fact[] {
   const label = labels[locale];
   const word = words[locale];
-  const { category, baseArmorClass, armorClassBonus, strength, stealthDisadvantage } = entry.data as {
-    category: string;
-    baseArmorClass?: number;
-    armorClassBonus?: number;
+  const { strength, stealthDisadvantage } = entry.data as {
     strength?: number;
     stealthDisadvantage?: boolean;
   };
   return [
     [label.category, categoryText(entry, locale)],
-    [
-      label.armorClass,
-      armorClassBonus === undefined ? `${baseArmorClass}${word.dexterity[category] ?? ''}` : `+${armorClassBonus}`,
-    ],
-    [label.strength, strength === undefined ? none : `${word.strength} ${strength}`],
+    [label.armorClass, armorClassText(entry.data!, locale) ?? none],
+    [label.strength, strength === undefined ? none : itemTexts(locale).strength(strength)],
     [label.stealth, stealthDisadvantage ? word.disadvantage : none],
     ...weightAndPrice(entry, locale),
   ];
