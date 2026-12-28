@@ -588,7 +588,7 @@ The plugin explains each of these choices: the feat and where it comes from, wha
 
 A text without closing punctuation gets a full stop. The text is cut at 2000 characters, and how much to choose is kept.
 
-A choice with skills or tools shows them in groups, skills by ability and then tools by kind. The plugin cannot list the entries of a pack, so a skill or tool of a pack has a group only when the choice names it in `ids` or after the character picks it. Without a group it stands at the end.
+A choice that offers skills shows them in groups by ability, and tools that it offers next to them by kind. A choice of only tools has the [groups of the list of tools](#order-of-entries), which hold the tools of a pack too. The plugin cannot list the entries of a pack, so a skill or tool of a pack has a group only when the choice names it in `ids` or after the character picks it. Without a group it stands at the end.
 
 A choice with `grantAs: "proficiency"` lists what the character already has of the entries that its `from` describes, with the origin. With `ids`, these are only the named entries. A choice with only fixed `options` lists nothing.
 
