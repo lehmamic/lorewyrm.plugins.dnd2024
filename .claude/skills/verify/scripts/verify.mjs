@@ -97,7 +97,10 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   relations "<entry>"                   The relationships that the compendium shows on an entry, both sides
   roll "<entry>" [seed=1]               Rolls the dice of an entry
   text "<entry>"                        The description of an entry, for answer
-  statblock "<monster>"                 Reads and describes a monster
+  statblock "<monster>" [<choice>=<option>,…]…
+                                        Reads and describes a monster and lists its choices, with the picks of the game
+                                        master by id, such as training=perception languages=elvish,dwarvish
+  refuses-statblock "<monster>" …       statblock with these picks fails, answer then checks the reason
   encounter 3,3,3,3 "<monster>*2"…      Rates a fight for a party of these levels
   contents                              Chapters and sections of the book
   read <chapter>/<section>              Opens a section, prints its main headings and writes its text to the evidence
@@ -1512,9 +1515,25 @@ function createDriver(plugin, folder, state, unpictured) {
         .join('\n');
     },
     text: ([name]) => text(entryNamed(name).description),
-    statblock: ([name]) => {
+    statblock: ([name, ...pairs]) => {
       const { name: names, description, data } = entryNamed(name, pack.statblock.entryTypes);
-      const read = run('readStatblock', { name: text(names), description: text(description), data });
+      const entry = { name: text(names), description: text(description), data };
+      const picks = Object.fromEntries(Object.entries(pairsOf(pairs)).map(([id, options]) => [id, { options: String(options).split(',') }]));
+      const request = api.withStatblockChoices(entry, picks);
+      const choices = run('statblockChoices', request);
+      for (const [id, { options }] of Object.entries(picks)) {
+        const choice = only(choices.filter((one) => one.id === id), `choices are called ${id}`, choices.map((one) => one.id));
+        for (const option of options) {
+          only(choice.options.filter((one) => one.id === option), `options of ${id} are called ${option}`, choice.options.map((one) => one.id));
+        }
+        if (new Set(options).size < options.length) {
+          fail(`${id} names an option twice.`);
+        }
+        if (options.length > choice.count) {
+          fail(`${id} takes ${choice.count}, not ${options.length}.`);
+        }
+      }
+      const read = run('readStatblock', request);
       const { subtitle, summary, facts, scores, sections } = run('describeStatblock', { data: read });
       return [
         `${text(names)}: ${subtitle}`,
@@ -1522,7 +1541,24 @@ function createDriver(plugin, folder, state, unpictured) {
         ...facts.map(({ label, value }) => `${label}: ${value}`),
         scores.map(({ label, score, save }) => `${label} ${score} (save ${save})`).join(', '),
         ...sections.map((section) => `${section.label ?? section.id}: ${section.text}`),
+        ...choices.map(({ id, label, count, options }) => {
+          const picked = picks[id]?.options ?? [];
+          return `Choice ${text(label)} (${id}), ${picked.length} of ${count}: ${options
+            .map((option) => `${picked.includes(option.id) ? '[x] ' : ''}${text(option.label)}`)
+            .join(', ')}`;
+        }),
       ].join('\n');
+    },
+    'refuses-statblock': (args) => {
+      try {
+        driver.statblock(args);
+      } catch (error) {
+        if (error instanceof VerifyError) {
+          return error.message;
+        }
+        throw error;
+      }
+      return fail(`The stat block takes ${args.slice(1).join(' ')}.`);
     },
     encounter: ([levels, ...monsters]) => {
       const party = levels.split(',').map((level) => ({ level: Number(level) }));

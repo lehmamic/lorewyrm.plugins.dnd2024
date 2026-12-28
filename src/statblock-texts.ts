@@ -23,6 +23,7 @@ export const lineIds = [
 export type LineId = (typeof lineIds)[number];
 
 type StatblockTexts = {
+  size: string;
   sizes: Record<Size, string>;
   lines: Record<LineId, string>;
   sections: Record<SectionId, string>;
@@ -41,6 +42,7 @@ type StatblockTexts = {
 const joined = (parts: string[], separator: string) => parts.filter(Boolean).join(separator);
 
 const en: StatblockTexts = {
+  size: 'Size',
   sizes: {
     tiny: 'Tiny',
     small: 'Small',
@@ -79,6 +81,7 @@ const en: StatblockTexts = {
 };
 
 const de: StatblockTexts = {
+  size: 'Größe',
   sizes: {
     tiny: 'Winzig',
     small: 'Klein',

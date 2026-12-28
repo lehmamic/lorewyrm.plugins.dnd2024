@@ -41,6 +41,16 @@ const classData = { hitDie: 8, savingThrows: ['str', 'dex'] };
 const spellData = { level: 1, school: 'glass', classes: [] as string[] };
 const backgroundData = { feat: 'glass', skills: ['dnd-2024:skill:glass'] };
 const armorRule = (rule: object) => entry('feature', { armorRules: [rule] });
+const monsterChoice = (choice: object) => entry('monster', { cr: 1, choices: [choice] });
+const glassPhrases = [{ text: { en: 'some glass' }, with: { en: '{option} glass' } }];
+const glassColor = {
+  id: 'color',
+  kind: 'text',
+  label: { en: 'Color' },
+  options: [{ id: 'red', label: { en: 'Red' } }],
+  replaces: glassPhrases,
+};
+const glassCraft = { id: 'craft', kind: 'skill', label: { en: 'Craft' }, replaces: glassPhrases };
 const rollData = (data: object) =>
   entry('spell', spellData, {
     rolls: [{ id: 'attack', type: 'attack', damage: [{ type: 'damage', dice: '1d6', data }] }],
@@ -135,6 +145,45 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ['an unknown challenge rating', entry('monster', { cr: '1/3', xp: 50 }), '/data/cr'],
   ['an unknown number as challenge rating', entry('monster', { cr: 31 }), '/data/cr'],
   ['a speed in words per name', entry('monster', { xp: 10, speed: { walk: '30 ft.' } }), '/data/speed/walk'],
+  ['choices of a monster that are no list', entry('monster', { cr: 1, choices: glassColor }), '/data/choices'],
+  ['an unknown kind of a monster choice', monsterChoice({ ...glassColor, kind: 'glass' }), '/data/choices/0/kind'],
+  ['a monster choice without a kind', monsterChoice({ id: 'color' }), '/data/choices/0'],
+  ['a monster choice with an id that is no slug', monsterChoice({ ...glassColor, id: 'Color' }), '/data/choices/0/id'],
+  ['a monster choice with the id of the sizes', monsterChoice({ ...glassColor, id: 'size' }), '/data/choices/0/id'],
+  ['other languages without a count', monsterChoice({ id: 'languages', kind: 'languages' }), '/data/choices/0'],
+  [
+    'more other languages than there are words for',
+    monsterChoice({ id: 'languages', kind: 'languages', count: 6 }),
+    '/data/choices/0/count',
+  ],
+  [
+    'two choices of other languages',
+    entry('monster', {
+      cr: 1,
+      choices: ['a', 'b'].map((id) => ({ id, kind: 'languages', count: 1 })),
+    }),
+    '/data/choices',
+  ],
+  ['a misspelled field of a monster choice', monsterChoice({ ...glassCraft, advantages: true }), '/data/choices/0'],
+  ['an advantage that is a text', monsterChoice({ ...glassCraft, advantage: 'yes' }), '/data/choices/0/advantage'],
+  ['options of a skill choice', monsterChoice({ ...glassCraft, options: glassColor.options }), '/data/choices/0'],
+  ['a text choice without options', monsterChoice({ ...glassColor, options: [] }), '/data/choices/0/options'],
+  [
+    'an option of a monster choice without a label',
+    monsterChoice({ ...glassColor, options: [{ id: 'red' }] }),
+    '/data/choices/0/options/0',
+  ],
+  ['a monster choice without phrases', monsterChoice({ ...glassColor, replaces: [] }), '/data/choices/0/replaces'],
+  [
+    'a phrase without its replacement',
+    monsterChoice({ ...glassColor, replaces: [{ text: { en: 'some glass' } }] }),
+    '/data/choices/0/replaces/0',
+  ],
+  [
+    'an empty phrase of a monster choice',
+    monsterChoice({ ...glassColor, replaces: [{ text: { en: ' ' }, with: { en: 'x' } }] }),
+    '/data/choices/0/replaces/0/text/en',
+  ],
   ['a feat category without a name', entry('feat', { category: 'glass' }), '/data/category'],
   [
     'a linked choice without its source',
@@ -392,6 +441,13 @@ const valid: [name: string, entry: Entry][] = [
   ['a language sentence', entry('language', { spokenBy: { en: 'Glass', de: 'Glas' } })],
   ['a shield without a base armor class', entry('armor', { category: 'shield', armorClassBonus: 2 })],
   ['a challenge rating as text', entry('monster', { cr: '1/8' })],
+  [
+    'every kind of monster choice',
+    entry('monster', {
+      cr: 1,
+      choices: [{ id: 'languages', kind: 'languages', count: 5 }, { ...glassCraft, advantage: true }, glassColor],
+    }),
+  ],
   ['XP without a challenge rating', entry('monster', { xp: 10, size: 'Medium', speed: '30 ft.' })],
 ];
 
@@ -524,6 +580,10 @@ describe('the reads of the plugin', () => {
         'feature data.valueRules[].minRangeFeet',
         'magic-item data.category',
         'magic-item data.properties',
+        'monster data.choices[].advantage',
+        'monster data.choices[].count',
+        'monster data.choices[].options[].label.en',
+        'monster data.choices[].replaces[].with.en',
         'monster data.saves.str',
         'monster data.speed.*',
         'spell rolls[].damage[].data.scaling.baseLevel',
