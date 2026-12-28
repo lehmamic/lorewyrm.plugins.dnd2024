@@ -245,13 +245,15 @@ This needs `kept` in the request. The picks in it are never refused for a rule, 
 | `maxSpellLevel` | its level is higher than the character can cast |
 | `byLevel` | a creature has a higher Challenge Rating or a Fly Speed than the level allows |
 
+An entry that lists `prerequisites` is locked in the same way while the character does not meet them, with a reason such as "From level 9, needs Pact of the Tome.". `describeOptions` states the requirement of every feat and feature, so an entry of a content pack shows it too. A lock of a prerequisite alone never blocks a choice.
+
 A locked option is shown with the reason. `migrate` notes the picks of a stored character that a rule refuses in `data.keptPicks`, and they stay valid. When the request has `kept`, only the picks in `kept` do, so a pick that the player replaced does not come back. The build fails on a rule that `schema/data.schema.json` does not name.
 
 The host can only get an entry by its id, so the SRD ids that a rule can lock are in the generated `src/candidates.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/candidates -u`. An entry of a content pack is in no table: `validateStep` refuses one that does not fit, but `options` shows it as locked only once it is picked. An entry of a content pack that replaces an SRD entry keeps the facts of the SRD in `options` until it is picked, because the plugin cannot know which entries a pack replaces without reading each one. Once it is picked, `options` and `validateStep` both use the entry of the pack.
 
 ### Lists
 
-Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal. So in `create`, the picks of the other choices of the list in the same step stay in the offer and are marked as owned where the choice could offer them, and `validateStep` refuses a pick that another choice of the list has. `level-up` and `change-choices` show the choices one by one and leave these picks out. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
+Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal. So in every workflow, the choices of a list that are offered together in a step offer the same, and `validateStep` refuses a pick that another choice of the list has. A pick of the field is not marked as owned there, because the app drops such a mark. An earlier pick that a level-up offers again stands alone and is left out of the new choices. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
 
 Before version 1.12.0, two choices of a list could hold the same pick. The migration notes such ids in `data.doublePicks` of the character. They stay allowed, and every other double pick is refused, except of a repeatable feat.
 
@@ -289,6 +291,8 @@ A species in the older form, which grants the cantrip of an option and says with
 - The languages of the character are in Species.
 
 A choice that depends on proficiencies, such as Expertise, offers what the character has at that moment and gives the reason for each locked option. The preview beside the steps lists saving throws, skills, and proficiencies.
+
+A choice of skills or tools groups them by ability or kind, and a choice that gives proficiency or expertise lists what the character already has, with the origin. A choice of spells of a class says in its description which ability casts them. The spells of a feat and of a species have their own choice of the ability, or name it there.
 
 The alignment is a required choice of the step Details, stored as `create#alignment`. The nine options and their texts are in `src/alignments.ts`. A finished character without an alignment stays valid. The migration moves one of the nine ids from `data.details.alignment` into the choice and leaves a typed text where it is.
 
@@ -478,6 +482,8 @@ A `pick` with `grantAs`, with `options`, or with other types besides `language` 
 The rule option `rare-languages` is off by default. When the game master switches it on, each character can choose one rare language more if it fits the story. The number of languages stays the same. The app asks before such a pick. The exception exists once per character, over all levels.
 
 The game master can also give a language to a finished character, or take it away. This is an addition of the kind `language`. It uses no pick.
+
+Earlier versions stored all picks under `create#languages`. `migrate` hands the picks above 2 out to the choices that take them, rare ones first. A pick that no field can offer, such as Common, stays where it is.
 
 One limit remains for content packs. The plugin cannot list the entries of a pack, so it does not know a rare language of a pack before the character picks it, unless a free choice names it in `ids`. Such a language is not shown as locked and asks no question. After the pick it counts, and the server refuses too many rare languages.
 
