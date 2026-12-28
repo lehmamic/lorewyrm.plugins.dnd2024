@@ -113,6 +113,7 @@ const captions = {
     gear: 'Adventuring Gear',
     ammunition: 'Ammunition',
     disadvantage: 'Disadvantage',
+    varies: 'Varies',
     artisan: "### Artisan’s Tools\n",
     other: '### Other Tools\n',
     gamingSet: '#### Gaming Set ',
@@ -131,6 +132,7 @@ const captions = {
     gear: 'Abenteurerausrüstung',
     ammunition: 'Geschosse',
     disadvantage: 'Nachteil',
+    varies: 'Variiert',
     artisan: '### Handwerkszeug\n',
     other: '### Anderes Werkzeug\n',
     gamingSet: '#### Spielset ',
@@ -161,6 +163,32 @@ const ammunitionRows: Record<Locale, Record<string, string>> = {
     Pfeile: 'arrow',
   },
 };
+
+describe('what the shop shows', () => {
+  it('leaves without a price only what the SRD gives none', () => {
+    const unpriced = ['weapon', 'armor', 'tool', 'item']
+      .flatMap(entriesOf)
+      .filter(({ data }) => !data?.cost && !data?.bundles)
+      .map(({ id }) => id);
+
+    expect(unpriced.sort()).toEqual(
+      ['arcane-focus', 'druidic-focus', 'holy-symbol', 'spellbook'].map((slug) => `dnd-2024:item:${slug}`),
+    );
+  });
+
+  it.each([
+    ['weapon', ['price', 'damage', 'versatileDice', 'properties', 'mastery', 'normalRange', 'longRange', 'weight']],
+    ['armor', ['price', 'baseArmorClass', 'armorClassBonus', 'strength', 'weight']],
+    ['tool', ['price', 'weight']],
+    ['item', ['price', 'weight']],
+  ])('has every column of the view of the type %s', (type, facts) => {
+    expect(entryViews![type]!.facts!.map(({ id }) => id).sort()).toEqual([...facts].sort());
+  });
+
+  it('marks armor that hinders Stealth', () => {
+    expect(entryViews!.armor!.badges!.map(({ id }) => id)).toEqual(['stealthDisadvantage']);
+  });
+});
 
 describe.each(locales)('the order of the SRD in %s', (locale) => {
   const words = captions[locale];
@@ -220,8 +248,25 @@ describe.each(locales)('the order of the SRD in %s', (locale) => {
     expect(rows).toHaveLength(gear.length - 1);
     for (const [name, , cost] of rows) {
       const { data } = entryNamed('item', locale, name!);
-      if (data?.cost) {
-        expect(priceText(data.cost, locale), name).toBe(cost);
+      expect(data?.cost ? priceText(data.cost, locale) : words.varies, name).toBe(cost);
+    }
+  });
+
+  it('prices every variant as the table of its item does, or as the item itself', () => {
+    const variants = entriesOf('item').filter(({ data }) => data?.base);
+    const word = (entry: Entry) => /\(([^)]+)\)/.exec(nameOf(entry, locale))![1]!.toLowerCase();
+
+    expect(variants.length).toBeGreaterThan(5);
+    for (const variant of variants) {
+      const base = packEntries.find(({ id }) => id === variant.data!.base)!;
+      const price = priceText(variant.data!.cost, locale);
+      if (base.data?.cost) {
+        expect(price, variant.id).toBe(priceText(base.data.cost, locale));
+      } else {
+        const [table] = tablesOf(variant.id, base.description![locale]!);
+        const rows = table!.body.filter(([form]) => form!.toLowerCase().includes(word(variant)));
+
+        expect(rows.map((row) => row[2]), variant.id).toEqual([price]);
       }
     }
   });
@@ -273,6 +318,25 @@ describe.each(locales)('the order of the SRD in %s', (locale) => {
       ...sets,
     ]);
     expect(listed('tool', entriesOf('tool'), locale)).toHaveLength(4);
+  });
+
+  it('prices the tools as their headings and the variants of the sets do', () => {
+    const headings = [words.artisan, words.other].flatMap((section) => [
+      ...between(equipment, section, 3).matchAll(/^#### (.+) \(([^()]*)\)$/gm),
+    ]);
+    const priced = headings.filter(([, , price]) => /^\d/.test(price!)).map(([, name, price]) => [name!, price!]);
+    const variants = [words.gamingSet, words.instrument].flatMap((heading) =>
+      [...between(equipment, heading, 4).split(words.variants)[1]!.split('\n')[0]!.matchAll(/([^,()]+)\s\((\d+\s\p{Lu}+)/gu)]
+        .map(([, name, price]) => [name!.trim(), price!]),
+    );
+    const tools = entriesOf('tool');
+
+    expect(priced.length + variants.length).toBe(tools.length);
+    for (const [name, price] of [...priced, ...variants]) {
+      const tool = tools.find((entry) => nameOf(entry, locale).toLowerCase() === plain(name!).toLowerCase());
+
+      expect(tool?.data?.cost && priceText(tool.data.cost, locale), name).toBe(price!.replace(/\s/g, ' '));
+    }
   });
 
   it('lists the languages as the two tables do, with Common first', () => {
