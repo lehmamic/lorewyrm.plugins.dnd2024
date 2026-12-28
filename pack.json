@@ -1857,7 +1857,7 @@
                     "en": "Weapon Masteries",
                     "de": "Waffenbeherrschung"
                   },
-                  "height": 56,
+                  "height": 95,
                   "fields": [
                     {
                       "id": "weapon-masteries",
@@ -1891,7 +1891,7 @@
                     "en": "Worn Armor & Inactive Features",
                     "de": "Getragene Rüstung und inaktive Merkmale"
                   },
-                  "height": 40,
+                  "height": 65,
                   "fields": [
                     {
                       "id": "armor-training",

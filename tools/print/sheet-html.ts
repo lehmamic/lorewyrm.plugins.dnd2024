@@ -130,12 +130,12 @@ function partsOf({ character, stats, rolls, items }: PrintedCharacter, { entryOf
         return fields
           .flatMap(({ bind }) => valueOf(bind!).split('\n'))
           .filter(Boolean)
-          .map((text) => paragraph(escaped(text)))
+          .map((text) => paragraph(`<span class="text">${escaped(text)}</span>`))
           .join('');
       case 'entries':
         return `<div class="${part.summaries ? 'with-summaries' : ''}" style="columns:${part.columns ?? 1};column-gap:6pt">${boundEntries(part)
           .map(({ name, summary }) => {
-            const text = part.summaries && summary ? ` <span class="summary">${escaped(localize(summary))}</span>` : '';
+            const text = part.summaries && summary ? ` <span class="text">${escaped(localize(summary))}</span>` : '';
             return paragraph(`<b>${escaped(localize(name))}</b>${text}`);
           })
           .join('')}</div>`;
@@ -171,7 +171,9 @@ function partsOf({ character, stats, rolls, items }: PrintedCharacter, { entryOf
   return (part: PrintPart) => {
     const content = contentOf(part);
     const isEmpty = part.kind === 'text' && content === '';
-    return isEmpty ? '' : `${part.label ? `<h3>${escaped(localize(part.label))}</h3>` : ''}${content}`;
+    const label = part.label ? `<h3>${escaped(localize(part.label))}</h3>` : '';
+    const height = part.height && part.kind !== 'fields' ? ` style="height:calc(${part.height} * var(--y))"` : '';
+    return isEmpty ? '' : `<div class="part"${height}><div>${label}${content}</div></div>`;
   };
 }
 

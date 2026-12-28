@@ -13,6 +13,7 @@ const locales = ['en', 'de'] as const;
 const root = join(import.meta.dirname, '../..');
 const target = join(import.meta.dirname, 'obj');
 const pagesPerSheet = 2;
+const mayShorten = ['-in-plate-10', '-20'];
 const programs = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
 const run = promisify(execFile);
 
@@ -84,8 +85,8 @@ try {
       }
     }
     for (const { character, block, share } of shortened) {
-      if (!character.endsWith('-20')) {
-        problems.push(`${name}: ${character} has only ${share}% of the short texts in ${block}.`);
+      if (mayShorten.every((state) => !character.endsWith(state))) {
+        problems.push(`${name}: ${character} has only ${share}% of the texts in ${block}.`);
       }
     }
     const least = Math.min(100, ...shortened.map(({ share }) => share));

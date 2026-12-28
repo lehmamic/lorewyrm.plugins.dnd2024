@@ -10,6 +10,7 @@ import type { PrintedCharacter, SheetTexts } from './sheet-html';
 
 const printedLevels: readonly (number | undefined)[] = [10, 20];
 const treasures = ofType(packEntries, 'magic-item').slice(0, 8);
+const heavyArmor = ['armor:plate', 'armor:shield'].map((local) => ({ id: `dnd-2024:${local}`, as: 'equipped' }));
 const data = {
   details: {
     appearance: 'Tall, with a scar on the left hand and a grey coat that smells of rain.',
@@ -37,7 +38,12 @@ function* playedCharacters(): Generator<{ name: string; character: CharacterDraf
       for (const { finished } of playLevels(plan)) {
         if (printedLevels.includes(finished.level)) {
           const [className, speciesName] = [plan.classId, plan.speciesId].map((id) => id.split(':')[2]);
-          yield { name: `${className}-${speciesName}-${finished.level}`, character: { ...finished, data } };
+          const character = { ...finished, data };
+          yield { name: `${className}-${speciesName}-${finished.level}`, character };
+          if (turn === 1 && finished.level === 10) {
+            const entries = [...finished.entries, ...heavyArmor];
+            yield { name: `${className}-${speciesName}-in-plate-10`, character: { ...character, entries } };
+          }
         }
       }
     }

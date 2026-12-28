@@ -10,6 +10,11 @@ function fitBlocks({ normalText, smallestText, step }) {
     const blocks = [...page.querySelectorAll('.block')].map(boxOf);
     const missing = ({ element, top, bottom }) =>
       (element.firstElementChild.getBoundingClientRect().height + borders) / unit - (bottom - top);
+    const isTooFull = (block) =>
+      missing(block) > 0 ||
+      [...block.element.querySelectorAll('.part[style]')].some(
+        (part) => part.firstElementChild.getBoundingClientRect().height > part.getBoundingClientRect().height + 1,
+      );
     const neighbors = (block, isBelow) => {
       const beside = blocks.filter(
         (other) =>
@@ -37,20 +42,20 @@ function fitBlocks({ normalText, smallestText, step }) {
       }
     }
 
-    const results = lists.map((block) => {
+    const results = blocks.map((block) => {
       let size = normalText;
-      while (missing(block) > 0 && size > smallestText) {
+      while (isTooFull(block) && size > smallestText) {
         size -= step;
         block.element.style.fontSize = `${size}pt`;
       }
-      const summaries = [...block.element.querySelectorAll('.summary')].map((element) => ({
+      const texts = [...block.element.querySelectorAll('.text')].map((element) => ({
         element,
         words: element.textContent.split(' '),
       }));
       let share = 100;
-      while (missing(block) > 0 && share > 0 && summaries.length > 0) {
+      while (isTooFull(block) && share > 0 && texts.length > 0) {
         share -= 2;
-        for (const { element, words } of summaries) {
+        for (const { element, words } of texts) {
           const kept = words.slice(0, Math.floor((words.length * share) / 100));
           element.textContent = kept.length < words.length ? `${kept.join(' ')} …` : words.join(' ');
         }
@@ -60,7 +65,7 @@ function fitBlocks({ normalText, smallestText, step }) {
         block: block.element.dataset.id,
         size,
         share,
-        isCut: missing(block) > 0,
+        isCut: isTooFull(block),
       };
     });
     for (const { element, top, bottom } of blocks) {
