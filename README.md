@@ -313,6 +313,7 @@ A content pack that replaces an SRD entry loses nothing without the following. T
 
 - `feature` and `list` on its choices. The spell choices of a class or subclass need `list` to get a pencil. Name the lists of the SRD, such as `wizard-prepared-spells`, so that the SRD features count for them.
 - `change` and `changeCount` in `data.choiceRules`.
+- `data.standardArray` and `data.primaryAbilities` on a class. A class of a pack replaces the whole SRD class, and the plugin does not fall back to the SRD table. Without `data.standardArray`, neither the scores nor the raise of the background are suggested, and the primary abilities are still marked. Without `data.primaryAbilities`, nothing is marked.
 - `data.listChanges` on a feature that lets the character change more.
 - The entries of the species traits, and their grants with `as: "species-trait"`.
 - `feature` on its `data.actions`, and `data.recovers`, when it has its own.
@@ -330,7 +331,7 @@ A species in the older form, which grants the cantrip of an option and says with
 
 A choice that depends on proficiencies, such as Expertise, offers what the character has at that moment and gives the reason for each locked option. The preview beside the steps lists saving throws, skills, and proficiencies.
 
-A choice of skills or tools groups them by ability or kind, and a choice that gives proficiency or expertise lists what the character already has, with the origin. A choice of spells of a class says in its description which ability casts them. The spells of a feat and of a species have their own choice of the ability, or name it there.
+A choice of skills or tools groups them by ability or kind, and a choice that gives proficiency or expertise lists what the character already has, with the origin. A choice of spells of a class, a subclass, or their features says in its description which ability casts them, by the same rule as [the tab Spells](#the-tab-spells). The spells of a feat and of a species have their own choice of the ability, or name it there.
 
 The alignment is a required choice of the step Details, stored as `create#alignment`. The nine options and their texts are in `src/alignments.ts`. A finished character without an alignment stays valid. The migration moves one of the nine ids from `data.details.alignment` into the choice and leaves a typed text where it is.
 
@@ -546,7 +547,7 @@ The rule option `rare-languages` is off by default. When the game master switche
 
 The game master can also give a language to a finished character, or take it away. This is an addition of the kind `language`. It uses no pick.
 
-Earlier versions stored all picks under `create#languages`. `migrate` hands the picks above 2 out to the choices that take them, rare ones first. A pick that no field can offer, such as Common, stays where it is.
+Earlier versions stored all picks under `create#languages`. `migrate` hands the picks above 2 out to the choices that take them, rare ones first, and to the choices that need a pick before the ones that can stay open. A pick that no field can offer, such as Common, stays where it is.
 
 One limit remains for content packs. The plugin cannot list the entries of a pack, so it does not know a rare language of a pack before the character picks it, unless a free choice names it in `ids`. Such a language is not shown as locked and asks no question. After the pick it counts, and the server refuses too many rare languages.
 

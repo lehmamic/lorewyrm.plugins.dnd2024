@@ -104,7 +104,10 @@ describe('suggestions at the ability scores', () => {
     expect(states[sageBonus]!.options).toEqual({ int: { recommended: true } });
   });
 
-  it('suggests nothing without a whole table', () => {
+  it.each([
+    ['an incomplete table', { int: 15 }],
+    ['no table', undefined],
+  ])('suggests nothing with %s and still marks the primary abilities', (_, standardArray) => {
     const partial = {
       ...host,
       entries: {
@@ -112,7 +115,7 @@ describe('suggestions at the ability scores', () => {
           const entry = host.entries.get<Entry>(id);
           const data = entry?.data as { standardArray?: object } | undefined;
           return (
-            id === 'dnd-2024:class:wizard' ? { ...entry, data: { ...data, standardArray: { int: 15 } } } : entry
+            id === 'dnd-2024:class:wizard' ? { ...entry, data: { ...data, standardArray } } : entry
           ) as T | null;
         },
       },
@@ -123,6 +126,7 @@ describe('suggestions at the ability scores', () => {
     expect(states[array]!.suggestion).toBeUndefined();
     expect(states[sageBonus]!.suggestion).toBeUndefined();
     expect(states[array]!.options).toEqual({ int: { recommended: true } });
+    expect(states[sageBonus]!.options).toEqual({ int: { recommended: true } });
   });
 });
 

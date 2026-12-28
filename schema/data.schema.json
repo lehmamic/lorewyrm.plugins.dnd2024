@@ -981,9 +981,13 @@
         "hitDie": { "description": "The sides of the hit die.", "type": "integer", "minimum": 2, "multipleOf": 2 },
         "savingThrows": { "type": "array", "items": { "$ref": "#/$defs/Ability" } },
         "spellcastingAbility": { "$ref": "#/$defs/Ability" },
-        "primaryAbilities": { "type": "array", "items": { "$ref": "#/$defs/Ability" } },
+        "primaryAbilities": {
+          "description": "The abilities that are marked as important at the ability scores and the bonus of the background, also without standardArray.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Ability" }
+        },
         "standardArray": {
-          "description": "Where the class wants the numbers of the standard array, as in the table Standard Array by Class. It suggests the scores and the bonus of the background, also for point buy and rolled scores, by the order of its numbers.",
+          "description": "Where the class wants the numbers of the standard array, as in the table Standard Array by Class. It suggests the scores and the bonus of the background, also for point buy and rolled scores, by the order of its numbers. A class of a content pack that replaces an SRD class has to bring it, else nothing is suggested.",
           "type": "object",
           "properties": {
             "str": { "type": "integer" },
