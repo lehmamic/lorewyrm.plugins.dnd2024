@@ -1,6 +1,6 @@
 # Level up
 
-A finished character gains a level: hit points by average or by die, the features of the level, and new choices such as a subclass or a feat.
+A finished character gains a level: hit points by average or by die, the features of the level, new choices such as a subclass or a feat, and swaps of earlier picks.
 
 ## Sub-features
 
@@ -9,6 +9,8 @@ A finished character gains a level: hit points by average or by die, the feature
 - `level-subclass` offers the subclasses of the own class on level 3.
 - `level-feat` raises ability scores on level 4, and hit points of all levels follow.
 - `level-open-points` refuses to finish while a choice is missing.
+- `level-swaps` offers earlier picks that the rules let replace, in the number the level allows.
+- `level-locks` locks an option that a rule does not allow, and says why.
 
 ## How to get to it (user POV)
 
@@ -105,8 +107,88 @@ shot level-4 features
 surface fighter hit-points features
 ```
 
+- **A Warlock with a Pact of the Tome.** A cantrip the character knows cannot go into the Book of Shadows.
+
+```steps
+create
+goto class
+select "Warlock"
+choose "Eldritch Invocations" "Pact of the Tome"
+goto background
+select "Sage"
+assign "Ability Scores" con=2 int=1
+goto background
+choose "feat:magic-initiate-wizard#cantrips" "Light" "Prestidigitation"
+choose "feat:magic-initiate-wizard#level-1-spell" "Alarm"
+choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
+goto skills
+choose "Skills" "Deception" "Intimidation"
+choose "Languages" "Draconic" "Giant"
+goto spells
+choose "warlock#cantrips-1" "Chill Touch" "Prestidigitation"
+choose "Prepared Spells" "Hex" "Charm Person"
+locked "feature:warlock-pact-of-the-tome#tome-cantrips" "Chill Touch" "You already know this cantrip."
+refuses "feature:warlock-pact-of-the-tome#tome-cantrips" "Chill Touch"
+choose "feature:warlock-pact-of-the-tome#tome-cantrips" "Guidance" "Spare the Dying" "Mending"
+choose "feature:warlock-pact-of-the-tome#tome-rituals" "Identify" "Detect Magic"
+goto equipment
+choose "class:warlock#equipment" "Package A"
+choose "background:sage#equipment" "50 GP"
+finish
+```
+
+- **Level 2 replaces an invocation and a cantrip.** One invocation and one cantrip can be replaced, a second cantrip is refused. Agonizing Blast needs a cantrip that deals damage.
+
+```steps
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Mind"
+choose "warlock#eldritch-invocations-1" "Armor of Shadows"
+goto spells
+locked "feature:warlock-agonizing-blast#cantrip" "Prestidigitation" "This cantrip deals no damage."
+refuses "feature:warlock-agonizing-blast#cantrip" "Prestidigitation"
+choose "feature:warlock-agonizing-blast#cantrip" "Chill Touch"
+choose "warlock#prepared-spells-2" "Bane"
+refuses "warlock#cantrips-1" "Eldritch Blast" "Poison Spray"
+choose "warlock#cantrips-1" "Chill Touch" "Poison Spray"
+clean
+finish
+see "Poison Spray" "Armor of Shadows" "Agonizing Blast"
+gone "Pact of the Tome"
+```
+
+- **Level 3 refuses a second swap.** The level allows one invocation swap, counted over the choices of level 1 and 2.
+
+```steps
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "warlock#eldritch-invocations-1" "Fiendish Vigor"
+refuses "warlock#eldritch-invocations-2" "Agonizing Blast" "Devil’s Sight"
+choose "warlock#subclass" "Fiend Patron"
+locale de
+goto features
+answer "Auf dieser Stufe kannst du eine Auswahl durch eine neue ersetzen" "Auf dieser Stufe kannst du nur eine dieser Auswahlen ersetzen."
+locale en
+goto spells
+choose "warlock#prepared-spells-3" "Hellish Rebuke"
+clean
+finish
+see "Fiendish Vigor" "Eldritch Mind"
+surface warlock features spells
+```
+
 ## Gotchas
 
 - The next `level-up` keeps the hit points of the former level under that level and asks again.
 - `offers` also finds a feat whose prerequisites are not met. Only `issue prerequisite-unmet` shows that it is refused.
-- Not driven: levels above 4, the end at level 20, and a new spell on level up. `src/every-class.test.ts` plays every subclass to level 20.
+- `choose` sets the whole selection of an earlier choice, so name the picks that stay too.
+- Not driven: levels above 4 and the end at level 20. `src/every-class.test.ts` plays every subclass to level 20.
