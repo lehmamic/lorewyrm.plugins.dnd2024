@@ -495,6 +495,13 @@ function createDriver(plugin, folder, state, unpictured) {
     return store(key, picked);
   }
 
+  function viewGroupOf(id) {
+    const entry = find(id);
+    const view = entry && pack.entryViews?.[entry.type];
+    const group = view && api.groupOf(view, entry);
+    return group && { label: text(group.label), order: view.groups.findIndex((other) => other.id === group.id) };
+  }
+
   function describeChoice(open) {
     const { key, choice } = open;
     const offers = offersOf(open);
@@ -502,7 +509,7 @@ function createDriver(plugin, folder, state, unpictured) {
     const shown = stateOf(key);
     const ids = offers.filter((offer) => offer.in === 'entries').map(({ id }) => id);
     const described = ids.length > 0 ? run('describeOptions', { entries: ids }) : {};
-    const groupOf = ({ id }) => shown?.options?.[id]?.group ?? described[id]?.group;
+    const groupOf = ({ id }) => shown?.options?.[id]?.group ?? described[id]?.group ?? viewGroupOf(id);
     const groups = Map.groupBy(
       offers.filter((offer) => groupOf(offer)).sort((a, b) => groupOf(a).order - groupOf(b).order),
       (offer) => groupOf(offer).label,
