@@ -92,6 +92,14 @@ const invented: Entry[] = [
   entry('feature:dabbler', {
     choices: [{ id: 'tongue', type: 'pick', count: 1, optional: true, from: { types: ['language'] } }],
   }),
+  entry('feature:wanderer', {
+    choices: [{ id: 'tongue', type: 'pick', count: { min: 1, max: 2 }, from: { types: ['language'] } }],
+  }),
+  entry('feature:elf-friend', {
+    choices: [
+      { id: 'tongue', type: 'pick', count: 1, optional: true, from: { types: ['language'], ids: [language('elvish')] } },
+    ],
+  }),
   learnsAtTwo('species:late-singer', 'feature:hum-singer'),
   learnsAtTwo('species:late-gatekeeper', 'feature:gatekeeper'),
   learnsAtTwo('species:late-scholar', 'feature:lorekeeper'),
@@ -789,6 +797,26 @@ describe('the migration of earlier characters', () => {
       [tongueOf('feature:envoy')]: languages('abyssal'),
       [rogueKey]: languages('celestial'),
     });
+  });
+
+  it.each([
+    { name: 'an optional choice', extra: 'feature:dabbler', picks: ['elvish', 'giant', 'orc'], left: undefined },
+    { name: 'one that takes less', extra: 'feature:elf-friend', picks: ['elvish', 'giant', 'orc'], left: undefined },
+    { name: 'one with a range', extra: 'feature:wanderer', picks: ['elvish', 'giant', 'orc', 'dwarvish'], left: 1 },
+    {
+      name: 'the only one that takes it',
+      extra: 'feature:elf-friend',
+      needs: 'feature:gatekeeper',
+      picks: ['giant', 'orc', 'elvish'],
+      left: undefined,
+    },
+  ])('serves the choices that need a pick before $name', ({ extra, needs = 'class:rogue', picks: before, left }) => {
+    const draft = character([extra, needs], { [createKey]: languages(...before) });
+    const { choices } = migrate(draft);
+
+    expect(choices[needs === 'class:rogue' ? rogueKey : tongueOf(needs)]?.entries).toHaveLength(1);
+    expect(choices[tongueOf(extra)]?.entries?.length).toBe(left);
+    expect(codesOf(migrate(draft))).toEqual([]);
   });
 
   it('fills up a draft that is partly filled', () => {

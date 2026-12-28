@@ -471,23 +471,31 @@ export function splitLanguagePicks(character: CharacterDraft, active: ActiveChar
   }
   const isStandard = (id: string) => active.find(id)?.tags?.includes('standard') === true;
   let movable = [...picks.filter((id) => !isStandard(id)), ...picks.filter(isStandard).reverse()];
-  const acceptedBy = (slot: FreeSlot) =>
-    movable.filter((id) => isPickable(active, id) && accepts(slot, active.find(id)!));
+  const pickable = () => movable.filter((id) => isPickable(active, id));
+  const acceptedBy = (slot: FreeSlot) => pickable().filter((id) => accepts(slot, active.find(id)!));
   const slots = freeSlots(active)
     .filter((slot) => isOfferedSlot(active, slot))
     .sort((a, b) => acceptedBy(a).length - acceptedBy(b).length);
   const choices = { ...character.choices };
-  for (const slot of slots) {
-    const held = picksUnder(active, slot.key);
-    const moving = acceptedBy(slot)
-      .filter((id) => !held.includes(id))
-      .slice(0, Math.min(surplus, Math.max(0, slot.count.max - held.length)));
-    if (moving.length > 0) {
-      choices[slot.key] = { ...choices[slot.key], entries: [...held, ...moving] };
-      movable = movable.filter((id) => !moving.includes(id));
-      surplus -= moving.length;
+  const fill = (bound: keyof Range, candidatesFor: (slot: FreeSlot) => string[]) => {
+    for (const slot of slots) {
+      const held = choices[slot.key]?.entries ?? [];
+      const moving = candidatesFor(slot)
+        .filter((id) => !held.includes(id))
+        .slice(0, Math.min(surplus, Math.max(0, slot.count[bound] - held.length)));
+      if (moving.length > 0) {
+        choices[slot.key] = { ...choices[slot.key], entries: [...held, ...moving] };
+        movable = movable.filter((id) => !moving.includes(id));
+        surplus -= moving.length;
+      }
     }
-  }
+  };
+  // Why: a choice that needs a pick comes before one that can stay open. The rules hold for all picks together, so what no
+  // choice takes by its own filter still fills a free place.
+  fill('min', acceptedBy);
+  fill('min', pickable);
+  fill('max', acceptedBy);
+  fill('max', pickable);
   const staying = picks.filter((id) => movable.includes(id));
   if (staying.length === picks.length) {
     return character;
