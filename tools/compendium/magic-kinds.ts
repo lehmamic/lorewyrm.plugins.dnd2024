@@ -13,6 +13,7 @@ type Kind = {
   name?: BothTexts;
   rarity: string;
   summary: BothTexts;
+  rolls?: Roll[];
   grants?: Grant[];
   valueRules?: object[];
 };
@@ -30,13 +31,24 @@ type Magic = {
 };
 
 const rarityNames: Record<ItemLocale, Record<string, string>> = {
-  en: { uncommon: 'Uncommon', rare: 'Rare', 'very-rare': 'Very Rare', legendary: 'Legendary' },
-  de: { uncommon: 'ungewöhnlich', rare: 'selten', 'very-rare': 'sehr selten', legendary: 'legendär' },
+  en: { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', 'very-rare': 'Very Rare', legendary: 'Legendary' },
+  de: {
+    common: 'gewöhnlich',
+    uncommon: 'ungewöhnlich',
+    rare: 'selten',
+    'very-rare': 'sehr selten',
+    legendary: 'legendär',
+  },
 };
 
+function openRarityIn(locale: ItemLocale, varies: string, or: string): RegExp {
+  const rarity = `(?:${Object.values(rarityNames[locale]).join('|')}) \\([^)]*\\)`;
+  return new RegExp(`, (?:${varies}|${rarity}(?:(?:, ${or} |, | ${or} )${rarity})+)`);
+}
+
 const openRarity = {
-  en: /, (?:Rarity Varies|Uncommon \(\+1\), .* \(\+3\))/,
-  de: /, (?:Seltenheit variiert|ungewöhnlich \(\+1\), .* \(\+3\))/,
+  en: openRarityIn('en', 'Rarity Varies', 'or'),
+  de: openRarityIn('de', 'Seltenheit variiert', 'oder'),
 };
 
 function withoutMagic(data: Entry['data']): Record<string, unknown> {
@@ -127,63 +139,101 @@ function variantOnBase(collective: Entry, base: Entry): Entry {
   };
 }
 
-const headingPattern = /^\*{2,3}([^*]+?)(?: \([^)]*\))?[.:]\*{2,3}/;
+const headingPattern = /^(\*{2,3})([^*]+?)(?: \([^)]*\))?[.:]\*{2,3}/;
+const titlePattern = /^(\*\*)([^*]+)\*\*$/;
 
-function ownParagraphs(text: string, own: string, all: ReadonlySet<string>): string[] {
-  let isOther = false;
-  return text.split('\n\n').filter((paragraph) => {
-    const heading = headingPattern.exec(paragraph)?.[1]?.toLowerCase();
-    if (heading !== undefined) isOther = heading !== own && all.has(heading);
-    return !isOther;
+function ownParagraphs(text: string, own: ReadonlySet<string>, all: ReadonlySet<string>): string[] {
+  let skippedStars = 0;
+  return text.split('\n\n').filter((paragraph, index, paragraphs) => {
+    const title = titlePattern.exec(paragraph);
+    const [, stars = '', heading = ''] = title ?? headingPattern.exec(paragraph) ?? [];
+    const name = heading.toLowerCase();
+    if (all.has(name)) skippedStars = own.has(name) ? 0 : stars.length;
+    else if (title ? paragraphs[index + 1]?.startsWith('|') : stars && stars.length >= skippedStars) skippedStars = 0;
+    return !skippedStars;
   });
 }
 
-function variantOfKind(collective: Entry, kind: Kind, kinds: readonly Kind[]): Entry {
-  const { slug, label, name, rarity, summary, grants, valueRules } = kind;
+const headingsOf = ({ label, name }: Kind, locale: ItemLocale) =>
+  [label, name].flatMap((text) => (text ? [text[locale].toLowerCase()] : []));
+
+function isOpenRarity({ data }: Entry): boolean {
+  return Array.isArray(data?.rarity) || data?.rarity === 'rarity-varies';
+}
+
+function descriptionOfKind(stem: Entry, kind: Kind, kinds: readonly Kind[], locale: ItemLocale): string {
+  const [line, ...rules] = ownParagraphs(
+    stem.description![locale]!.replaceAll('\u00a0', ' '),
+    new Set(headingsOf(kind, locale)),
+    new Set(kinds.flatMap((other) => headingsOf(other, locale))),
+  );
+  if (isOpenRarity(stem) && !openRarity[locale].test(line!)) {
+    throw new Error(`${stem.id}: the first line of the text in "${locale}" has no open rarity to replace: ${line}`);
+  }
+  return [line!.replace(openRarity[locale], `, ${rarityNames[locale][kind.rarity]}`), ...rules].join('\n\n');
+}
+
+function nameOfKind(collective: Entry, stem: Entry, { label, name }: Kind): BothTexts {
+  return (
+    name ??
+    inEveryLocale((locale) => {
+      const ofStem = stem.name[locale]!;
+      return stem.id === collective.id
+        ? `${ofStem} (${label[locale]})`
+        : ofStem.replace(/\)$/, `, ${label[locale]})`);
+    })
+  );
+}
+
+function variantOfKind(collective: Entry, stem: Entry, kind: Kind, kinds: readonly Kind[]): Entry {
+  const { slug, rarity, summary, grants, valueRules } = kind;
   const rarities = Object.keys(rarityNames.en);
-  return {
-    ...collective,
-    id: `${collective.id.replace(/-1-2-or-3$/, '')}-${slug}`,
+  const variant: Entry = {
+    ...stem,
+    id: `${stem.id.replace(/-1-2-or-3$/, '')}-${slug}`,
     unlisted: true,
-    name: name ?? inEveryLocale((locale) => `${collective.name[locale]} (${label[locale]})`),
-    description: inEveryLocale((locale) => {
-      const headings = new Set(kinds.map((other) => other.label[locale].toLowerCase()));
-      const [line, ...rules] = ownParagraphs(
-        collective.description![locale]!.replaceAll('\u00a0', ' '),
-        label[locale].toLowerCase(),
-        headings,
-      );
-      return [line!.replace(openRarity[locale], `, ${rarityNames[locale][rarity]}`), ...rules].join('\n\n');
-    }),
+    name: nameOfKind(collective, stem, kind),
+    description: inEveryLocale((locale) => descriptionOfKind(stem, kind, kinds, locale)),
     summary,
-    tags: [...(collective.tags ?? []).filter((tag) => tag !== 'rarity-varies' && !rarities.includes(tag)), rarity],
+    tags: [...(stem.tags ?? []).filter((tag) => tag !== 'rarity-varies' && !rarities.includes(tag)), rarity],
     ...(grants ? { grants } : {}),
+    ...(kind.rolls ? { rolls: kind.rolls } : {}),
     data: {
-      ...withoutMagic(collective.data),
+      ...withoutMagic(stem.data),
       rarity,
       base: collective.id,
       ...(valueRules ? { valueRules } : {}),
     },
   };
+  const { rolls, ...withoutRolls } = variant;
+  return rolls?.length ? variant : withoutRolls;
+}
+
+function builtFrom(entry: Entry, entries: readonly Entry[], byId: ReadonlyMap<string, Entry>): Entry[] {
+  const { base } = magicOf(entry);
+  if (base !== undefined) {
+    const found = byId.get(base);
+    if (!found) throw new Error(`${entry.id}: there is no ${base}, which it names as its base.`);
+    return [onBase(entry, found)];
+  }
+  const plain = { ...entry, data: withoutMagic(entry.data) };
+  if (isCollective(entry)) return [plain];
+  const bases = baseItemsOf(entry, entries).filter(({ type }) => type === 'weapon' || type === 'armor');
+  const [only] = bases;
+  if (only && bases.length === 1) return [onBase(entry, only)];
+  return [plain, ...bases.map((item) => variantOnBase(entry, item))];
 }
 
 export function magicKinds(entries: readonly Entry[]): Entry[] {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   return entries.flatMap((entry): Entry[] => {
     if (entry.type !== 'magic-item') return [entry];
-    const { base, kinds = [] } = magicOf(entry);
-    if (base !== undefined) {
-      const found = byId.get(base);
-      if (!found) throw new Error(`${entry.id}: there is no ${base}, which it names as its base.`);
-      return [onBase(entry, found)];
+    const { kinds = [] } = magicOf(entry);
+    if (kinds.length === 0 && isOpenRarity(entry) && !isCollective(entry)) {
+      throw new Error(`${entry.id}: its rarity is open, so it needs kinds or a subtype that names its base items.`);
     }
-    const plain = { ...entry, data: withoutMagic(entry.data) };
-    if (kinds.length > 0) return [plain, ...kinds.map((kind) => variantOfKind(entry, kind, kinds))];
-    if (isCollective(entry)) return [plain];
-    const bases = baseItemsOf(entry, entries).filter(({ type }) => type === 'weapon' || type === 'armor');
-    const [only] = bases;
-    if (only && bases.length === 1) return [onBase(entry, only)];
-    return [plain, ...bases.map((item) => variantOnBase(entry, item))];
+    const built = builtFrom(entry, entries, byId);
+    const stems = built.length > 1 ? built.slice(1) : built;
+    return [...built, ...stems.flatMap((stem) => kinds.map((kind) => variantOfKind(entry, stem, kind, kinds)))];
   });
 }
-

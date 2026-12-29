@@ -23,6 +23,74 @@ const generated = packEntries.filter(({ unlisted }) => unlisted);
 const variants = generated.filter(({ data }) => String(data!.base).endsWith('-1-2-or-3') && data!.category !== 'wand');
 const find = (slug: string) => packEntries.find((entry) => entry.id === magic(slug))!;
 
+const kindSlugs = new Map(
+  maintained.map((entry) => {
+    const { kinds = [] } = (entry.data?.magic ?? {}) as { kinds?: { slug: string }[] };
+    return [entry.id, kinds.map(({ slug }) => slug)];
+  }),
+);
+const isOfKind = (entry: Entry) =>
+  (kindSlugs.get(entry.data!.base as string) ?? []).some((slug) => entry.id.endsWith(`-${slug}`));
+const variantsOfKind = (slug: string) => generated.filter((entry) => entry.data!.base === magic(slug) && isOfKind(entry));
+const rarityTags = ['common', 'uncommon', 'rare', 'very-rare', 'legendary', 'rarity-varies'];
+const rarityTexts = {
+  common: ['Common', 'Gewöhnlich'],
+  uncommon: ['Uncommon', 'Ungewöhnlich'],
+  rare: ['Rare', 'Selten'],
+  'very-rare': ['Very Rare', 'Sehr selten'],
+  legendary: ['Legendary', 'Legendär'],
+} as const;
+type Rarity = keyof typeof rarityTexts;
+
+const each = (rarity: Rarity, slugs: string) =>
+  Object.fromEntries(slugs.split(' ').map((slug): [string, Rarity] => [slug, rarity]));
+const damageTypes = 'acid cold fire force lightning necrotic poison psychic radiant thunder';
+
+const forms: [item: string, rarities: Record<string, Rarity>][] = [
+  [
+    'figurine-of-wondrous-power',
+    {
+      ...each('rare', 'bronze-griffon ebony-fly golden-lions ivory-goats marble-elephant onyx-dog serpentine-owl'),
+      ...each('very-rare', 'obsidian-steed'),
+      ...each('uncommon', 'silver-raven'),
+    },
+  ],
+  ['quaals-feather-token', { ...each('uncommon', 'anchor fan tree'), ...each('rare', 'bird swan-boat whip') }],
+  ['horn-of-valhalla', { ...each('rare', 'silver brass'), ...each('very-rare', 'bronze'), ...each('legendary', 'iron') }],
+  [
+    'potion-of-giant-strength',
+    { ...each('uncommon', 'hill'), ...each('rare', 'frost-or-stone fire'), ...each('very-rare', 'cloud'), ...each('legendary', 'storm') },
+  ],
+  [
+    'potions-of-healing',
+    { ...each('common', 'standard'), ...each('uncommon', 'greater'), ...each('rare', 'superior'), ...each('very-rare', 'supreme') },
+  ],
+  [
+    'spell-scroll',
+    {
+      ...each('common', 'cantrip level-1'),
+      ...each('uncommon', 'level-2 level-3'),
+      ...each('rare', 'level-4 level-5'),
+      ...each('very-rare', 'level-6 level-7 level-8'),
+      ...each('legendary', 'level-9'),
+    },
+  ],
+  ['dragon-scale-mail', each('very-rare', 'black blue brass bronze copper gold green red silver white')],
+  ['ring-of-resistance', each('rare', damageTypes)],
+  ['potion-of-resistance', each('uncommon', damageTypes)],
+  [
+    'ammunition-of-slaying',
+    each(
+      'very-rare',
+      'aberrations beasts celestials constructs dragons elementals humanoids fey fiends giants monstrosities oozes plants undead',
+    ),
+  ],
+  ['bag-of-tricks', each('uncommon', 'gray rust tan')],
+  ['carpet-of-flying', each('very-rare', '3-by-5 4-by-6 5-by-7 6-by-9')],
+  ['elemental-gem', each('uncommon', 'blue-sapphire emerald red-corundum yellow-diamond')],
+  ['manual-of-golems', each('very-rare', 'clay flesh iron stone')],
+];
+
 describe('the magic variants of the SRD pack', () => {
   it('are three for each of the 38 weapons, 12 armors, the shield, and 4 kinds of ammunition', () => {
     const count = (key: string) => variants.filter(({ data }) => data![key] !== undefined).length;
@@ -77,7 +145,9 @@ describe('the magic items on a base item', () => {
     armorRules: data!.armorRules,
     trained: data!.trained,
   });
-  const onBase = generated.filter((entry) => !variants.includes(entry) && (entry.data!.baseWeapon ?? entry.data!.baseArmor));
+  const onBase = generated.filter(
+    (entry) => !variants.includes(entry) && !isOfKind(entry) && (entry.data!.baseWeapon ?? entry.data!.baseArmor),
+  );
 
   it('carry the effects of the item that they are a variant of', () => {
     expect(onBase.length).toBeGreaterThan(0);
@@ -130,6 +200,129 @@ describe('the kinds of a magic item', () => {
     expect(en).not.toContain('Fortitude');
     expect(de).not.toContain('Standhaftigkeit');
     expect(find('ring-of-elemental-command-fire').description!.en).not.toMatch(/\*\*(Air|Earth|Water)\.\*\*/);
+  });
+});
+
+describe('every form of an SRD magic item with its own rarity or values', () => {
+  it.each(forms)('of %s is a variant with that one rarity in data, tags, and text', (item, rarities) => {
+    const found = variantsOfKind(item);
+
+    expect(found.map(({ id: variant }) => variant).sort()).toEqual(
+      Object.keys(rarities).map((slug) => magic(`${item}-${slug}`)).sort(),
+    );
+    for (const [slug, rarity] of Object.entries(rarities)) {
+      const { data, tags, description } = find(`${item}-${slug}`);
+      const [en, de] = rarityTexts[rarity];
+      expect([slug, data!.rarity, tags!.filter((tag) => rarityTags.includes(tag))]).toEqual([slug, rarity, [rarity]]);
+      expect(description!.en).toContain(`**Rarity:** ${en}\n`);
+      expect(description!.de).toContain(`**Seltenheit:** ${de}\n`);
+    }
+  });
+
+  it.each([
+    { item: 'armor-of-resistance', kinds: damageTypes.split(' ') },
+    { item: 'armor-of-vulnerability', kinds: ['bludgeoning', 'piercing', 'slashing'] },
+  ])('of $item is a variant for each of the 12 armors, which keep theirs', ({ item, kinds }) => {
+    const found = variantsOfKind(item);
+
+    expect(found).toHaveLength(12 * kinds.length);
+    for (const slug of kinds) {
+      const variant = find(`${item}-chain-mail-${slug}`);
+      expect(variant.data).toMatchObject({ rarity: 'rare', baseArmor: id('armor:chain-mail'), base: magic(item) });
+      expect(variant.grants).toEqual([{ type: 'value', target: `resistance.${slug}`, amount: 1, mode: 'set' }]);
+    }
+    expect(find(`${item}-chain-mail`)).not.toHaveProperty('grants');
+  });
+
+  it.each([
+    { resistance: 'acid', dragons: ['black', 'copper'] },
+    { resistance: 'cold', dragons: ['silver', 'white'] },
+    { resistance: 'fire', dragons: ['brass', 'gold', 'red'] },
+    { resistance: 'lightning', dragons: ['blue', 'bronze'] },
+    { resistance: 'poison', dragons: ['green'] },
+  ])('gives resistance to $resistance with the scales of $dragons', ({ resistance, dragons }) => {
+    const found = variantsOfKind('dragon-scale-mail').filter(({ grants }) =>
+      grants!.some((grant) => grant.type === 'value' && grant.target === `resistance.${resistance}`),
+    );
+
+    expect(found.map((entry) => entry.id)).toEqual(dragons.map((dragon) => magic(`dragon-scale-mail-${dragon}`)));
+    expect(found.every(({ grants }) => grants!.length === 1)).toBe(true);
+  });
+
+  it.each(damageTypes.split(' '))('gives resistance to %s with its ring', (type) => {
+    expect(find(`ring-of-resistance-${type}`).grants).toEqual([
+      { type: 'value', target: `resistance.${type}`, amount: 1, mode: 'set' },
+    ]);
+  });
+
+  it.each([
+    { levels: ['cantrip', 'level-1', 'level-2'], save: 13, attack: 5 },
+    { levels: ['level-3', 'level-4'], save: 15, attack: 7 },
+    { levels: ['level-5', 'level-6'], save: 17, attack: 9 },
+    { levels: ['level-7', 'level-8'], save: 18, attack: 10 },
+    { levels: ['level-9'], save: 19, attack: 11 },
+  ])('names save DC $save and attack bonus +$attack for a scroll of $levels', ({ levels, save, attack }) => {
+    for (const level of levels) {
+      const { en, de } = find(`spell-scroll-${level}`).summary!;
+      expect(en).toContain(`Save DC ${save}, attack bonus +${attack}.`);
+      expect(de).toContain(`Rettungswurf-SG ${save}, Angriffsbonus +${attack}.`);
+    }
+  });
+
+  it('has the healing dice of its potion', () => {
+    const dice = ['standard', 'greater', 'superior', 'supreme'].map(
+      (slug) => find(`potions-of-healing-${slug}`).rolls,
+    );
+
+    expect(dice).toEqual(
+      ['2d4+2', '4d4+4', '8d4+8', '10d4+20'].map((formula) => [
+        { id: 'healing', type: 'damage', dice: formula, damageType: 'healing' },
+      ]),
+    );
+  });
+
+  it.each([
+    { item: 'figurine-of-wondrous-power', only: 'ivory-goats', roll: 'save' },
+    { item: 'quaals-feather-token', only: 'whip', roll: 'force' },
+  ])('of $item has the roll $roll only for $only', ({ item, only, roll }) => {
+    const rolled = variantsOfKind(item).filter(({ rolls }) => rolls !== undefined);
+
+    expect(rolled.map((entry) => [entry.id, entry.rolls!.map((found) => found.id)])).toEqual([
+      [magic(`${item}-${only}`), [roll]],
+    ]);
+  });
+
+  it('describes its own section only', () => {
+    const figurine = (slug: string) => find(`figurine-of-wondrous-power-${slug}`).description!;
+    const token = (slug: string) => find(`quaals-feather-token-${slug}`).description!;
+
+    expect(figurine('ebony-fly').en).toContain('**Giant Fly**');
+    expect(figurine('ivory-goats').en).toContain('**Goat of Travail.**');
+    expect(figurine('silver-raven').en).not.toMatch(/Giant Fly|Goat of|Bronze Griffon/);
+    expect(figurine('silver-raven').de).not.toMatch(/Riesenfliege|Ziege|Greif/);
+    expect(token('anchor').en).toContain('**Feather Tokens**');
+    expect(token('anchor').en).not.toContain('***Whip');
+    expect(token('anchor').de).toContain('**Federfigur**');
+    expect(find('bag-of-tricks-rust').description!.en).not.toMatch(/Gray Bag|Tan Bag/);
+    expect(find('bag-of-tricks-rust').description!.de).toContain('**Rostfarbener Trickbeutel**');
+  });
+
+  it('has the name of the SRD for a potion of healing and a bag', () => {
+    expect(find('potions-of-healing-standard').name).toEqual({ en: 'Potion of Healing', de: 'Heiltrank' });
+    expect(find('bag-of-tricks-tan').name).toEqual({ en: 'Tan Bag of Tricks', de: 'Beigefarbener Trickbeutel' });
+  });
+
+  it('keeps the ids that stored inventories have', () => {
+    const stored = [
+      'armor-of-resistance',
+      'armor-of-resistance-chain-mail',
+      'armor-of-vulnerability-plate',
+      'dragon-scale-mail',
+      'potions-of-healing',
+      'horn-of-valhalla',
+    ];
+
+    expect(stored.filter((slug) => find(slug) === undefined)).toEqual([]);
   });
 });
 

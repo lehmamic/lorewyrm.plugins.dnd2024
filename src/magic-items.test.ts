@@ -78,6 +78,9 @@ const needsAttunement: Kind[] = [
   { item: 'brooch-of-shielding', value: 'resistance.force', on: 1, off: undefined },
   { item: 'periapt-of-proof-against-poison', value: 'conditionImmunity.poisoned', on: 1, off: undefined },
   { item: 'robe-of-eyes', value: 'senses.truesight', on: 120, off: undefined },
+  { item: 'dragon-scale-mail-black', value: 'resistance.acid', on: 1, off: undefined },
+  { item: 'armor-of-resistance-chain-mail-fire', value: 'resistance.fire', on: 1, off: undefined },
+  { item: 'armor-of-vulnerability-plate-slashing', value: 'resistance.slashing', on: 1, off: undefined },
   { item: 'stone-of-good-luck-luckstone', value: 'skill.stealth', on: 4, off: 3 },
   { item: 'stone-of-good-luck-luckstone', value: 'initiative', on: 4, off: 3 },
   { item: 'bracers-of-defense', value: 'armorClass', on: 15, off: 13 },
@@ -91,6 +94,7 @@ const needsNone: Kind[] = [
   { item: 'gloves-of-thievery', value: 'skill.sleightOfHand', on: 8, off: 3 },
   { item: 'goggles-of-night', value: 'senses.darkvision', on: 60, off: undefined },
   { item: 'ring-of-swimming', value: 'speed.swim', on: 40, off: undefined },
+  { item: 'ring-of-resistance-cold', value: 'resistance.cold', on: 1, off: undefined },
 ];
 
 describe('a value that a magic item changes', () => {

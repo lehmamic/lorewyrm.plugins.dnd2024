@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Entry } from '@lorewyrm/plugin-api';
 
+import { magicKinds } from './magic-kinds.ts';
 import { magicVariants } from './magic-variants.ts';
 import { packEntriesOf } from './pack-entries.ts';
 
@@ -203,4 +204,159 @@ describe('the variants of a collective magic item', () => {
 
     expect(() => magicVariants([...maintained, taken])).toThrow('dnd-2024:magic-item:glass-blade-1');
   });
+});
+
+const kind = (slug: string, fields: object = {}) => ({
+  slug,
+  label: both(slug, `${slug}-de`),
+  rarity: 'rare',
+  summary: both(`${slug}.`, `${slug}-de.`),
+  ...fields,
+});
+
+function varied(slug: string, data: object, text: [en: string, de: string], fields: Partial<Entry> = {}): Entry {
+  return entry('magic-item', slug, {
+    name: both('Chime', 'Klang'),
+    description: both(...text),
+    tags: ['wondrous-item', 'rarity-varies'],
+    data: { category: 'wondrous-item', rarity: 'rarity-varies', ...data },
+    ...fields,
+  });
+}
+
+const plain: [string, string] = ['*Wondrous Item, Rarity Varies*\n\nIt rings.', '*Ding, Seltenheit variiert*\n\nEs klingt.'];
+const magicItemsWith = (item: Entry) => magicKinds([plate, pane, item]).filter((found) => found.type === 'magic-item');
+const short = ({ id }: Entry) => id.split(':')[2];
+
+describe('the kinds of a magic item on base items', () => {
+  const ward = (subtype: string) =>
+    varied(
+      'ward',
+      {
+        category: 'armor',
+        subtype,
+        rarity: 'rare',
+        magic: {
+          kinds: ['ember', 'frost'].map((slug) =>
+            kind(slug, { grants: [{ type: 'value', target: `resistance.${slug}`, amount: 1, mode: 'set' }] }),
+          ),
+        },
+      },
+      ['*Armor (any), Rare*\n\nIt wards.', '*Rüstung (beliebig), selten*\n\nSie schützt.'],
+    );
+
+  it('are one variant of each kind for each base, beside those of the bases', () => {
+    const found = magicItemsWith(ward('Glass Plate or Pane'));
+    const last = found.at(-1)!;
+
+    expect(found.map(short)).toEqual([
+      'ward',
+      'ward-glass-plate',
+      'ward-pane',
+      'ward-glass-plate-ember',
+      'ward-glass-plate-frost',
+      'ward-pane-ember',
+      'ward-pane-frost',
+    ]);
+    expect(last.name).toEqual(both('Chime (Pane, frost)', 'Klang (Scheibe, frost-de)'));
+    expect(last.data).toMatchObject({ base: 'dnd-2024:magic-item:ward', baseArmor: pane.id, armorClassBonus: 3 });
+    expect(last.grants).toMatchObject([{ target: 'resistance.frost' }]);
+    expect(found[2]).not.toHaveProperty('grants');
+  });
+
+  it('are made from the entry on the base when there is only one', () => {
+    const found = magicItemsWith(ward('Glass Plate'));
+
+    expect(found.map(short)).toEqual(['ward', 'ward-ember', 'ward-frost']);
+    expect(found[1]!.name).toEqual(both('Chime (ember)', 'Klang (ember-de)'));
+    expect(found[1]!.data).toMatchObject({ baseArmor: plate.id, baseArmorClass: 17 });
+  });
+});
+
+describe('the rolls of a kind', () => {
+  const roll = (id: string) => ({ id, type: 'damage' as const, dice: '1d4' });
+  const item = varied(
+    'chime',
+    { magic: { kinds: [kind('same'), kind('none', { rolls: [] }), kind('own', { rolls: [roll('own')] })] } },
+    plain,
+    { rolls: [roll('shared')] },
+  );
+
+  it('are those of the item unless the kind has its own', () => {
+    const [, same, none, own] = magicItemsWith(item);
+
+    expect(same!.rolls).toEqual([roll('shared')]);
+    expect(none).not.toHaveProperty('rolls');
+    expect(own!.rolls).toEqual([roll('own')]);
+  });
+});
+
+describe('the text of a kind', () => {
+  const paragraphs = [
+    '*Wondrous Item, Rarity Varies*',
+    'Both ring.',
+    '***Low (Rare).*** It hums.',
+    '**Echo**',
+    '*A sound*',
+    '**First.** It echoes.',
+    '***High (Rare).*** It shrieks.',
+    '**Glass**',
+    '**Second.** It breaks.',
+    '**Chimes**',
+    '| a |\n|---|\n| b |',
+    '**Red Chime**',
+    '| c |\n|---|\n| d |',
+    '**Blue Chime**',
+    '| e |\n|---|\n| f |',
+  ];
+  const text = paragraphs.join('\n\n');
+  const kinds = [
+    kind('low', { label: both('Low', 'Low') }),
+    kind('high', { label: both('High', 'High') }),
+    kind('red', { name: both('Red Chime', 'Red Chime') }),
+    kind('blue', { name: both('Blue Chime', 'Blue Chime') }),
+  ];
+  const [, low, high, red] = magicItemsWith(
+    varied('chime', { magic: { kinds } }, [text, text.replace('Rarity Varies', 'Seltenheit variiert')]),
+  );
+  const rest = (found: Entry) => found.description!.en!.split('\n\n').slice(1);
+  const at = (...indexes: number[]) => indexes.map((index) => paragraphs[index]);
+
+  it('keeps the nested headings of its own section and the table after all of them', () => {
+    expect(rest(low!)).toEqual(at(1, 2, 3, 4, 5, 9, 10));
+    expect(rest(high!)).toEqual(at(1, 6, 7, 8, 9, 10));
+  });
+
+  it('finds a section by the name of a kind', () => {
+    expect(rest(red!)).toEqual(at(1, 9, 10, 11, 12));
+  });
+});
+
+describe('an open rarity', () => {
+  const metals = (rarity: string) =>
+    `*Wondrous Item, ${rarity} (Requires Attunement)*\n\nIt rings.`;
+  const item = varied('chime', { rarity: ['rare', 'very-rare', 'legendary'], magic: { kinds: [kind('tin', { rarity: 'very-rare' })] } }, [
+    metals('Rare (Tin or Zinc), Very Rare (Lead), or Legendary (Gold)'),
+    metals('selten (Zinn oder Zink), sehr selten (Blei) oder legendär (Gold)'),
+  ]);
+
+  it('becomes that of the kind in every line that lists several', () => {
+    const [, tin] = magicItemsWith(item);
+
+    expect(tin!.description!.en).toContain('*Wondrous Item, Very Rare (Requires Attunement)*');
+    expect(tin!.description!.de).toContain('*Wondrous Item, sehr selten (Requires Attunement)*');
+  });
+
+  it('stops the build when its line has nothing to replace', () => {
+    const fixed = varied('chime', { magic: { kinds: [kind('tin')] } }, ['*Item, Rare*', '*Ding, selten*']);
+
+    expect(() => magicItemsWith(fixed)).toThrow('dnd-2024:magic-item:chime');
+  });
+
+  it.each([{ rarity: 'rarity-varies' }, { rarity: ['rare', 'legendary'] }])(
+    'stops the build without kinds or base items: $rarity',
+    ({ rarity }) => {
+      expect(() => magicItemsWith(varied('chime', { rarity }, plain))).toThrow('needs kinds');
+    },
+  );
 });
