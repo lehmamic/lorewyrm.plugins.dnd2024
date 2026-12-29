@@ -35,6 +35,7 @@ export function camelCase(slug: string) {
 
 export const ruleEntryIds = {
   alert: `${systemId}:feat:alert`,
+  twoWeaponFighting: `${systemId}:feat:two-weapon-fighting`,
   unarmedStrike: `${systemId}:rule:unarmed-strike`,
   common: `${systemId}:language:common`,
 } as const;

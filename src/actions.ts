@@ -6,6 +6,7 @@ import type { WornCondition } from './armor-rules';
 import { armorTexts, conditionText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
 import { type EntryRolls, entryRolls, slugOf } from './entry-rolls';
+import { type ExtraAttack, extraAttacks } from './extra-attacks';
 import { isInUse, isItem } from './inventory';
 import { baseWeaponId, isWeapon } from './item-kinds';
 import { magicAmmunition } from './magic-ammunition';
@@ -159,6 +160,30 @@ function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Lis
   return { action, rank: ranks.weapon };
 }
 
+function extraAttackAction(sheet: CharacterSheet, extra: ExtraAttack): Listed {
+  const { id, active, rolls, group, label, condition, description, modifierSource } = extra;
+  const others = (active.entry.rolls ?? []).filter(({ type }) => type !== 'attack');
+  const ofWeapon = weaponAction(sheet, { active, sheet, rolls: [] }).action;
+  const marks = [
+    ...(modifierSource ? [{ label: modifierSource.name, entry: modifierSource.id }] : []),
+    ...(ofWeapon.marks ?? []),
+  ].slice(0, markLimit);
+  const action: Action = {
+    ...ofWeapon,
+    id,
+    label: inBoth((locale) => label[locale] ?? label.en),
+    group,
+    properties: condition,
+    ...(marks.length > 0 ? { marks } : {}),
+    description,
+    rolls: [...rolls.map((roll) => roll.id), ...others.map((roll) => `${slugOf(active.entry.id)}-${roll.id}`)].slice(
+      0,
+      rollLimit,
+    ),
+  };
+  return { action, rank: ranks.weapon };
+}
+
 function isAttackSpell({ entry }: ActiveEntry): boolean {
   const types = (entry.rolls ?? []).map(({ type }) => type);
   return types.includes('attack') || (types.includes('save') && types.includes('damage'));
@@ -285,7 +310,8 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
     }
     return [{ action: entryAction(found.active, found.rolls), rank: ranks.own }];
   });
-  return mergedIntoSpells([...own, ...others], resources);
+  const extra = extraAttacks(sheet).map((found) => extraAttackAction(sheet, found));
+  return mergedIntoSpells([...own, ...others, ...extra], resources);
 }
 
 function unnamedResources(sheet: CharacterSheet, resources: Resources, listed: readonly Listed[]): Listed[] {
@@ -302,7 +328,9 @@ function unnamedResources(sheet: CharacterSheet, resources: Resources, listed: r
 }
 
 function generalList(sheet: CharacterSheet, resources: Resources): Listed[] {
-  return withParts(generalActions(sheet), ({ entry }) => entry).map(({ found: { entry, rule }, parts }) => {
+  const isLightNamed = extraAttacks(sheet).length > 0;
+  const general = generalActions(sheet).filter(({ rule }) => !isLightNamed || rule.weaponProperty !== 'light');
+  return withParts(general, ({ entry }) => entry).map(({ found: { entry, rule }, parts }) => {
     const rolls = strikeRolls([rule, ...parts]);
     const action = ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet: [] });
     return {

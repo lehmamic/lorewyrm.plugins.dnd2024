@@ -46,6 +46,7 @@ export type ValueRule = { option?: ChosenOption; from?: number } & (
   | { kind: 'ability-increase'; ability: Ability; amount: number; max: number }
   | { kind: 'raise-minimum'; items: readonly string[]; amount: number; max: number }
   | { kind: 'weapon'; weapons: readonly string[]; proficient: boolean; damage: number }
+  | { kind: 'second-weapon'; range?: 'melee' | 'ranged'; without?: readonly string[] }
   | { kind: 'unarmed'; attack: number; damage: number; dice: string; damageType: string }
   | { kind: 'unhindered' }
 );
@@ -211,6 +212,14 @@ function readRule(value: unknown): ValueRule[] {
         ? [{ kind: 'weapon', weapons, proficient, damage, ...chosen }]
         : [];
     }
+    case 'second-weapon': {
+      const { range } = value;
+      const without = value.without === undefined ? undefined : listOf(value.without, isText);
+      if ((range !== undefined && range !== 'melee' && range !== 'ranged') || (value.without !== undefined && !without)) {
+        return [];
+      }
+      return [{ kind: 'second-weapon', ...(range ? { range } : {}), ...(without ? { without } : {}), ...chosen }];
+    }
     case 'unarmed': {
       const { attack = 0, damage = 0, dice, damageType } = value;
       return isWhole(attack) && isWhole(damage) && isText(dice) && isText(damageType)
@@ -276,6 +285,16 @@ function strongestOfEachItem(grants: readonly SourcedGrant[]): SourcedGrant[] {
 export function weaponRules(rules: readonly ActiveValueRule[], weapon: string | undefined) {
   return rules.flatMap(({ rule, source }) =>
     rule.kind === 'weapon' && weapon !== undefined && rule.weapons.includes(weapon) ? [{ rule, source }] : [],
+  );
+}
+
+export function allowsSecondWeapon(rules: readonly ActiveValueRule[], { tags = [], data }: Entry): boolean {
+  const { properties = [] } = (data ?? {}) as { properties?: string[] };
+  return rules.some(
+    ({ rule }) =>
+      rule.kind === 'second-weapon' &&
+      (rule.range === undefined || tags.includes(rule.range)) &&
+      !rule.without?.some((property) => properties.includes(property)),
   );
 }
 
