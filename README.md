@@ -789,7 +789,7 @@ The files `srd/entries/*.json` are the maintained source of the entries. You edi
 
 1. Edit the entry in the file of its type. Keep one entry per line, and keep the lines sorted by id.
 2. Change the English and the German text together.
-3. Do not change the id of an entry. Stored characters refer to it.
+3. Do not change the id of an entry. Stored characters refer to it. The one reason for a new id is in [Entries with another name in the books](#entries-with-another-name-in-the-books).
 4. Run `npm run build`, `npm test`, and `npm run check:srd`.
 
 If an entry and the PDF differ, the PDF wins. Correct the entry.
@@ -818,6 +818,12 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 | `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives. The `weight`, `bundles`, or `varies` of an item differs from a place that names its weight: a table with a weight, also in the description of another entry, the line of a tool, or a sentence of its own description. Both languages are compared, one kilogram as two pounds. An item without such a place must have no weight. The `data` and the `rolls` of a poison, a trap, a contagion, a curse, and an environmental effect differ from the description, or those of a ship from its row in the table or its description: saving throws, checks, damage, conditions, and every other field, in both languages. The price of a poison is compared with its heading in the PDF. A new field that is not compared is reported |
 
 The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. Weights in sentences also need a known wording, see `WRITTEN` in `tools/srd/weights.py`. The check compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as how much Speed heavy armor costs. Compare these with the PDF yourself.
+
+### Entries with another name in the books
+
+The SRD gives some spells and items another name than the books. The id of such an entry follows the name in the book, so the entry of a content pack takes its place and the item is not listed twice. The `name` and the texts stay those of the SRD, and nothing but the id shows the other name.
+
+If an entry was released with an id that follows the SRD name, give it the id of the book, and add the old id to its `replaces`. The app then leads stored references to the new id. Never remove an id from `replaces`. The test `src/renamed-entries.test.ts` lists all of them.
 
 ### What the SRD has without an entry
 

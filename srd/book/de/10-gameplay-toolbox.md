@@ -284,9 +284,9 @@ Nachfolgend sind Beispielgifte in alphabetischer Reihenfolge aufgeführt. Die Be
 
 {{text dnd-2024:item:torpor}}
 
-#### [Kriecherschleim](entry:dnd-2024:item:crawler-mucus) (200 GM)
+#### [Kriecherschleim](entry:dnd-2024:item:carrion-crawler-mucus) (200 GM)
 
-{{text dnd-2024:item:crawler-mucus}}
+{{text dnd-2024:item:carrion-crawler-mucus}}
 
 #### [Mitternachtstränen](entry:dnd-2024:item:midnight-tears) (1.500 GM)
 
@@ -300,9 +300,9 @@ Nachfolgend sind Beispielgifte in alphabetischer Reihenfolge aufgeführt. Die Be
 
 {{text dnd-2024:item:serpent-venom}}
 
-#### [Spinnenstich](entry:dnd-2024:item:spiders-sting) (200 GP)
+#### [Spinnenstich](entry:dnd-2024:item:lolths-sting) (200 GP)
 
-{{text dnd-2024:item:spiders-sting}}
+{{text dnd-2024:item:lolths-sting}}
 
 #### [Taggit-Öl](entry:dnd-2024:item:oil-of-taggit) (400 GM)
 
