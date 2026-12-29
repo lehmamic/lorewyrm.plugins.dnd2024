@@ -340,7 +340,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
       });
     }
   }
-  for (const { active, rolls: own, label, modifierSource } of extraAttacks(sheet)) {
+  for (const { active, rolls: own, label, notes, modifierSource } of extraAttacks(sheet)) {
     const context = { ...describer.context, isWithoutAbilityDamage: !modifierSource };
     for (const { id, roll } of own) {
       rolls.push({
@@ -348,6 +348,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
         id,
         entry: active.entry.id,
         label: host.localize(label),
+        notes: host.localize(notes),
       });
     }
   }

@@ -287,7 +287,7 @@ A character with two suitable weapons equipped has a row for the extra attack wi
 - The rows replace the general action "Extra Attack (Light)", which stays while only one Light weapon is equipped.
 - The row is a suggestion. The plugin does not check whether the character has taken the Attack action, or which weapon it was.
 
-The described rolls are named `<weapon>-extra-attack-<roll>`, so the printed sheet lists them among the attacks.
+The described rolls are named `<weapon>-extra-attack-<roll>`, so the printed sheet lists them among the attacks, with the note "Bonus Action" or "Once per turn".
 
 ### Groups of the features
 

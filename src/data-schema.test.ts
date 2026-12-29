@@ -134,12 +134,12 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ['a damage to show that is a list', entry('weapon', { display: { damage: ['1d4'] } }), '/data/display/damage'],
   [
     'a second weapon of an unknown range',
-    entry('feat', { valueRules: [{ kind: 'second-weapon', range: 'near' }] }),
+    entry('species', { valueRules: [{ kind: 'second-weapon', range: 'near' }] }),
     '/data/valueRules/0/range',
   ],
   [
     'a second weapon without an empty list of properties',
-    entry('feat', { valueRules: [{ kind: 'second-weapon', without: [] }] }),
+    entry('species', { valueRules: [{ kind: 'second-weapon', without: [] }] }),
     '/data/valueRules/0/without',
   ],
   [
@@ -492,7 +492,7 @@ invalid.push(
 const valid: [name: string, entry: Entry][] = [
   [
     'a second weapon of every kind and one of a range without properties',
-    entry('feat', {
+    entry('species', {
       valueRules: [{ kind: 'second-weapon' }, { kind: 'second-weapon', range: 'melee', without: ['two-handed'] }],
     }),
   ],

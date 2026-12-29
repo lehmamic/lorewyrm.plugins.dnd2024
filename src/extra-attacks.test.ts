@@ -110,6 +110,19 @@ describe('the extra attack of two Light weapons', () => {
     ]);
   });
 
+  it('keeps the bonus of magic ammunition', () => {
+    const bolts = 'dnd-2024:magic-item:bolt-1';
+    const { rows } = sheet(holding([weaponId('hand-crossbow'), 2, true], [bolts, 20, true]));
+
+    expect(rows).toEqual(['hand-crossbow bonus-action 1d20+6 1d6+1']);
+  });
+
+  it('keeps the martial arts die of a monk', () => {
+    const { rows } = sheet(armored({ classId: 'monk', level: 5, weapons: ['shortsword', 'dagger'] }));
+
+    expect(rows.sort()).toEqual(['dagger bonus-action 1d20+6 1d8', 'shortsword bonus-action 1d20+6 1d8']);
+  });
+
   it('is there with two pieces of one weapon, in one row or in two', () => {
     const dagger = weaponId('dagger');
 
@@ -123,6 +136,7 @@ describe('the extra attack of two Light weapons', () => {
 
     expect(rolls.get('dagger-extra-attack-attack')).toMatchObject({
       label: 'Dolch (Zusatzangriff)',
+      notes: 'Bonusaktion',
     });
   });
 });

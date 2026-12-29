@@ -15,48 +15,44 @@ export type ExtraAttack = {
   group: 'action' | 'bonus-action';
   label: LocalizedText;
   condition: LocalizedText;
+  notes: LocalizedText;
   description: LocalizedText;
   modifierSource?: Entry;
 };
 
-const names: LocalizedText = { en: 'Extra Attack', de: 'Zusatzangriff' };
+type Texts = { condition: LocalizedText; notes: LocalizedText; description: { en: string; de: string } };
 
-const conditions: Record<ExtraAttack['group'], LocalizedText> = {
+const texts: Record<ExtraAttack['group'], Texts> = {
   action: {
-    en: 'Once per turn: after an attack with a different Light weapon',
-    de: 'Einmal pro Zug: nach einem Angriff mit einer anderen leichten Waffe',
+    condition: {
+      en: 'Once per turn: after an attack with a different Light weapon',
+      de: 'Einmal pro Zug: nach einem Angriff mit einer anderen leichten Waffe',
+    },
+    notes: { en: 'Once per turn', de: 'Einmal pro Zug' },
+    description: {
+      en: 'After you attack with a different Light weapon as part of the Attack action, make one extra attack with this weapon as part of the same action. You have only one such attack per turn, whichever weapon you use.',
+      de: 'Nachdem du bei der Angriffsaktion mit einer anderen leichten Waffe angegriffen hast, führst du als Teil derselben Aktion einen zusätzlichen Angriff mit dieser Waffe aus. Du hast nur einen solchen Angriff pro Zug, egal mit welcher Waffe.',
+    },
   },
   'bonus-action': {
-    en: 'After an attack with a different Light weapon',
-    de: 'Nach einem Angriff mit einer anderen leichten Waffe',
+    condition: {
+      en: 'After an attack with a different Light weapon',
+      de: 'Nach einem Angriff mit einer anderen leichten Waffe',
+    },
+    notes: { en: 'Bonus Action', de: 'Bonusaktion' },
+    description: {
+      en: 'After you attack with a different Light weapon as part of the Attack action, make one extra attack with this weapon later on the same turn. You have only one such attack per turn, whichever weapon you use.',
+      de: 'Nachdem du bei der Angriffsaktion mit einer anderen leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit dieser Waffe aus. Du hast nur einen solchen Angriff pro Zug, egal mit welcher Waffe.',
+    },
   },
 };
 
-const attackTexts: Record<ExtraAttack['group'], LocalizedText> = {
-  action: {
-    en: 'After you attack with a different Light weapon as part of the Attack action, make one extra attack with this weapon as part of the same action. You can do so only once per turn.',
-    de: 'Nachdem du bei der Angriffsaktion mit einer anderen leichten Waffe angegriffen hast, führst du als Teil derselben Aktion einen zusätzlichen Angriff mit dieser Waffe aus. Dies ist nur einmal pro Zug möglich.',
-  },
-  'bonus-action': {
-    en: 'After you attack with a different Light weapon as part of the Attack action, make one extra attack with this weapon later on the same turn.',
-    de: 'Nachdem du bei der Angriffsaktion mit einer anderen leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit dieser Waffe aus.',
-  },
-};
-
-const withoutModifierText: LocalizedText = {
+const withoutModifier = {
   en: 'Its damage doesn’t include your ability modifier unless that modifier is negative.',
   de: 'Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist.',
 };
 
-function inBoth(text: (locale: 'en' | 'de') => string): LocalizedText {
-  return { en: text('en'), de: text('de') };
-}
-
-function nameIn(name: LocalizedText, locale: 'en' | 'de'): string {
-  return name[locale] ?? name.en;
-}
-
-export function isLight({ data }: Entry): boolean {
+function isLight({ data }: Entry): boolean {
   return (data as { properties?: string[] } | undefined)?.properties?.includes('light') === true;
 }
 
@@ -81,17 +77,19 @@ export function extraAttacks(sheet: CharacterSheet): ExtraAttack[] {
     }
     const id = `${slugOf(entry.id)}-extra-attack`;
     const group = usedMastery(active, sheet.entries) === 'nick' ? 'action' : 'bonus-action';
+    const { condition, notes, description } = texts[group];
     return [
       {
         id,
         active,
         rolls: entry.rolls.flatMap((roll) => (roll.type === 'attack' ? [{ id: `${id}-${roll.id}`, roll }] : [])),
         group,
-        label: inBoth((locale) => `${nameIn(entry.name, locale)} (${nameIn(names, locale)})`),
-        condition: conditions[group],
+        label: { en: `${entry.name.en} (Extra Attack)`, de: `${entry.name.de ?? entry.name.en} (Zusatzangriff)` },
+        condition,
+        notes,
         description: modifierSource
-          ? attackTexts[group]
-          : inBoth((locale) => `${nameIn(attackTexts[group], locale)} ${nameIn(withoutModifierText, locale)}`),
+          ? description
+          : { en: `${description.en} ${withoutModifier.en}`, de: `${description.de} ${withoutModifier.de}` },
         ...(modifierSource ? { modifierSource } : {}),
       },
     ];
