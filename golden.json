@@ -19356,6 +19356,22 @@
           }
         },
         {
+          "id": "dagger-extra-attack",
+          "label": { "en": "Dagger (Extra Attack)", "de": "Dolch (Zusatzangriff)" },
+          "group": "bonus-action",
+          "rolls": ["dagger-extra-attack-attack"],
+          "entry": "dnd-2024:weapon:dagger",
+          "range": { "en": "5 ft. or 20/60 ft.", "de": "5 Fuß oder 20/60 Fuß" },
+          "properties": {
+            "en": "After an attack with a different Light weapon",
+            "de": "Nach einem Angriff mit einer anderen leichten Waffe"
+          },
+          "description": {
+            "en": "After you attack with a different Light weapon as part of the Attack action, make one extra attack with this weapon later on the same turn. You have only one such attack per turn, whichever weapon you use. Its damage doesn’t include your ability modifier unless that modifier is negative.",
+            "de": "Nachdem du bei der Angriffsaktion mit einer anderen leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit dieser Waffe aus. Du hast nur einen solchen Angriff pro Zug, egal mit welcher Waffe. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
+          }
+        },
+        {
           "id": "unarmed-strike-strike",
           "label": {
             "en": "Unarmed Strike",
@@ -19422,20 +19438,6 @@
           "description": {
             "en": "Make one attack roll with a weapon or an Unarmed Strike. With each attack, you can equip or unequip one weapon.",
             "de": "Führe einen Angriffswurf mit einer Waffe oder einem waffenlosen Angriff aus. Bei jedem Angriff kannst du eine Waffe an- oder ablegen."
-          },
-          "entry": "dnd-2024:rule:attack",
-          "general": true
-        },
-        {
-          "id": "attack-light-attack",
-          "label": {
-            "en": "Extra Attack (Light)",
-            "de": "Zusätzlicher Angriff (Leicht)"
-          },
-          "group": "bonus-action",
-          "description": {
-            "en": "After you attack with a Light weapon as part of the Attack action, make one extra attack later on the same turn with a different Light weapon. Its damage doesn’t include your ability modifier unless that modifier is negative.",
-            "de": "Nachdem du bei der Angriffsaktion mit einer leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit einer anderen leichten Waffe aus. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
           },
           "entry": "dnd-2024:rule:attack",
           "general": true
@@ -20532,6 +20534,38 @@
           "properties": { "en": "Finesse, Light, Thrown", "de": "Finesse, Leicht, Wurfwaffe" }
         },
         {
+          "id": "sickle-extra-attack",
+          "label": { "en": "Sickle (Extra Attack)", "de": "Sichel (Zusatzangriff)" },
+          "group": "bonus-action",
+          "rolls": ["sickle-extra-attack-attack"],
+          "entry": "dnd-2024:weapon:sickle",
+          "range": { "en": "5 ft.", "de": "5 Fuß" },
+          "properties": {
+            "en": "After an attack with a different Light weapon",
+            "de": "Nach einem Angriff mit einer anderen leichten Waffe"
+          },
+          "description": {
+            "en": "After you attack with a different Light weapon as part of the Attack action, make one extra attack with this weapon later on the same turn. You have only one such attack per turn, whichever weapon you use. Its damage doesn’t include your ability modifier unless that modifier is negative.",
+            "de": "Nachdem du bei der Angriffsaktion mit einer anderen leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit dieser Waffe aus. Du hast nur einen solchen Angriff pro Zug, egal mit welcher Waffe. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
+          }
+        },
+        {
+          "id": "dagger-extra-attack",
+          "label": { "en": "Dagger (Extra Attack)", "de": "Dolch (Zusatzangriff)" },
+          "group": "bonus-action",
+          "rolls": ["dagger-extra-attack-attack"],
+          "entry": "dnd-2024:weapon:dagger",
+          "range": { "en": "5 ft. or 20/60 ft.", "de": "5 Fuß oder 20/60 Fuß" },
+          "properties": {
+            "en": "After an attack with a different Light weapon",
+            "de": "Nach einem Angriff mit einer anderen leichten Waffe"
+          },
+          "description": {
+            "en": "After you attack with a different Light weapon as part of the Attack action, make one extra attack with this weapon later on the same turn. You have only one such attack per turn, whichever weapon you use. Its damage doesn’t include your ability modifier unless that modifier is negative.",
+            "de": "Nachdem du bei der Angriffsaktion mit einer anderen leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit dieser Waffe aus. Du hast nur einen solchen Angriff pro Zug, egal mit welcher Waffe. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
+          }
+        },
+        {
           "id": "unarmed-strike-strike",
           "label": { "en": "Unarmed Strike", "de": "Waffenloser Angriff" },
           "group": "action",
@@ -20737,17 +20771,6 @@
           "description": {
             "en": "Make one attack roll with a weapon or an Unarmed Strike. With each attack, you can equip or unequip one weapon.",
             "de": "Führe einen Angriffswurf mit einer Waffe oder einem waffenlosen Angriff aus. Bei jedem Angriff kannst du eine Waffe an- oder ablegen."
-          },
-          "entry": "dnd-2024:rule:attack",
-          "general": true
-        },
-        {
-          "id": "attack-light-attack",
-          "label": { "en": "Extra Attack (Light)", "de": "Zusätzlicher Angriff (Leicht)" },
-          "group": "bonus-action",
-          "description": {
-            "en": "After you attack with a Light weapon as part of the Attack action, make one extra attack later on the same turn with a different Light weapon. Its damage doesn’t include your ability modifier unless that modifier is negative.",
-            "de": "Nachdem du bei der Angriffsaktion mit einer leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit einer anderen leichten Waffe aus. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
           },
           "entry": "dnd-2024:rule:attack",
           "general": true
@@ -21182,6 +21205,22 @@
           "properties": { "en": "Finesse, Light, Thrown", "de": "Finesse, Leicht, Wurfwaffe" }
         },
         {
+          "id": "dagger-extra-attack",
+          "label": { "en": "Dagger (Extra Attack)", "de": "Dolch (Zusatzangriff)" },
+          "group": "bonus-action",
+          "rolls": ["dagger-extra-attack-attack"],
+          "entry": "dnd-2024:weapon:dagger",
+          "range": { "en": "5 ft. or 20/60 ft.", "de": "5 Fuß oder 20/60 Fuß" },
+          "properties": {
+            "en": "After an attack with a different Light weapon",
+            "de": "Nach einem Angriff mit einer anderen leichten Waffe"
+          },
+          "description": {
+            "en": "After you attack with a different Light weapon as part of the Attack action, make one extra attack with this weapon later on the same turn. You have only one such attack per turn, whichever weapon you use. Its damage doesn’t include your ability modifier unless that modifier is negative.",
+            "de": "Nachdem du bei der Angriffsaktion mit einer anderen leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit dieser Waffe aus. Du hast nur einen solchen Angriff pro Zug, egal mit welcher Waffe. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
+          }
+        },
+        {
           "id": "unarmed-strike-strike",
           "label": { "en": "Unarmed Strike", "de": "Waffenloser Angriff" },
           "group": "action",
@@ -21346,17 +21385,6 @@
           "description": {
             "en": "Make one attack roll with a weapon or an Unarmed Strike. With each attack, you can equip or unequip one weapon.",
             "de": "Führe einen Angriffswurf mit einer Waffe oder einem waffenlosen Angriff aus. Bei jedem Angriff kannst du eine Waffe an- oder ablegen."
-          },
-          "entry": "dnd-2024:rule:attack",
-          "general": true
-        },
-        {
-          "id": "attack-light-attack",
-          "label": { "en": "Extra Attack (Light)", "de": "Zusätzlicher Angriff (Leicht)" },
-          "group": "bonus-action",
-          "description": {
-            "en": "After you attack with a Light weapon as part of the Attack action, make one extra attack later on the same turn with a different Light weapon. Its damage doesn’t include your ability modifier unless that modifier is negative.",
-            "de": "Nachdem du bei der Angriffsaktion mit einer leichten Waffe angegriffen hast, führst du später im selben Zug einen zusätzlichen Angriff mit einer anderen leichten Waffe aus. Zum Schaden kommt dein Attributsmodifikator nur hinzu, wenn er negativ ist."
           },
           "entry": "dnd-2024:rule:attack",
           "general": true

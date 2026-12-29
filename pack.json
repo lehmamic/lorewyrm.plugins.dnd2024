@@ -1952,7 +1952,7 @@
               "x": 222,
               "y": 147,
               "width": 370,
-              "height": 180,
+              "height": 200,
               "label": {
                 "en": "Weapons & Damage Cantrips",
                 "de": "Waffen und Schadenszaubertricks"
@@ -1981,9 +1981,9 @@
             {
               "id": "class-features",
               "x": 222,
-              "y": 337,
+              "y": 357,
               "width": 370,
-              "height": 220,
+              "height": 208,
               "label": {
                 "en": "Class Features",
                 "de": "Klassenmerkmale"
@@ -2023,9 +2023,9 @@
             {
               "id": "species-traits",
               "x": 222,
-              "y": 567,
+              "y": 575,
               "width": 155,
-              "height": 196,
+              "height": 188,
               "label": {
                 "en": "Species Traits",
                 "de": "Speziesmerkmale"
@@ -2042,9 +2042,9 @@
             {
               "id": "feats",
               "x": 387,
-              "y": 567,
+              "y": 575,
               "width": 205,
-              "height": 196,
+              "height": 188,
               "label": {
                 "en": "Feats",
                 "de": "Talente"

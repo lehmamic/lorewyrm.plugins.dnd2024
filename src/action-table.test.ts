@@ -456,7 +456,7 @@ const withoutDamageRow: Record<string, string[]> = {
   ],
   'has its rows on the species': ['feature:goliath-giant-ancestry'],
   'changes the die of Hunter’s Mark, whose row shows it': ['feature:ranger-foe-slayer'],
-  'adds the modifier that the weapon row already has': ['feat:two-weapon-fighting'],
+  'adds the modifier to the row of the extra attack': ['feat:two-weapon-fighting'],
   'changes the dice of the weapon and adds no damage': ['feat:great-weapon-fighting'],
   'adds to the damage of spells, without a hit that triggers it': [
     'feature:draconic-sorcery-elemental-affinity',

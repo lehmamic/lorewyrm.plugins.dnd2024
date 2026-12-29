@@ -35,7 +35,7 @@ To check that the plugin offers every class and option of a content pack, and th
 npx lorewyrm pack check-options <pack> --plugin .
 ```
 
-The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`.
+The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`.
 
 ### The memory limit of the server
 
@@ -98,6 +98,8 @@ The plugin also knows some things by name:
 | The skills `dnd-2024:skill:<name>` of the SRD | The skills of the sheet |
 | The language `dnd-2024:language:common` | Every character knows it, so no choice offers it |
 | The feat `dnd-2024:feat:alert` | It adds the proficiency bonus to initiative |
+| The feat `dnd-2024:feat:two-weapon-fighting` | It adds the ability modifier to the damage of the extra attack of the Light property |
+| The property `light` and the mastery `nick` of a weapon | The extra attack of the Light property, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property) |
 | The tags `artisan-tools`, `musical-instrument`, and `gaming-set` of a tool | The group of the tool, also in a feat choice that offers skills and tools. Every other tool is an other tool there |
 | `data.ability` of a skill | The group of the skill in a feat choice |
 | The tags `melee` and `ranged` of a weapon | The range that a weapon filter of an armor rule asks for, see [Armor rules](#armor-rules) |
@@ -121,6 +123,7 @@ The plugin also knows some things by name:
 | `ability-increase` | `ability`, `amount`, `max` | Adds the amount to the ability score, up to `max`. A score that is already higher stays. |
 | `raise-minimum` | `items`, `amount`, `max` | The score that one of these magic items sets, a grant with `mode: "min"` on an ability, is higher by the amount, up to `max`. |
 | `weapon` | `weapons`, `proficient`, `damage` | Attacks with these weapons, given by their ids, count as proficient with `proficient: true` and have the bonus `damage`. A magic weapon counts as its base |
+| `second-weapon` | `range`, `without` | The weapon of the extra attack of the Light property does not need to be Light, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property). `range` is `melee` or `ranged`, for only these weapons, and `without` lists properties that the weapon must not have, such as `["two-handed"]`. Both are optional. The first weapon still has to be Light |
 | `unarmed` | `attack`, `damage`, `dice`, `damageType` | The Unarmed Strike has these bonuses, dice, and damage type |
 | `unhindered` | | Armor does not reduce the Speed |
 
@@ -274,6 +277,17 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
 | `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
+
+### The extra attack of the Light property
+
+A character with two suitable weapons equipped has a row for the extra attack with each weapon that can be the second one, with its attack roll and its damage. The damage has the ability modifier only when it is negative, or with the feat Two-Weapon Fighting. Every other bonus of the weapon counts. A Versatile weapon has only its one-handed damage there.
+
+- The second weapon has to be Light, or allowed by a value rule of the kind `second-weapon`. Another equipped weapon has to be Light. Two pieces of one weapon count as two weapons when the inventory holds them as equipped.
+- The row is a bonus action. With the chosen mastery Nick of this weapon, it is an action with the note "Once per turn".
+- The rows replace the general action "Extra Attack (Light)", which stays while only one Light weapon is equipped.
+- The row is a suggestion. The plugin does not check whether the character has taken the Attack action, or which weapon it was.
+
+The described rolls are named `<weapon>-extra-attack-<roll>`, so the printed sheet lists them among the attacks, with the note "Bonus Action" or "Once per turn".
 
 ### Groups of the features
 

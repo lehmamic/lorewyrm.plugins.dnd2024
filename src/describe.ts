@@ -26,6 +26,7 @@ import {
   rollContext,
   weaponOf,
 } from './expressions';
+import { extraAttacks } from './extra-attacks';
 import { isItem } from './inventory';
 import { isWeapon } from './item-kinds';
 import { optionTexts, weaponProperties } from './option-texts';
@@ -336,6 +337,18 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
         label: attacks > 1 ? `${label} (${texts.attacks(attacks)})` : label,
         ...(circumstance ? { circumstance } : {}),
         ...(notes && roll.type === 'attack' ? { notes } : {}),
+      });
+    }
+  }
+  for (const { active, rolls: own, label, notes, modifierSource } of extraAttacks(sheet)) {
+    const context = { ...describer.context, isWithoutAbilityDamage: !modifierSource };
+    for (const { id, roll } of own) {
+      rolls.push({
+        ...describeRoll(roll, { ...describer, context }),
+        id,
+        entry: active.entry.id,
+        label: host.localize(label),
+        notes: host.localize(notes),
       });
     }
   }
