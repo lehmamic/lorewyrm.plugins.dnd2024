@@ -38,11 +38,21 @@ function isAbilityTable(block: string) {
   return block.split('\n').every((line) => line.trim().startsWith('|'));
 }
 
-function readDescription(description: string): Description {
-  const blocks = description
+function paragraphsOf(description: string) {
+  return description
     .split(/\n[ \t]*\n/)
     .map((block) => block.trim())
     .filter(Boolean);
+}
+
+function beforeSeparator(description = '') {
+  const paragraphs = paragraphsOf(description);
+  const end = paragraphs.indexOf('---');
+  return end === -1 ? description : paragraphs.slice(0, end).join('\n\n');
+}
+
+function readDescription(description: string): Description {
+  const blocks = paragraphsOf(description);
   const result: Description = { subtitle: '', labels: [], sections: {} };
   const append = (section: string, block: string) => {
     result.sections[section] = result.sections[section] ? `${result.sections[section]}\n\n${block}` : block;
@@ -137,7 +147,7 @@ function readRanges(value: unknown) {
 }
 
 export function readStatblock(request: StatblockReadRequest, host: HostApiV1): StatblockData {
-  const { description: source, data } = withPicks(request, host);
+  const { description: source, data } = withPicks({ ...request, description: beforeSeparator(request.description) }, host);
   const description = readDescription(source);
   const { abilities, saves } = readAbilities(data);
   const dexterity = abilities?.dex?.score;

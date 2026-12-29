@@ -6,6 +6,7 @@ A game master reads the stat block of a monster, rolls the dice of a weapon or s
 
 - `fight-statblock` shows armor class, hit points, scores and actions of a monster in both languages.
 - `fight-statblock-choices` offers what a stat block leaves to the game master, and works out the picks in both languages.
+- `fight-statblock-text` leaves out the text about a monster that a content pack writes after the separator.
 - `fight-difficulty` rates a fight from the levels of the party and the XP of the monsters.
 - `fight-dice` rolls attack, save and damage of an entry.
 
@@ -79,6 +80,23 @@ refuses-statblock "Noble" languages=common
 answer "options of languages are called common"
 refuses-statblock "Commoner" training=perception,stealth
 answer "training takes 1, not 2"
+```
+
+- **Text after the separator.** The Lantern Keeper of the fixture pack has a text after `---`, with a heading, labels and a phrase like those of a stat block. The stat block and its picks end before it.
+
+```steps
+pack fixtures/content-packs/dnd-2024-equipment
+statblock "Lantern Keeper"
+answer "Medium Construct" "Speed: 30 ft." "Languages: Common plus one other language" "Lantern Swing" "Choice Languages (languages), 0 of 1"
+lacks "Habitat" "Legendary" "travelers" "---"
+statblock "Lantern Keeper" languages=elvish
+answer "Languages: Common" "Elvish" "Lantern Swing"
+lacks "other language" "Habitat" "Legendary" "travelers"
+locale de
+statblock "Laternenhüter" languages=elvish
+answer "Bewegungsrate: 9 m" "Elfisch" "Laternenschwung"
+lacks "weitere Sprache" "Lebensraum" "Legendäre" "Reisenden"
+locale en
 ```
 
 - **Difficulty.** Four characters of level 3 have a budget of 4 × 150, 225 and 400 XP. Each dire wolf is worth 200, a wolf 50.

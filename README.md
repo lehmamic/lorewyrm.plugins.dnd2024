@@ -35,7 +35,7 @@ To check that the plugin offers every class and option of a content pack, and th
 npx lorewyrm pack check-options <pack> --plugin .
 ```
 
-The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-equipment` holds invented equipment, a bastion facility and a hazard, for `npm test` and the skill `verify`.
+The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-equipment` holds invented equipment, a bastion facility, a hazard and a monster, for `npm test` and the skill `verify`.
 
 ### The memory limit of the server
 
@@ -278,6 +278,36 @@ Some stat blocks leave a decision to the game master, such as a skill or a langu
 - The plugin ignores an item that it cannot read, and one without an option left.
 
 A choice that is made in play is not data and stays text, such as a target, the damage type of an attack at the moment it hits, or the place where a dead creature revives. `src/statblock-choices.test.ts` checks that every other open decision in the SRD stat blocks is offered, and that no open phrase is left once everything is picked.
+
+### The text about a monster
+
+The `description` of a monster can hold a text about the monster after its stat block. A paragraph that is only `---`, with a blank line before and after it, separates the two. The stat block stands before it, the text after it.
+
+```markdown
+Medium Construct, Neutral
+
+**Speed** 30 ft.
+
+### Actions
+
+***Lantern Swing.*** The keeper swings its lantern.
+
+---
+
+## The Lantern Keepers
+
+**Habitat** Ruins
+
+### Actions of the Keepers
+
+They light the way for lost travelers.
+```
+
+- `readStatblock` does not read the text. It can contain anything, also headings, tables, and labels like those of a stat block.
+- Only the first separator counts. The text can contain more of them, but a stat block cannot contain such a paragraph.
+- Each language of the `description` needs its own separator.
+- The phrases of `replaces` are only looked for before the separator.
+- Without a separator, the whole `description` is the stat block.
 
 ### The texts of species options and languages
 
