@@ -1,14 +1,14 @@
 import type { Entry, HostApiV1, LocalizedText, ValueGrant } from '@lorewyrm/plugin-api';
 
 import { values as sheetLabels } from '../pack.json';
-import { armorTexts, conditionText, withinLimit } from './armor-texts';
+import { armorTexts, withinLimit } from './armor-texts';
 import { type ActiveEntry, applyValue, overridesOf } from './character';
 import { isItem } from './inventory';
 import { optionTexts } from './option-texts';
 import type { CharacterSheet } from './stats';
 import { camelCase, isAbility, skillId, skills, textsFor } from './tables';
 import { type ActiveValueRule, everyCheck, everySave, targetsIn } from './value-rules';
-import { inactiveFeatures } from './worn-armor';
+import { inactiveFeatures, inactiveText } from './worn-armor';
 
 export type SourcedGrant = ValueGrant & { source: Entry; group?: string };
 
@@ -155,7 +155,7 @@ export function itemTexts(sheet: CharacterSheet, host: HostApiV1): Record<string
   const shown = sheet.itemEffects.filter(({ target, kind }) => kind === 'advantage' || !isSetByHand(target));
   const targets = [...new Set(shown.map(({ target }) => target))];
   const dormant = sheet.entries.flatMap((active) => (active.dormant ? [{ ...active, reason: active.dormant }] : []));
-  const unmet = inactiveFeatures(sheet.entries, sheet.worn).filter(({ entry }) => isItem(entry));
+  const unmet = inactiveFeatures(sheet).filter(({ source }) => isItem(source.entry));
   const effectLine = (target: string, locale: Locale) => {
     const parts = shown
       .filter((effect) => effect.target === target)
@@ -169,10 +169,7 @@ export function itemTexts(sheet: CharacterSheet, host: HostApiV1): Record<string
   };
   const inactive = (locale: Locale) => [
     ...dormant.map(({ entry, reason }) => `${host.localize(entry.name, locale)} (${texts[locale].dormant[reason]})`),
-    ...unmet.map(({ entry, conditions }) => {
-      const reasons = new Set(conditions.map((condition) => conditionText(condition, locale)));
-      return `${host.localize(entry.name, locale)} (${[...reasons].join(', ')})`;
-    }),
+    ...unmet.map((found) => inactiveText(found, host, locale)),
   ];
   return {
     ...(targets.length > 0

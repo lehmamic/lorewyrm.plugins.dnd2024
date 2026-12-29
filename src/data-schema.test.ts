@@ -310,6 +310,43 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/data/armorRules/0/while',
   ],
   [
+    'a weapon condition that is not known',
+    armorRule({ kind: 'feature', while: { weapons: 'some' } }),
+    '/data/armorRules/0/while/weapons',
+  ],
+  [
+    'no weapon that is allowed',
+    armorRule({ kind: 'feature', while: { weapons: { only: [] } } }),
+    '/data/armorRules/0/while/weapons/only',
+  ],
+  ['no alternative', armorRule({ kind: 'feature', while: { anyOf: [] } }), '/data/armorRules/0/while/anyOf'],
+  [
+    'alternatives within alternatives',
+    armorRule({ kind: 'feature', while: { anyOf: [{ anyOf: [{ shield: true }] }] } }),
+    '/data/armorRules/0/while/anyOf/0',
+  ],
+  [
+    'an armor rule of half an option',
+    armorRule({ kind: 'feature', while: {}, option: { choice: 'glass' } }),
+    '/data/armorRules/0/option',
+  ],
+  [
+    'a die of one side in a weapon style',
+    armorRule({ kind: 'weapon-style', weapons: [], ability: 'dex', die: 1, while: {} }),
+    '/data/armorRules/0/die',
+  ],
+  ['an Unarmed Strike rule that changes nothing', armorRule({ kind: 'unarmed-strike', while: {} }), '/data/armorRules/0'],
+  [
+    'an Unarmed Strike die without its ability',
+    armorRule({ kind: 'unarmed-strike', damage: { die: 6 }, while: {} }),
+    '/data/armorRules/0/damage',
+  ],
+  [
+    'a limit of Dexterity that raises nothing',
+    armorRule({ kind: 'max-dexterity', max: 2, while: {} }),
+    '/data/armorRules/0/max',
+  ],
+  [
     'a bonus on an ability',
     armorRule({ kind: 'bonus', target: 'str', amount: 1, while: {} }),
     '/data/armorRules/0/target',
@@ -456,6 +493,25 @@ invalid.push(
 );
 
 const valid: [name: string, entry: Entry][] = [
+  [
+    'every condition of an armor rule',
+    armorRule({
+      kind: 'feature',
+      option: { choice: 'glass', option: 'pane' },
+      while: {
+        armor: ['none'],
+        shield: false,
+        weapons: { only: [{ category: 'simple', range: 'melee', property: 'light' }] },
+        anyOf: [{ weapons: 'any' }, { weapons: 'none' }, { shield: true, armor: ['light'] }],
+      },
+    }),
+  ],
+  ['an Unarmed Strike rule', armorRule({ kind: 'unarmed-strike', attack: 'dex', damage: { die: 6, ability: 'str' }, while: {} })],
+  ['a limit of Dexterity', armorRule({ kind: 'max-dexterity', max: 3, while: {} })],
+  [
+    'a weapon style with a fixed die',
+    armorRule({ kind: 'weapon-style', weapons: [], ability: 'dex', die: 8, while: {} }),
+  ],
   [
     'a hazard with levels and its own area',
     entry('hazard', {
