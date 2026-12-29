@@ -83,7 +83,7 @@ The schema does not check these things:
 
 - Fields that the plugin does not read have any value, so a misspelled field name passes. A property whose description starts with "Not read by the plugin" records a convention and is not checked.
 - The fields that the plugin API requires, and its id patterns. Use the schema of [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) for them.
-- References, such as whether `choice` in `choiceRules`, `linkedChoices`, `valueRules`, or `armorRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists, or whether `includes` in `conditionRules` names a condition. A reference to another entry can also name a missing entry or one of the wrong type.
+- References, such as whether `choice` in `choiceRules`, `linkedChoices`, `valueRules`, or `armorRules` names a choice of the entry, whether a derived value in `armorRules` or `valueRules` exists, or whether `includes` in `conditionRules` names a condition. A reference to another entry can also name a missing entry or one of the wrong type.
 - The `data` of characters and of stat blocks that users write.
 
 The plugin also knows some things by name:
@@ -204,7 +204,7 @@ The damage types are `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`
 | `advantage`, `disadvantage` | The rolls in `targets` have it. The reason on the roll is the name of the condition |
 | `automatic-failure` | The rolls in `targets` fail without dice |
 
-A target is `initiative`, `save.<ability>`, `skill.<name>` as in the values, `check.all` for every ability check with skills and Initiative, `save.all`, or `attack.all`. A rule of another kind or with a missing field is ignored. What a condition gives, such as a resistance, is a grant of a value on the entry.
+A target is `initiative`, `save.<ability>`, `skill.<name>` as in the values, `check.all` for every ability check with skills and Initiative, `save.all`, or `attack.all`. A rule of another kind or with a missing field is ignored. A resistance or an immunity that a condition gives is a grant of the value on the entry, as in [Senses, defenses, and proficiencies](#senses-defenses-and-proficiencies). Use the rules above for rolls and speeds, not grants.
 
 ```json
 "conditionRules": [
@@ -217,7 +217,7 @@ A target is `initiative`, `save.<ability>`, `skill.<name>` as in the values, `ch
 - **Inclusion.** A condition that another one brings counts like a condition that the player set, with level 1. The reason names what brings it, such as "Prone (Unconscious)".
 - **Counting once.** A condition counts once, however often it is there. Of two conditions that lower D20 Tests or speeds, the larger amount counts, not the sum. Any advantage and any disadvantage on a roll cancel each other.
 - **Immunity.** With the value `conditionImmunity.<condition>`, the condition has no effect and brings nothing. An immunity to an included condition removes only that one. The value comes from a grant, also of another condition, or is set by hand.
-- **Values set by hand** win over the conditions.
+- **Values set by hand** win over the conditions. A speed that equals the Speed, such as the Climb Speed of a Ranger, follows a Speed set by hand.
 - **Passive values** are no rolls, so a lower D20 Test leaves them. Disadvantage on the check lowers them by 5.
 - Armor Class, ability modifiers, the Proficiency Bonus, save DCs, and damage stay.
 

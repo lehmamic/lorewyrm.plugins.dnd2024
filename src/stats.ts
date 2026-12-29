@@ -398,7 +398,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     }
   }
   const overrides = overridesOf(character);
-  const conditions = activeConditions(character.play?.conditions ?? {}, active.find, { ...values, ...overrides });
+  const conditions = activeConditions(character.play?.conditions ?? {}, active.find, values, overrides);
   for (const grant of conditionGrants(conditions)) {
     applySourced(values, grant, itemEffects);
   }

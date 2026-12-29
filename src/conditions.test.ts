@@ -273,6 +273,11 @@ describe('immunity to a condition', () => {
     expect(sheet.dice('longsword-attack')).toBe('1d20+4');
   });
 
+  it('is gone when the player sets it to 0 by hand, also when Petrified gives it', () => {
+    const sheet = play({ conditions: { poisoned: 1, petrified: 1 }, overrides: { 'conditionImmunity.poisoned': 0 } });
+    expect(sheet.mark('check-str')).toMatchObject({ tone: 'unfavorable', reason: 'Poisoned' });
+  });
+
   it('comes from another condition: Petrified keeps Poisoned away and resists all damage', () => {
     const sheet = play({ conditions: { poisoned: 1, petrified: 1 } });
     expect([sheet.dice('check-str'), sheet.dice('longsword-attack')]).toEqual(['1d20+2', '1d20+4']);

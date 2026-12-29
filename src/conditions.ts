@@ -125,11 +125,13 @@ export function activeConditions(
   set: Record<string, number>,
   find: FindEntry,
   values: Record<string, number>,
+  overrides: Record<string, number>,
 ): ActiveCondition[] {
-  const immunities = Object.keys(values).filter((key) => key.startsWith(immunityPrefix) && values[key]! >= 1);
+  const known = { ...values, ...overrides };
+  const immunities = Object.keys(known).filter((key) => key.startsWith(immunityPrefix) && known[key]! >= 1);
   const granted = resolve(set, find, new Set(immunities))
     .flatMap(grantsOf)
-    .filter(({ target, amount }) => target.startsWith(immunityPrefix) && amount >= 1)
+    .filter(({ target, amount }) => target.startsWith(immunityPrefix) && amount >= 1 && overrides[target] === undefined)
     .map(({ target }) => target);
   return resolve(set, find, new Set([...immunities, ...granted]));
 }
