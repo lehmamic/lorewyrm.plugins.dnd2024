@@ -207,7 +207,8 @@ function describeFeat(entry: Entry, describer: Describer): OptionDescription {
   const { host } = describer;
   const requirement = requirementOf(entry, describer);
   const { category } = (entry.data ?? {}) as { category?: string };
-  const description = entry.description ? host.localize(entry.description) : '';
+  // Why: a card shows the summary below the subtitle, and both say the same.
+  const description = entry.description && !entry.summary ? host.localize(entry.description) : '';
   const subtitle = [
     category ? host.localize(featCategories[category]) : '',
     requirement,
