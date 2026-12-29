@@ -327,7 +327,7 @@ Wenn in der Beschreibung eines magischen Gegenstands ein Kreaturenname in **Fett
 
 {{entry dnd-2024:magic-item:periapt-of-wound-closure}}
 
-{{entry dnd-2024:magic-item:apparatus-of-the-crab}}
+{{entry dnd-2024:magic-item:apparatus-of-kwalish}}
 
 {{entry dnd-2024:magic-item:bracers-of-archery}}
 
