@@ -244,13 +244,7 @@ Aufgrund ihrer heimtückischen und tödlichen Natur sind Gifte bei Assassinen un
 
 Sie wirken auf die folgenden vier Arten:
 
-**Einatmung:** Giftige Pulver und Gase wirken, wenn sie eingeatmet werden. Wird das Pulver zerstäubt oder das Gas freigesetzt, so erleiden alle Kreaturen in einem Würfel mit 1,5 Metern Kantenlänge den Effekt. Die entstandene Giftwolke löst sich kurz danach auf. Den Atem anzuhalten hilft nicht gegen diese Gifte, da sie auch über die Nasenschleimhaut, die Tränenkanäle und andere Bereiche des Körpers wirken.
-
-**Einnahme:** Eine Kreatur muss die gesamte Giftdosis zu sich nehmen, um die Effekte zu erleiden. Die Dosis kann über Nahrung oder Flüssigkeit aufgenommen werden. Du kannst entscheiden, ob eine geringere Dosis einen verringerten Effekt hat, sodass die Kreatur beim Rettungswurf im Vorteil ist oder das Gift bei einem misslungenen Rettungswurf nur halb so viel Schaden bewirkt.
-
-**Kontakt:** Kontaktgift kann auf Gegenstände aufgetragen werden und behält seine Wirksamkeit, bis es berührt oder abgewaschen wird. Eine Kreatur, die Kontaktgift mit bloßer Haut berührt, erleidet seine Effekte.
-
-**Verletzung:** Gift, das bei Verletzungen wirkt, kann als Bonusaktion auf eine Waffe, ein Geschoss oder einen ähnlichen Gegenstand aufgetragen werden. Es behält seine Wirksamkeit, bis es entweder über eine Wunde aufgenommen oder abgewaschen wird. Wenn eine Kreatur Hieb- oder Stichschaden durch einen Gegenstand erleidet, der mit diesem Gift versehen ist, so erleidet sie auch den Effekt des Gifts.
+{{text dnd-2024:rule:poison-types}}
 
 ### Gift kaufen
 
@@ -330,7 +324,7 @@ Die besten Fallen sind kurze Ablenkungen, die fähige Charaktere in kurzer Zeit
 
 Die Beschreibung einer Falle enthält nach ihrem Namen folgende Elemente:
 
-**Grad und Stufen:** Eine Falle wird danach eingestuft, ob sie für Charaktere bestimmter Stufen lästig oder tödlich ist. Eine lästige Falle fügt Charakteren der angegebenen Stufen wahrscheinlich keine nennenswerten Schäden zu, wohingegen eine tödliche Falle für Charaktere der angegebenen Stufen eine ernste Bedrohung darstellt.
+{{text dnd-2024:rule:trap-severity}}
 
 **Auslöser:** Fallen werden häufig ausgelöst, wenn jemand einen bestimmten Bereich betritt oder einen Gegenstand berührt. Dies könnte zum Beispiel geschehen, wenn eine Druckplatte betreten, ein Stolperdraht berührt, ein Türknauf gedreht oder der falsche Schlüssel in ein Schloss gesteckt wird.
 

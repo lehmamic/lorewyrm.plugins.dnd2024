@@ -896,6 +896,27 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 
 The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. Weights in sentences also need a known wording, see `WRITTEN` in `tools/srd/weights.py`. The check compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as how much Speed heavy armor costs. Compare these with the PDF yourself.
 
+### Word forms and short names
+
+A text on the sheet links the name of an entry. An entry gives further forms of its name in `wordForms`, and short names for lists in `listForms` (API 1.37). The package [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) describes how the app matches them.
+
+- `wordForms` hold inflections and compounds, such as `Rettungswürfe` and `Stärkemodifikator`. They link in every text, also in the articles of a campaign. So leave out a form that is an ordinary word there, such as `Feuerschaden`, `Blitzschaden`, and `Verbündete`.
+- `listForms` hold the terms that only count in a list, such as `Leicht` in the properties of a weapon, `G` in the components of a spell, and `Bannmagie` below the name of a spell. A list form wins over an entry with the same name, so the school Divination does not lead to the spell.
+- A form belongs to one entry only.
+
+One entry can explain a group of terms, such as `rule:damage-types`, `rule:schools-of-magic`, and `rule:magic-item-rarity`. `src/word-forms.test.ts` checks that the properties, masteries, components, rarities, schools, and categories of feats in the lists lead to an entry.
+
+These terms of the lists and views have no short name, because an entry with another name already explains them or the SRD has no text for them:
+
+| Term | Why |
+|---|---|
+| The six abilities | `rule:ability-score-and-modifier` explains them, and their names are ordinary words |
+| Small, Medium | `rule:size` explains them |
+| Simple weapon, Martial weapon | `rule:weapon` explains them |
+| Creature types | `rule:creature-type` explains them |
+| Fighting Style | The feature of the Fighter has this name |
+| Price, weight, the kinds of vehicles, "Rarity varies" | The SRD has no rule that explains them |
+
 ### Entries with another name in the books
 
 The SRD gives some spells and items another name than the books. The id of such an entry follows the name in the book, so the entry of a content pack takes its place and the item is not listed twice. The `name` and the texts stay those of the SRD, and nothing but the id shows the other name.
@@ -908,7 +929,7 @@ Every chapter of the SRD was read for content that is worth an entry. This stays
 
 | Content of the SRD | Why it has no entry |
 |---|---|
-| Conditions, hazards, actions, and areas of effect of the rules glossary, weapon properties, and masteries | They are entries of the type `rule` |
+| Conditions, hazards, actions, and areas of effect of the rules glossary, weapon properties, masteries, and the terms that the lists and views show, such as the components and schools of spells | They are entries of the type `rule` |
 | Mounts | They are monsters, and the table of mounts links to them |
 | Barding | A rule for the price and the weight of any armor, not a thing of its own |
 | Stabling, lifestyle expenses, lodging, hirelings, and spellcasting services | Services with a price. Nobody carries them, and their table says everything about them |

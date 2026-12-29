@@ -43,6 +43,17 @@
   pattern: 'dnd-2024:rule:weapon-property-.+'
   lang: de
   reason: The names of the entries start with Waffeneigenschaft, the headings of the PDF do not. The book check compares their texts.
+- check: list
+  pattern: 'dnd-2024:rule:(spell-(component-(material|somatic|verbal)|components|duration|level|range|slot)|casting-time|schools-of-magic|feat-category|magic-item-rarity|poison-types|trap-severity)'
+  reason: The entries hold rules of the spells, feats, magic items, poisons and traps chapters. The name list has only the rules of the glossary.
+- check: name
+  pattern: 'dnd-2024:rule:(spell-(component-(material|somatic|verbal)|components|duration|level|range|slot)|casting-time|schools-of-magic|feat-category|magic-item-rarity|poison-types|trap-severity)'
+  lang: en
+  reason: The PDF explains the rule outside of the glossary, so it is no rule heading there. The book check compares the text.
+- check: name
+  pattern: 'dnd-2024:rule:(spell-(component-(material|somatic|verbal)|components|duration|level|range|slot)|casting-time|schools-of-magic|feat-category|magic-item-rarity|poison-types|trap-severity)'
+  lang: de
+  reason: The PDF explains the rule outside of the glossary, so it is no rule heading there. The book check compares the text.
 - check: name
   pattern: 'dnd-2024:item:(arcane-focus-(rod|wand)|druidic-focus-yew-wand|holy-symbol-(amulet|emblem|reliquary))'
   lang: en
@@ -79,6 +90,36 @@
   reason: The German PDF misprints the Hit Point Dice. The English PDF and the average of 65 give 10d8+20.
   extra: 'hpDice 10d8+30'
   missing: 'hpDice 10d8+20'
+- check: text
+  entry: dnd-2024:spell:demiplane
+  lang: de
+  reason: The German PDF misprints the Somatic component as S, as in English. It calls it G in its rules and in every other spell.
+  extra: 'S'
+  missing: 'G'
+- check: book
+  name: spells/spell-descriptions-g-l
+  lang: de
+  reason: The German PDF misprints the Somatic component of Halbebene and Gedankendorn as S, as in English. It calls it G in its rules and in every other spell.
+  extra: 'S'
+  missing: 'G'
+- check: text
+  entry: dnd-2024:spell:mind-spike
+  lang: de
+  reason: The German PDF misprints the Somatic component as S, as in English. It calls it G in its rules and in every other spell.
+  extra: 'S'
+  missing: 'G'
+- check: text
+  entry: dnd-2024:spell:mislead
+  lang: de
+  reason: The German PDF misprints the Somatic component as S, as in English. It calls it G in its rules and in every other spell.
+  extra: 'S'
+  missing: 'G'
+- check: book
+  name: spells/spell-descriptions-a-c
+  lang: de
+  reason: The German PDF misprints the Somatic component as S, as in English. It calls it G in its rules and in every other spell.
+  extra: 'S'
+  missing: 'G'
 - check: text
   entry: dnd-2024:spell:contact-other-plane
   lang: en

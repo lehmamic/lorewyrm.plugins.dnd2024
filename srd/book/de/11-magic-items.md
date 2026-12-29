@@ -103,9 +103,7 @@ Ein Zepter kann als arkaner Fokus verwendet werden, sofern in der Beschreibung n
 
 ## Seltenheit magischer Gegenstände {#magic-item-rarity}
 
-Jeder magische Gegenstand hat eine Seltenheit, die als grobes Maß für seine Macht im Vergleich zu anderen magischen Gegenständen dient. Die Seltenheiten sind in der Tabelle „Seltenheit und Wert magischer Gegenstände“ angegeben.
-
-Gewöhnliche magische Gegenstände wie *Heiltränke* sind am zahlreichsten. Artefakte wie die *Kugel der Drachen* sind unbezahlbar, einmalig und schwierig zu beschaffen.
+{{text dnd-2024:rule:magic-item-rarity}}
 
 ### Wert magischer Gegenstände nach Seltenheit
 
