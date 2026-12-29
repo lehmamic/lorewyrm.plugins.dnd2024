@@ -146,6 +146,16 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ['a weight that varies as a text', entry('item', { varies: 'yes' }), '/data/varies'],
   ['a damage to show that is a list', entry('weapon', { display: { damage: ['1d4'] } }), '/data/display/damage'],
   [
+    'a second weapon of an unknown range',
+    entry('species', { valueRules: [{ kind: 'second-weapon', range: 'near' }] }),
+    '/data/valueRules/0/range',
+  ],
+  [
+    'a second weapon without an empty list of properties',
+    entry('species', { valueRules: [{ kind: 'second-weapon', without: [] }] }),
+    '/data/valueRules/0/without',
+  ],
+  [
     'a carrying size without steps',
     entry('species', { valueRules: [{ kind: 'carrying-size' }] }),
     '/data/valueRules/0',
@@ -493,6 +503,12 @@ invalid.push(
 );
 
 const valid: [name: string, entry: Entry][] = [
+  [
+    'a second weapon of every kind and one of a range without properties',
+    entry('species', {
+      valueRules: [{ kind: 'second-weapon' }, { kind: 'second-weapon', range: 'melee', without: ['two-handed'] }],
+    }),
+  ],
   [
     'every condition of an armor rule',
     armorRule({

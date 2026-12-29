@@ -11,6 +11,7 @@ A player finds everything the character can do in one list, reads what each chos
 - `actions-uses` shows the limited actions of class and species with their uses.
 - `actions-damage` lists every feature and spell that adds damage to a hit, with the damage of the level as a roll and a short condition.
 - `actions-casting` shows the free cast of a class at the row of the spell, not as a row of its own.
+- `actions-extra-attack` shows the extra attack of the Light property at each weapon that can be the second one, as a bonus action or with Nick as an action.
 - `mastery-list` lists every chosen weapon among the features, also one that is not carried.
 - `mastery-change` swaps the weapons of a finished character and refuses what the rules do not allow.
 - `mastery-levels` tells the later mastery choices apart by their level.
@@ -200,6 +201,97 @@ create
 goto class
 select "Fighter"
 offers "Weapon Mastery" "Tide Glaive"
+```
+
+- **Two Light weapons.** Dexterity 17 gives +3, attacks are 3 + 2 = +5. The extra attack has no modifier in the damage: 1d6 and 1d4. With Nick, the dagger moves to the actions. With one Light weapon, only the general row is there.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Defense"
+goto background
+select "Soldier"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=13 dex=15 con=14 int=8 wis=12 cha=10
+assign "Ability Scores" dex=2 con=1
+goto class
+choose "Skills" "Perception" "Survival"
+goto background
+choose "Gaming Set" "Dice"
+goto species
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "155 GP"
+choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+add "Shortsword"
+equip "Shortsword"
+see /### Bonus Action[^#]*- Extra Attack \(Light\) \(general\)/
+gone "Shortsword (Extra Attack)"
+add "Dagger"
+equip "Dagger"
+see /### Bonus Action[^#]*- Shortsword \(Extra Attack\): 1d20\+5, 1d6 piercing \| Range 5 ft\. \| After an attack with a different Light weapon/ /### Bonus Action[^#]*- Dagger \(Extra Attack\): 1d20\+5, 1d4 piercing \|/
+gone "Extra Attack (Light)"
+change "Weapon Mastery" "Dagger" "Greatsword" "Longbow"
+see /### Actions?[^#]*- Dagger \(Extra Attack\): 1d20\+5, 1d4 piercing \| Range 5 ft\. or 20\/60 ft\. \| Once per turn: after an attack with a different Light weapon/ /### Bonus Action[^#]*- Shortsword \(Extra Attack\)/
+shot two-weapons actions
+unequip "Dagger"
+see "- Extra Attack (Light) (general): "
+gone "Shortsword (Extra Attack)" "Dagger (Extra Attack)"
+```
+
+- **The fighting style and a pack that loosens the second weapon.** The invented origin feat Glass Hands allows a melee weapon that is not Light, but not a Two-Handed one. A human with Strength 13 (+1) and Dexterity 17 (+3) attacks with the longsword with 1 + 2 = +3. With Two-Weapon Fighting, the modifier is in the damage: 1d8 + 1, 1d6 + 3, and 1d4 + 3. After a longsword there is no extra attack with the shortsword, because the first weapon has to be Light.
+
+```steps
+pack fixtures/content-packs/dnd-2024-weapons
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Two-Weapon Fighting"
+goto background
+select "Soldier"
+goto species
+select "Human"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=13 dex=15 con=14 int=8 wis=12 cha=10
+assign "Ability Scores" dex=2 con=1
+goto class
+choose "Skills" "Perception" "Survival"
+goto background
+choose "Gaming Set" "Dice"
+goto species
+choose "Size" "Medium"
+choose "Skillful" "Stealth"
+choose "Versatile" "Glass Hands"
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "155 GP"
+choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+add "Longsword"
+equip "Longsword"
+add "Greatsword"
+equip "Greatsword"
+gone "(Extra Attack)"
+add "Shortsword"
+equip "Shortsword"
+see /### Bonus Action[^#]*- Longsword \(Extra Attack\): 1d20\+3, 1d8\+1 slashing \| Range 5 ft\. \| After an attack with a different Light weapon \| \* Two-Weapon Fighting/
+gone "Greatsword (Extra Attack)" "Shortsword (Extra Attack)" "Extra Attack (Light)"
+add "Dagger"
+equip "Dagger"
+see /- Shortsword \(Extra Attack\): 1d20\+5, 1d6\+3 piercing/ /- Dagger \(Extra Attack\): 1d20\+5, 1d4\+3 piercing/
+shot two-weapon-fighting actions
 ```
 
 ## Gotchas

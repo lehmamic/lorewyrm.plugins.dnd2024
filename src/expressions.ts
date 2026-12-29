@@ -20,7 +20,7 @@ import { untrainedArmor, type Worn, wornState } from './worn-armor';
 
 export type RollOptions = Record<string, string | number | boolean>;
 
-export type RollContext = { sheet?: CharacterSheet; options: RollOptions };
+export type RollContext = { sheet?: CharacterSheet; options: RollOptions; isWithoutAbilityDamage?: boolean };
 
 export type D20Expression = {
   modifier: number;
@@ -325,7 +325,8 @@ export function damageExpression(roll: DamageRoll, context: RollContext, attackW
   let modifier = base.bonus + (roll.bonus ?? 0);
   const own = sheet && roll.stat ? damageWith(roll.stat, base, data, sheet, weapon) : undefined;
   if (sheet && own) {
-    modifier += abilityModifier(sheet, own.ability);
+    const ofAbility = abilityModifier(sheet, own.ability);
+    modifier += context.isWithoutAbilityDamage ? Math.min(0, ofAbility) : ofAbility;
     modifier += data.ownAmmunition ? 0 : (magicAmmunition(sheet, weapon)?.bonus ?? 0);
     modifier += sum(weaponRules(sheet.valueRules, weapon).map(({ rule }) => rule.damage));
   }

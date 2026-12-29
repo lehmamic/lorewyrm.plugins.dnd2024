@@ -1,0 +1,6 @@
+{
+  "manifest": {"id": "dnd-2024-weapons", "system": "dnd-2024", "version": "1.0.0", "schemaVersion": 1, "name": {"en": "Sample weapon feats", "de": "Beispieltalente für Waffen"}, "originalLanguage": "en", "languages": ["en", "de"], "sources": [{"id": "sample-weapons", "kind": "book", "name": {"en": "Sample Weapon Feats", "de": "Beispieltalente für Waffen"}, "license": "MIT"}]},
+  "entries": [
+    {"id": "dnd-2024:feat:glass-hands", "type": "feat", "schemaVersion": 1, "name": {"en": "Glass Hands", "de": "Glashände"}, "description": {"en": "Invented test text.", "de": "Erfundener Testtext."}, "summary": {"en": "Invented test text.", "de": "Erfundener Testtext."}, "sources": [{"source": "sample-weapons", "page": 1}], "tags": ["origin"], "data": {"category": "origin", "valueRules": [{"kind": "second-weapon", "range": "melee", "without": ["two-handed"]}]}}
+  ]
+}
