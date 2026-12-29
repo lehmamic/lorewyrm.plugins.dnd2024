@@ -35,7 +35,7 @@ To check that the plugin offers every class and option of a content pack, and th
 npx lorewyrm pack check-options <pack> --plugin .
 ```
 
-The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`.
+The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`.
 
 ### The memory limit of the server
 
@@ -83,7 +83,7 @@ The schema does not check these things:
 
 - Fields that the plugin does not read have any value, so a misspelled field name passes. A property whose description starts with "Not read by the plugin" records a convention and is not checked.
 - The fields that the plugin API requires, and its id patterns. Use the schema of [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) for them.
-- References, such as whether `choice` in `choiceRules`, `linkedChoices`, or `valueRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists. A reference to another entry can also name a missing entry or one of the wrong type.
+- References, such as whether `choice` in `choiceRules`, `linkedChoices`, `valueRules`, or `armorRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists. A reference to another entry can also name a missing entry or one of the wrong type.
 - The `data` of characters and of stat blocks that users write.
 
 The plugin also knows some things by name:
@@ -143,7 +143,7 @@ The damage of a spell has the bonus and the other die only in `describeRolls` wi
 | `grants` | `targets` | The grants of the entry to these values count only while the condition is met. With `option`, only the grants that this option brings |
 | `weapon-style` | `weapons`, `ability`, `die`, `unarmed` | With these weapons, `ability` counts for attack and damage rolls when better, and the die replaces a smaller one. `die` is a derived value or a number of sides above 1. With `unarmed: true`, also for the Unarmed Strike and its save DC. Without the field, what `armor-rules.json` says for the id of the entry counts |
 | `unarmed-strike` | `attack`, `damage` | At least one of the two. `attack` is an ability for the attack roll of the Unarmed Strike, when better. It changes neither the damage nor the save DC. `damage`, `{ "die", "ability" }`, is another damage: one die plus the modifier of the ability. It counts when its average is higher than that of the normal damage. With `"ability": "str"`, the better ability of an unarmed `weapon-style` replaces Strength. The flat bonuses and the damage type stay |
-| `max-dexterity` | `max` | Up to this much of the Dexterity modifier counts in the Armor Class of Medium armor, instead of 2. The highest of several counts. Light armor has no limit, and Heavy armor never counts Dexterity |
+| `max-dexterity` | `max` | Up to this much of the Dexterity modifier counts in the Armor Class of Medium armor, instead of 2. `max` is at least 3, and the highest of several counts. Light armor has no limit, and Heavy armor never counts Dexterity |
 | `feature` | | Nothing is calculated. The entry counts only while the condition is met |
 
 All fields of `while` must hold, and `{}` always holds:
@@ -157,7 +157,7 @@ All fields of `while` must hold, and `{}` always holds:
 
 `option`, `{ "choice", "option" }`, is as in `valueRules`: without this pick, the rule does not exist.
 
-A rule that is not met is named under "Inactive features" or "Inactive Item Effects", and the rolls and actions of the entry show as not possible. A rule with `option` blocks only the actions with the same `option`, not the rolls of the entry. An `unarmed-strike` rule that is not met is left out while another one of the same entry and option is met. So an entry can have a small die always and a bigger one only without a shield and a weapon:
+A rule that is not met is named under "Inactive features" or "Inactive Item Effects", and the rolls and actions of the entry show as not possible. A rule with `option` blocks only the actions with the same `option`, not the rolls of the entry. An action with `partOf` follows the action that it is part of. An `unarmed-strike` rule that is not met is left out while another one of the same entry and option gives an `attack` or `damage` in its place. So an entry can have a small die always and a bigger one only without a shield and a weapon:
 
 ```json
 {

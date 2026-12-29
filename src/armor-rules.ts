@@ -144,7 +144,7 @@ function readKind(value: Record<string, unknown>, condition: WornCondition, isUn
     }
     case 'max-dexterity': {
       const { max } = value;
-      return isWhole(max) && max >= 0 ? [{ kind: 'max-dexterity', max, while: condition }] : [];
+      return isWhole(max) && max > 2 ? [{ kind: 'max-dexterity', max, while: condition }] : [];
     }
     case 'feature':
       return [{ kind: 'feature', while: condition }];

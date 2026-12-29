@@ -4,7 +4,7 @@ import { type ChosenOption, isChosen } from './action-rules';
 import { type ArmorRule, armorRulesOf, isMet, type WornCondition, type WornState } from './armor-rules';
 import { conditionText } from './armor-texts';
 import { type ActiveCharacter, type ActiveEntry, entriesById, hasRole } from './character';
-import { isInUse } from './inventory';
+import { isInUse, isItem } from './inventory';
 import type { SourcedGrant } from './item-effects';
 import { baseItemOf, isArmor, isWeapon, itemCategory } from './item-kinds';
 import { systemId } from './tables';
@@ -102,10 +102,12 @@ function unmetRules(rules: readonly ActiveArmorRule[], worn: WornArmor): ActiveA
   const isCovered = ({ rule, source }: ActiveArmorRule) =>
     rule.kind === 'unarmed-strike' &&
     [...met].some(
-      (other) =>
-        other.rule.kind === 'unarmed-strike' &&
-        other.source === source &&
-        isSameOption(other.rule.option, rule.option),
+      ({ rule: other, source: owner }) =>
+        other.kind === 'unarmed-strike' &&
+        owner === source &&
+        isSameOption(other.option, rule.option) &&
+        (!rule.attack || other.attack !== undefined) &&
+        (!rule.damage || other.damage !== undefined),
     );
   return rules.filter((found) => !met.has(found) && !isCovered(found));
 }
@@ -165,14 +167,14 @@ export function armorClass(
   rules: readonly ActiveArmorRule[],
   worn: WornArmor,
   values: Record<string, number>,
-): { value: number; formula?: { value: number; source: Entry }; raised?: { amount: number; source: Entry } } {
+): { value: number; formula?: { value: number; source: Entry }; raisedByItem?: { amount: number; source: Entry } } {
   const dexterity = values.dexModifier!;
   const category = worn.armor?.category;
   const met = metRules(rules, worn);
-  const [highest] = met
+  const maxima = met
     .flatMap(({ rule, source }) => (rule.kind === 'max-dexterity' ? [{ max: rule.max, source: source.entry }] : []))
     .sort((left, right) => right.max - left.max);
-  const limit = Math.max(mediumDexterity, highest?.max ?? 0);
+  const limit = maxima[0]?.max ?? mediumDexterity;
   const counted = category === 'heavy' ? 0 : category === 'medium' ? Math.min(dexterity, limit) : dexterity;
   const base = (worn.armor ? worn.armor.data.baseArmorClass! : 10) + counted;
   const [formula] = met
@@ -188,8 +190,10 @@ export function armorClass(
   if (formula && formula.value > base) {
     return { value: formula.value + shield, formula };
   }
-  const amount = category === 'medium' ? counted - Math.min(dexterity, mediumDexterity) : 0;
-  return { value: base + shield, ...(highest && amount > 0 ? { raised: { amount, source: highest.source } } : {}) };
+  const item = maxima.find(({ source }) => isItem(source));
+  const withoutItems = maxima.find(({ source }) => !isItem(source))?.max ?? mediumDexterity;
+  const amount = category === 'medium' ? counted - Math.min(dexterity, withoutItems) : 0;
+  return { value: base + shield, ...(item && amount > 0 ? { raisedByItem: { amount, source: item.source } } : {}) };
 }
 
 function optionGrants({ choices }: ActiveEntry, { choice, option }: ChosenOption) {

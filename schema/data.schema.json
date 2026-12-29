@@ -584,7 +584,7 @@
               "max": {
                 "description": "Up to this much of the Dexterity modifier counts in the Armor Class of Medium armor, instead of 2.",
                 "type": "integer",
-                "minimum": 0
+                "minimum": 3
               }
             },
             "required": ["max"]

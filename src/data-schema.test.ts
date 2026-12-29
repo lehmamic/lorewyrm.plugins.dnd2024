@@ -329,8 +329,8 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/data/armorRules/0/damage',
   ],
   [
-    'a negative limit of Dexterity',
-    armorRule({ kind: 'max-dexterity', max: -1, while: {} }),
+    'a limit of Dexterity that raises nothing',
+    armorRule({ kind: 'max-dexterity', max: 2, while: {} }),
     '/data/armorRules/0/max',
   ],
   [

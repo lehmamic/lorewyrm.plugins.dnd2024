@@ -26,6 +26,7 @@ type ArmorTexts = {
   withoutWeaponAndShield: string;
   withoutArmorWeaponAndShield: string;
   otherWeapons: (kinds: string) => string;
+  either: (conditions: string) => string;
   weaponKind: (category: string, range: WeaponFilter['range']) => string;
   only: (condition: string) => string;
   unavailable: string;
@@ -61,6 +62,7 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
     withoutWeaponAndShield: 'without weapon and shield',
     withoutArmorWeaponAndShield: 'without armor, weapon and shield',
     otherWeapons: (kinds) => `without weapons other than ${kinds}`,
+    either: (conditions) => `either ${conditions}`,
     weaponKind: (category, range) => {
       const kind = { simple: 'Simple', martial: 'Martial' }[category] ?? category;
       return `${kind} ${range === 'melee' ? 'Melee' : 'Ranged'} weapons`;
@@ -97,6 +99,7 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
     withoutWeaponAndShield: 'ohne Waffe und Schild',
     withoutArmorWeaponAndShield: 'ohne Rüstung, Waffe und Schild',
     otherWeapons: (kinds) => `ohne andere Waffen als ${kinds}`,
+    either: (conditions) => `entweder ${conditions}`,
     weaponKind: (category, range) => {
       const weapons = range === 'melee' ? 'Nahkampf' : 'Fernkampf';
       if (category === 'martial') {
@@ -179,8 +182,11 @@ function conditionPhrase({ armor, shield, weapons, anyOf }: WornCondition, local
     ? [isBare ? words.withoutArmorWeaponAndShield : words.withoutArmorAndShield]
     : [phrase, isBare ? words.withoutWeaponAndShield : shieldPhrase];
   const held = isBare ? undefined : weaponPhrase(weapons, locale);
-  const either = anyOf && listed(anyOf.map((part) => conditionPhrase(part, locale)).filter(Boolean), words.or);
-  return [...worn, held, either].filter(Boolean).join(` ${words.and} `);
+  const own = [...worn, held].filter(Boolean);
+  const parts = (anyOf ?? []).map((part) => conditionPhrase(part, locale)).filter(Boolean);
+  const alternatives = listed(parts, words.or);
+  const shown = own.length > 0 && parts.length > 1 ? words.either(alternatives) : alternatives;
+  return [...own, shown].filter(Boolean).join(` ${words.and} `);
 }
 
 export function conditionText(condition: WornCondition, locale: string): string {

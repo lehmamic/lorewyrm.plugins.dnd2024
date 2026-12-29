@@ -40,11 +40,10 @@ describe('max-dexterity', () => {
     expect(sheetWith(sway, { wear, abilities: { dex } }).armorClass).toBe(armorClass);
   });
 
-  it('counts the highest maximum and never less than 2', () => {
+  it('counts the highest maximum', () => {
     const rules = (...maxima: number[]) => maxima.map((max) => ({ kind: 'max-dexterity', max, while: {} }));
     const character = { wear: ['breastplate'], abilities: { dex: 20 } };
 
-    expect(sheetWith(glass('low', rules(0)), character).armorClass).toBe(14 + 2);
     expect(sheetWith(glass('two', rules(3, 4)), character).armorClass).toBe(14 + 4);
   });
 
@@ -56,6 +55,20 @@ describe('max-dexterity', () => {
     const worn = { wear: ['breastplate'], owned: [], equipped: ['magic-item:glass-belt'] };
 
     expect(sheetWith(belt, worn).texts.itemEffects?.en).toBe('Armor Class: +1 (Glass belt)');
+    expect(sheetWith(sway, { wear: ['breastplate'] }).texts.itemEffects).toBeUndefined();
+  });
+
+  it('names only what the item adds to a feature', () => {
+    const belt = glass('belt', [{ kind: 'max-dexterity', max: 4, while: {} }], {
+      id: 'dnd-2024:magic-item:glass-belt',
+      type: 'magic-item',
+    });
+    const worn = { wear: ['breastplate'], equipped: ['magic-item:glass-belt'], abilities: { dex: 20 } };
+
+    const sheet = sheetWith(sway, worn, [belt]);
+
+    expect(sheet.armorClass).toBe(14 + 4);
+    expect(sheet.texts.itemEffects?.en).toBe('Armor Class: +1 (Glass belt)');
   });
 });
 
@@ -136,6 +149,36 @@ describe('an option of an armor rule', () => {
     expect(blocked(character)).toEqual([]);
   });
 
+  it.each([
+    { name: 'its own strike', own: { strike: 'attack' }, part: undefined },
+    { name: 'a plain strike as its part', own: {}, part: { strike: 'attack' } },
+  ])('blocks an action with $name only while its option is not met', ({ own, part }) => {
+    const kicks: Entry = {
+      ...ways,
+      data: {
+        armorRules: [{ kind: 'feature', option: option('pane'), while: unarmored }],
+        actions: [
+          { id: 'kick', option: option('pane'), text: { en: 'x' }, ...own },
+          ...(part ? [{ id: 'part', partOf: 'kick', text: { en: 'x' }, ...part }] : []),
+          { id: 'other', option: option('shard'), strike: 'attack', text: { en: 'x' } },
+        ],
+      },
+    };
+    const shown = (wear: string[]) => {
+      const character = picking(['pane', 'shard'], wear);
+      const { actions } = deriveStats(armored(character), testHost({ extra: [kicks] }));
+      const { rolls } = sheetOf(character, [kicks]);
+      return ['kick', 'other'].map((id) => {
+        const action = actions!.find((found) => found.id === `glass-ways-${id}`)!;
+        const marks = rolls.filter((roll) => action.rolls?.includes(roll.id)).map(({ circumstance }) => circumstance?.reason);
+        return [action.properties?.en, ...marks].some((text) => text?.includes('only without armor'));
+      });
+    };
+
+    expect(shown(['leather'])).toEqual([true, false]);
+    expect(shown([])).toEqual([false, false]);
+  });
+
   it('names the picked entry when the choice has no label for it', () => {
     const shard: Entry = { id: 'dnd-2024:feature:glass-shard', type: 'feature', name: { en: 'Glass Shard' } };
     const picker = glass(
@@ -199,6 +242,16 @@ describe('a condition on the held weapons', () => {
     { name: 'both', character: { wear: ['shield'], weapons: ['club'] }, expected: true },
   ])('with alternatives holds for a shield or a weapon: $name', ({ character, expected }) => {
     expect(isMetWhile({ anyOf: [{ shield: true }, { weapons: 'any' }] }, character)).toBe(expected);
+  });
+
+  it('reads the category of a magic weapon whose base is missing', () => {
+    const lost: Entry = { ...blade('cudgel', 'lost', 'simple'), tags: ['melee'] };
+    const stride = glass('stride', [{ kind: 'bonus', target: 'speed.walk', amount: 5, while: { weapons: simple } }]);
+    const speedWith = (weapon: Entry) =>
+      sheetWith(stride, { equipped: ['magic-item:glass-cudgel'] }, [weapon]).speed;
+
+    expect(speedWith(lost)).toBe(35);
+    expect(speedWith({ ...lost, data: { ...lost.data, baseCategory: 'martial' } })).toBe(30);
   });
 
   it('can narrow Martial Arts to Monk weapons', () => {
@@ -273,6 +326,57 @@ describe('an unarmed-strike rule', () => {
 
     expect(found).toMatchObject({ attack: `1d20+${attack}`, damage });
     expect(found.difficulty).toBe(8 + 2 + Math.floor((str - 10) / 2));
+  });
+
+  it('changes no attack with a weapon', () => {
+    const fists = glass('fists', [{ ...die(12, 'dex'), attack: 'dex' }]);
+
+    const club = sheetWith(fists, { weapons: ['club'] }).roll('club-attack');
+
+    expect([club.dice, club.damage![0]!.dice]).toEqual(['1d20+4', '1d4+2']);
+  });
+
+  it('is reported while only another entry or another part of the strike is met', () => {
+    const always = glass('always', [die(4, 'str')]);
+    const aim = { kind: 'unarmed-strike', attack: 'dex', while: {} };
+    const inactiveOf = (entry: Entry, further: Entry[] = []) =>
+      sheetWith(
+        entry,
+        { wear: ['shield'], owned: [entry, ...further].map(({ id }) => id.replace('dnd-2024:', '')) },
+        further,
+      ).texts.inactiveFeatures?.en;
+
+    expect(inactiveOf(glass('late', [die(10, 'str', { shield: false })]), [always])).toBe(
+      'Glass late (only without a shield)',
+    );
+    expect(inactiveOf(glass('late', [aim, die(10, 'str', { shield: false })]))).toBe(
+      'Glass late (only without a shield)',
+    );
+  });
+
+  it('of one option is reported while only that of another option is met', () => {
+    const forms = glass(
+      'forms',
+      [
+        { ...die(4, 'str'), option: { choice: 'glass', option: 'pane' } },
+        { ...die(10, 'str', { shield: false }), option: { choice: 'glass', option: 'shard' } },
+      ],
+      {
+        choices: [
+          {
+            id: 'glass',
+            type: 'pick',
+            count: 2,
+            options: ['pane', 'shard'].map((id) => ({ id, label: { en: id } })),
+          },
+        ],
+      },
+    );
+    const choices = { [choiceKey(forms.id, 'glass')]: { options: ['pane', 'shard'] } };
+
+    expect(sheetWith(forms, { choices, wear: ['shield'] }).texts.inactiveFeatures?.en).toBe(
+      'Glass forms: shard (only without a shield)',
+    );
   });
 
   const bare = { shield: false, weapons: 'none' };
@@ -357,7 +461,7 @@ describe('armor rules with unreadable parts', () => {
     { kind: 'unarmed-strike', while: {} },
     { kind: 'unarmed-strike', attack: 'luck', damage: { die: 6, ability: 'str' }, while: {} },
     { kind: 'unarmed-strike', damage: { die: 6 }, while: {} },
-    { kind: 'max-dexterity', max: -1, while: {} },
+    { kind: 'max-dexterity', max: 2, while: {} },
   ])('are skipped: %j', (rule) => {
     expect(armorRulesOf(glass('broken', [rule]))).toEqual([]);
   });
@@ -387,8 +491,8 @@ describe('the text of a condition', () => {
     },
     {
       condition: { armor: ['none'], anyOf: [{ shield: true }, { weapons: 'any' }] },
-      en: 'only without armor and with a shield or with a weapon',
-      de: 'nur ohne Rüstung und mit Schild oder mit Waffe',
+      en: 'only without armor and either with a shield or with a weapon',
+      de: 'nur ohne Rüstung und entweder mit Schild oder mit Waffe',
     },
   ])('is $en', ({ condition, en, de }) => {
     expect([conditionText(condition, 'en'), conditionText(condition, 'de')]).toEqual([en, de]);

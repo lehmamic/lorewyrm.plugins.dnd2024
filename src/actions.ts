@@ -196,14 +196,12 @@ function ownAction({ sheet, resources, joined, ofEntry, damage, unmarked }: OwnA
   const { entry } = active;
   const owner = { sheet, active };
   const ofStrike = strikeRolls([rule], owner);
-  const ofParts = strikeRolls(parts, owner);
-  const marked = [...ofStrike, ...ofEntry, ...ofParts];
+  const marked = [...ofStrike, ...ofEntry, ...strikeRolls(parts, owner)];
   const ofDamage = [rule, ...parts].flatMap((part) => damage.get(damageKey({ active, rule: part }))?.roll.id ?? []);
   const isMarkedOnRoll = marked.length > 0 && !marked.some((id) => unmarked.includes(id));
   const blocking = isItem(entry) || rule.anyArmor ? [] : unmetConditions(sheet, active, rule.option);
   // Why: the own rolls of an entry carry only its rules without an option.
-  const isStrikeMarked = ofStrike.length + ofParts.length > 0;
-  const carried = isStrikeMarked ? blocking : unmetConditions(sheet, active);
+  const carried = ofStrike.includes(unarmedRollIds.bonusAttack) ? blocking : unmetConditions(sheet, active);
   const unmet = isMarkedOnRoll ? blocking.filter((condition) => !carried.includes(condition)) : blocking;
   const isSpell = entry.type === 'spell';
   const spellLevel = isSpell ? (spellData(active).level ?? 0) : undefined;

@@ -280,7 +280,7 @@ function isProficiencyBonus({ target }: ValueGrant): boolean {
 }
 
 function armorEffects(
-  { formula, raised }: ReturnType<typeof armorClass>,
+  { formula, raisedByItem }: ReturnType<typeof armorClass>,
   { armor, shield }: WornArmor,
   { find }: ActiveCharacter,
 ): ItemEffect[] {
@@ -294,8 +294,8 @@ function armorEffects(
   return [
     ...(ofFormula ? [{ target, items: [ofFormula.source], kind: 'value' as const, amount: ofFormula.value }] : []),
     ...(formula ? [] : magic(armor, 'baseArmorClass')),
-    ...(raised && isItem(raised.source)
-      ? [{ target, items: [raised.source], kind: 'bonus' as const, amount: raised.amount }]
+    ...(raisedByItem
+      ? [{ target, items: [raisedByItem.source], kind: 'bonus' as const, amount: raisedByItem.amount }]
       : []),
     ...(shield?.isTrained ? magic(shield, 'armorClassBonus') : []),
   ];
