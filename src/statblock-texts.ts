@@ -137,5 +137,9 @@ export const sectionByHeading = aliases(sectionIds, (texts) => texts.sections);
 
 export const labelsReadFromData = new Set(['ac', 'rk', 'initiative', 'hp', 'tp', 'skills', 'fertigkeiten', 'cr', 'hg']);
 
-export const leadingSize =
-  /^(?:(?:tiny|small|medium|large|huge|gargantuan|winzig|klein|mittelgroß|groß|riesig|gigantisch)(?:e[rsnm]?)?(?:,\s*|\s+(?:or|oder)\s+|\s+))+/i;
+// Why: in a function, because the engine pays for the expression in every call, also where no statblock is read.
+export const withoutLeadingSize = (type: string) =>
+  type.replace(
+    /^(?:(?:tiny|small|medium|large|huge|gargantuan|winzig|klein|mittelgroß|groß|riesig|gigantisch)(?:e[rsnm]?)?(?:,\s*|\s+(?:or|oder)\s+|\s+))+/i,
+    '',
+  );

@@ -1,6 +1,7 @@
 import { type ActiveCharacter, entriesById } from './character';
 import { applicableChoices, type Kept } from './choices';
-import { isGrant, ownerOf } from './origins';
+import { ownerOf } from './origins';
+import { isGrant, isRepeatable, pickOfChoice } from './repeated-entries';
 
 function isOptionFromBefore(active: ActiveCharacter, kept: Kept, owner: string, granted: string): boolean {
   const giving = (entriesById(active.entries).get(owner)?.choices ?? []).flatMap(({ key, choice }) =>
@@ -49,11 +50,19 @@ export function withoutLeftovers(active: ActiveCharacter, kept: Kept): Kept {
   if (!result) {
     const owners = new Map<string, boolean>();
     const leftovers = new Set<string>();
-    for (const { found, key } of applicableChoices(active)) {
-      const { id } = found.entry;
+    for (const { found, key, choice } of applicableChoices(active)) {
+      const { entry } = found;
+      const { id } = entry;
       if (kept[key]) {
-        const had = owners.get(id) ?? hadBefore(active, kept, id);
-        owners.set(id, had);
+        const pick =
+          choice.type !== 'pick' && isRepeatable(entry) ? pickOfChoice(found, key, active.repeated) : undefined;
+        const isOwn = pick !== undefined && !isGrant(pick);
+        const had = isOwn
+          ? !!kept[pick.from]?.entries?.includes(id) && hadBefore(active, kept, ownerOf(pick))
+          : (owners.get(id) ?? hadBefore(active, kept, id));
+        if (!isOwn) {
+          owners.set(id, had);
+        }
         if (!had) {
           leftovers.add(key);
         }

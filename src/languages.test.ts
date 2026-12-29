@@ -12,6 +12,7 @@ import {
   type StepIssue,
   type StepOptions,
   type StepRequest,
+  sum,
 } from '@lorewyrm/plugin-api';
 import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testing';
 
@@ -93,6 +94,14 @@ const invented: Entry[] = [
   entry('feature:dabbler', {
     choices: [{ id: 'tongue', type: 'pick', count: 1, optional: true, from: { types: ['language'] } }],
   }),
+  entry('feature:wanderer', {
+    choices: [{ id: 'tongue', type: 'pick', count: { min: 1, max: 2 }, from: { types: ['language'] } }],
+  }),
+  entry('feature:elf-friend', {
+    choices: [
+      { id: 'tongue', type: 'pick', count: 1, optional: true, from: { types: ['language'], ids: [language('elvish')] } },
+    ],
+  }),
   learnsAtTwo('species:late-singer', 'feature:hum-singer'),
   learnsAtTwo('species:late-gatekeeper', 'feature:gatekeeper'),
   learnsAtTwo('species:late-scholar', 'feature:lorekeeper'),
@@ -114,52 +123,103 @@ function character(
   return fighter({ entries: owned.map((local) => ({ id: id(local) })), choices, ...rest });
 }
 
-function offerOf(
+function fieldsOf(
   draft: CharacterDraft,
-  { workflow = 'create', step = 'skills', locale, ...rules }: Request = {},
-): Offer | undefined {
+  { workflow = 'create', step = 'species', locale, ...rules }: Request = {},
+): Offer[] {
   const result = options(
     { workflow, step, character: draft, ...rules },
     locale ? testHost({ extra: invented, locale }) : host,
   );
-  const offers = (result.choices ?? []).filter(
-    ({ choice }) => choice.type === 'pick' && choice.from?.types?.join() === 'language',
+  return (result.choices ?? []).flatMap(({ key, choice }) =>
+    choice.type === 'pick' && choice.from?.types?.join() === 'language'
+      ? [{ key, choice, state: result.states![key]! }]
+      : [],
   );
-  expect(offers.length).toBeLessThanOrEqual(1);
-  return offers.map(({ key, choice }) => ({ key, choice: choice as PickChoice, state: result.states![key]! }))[0];
+}
+
+function offerOf(draft: CharacterDraft, request: Request = {}): Offer | undefined {
+  const fields = fieldsOf(draft, request);
+  const [first] = fields;
+  if (!first) {
+    return undefined;
+  }
+  const counts = fields.map(({ choice }) => countRange(choice.count));
+  const min = sum(counts.map((count) => count.min));
+  const max = sum(counts.map((count) => count.max));
+  const owned = new Map(fields.flatMap(({ state }) => state.owned ?? []).map((row) => [row.id, row]));
+  return {
+    key: first.key,
+    choice: { ...first.choice, count: min === max ? max : { min, max } },
+    state: {
+      description: fields.map(({ state }) => state.description).join(' '),
+      owned: [...owned.values()],
+      options: Object.assign({}, ...fields.map(({ state }) => state.options)),
+    },
+  };
+}
+
+function play(draft: CharacterDraft, slugs: readonly string[], request: Request = {}) {
+  let current = draft;
+  const accepted: string[] = [];
+  const reasons: string[] = [];
+  for (const id of slugs.map(language)) {
+    const open = fieldsOf(current, request).flatMap(({ key, choice, state }) => {
+      const picks = current.choices[key]?.entries ?? [];
+      return picks.length < countRange(choice.count).max && !choice.from!.exceptIds!.includes(id)
+        ? [
+            {
+              key,
+              picks: [...picks, id],
+              broken: (state.limits ?? []).find((limit) => isLimitBroken(limit, [...picks, id])),
+            },
+          ]
+        : [];
+    });
+    const field = open.find(({ broken }) => !broken);
+    if (field) {
+      current = { ...current, choices: { ...current.choices, [field.key]: { entries: field.picks } } };
+      accepted.push(id);
+    } else {
+      reasons.push(...open.slice(0, 1).map(({ broken }) => broken!.reason));
+    }
+  }
+  return { draft: current, accepted, reasons };
 }
 
 const levelUp = (draft: CharacterDraft, request: Request = {}) =>
   offerOf(draft, { workflow: 'level-up', step: 'features', ...request });
 
-function isRefused({ state }: Offer, ...slugs: string[]): boolean {
-  return (state.limits ?? []).some((limit) => isLimitBroken(limit, slugs.map(language)));
+function isRefused(draft: CharacterDraft, ...slugs: string[]): boolean {
+  return play(draft, slugs).accepted.length < slugs.length;
 }
 
-function reasonsAgainst({ state }: Offer, ...slugs: string[]): string[] {
-  return (state.limits ?? []).filter((limit) => isLimitBroken(limit, slugs.map(language))).map(({ reason }) => reason);
+function reasonsAgainst(draft: CharacterDraft, ...slugs: string[]): string[] {
+  return play(draft, slugs).reasons;
 }
 
-function mostRare({ choice, state }: Offer): number {
-  const open = rare.filter((entryId) => !choice.from!.exceptIds!.includes(entryId));
-  const { max } = countRange(choice.count);
-  return open.reduce<string[]>((picked, entryId) => {
-    const next = [...picked, entryId];
-    return picked.length >= max || state.limits?.some((limit) => isLimitBroken(limit, next)) ? picked : next;
-  }, []).length;
+function mostRare(draft: CharacterDraft, request: Request = {}): number {
+  return play(
+    draft,
+    rare.map((entryId) => entryId.split(':')[2]!),
+    request,
+  ).accepted.length;
 }
 
 const confirmed = ({ state }: Offer) => Object.keys(state.options ?? {}).sort();
 const owned = ({ state }: Offer) => state.owned!.map(({ label, origin }) => [label, origin]);
 
 function issuesOf(draft: CharacterDraft, request: Partial<StepRequest> = {}): StepIssue[] {
-  const step = { workflow: 'create', step: 'skills', character: draft, ...request };
+  const step = { workflow: 'create', step: 'species', character: draft, ...request };
   const found = server.call('dnd-2024', 'validateStep', step) as StepIssue[];
-  return found.filter(({ choice }) => choice?.endsWith('#languages') || choice?.endsWith('#tongue'));
+  return found.filter(({ choice }) => choice !== undefined && /#(languages?|tongue)$/.test(choice));
 }
 
-const codesOf = (draft: CharacterDraft, request: Partial<StepRequest> = {}) =>
-  issuesOf(draft, request).map(({ code }) => code);
+// Why: the drafts store all picks where earlier versions did, and migrate hands them out.
+const migrate = (draft: CharacterDraft) => plugin.migrate!(draft, '1.4.0', host);
+const codesOf = (draft: CharacterDraft, request: Partial<StepRequest> = {}) => [
+  ...new Set(issuesOf(migrate(draft), request).map(({ code }) => code)),
+];
 
 describe('Common', () => {
   const languagesOf = (draft: CharacterDraft) =>
@@ -204,7 +264,7 @@ describe('the language choice', () => {
     const open = offerOf(draft, { ruleOptions: allowed })!;
 
     expect([strict.key, strict.choice.count, open.choice.count]).toEqual([createKey, count, count]);
-    expect([mostRare(strict), mostRare(open)]).toEqual([without, within]);
+    expect([mostRare(draft), mostRare(draft, { ruleOptions: allowed })]).toEqual([without, within]);
     expect(confirmed(strict)).toEqual([]);
   });
 
@@ -231,23 +291,24 @@ describe('the language choice', () => {
   });
 
   it('names the entry that adds a pick', () => {
-    expect(offerOf(character(['class:rogue']))!.state.description).toBe(
-      'Choose 3 languages. Every character knows Common and chooses 2 languages. Thieves’ Cant adds 1.',
-    );
+    expect(fieldsOf(character(['class:rogue'])).map(({ state }) => state.description)).toEqual([
+      'Choose 2 languages. Every character knows Common and chooses 2 languages.',
+      'Choose 1 language. Thieves’ Cant adds 1.',
+    ]);
   });
 
   it('says why a rare language is locked', () => {
-    expect(reasonsAgainst(offerOf(character(['class:fighter']))!, 'celestial')).toEqual([
+    expect(reasonsAgainst(character(['class:fighter']), 'celestial')).toEqual([
       'You get a rare language only from a feature that gives you a language of your choice, or from your game master.',
     ]);
-    expect(reasonsAgainst(offerOf(character(['class:rogue']), { locale: 'de' })!, 'abyssal', 'celestial')).toEqual([
+    expect(play(character(['class:rogue']), ['abyssal', 'celestial'], { locale: 'de' }).reasons).toEqual([
       'Dieser Charakter kann insgesamt höchstens 1 seltene Sprache wählen.',
     ]);
   });
 
   it('asks before a pick only the exception of the game master covers', () => {
     const unpicked = offerOf(character(['class:rogue']), { ruleOptions: allowed })!;
-    const picked = offerOf(character(['class:rogue'], { [createKey]: languages('abyssal') }), {
+    const picked = offerOf(character(['class:rogue'], { [rogueKey]: languages('abyssal') }), {
       ruleOptions: allowed,
     })!;
     const druid = offerOf(character(['class:druid']), { ruleOptions: allowed })!;
@@ -268,10 +329,11 @@ describe('the language choice', () => {
   });
 
   it('keeps a finished character when the rule is switched off', () => {
-    const choices = { [createKey]: languages('abyssal', 'celestial', 'elvish') };
-    const draft = character(['class:rogue'], choices);
-    const kept = { choices, entries: [] };
-    const changed = character(['class:rogue'], { [createKey]: languages('abyssal', 'infernal', 'elvish') });
+    const stored = (...slugs: string[]) =>
+      character(['class:rogue'], { [createKey]: languages(slugs[0]!, 'elvish'), [rogueKey]: languages(slugs[1]!) });
+    const draft = stored('abyssal', 'celestial');
+    const kept = { choices: draft.choices, entries: [] };
+    const changed = stored('abyssal', 'infernal');
 
     expect(codesOf(draft, { workflow: 'change-choices', kept })).toEqual([]);
     expect(codesOf(changed, { workflow: 'change-choices', kept })).toEqual(['limit-exceeded']);
@@ -285,7 +347,7 @@ describe('the language choice', () => {
 
   it('hides Common from a choice that mixes languages with other entries', () => {
     const draft = character(['class:fighter', 'feature:translator']);
-    const mixed = options({ workflow: 'create', step: 'skills', character: draft }, host).choices!.find(
+    const mixed = options({ workflow: 'create', step: 'class', character: draft }, host).choices!.find(
       ({ key }) => key === id('feature:translator#kit'),
     )!.choice as PickChoice;
 
@@ -298,27 +360,30 @@ describe('free choices of any entry', () => {
   it.each(['feat:polyglot', 'species:chatter-folk', 'background:courier', 'subclass:chronicler'])(
     'count the same from %s',
     (local) => {
-      const offer = offerOf(character(['class:fighter', local]))!;
+      const draft = character(['class:fighter', local]);
+      const offer = offerOf(draft)!;
 
-      expect([offer.choice.count, mostRare(offer)]).toEqual([3, 1]);
+      expect([offer.choice.count, mostRare(draft)]).toEqual([3, 1]);
       expect(offer.state.description).toContain(`${local.split(':')[1]} adds 1.`);
     },
   );
 
   it('add up over two sources', () => {
-    const offer = offerOf(character(['class:rogue', 'feature:lorekeeper']))!;
+    const draft = character(['class:rogue', 'feature:lorekeeper']);
+    const offer = offerOf(draft)!;
 
-    expect([offer.choice.count, mostRare(offer)]).toEqual([4, 2]);
+    expect([offer.choice.count, mostRare(draft)]).toEqual([4, 2]);
   });
 
   it('that name languages give only those one more pick', () => {
-    const offer = offerOf(character(['class:fighter', 'feature:envoy']))!;
+    const draft = character(['class:fighter', 'feature:envoy']);
+    const offer = offerOf(draft)!;
 
     expect(offer.choice.count).toBe(3);
-    expect(isRefused(offer, 'abyssal', 'giant', 'dwarvish')).toBe(false);
-    expect(isRefused(offer, 'elvish', 'giant', 'dwarvish')).toBe(false);
-    expect(isRefused(offer, 'celestial', 'giant', 'dwarvish')).toBe(true);
-    expect(reasonsAgainst(offer, 'goblin', 'giant', 'dwarvish')).toEqual([
+    expect(isRefused(draft, 'abyssal', 'giant', 'dwarvish')).toBe(false);
+    expect(isRefused(draft, 'elvish', 'giant', 'dwarvish')).toBe(false);
+    expect(isRefused(draft, 'celestial', 'giant', 'dwarvish')).toBe(true);
+    expect(reasonsAgainst(draft, 'goblin', 'giant', 'dwarvish')).toEqual([
       'The choice from envoy allows only certain languages, so no other pick is left for this one.',
     ]);
   });
@@ -326,33 +391,36 @@ describe('free choices of any entry', () => {
   it.each(['feature:envoy', 'feature:trader', 'feature:pilgrim'])(
     'that allow only certain languages are the reason why %s locks the other rare ones',
     (local) => {
-      const offer = offerOf(character(['class:fighter', local]))!;
+      const draft = character(['class:fighter', local]);
+      const offer = offerOf(draft)!;
       const locked = local === 'feature:pilgrim' ? 'abyssal' : 'celestial';
 
-      expect(reasonsAgainst(offer, locked)).toEqual([
+      expect(reasonsAgainst(draft, locked)).toEqual([
         `The choice from ${local.split(':')[1]} allows only certain languages, so no other pick is left for this one.`,
       ]);
     },
   );
 
   it('that name languages leave the other free choice open', () => {
-    const offer = offerOf(character(['class:fighter', 'feature:lorekeeper', 'feature:envoy']))!;
+    const draft = character(['class:fighter', 'feature:lorekeeper', 'feature:envoy']);
+    const offer = offerOf(draft)!;
 
-    expect([offer.choice.count, mostRare(offer)]).toEqual([4, 2]);
-    expect(isRefused(offer, 'celestial', 'abyssal', 'giant', 'dwarvish')).toBe(false);
-    expect(isRefused(offer, 'celestial', 'infernal', 'giant', 'dwarvish')).toBe(true);
-    expect(isRefused(offer, 'celestial', 'goblin', 'giant', 'dwarvish')).toBe(true);
+    expect([offer.choice.count, mostRare(draft)]).toEqual([4, 2]);
+    expect(isRefused(draft, 'celestial', 'abyssal', 'giant', 'dwarvish')).toBe(false);
+    expect(isRefused(draft, 'celestial', 'infernal', 'giant', 'dwarvish')).toBe(true);
+    expect(isRefused(draft, 'celestial', 'goblin', 'giant', 'dwarvish')).toBe(true);
   });
 
   it('by tag do not open the rare table', () => {
-    const offer = offerOf(character(['class:fighter', 'feature:trader', 'feature:lorekeeper']))!;
+    const draft = character(['class:fighter', 'feature:trader', 'feature:lorekeeper']);
+    const offer = offerOf(draft)!;
 
-    expect([offer.choice.count, mostRare(offer)]).toEqual([4, 1]);
+    expect([offer.choice.count, mostRare(draft)]).toEqual([4, 1]);
   });
 
   it('by any tag take only the tagged languages', () => {
-    const alone = offerOf(character(['class:fighter', 'feature:hermit']))!;
-    const two = offerOf(character(['class:fighter', 'feature:hermit', 'feature:lorekeeper']))!;
+    const alone = character(['class:fighter', 'feature:hermit']);
+    const two = character(['class:fighter', 'feature:hermit', 'feature:lorekeeper']);
 
     expect(isRefused(alone, 'giant', 'dwarvish', 'goblin')).toBe(true);
     expect([mostRare(alone), mostRare(two)]).toEqual([1, 2]);
@@ -361,8 +429,8 @@ describe('free choices of any entry', () => {
   });
 
   it('without some languages never take those', () => {
-    const alone = offerOf(character(['class:fighter', 'feature:pilgrim']))!;
-    const two = offerOf(character(['class:fighter', 'feature:pilgrim', 'feature:lorekeeper']))!;
+    const alone = character(['class:fighter', 'feature:pilgrim']);
+    const two = character(['class:fighter', 'feature:pilgrim', 'feature:lorekeeper']);
 
     expect(isRefused(alone, 'abyssal', 'giant', 'dwarvish')).toBe(true);
     expect(isRefused(alone, 'celestial', 'giant', 'dwarvish')).toBe(false);
@@ -399,10 +467,11 @@ describe('a free choice that names languages', () => {
   });
 
   it('is not mentioned when nothing is left for it', () => {
-    const offer = offerOf(character(['class:fighter', 'feature:gatekeeper'], {}, given('abyssal')))!;
+    const draft = character(['class:fighter', 'feature:gatekeeper'], {}, given('abyssal'));
+    const offer = offerOf(draft)!;
 
     expect(offer.state.description).toBe('Choose 2 languages. Every character knows Common and chooses 2 languages.');
-    expect(reasonsAgainst(offer, 'celestial')).toEqual([
+    expect(reasonsAgainst(draft, 'celestial')).toEqual([
       'You get a rare language only from a feature that gives you a language of your choice, or from your game master.',
     ]);
   });
@@ -543,7 +612,7 @@ describe('languages of a content pack', () => {
     'cannot be picked without a tag in the ordinary choice of %s',
     (local) => {
       const picking = (slug: string) =>
-        issuesOf(character(['class:fighter', local], { [tongueOf(local)]: languages(slug) }))
+        issuesOf(character(['class:fighter', local], { [tongueOf(local)]: languages(slug) }), { step: 'class' })
           .filter(({ choice }) => choice === tongueOf(local))
           .map(({ code }) => code);
 
@@ -555,7 +624,7 @@ describe('languages of a content pack', () => {
 
   it('are not offered without a tag by an ordinary choice that names them', () => {
     const offered = (local: string) =>
-      options({ workflow: 'create', step: 'skills', character: character(['class:fighter', local]) }, host)
+      options({ workflow: 'create', step: 'class', character: character(['class:fighter', local]) }, host)
         .choices!.filter(({ key }) => key === tongueOf(local))
         .map(({ choice }) => (choice as PickChoice).from!.ids);
 
@@ -565,7 +634,7 @@ describe('languages of a content pack', () => {
 
   it('are not offered without a tag by an ordinary choice of only languages', () => {
     const offered = options(
-      { workflow: 'create', step: 'skills', character: character(['class:fighter', 'feature:scribe']) },
+      { workflow: 'create', step: 'class', character: character(['class:fighter', 'feature:scribe']) },
       host,
     ).choices!.find(({ key }) => key === tongueOf('feature:scribe'))!.choice as PickChoice;
 
@@ -578,12 +647,13 @@ describe('languages from the game master', () => {
     character([owner], choices, { additions: slugs.map((slug) => ({ id: language(slug) })) });
 
   it('are known, use no pick and do not count as rare', () => {
-    const offer = offerOf(given(['abyssal', 'hum']))!;
+    const draft = given(['abyssal', 'hum']);
+    const offer = offerOf(draft)!;
 
     expect(owned(offer)).toContainEqual(['Abyssal', 'Game master']);
     expect(owned(offer)).toContainEqual(['hum', 'Game master']);
     expect(offer.choice.from!.exceptIds).toContain(language('abyssal'));
-    expect([offer.choice.count, mostRare(offer)]).toEqual([3, 1]);
+    expect([offer.choice.count, mostRare(draft)]).toEqual([3, 1]);
     expect(deriveStats(given(['abyssal', 'hum']), host).entries!.map(({ id: entryId }) => entryId)).toEqual(
       expect.arrayContaining([language('abyssal'), language('hum')]),
     );
@@ -613,7 +683,7 @@ describe('languages at a level up', () => {
       ['Giant', 'Character creation'],
     ]);
     expect(offer.state.description).toBe('Choose 2 languages. Deft Explorer adds 2.');
-    expect(mostRare(offer)).toBe(2);
+    expect(mostRare(ranger(['elvish', 'giant']), { workflow: 'level-up', step: 'features' })).toBe(2);
   });
 
   it('keeps its key while the player picks', () => {
@@ -657,36 +727,130 @@ describe('languages at a level up', () => {
 
   it('counts the picks of a level up when the choices are changed', () => {
     const draft = ranger([], 2, { [rangerKey]: languages('abyssal', 'celestial') });
-    const offer = offerOf(draft, { workflow: 'change-choices' })!;
+    const change = { workflow: 'change-choices' };
+    const offer = offerOf(draft, change)!;
 
-    expect(offer.choice.count).toBe(2);
+    expect(offer.choice.count).toBe(4);
     expect(owned(offer)).toContainEqual(['Abyssal', 'Ranger']);
-    expect([mostRare(offer), mostRare(offerOf(draft, { ruleOptions: allowed })!)]).toEqual([0, 1]);
-    expect(offer.state.description).toContain('You already chose 2 of them earlier.');
+    expect([mostRare(draft, change), mostRare(draft, { ...change, ruleOptions: allowed })]).toEqual([0, 1]);
+    expect(codesOf(draft, change)).toEqual(['count-mismatch']);
+  });
+
+  it('gives each entry a choice of its own, with the entry as feature and the picks of the others counted', () => {
+    const [base, cant] = fieldsOf(character(['class:rogue'], { [createKey]: languages('abyssal', 'elvish') }));
+
+    expect([base!, cant!].map(({ key, choice }) => [key, choice.count, choice.feature, choice.list])).toEqual([
+      [createKey, 2, undefined, undefined],
+      [rogueKey, 1, id('feature:rogue-thieves-cant'), undefined],
+    ]);
+    expect(cant!.state.owned!.map(({ label, origin }) => [label, origin])).toContainEqual([
+      'Elvish',
+      'Character creation',
+    ]);
+    expect(cant!.state.limits!.filter(({ max }) => max === 0).map(({ reason }) => reason)).toContain(
+      'This character can choose at most 1 rare language in total.',
+    );
   });
 });
 
 describe('the migration of earlier characters', () => {
-  const migrate = (draft: CharacterDraft) => plugin.migrate!(draft, '1.4.0', host);
+  it.each([
+    {
+      name: 'the choice of a class',
+      owned: ['class:rogue'],
+      before: ['elvish', 'giant', 'abyssal'],
+      key: rogueKey,
+      after: ['elvish', 'giant'],
+      moved: ['abyssal'],
+    },
+    {
+      name: 'a choice of two',
+      owned: ['class:ranger'],
+      before: ['elvish', 'giant', 'celestial', 'orc'],
+      key: rangerKey,
+      after: ['elvish', 'giant'],
+      moved: ['celestial', 'orc'],
+    },
+    {
+      name: 'a choice that names languages',
+      owned: ['class:fighter', 'feature:envoy'],
+      before: ['abyssal', 'giant', 'dwarvish'],
+      key: tongueOf('feature:envoy'),
+      after: ['giant', 'dwarvish'],
+      moved: ['abyssal'],
+    },
+    {
+      name: 'an optional choice',
+      owned: ['class:fighter', 'feature:dabbler'],
+      before: ['elvish', 'giant', 'orc'],
+      key: tongueOf('feature:dabbler'),
+      after: ['elvish', 'giant'],
+      moved: ['orc'],
+    },
+  ])('hands a pick above 2 to $name', ({ owned: entries, before, key, after, moved }) => {
+    const draft = character(entries, { [createKey]: languages(...before) }, { level: 2, play: { notes: 'Kept' } });
+    const migrated = migrate(draft);
 
-  it('moves the picks of entries into the one choice', () => {
-    const play = { notes: 'Kept' };
-    const rogue = character(
-      ['class:rogue'],
-      { [createKey]: languages('elvish', 'giant'), [rogueKey]: languages('abyssal') },
-      { play },
-    );
-    const ranger = character(
+    expect(migrated).toEqual({
+      ...draft,
+      choices: {
+        [createKey]: languages(...after),
+        [key]: languages(...moved),
+      },
+    });
+    expect(migrate(migrated)).toEqual(migrated);
+    expect(codesOf(draft, { workflow: 'change-choices' })).toEqual([]);
+    expect(codesOf(migrated, { workflow: 'change-choices' })).toEqual([]);
+  });
+
+  it('gives each choice the picks that it takes', () => {
+    const draft = character(['class:rogue', 'feature:envoy'], {
+      [createKey]: languages('abyssal', 'celestial', 'giant', 'orc'),
+    });
+
+    expect(migrate(draft).choices).toEqual({
+      [createKey]: languages('giant', 'orc'),
+      [tongueOf('feature:envoy')]: languages('abyssal'),
+      [rogueKey]: languages('celestial'),
+    });
+  });
+
+  it.each([
+    { name: 'an optional choice', extra: 'feature:dabbler', picks: ['elvish', 'giant', 'orc'], left: undefined },
+    { name: 'one that takes less', extra: 'feature:elf-friend', picks: ['elvish', 'giant', 'orc'], left: undefined },
+    { name: 'one with a range', extra: 'feature:wanderer', picks: ['elvish', 'giant', 'orc', 'dwarvish'], left: 1 },
+    {
+      name: 'the only one that takes it',
+      extra: 'feature:elf-friend',
+      needs: 'feature:gatekeeper',
+      picks: ['giant', 'orc', 'elvish'],
+      left: undefined,
+    },
+  ])('serves the choices that need a pick before $name', ({ extra, needs = 'class:rogue', picks: before, left }) => {
+    const draft = character([extra, needs], { [createKey]: languages(...before) });
+    const { choices } = migrate(draft);
+
+    expect(choices[needs === 'class:rogue' ? rogueKey : tongueOf(needs)]?.entries).toHaveLength(1);
+    expect(choices[tongueOf(extra)]?.entries?.length).toBe(left);
+    expect(codesOf(migrate(draft))).toEqual([]);
+  });
+
+  it('fills up a draft that is partly filled', () => {
+    const draft = character(
       ['class:ranger'],
-      { [createKey]: languages('elvish', 'giant'), [rangerKey]: languages('celestial', 'orc') },
+      {
+        [createKey]: languages('elvish', 'giant', 'orc'),
+        [rangerKey]: languages('abyssal'),
+      },
       { level: 2 },
     );
+    const migrated = migrate(draft);
 
-    expect(migrate(rogue)).toEqual({ ...rogue, choices: { [createKey]: languages('elvish', 'giant', 'abyssal') } });
-    expect(migrate(ranger).choices).toEqual({ [createKey]: languages('elvish', 'giant', 'celestial', 'orc') });
-    expect(migrate(migrate(ranger))).toEqual(migrate(ranger));
-    expect(codesOf(migrate(rogue))).toEqual([]);
-    expect(codesOf(migrate(ranger))).toEqual([]);
+    expect(migrated.choices).toEqual({
+      [createKey]: languages('elvish', 'giant'),
+      [rangerKey]: languages('abyssal', 'orc'),
+    });
+    expect(codesOf(draft, { workflow: 'change-choices' })).toEqual(codesOf(migrated, { workflow: 'change-choices' }));
   });
 
   it('keeps the languages of every snapshot', () => {
@@ -708,18 +872,14 @@ describe('the migration of earlier characters', () => {
     expect(migrate(draft)).toBe(draft);
   });
 
-  it('asks for nothing more at a level up that was open', () => {
+  it('keeps the picks of a level up that was open', () => {
     const open = (...slugs: string[]) =>
-      migrate(
-        character(
-          ['class:ranger'],
-          { [createKey]: languages('elvish', 'giant'), [rangerKey]: languages(...slugs) },
-          { level: 2 },
-        ),
-      );
+      migrate(character(['class:ranger'], { [createKey]: languages('elvish', 'giant', ...slugs) }, { level: 2 }));
+    const step = { workflow: 'level-up', step: 'features' };
 
-    expect(levelUp(open('abyssal', 'orc'))).toBeUndefined();
-    expect(levelUp(open('abyssal'))!.choice.count).toBe(1);
+    expect(levelUp(open('abyssal', 'orc'))!.choice.count).toBe(2);
+    expect(codesOf(open('abyssal', 'orc'), step)).toEqual([]);
+    expect(codesOf(open('abyssal'), step)).toEqual(['count-mismatch']);
   });
 
   it('keeps Common and says that a choice is open', () => {

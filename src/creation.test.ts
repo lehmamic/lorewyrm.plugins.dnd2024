@@ -36,6 +36,11 @@ const valuesOf = (draft: CharacterDraft) => deriveStats(draft, host).values;
 const hitPointsOf = (draft: CharacterDraft) => deriveStats(draft, host).resources!.hitPoints!.max;
 const offered = (step: string, draft: CharacterDraft) =>
   options({ workflow: 'create', step, character: draft }, host).choices!;
+function lockedIn(step: string, draft: CharacterDraft, key: string): Record<string, string> {
+  const { limits = [] } = options({ workflow: 'create', step, character: draft }, host).states?.[id(key)] ?? {};
+  return Object.fromEntries(limits.flatMap(({ options: ids, reason }) => ids.map((locked) => [locked, reason])));
+}
+
 const filterOf = (step: string, draft: CharacterDraft, key: string) =>
   (offered(step, draft).find((open) => open.key === id(key))!.choice as PickChoice).from!;
 const pickable = (step: string, draft: CharacterDraft, key: string) => {
@@ -133,24 +138,27 @@ describe('granted entries', () => {
 });
 
 describe('steps of the choices', () => {
-  it('puts the choices of an origin feat into the background and those of the species into their steps', () => {
+  it('puts spells and casting abilities into the spells and every other choice where it comes from', () => {
     const draft = character(['class:guard', 'background:scholar', 'species:versatile-folk']);
     const keys = (step: string) => offered(step, draft).map(({ key }) => key.replace('dnd-2024:', ''));
 
-    expect(keys('spells')).toEqual([]);
-    expect(keys('background')).toEqual([
+    expect(keys('spells')).toEqual([
       'feat:magic-initiate-wizard#cantrips',
       'feat:magic-initiate-wizard#spellcasting-ability',
     ]);
-    expect(keys('species')).toEqual(['species:versatile-folk#versatile']);
-    expect(keys('skills')).toEqual([
-      'class:guard#skills',
+    expect(keys('background')).toEqual([]);
+    expect(keys('species')).toEqual([
       'species:versatile-folk#skillful',
-      'feature:guard-expertise#expertise',
+      'species:versatile-folk#versatile',
       'create#languages',
     ]);
+    expect(keys('class')).toEqual([
+      'class:guard#skills',
+      'class:guard#weapon-mastery-1',
+      'feature:guard-style#fighting-style',
+      'feature:guard-expertise#expertise',
+    ]);
     expect(keys('equipment')).toEqual(['class:guard#equipment']);
-    expect(keys('class')).toEqual(['class:guard#weapon-mastery-1', 'feature:guard-style#fighting-style']);
   });
 
   it('takes over a linked choice instead of asking again', () => {
@@ -206,9 +214,9 @@ describe('narrowed picks', () => {
         ...choices,
       });
 
-    expect(offered('skills', draft()).map(({ key }) => key)).not.toContain(id(keenSenses));
-    expect(codes('skills', draft())).toContainEqual([id(keenSenses), 'blocked']);
-    expect(codes('skills', draft({ [keenSenses]: { entries: [id('skill:history')] } }))).toContainEqual([
+    expect(offered('species', draft()).map(({ key }) => key)).not.toContain(id(keenSenses));
+    expect(codes('species', draft())).toContainEqual([id(keenSenses), 'blocked']);
+    expect(codes('species', draft({ [keenSenses]: { entries: [id('skill:history')] } }))).toContainEqual([
       id(keenSenses),
       'blocked',
     ]);
@@ -225,7 +233,7 @@ describe('narrowed picks', () => {
     const watcher = character(['class:guard', 'background:watcher'], {
       'class:guard#skills': { entries: [id('skill:perception'), id('skill:stealth')] },
     });
-    expect(codes('skills', watcher)).toContainEqual([id('class:guard#skills'), 'not-allowed']);
+    expect(codes('class', watcher)).toContainEqual([id('class:guard#skills'), 'not-allowed']);
   });
 
   it('leaves out a cantrip of the same class, but lets a feat teach it again', () => {
@@ -240,7 +248,7 @@ describe('narrowed picks', () => {
     };
 
     expect(codes('spells', again)).toContainEqual([id('class:cleric#cantrips-4'), 'not-allowed']);
-    expect(filterOf('background', later, 'feat:magic-initiate-cleric#cantrips').exceptIds).toBeUndefined();
+    expect(filterOf('spells', later, 'feat:magic-initiate-cleric#cantrips').exceptIds).toBeUndefined();
   });
 
   it('keeps the skill picks of a character whose boon brings every skill', () => {
@@ -255,7 +263,7 @@ describe('narrowed picks', () => {
     };
     const withBoon = { ...draft, level: 20, entries: [...draft.entries, { id: boon.id }] };
     const issues = validateStep(
-      { workflow: 'create', step: 'skills', character: withBoon },
+      { workflow: 'create', step: 'class', character: withBoon },
       testHost({ extra: [...compendium, boon] }),
     );
 
@@ -293,11 +301,11 @@ describe('narrowed picks', () => {
       'feature:guard-expertise#expertise': { entries: [id('skill:stealth')] },
     });
 
-    expect(pickable('skills', draft, 'feature:guard-expertise#expertise')).toEqual([
+    expect(pickable('class', draft, 'feature:guard-expertise#expertise')).toEqual([
       id('skill:history'),
       id('skill:stealth'),
     ]);
-    expect(codes('skills', draft)).toEqual([['create#languages', 'missing']]);
+    expect(codes('class', draft).map(([key]) => key)).not.toContain(id('feature:guard-expertise#expertise'));
     expect(valuesOf(draft)['skill.stealth']).toBe(2 + 4);
   });
 
@@ -310,10 +318,10 @@ describe('narrowed picks', () => {
       }),
       level: 2,
     });
-    const withheld = (cantrips: string[]) => filterOf('class', warlock(cantrips), invocations).exceptIds ?? [];
+    const locked = (cantrips: string[]) => lockedIn('class', warlock(cantrips), invocations);
 
-    expect(withheld(['eldritch-blast', 'mage-hand'])).not.toContain(id('feature:warlock-agonizing-blast'));
-    expect(withheld(['minor-illusion', 'mage-hand'])).toContain(id('feature:warlock-agonizing-blast'));
+    expect(locked(['eldritch-blast', 'mage-hand'])).not.toHaveProperty(id('feature:warlock-agonizing-blast'));
+    expect(locked(['minor-illusion', 'mage-hand'])).toHaveProperty(id('feature:warlock-agonizing-blast'));
     expect(
       pickable(
         'spells',
@@ -341,13 +349,13 @@ describe('narrowed picks', () => {
       level,
     });
     const accepted = (invocation: string) => pickable('spells', picking(invocation), `feature:${invocation}#cantrip`);
-    const withheld = filterOf('class', picking('warlock-agonizing-blast'), 'class:warlock#eldritch-invocations-2');
+    const locked = lockedIn('class', picking('warlock-agonizing-blast'), 'class:warlock#eldritch-invocations-2');
 
     expect(accepted('warlock-agonizing-blast')).toEqual([id('spell:true-strike')]);
     expect(accepted('warlock-repelling-blast')).toEqual([id('spell:true-strike')]);
     expect(accepted('warlock-eldritch-spear')).toEqual([]);
-    expect(withheld.exceptIds).toContain(id('feature:warlock-eldritch-spear'));
-    expect(withheld.exceptIds).not.toContain(id('feature:warlock-repelling-blast'));
+    expect(locked).toHaveProperty(id('feature:warlock-eldritch-spear'));
+    expect(locked).not.toHaveProperty(id('feature:warlock-repelling-blast'));
   });
 
   it('checks the prerequisites of a picked feat with the calculated scores', () => {

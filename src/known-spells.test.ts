@@ -17,7 +17,8 @@ import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testin
 
 import { activeCharacter } from './character';
 import { fighter, testHost } from './test/characters';
-import { options } from './workflow';
+import { buildSheet, sheetForSpell } from './stats';
+import { options, validateStep } from './workflow';
 
 type PickChoice = Extract<Choice, { type: 'pick' }>;
 type Request = Partial<Pick<StepRequest, 'workflow' | 'step'>> & { locale?: string };
@@ -42,7 +43,30 @@ const spellcastingAbility: Choice = {
   options: [{ id: 'int' }, { id: 'wis' }].map((option) => ({ ...option, label: { en: option.id, de: option.id } })),
 };
 
+const glassSpells: Choice = {
+  id: 'spells',
+  type: 'pick',
+  count: 1,
+  grantAs: 'prepared',
+  from: { types: ['spell'], tags: ['level-1'] },
+};
+
 const invented: Entry[] = [
+  entry('subclass:glass-sage', {
+    data: { class: 'dnd-2024:class:sorcerer', spellcastingAbility: 'wis' },
+    choices: [glassSpells],
+  }),
+  entry('subclass:glass-mind', {
+    data: { class: 'dnd-2024:class:fighter', spellcastingAbility: 'int' },
+    choices: [glassSpells],
+  }),
+  entry('subclass:glass-hand', {
+    data: { class: 'dnd-2024:class:fighter' },
+    grants: [grants('feature:glass-casting')],
+    choices: [glassSpells],
+  }),
+  entry('feature:glass-casting', { data: { class: 'fighter', level: 3, spellcastingAbility: 'int' } }),
+
   { ...gives('feat:glass-oath', 'glass-chime'), choices: [spellcastingAbility] },
   entry('feat:glass-vow', { choices: [spellcastingAbility] }),
   gives('feat:glass-gift', 'glass-chime'),
@@ -186,7 +210,9 @@ describe('the known spells of a Tiefling', () => {
 
   it('keeps the counts of the choices', () => {
     const counts = (draft: CharacterDraft) =>
-      (stepOf(draft).choices ?? []).map(({ key, choice }) => [key, (choice as PickChoice).count]);
+      (stepOf(draft).choices ?? [])
+        .filter(({ key }) => !key.endsWith('#spellcasting-ability'))
+        .map(({ key, choice }) => [key, (choice as PickChoice).count]);
 
     expect(counts(tiefling('sorcerer'))).toEqual(counts(character(['class:sorcerer', 'species:dwarf'])));
   });
@@ -287,13 +313,13 @@ describe('a granted spell on the class list', () => {
 
   it('stays open where the rule allows it', () => {
     const sage = character(['class:fighter', 'background:sage', 'species:tiefling'], legacy('abyssal'));
-    const result = stepOf(sage, { step: 'background' });
+    const result = stepOf(sage);
     const [first] = teachingKeys(result);
 
     expect(first).toBe(id('feat:magic-initiate-wizard#cantrips'));
     expect(isOffered(result, first!, 'poison-spray')).toBe(true);
     expect(reasonsAgainst(result, first!, 'poison-spray')).toEqual([]);
-    expect(known(sage, { step: 'background' })).toContainEqual(['Poison Spray', fromTiefling]);
+    expect(known(sage)).toContainEqual(['Poison Spray', fromTiefling]);
   });
 
   it('is locked among the spells of a subclass', () => {
@@ -340,7 +366,6 @@ describe('a granted spell on the class list', () => {
 
     expect(stepOf(elf).states?.[first!]?.owned?.map(({ id: shown, origin }) => [shown, origin])).toEqual([
       [spell('detect-magic'), 'Species Elf'],
-      [spell('magic-missile'), 'Class Sorcerer'],
     ]);
   });
 
@@ -419,10 +444,18 @@ describe('the origin of a known spell', () => {
 
 describe('a step without a spell choice', () => {
   it.each(['create', 'change-choices'])('gains the granted spells in %s', (workflow) => {
-    const result = stepOf(tiefling('fighter'), { workflow });
+    const result = stepOf(character(['class:fighter', 'feature:glass-right']), { workflow });
 
     expect(result.choices).toEqual([]);
-    expect(result.gains?.sort()).toEqual([spell('poison-spray'), spell('thaumaturgy')]);
+    expect(result.gains).toEqual([spell('sand-veil')]);
+  });
+
+  it.each(['create', 'change-choices'])('lists the spells of a species at its casting ability in %s', (workflow) => {
+    const result = stepOf(tiefling('fighter'), { workflow });
+    const ability = id('species:tiefling#spellcasting-ability');
+
+    expect(result.choices?.map(({ key }) => key)).toEqual([ability]);
+    expect(knownAt(result, ability).map(([name]) => name).sort()).toEqual(['Poison Spray', 'Thaumaturgy']);
   });
 
   it('stays empty without a granted spell', () => {
@@ -479,10 +512,19 @@ describe('the spellbook of a Wizard', () => {
 
   it('is not listed at the cantrips that a background or a feat gives', () => {
     const sage = character(['class:wizard', 'background:sage'], book);
-    const result = stepOf(sage, { step: 'background' });
+    const result = stepOf(sage);
 
     expect(knownAt(result, id('feat:magic-initiate-wizard#cantrips'))).toEqual([]);
     expect(knownAt(result, id('feat:magic-initiate-wizard#level-1-spell')).sort()).toEqual(fromWizard);
+  });
+
+  it('lists the picks of the class and of a feat at each other in the one step of spells', () => {
+    const [own, feat] = [id('class:wizard#cantrips-1'), id('feat:magic-initiate-wizard#cantrips')];
+    const sage = character(['class:wizard', 'background:sage'], { [own]: picks('light'), [feat]: picks('message') });
+    const result = stepOf(sage);
+
+    expect(knownAt(result, own)).toEqual([['Message', 'Feat Magic Initiate (Wizard)']]);
+    expect(knownAt(result, feat)).toEqual([['Light', 'Class Wizard']]);
   });
 
   it('is listed at the new spells of the book, and only prepared spells at the prepared ones', () => {
@@ -669,6 +711,10 @@ describe('the locks of finished characters', () => {
       }) as StepOptions;
       for (const offered of choices) {
         const { key } = offered;
+        // Why: the host checks the limits of a language itself, so the validateStep of the plugin does not report them.
+        if (offered.choice.type === 'pick' && offered.choice.from?.types?.join() === 'language') {
+          continue;
+        }
         const limits = (states[key]?.limits ?? []).filter(({ max }) => max === 0);
         const byRule = limits.filter(({ sparesKept }) => sparesKept).flatMap((limit) => limit.options);
         for (const locked of limits.flatMap((limit) => limit.options)) {
@@ -676,7 +722,15 @@ describe('the locks of finished characters', () => {
           const expected =
             byRule.includes(locked) || isPickedInList(choices, key, locked) ? 'refused' : lockOf(offered, locked);
           count[expected] += 1;
-          if (codesOf(picked, key, request).includes('not-allowed') !== (expected === 'refused')) {
+          // Why: an invocation that is picked once too often can be refused at any of its picks.
+          const isInvocation = locked.includes(':feature:');
+          const keys = choices
+            .map((other) => other.key)
+            .filter((other) => other === key || (isInvocation && picked.choices[other]?.entries?.includes(locked)));
+          const isRefused = keys
+            .flatMap((other) => codesOf(picked, other, request))
+            .some((code) => code === 'not-allowed' || code === 'prerequisite-unmet');
+          if (isRefused !== (expected === 'refused')) {
             wrong.push(`${workflow} ${draft.level} ${key} ${locked} is not ${expected}`);
           }
         }
@@ -700,4 +754,49 @@ describe('the locks of finished characters', () => {
       expect(sum(results.map((found) => found[lock])), lock).toBeGreaterThan(0);
     }
   }, 60_000);
+});
+
+describe('the casting ability at the spells of a class', () => {
+  const abilities = { int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
+
+  it.each([
+    ['the class', 'class:sorcerer', 'subclass:draconic-sorcery', 'class:sorcerer#cantrips-1', 'cha'],
+    ['a subclass before its class', 'class:sorcerer', 'subclass:glass-sage', 'subclass:glass-sage#spells', 'wis'],
+    ['the class beside such a subclass', 'class:sorcerer', 'subclass:glass-sage', 'class:sorcerer#cantrips-1', 'cha'],
+    ['a subclass of a class without spells', 'class:fighter', 'subclass:glass-mind', 'subclass:glass-mind#spells', 'int'],
+    ['a feature of such a subclass', 'class:fighter', 'subclass:glass-hand', 'subclass:glass-hand#spells', 'int'],
+  ] as const)('is that of %s, as on the sheet', (_, classId, subclass, choice, ability) => {
+    const key = id(choice);
+    const picked = key.includes('cantrips') ? 'fire-bolt' : 'magic-missile';
+    const draft = character([classId, subclass], { [key]: picks(picked) }, { level: 3 });
+    const sheet = buildSheet(draft, host);
+    const found = sheet.entries.find(({ entry: { id: entryId } }) => entryId === spell(picked))!;
+
+    expect(stepOf(draft).states?.[key]?.description).toBe(
+      `${abilities[ability]} is your spellcasting ability for these spells.`,
+    );
+    expect(sheetForSpell(sheet, found)!.spellcastingAbility).toBe(ability);
+  });
+});
+
+describe('a gap of a finished character', () => {
+  it.each(['create', 'change-choices'])('marks and refuses the spells of its list in %s', (workflow) => {
+    const { character: whole } = snapshots.find(
+      ({ version, name }) => version === '1.23.0' && name.startsWith('cleric-level-3'),
+    )!;
+    const gap = id('class:cleric#prepared-spells-3');
+    const { [gap]: _, ...choices } = whole.choices;
+    const draft = { ...whole, choices };
+    const request = { workflow, step: 'spells', kept: { choices, entries: [] } };
+    const prepared = Object.entries(choices)
+      .filter(([key]) => key.startsWith(id('class:cleric#prepared-spells')))
+      .flatMap(([, { entries = [] }]) => entries);
+    const marked = options({ ...request, character: draft }, host).states![gap]!.owned!.map((row) => row.id);
+
+    expect(prepared.length).toBeGreaterThan(3);
+    expect(marked).toEqual(expect.arrayContaining(prepared));
+    const again = { ...draft, choices: { ...choices, [gap]: { entries: [prepared[0]!] } } };
+    const issues = validateStep({ ...request, character: again }, host);
+    expect(issues.filter(({ choice }) => choice === gap).map(({ code }) => code)).toContain('not-allowed');
+  });
 });

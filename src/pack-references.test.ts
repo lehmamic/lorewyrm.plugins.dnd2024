@@ -19,6 +19,8 @@ const host = testHost();
 const sheet = pack.sheet!;
 const views = pack.entryViews!;
 const sheetFields = sheet.sections.flatMap((section) => section.fields);
+// Why: a section of the area preview stands beside the steps of a workflow and not on the sheet.
+const shownFields = sheet.sections.filter(({ area }) => area !== 'preview').flatMap((section) => section.fields);
 const parts = sheet.print!.pages.flatMap((page) => page.blocks.flatMap((block) => block.parts));
 const conditions = sheetFields.find(({ widget }) => widget === 'conditions')!;
 const offeredConditions = packEntries.filter((entry) => matchesFilter(entry, conditions.from)).map(({ id }) => id);
@@ -91,7 +93,7 @@ describe('the sheet', () => {
   );
 
   it('shows every type of entry a character has, except those that are part of a roll or a form', () => {
-    const lists = sheetFields.filter(({ widget }) => widget === 'entries');
+    const lists = shownFields.filter(({ widget }) => widget === 'entries');
     const hidden = knownEntries.filter(
       ({ id, roles = ['owned'] }) =>
         !lists.some(
@@ -153,7 +155,7 @@ describe('the sheet', () => {
   });
 
   it('puts every proficiency in one group, except a saving throw, which the abilities show', () => {
-    const groups = sheetFields.filter(({ bind }) => bind === 'entries:proficiency');
+    const groups = shownFields.filter(({ bind }) => bind === 'entries:proficiency');
     const proficiencies = entriesOf('proficiency');
     const wrong = proficiencies.filter(
       (entry) =>

@@ -3,6 +3,7 @@ import {
   type CharacterDraft,
   type DerivedStats,
   type Entry,
+  type EntryOrigin,
   type HostApiV1,
   type Inventory,
   sum,
@@ -22,6 +23,7 @@ import {
   applyValue,
   type ClassData,
   classData,
+  entriesById,
   hasRole,
   idsWithRole,
   overridesOf,
@@ -37,7 +39,8 @@ import { isItem } from './inventory';
 import { advantageEffects, applyItemScores, applySourced, type ItemEffect, type SourcedGrant } from './item-effects';
 import { withCommon } from './languages';
 import { baseItemOf } from './item-kinds';
-import { originKindOf, ownerWhere } from './origins';
+import { originKindOf, ownerOf, ownerWhere } from './origins';
+import { castingAbilityChoice } from './repeated-entries';
 import { resourcesOf } from './resources';
 import { shopOf } from './shop';
 import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
@@ -138,8 +141,13 @@ function overriddenScores({ character }: ActiveCharacter) {
 }
 
 export function prerequisiteValues(active: ActiveCharacter): Record<string, number> {
-  const scores = { ...abilityScores(active), ...overriddenScores(active) };
-  return { ...active.character.values, ...scores, level: active.level };
+  return {
+    ...active.character.values,
+    ...abilityScores(active),
+    ...overriddenScores(active),
+    level: active.level,
+    proficiencyBonus: proficiencyBonus(active.level),
+  };
 }
 
 function weaponProficiencies(active: ActiveCharacter): string[] {
@@ -167,10 +175,11 @@ export function isSaveProficient(entries: readonly ActiveEntry[], ability: Abili
   );
 }
 
-function pickedSpellcastingAbility({ character, entries }: ActiveCharacter, ownerId?: string): Ability | undefined {
-  return entries
-    .filter(({ entry }) => ownerId === undefined || entry.id === ownerId)
-    .flatMap(({ choices }) => choices.filter(({ choice }) => choice.id === 'spellcasting-ability'))
+function pickedSpellcastingAbility(active: ActiveCharacter, source?: Pick<EntryOrigin, 'from'>): Ability | undefined {
+  const { character, entries } = active;
+  const owner = source && entriesById(entries).get(ownerOf(source));
+  return (source ? (owner ? [owner] : []) : entries)
+    .flatMap(({ choices }) => choices.filter(({ choice }) => choice.id === castingAbilityChoice))
     .flatMap(({ key }) => character.choices[key]?.options ?? [])
     .find(isAbility);
 }
@@ -200,18 +209,24 @@ export function skillBonus(factor: number, bonus: number, isHalf: boolean) {
   return factor === 0 && isHalf ? Math.floor(bonus / 2) : bonus * factor;
 }
 
+export function castingAbilityOf(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): Ability | undefined {
+  const picked = pickedSpellcastingAbility(active, source);
+  const owner = picked ? undefined : ownerWhere(source, active, ({ entry }) => namedAbility(entry) !== undefined);
+  return picked ?? (owner ? namedAbility(owner.entry) : abilityOfClass(active.entries));
+}
+
+export function sheetCastingAbility(active: ActiveCharacter, entries = active.entries): Ability | undefined {
+  const ofPart = entries.map(({ entry }) => namedAbility(entry)).find((found) => found !== undefined);
+  return abilityOfClass(entries) ?? ofPart ?? pickedSpellcastingAbility(active);
+}
+
 function withBonuses(values: Record<string, number>, bonuses: Record<string, number>) {
   return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value + (bonuses[key] ?? 0)]));
 }
 
 function sheetWithAbility(sheet: CharacterSheet, { sources }: ActiveEntry): CharacterSheet | undefined {
-  const ofClass = abilityOfClass(sheet.entries);
   const ability = sources
-    .map((source) => {
-      const picked = pickedSpellcastingAbility(sheet.active, source.from.split('#')[0]);
-      const owner = ownerWhere(source, sheet.active, ({ entry }) => namedAbility(entry) !== undefined);
-      return picked ?? (owner ? namedAbility(owner.entry) : ofClass);
-    })
+    .map((source) => castingAbilityOf(source, sheet.active))
     .filter((found) => found !== undefined)
     .reduce<Ability | undefined>((best, found) => {
       const isBetter = !best || sheet.values[`${found}Modifier`]! > sheet.values[`${best}Modifier`]!;
@@ -315,8 +330,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     const factor = proficiencyFactor(entries, skillId(slug));
     values[`skill.${camelCase(slug)}`] = values[`${ability}Modifier`]! + skillBonus(factor, bonus, isHalfProficient);
   }
-  const ofPart = entries.map(({ entry }) => namedAbility(entry)).find((found) => found !== undefined);
-  const spellcastingAbility = abilityOfClass(entries) ?? ofPart ?? pickedSpellcastingAbility(active);
+  const spellcastingAbility = sheetCastingAbility(active, entries);
   if (spellcastingAbility) {
     Object.assign(values, spellcastingValues(values, spellcastingAbility));
   }

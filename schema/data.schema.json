@@ -1009,8 +1009,12 @@
           "items": { "$ref": "#/$defs/ArmorRule" }
         },
         "repeatable": {
-          "description": "The entry can be taken more than once. It counts for an entry whose choices are all of type assign.",
+          "description": "The entry can be taken more than once. Its picks are asked in one choice for all times, and all of them are different, so write an ability increase as a choice of the type assign, which is asked for each time. An entry with the choice spellcasting-ability cannot be repeated.",
           "type": "boolean"
+        },
+        "prerequisiteNote": {
+          "description": "A prerequisite that the field prerequisites of the API cannot express, as a phrase in the words of the book that can follow the word Prerequisite, such as a cantrip that deals damage. The option shows it, and a pick is refused while a required choice of the entry has nothing to pick.",
+          "$ref": "#/$defs/LocalizedText"
         },
         "maxScore": {
           "description": "The highest score that the assign choices of the entry can reach.",
@@ -1091,7 +1095,25 @@
         "hitDie": { "description": "The sides of the hit die.", "type": "integer", "minimum": 2, "multipleOf": 2 },
         "savingThrows": { "type": "array", "items": { "$ref": "#/$defs/Ability" } },
         "spellcastingAbility": { "$ref": "#/$defs/Ability" },
-        "primaryAbilities": { "type": "array", "items": { "$ref": "#/$defs/Ability" } },
+        "primaryAbilities": {
+          "description": "The abilities that are marked as important at the ability scores and the bonus of the background, also without standardArray.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Ability" }
+        },
+        "standardArray": {
+          "description": "Where the class wants the numbers of the standard array, as in the table Standard Array by Class. It suggests the scores and the bonus of the background, also for point buy and rolled scores, by the order of its numbers. A class of a content pack that replaces an SRD class has to bring it, else nothing is suggested.",
+          "type": "object",
+          "properties": {
+            "str": { "type": "integer" },
+            "dex": { "type": "integer" },
+            "con": { "type": "integer" },
+            "int": { "type": "integer" },
+            "wis": { "type": "integer" },
+            "cha": { "type": "integer" }
+          },
+          "required": ["str", "dex", "con", "int", "wis", "cha"],
+          "additionalProperties": false
+        },
         "weaponProficiencies": {
           "description": "Weapon categories, such as simple or martial. martial-light and martial-finesse-or-light cover a part of the martial weapons.",
           "type": "array",
@@ -1273,7 +1295,11 @@
                   "type": "object",
                   "properties": {
                     "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
-                    "label": { "$ref": "#/$defs/MonsterChoiceText" }
+                    "label": { "$ref": "#/$defs/MonsterChoiceText" },
+                    "description": {
+                      "$ref": "#/$defs/MonsterChoiceText",
+                      "description": "What the option changes, in one or two short sentences."
+                    }
                   },
                   "required": ["id", "label"],
                   "additionalProperties": false

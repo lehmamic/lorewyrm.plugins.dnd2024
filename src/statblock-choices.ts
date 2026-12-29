@@ -36,8 +36,10 @@ type Source = { description: string; data: StatblockValues };
 
 type Replacement = { text: LocalizedText; with: LocalizedText };
 
+type SingleSize = Exclude<Size, 'small-or-medium'>;
+
 type MonsterChoice =
-  | { kind: 'size'; id: 'size'; sizes: readonly Size[] }
+  | { kind: 'size'; id: 'size'; sizes: readonly SingleSize[] }
   | { kind: 'languages'; id: string; count: number }
   | { kind: 'skill'; id: string; label: LocalizedText; advantage: boolean; replaces: readonly Replacement[] }
   | {
@@ -77,6 +79,20 @@ const inBoth = (read: (texts: ReturnType<typeof statblockTexts>) => string): Loc
   de: read(statblockTexts('de')),
 });
 
+const space = (en: string, de: string): LocalizedText => ({
+  en: `Controls a space of ${en} feet.`,
+  de: `Kontrolliert einen Bereich von ${de}.`,
+});
+
+const sizeDescriptions: Record<SingleSize, LocalizedText> = {
+  tiny: space('2½ by 2½', '0,75 m x 0,75 m'),
+  small: space('5 by 5', '1,5 m x 1,5 m'),
+  medium: space('5 by 5', '1,5 m x 1,5 m'),
+  large: space('10 by 10', '3 m x 3 m'),
+  huge: space('15 by 15', '4,5 m x 4,5 m'),
+  gargantuan: space('20 by 20', '6 m x 6 m'),
+};
+
 const skillDescription: LocalizedText = {
   en: 'The creature gets its bonus with this skill. Perception also raises its Passive Perception.',
   de: 'Die Kreatur erhält ihren Bonus mit dieser Fertigkeit. Wahrnehmung erhöht auch ihre Passive Wahrnehmung.',
@@ -97,7 +113,7 @@ function uniqueById<T extends { id: string }>(items: readonly T[]): T[] {
 
 function readSizes(value: unknown): MonsterChoice[] {
   const ids = Array.isArray(value) ? value.map((size) => (isText(size) ? size.trim().toLowerCase() : '')) : [];
-  const sizes = [...new Set(ids.filter(isSize))].filter((id) => id !== 'small-or-medium');
+  const sizes = [...new Set(ids.filter(isSize))].filter((id): id is SingleSize => id !== 'small-or-medium');
   return sizes.length > 1 ? [{ kind: 'size', id: 'size', sizes }] : [];
 }
 
@@ -120,7 +136,10 @@ function readOptions(value: unknown): StatblockChoiceOption[] {
   return uniqueById(
     options.flatMap((option: unknown) => {
       const label = isObject(option) ? readText(option.label) : undefined;
-      return isObject(option) && isSlug(option.id) && label ? [{ id: option.id, label }] : [];
+      const description = isObject(option) ? readText(option.description) : undefined;
+      return isObject(option) && isSlug(option.id) && label
+        ? [{ id: option.id, label, ...(description ? { description } : {}) }]
+        : [];
     }),
   );
 }
@@ -209,7 +228,11 @@ function optionsOf(
   const { data = {} } = request;
   switch (choice.kind) {
     case 'size':
-      return choice.sizes.map((id) => ({ id, label: inBoth(({ sizes }) => sizes[id]) }));
+      return choice.sizes.map((id) => ({
+        id,
+        label: inBoth(({ sizes }) => sizes[id]),
+        description: sizeDescriptions[id],
+      }));
     case 'languages': {
       const languages = languageEntries(host);
       const known = namedLanguages(

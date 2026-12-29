@@ -8,6 +8,7 @@ A player builds a character that casts spells. The step `Spells` offers the spel
 - `caster-feat` offers the spells of a feat in the step that brings the feat.
 - `caster-offers` offers cantrips and level 1 spells of the own class only.
 - `caster-values` calculates save DC, spell attack and slots.
+- `caster-order` says at a locked option in which step to choose first what it needs, and opens it afterwards.
 - `caster-replace` forgets the choices of a class that is replaced.
 
 ## How to get to it (user POV)
@@ -28,17 +29,18 @@ select "Fighter"
 choose "Fighting Style" "Defense"
 select "Cleric"
 choose "Divine Order" "Protector"
-clean
+issue missing "Skills"
 goto background
 select "Acolyte"
-assign "Ability Scores" wis=2 cha=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=14 dex=10 con=13 int=8 wis=15 cha=12
-goto skills
+assign "Ability Scores" wis=2 cha=1
+goto class
 choose "Skills" "Medicine" "Persuasion"
+goto species
 choose "Languages" "Dwarvish" "Elvish"
 clean
 goto equipment
@@ -47,7 +49,7 @@ choose "background:acolyte#equipment" "50 GP"
 clean
 ```
 
-- **Spells.** Wizard spells and higher levels are not offered. The feat of the acolyte brings its own choices in the step of the background.
+- **Spells.** Wizard spells and higher levels are not offered. The feat of the acolyte brings its own choices, which stand in this step too.
 
 ```steps
 goto spells
@@ -57,12 +59,13 @@ choose "class:cleric#cantrips-1" "Sacred Flame" "Light" "Guidance"
 choose "Prepared Spells" "Bless" "Cure Wounds" "Guiding Bolt"
 issue count-mismatch "Prepared Spells"
 choose "Prepared Spells" "Bless" "Cure Wounds" "Guiding Bolt" "Shield of Faith"
-clean
-goto background
+issue missing "Cantrips: make your choice."
 choose "feat:magic-initiate-cleric#cantrips" "Mending" "Thaumaturgy"
 choose "Level 1 Spell" "Sanctuary"
 choose "Spellcasting Ability" "Wisdom"
 clean
+goto details
+choose "Alignment" "Neutral"
 finish
 ```
 
@@ -80,7 +83,7 @@ shot sheet spells
 surface cleric spells background
 ```
 
-- **The spells of a feat.** A fighter with a feat with spells chooses them in the step of the background and has no step `Spells`.
+- **The spells of a feat.** A fighter has no step `Spells` until a feat brings spells.
 
 ```steps
 create
@@ -89,15 +92,84 @@ select "Fighter"
 hidden spells
 goto background
 select "Acolyte"
-hidden spells
-goto background
+goto spells
 offers "Cantrips" "Sacred Flame"
 withholds "Cantrips" "Fire Bolt"
 ```
 
+- **A warlock of level 5 in the order of the steps.** Agonizing Blast needs a cantrip from the step `Spells`, which comes after `Class`, so it is locked first and
+  says what to do. Skilled and Agonizing Blast are picked twice, each time with choices of their own.
+
+```steps
+create 5
+goto class
+select "Warlock"
+locked "class:warlock#eldritch-invocations-2" "Agonizing Blast" "From level 2. Prerequisite: a Warlock Cantrip That Deals Damage. Choose it in the step “Spells” first, then come back to this choice."
+locale de
+goto class
+answer "locked: Zurückdrängender Strahl – Ab Stufe 2. Voraussetzung:" "Wähle zuerst im Schritt „Zauber“ und komm dann zu dieser Wahl zurück."
+locale en
+choose "class:warlock#skills" "Arcana" "Deception"
+choose "class:warlock#eldritch-invocations-1" "Pact of the Tome"
+choose "Warlock Subclass" "Fiend Patron"
+goto background
+select "Criminal"
+goto species
+select "Human"
+choose "Size" "Medium"
+choose "Skillful" "Perception"
+choose "Languages" "Elvish" "Dwarvish"
+goto species
+choose "Versatile" "Skilled"
+goto species
+answer "known: Alert (Background Criminal)"
+choose "Skills or Tools" "Athletics" "Survival" "Flute"
+goto class
+answer "known: Skilled (Species Human)" "known: Alert (Background Criminal)"
+choose "class:warlock#feat-4" "Skilled"
+goto class
+withholds "class:warlock#feat-4" "Alert"
+goto species
+answer "You have the feat Skilled from Class Warlock and Species Human." "Choose 6 skills or tools, in any combination."
+issue count-mismatch "Skills or Tools"
+choose "feat:skilled#skills-or-tools" "Athletics" "Survival" "Flute" "Nature" "Religion" "Lute"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
+assign "Ability Scores" dex=1 con=2
+goto spells
+choose "class:warlock#cantrips-1" "Eldritch Blast" "Chill Touch"
+choose "class:warlock#cantrips-4" "Mage Hand"
+goto spells
+goto class
+unlocked "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Repelling Blast"
+choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Mind"
+goto class
+answer "known: Agonizing Blast (Class Warlock)"
+choose "class:warlock#eldritch-invocations-5" "Agonizing Blast" "Repelling Blast"
+goto spells
+locked "feature:warlock-agonizing-blast#cantrip" "Mage Hand" "This cantrip deals no damage."
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast" "Chill Touch"
+choose "feature:warlock-repelling-blast#cantrip" "Eldritch Blast"
+choose "feature:warlock-pact-of-the-tome#tome-cantrips" "Guidance" "Light" "Mending"
+choose "feature:warlock-pact-of-the-tome#tome-rituals" "Alarm" "Identify"
+choose "class:warlock#prepared-spells-1" "Hex" "Charm Person"
+choose "class:warlock#prepared-spells-2" "Bane"
+choose "class:warlock#prepared-spells-3" "Invisibility"
+choose "class:warlock#prepared-spells-4" "Misty Step"
+choose "class:warlock#prepared-spells-5" "Fly"
+goto class
+goto equipment
+choose "class:warlock#equipment" "Package A"
+choose "background:criminal#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+```
+
 ## Gotchas
 
-- The class and a feat both have a choice called `Cantrips`, each in its own step.
+- The class and a feat both have a choice called `Cantrips`, both in the step `Spells`.
 - The driver removes the choices of a replaced class from the character. The journey proves that they are gone from the sheet.
 - `Prepared Spells` counts only the spells of the class. The spell of the feat comes on top.
 - Not driven: the spellbook of the wizard, the pact slots of the warlock, preparing other spells later.

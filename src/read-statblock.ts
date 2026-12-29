@@ -2,7 +2,7 @@ import type { HostApiV1, StatblockData, StatblockReadRequest } from '@lorewyrm/p
 
 import { challengeRatingKey } from './challenge-rating';
 import { type StatblockValues, withPicks } from './statblock-choices';
-import { labelsReadFromData, leadingSize, lineByLabel, lineIds, sectionByHeading, sizes } from './statblock-texts';
+import { labelsReadFromData, lineByLabel, lineIds, sectionByHeading, sizes, withoutLeadingSize } from './statblock-texts';
 import { modifier } from './stats';
 import { abilityKeys, skills, xpByChallengeRating } from './tables';
 
@@ -113,7 +113,7 @@ function readTypeLine(subtitle: string, data: StatblockValues) {
   const subtypes = Array.isArray(data.subtypes) ? data.subtypes.map(text).filter(Boolean).join(', ') : '';
   const type = text(data.creatureType);
   return {
-    type: subtitle.slice(0, end).replace(leadingSize, '').trim() || (type && subtypes ? `${type} (${subtypes})` : type),
+    type: withoutLeadingSize(subtitle.slice(0, end)).trim() || (type && subtypes ? `${type} (${subtypes})` : type),
     alignment: subtitle.slice(end + 1).trim() || text(data.alignment),
   };
 }

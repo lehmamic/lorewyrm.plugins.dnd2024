@@ -1,64 +1,55 @@
-import { type EntryFilter, type HostApiV1, matchesFilter, type StepOptions } from '@lorewyrm/plugin-api';
+import { changesOf, type EntryFilter, type HostApiV1, type StepOptions } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, entriesById } from './character';
-import { listPicks, type OfferedChoice, rememberedByFilter } from './choices';
+import { type Kept, listPicks, type OfferedChoice, rememberedByFilter } from './choices';
+import { fitsFilter } from './entry-filter';
 import { informationId } from './known-spells';
 import { originOf } from './origins';
 
 type Mark = NonNullable<NonNullable<StepOptions['states']>[string]['owned']>[number];
 
-type ListMarks = { marks: Mark[]; rangeOf: Map<string, [start: number, end: number]>; hasDoubles: boolean };
+type ListMark = { key: string; mark: Mark };
 
 function marksOfList(
   active: ActiveCharacter,
   list: string,
   filter: EntryFilter | undefined,
   host: HostApiV1,
-): ListMarks {
+): ListMark[] {
   const byId = entriesById(active.entries);
-  const marks: Mark[] = [];
-  const rangeOf: ListMarks['rangeOf'] = new Map();
   const made = new Map<string, Mark>();
-  let hasDoubles = false;
-  for (const { id, key } of listPicks(active, list)) {
+  return listPicks(active, list).flatMap(({ id, key }) => {
     const found = byId.get(id);
     const source = found?.sources.find((candidate) => candidate.from === key);
-    if (found && source && matchesFilter(found.entry, filter)) {
-      hasDoubles ||= made.has(id);
-      const mark = made.get(id) ?? {
-        id,
-        label: host.localize(found.entry.name),
-        origin: originOf(source, active, host),
-      };
-      made.set(id, mark);
-      marks.push(mark);
-      rangeOf.set(key, [rangeOf.get(key)?.[0] ?? marks.length - 1, marks.length]);
+    if (!found || !source || !fitsFilter(found.entry, filter)) {
+      return [];
     }
-  }
-  return { marks, rangeOf, hasDoubles };
+    const mark = made.get(id) ?? { id, label: host.localize(found.entry.name), origin: originOf(source, active, host) };
+    made.set(id, mark);
+    return [{ key, mark }];
+  });
 }
 
-function marksOfOtherMembers({ marks, rangeOf, hasDoubles }: ListMarks, key: string): Mark[] {
-  const range = rangeOf.get(key);
-  if (!range && !hasDoubles) {
-    return marks;
+function marksOutside(marks: readonly ListMark[], isField: (key: string) => boolean): Mark[] {
+  const outside: Mark[] = [];
+  for (const { key, mark } of marks) {
+    if (!isField(key) && !outside.includes(mark)) {
+      outside.push(mark);
+    }
   }
-  const [start, end] = range ?? [0, 0];
-  // Why: one array per choice instead of three, because the engine pays for each and a wizard has dozens of choices.
-  const others = marks.slice(0, start);
-  for (let index = end; index < marks.length; index++) {
-    others.push(marks[index]!);
-  }
-  return hasDoubles ? [...new Set(others)] : others;
+  return outside;
 }
 
 // Why: no map, set, or copied string per choice, because the engine pays for them and a wizard has dozens of choices.
-function joined(known: readonly Mark[], marks: readonly Mark[]): Mark[] {
+function joined(known: readonly Mark[], marks: readonly Mark[], all: readonly ListMark[]): Mark[] {
   const prefix = informationId('');
   const rows = known.slice();
   for (let index = 0; index < rows.length; index++) {
     const row = rows[index]!;
-    for (const { id } of marks) {
+    // Why: a row of a spell that the field also picked gets its id, so that the app does not show the spell twice.
+    for (const {
+      mark: { id },
+    } of all) {
       if (row.id.length === prefix.length + id.length && row.id.startsWith(prefix) && row.id.endsWith(id)) {
         rows[index] = { ...row, id };
         break;
@@ -78,25 +69,58 @@ function joined(known: readonly Mark[], marks: readonly Mark[]): Mark[] {
   return rows;
 }
 
+function occasionsOf({ choice }: Pick<OfferedChoice, 'choice'>): string {
+  return choice.type === 'pick' ? changesOf(choice).map(({ at }) => at).join(' ') : '';
+}
+
+// Why: the app drops the marks of picks in a joined field, and the engine pays for each. An earlier choice and a gap of a
+// finished character stand alone, and after a rest the field holds only the choices that change then.
+function fieldsOf(offers: readonly OfferedChoice[], kept: Kept | undefined): Map<string, string> {
+  return new Map(
+    offers
+      .filter(({ key, earlier }) => !earlier && (!kept || !!kept[key]))
+      .map((offer) => [offer.key, ` ${occasionsOf(offer)} `]),
+  );
+}
+
 export function withListPicks(
   options: StepOptions,
   active: ActiveCharacter,
   offers: readonly OfferedChoice[],
   host: HostApiV1,
+  { kept, isJoined }: { kept?: Kept; isJoined: boolean },
 ): StepOptions {
   const states = { ...options.states };
-  const marksByFilter = rememberedByFilter<ListMarks>();
+  const fields = isJoined ? fieldsOf(offers, kept) : new Map<string, string>();
+  const marksByFilter = rememberedByFilter<ListMark[]>();
+  const byOccasions = new Map<ListMark[], Map<string, Mark[]>>();
   for (const offer of offers) {
     const { key, choice, wholeFilter } = offer;
     const list = choice.type === 'pick' ? choice.list : undefined;
     if (list === undefined) {
       continue;
     }
-    const found = marksByFilter(offer, () => marksOfList(active, list, wholeFilter, host));
-    const others = marksOfOtherMembers(found, key);
-    if (others.length > 0) {
-      const known = states[key]?.owned ?? [];
-      states[key] = { ...states[key], owned: known.length > 0 ? joined(known, others) : others };
+    const all = marksByFilter(offer, () => marksOfList(active, list, wholeFilter, host));
+    const occasions = fields.get(key)?.trim();
+    let others: Mark[] | undefined;
+    if (occasions === undefined) {
+      others = marksOutside(all, (member) => member === key);
+    } else {
+      const known = byOccasions.get(all) ?? new Map<string, Mark[]>();
+      byOccasions.set(all, known);
+      others = known.get(occasions);
+      if (!others) {
+        const needed = occasions.split(' ');
+        others = marksOutside(all, (member) => {
+          const theirs = fields.get(member);
+          return theirs !== undefined && needed.every((at) => !at || theirs.includes(` ${at} `));
+        });
+        known.set(occasions, others);
+      }
+    }
+    const known = states[key]?.owned ?? [];
+    if (others.length > 0 || known.length > 0) {
+      states[key] = { ...states[key], owned: known.length > 0 ? joined(known, others, all) : others };
     }
   }
   return Object.keys(states).length > 0 ? { ...options, states } : options;

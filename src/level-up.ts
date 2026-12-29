@@ -9,7 +9,7 @@ import {
 
 import type { ActiveCharacter, ClassData } from './character';
 import { isHidden } from './choices';
-import { withFeatChoices } from './feat-choices';
+import { withFeatChoices, withHeldPicks, withProficiencies } from './feat-choices';
 import {
   averageHitPoints,
   hitPointMethodId,
@@ -20,13 +20,14 @@ import {
 } from './hit-points';
 import { isItem } from './inventory';
 import { withoutLeftovers } from './kept-choices';
-import { teachesSpells, withKnownSpells } from './known-spells';
+import { teachesSpells, withCastingAbility, withKnownSpells } from './known-spells';
 import { type LanguageOffer, type LanguageRules, levelUpLanguages, withLanguages } from './languages';
 import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
 import { arrivalLevel } from './origins';
 import { choiceStates } from './species-options';
 import { levelBefore, levelUpOffers } from './step-character';
+import { withInitialSuggestions } from './suggestions';
 import { withSwaps } from './swaps';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
@@ -69,10 +70,29 @@ export function hitPointChoices(active: ActiveCharacter): StepChoice[] {
     label: { en: 'Hit Points', de: 'Trefferpunkte' },
     count: 1,
     options: [
-      { id: 'average', label: { en: `Average (${average})`, de: `Durchschnitt (${average})` } },
+      {
+        id: 'average',
+        label: { en: `Average (${average})`, de: `Durchschnitt (${average})` },
+        summary: {
+          en: `Take the fixed value ${average} and add your Constitution modifier.`,
+          de: `Nimm den fixen Wert ${average} und addiere deinen Konstitutionsmodifikator.`,
+        },
+        description: {
+          en: 'Instead of rolling, you can use the fixed value shown in the Fixed Hit Points by Class table. Add your Constitution modifier to it, and add the total (minimum of 1) to your Hit Point maximum.',
+          de: 'Anstatt zu würfeln, kannst du auch den fixen Wert verwenden, den du in der Tabelle „Fixe Trefferpunkte nach Klassen“ findest. Füge ihm deinen Konstitutionsmodifikator hinzu und addiere die Summe (mindestens 1) zu deinem Trefferpunktemaximum.',
+        },
+      },
       {
         id: rollMethod,
         label: { en: `Roll (1d${hitDie})`, de: `Würfeln (1W${hitDie})` },
+        summary: {
+          en: `Roll 1d${hitDie} and add your Constitution modifier.`,
+          de: `Würfle 1W${hitDie} und addiere deinen Konstitutionsmodifikator.`,
+        },
+        description: {
+          en: 'Roll your Hit Die, add your Constitution modifier to the roll, and add the total (minimum of 1) to your Hit Point maximum.',
+          de: 'Würfle mit deinem Trefferwürfel, füge dem Ergebnis deinen Konstitutionsmodifikator hinzu und addiere die Summe (mindestens 1) zu deinem Trefferpunktemaximum.',
+        },
         grants: [{ type: 'choice', choice: roll }],
       },
     ],
@@ -112,8 +132,8 @@ export function newLanguages(
   step: LevelUpStep,
   rules: LanguageRules,
   host: HostApiV1,
-): LanguageOffer | undefined {
-  return step === LevelUpStep.Features ? levelUpLanguages(active, () => levelBefore(active), rules, host) : undefined;
+): LanguageOffer[] {
+  return step === LevelUpStep.Features ? levelUpLanguages(active, () => levelBefore(active), rules, host) : [];
 }
 
 export function levelUpOptions(request: StepRequest, active: ActiveCharacter, host: HostApiV1): StepOptions {
@@ -133,13 +153,15 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
   };
   const listsSpells = (step === LevelUpStep.Spells && offers.length > 0) || offers.some(teachesSpells);
   const known = listsSpells ? withKnownSpells(shown, active, offers, host) : shown;
-  const isSwapping = offers.some(({ earlier }) => earlier);
   // Why: a step that only offers earlier choices still shows what the level brings.
   const onlyEarlier = step === LevelUpStep.Spells && offers.length > 0 && offers.every(({ earlier }) => earlier);
   const listed = {
-    ...(isSwapping ? withListPicks(known, active, offers, host) : known),
+    ...withListPicks(known, active, offers, host, { isJoined: true }),
     ...(onlyEarlier ? withKnownSpells({}, active, [], host) : {}),
   };
-  const withFeats = withFeatChoices(withLanguages(listed, newLanguages(active, step, request, host)), active, offers, host);
-  return withSwaps(withLocks(withFeats, active, offers, host, kept), active, offers, host);
+  const spoken = withLanguages(listed, newLanguages(active, step, request, host));
+  const withFeats = withFeatChoices(withProficiencies(spoken, active, offers, host), active, offers, host);
+  const locked = withLocks(withHeldPicks(withFeats, active, offers, host), active, offers, host, kept);
+  const cast = withCastingAbility(locked, active, offers, host);
+  return withSwaps(withInitialSuggestions(cast, active, offers), active, offers, host);
 }
