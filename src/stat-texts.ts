@@ -1,7 +1,7 @@
 import type { HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { alignmentText } from './alignments';
-import { armorTexts, conditionText } from './armor-texts';
+import { armorTexts } from './armor-texts';
 import { backgroundTexts } from './background-texts';
 import { sizeOf } from './carrying-capacity';
 import { formatModifier } from './expressions';
@@ -13,7 +13,7 @@ import type { CharacterSheet } from './stats';
 import { textsFor } from './tables';
 import { unhinderedBy } from './value-rules';
 import { masteryList } from './weapon-masteries';
-import { inactiveFeatures, speedPenalty, untrainedArmor } from './worn-armor';
+import { inactiveFeatures, inactiveText, speedPenalty, untrainedArmor } from './worn-armor';
 
 const hitDieLetters = { en: 'd', de: 'W' };
 
@@ -28,15 +28,13 @@ function inEveryLanguage(text: (locale: string) => string): LocalizedText {
   return { en: text('en'), de: text('de') };
 }
 
-function armorHints(
-  { entries, worn, values, valueRules }: CharacterSheet,
-  host: HostApiV1,
-): Record<string, LocalizedText> {
+function armorHints(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
+  const { worn, values, valueRules } = sheet;
   const armor = untrainedArmor(worn);
   const shield = worn.shield && !worn.shield.isTrained ? worn.shield : undefined;
   const isSlowed = speedPenalty(worn, values.str!) > 0 && !unhinderedBy(valueRules);
   const tooHeavy = isSlowed ? worn.armor : undefined;
-  const inactive = inactiveFeatures(entries, worn).filter(({ entry }) => !isItem(entry));
+  const inactive = inactiveFeatures(sheet).filter(({ source }) => !isItem(source.entry));
   const training = (locale: string) =>
     [
       armor && armorTexts(locale).armorTraining(host.localize(armor.entry.name, locale)),
@@ -56,12 +54,7 @@ function armorHints(
     ...(inactive.length > 0
       ? {
           inactiveFeatures: inEveryLanguage((locale) =>
-            inactive
-              .map(({ entry, conditions }) => {
-                const shown = [...new Set(conditions.map((condition) => conditionText(condition, locale)))];
-                return `${host.localize(entry.name, locale)} (${shown.join(', ')})`;
-              })
-              .join('\n'),
+            inactive.map((found) => inactiveText(found, host, locale)).join('\n'),
           ),
         }
       : {}),

@@ -14,6 +14,7 @@ export type Armored = {
   wear?: string[];
   weapons?: string[];
   owned?: string[];
+  equipped?: string[];
   choices?: CharacterDraft['choices'];
   overrides?: Record<string, number>;
 };
@@ -25,6 +26,7 @@ export function armored({
   wear = [],
   weapons = [],
   owned = [],
+  equipped = [],
   choices = {},
   overrides,
 }: Armored): CharacterDraft {
@@ -39,6 +41,7 @@ export function armored({
       ...owned.map((local) => ({ id: id(local) })),
       ...wear.map((slug) => ({ id: id(`armor:${slug}`), as: 'equipped' })),
       ...weapons.map((slug) => ({ id: id(`weapon:${slug}`), as: 'equipped' })),
+      ...equipped.map((local) => ({ id: id(local), as: 'equipped' })),
     ],
     ...(overrides ? { play: { overrides } } : {}),
   };

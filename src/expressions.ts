@@ -9,14 +9,14 @@ import {
   sum,
 } from '@lorewyrm/plugin-api';
 
-import { isMet, type WeaponFilter, type WornCondition } from './armor-rules';
+import { type ArmorRule, isMet, matchesWeapon, type WornCondition } from './armor-rules';
 import type { HindranceKind } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
 import { magicAmmunition, weaponWith } from './magic-ammunition';
 import { buildSheet, type CharacterSheet, skillBonus } from './stats';
 import { type Ability, camelCase, isAbility, skillId, skills, systemId } from './tables';
 import { type AdvantageTarget, advantageSources, hasHalfProficiency, weaponRules } from './value-rules';
-import { rulesInUse, untrainedArmor, type Worn, wornState } from './worn-armor';
+import { untrainedArmor, type Worn, wornState } from './worn-armor';
 
 export type RollOptions = Record<string, string | number | boolean>;
 
@@ -127,13 +127,9 @@ function isProficientWith(id: string, sheet: CharacterSheet): boolean {
   );
 }
 
-function matchesWeapon(entry: Entry, { category, range, property }: WeaponFilter) {
-  const data = (entry.data ?? {}) as WeaponData;
-  return (
-    data.category === category &&
-    (entry.tags?.includes(range) ?? false) &&
-    (property === undefined || (data.properties ?? []).includes(property))
-  );
+function metArmorRules(sheet: CharacterSheet): ArmorRule[] {
+  const state = wornState(sheet.worn);
+  return sheet.armorRules.flatMap(({ rule }) => (isMet(rule.while, state) ? [rule] : []));
 }
 
 function weaponStyles(sheet: CharacterSheet, data: RollData, weaponId: string | undefined) {
@@ -141,15 +137,11 @@ function weaponStyles(sheet: CharacterSheet, data: RollData, weaponId: string | 
   if (!data.unarmed && !weapon) {
     return [];
   }
-  const state = wornState(sheet.worn);
-  return sheet.entries.flatMap((active) =>
-    rulesInUse(active).flatMap((rule) =>
-      rule.kind === 'weapon-style' &&
-      isMet(rule.while, state) &&
-      (weapon ? rule.weapons.some((filter) => matchesWeapon(weapon, filter)) : rule.unarmed === true)
-        ? [rule]
-        : [],
-    ),
+  return metArmorRules(sheet).flatMap((rule) =>
+    rule.kind === 'weapon-style' &&
+    (weapon ? rule.weapons.some((filter) => matchesWeapon(weapon, filter)) : rule.unarmed === true)
+      ? [rule]
+      : [],
   );
 }
 
@@ -164,19 +156,65 @@ export function attackAbility(stat: string, data: RollData, sheet: CharacterShee
   );
 }
 
+function unarmedAttackAbility(used: string, data: RollData, sheet: CharacterSheet): string {
+  if (!data.unarmed) {
+    return used;
+  }
+  return metArmorRules(sheet).reduce((best, rule) => {
+    const other = rule.kind === 'unarmed-strike' ? rule.attack : undefined;
+    return other && abilityModifier(sheet, other) > abilityModifier(sheet, best) ? other : best;
+  }, used);
+}
+
+function dieSides(die: string | number, sheet: CharacterSheet): number {
+  return typeof die === 'number' ? die : (sheet.values[die] ?? 0);
+}
+
+type Die = { count: number; sides: number };
+
 function styledDie(
-  { count, sides }: { count: number; sides: number },
+  { count, sides }: Die,
   data: RollData,
   sheet: CharacterSheet,
   weaponId: string | undefined,
 ) {
   return weaponStyles(sheet, data, weaponId).reduce(
     (best, { die }) => {
-      const faces = sheet.values[die] ?? 0;
+      const faces = dieSides(die, sheet);
       return faces + 1 > best.count * (best.sides + 1) ? { count: 1, sides: faces } : best;
     },
     { count, sides },
   );
+}
+
+type Damage = { die: Die; ability: string };
+
+function twiceAverage({ die: { count, sides }, ability }: Damage, sheet: CharacterSheet): number {
+  return count * (sides + 1) + 2 * abilityModifier(sheet, ability);
+}
+
+function damageWith(
+  stat: string,
+  base: Die,
+  data: RollData,
+  sheet: CharacterSheet,
+  weaponId: string | undefined,
+): Damage {
+  const normal = { die: styledDie(base, data, sheet, weaponId), ability: attackAbility(stat, data, sheet, weaponId) };
+  if (!data.unarmed) {
+    return normal;
+  }
+  return metArmorRules(sheet).reduce<Damage>((best, rule) => {
+    if (rule.kind !== 'unarmed-strike' || !rule.damage) {
+      return best;
+    }
+    const { die, ability } = rule.damage;
+    const other = {
+      die: { count: 1, sides: dieSides(die, sheet) },
+      ability: ability === 'str' ? attackAbility(ability, data, sheet, weaponId) : ability,
+    };
+    return other.die.sides > 1 && twiceAverage(other, sheet) > twiceAverage(best, sheet) ? other : best;
+  }, normal);
 }
 
 function requireValue(sheet: CharacterSheet, key: string, purpose: string) {
@@ -233,7 +271,7 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
       return { modifier: requireValue(sheet, 'spellAttack', 'spellcasting') + bonus, isSpellAttack: true };
     }
     const data = dataOf(roll);
-    const used = attackAbility(stat, data, sheet, data.weapon);
+    const used = unarmedAttackAbility(attackAbility(stat, data, sheet, data.weapon), data, sheet);
     const unmet = data.requires?.filter((condition) => !isMet(condition, wornState(sheet.worn)));
     return {
       modifier:
@@ -285,8 +323,9 @@ export function damageExpression(roll: DamageRoll, context: RollContext, attackW
   const weapon = data.weapon ?? attackWeapon;
   const base = parseDice(roll.dice);
   let modifier = base.bonus + (roll.bonus ?? 0);
-  if (sheet && roll.stat) {
-    const ofAbility = abilityModifier(sheet, attackAbility(roll.stat, data, sheet, weapon));
+  const own = sheet && roll.stat ? damageWith(roll.stat, base, data, sheet, weapon) : undefined;
+  if (sheet && own) {
+    const ofAbility = abilityModifier(sheet, own.ability);
     modifier += context.isWithoutAbilityDamage ? Math.min(0, ofAbility) : ofAbility;
     modifier += data.ownAmmunition ? 0 : (magicAmmunition(sheet, weapon)?.bonus ?? 0);
     modifier += sum(weaponRules(sheet.valueRules, weapon).map(({ rule }) => rule.damage));
@@ -297,7 +336,7 @@ export function damageExpression(roll: DamageRoll, context: RollContext, attackW
   if (roll.damageType !== 'healing') {
     modifier += sheet?.spellDamageBonus ?? 0;
   }
-  const die = sheet && roll.stat ? styledDie(base, data, sheet, weapon) : base;
+  const die = own?.die ?? base;
   let count = die.count + scalingDice(data.scaling, die.sides, context);
   if (context.options.critical === true && die.sides > 1) {
     count *= 2;
