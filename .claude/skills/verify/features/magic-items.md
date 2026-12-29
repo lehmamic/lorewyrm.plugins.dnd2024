@@ -10,6 +10,7 @@ A player puts on a magic item, attunes to it, and sees the changed values and wh
 - `magic-weapons` attacks with weapons that have a bonus, damage, or properties of their own.
 - `magic-sources` names the item at each value, and the reason of each item without effect.
 - `magic-by-hand` keeps a value that the player set.
+- `magic-kinds` puts one form of an item on, such as armor of one resistance or a horn of one metal.
 
 ## How to get to it (user POV)
 
@@ -221,6 +222,47 @@ value values.spellSaveDc 15
 see "Robe of the Archmagi (only without armor)"
 unequip "Leather Armor"
 shot robe _start spells
+```
+
+- **One form of an item.** The fighter again. Armor of Resistance is one item for each armor and damage type, and counts like the armor. It gives the resistance only
+  when it is worn and attuned: Chain Mail has Armor Class 16. A form of another item has the rarity of its own.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Archery"
+choose "Skills" "Perception" "Survival"
+goto background
+select "Soldier"
+choose "Gaming Set" "Dice"
+goto species
+select "Orc"
+choose "Languages" "Dwarvish" "Giant"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
+assign "Ability Scores" str=2 dex=1
+goto details
+choose "Alignment" "Lawful Good"
+goto equipment
+choose "class:fighter#equipment" "155 GP"
+choose "background:soldier#equipment" "50 GP"
+finish
+add "Armor of Resistance (Chain Mail, Fire)"
+equip "Armor of Resistance (Chain Mail, Fire)"
+value values.armorClass 16
+gone "Resistance to Fire"
+attune "Armor of Resistance (Chain Mail, Fire)"
+see "Resistances: Resistance to Fire" "Magic Item Effects: Resistance to Fire (Armor of Resistance (Chain Mail, Fire))"
+add "Horn of Valhalla (Iron)"
+add "Potion of Healing (greater)"
+see "Horn of Valhalla (Iron)" "Potion of Healing (greater)"
+shot kinds _start inventory
+locale de
+see "Rüstung der Resistenz (Kettenpanzer, Feuer)" "Trank der Mächtigen Heilung"
+locale en
 ```
 
 ## Gotchas

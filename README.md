@@ -620,7 +620,7 @@ A magic item changes values only while it works: it is equipped and, with `attun
 | Armor Class only without armor or shield, or a formula for it | `data.armorRules`. Of all formulas that are allowed, the best counts |
 | Armor or a shield that everyone is trained with | `data.trained: true` |
 
-An effect that needs an activation, a charge, or a certain situation stays text, and so does one whose kind the game master chooses.
+An effect that needs an activation, a charge, or a certain situation stays text. When the game master chooses the kind of an item, such as the damage type of a Ring of Resistance, the effect is in the variant of each kind, and the collective entry has only the text.
 
 An item that is equipped but not attuned keeps what it has from `baseWeapon` or `baseArmor`, so it is still a weapon or armor. The plugin leaves out everything else.
 
@@ -684,9 +684,15 @@ The other magic items in `srd/entries/` hold their effects as described in [Magi
 | `without` | Fields of the base that the item does not have, such as `stealthDisadvantage`. Without `ammunition`, magic ammunition adds nothing |
 | `proficientWith` | Ids of other weapons. Proficiency with one of them is enough |
 | `base` | The id of the base, when the `subtype` does not name it |
-| `kinds` | The kinds of an item, such as those of the Belt of Giant Strength, each with `slug`, `label`, `rarity`, `summary`, its own `grants` or `valueRules`, and optionally `name` |
+| `kinds` | The forms of an item with their own rarity or values, such as those of the Belt of Giant Strength, each with `slug`, `label`, `rarity`, `summary`, its own `grants` or `valueRules`, and optionally `name` and `rolls`. `rolls` replaces the rolls of the item, `[]` for none; without it the kind has them |
 
-An item with one possible base stays one entry and gets the data of the base. For an item with several, such as "Weapon (Glaive, Greatsword, Longsword, or Scimitar)", the build writes a variant for each base, such as `dnd-2024:magic-item:vorpal-sword-longsword`, and for an item with `kinds` one for each kind, such as `dnd-2024:magic-item:belt-of-giant-strength-hill`. These variants are `unlisted`, name the collective entry in `base`, and carry its effects. The collective entry of an item with `kinds` has no effect, because it does not say which kind it is.
+An item with one possible base stays one entry and gets the data of the base. For an item with several, such as "Weapon (Glaive, Greatsword, Longsword, or Scimitar)", the build writes a variant for each base, such as `dnd-2024:magic-item:vorpal-sword-longsword`.
+
+An item has `kinds` when each of its forms is an item with its own rarity or values. A table that lists the result of a use, or charges, spells, patches, or beads, gives no kinds. The build writes a variant for each kind, such as `dnd-2024:magic-item:belt-of-giant-strength-hill`, and for an item with bases one for each kind of each base, such as `dnd-2024:magic-item:armor-of-resistance-chain-mail-fire`. The build stops when an item whose `rarity` is a list or `rarity-varies` has neither `kinds` nor a `subtype` that names its bases.
+
+The variant of a kind keeps the paragraphs of the text that no heading gives to another kind. A heading is the `label` or the `name` of a kind in bold. A heading with fewer stars below it belongs to it, and a bold title above a table that is not of a kind ends it.
+
+All these variants are `unlisted`, name the collective entry in `base`, and carry its effects. The collective entry of an item with `kinds` has none of the effects of its kinds, because it does not say which kind it is.
 
 ### Languages
 
