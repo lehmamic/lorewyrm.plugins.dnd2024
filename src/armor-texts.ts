@@ -1,6 +1,7 @@
 import type { RollCircumstance } from '@lorewyrm/plugin-api';
 
-import type { WornCondition, WornKind } from './armor-rules';
+import type { WeaponCondition, WeaponFilter, WornCondition, WornKind } from './armor-rules';
+import { weaponProperties } from './option-texts';
 
 export type HindranceKind = 'no-training' | 'stealth';
 
@@ -20,6 +21,12 @@ type ArmorTexts = {
   inKinds: (kinds: string) => string;
   withShield: string;
   withoutShield: string;
+  withoutWeapon: string;
+  withWeapon: string;
+  withoutWeaponAndShield: string;
+  withoutArmorWeaponAndShield: string;
+  otherWeapons: (kinds: string) => string;
+  weaponKind: (category: string, range: WeaponFilter['range']) => string;
   only: (condition: string) => string;
   unavailable: string;
 };
@@ -49,6 +56,15 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
     inKinds: (kinds) => `in ${kinds} armor`,
     withShield: 'with a shield',
     withoutShield: 'without a shield',
+    withoutWeapon: 'without a weapon',
+    withWeapon: 'with a weapon',
+    withoutWeaponAndShield: 'without weapon and shield',
+    withoutArmorWeaponAndShield: 'without armor, weapon and shield',
+    otherWeapons: (kinds) => `without weapons other than ${kinds}`,
+    weaponKind: (category, range) => {
+      const kind = { simple: 'Simple', martial: 'Martial' }[category] ?? category;
+      return `${kind} ${range === 'melee' ? 'Melee' : 'Ranged'} weapons`;
+    },
     only: (condition) => `only ${condition}`,
     unavailable: 'Not available',
   },
@@ -76,6 +92,18 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
     inKinds: (kinds) => `in ${kinds.replace(/e\b/g, 'er')} Rüstung`,
     withShield: 'mit Schild',
     withoutShield: 'ohne Schild',
+    withoutWeapon: 'ohne Waffe',
+    withWeapon: 'mit Waffe',
+    withoutWeaponAndShield: 'ohne Waffe und Schild',
+    withoutArmorWeaponAndShield: 'ohne Rüstung, Waffe und Schild',
+    otherWeapons: (kinds) => `ohne andere Waffen als ${kinds}`,
+    weaponKind: (category, range) => {
+      const weapons = range === 'melee' ? 'Nahkampf' : 'Fernkampf';
+      if (category === 'martial') {
+        return `${weapons}-Kriegswaffen`;
+      }
+      return `${category === 'simple' ? 'einfache' : category} ${weapons}waffen`;
+    },
     only: (condition) => `nur ${condition}`,
     unavailable: 'Nicht verfügbar',
   },
@@ -122,12 +150,39 @@ function armorPhrase(kinds: readonly WornKind[] | undefined, words: ArmorTexts):
     : undefined;
 }
 
-export function conditionText({ armor, shield }: WornCondition, locale: string): string {
+function weaponPhrase(weapons: WeaponCondition | undefined, locale: string): string | undefined {
+  const words = armorTexts(locale);
+  if (weapons === undefined) {
+    return undefined;
+  }
+  if (weapons === 'none') {
+    return words.withoutWeapon;
+  }
+  if (weapons === 'any') {
+    return words.withWeapon;
+  }
+  const language = locale.split('-')[0] === 'de' ? 'de' : 'en';
+  const kinds = weapons.only.map(({ category, range, property }) => {
+    const named = property === undefined ? undefined : (weaponProperties[property]?.[language] ?? property);
+    return `${words.weaponKind(category, range)}${named ? ` (${named})` : ''}`;
+  });
+  return words.otherWeapons(listed(kinds, words.or));
+}
+
+function conditionPhrase({ armor, shield, weapons, anyOf }: WornCondition, locale: string): string {
   const words = armorTexts(locale);
   const phrase = armorPhrase(armor, words);
-  if (phrase === words.withoutArmor && shield === false) {
-    return words.only(words.withoutArmorAndShield);
-  }
+  const isUnarmored = phrase === words.withoutArmor && shield === false;
+  const isBare = weapons === 'none' && shield === false;
   const shieldPhrase = shield === undefined ? undefined : shield ? words.withShield : words.withoutShield;
-  return words.only([phrase, shieldPhrase].filter((part) => part !== undefined).join(` ${words.and} `));
+  const worn = isUnarmored
+    ? [isBare ? words.withoutArmorWeaponAndShield : words.withoutArmorAndShield]
+    : [phrase, isBare ? words.withoutWeaponAndShield : shieldPhrase];
+  const held = isBare ? undefined : weaponPhrase(weapons, locale);
+  const either = anyOf && listed(anyOf.map((part) => conditionPhrase(part, locale)).filter(Boolean), words.or);
+  return [...worn, held, either].filter(Boolean).join(` ${words.and} `);
+}
+
+export function conditionText(condition: WornCondition, locale: string): string {
+  return armorTexts(locale).only(conditionPhrase(condition, locale));
 }

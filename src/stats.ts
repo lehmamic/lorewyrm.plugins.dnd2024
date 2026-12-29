@@ -69,6 +69,8 @@ import {
   unhinderedBy,
 } from './value-rules';
 import {
+  type ActiveArmorRule,
+  activeArmorRules,
   armorClass,
   type ArmorData,
   grantsWhileWorn,
@@ -86,6 +88,7 @@ export type CharacterSheet = {
   entries: ActiveEntry[];
   inventory: Inventory;
   worn: WornArmor;
+  armorRules: ActiveArmorRule[];
   spellcastingAbility?: Ability;
   weaponProficiencies: string[];
   valueRules: ActiveValueRule[];
@@ -277,7 +280,7 @@ function isProficiencyBonus({ target }: ValueGrant): boolean {
 }
 
 function armorEffects(
-  { formula }: ReturnType<typeof armorClass>,
+  { formula, raised }: ReturnType<typeof armorClass>,
   { armor, shield }: WornArmor,
   { find }: ActiveCharacter,
 ): ItemEffect[] {
@@ -291,6 +294,9 @@ function armorEffects(
   return [
     ...(ofFormula ? [{ target, items: [ofFormula.source], kind: 'value' as const, amount: ofFormula.value }] : []),
     ...(formula ? [] : magic(armor, 'baseArmorClass')),
+    ...(raised && isItem(raised.source)
+      ? [{ target, items: [raised.source], kind: 'bonus' as const, amount: raised.amount }]
+      : []),
     ...(shield?.isTrained ? magic(shield, 'armorClassBonus') : []),
   ];
 }
@@ -312,13 +318,14 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     values[`${key}Modifier`] = modifier(scores[key]!);
   }
   values.proficiencyBonus = proficiencyBonus(level);
-  const worn = wornArmor(entries);
+  const armorRules = activeArmorRules(active, entries);
+  const worn = wornArmor(entries, active.find);
   for (const grant of bonusGrants(valueRules, { ...values, level }).filter(isProficiencyBonus)) {
     applySourced(values, grant, itemEffects);
   }
   const bonus = values.proficiencyBonus;
   const isHalfProficient = hasHalfProficiency(valueRules);
-  const armor = armorClass(entries, worn, values);
+  const armor = armorClass(armorRules, worn, values);
   values.armorClass = armor.value;
   itemEffects.push(...armorEffects(armor, worn, active));
   values.carryingCapacity = carryingCapacity({ active, entries, valueRules, values });
@@ -347,7 +354,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   }
 
   const grants = [
-    ...grantsWhileWorn(entries, worn, values).filter(({ target }) => !isAbility(target)),
+    ...grantsWhileWorn({ entries, armorRules, worn }, values).filter(({ target }) => !isAbility(target)),
     ...bonusGrants(valueRules, { ...values, level }).filter((grant) => !isProficiencyBonus(grant)),
   ];
   const total = { [hitPointTarget]: hitPointMaximum(active.character, data, values.conModifier!) };
@@ -407,6 +414,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     entries,
     inventory,
     worn,
+    armorRules,
     spellcastingAbility,
     weaponProficiencies: weaponProficiencies(active),
     valueRules,

@@ -423,20 +423,71 @@
       },
       "required": ["list", "change"]
     },
+    "ChosenOption": {
+      "type": "object",
+      "properties": { "choice": { "type": "string", "minLength": 1 }, "option": { "type": "string", "minLength": 1 } },
+      "required": ["choice", "option"]
+    },
+    "WeaponFilter": {
+      "type": "object",
+      "properties": {
+        "category": { "type": "string" },
+        "range": { "enum": ["melee", "ranged"] },
+        "property": { "type": "string" }
+      },
+      "required": ["category", "range"]
+    },
+    "WornKinds": {
+      "description": "The kind of the worn armor is one of these. none is no armor. A shield does not count here.",
+      "type": "array",
+      "items": { "enum": ["none", "light", "medium", "heavy"] }
+    },
+    "HeldWeapons": {
+      "description": "The equipped weapons of the inventory. A magic weapon counts as its base. none: no weapon. any: at least one. only: every weapon matches one of the filters, also when there is none.",
+      "anyOf": [
+        { "type": "string", "enum": ["none", "any"] },
+        {
+          "type": "object",
+          "properties": { "only": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/WeaponFilter" } } },
+          "required": ["only"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PlainWornCondition": {
+      "type": "object",
+      "properties": {
+        "armor": { "$ref": "#/$defs/WornKinds" },
+        "shield": { "type": "boolean" },
+        "weapons": { "$ref": "#/$defs/HeldWeapons" }
+      },
+      "additionalProperties": false
+    },
     "WornCondition": {
       "type": "object",
       "properties": {
-        "armor": { "type": "array", "items": { "enum": ["none", "light", "medium", "heavy"] } },
-        "shield": { "type": "boolean" }
+        "armor": { "$ref": "#/$defs/WornKinds" },
+        "shield": { "description": "Whether a shield is worn.", "type": "boolean" },
+        "weapons": { "$ref": "#/$defs/HeldWeapons" },
+        "anyOf": {
+          "description": "At least one of these conditions holds.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/PlainWornCondition" }
+        }
       },
-      "description": "What the character must wear for the rule to count. An empty object always counts.",
+      "description": "What the character must wear and hold for the rule to count. All given fields must hold. An empty object always counts.",
       "additionalProperties": false
     },
     "ArmorRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["armor-class", "bonus", "grants", "weapon-style", "feature"] },
-        "while": { "$ref": "#/$defs/WornCondition" }
+        "kind": { "enum": ["armor-class", "bonus", "grants", "weapon-style", "unarmed-strike", "max-dexterity", "feature"] },
+        "while": { "$ref": "#/$defs/WornCondition" },
+        "option": {
+          "description": "The rule exists only when this option of a choice of the entry is picked.",
+          "$ref": "#/$defs/ChosenOption"
+        }
       },
       "required": ["kind", "while"],
       "allOf": [
@@ -474,7 +525,7 @@
           "then": {
             "properties": {
               "targets": {
-                "description": "Values of the grants of this entry that count only while the condition is met.",
+                "description": "Values of the grants of this entry that count only while the condition is met. With option, only the grants that the option brings.",
                 "type": "array",
                 "items": { "type": "string", "not": { "$ref": "#/$defs/Ability" } }
               }
@@ -486,26 +537,57 @@
           "if": { "required": ["kind"], "properties": { "kind": { "const": "weapon-style" } } },
           "then": {
             "properties": {
-              "weapons": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "category": { "type": "string" },
-                    "range": { "enum": ["melee", "ranged"] },
-                    "property": { "type": "string" }
-                  },
-                  "required": ["category", "range"]
-                }
-              },
+              "weapons": { "type": "array", "items": { "$ref": "#/$defs/WeaponFilter" } },
               "ability": { "$ref": "#/$defs/Ability" },
-              "die": { "description": "The derived value that holds the sides of the damage die.", "type": "string" },
+              "die": {
+                "description": "The sides of the damage die, or the derived value that holds them.",
+                "type": ["string", "integer"],
+                "minimum": 2
+              },
               "unarmed": {
                 "description": "The ability and the die also count for the Unarmed Strike. Without it, what armor-rules.json says for the id of the entry counts.",
                 "type": "boolean"
               }
             },
             "required": ["weapons", "ability", "die"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "unarmed-strike" } } },
+          "then": {
+            "properties": {
+              "attack": {
+                "description": "This ability can be used for the attack roll of the Unarmed Strike, when better. Not for its damage or save DC.",
+                "$ref": "#/$defs/Ability"
+              },
+              "damage": {
+                "description": "Another damage of the Unarmed Strike: one die plus the modifier of the ability. The higher average counts.",
+                "type": "object",
+                "properties": {
+                  "die": {
+                    "description": "The sides of the die, or the derived value that holds them.",
+                    "type": ["string", "integer"],
+                    "minimum": 2
+                  },
+                  "ability": { "$ref": "#/$defs/Ability" }
+                },
+                "required": ["die", "ability"]
+              }
+            },
+            "anyOf": [{ "required": ["attack"] }, { "required": ["damage"] }]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "max-dexterity" } } },
+          "then": {
+            "properties": {
+              "max": {
+                "description": "Up to this much of the Dexterity modifier counts in the Armor Class of Medium armor, instead of 2.",
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": ["max"]
           }
         }
       ]
@@ -600,9 +682,7 @@
         "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
-          "type": "object",
-          "properties": { "choice": { "type": "string", "minLength": 1 }, "option": { "type": "string", "minLength": 1 } },
-          "required": ["choice", "option"]
+          "$ref": "#/$defs/ChosenOption"
         }
       },
       "required": ["kind"],
@@ -847,12 +927,7 @@
         },
         "option": {
           "description": "The action is there only when this option of a choice of the entry is picked.",
-          "type": "object",
-          "properties": {
-            "choice": { "type": "string", "minLength": 1 },
-            "option": { "type": "string", "minLength": 1 }
-          },
-          "required": ["choice", "option"]
+          "$ref": "#/$defs/ChosenOption"
         },
         "anyArmor": {
           "description": "The action is there in any armor, also when the armor rule of the entry is not met.",
@@ -932,12 +1007,7 @@
         "recharge": { "enum": ["short-rest", "long-rest"] },
         "option": {
           "description": "The entry gives the uses only when this option of a choice of the entry is picked.",
-          "type": "object",
-          "properties": {
-            "choice": { "type": "string", "minLength": 1 },
-            "option": { "type": "string", "minLength": 1 }
-          },
-          "required": ["choice", "option"]
+          "$ref": "#/$defs/ChosenOption"
         }
       },
       "required": ["resource", "max", "recharge"]

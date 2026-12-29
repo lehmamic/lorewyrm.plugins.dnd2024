@@ -198,7 +198,7 @@ function blockedCircumstance(
   active: ActiveEntry,
   host: HostApiV1,
 ): RollCircumstance | undefined {
-  const unmet = isItem(active.entry) || active.entry.type === 'spell' ? [] : unmetConditions(active, sheet.worn);
+  const unmet = isItem(active.entry) || active.entry.type === 'spell' ? [] : unmetConditions(sheet, active);
   if (unmet.length === 0 || isFirstActionForAnyArmor(sheet, active)) {
     return undefined;
   }
