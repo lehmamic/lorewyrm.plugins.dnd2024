@@ -579,7 +579,7 @@ A content pack names a weapon property or a bastion order of its own in `facets`
 
 The plugin labels the SRD properties. A magic weapon needs the same facet with the type `magic-item`. An order has no label from the plugin.
 
-The page of an entry shows these names. A slug without a name is shown as it is. When the description of the entry begins with facts of its own, such as `**Properties:** Tide-Bound`, the page shows those in place of the properties and of all facts from `entryViews`. The relationships, and so the orders, stay. A row of the inventory or the shop shows only the properties that the view labels, so an own property is missing there. A text in `display.properties` is shown in the row as it is, in one language.
+The page of an entry shows these names. A slug without a name is shown as it is. When the description of the entry begins with facts of its own, such as `**Properties:** Tide-Bound`, the page shows those in place of the properties and of all facts from `entryViews`. The relationships, and so the orders, stay. The app also takes a paragraph in bold for such a fact when it follows a short first paragraph, such as `**Tide-Bound.** It floats.` The cards of the choices and the tab "Actions" do not know the names of the pack and show the slug of an own property. A row of the inventory or the shop shows only the properties that the view labels, so an own property is missing there. A text in `display.properties` is shown in the row as it is, in one language.
 
 ### Magic items
 

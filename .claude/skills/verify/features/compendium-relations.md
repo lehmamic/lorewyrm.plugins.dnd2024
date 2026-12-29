@@ -141,6 +141,6 @@ locale en
 
 ## Gotchas
 
-- The driver reads `pack.json`, the entries and the facets of a content pack as the plugin API describes it. How the app renders the relationships and facts is not driven.
+- The driver reads `pack.json`, the entries and the facets of a content pack as the plugin API describes it. How the app renders the relationships and facts is not driven. `facts` knows the facts of a description only when it begins with them, the app also finds them after a short first paragraph.
 - The app lists up to 12 entries of the other side and then links to the filtered list. The driver names all of them.
 - The variants are unlisted: the app leaves them out of the list of all magic items, which is not driven.
