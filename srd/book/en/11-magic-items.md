@@ -4,21 +4,7 @@ Magic items are gleaned from the hoards of felled monsters or discovered in long
 
 ## Magic Item Categories {#magic-item-categories}
 
-Every magic item belongs to a category. The Magic Item Categories table lists the nine categories and provides examples. Rules for the categories appear after the table.
-
-**Magic Item Categories**
-
-| Category | Examples |
-|---|---|
-| Armor | *+1 Leather Armor*, *+1 Shield* |
-| Potions | *Potion of Healing* |
-| Rings | *Ring of Invisibility* |
-| Rods | *Immovable Rod* |
-| Scrolls | *Spell Scroll* |
-| Staffs | *Staff of Striking* |
-| Wands | *Wand of Fireballs* |
-| Weapons | *+1 Ammunition*, *+1 Longsword* |
-| Wondrous Items | *Bag of Holding*, *Boots of Elvenkind* |
+{{text dnd-2024:rule:magic-item-category}}
 
 ### Armor
 
@@ -103,9 +89,7 @@ Rules for identifying, attuning to, and using magic items appear in “Equipment
 
 ## Magic Item Rarity {#magic-item-rarity}
 
-Every magic item has a rarity, which provides a rough measure of an item’s power relative to other magic items. The rarities are shown in the Magic Item Rarities and Values table.
-
-Common magic items, such as a *Potion of Healing*, are the most plentiful. Artifacts, such as the *Dragon Orb*, are priceless, unique, and difficult to acquire.
+{{text dnd-2024:rule:magic-item-rarity}}
 
 ### Magic Item Values by Rarity
 
