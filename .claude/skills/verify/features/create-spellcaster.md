@@ -1,12 +1,13 @@
 # Create a spellcaster
 
-A player builds a character that casts spells. The step `Spells` offers the spells of the class, the spells of a feat are chosen where the feat comes from, and the sheet shows slots, save DC and spell attack.
+A player builds a character that casts spells. The step `Spells` offers the spells of the class, of a feat and of a species, and the sheet shows slots, save DC and spell attack.
 
 ## Sub-features
 
 - `caster-step` shows the step `Spells` only for a character with spells to choose.
-- `caster-feat` offers the spells of a feat in the step that brings the feat.
-- `caster-offers` offers cantrips and level 1 spells of the own class only.
+- `caster-feat` offers the spells of a feat in the step `Spells`, whichever step brings the feat.
+- `caster-species` offers the cantrip of a species in the step `Spells`, also to a class without spells.
+- `caster-offers` offers for the picks of the class only cantrips and level 1 spells of that class.
 - `caster-values` calculates save DC, spell attack and slots.
 - `caster-order` says at a locked option in which step to choose first what it needs, and opens it afterwards.
 - `caster-replace` forgets the choices of a class that is replaced.
@@ -14,7 +15,7 @@ A player builds a character that casts spells. The step `Spells` offers the spel
 ## How to get to it (user POV)
 
 - `My characters`, `Create character`, a class with spells, then the step `Spells`.
-- A feat with spells, such as the one of the background `Acolyte`, brings its choices in the step `Origin: Background`.
+- A feat with spells, such as the one of the background `Acolyte`, brings its choices into the step `Spells` too.
 
 ## Driving it with verify.mjs
 
@@ -95,6 +96,25 @@ select "Acolyte"
 goto spells
 offers "Cantrips" "Sacred Flame"
 withholds "Cantrips" "Fire Bolt"
+```
+
+- **The cantrip of a species.** A High Elf picks a cantrip of the wizard, so a fighter gets the step `Spells` for it.
+
+```steps
+create
+goto class
+select "Fighter"
+hidden spells
+goto species
+select "Elf"
+choose "Lineage" "High Elf"
+goto spells
+offers "species:elf#high-elf-cantrip" "Fire Bolt"
+withholds "species:elf#high-elf-cantrip" "Sacred Flame"
+issue missing
+choose "species:elf#high-elf-cantrip" "Ray of Frost"
+choose "species:elf#spellcasting-ability" "Intelligence"
+clean
 ```
 
 - **A warlock of level 5 in the order of the steps.** Agonizing Blast needs a cantrip from the step `Spells`, which comes after `Class`, so it is locked first and

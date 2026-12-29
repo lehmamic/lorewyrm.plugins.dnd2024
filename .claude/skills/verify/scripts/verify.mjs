@@ -414,6 +414,13 @@ function createDriver(plugin, folder, state, unpictured) {
     return isUnique || !isOfEntry ? flowText(label) : `${flowText(label)} from ${flowText(nameOf(originOf(field[0])))}`;
   }
 
+  function pickNamesOf(members, open, picked) {
+    const offers = offersOf(open);
+    return members
+      .flatMap(({ key }) => (key === open.key ? picked.map(({ id }) => id) : (state.picksBeforeSend?.[key] ?? picksOf(key))))
+      .map((id) => flowText(offers.find((offer) => offer.id === id)?.name ?? nameOf(id)));
+  }
+
   function resetValues(targets) {
     for (const target of targets) {
       const { default: start } = pack.values[target] ?? {};
@@ -726,10 +733,8 @@ function createDriver(plugin, folder, state, unpictured) {
     const row = lists.filter(([first]) => rowOf(first) === rowOf(open));
     const members = row.find((list) => list.some(({ key }) => key === open.key));
     const title = row.length > 1 ? nameOf(rowOf(open)) : text(members[0].choice.label);
-    const name = lineNameOf(members[0], row.map(([first]) => first));
-    const offers = offersOf(open);
-    const optionName = (id) => flowText(offers.find((offer) => offer.id === id)?.name ?? nameOf(id));
-    const names = members.flatMap(({ key }) => (key === open.key ? picked.map(({ id }) => id) : picksOf(key))).map(optionName);
+    const name = lineNameOf(open, row.flat());
+    const names = pickNamesOf(members, open, picked);
     return {
       // Why: a rest that spends a resource asks how much before it happens.
       open: [`click ${flowText(text(rest.label))}`, ...(rest.spend ? ['click "Rest"'] : []), 'click "Dismiss"', `click ${flowText(`Change ${title}`)}`],
@@ -1260,9 +1265,7 @@ function createDriver(plugin, folder, state, unpictured) {
       dropGranted(ownerOf(open.key), removed);
       dropOrphans();
       // Why: a line of the flow sets the whole field, so it names the picks of the other choices of the field too.
-      const others = fieldOf(open).flatMap(({ key }) => (key === open.key ? [] : picksOf(key)));
-      const picked = [...wanted.map(({ id }) => id), ...others];
-      english(() => record(['choose', field, ...picked.map((id) => flowText(offersOf(open).find((offer) => offer.id === id)?.name ?? nameOf(id)))].join(' ')));
+      english(() => record(['choose', field, ...pickNamesOf(fieldOf(open), open, wanted)].join(' ')));
       return stored;
     },
     refuses: ([name, ...picks]) => {

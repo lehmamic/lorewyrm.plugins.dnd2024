@@ -11,6 +11,7 @@ A player carries items, puts them on, attunes to magic items, and reads kind, pr
 - `inventory-views` shows kind, price and notes in English and German.
 - `inventory-weight` shows the weight of each item, what the character carries, and the carrying capacity by Strength and size.
 - `inventory-magic` equips the +1, +2, and +3 variants of weapons, armor, shields, and ammunition. What other magic items change is in [Magic items](magic-items.md).
+- `inventory-coins` shows the coins of the starting equipment and background, without what [the shop](shop.md) took.
 - `item-facts` puts the facts of an item at the head of its text, and the matching weapons at the end of a magic weapon.
 
 ## How to get to it (user POV)
@@ -23,7 +24,7 @@ A player carries items, puts them on, attunes to magic items, and reads kind, pr
 
 Preconditions: launched. The first block builds a level 1 orc fighter with Strength 17 and Dexterity 14, who takes only gold, so the inventory is empty.
 
-- **Character.**
+- **Character.** The coins are 155 of the class + 50 of the background = 205 GP.
 
 ```steps
 create
@@ -52,6 +53,8 @@ goto details
 choose "Alignment" "Neutral"
 finish
 value values.armorClass 12
+value values.gold 205
+see "## Coins"
 ```
 
 - **Carrying capacity.** A Medium character carries Strength × 15 lb.: 17 × 15 = 255. A Goliath counts as one size larger: 17 × 30 = 510.
@@ -279,6 +282,7 @@ unequip "Shield +2"
 ```
 
 - **Magic ammunition.** The Longbow hits with 2 + 2 = 4 and does 1d8 + 2. `Arrow +1` adds 1 to both while it is equipped, and `Longbow +1` one more.
+  With two kinds equipped only the higher bonus counts, and only that kind is marked.
 
 ```steps
 add "Longbow"
@@ -291,6 +295,11 @@ see /Longbow: 1d20\+5, 1d8\+3 piercing/ "| * Arrow +1: "
 add "Longbow +1"
 equip "Longbow +1"
 see /Longbow \+1: 1d20\+6, 1d8\+4 piercing/
+add "Arrow +2"
+equip "Arrow +2"
+see /Longbow: 1d20\+6, 1d8\+4 piercing/ "| * Arrow +2: "
+gone "| * Arrow +1: "
+unequip "Arrow +2"
 shot magic-variants inventory actions
 ```
 

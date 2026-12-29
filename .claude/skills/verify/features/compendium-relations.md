@@ -7,7 +7,7 @@ A reader of the compendium sees on an entry what it belongs to, and on the other
 - `relations-spell` shows school, level and classes of a spell, and the spells of a class.
 - `relations-subclass` shows the class of a subclass, its always prepared spells and its features.
 - `relations-background` shows the fixed feat, skills and tools of a background.
-- `relations-other` leads from a weapon to its mastery and back.
+- `relations-other` leads from a weapon to its mastery and its ammunition, from a species to its traits, from a class to the magic items that only some classes attune to, and back. A feat names its category and prerequisite, a skill and a tool their ability.
 - `relations-variants` leads from "Weapon, +1, +2, or +3" and from a base item to the magic variants, and back.
 - `relations-dangers` leads from poisons, traps, contagions, curses and environmental effects to conditions and spells, and back.
 
@@ -56,6 +56,28 @@ answer "Beherrschung: Waffenmeisterung: Auslaugen"
 relations "rule:weapon-mastery-sap"
 answer "Waffen ("
 locale en
+```
+
+- **Ammunition, kinds, traits, attunement, prerequisites and abilities.** The Blowgun is the only weapon that shoots needles. The table of the
+  SRD has five Arcane Focuses.
+
+```steps
+relations "weapon:blowgun"
+answer "Ammunition: Needle"
+relations "item:needle"
+answer "Weapons (1): Blowgun"
+relations "item:arcane-focus"
+answer "Variants (5): " "Arcane Focus (orb)"
+relations "species:dragonborn"
+answer "Traits (5): " "Breath Weapon"
+relations "class:wizard"
+answer "Magic items (8): " "Staff of the Magi"
+relations "Staff of the Magi"
+answer "Attunement by: " "Wizard"
+relations "feat:grappler"
+answer "Category: General" "Prerequisite: Level 4+, Strength or Dexterity 13+"
+relations "skill:stealth"
+answer "Ability: Dexterity" "Backgrounds (1): Criminal"
 ```
 
 - **Magic variants.** 38 weapons with three bonuses are 114 variants, 12 armors are 36. The Dagger has these three, the Dagger of Venom, and one of each magic weapon that can be a Dagger.

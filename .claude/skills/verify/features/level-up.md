@@ -11,7 +11,7 @@ A finished character gains a level: hit points by average or by die, the feature
 - `level-open-points` refuses to finish while a choice is missing.
 - `level-swaps` offers earlier picks that the rules let replace, in the number the level allows.
 - `level-repeats` offers what the rules call repeatable again, with the picks of all times in one choice.
-- `level-lost-picks` reports in `Change choices` what a replaced pick leaves open.
+- `level-lost-picks` asks again for a pick that needed a replaced one and says why, also in `Change choices`.
 - `level-locks` locks an option that a rule does not allow, and says why.
 
 ## How to get to it (user POV)
@@ -176,6 +176,7 @@ gone "Pact of the Tome"
 ```
 
 - **Level 3 refuses a second swap.** The level allows one invocation swap, counted over the choices of level 1 and 2.
+The cantrip swap takes away Chill Touch, which Agonizing Blast improved, so that pick is open again.
 
 ```steps
 level-up
@@ -191,6 +192,11 @@ answer "Auf dieser Stufe kannst du eine Auswahl durch eine neue ersetzen" "Auf d
 locale en
 goto spells
 choose "warlock#prepared-spells-3" "Hellish Rebuke"
+choose "warlock#cantrips-1" "Poison Spray" "Eldritch Blast"
+issue not-allowed
+goto spells
+answer "You replaced a pick that this choice needs, so choose again."
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast"
 clean
 finish
 see "Fiendish Vigor" "Eldritch Mind"
