@@ -10,12 +10,11 @@ import {
   type HostApiV1,
   type OpenChoice,
   ownedSource,
-  traceEntries,
   type ValueGrant,
 } from '@lorewyrm/plugin-api';
 
 import type { Attunement } from './attunement';
-import { choicesPerPick } from './repeated-feats';
+import { type RepeatedPicks, traceCharacter } from './repeated-entries';
 
 export type ActiveEntry = {
   entry: Entry;
@@ -31,6 +30,8 @@ export type ClassData = {
   savingThrows: string[];
   spellcastingAbility?: string;
   weaponProficiencies?: string[];
+  primaryAbilities?: string[];
+  standardArray?: Partial<Record<string, number>>;
 };
 
 type LinkedChoice = { choice: string; sameAs: string };
@@ -42,6 +43,7 @@ export type ActiveCharacter = {
   level: number;
   entries: ActiveEntry[];
   linkedKeys: Set<string>;
+  repeated: RepeatedPicks;
   unknownIds: string[];
   find: FindEntry;
 };
@@ -112,12 +114,12 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
 
   // Why: a trace is what costs the engine of the server most. The links of the own entries, such as a species, are known before it.
   applyLinks(draft.entries.map(({ id }) => find(id)));
-  let traced = traceEntries(character, find);
+  let { traced, repeated } = traceCharacter(character, find);
   for (let round = 0; round < linkRounds; round++) {
     if (applyLinks(traced.map(({ entry }) => entry)) === 'unchanged') {
       break;
     }
-    traced = traceEntries(character, find);
+    ({ traced, repeated } = traceCharacter(character, find));
   }
 
   const equipped = new Set(ownedEntries(draft.entries).flatMap(({ id, as }) => (as === 'equipped' ? id : [])));
@@ -125,8 +127,7 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
   const active: ActiveEntry[] = [];
   for (const { entry, sources, grants, choices } of traced) {
     if (entry) {
-      const perPick = choicesPerPick({ entry, sources, choices }, character.choices);
-      active.push({ entry, sources, grants, choices: perPick, equipped: equipped.has(entry.id) });
+      active.push({ entry, sources, grants, choices, equipped: equipped.has(entry.id) });
     }
   }
   const unknownIds = traced
@@ -137,6 +138,7 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
     level: characterLevel(character),
     entries: active,
     linkedKeys,
+    repeated,
     unknownIds,
     find,
   };
@@ -152,6 +154,11 @@ export function activeCharacter(
     throw new Error(`Unknown entry ${active.unknownIds[0]}`);
   }
   return active;
+}
+
+/** The character with the choices that it had before the open workflow. */
+export function withChoices({ character, find }: ActiveCharacter, choices: CharacterDraft['choices']): ActiveCharacter {
+  return calculate({ ...character, choices }, find);
 }
 
 export function atLevel({ character, find }: ActiveCharacter, level: number): ActiveCharacter {
@@ -176,6 +183,17 @@ export function progressionValues(entry: Entry, level: number): Record<string, n
     {},
     ...(entry.progression?.steps ?? []).filter((step) => step.at <= level).map((step) => step.values ?? {}),
   ) as Record<string, number>;
+}
+
+const typed = new WeakMap<readonly ActiveEntry[], Map<string, readonly ActiveEntry[]>>();
+
+export function entriesOfTypes(entries: readonly ActiveEntry[], types: readonly string[]): readonly ActiveEntry[] {
+  const known = typed.get(entries) ?? new Map<string, readonly ActiveEntry[]>();
+  typed.set(entries, known);
+  const key = types.join();
+  const found = known.get(key) ?? entries.filter(({ entry }) => types.includes(entry.type));
+  known.set(key, found);
+  return found;
 }
 
 type RoleHolder = { entry: Entry; froms: string[] };

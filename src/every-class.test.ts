@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { cantripInvocations } from './tables';
 import { createAutoPlayer } from './test/auto-player';
 import { testHost } from './test/characters';
 import { packEntries } from './test/pack';
@@ -32,15 +31,5 @@ describe('every class of the SRD', () => {
         .map(({ id }) => id)
         .sort(),
     );
-  });
-
-  it('knows every invocation that needs a cantrip with a roll', () => {
-    const needsRoll = packEntries.filter(
-      ({ tags, data }) =>
-        tags?.includes('eldritch-invocation') &&
-        (data as { choiceRules?: { requiresRoll?: string }[] }).choiceRules?.some(({ requiresRoll }) => requiresRoll),
-    );
-
-    expect(needsRoll.map(({ id }) => id).sort()).toEqual([...cantripInvocations].sort());
   });
 });

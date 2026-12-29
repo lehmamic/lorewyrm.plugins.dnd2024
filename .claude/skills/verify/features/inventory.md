@@ -34,19 +34,23 @@ choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
 choose "Fighting Style" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 dex=1
 goto species
 select "Orc"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
-goto skills
+assign "Ability Scores" str=2 dex=1
+goto class
 choose "Skills" "Perception" "Survival"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:fighter#equipment" "155 GP"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.armorClass 12
 value values.gold 205
@@ -225,20 +229,24 @@ choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
 choose "Fighting Style" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 dex=1
 goto species
 select "Goliath"
 choose "Giant Ancestry" "Cloud’s Jaunt"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
-goto skills
+assign "Ability Scores" str=2 dex=1
+goto class
 choose "Skills" "Perception" "Survival"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:fighter#equipment" "155 GP"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.carryingCapacity 510
 ```

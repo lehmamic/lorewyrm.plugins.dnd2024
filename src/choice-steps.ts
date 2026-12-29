@@ -1,21 +1,23 @@
-import { type Choice, type Entry, type EntryFilter, matchesFilter } from '@lorewyrm/plugin-api';
+import { type Choice, type Entry, type EntryFilter } from '@lorewyrm/plugin-api';
+
+import { fitsFilter } from './entry-filter';
+import { castingAbilityChoice } from './repeated-entries';
+import { isAbility } from './tables';
 
 export type PickChoice = Extract<Choice, { type: 'pick' }>;
 
-export type ChoiceStep = 'class' | 'background' | 'species' | 'skills' | 'equipment' | 'spells';
+export type ChoiceStep = 'class' | 'background' | 'species' | 'abilities' | 'equipment' | 'spells';
 
-export const choiceSteps: readonly ChoiceStep[] = ['class', 'background', 'species', 'skills', 'equipment', 'spells'];
+export const choiceSteps: readonly ChoiceStep[] = ['class', 'background', 'species', 'abilities', 'equipment', 'spells'];
 
 export function isChoiceStep(step: string): step is ChoiceStep {
   return (choiceSteps as readonly string[]).includes(step);
 }
 
-const skillTypes = ['skill', 'tool', 'language'];
-
 export const pickableLanguages: EntryFilter = { types: ['language'], anyTags: ['standard', 'rare'] };
 
 export function isUnpickableLanguage(entry: Entry): boolean {
-  return entry.type === 'language' && !matchesFilter(entry, pickableLanguages);
+  return entry.type === 'language' && !fitsFilter(entry, pickableLanguages);
 }
 
 export function isFreeLanguageChoice(choice: Choice): choice is PickChoice {
@@ -23,26 +25,23 @@ export function isFreeLanguageChoice(choice: Choice): choice is PickChoice {
   return types.length === 1 && types[0] === 'language';
 }
 
-export function stepOfChoice(
-  choice: Choice,
-  ownerType: string,
-  rootType: string | undefined,
-  dependsOnProficiencies = false,
-): ChoiceStep {
+export function isBackgroundBonus(choice: Choice, ownerType: string): boolean {
+  return ownerType === 'background' && choice.type === 'assign' && choice.mode !== 'set' && choice.targets.every(isAbility);
+}
+
+export function stepOfChoice(choice: Choice, ownerType: string, rootType: string | undefined): ChoiceStep {
   if (/^equipment(-|$)/.test(choice.id)) {
     return 'equipment';
   }
-  const types = choice.type === 'pick' ? (choice.from?.types ?? []) : [];
-  const isOfSkills = types.length > 0 && types.every((type) => skillTypes.includes(type));
-  const isAtFeat = ownerType === 'feat' && !(isOfSkills && dependsOnProficiencies);
-  if (isAtFeat && (rootType === 'background' || rootType === 'species' || rootType === 'class')) {
-    return rootType;
+  if (isBackgroundBonus(choice, ownerType)) {
+    return 'abilities';
   }
-  if (types.includes('spell') || (choice.id === 'spellcasting-ability' && ownerType === 'feat')) {
+  const types = choice.type === 'pick' ? (choice.from?.types ?? []) : [];
+  if (types.includes('spell') || choice.id === castingAbilityChoice) {
     return 'spells';
   }
-  if (isOfSkills) {
-    return 'skills';
+  if (isFreeLanguageChoice(choice)) {
+    return 'species';
   }
   return rootType === 'background' || rootType === 'species' ? rootType : 'class';
 }

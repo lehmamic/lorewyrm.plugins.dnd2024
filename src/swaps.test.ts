@@ -357,7 +357,7 @@ describe('the swaps of a level-up', () => {
       expect(run(chosen).issues.filter((issue) => issue.startsWith(agonizing))).toEqual([]);
     });
 
-    it('does not offer it when its entry only moves to another choice', () => {
+    it('keeps it when its entry moves to another choice, and lets the new pick improve another cantrip', () => {
       const held = {
         ...before,
         [first]: picks(invocation('agonizing-blast')),
@@ -369,7 +369,12 @@ describe('the swaps of a level-up', () => {
         [agonizing]: picks(spell('chill-touch')),
       };
 
-      expect(run(moved, held).keys).not.toContain(agonizing);
+      const other = { ...moved, [agonizing]: picks(spell('eldritch-blast')) };
+
+      expect(run(moved, held).keys).toContain(agonizing);
+      for (const after of [moved, other]) {
+        expect(run(after, held).issues.filter((issue) => issue.startsWith(agonizing))).toEqual([]);
+      }
     });
   });
 
@@ -546,7 +551,7 @@ describe('the swaps of a level-up', () => {
             const keys = Object.keys(chosen);
             const isRefused = keys.some((changed) => isRefusedByLimits(request, changed, host));
             const issues = keys.flatMap((changed) => issuesAt(request, changed, host));
-            if (isRefused !== issues.some((code) => code !== 'prerequisite-unmet')) {
+            if (isRefused !== issues.length > 0) {
               differing.push(`${draft.level} ${JSON.stringify(chosen)} ${issues.join()}`);
             }
             count[isRefused ? 'refused' : 'accepted'] += 1;

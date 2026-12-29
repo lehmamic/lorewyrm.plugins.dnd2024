@@ -16,7 +16,7 @@ import {
 
 import { type ActiveCharacter, activeCharacter } from './character';
 import { isFreeLanguageChoice } from './choice-steps';
-import { offeredChoices } from './choices';
+import { isHidden, offeredChoices } from './choices';
 import { describeOptions } from './describe-options';
 import { speciesOptionText } from './species-options';
 import { testHost } from './test/characters';
@@ -93,8 +93,10 @@ function languagesOf({ id }: Entry): string[] {
 }
 
 function subtitles(offered: readonly Entry[], locale: string): Explanation[] {
-  const described = describeOptions({ entries: offered.map(({ id }) => id) }, strictHost(locale));
-  return offered.map(({ id }) => ({ id, text: described[id]?.subtitle }));
+  const host = strictHost(locale);
+  const described = describeOptions({ entries: offered.map(({ id }) => id) }, host);
+  const summaryOf = ({ type, summary }: Entry) => (type === 'skill' && summary ? host.localize(summary) : undefined);
+  return offered.map((entry) => ({ id: entry.id, text: described[entry.id]?.subtitle ?? summaryOf(entry) }));
 }
 
 function optionExplanations(species: Entry, locale: string): Explanation[] {
@@ -182,15 +184,11 @@ function choiceIdsOf(feat: Entry, { character, linkedKeys, find }: ActiveCharact
     .map(({ choice }) => choice.id);
 }
 
-function idsInSkills({ data }: Entry, choices: readonly Choice[]): string[] {
-  type Rule = { choice: string; fromRole?: string; requiresRole?: string };
-  const rules = (data as { choiceRules?: Rule[] } | undefined)?.choiceRules ?? [];
-  const dependent = rules.filter((rule) => [rule.fromRole, rule.requiresRole].includes('proficiency'));
+function idsInSpells(choices: readonly Choice[]): string[] {
   return choices
-    .filter(({ id }) => dependent.some(({ choice }) => choice === id))
     .filter((choice) => {
       const types = choice.type === 'pick' ? (choice.from?.types ?? []) : [];
-      return types.length > 0 && types.every((type) => ['skill', 'tool', 'language'].includes(type));
+      return types.includes('spell') || choice.id === 'spellcasting-ability';
     })
     .map(({ id }) => id);
 }
@@ -216,28 +214,25 @@ describe('the choices of every feat', () => {
       const active = activeCharacter(character, host);
       const offers = offeredChoices(active).filter(({ key }) => key.startsWith(`${featId}#`));
       const shown = options({ workflow: 'create', step: type, character }, host);
-      const inSkills = options({ workflow: 'create', step: 'skills', character }, host);
+      const inSpells = options({ workflow: 'create', step: 'spells', character }, host);
       const keys = (shown.choices ?? []).map(({ key }) => key);
-      const skillKeys = (inSkills.choices ?? []).map(({ key }) => key);
-      const later = idsInSkills(
-        feat,
-        offers.map(({ choice }) => choice),
-      );
-      const open = offers.filter(({ isBlocked, step }) => !isBlocked && step !== 'equipment');
+      const spellKeys = (inSpells.choices ?? []).map(({ key }) => key);
+      const later = idsInSpells(offers.map(({ choice }) => choice));
+      const open = offers.filter((offer) => !isHidden(offer, active, undefined) && offer.step !== 'equipment');
       const expected = open.filter(({ choice }) => !later.includes(choice.id)).map(({ key }) => key);
-      const expectedInSkills = open.filter(({ choice }) => later.includes(choice.id)).map(({ key }) => key);
+      const expectedInSpells = open.filter(({ choice }) => later.includes(choice.id)).map(({ key }) => key);
 
       const conditional = (feat.data as { choiceRules?: { onlyIf?: unknown }[] } | undefined)?.choiceRules;
       if (!conditional?.some(({ onlyIf }) => onlyIf)) {
         expect(offers.map(({ choice }) => choice.id).sort()).toEqual(choiceIdsOf(feat, active).sort());
       }
       expect(keys.filter((key) => key.startsWith(`${featId}#`))).toEqual(expected);
-      expect(skillKeys.filter((key) => key.startsWith(`${featId}#`))).toEqual(expectedInSkills);
+      expect(spellKeys.filter((key) => key.startsWith(`${featId}#`))).toEqual(expectedInSpells);
       if (type !== 'background') {
         expect(keys.slice(keys.indexOf(pickKey) + 1, keys.indexOf(pickKey) + 1 + expected.length)).toEqual(expected);
       }
-      for (const key of [...expected, ...expectedInSkills]) {
-        const description = { ...shown.states, ...inSkills.states }[key]?.description ?? '';
+      for (const key of [...expected, ...expectedInSpells]) {
+        const description = { ...shown.states, ...inSpells.states }[key]?.description ?? '';
         const origin = `${kinds[locale === 'de' ? 'de' : 'en'][type]} ${host.localize(bringer.name)}`;
 
         expect(description).toContain(host.localize(feat.name));

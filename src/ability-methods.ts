@@ -5,11 +5,11 @@ import { type Ability, abilityKeys } from './tables';
 export const createWorkflow = 'create';
 
 export const methodKey = choiceKey(createWorkflow, 'ability-method');
-const standardArrayKey = choiceKey(createWorkflow, 'standard-array');
-const pointBuyKey = choiceKey(createWorkflow, 'point-buy');
-const rolledKey = choiceKey(createWorkflow, 'rolled-scores');
+export const standardArrayKey = choiceKey(createWorkflow, 'standard-array');
+export const pointBuyKey = choiceKey(createWorkflow, 'point-buy');
+export const rolledKey = choiceKey(createWorkflow, 'rolled-scores');
 
-const standardArray = [15, 14, 13, 12, 10, 8];
+export const standardArray: readonly number[] = [15, 14, 13, 12, 10, 8];
 const pointBudget = 27;
 const lowestBought = 8;
 const pointCosts = [0, 1, 2, 3, 4, 5, 7, 9];
@@ -23,7 +23,7 @@ const standardArrayChoice: Choice = {
   type: 'assign',
   label: { en: 'Standard array', de: 'Standardwerte' },
   targets,
-  patterns: [standardArray],
+  patterns: [[...standardArray]],
   mode: 'set',
 };
 
@@ -60,14 +60,39 @@ const methodChoice: Choice = {
     {
       id: 'standard-array',
       label: { en: 'Standard array', de: 'Standardwerte' },
+      summary: { en: 'Assign the scores 15, 14, 13, 12, 10, and 8.', de: 'Verteile die Werte 15, 14, 13, 12, 10 und 8.' },
+      description: {
+        en: 'Use the following six scores for your abilities: 15, 14, 13, 12, 10, 8.',
+        de: 'Verwende die folgenden sechs Werte für deine Attribute: 15, 14, 13, 12, 10, 8.',
+      },
       grants: [{ type: 'choice', choice: standardArrayChoice }],
     },
     {
       id: 'point-buy',
       label: { en: 'Point buy', de: 'Punktekauf' },
+      summary: {
+        en: 'Spend 27 points on scores from 8 to 15.',
+        de: 'Gib 27 Punkte für Werte von 8 bis 15 aus.',
+      },
+      description: {
+        en: 'You have 27 points to spend on your ability scores. A higher score costs more points. For example, a score of 14 costs 7 of your 27 points.',
+        de: 'Du hast 27 Punkte, die du für deine Attributswerte verbrauchen kannst. Ein höherer Wert kostet mehr Punkte. Beispiel: Ein Wert von 14 kostet 7 deiner 27 Punkte.',
+      },
       grants: [{ type: 'choice', choice: pointBuyChoice }],
     },
-    { id: 'roll', label: { en: 'Roll', de: 'Würfeln' }, grants: [{ type: 'choice', choice: rolledChoice }] },
+    {
+      id: 'roll',
+      label: { en: 'Roll', de: 'Würfeln' },
+      summary: {
+        en: 'Roll four d6s six times and add the three highest dice each time.',
+        de: 'Würfle sechsmal mit 4W6 und addiere jeweils die drei höchsten Würfel.',
+      },
+      description: {
+        en: 'Roll four d6s and record the total of the highest three dice. Do this five more times, so you have six numbers.',
+        de: 'Würfle mit 4W6 und notiere die Summe der drei höchsten Ergebnisse. Wiederhole dies fünfmal, sodass du sechs Zahlen erhältst.',
+      },
+      grants: [{ type: 'choice', choice: rolledChoice }],
+    },
   ],
 };
 
@@ -97,8 +122,12 @@ function isSame(left: readonly number[], right: readonly number[]): boolean {
   return sorted(left) === sorted(right);
 }
 
-function costOf(score: number): number {
+export function costOf(score: number): number {
   return pointCosts[score - lowestBought] ?? Number.POSITIVE_INFINITY;
+}
+
+export function isFullRoll(rolls: readonly number[] | undefined): rolls is number[] {
+  return rolls?.length === abilityKeys.length && rolls.every((roll) => roll >= lowestRoll && roll <= highestRoll);
 }
 
 export function abilityIssues(character: CharacterDraft): ChoiceIssue[] {
@@ -117,7 +146,7 @@ export function abilityIssues(character: CharacterDraft): ChoiceIssue[] {
   if (key === standardArrayKey) {
     return isSame(assigned, standardArray) ? [] : [{ choice: key, code: 'scores-unassigned' }];
   }
-  if (rolls?.length !== abilityKeys.length || rolls.some((roll) => roll < lowestRoll || roll > highestRoll)) {
+  if (!isFullRoll(rolls)) {
     return [{ choice: key, code: 'missing' }];
   }
   return isSame(assigned, rolls) ? [] : [{ choice: key, code: 'scores-unassigned' }];

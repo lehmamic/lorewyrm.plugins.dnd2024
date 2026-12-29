@@ -12,6 +12,7 @@ import type {
 import type { ClassData } from './character';
 import { armorClassText, diceText, itemTexts } from './item-texts';
 import { featCategories, optionTexts, schools } from './option-texts';
+import { prerequisiteNoteOf, requirementText } from './prerequisites';
 import { clamp, plainText } from './plain-text';
 import { type Size, statblockTexts } from './statblock-texts';
 import { type Ability, damageTypeText, isAbility, textsFor } from './tables';
@@ -19,7 +20,7 @@ import { weaponNotes } from './weapon-notes';
 
 type Describer = { host: HostApiV1; texts: ReturnType<typeof optionTexts> };
 type Fact = NonNullable<OptionDescription['facts']>[number];
-type ClassEntryData = ClassData & { primaryAbilities?: string[]; multiclass?: { prerequisites?: object } };
+type ClassEntryData = ClassData & { multiclass?: { prerequisites?: object } };
 type ArmorData = Parameters<typeof armorClassText>[0] & { strength?: number; stealthDisadvantage?: boolean };
 type SpellData = { level?: number; school?: string; concentration?: boolean; ritual?: boolean };
 
@@ -180,16 +181,47 @@ function describeByAbility(entry: Entry, describer: Describer): OptionDescriptio
   return subtitle ? { subtitle } : {};
 }
 
-function describeFeat(entry: Entry, { host }: Describer): OptionDescription {
+// Why: a card shows the subtitle beside the summary, and the summary of an SRD skill begins with the ability.
+function describeSkill(entry: Entry, describer: Describer): OptionDescription {
+  const described = describeByAbility(entry, describer);
+  const summary = entry.summary ? describer.host.localize(entry.summary) : '';
+  return described.subtitle && summary.startsWith(described.subtitle) ? {} : described;
+}
+
+function requirementOf(entry: Entry, { host }: Describer): string | undefined {
+  const { prerequisites } = entry;
+  const note = prerequisiteNoteOf(entry);
+  return prerequisites || note
+    ? host.localize(requirementText({ prerequisites, note }, (id) => host.entries.get<Entry>(id) ?? undefined))
+    : undefined;
+}
+
+function describeRequirement(entry: Entry, describer: Describer): OptionDescription {
+  const requirement = requirementOf(entry, describer);
+  return requirement
+    ? { subtitle: clamp(requirement, subtitleLimit), facts: facts([[describer.texts.requirement, requirement]]) }
+    : {};
+}
+
+function describeFeat(entry: Entry, describer: Describer): OptionDescription {
+  const { host } = describer;
+  const requirement = requirementOf(entry, describer);
   const { category } = (entry.data ?? {}) as { category?: string };
-  const description = entry.description ? host.localize(entry.description) : '';
+  // Why: a card shows the summary below the subtitle, and both say the same.
+  const description = entry.description && !entry.summary ? host.localize(entry.description) : '';
   const subtitle = [
     category ? host.localize(featCategories[category]) : '',
+    requirement,
     plainText(description.replace(categoryLine, '')),
   ]
     .filter(Boolean)
     .join(' · ');
-  return subtitle ? { subtitle: clamp(subtitle, subtitleLimit) } : {};
+  return subtitle
+    ? {
+        subtitle: clamp(subtitle, subtitleLimit),
+        ...(requirement ? { facts: facts([[describer.texts.requirement, requirement]]) } : {}),
+      }
+    : {};
 }
 
 function describeLanguage(entry: Entry, { host }: Describer): OptionDescription {
@@ -224,9 +256,10 @@ const describers: Record<string, (entry: Entry, describer: Describer) => OptionD
   background: describeBackground,
   species: describeSpecies,
   spell: describeSpell,
-  skill: describeByAbility,
+  skill: describeSkill,
   tool: describeByAbility,
   feat: describeFeat,
+  feature: describeRequirement,
   language: describeLanguage,
   weapon: describeWeapon,
   armor: describeArmor,

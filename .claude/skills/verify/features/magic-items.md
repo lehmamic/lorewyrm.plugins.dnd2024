@@ -29,18 +29,19 @@ goto class
 select "Fighter"
 choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
 choose "Fighting Style" "Archery"
+choose "Skills" "Perception" "Survival"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 dex=1
+choose "Gaming Set" "Dice"
 goto species
 select "Orc"
+choose "Languages" "Dwarvish" "Giant"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
-goto skills
-choose "Skills" "Perception" "Survival"
-choose "Gaming Set" "Dice"
-choose "Languages" "Dwarvish" "Giant"
+assign "Ability Scores" str=2 dex=1
+goto details
+choose "Alignment" "Lawful Good"
 goto equipment
 choose "class:fighter#equipment" "155 GP"
 choose "background:soldier#equipment" "50 GP"
@@ -179,25 +180,25 @@ value values.armorClass 14
 create
 goto class
 select "Wizard"
+choose "Skills" "Insight" "Investigation"
 goto background
 select "Sage"
-assign "Ability Scores" int=2 con=1
 goto species
 select "Orc"
+choose "Languages" "Dwarvish" "Elvish"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=14 con=13 int=15 wis=12 cha=10
-goto skills
-choose "Skills" "Insight" "Investigation"
-choose "Languages" "Dwarvish" "Elvish"
+assign "Ability Scores" int=2 con=1
+goto details
+choose "Alignment" "Neutral"
 goto equipment
 choose "class:wizard#equipment" "55 GP"
 choose "background:sage#equipment" "50 GP"
-goto background
+goto spells
 choose "feat:magic-initiate-wizard#cantrips" "Light" "Mending"
 choose "Level 1 Spell" "Sleep"
 choose "Spellcasting Ability" "Intelligence"
-goto spells
 choose "class:wizard#cantrips-1" "Fire Bolt" "Mage Hand" "Message"
 choose "class:wizard#spellbook-1" "Alarm" "Burning Hands" "Charm Person" "Detect Magic" "Feather Fall" "Mage Armor"
 choose "Prepared Spells" "Alarm" "Burning Hands" "Charm Person" "Detect Magic"

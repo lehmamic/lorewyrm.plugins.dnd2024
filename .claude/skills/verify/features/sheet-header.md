@@ -29,19 +29,23 @@ choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
 choose "Fighting Style" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Perception" "Survival"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:fighter#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.armorClass 17
 value resources.hitPoints.max 13
@@ -68,19 +72,23 @@ choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
 choose "Fighting Style" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Halfling"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=12 dex=15 con=13 int=8 wis=14 cha=10
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Perception" "Survival"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:fighter#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.str 14
 value resources.hitPoints.max 12

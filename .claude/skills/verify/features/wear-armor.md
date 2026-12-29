@@ -30,24 +30,28 @@ goto class
 select "Monk"
 goto background
 select "Acolyte"
-assign "Ability Scores" cha=2 int=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Roll"
 dice "Rolled scores" 12 16 12 10 16 10
 assign "Rolled scores" str=12 dex=16 con=12 int=10 wis=16 cha=10
-goto skills
+assign "Ability Scores" cha=2 int=1
+goto class
 choose "Skills" "Acrobatics" "Athletics"
 choose "class:monk#tool" "Alchemist’s Supplies"
+goto species
 choose "Languages" "Common Sign Language" "Draconic"
 goto equipment
 choose "class:monk#equipment" "Package A"
 choose "background:acolyte#equipment" "50 GP"
 goto background
-choose "Cantrips" "Guidance" "Light"
-choose "Level 1 Spell" "Guiding Bolt"
-choose "Spellcasting Ability" "Intelligence"
+goto spells
+choose "feat:magic-initiate-cleric#cantrips" "Guidance" "Light"
+choose "feat:magic-initiate-cleric#level-1-spell" "Guiding Bolt"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Intelligence"
+goto details
+choose "Alignment" "Neutral"
 finish
 value values.armorClass 16
 see /Spear: 1d20\+5, 1d6\+3 piercing/ /Guiding Bolt: 1d20\+2/

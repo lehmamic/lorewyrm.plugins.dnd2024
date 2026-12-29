@@ -23,8 +23,8 @@ function raisedScores({ choices }: ActiveEntry, { character }: ActiveCharacter):
   });
 }
 
-function givenBy(background: ActiveEntry, { entries }: ActiveCharacter, type: 'feat' | 'skill' | 'tool') {
-  return entries
+function givenBy(background: ActiveEntry, active: ActiveCharacter, type: 'feat' | 'skill' | 'tool') {
+  return active.entries
     .filter(
       ({ entry, sources }) =>
         entry.type === type &&

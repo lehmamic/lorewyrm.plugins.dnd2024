@@ -10,7 +10,8 @@ A finished character gains a level: hit points by average or by die, the feature
 - `level-feat` raises ability scores on level 4, and hit points of all levels follow.
 - `level-open-points` refuses to finish while a choice is missing.
 - `level-swaps` offers earlier picks that the rules let replace, in the number the level allows.
-- `level-lost-picks` asks again for a pick that needed a replaced one, and says why.
+- `level-repeats` offers what the rules call repeatable again, with the picks of all times in one choice.
+- `level-lost-picks` asks again for a pick that needed a replaced one and says why, also in `Change choices`.
 - `level-locks` locks an option that a rule does not allow, and says why.
 
 ## How to get to it (user POV)
@@ -32,19 +33,23 @@ choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
 choose "Fighting Style" "Defense"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 con=1
 goto species
 select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
-goto skills
+assign "Ability Scores" str=2 con=1
+goto class
 choose "Skills" "Perception" "Survival"
+goto background
 choose "Gaming Set" "Dice"
+goto species
 choose "Languages" "Dwarvish" "Giant"
 goto equipment
 choose "class:fighter#equipment" "Package A"
 choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 value resources.hitPoints.max 13
 ```
@@ -85,7 +90,7 @@ value resources.hitPoints.max 29
 see "Subclass: Champion" "Improved Critical"
 ```
 
-- **Level 4, a feat.** An epic boon needs level 19. Constitution 15 becomes 16, so all four levels gain one more: 29 + 6 + 2 + 1 + 4.
+- **Level 4, a feat.** An epic boon needs level 19 and is locked with that reason. Constitution 15 becomes 16, so all four levels gain one more: 29 + 6 + 2 + 1 + 4.
 
 ```steps
 level-up
@@ -93,7 +98,9 @@ goto hit-points
 choose "Hit Points" "Average (6)"
 goto features
 choose "Weapon Mastery (Level 4)" "Longsword"
-choose "Feat" "Boon of Fate"
+locked "Feat" "Boon of Fate" "From level 19."
+refuses "Feat" "Boon of Fate"
+send "Feat" "Boon of Fate"
 issue prerequisite-unmet
 choose "Feat" "Ability Score Improvement"
 issue missing "Ability Scores"
@@ -117,8 +124,7 @@ select "Warlock"
 choose "Eldritch Invocations" "Pact of the Tome"
 goto background
 select "Sage"
-assign "Ability Scores" con=2 int=1
-goto background
+goto spells
 choose "feat:magic-initiate-wizard#cantrips" "Light" "Prestidigitation"
 choose "feat:magic-initiate-wizard#level-1-spell" "Alarm"
 choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
@@ -127,8 +133,10 @@ select "Dwarf"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
-goto skills
+assign "Ability Scores" con=2 int=1
+goto class
 choose "Skills" "Deception" "Intimidation"
+goto species
 choose "Languages" "Draconic" "Giant"
 goto spells
 choose "warlock#cantrips-1" "Chill Touch" "Prestidigitation"
@@ -140,6 +148,8 @@ choose "feature:warlock-pact-of-the-tome#tome-rituals" "Identify" "Detect Magic"
 goto equipment
 choose "class:warlock#equipment" "Package A"
 choose "background:sage#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
 finish
 ```
 
@@ -214,6 +224,114 @@ choose "class:warlock#eldritch-invocations-5" "Eldritch Spear"
 goto spells
 locked "feature:warlock-eldritch-spear#cantrip" "True Strike" "The range of this spell is too short."
 choose "feature:warlock-eldritch-spear#cantrip" "Eldritch Blast"
+```
+
+- **The same feat and the same invocation twice.** Skilled comes from the human and again at level 4, Agonizing Blast at level 2 and again at level 5,
+  as Lessons of the First Ones, whose feats are Magic Initiate and Skilled for the third time. The picks of both times are in one choice, with the origins of both. Charisma 15 gives +2 on the damage of both cantrips.
+
+```steps
+create
+goto class
+select "Warlock"
+choose "class:warlock#skills" "Arcana" "Deception"
+choose "class:warlock#eldritch-invocations-1" "Eldritch Mind"
+goto background
+select "Criminal"
+goto species
+select "Human"
+choose "Size" "Medium"
+choose "Skillful" "Perception"
+choose "Languages" "Elvish" "Dwarvish"
+choose "Versatile" "Skilled"
+goto species
+choose "feat:skilled#skills-or-tools" "Athletics" "Survival" "Flute"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
+assign "Ability Scores" dex=1 con=2
+goto spells
+choose "class:warlock#cantrips-1" "Eldritch Blast" "Chill Touch"
+choose "class:warlock#prepared-spells-1" "Hex" "Charm Person"
+goto equipment
+choose "class:warlock#equipment" "Package A"
+choose "background:criminal#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Lessons of the First Ones"
+goto features
+choose "feature:warlock-lessons-of-the-first-ones#feat" "Magic Initiate (Cleric)"
+goto spells
+choose "feat:magic-initiate-cleric#cantrips" "Guidance" "Light"
+choose "feat:magic-initiate-cleric#level-1-spell" "Bless"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Charisma"
+choose "class:warlock#prepared-spells-2" "Bane"
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "Warlock Subclass" "Fiend Patron"
+goto spells
+choose "class:warlock#prepared-spells-3" "Invisibility"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+answer "known: Skilled (Species Human)" "known: Alert (Background Criminal)"
+choose "class:warlock#feat-4" "Skilled"
+goto features
+answer "You have the feat Skilled from Class Warlock and Species Human." "Choose 6 skills or tools, in any combination."
+issue count-mismatch "Skills or Tools"
+choose "feat:skilled#skills-or-tools" "Athletics" "Survival" "Flute" "Nature" "Religion" "Lute"
+goto spells
+choose "class:warlock#cantrips-4" "Mage Hand"
+choose "class:warlock#prepared-spells-4" "Misty Step"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+answer "known: Agonizing Blast (Class Warlock)"
+choose "class:warlock#eldritch-invocations-5" "Agonizing Blast" "Lessons of the First Ones"
+goto features
+answer "You take this once more, so add one pick." "known: Alert (Background Criminal)"
+choose "feature:warlock-lessons-of-the-first-ones#feat" "Magic Initiate (Cleric)" "Skilled"
+goto features
+answer "You have it 3 times" "Choose 9 skills or tools, in any combination."
+choose "feat:skilled#skills-or-tools" "Athletics" "Survival" "Flute" "Nature" "Religion" "Lute" "History" "Medicine" "Drum"
+goto spells
+answer "known: Eldritch Blast (Class Warlock)"
+issue count-mismatch
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast" "Chill Touch"
+choose "class:warlock#prepared-spells-5" "Fly"
+clean
+finish
+see "Athletics" "Nature" "Lute" "Flute" /Chill Touch: 1d20\+5, 2d10\+2/
+```
+
+- **Change choices reports what a replaced cantrip leaves open.** Chill Touch goes, so the second Agonizing Blast needs another cantrip that deals damage.
+
+```steps
+change-choices
+goto spells
+choose "class:warlock#cantrips-1" "Eldritch Blast" "Poison Spray"
+issue not-allowed
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast"
+locked "feature:warlock-agonizing-blast#cantrip" "Chill Touch" "You don’t know this cantrip."
+refuses "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast" "Chill Touch"
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast" "Poison Spray"
+clean
+finish
+see "Athletics" "Nature" "Lute" "Flute" /Poison Spray: .*\+2/
+gone "Chill Touch"
+surface repeated features spells
 ```
 
 ## Gotchas

@@ -49,6 +49,7 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   refuses "<choice>" "<option>"…        choose with these picks fails, because one is locked or asks first
   assign "<choice>" str=15 dex=14…      Assigns numbers, also for point buy
   dice "<choice>" 6 …                   Enters the numbers that were rolled
+  suggest "<choice>"…                   Takes over what the app suggests for these choices, with its one button
   offers "<choice>" "<option>"…         The choice offers these
   withholds "<choice>" "<option>"…      The choice does not offer these
   knows "<choice>" ["<spell> (<origin>)"]…
@@ -328,7 +329,12 @@ function createDriver(plugin, folder, state, unpictured) {
     return (hideEmpty && !gains?.length && !choices?.length) || (when && !api.meetsPrerequisite(when, state.character));
   };
   const isChanging = () => state.workflow === 'create' && !!state.kept;
-  const visibleSteps = () => workflow().steps.filter((step) => !(isChanging() && step.id === 'details') && !isHidden(step));
+  // Why: Change choices has a details step of its own, which asks only for the alignment and has no text fields.
+  const stepsOfRun = () => {
+    const changed = isChanging() ? pack.workflows.find(({ id }) => id === 'change-choices').steps : [];
+    return workflow().steps.map((step) => changed.find(({ id }) => id === 'details' && id === step.id) ?? step);
+  };
+  const visibleSteps = () => stepsOfRun().filter((step) => !isHidden(step));
   const openStep = () => visibleSteps().find(({ id }) => id === state.step) ?? fail('No step is open.', 'Use goto.');
 
   const only = (found, what, offered) =>
@@ -344,6 +350,11 @@ function createDriver(plugin, folder, state, unpictured) {
   const choiceNamed = (name) => {
     const choices = optionsOf(openStep().id).choices ?? [];
     const found = choices.filter(({ key, choice }) => isName(text(choice.label), name) || key.endsWith(`:${name}`));
+    // Why: the choice of everyone has no entry, so the app names it by its label alone and the others with "from".
+    const own = found.length > 1 ? found.filter(({ key, choice }) => !key.includes(':') && !choice.feature) : [];
+    if (own.length === 1) {
+      return own[0];
+    }
     return only(found, `choices are called ${name}`, choices.map(({ key, choice }) => `${text(choice.label)} (${key})`));
   };
   const offersOf = ({ choice }) => [
@@ -388,18 +399,19 @@ function createDriver(plugin, folder, state, unpictured) {
     return owner.includes(':') ? owner : (choice.feature ?? owner);
   }
 
-  function lineNameOf(open, choices = optionsOf(openStep().id).choices ?? []) {
-    const fields = joinedLists(choices);
-    const field = fields.find((members) => members.some(({ key }) => key === open.key));
-    const title = titleOf(field);
-    const isUnique = fields.filter((members) => titleOf(members) === title).length === 1;
-    return isUnique ? flowText(title) : `${flowText(title)} from ${flowText(nameOf(originOf(field[0])))}`;
-  }
+  const fieldOf = (open, choices = optionsOf(openStep().id).choices ?? []) =>
+    joinedLists(choices).find((members) => members.some(({ key }) => key === open.key)) ?? [open];
 
-  // Why: the app joins the choices of a list into one field, named after the first and the others of the same entry.
-  function titleOf(members) {
-    const owner = ownerOf(members[0].key);
-    return [...new Set(members.filter(({ key }) => ownerOf(key) === owner).map(({ choice }) => text(choice.label)))].join(', ');
+  function lineNameOf(open, choices = optionsOf(openStep().id).choices ?? []) {
+    const field = fieldOf(open, choices);
+    const headingOf = (members) => {
+      const sameOwner = members.filter(({ key }) => ownerOf(key) === ownerOf(members[0].key));
+      return [...new Set(sameOwner.map(({ choice }) => text(choice.label)))].join(', ');
+    };
+    const label = headingOf(field);
+    const isUnique = joinedLists(choices).filter((members) => headingOf(members) === label).length <= 1;
+    const isOfEntry = originOf(field[0]).includes(':');
+    return isUnique || !isOfEntry ? flowText(label) : `${flowText(label)} from ${flowText(nameOf(originOf(field[0])))}`;
   }
 
   function pickNamesOf(members, open, picked) {
@@ -1247,15 +1259,13 @@ function createDriver(plugin, folder, state, unpictured) {
     choose: ([name, ...picks]) => {
       const open = choiceNamed(name);
       const wanted = picks.map((pickName) => offered(open, pickName));
-      const line = english(() => {
-        const members = joinedLists(optionsOf(openStep().id).choices ?? []).find((list) => list.some(({ key }) => key === open.key));
-        return ['choose', lineNameOf(open), ...pickNamesOf(members, open, wanted)].join(' ');
-      });
+      const field = english(() => lineNameOf(open));
       const removed = (open.choice.options ?? []).filter(({ id }) => picksOf(open.key).includes(id) && !wanted.some((other) => other.id === id));
       const stored = pick(open, wanted);
       dropGranted(ownerOf(open.key), removed);
       dropOrphans();
-      record(line);
+      // Why: a line of the flow sets the whole field, so it names the picks of the other choices of the field too.
+      english(() => record(['choose', field, ...pickNamesOf(fieldOf(open), open, wanted)].join(' ')));
       return stored;
     },
     refuses: ([name, ...picks]) => {
@@ -1336,6 +1346,25 @@ function createDriver(plugin, folder, state, unpictured) {
         record(`assign ${lineNameOf(open)} ${values.join(' ')}`);
       });
       return stored;
+    },
+    suggest: (names) => {
+      const taken = names.map((name) => {
+        const open = choiceNamed(name);
+        return { ...open, suggestion: stateOf(open.key)?.suggestion ?? fail(`The choice ${name} has no suggestion.`) };
+      });
+      for (const { key, choice, suggestion } of taken) {
+        const selection = structuredClone(suggestion.selection);
+        select(key, selection);
+        if (choice.type === 'budget') {
+          const bought = choice.items.map(({ target, min, costs }) => [target, min + costs.indexOf(selection.spend[target] ?? 0)]);
+          Object.assign(state.character.values, Object.fromEntries(bought));
+        } else if (choice.type === 'roll') {
+          resetValues(choice.targets);
+          Object.assign(state.character.values, selection.assign);
+        }
+      }
+      english(() => record(`click ${flowText(`Use suggestion for ${nameOf(taken[0].suggestion.from)}`)}`));
+      return taken.map(({ key }) => `${key} = ${JSON.stringify(state.character.choices[key])}`).join('\n');
     },
     dice: ([name, ...numbers]) => {
       const open = choiceNamed(name);

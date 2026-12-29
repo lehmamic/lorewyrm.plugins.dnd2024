@@ -35,7 +35,7 @@ export type AutoPlayResult = { draft: CharacterDraft; issues: string[] };
 
 export type PlayedLevel = { draft: CharacterDraft; finished: CharacterDraft };
 
-const creationSteps = ['class', 'background', 'species', 'abilities', 'skills', 'equipment', 'spells'];
+const creationSteps = ['class', 'background', 'species', 'abilities', 'equipment', 'spells', 'details'];
 const levelUpSteps = Object.values(LevelUpStep);
 const highestLevel = 20;
 const maxPicksPerStep = 60;
@@ -54,6 +54,8 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     draft: CharacterDraft,
     choice: Extract<Choice, { type: 'pick' }>,
     { limits = [], owned: marked = [] }: ChoiceState,
+    before: readonly string[],
+    inField: readonly string[],
     preferred: string,
     turn: number,
   ): string[] {
@@ -61,7 +63,11 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     const locked = limits.filter(({ max }) => max === 0).flatMap(({ options }) => options);
     const offered = entries.filter(
       (entry) =>
-        matchesFilter(entry, choice.from) && !locked.includes(entry.id) && !marked.some(({ id }) => id === entry.id),
+        matchesFilter(entry, choice.from) &&
+        !locked.includes(entry.id) &&
+        !inField.includes(entry.id) &&
+        !before.includes(entry.id) &&
+        !marked.some(({ id, repeatable }) => id === entry.id && !repeatable),
     );
     if (offered.some(({ id }) => id === preferred)) {
       return [preferred];
@@ -70,8 +76,10 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     const { max } = countRange(choice.count);
     return rotated(allowed, turn).reduce<string[]>((picked, { id }) => {
       const next = [...picked, id];
-      return picked.length >= max || limits.some((limit) => isLimitBroken(limit, next)) ? picked : next;
-    }, []);
+      return picked.length >= max || limits.some((limit) => isLimitBroken(limit, [...inField, ...next]))
+        ? picked
+        : next;
+    }, [...before]);
   }
 
   function assignments(choice: Extract<Choice, { type: 'assign' }>, turn: number): ChoiceSelection[] {
@@ -88,12 +96,14 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     draft: CharacterDraft,
     { key, choice }: StepChoice,
     state: ChoiceState,
+    inField: readonly string[],
     issuesOf: (candidate: CharacterDraft) => (string | undefined)[],
     { subclassId, turn = 0 }: AutoPlay,
   ): ChoiceSelection {
     switch (choice.type) {
       case 'pick': {
-        const picked = choice.from ? pickEntries(draft, choice, state, subclassId, turn) : [];
+        const before = draft.choices[key]?.entries ?? [];
+        const picked = choice.from ? pickEntries(draft, choice, state, before, inField, subclassId, turn) : [];
         return picked.length > 0 || !choice.options
           ? { entries: picked }
           : {
@@ -120,6 +130,28 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     return new Set(offers.filter(({ pickedIn }) => pickedIn !== undefined).map(({ key }) => key));
   }
 
+  // Why: the app joins the choices of a list, so a pick counts once and the limits of each count for all.
+  function fieldOf(
+    draft: CharacterDraft,
+    { key, choice }: StepChoice,
+    offered: readonly StepChoice[],
+    states: NonNullable<StepOptions['states']>,
+  ): { state: ChoiceState; inField: string[] } {
+    const listOf = (found: Choice) => (found.type === 'pick' ? found.list : undefined);
+    const list = listOf(choice);
+    if (list === undefined) {
+      return { state: states[key] ?? {}, inField: [] };
+    }
+    const members = offered.filter((other) => listOf(other.choice) === list);
+    return {
+      state: {
+        ...states[key],
+        limits: members.flatMap((member) => states[member.key]?.limits ?? []),
+      },
+      inField: members.flatMap((member) => draft.choices[member.key]?.entries ?? []),
+    };
+  }
+
   // Why: feat choices are picked after the others, and their spells after the step of the spells, so the level 20
   // characters that the server tests calculate stay the same.
   function playStep(
@@ -132,9 +164,18 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     let draft = start;
     const issuesOf = (character: CharacterDraft) =>
       validateStep({ workflow, step, character }, host).map(({ choice }) => choice);
+    // Why: a feat that is taken again asks for more picks in the choice that has the earlier ones.
+    const tried = new Set<string>();
+    const amountOf = ({ key }: StepChoice) => draft.choices[key]?.entries?.length ?? 0;
+    const isOpen = (offered: StepChoice) =>
+      !draft.choices[offered.key] ||
+      (offered.choice.type === 'pick' &&
+        amountOf(offered) > 0 &&
+        amountOf(offered) < countRange(offered.choice.count).min &&
+        !tried.has(`${offered.key} ${amountOf(offered)}`));
     for (let round = 0; round < maxPicksPerStep; round++) {
       const { choices, states } = options({ workflow, step, character: draft }, host);
-      const unpicked = choices?.filter(({ key }) => !draft.choices[key]) ?? [];
+      const unpicked = choices?.filter(isOpen) ?? [];
       const feats = featKeys(draft);
       const open =
         unpicked.find(({ key }) => !feats.has(key)) ??
@@ -142,7 +183,9 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
       if (!open) {
         return draft;
       }
-      draft = select(draft, open.key, selectionFor(draft, open, states?.[open.key] ?? {}, issuesOf, plan));
+      const { state, inField } = fieldOf(draft, open, choices!, states ?? {});
+      tried.add(`${open.key} ${amountOf(open)}`);
+      draft = select(draft, open.key, selectionFor(draft, open, state, inField, issuesOf, plan));
     }
     return draft;
   }

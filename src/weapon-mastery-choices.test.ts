@@ -13,7 +13,7 @@ import { validateStep } from './workflow';
 
 const host = testHost();
 const { playToLevel20 } = createAutoPlayer(packEntries, host);
-const creationSteps = ['class', 'background', 'species', 'abilities', 'skills', 'equipment', 'spells'];
+const creationSteps = ['class', 'background', 'species', 'abilities', 'equipment', 'spells'];
 const withMastery = ['barbarian', 'fighter', 'paladin', 'ranger', 'rogue'];
 
 const characters = ofType(packEntries, 'subclass').map((subclass) => ({

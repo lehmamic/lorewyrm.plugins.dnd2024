@@ -1,6 +1,6 @@
 import type { Entry } from '@lorewyrm/plugin-api';
 
-type TableFacts = { castingTime?: string; cr?: number; fly?: true };
+type TableFacts = { castingTime?: string; cr?: number; fly?: true; prerequisites?: Entry['prerequisites']; hasNote?: true };
 
 const swappableFeatures = ['metamagic', 'eldritch-invocation'];
 
@@ -13,8 +13,13 @@ const isCandidate: Record<string, (entry: Entry) => boolean> = {
   weapon: () => true,
 };
 
-function factsOf({ type, data }: Entry): TableFacts | undefined {
-  const found = data as { castingTime?: string; cr?: number; speed?: { fly?: number } } | undefined;
+function factsOf({ type, data, prerequisites }: Entry): TableFacts | undefined {
+  const found = data as
+    | { castingTime?: string; cr?: number; speed?: { fly?: number }; prerequisiteNote?: object }
+    | undefined;
+  if (prerequisites || found?.prerequisiteNote) {
+    return { prerequisites, ...(found?.prerequisiteNote ? { hasNote: true } : {}) };
+  }
   if (type === 'spell') {
     return found?.castingTime === 'Action' ? undefined : { castingTime: found?.castingTime };
   }

@@ -33,18 +33,19 @@ goto class
 select "Fighter"
 choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
 choose "Fighting Style" "Defense"
+choose "Skills" "Perception" "Survival"
 goto background
 select "Soldier"
-assign "Ability Scores" str=2 dex=1
+choose "Gaming Set" "Dice"
 goto species
 select "Orc"
+choose "Languages" "Dwarvish" "Giant"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
-goto skills
-choose "Skills" "Perception" "Survival"
-choose "Gaming Set" "Dice"
-choose "Languages" "Dwarvish" "Giant"
+assign "Ability Scores" str=2 dex=1
+goto details
+choose "Alignment" "Lawful Good"
 goto equipment
 choose "class:fighter#equipment" "155 GP"
 choose "background:soldier#equipment" "50 GP"

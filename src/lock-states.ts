@@ -13,7 +13,7 @@ export function withLocks(
   const states = { ...options.states };
   const made = new Map<NonNullable<OfferedChoice['locks']>[number], OptionLimit>();
   let isLocking = false;
-  for (const { key, locks } of offers) {
+  for (const { key, locks, lost } of offers) {
     if (!locks?.length) {
       continue;
     }
@@ -35,6 +35,13 @@ export function withLocks(
         ? { ...limit, options: lock.ids.filter((id) => !stored.includes(id)) }
         : limit;
     });
+    // Why: the locks of rules spare kept picks, but a pick that the player took the ground from has to go.
+    const refused = lost ? locks.map(({ ids, reason }) => ({ ids: ids.filter((id) => lost.has(id)), reason })) : [];
+    for (const { ids, reason } of refused) {
+      if (ids.length > 0) {
+        limits.push({ options: ids, max: 0, sparesKept: false, reason: host.localize(reason) });
+      }
+    }
     isLocking = true;
     states[key] = { ...states[key], limits: (states[key]?.limits ?? []).concat(limits) };
   }

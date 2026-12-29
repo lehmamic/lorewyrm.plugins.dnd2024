@@ -1,11 +1,12 @@
-import type { CharacterDraft, HostApiV1 } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, countRange, type HostApiV1 } from '@lorewyrm/plugin-api';
 
 import { createWorkflow } from './ability-methods';
 import { type ActiveCharacter, activeCharacter, atLevel } from './character';
 import type { ChoiceStep } from './choice-steps';
-import { type Kept, type OfferedChoice, offeredChoices } from './choices';
+import { type Kept, type LocatedChoice, type OfferedChoice, offeredChoices, selectedIds } from './choices';
 import { levelUpWorkflow } from './hit-points';
 import type { LevelUpStep } from './level-up';
+import { isRepeatable } from './repeated-entries';
 import { earlierOffers } from './swaps';
 
 export const changeWorkflow = 'change-choices';
@@ -46,17 +47,31 @@ export function levelBefore(active: ActiveCharacter): ActiveCharacter {
 
 const isOfSpells = (offer: Pick<OfferedChoice, 'step'>) => offer.step === 'spells';
 
-function newOffers(active: ActiveCharacter, step: LevelUpStep, isNew: (key: string) => boolean): OfferedChoice[] {
+function newOffers(
+  active: ActiveCharacter,
+  step: LevelUpStep,
+  isNew: (offer: LocatedChoice) => boolean,
+): OfferedChoice[] {
   return offeredChoices(active, {
     isInStep: (offer) => isOfSpells(offer) === (step === 'spells'),
     isShownTogether: () => true,
-    isOpen: ({ key }) => isNew(key),
+    isOpen: isNew,
+    sharesLists: true,
   });
 }
 
 function newWithoutKept(active: ActiveCharacter, step: LevelUpStep): OfferedChoice[] {
   const known = new Set(levelBefore(active).entries.flatMap(({ choices }) => choices.map(({ key }) => key)));
-  return newOffers(active, step, (key) => !known.has(key) || !active.character.choices[key]);
+  // Why: a repeatable entry that is taken again asks for more picks in the choice that has the earlier ones.
+  const isShort = ({ found, key, choice }: LocatedChoice) =>
+    choice.type === 'pick' &&
+    isRepeatable(found.entry) &&
+    selectedIds(active.character.choices[key]).length < countRange(choice.count).min;
+  return newOffers(
+    active,
+    step,
+    (offer) => !known.has(offer.key) || !active.character.choices[offer.key] || isShort(offer),
+  );
 }
 
 export function levelUpOffers(active: ActiveCharacter, step: LevelUpStep, kept: Kept | undefined): OfferedChoice[] {
@@ -72,7 +87,7 @@ export function levelUpOffers(active: ActiveCharacter, step: LevelUpStep, kept: 
   return remembered(ofCharacter, step, () => {
     const isInStep = (offer: Pick<OfferedChoice, 'step'>) => isOfSpells(offer) === (step === 'spells');
     // Why: kept names what the character had before, so the level before is not calculated, which the engine pays for.
-    return newOffers(active, step, (key) => !kept[key]).concat(earlierOffers(active, kept, isInStep));
+    return newOffers(active, step, ({ key }) => !kept[key]).concat(earlierOffers(active, kept, isInStep));
   });
 }
 
@@ -83,7 +98,7 @@ export function stepOffers(active: ActiveCharacter, scope: OfferScope): OfferedC
       ? newWithoutKept(active, scope.step)
       : offeredChoices(active, {
           isInStep: ({ step }) => step === scope.step,
-          sharesLists: scope.workflow === createWorkflow,
+          sharesLists: true,
         }),
   );
 }

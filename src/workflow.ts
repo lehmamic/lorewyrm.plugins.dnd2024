@@ -7,14 +7,15 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { abilityChoices, abilityIssues, createWorkflow } from './ability-methods';
+import { alignmentChoice, alignmentIssues, alignmentKey } from './alignments';
 import type { ActiveCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, isChoiceStep } from './choice-steps';
-import { choiceIssues, isHidden, type OfferedChoice } from './choices';
-import { withFeatChoices } from './feat-choices';
+import { choiceIssues, isHidden, type Kept, type OfferedChoice } from './choices';
+import { withFeatChoices, withHeldPicks, withProficiencies } from './feat-choices';
 import { levelUpWorkflow } from './hit-points';
 import { withoutLeftovers } from './kept-choices';
-import { teachesSpells, withKnownSpells } from './known-spells';
+import { teachesSpells, withCastingAbility, withKnownSpells } from './known-spells';
 import {
   creationLanguages,
   type LanguageOffer,
@@ -35,7 +36,8 @@ import { withLocks } from './lock-states';
 import { shopOf } from './shop';
 import { choiceStates } from './species-options';
 import { changeWorkflow, levelUpOffers, type OfferScope, stepCharacter, stepOffers } from './step-character';
-import { swapIssues } from './swaps';
+import { abilityStates, withInitialSuggestions } from './suggestions';
+import { swapIssues, withLostPicks } from './swaps';
 import { withMasteryTexts } from './weapon-masteries';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
@@ -51,6 +53,8 @@ const messages = {
     'count-mismatch': (label: string) => `${label}: the number of picks does not fit.`,
     'pattern-mismatch': (label: string) => `${label}: assign every bonus of one pattern.`,
     'not-allowed': (label: string) => `${label}: one of the picks is not available or you already have it.`,
+    'twice-in-choice': (label: string) =>
+      `${label}: you can take the same option only once in the same choice. Take another one here, and this one again at a later level.`,
     'too-many-changes': (label: string) => `${label}: you replace more picks than this level allows.`,
     'prerequisite-unmet': (label: string) => `${label}: you do not meet the prerequisites of one of the picks.`,
     'points-mismatch': (label: string) => `${label}: spend exactly 27 points on scores from 8 to 15.`,
@@ -68,6 +72,8 @@ const messages = {
     'count-mismatch': (label: string) => `${label}: Die Anzahl der Auswahlen passt nicht.`,
     'pattern-mismatch': (label: string) => `${label}: Verteile alle Boni eines Musters.`,
     'not-allowed': (label: string) => `${label}: Eine der Auswahlen ist nicht verfügbar oder du hast sie schon.`,
+    'twice-in-choice': (label: string) =>
+      `${label}: Du kannst dieselbe Option nur einmal in derselben Wahl nehmen. Nimm hier eine andere und diese auf einer späteren Stufe noch einmal.`,
     'too-many-changes': (label: string) => `${label}: Du ersetzt mehr Auswahlen, als diese Stufe erlaubt.`,
     'prerequisite-unmet': (label: string) => `${label}: Du erfüllst die Voraussetzungen einer der Auswahlen nicht.`,
     'points-mismatch': (label: string) => `${label}: Gib genau 27 Punkte für Werte von 8 bis 15 aus.`,
@@ -79,6 +85,9 @@ const messages = {
 
 type RequiredType = 'class' | 'background' | 'species';
 
+const alignmentStep = 'details';
+const offeredAlignment: StepChoice = { key: alignmentKey, choice: alignmentChoice };
+
 const requiredTypes: readonly string[] = ['class', 'background', 'species'] satisfies RequiredType[];
 
 function messagesFor(locale: string) {
@@ -89,8 +98,13 @@ function scopeOf(workflow: string, step: ChoiceStep): OfferScope {
   return { workflow: workflow === changeWorkflow ? changeWorkflow : createWorkflow, step };
 }
 
-function offersOf(scope: OfferScope, active: ActiveCharacter, language: LanguageOffer | undefined): OfferedChoice[] {
-  return [...stepOffers(active, scope), ...offeredLanguages(language)];
+function offersOf(
+  scope: OfferScope,
+  active: ActiveCharacter,
+  languages: LanguageOffer[],
+  kept: Kept | undefined,
+): OfferedChoice[] {
+  return [...withLostPicks(active, stepOffers(active, scope), kept), ...offeredLanguages(languages)];
 }
 
 function languagesOf(
@@ -98,8 +112,8 @@ function languagesOf(
   active: ActiveCharacter,
   rules: LanguageRules,
   host: HostApiV1,
-): LanguageOffer | undefined {
-  return step === 'skills' ? creationLanguages(active, rules, host) : undefined;
+): LanguageOffer[] {
+  return step === 'species' ? creationLanguages(active, rules, host) : [];
 }
 
 export function options(request: StepRequest, host: HostApiV1): StepOptions {
@@ -107,26 +121,36 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   if (workflow === levelUpWorkflow) {
     return levelUpOptions(request, stepCharacter(character, host), host);
   }
-  if (step === 'abilities') {
-    return { choices: abilityChoices(character) };
+  if (step === alignmentStep) {
+    return { choices: [offeredAlignment] };
   }
   if (!isChoiceStep(step)) {
     return {};
   }
   const active = stepCharacter(character, host);
   const scope = scopeOf(workflow, step);
-  const offers = stepOffers(active, scope).filter((offer) => !isHidden(offer, active, request.kept?.choices));
+  const kept = request.kept?.choices;
+  const offers = withLostPicks(active, stepOffers(active, scope), kept).filter((offer) => !isHidden(offer, active, kept));
+  if (step === 'abilities') {
+    const methods = abilityChoices(character);
+    return {
+      choices: methods.concat(offers.map(({ key, choice }) => ({ key, choice }))),
+      ...abilityStates(active, methods, offers),
+    };
+  }
   const shown = { choices: offers.map(({ key, choice }) => ({ key, choice })), ...choiceStates(active, offers, host) };
   const listed = step === 'spells' || offers.some(teachesSpells) ? withKnownSpells(shown, active, offers, host) : shown;
   const withFeats = withFeatChoices(
-    withLanguages(listed, languagesOf(step, active, request, host)),
+    withProficiencies(withLanguages(listed, languagesOf(step, active, request, host)), active, offers, host),
     active,
     offers,
     host,
   );
-  const marked = scope.workflow === createWorkflow ? withListPicks(withFeats, active, offers, host) : withFeats;
-  const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, request.kept?.choices);
-  return step === 'equipment' ? { ...locked, entries: [], shop: shopOf(active.entries) } : locked;
+  const held = withHeldPicks(withFeats, active, offers, host);
+  const marked = withListPicks(held, active, offers, host, { kept, isJoined: !requiredTypes.includes(step) });
+  const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, kept);
+  const offered = withInitialSuggestions(withCastingAbility(locked, active, offers, host), active, offers);
+  return step === 'equipment' ? { ...offered, entries: [], shop: shopOf(active.entries) } : offered;
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {
@@ -175,17 +199,20 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
   if (workflow === levelUpWorkflow) {
     return levelUpIssues(request, stepCharacter(character, host), host);
   }
-  if (step === 'abilities') {
-    return toStepIssues(abilityIssues(character), abilityChoices(character), host);
+  if (step === alignmentStep) {
+    return toStepIssues(alignmentIssues(character, request.kept?.choices), [offeredAlignment], host);
   }
   if (!isChoiceStep(step)) {
     return [];
   }
   const active = stepCharacter(character, host);
-  const offers = offersOf(scopeOf(workflow, step), active, languagesOf(step, active, request, host));
+  const kept = request.kept?.choices;
+  const offers = offersOf(scopeOf(workflow, step), active, languagesOf(step, active, request, host), kept);
+  const ofMethod = step === 'abilities' ? toStepIssues(abilityIssues(character), abilityChoices(character), host) : [];
   return [
+    ...ofMethod,
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
     ...(step === 'equipment' ? unavailableItems(active, host) : []),
-    ...toStepIssues(choiceIssues(active, offers, { kept: request.kept?.choices, isStep: true }), offers, host),
+    ...toStepIssues(choiceIssues(active, offers, { kept, isStep: true }), offers, host),
   ];
 }

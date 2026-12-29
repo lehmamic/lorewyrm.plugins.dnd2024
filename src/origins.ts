@@ -1,6 +1,7 @@
 import type { Entry, EntryOrigin, HostApiV1 } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, type ActiveEntry, entriesById } from './character';
+import { isGrant } from './repeated-entries';
 
 const en = {
   kinds: { species: 'Species', class: 'Class', subclass: 'Subclass', feat: 'Feat', background: 'Background' },
@@ -30,25 +31,21 @@ export function ownerOf({ from }: Pick<EntryOrigin, 'from'>): string {
 }
 
 // An origin such as `owned` or `create#languages` names no entry, and the server refuses to look it up.
-export function ownerEntryOf(source: EntryOrigin, { find }: Pick<ActiveCharacter, 'find'>): Entry | null {
+export function ownerEntryOf(source: EntryOrigin, active: ActiveCharacter): Entry | null {
   const id = ownerOf(source);
-  return id.includes(':') ? find(id) : null;
-}
-
-export function isGrant({ from }: EntryOrigin): boolean {
-  return !from.includes('#');
+  return id.includes(':') ? active.find(id) : null;
 }
 
 export function ownerWhere(
-  source: EntryOrigin,
-  { entries }: ActiveCharacter,
+  source: Pick<EntryOrigin, 'from'>,
+  active: ActiveCharacter,
   isWanted: (found: ActiveEntry) => boolean,
 ): ActiveEntry | undefined {
   const seen = new Set<string>();
   let id = ownerOf(source);
   while (!seen.has(id)) {
     seen.add(id);
-    const found = entriesById(entries).get(id);
+    const found = entriesById(active.entries).get(id);
     if (!found) {
       return undefined;
     }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, Entry, HostApiV1 } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, countRange, type Entry, type HostApiV1, type OpenChoice } from '@lorewyrm/plugin-api';
 
 import { activeCharacter } from './character';
 import { choiceSteps } from './choice-steps';
@@ -37,10 +37,10 @@ describe('the offers of a step', () => {
     }
   });
 
-  it('are at the feat of the background for its spells', () => {
+  it('are in the step of the spells for a feat of the background', () => {
     const sages = highest.filter(({ entries }) => entries.some(({ id }) => id === 'dnd-2024:background:sage'));
     const active = activeCharacter(sages[0]!, testHost());
-    const keys = offeredChoices(active, { isInStep: ({ step }) => step === 'background' }).map(({ key }) => key);
+    const keys = offeredChoices(active, { isInStep: ({ step }) => step === 'spells' }).map(({ key }) => key);
 
     expect(keys).toContain('dnd-2024:feat:magic-initiate-wizard#cantrips');
   });
@@ -54,13 +54,19 @@ describe('the offers of a step', () => {
       for (const choices of [draft.choices, Object.fromEntries(picks.filter((_, index) => index % 3 > 0))]) {
         const active = activeCharacter({ ...draft, level, choices }, host);
         const known = levelBefore(active).entries.flatMap((found) => found.choices.map(({ key }) => key));
+        const isShort = ({ key, choice }: OpenChoice) =>
+          choice.type === 'pick' &&
+          key === 'dnd-2024:feat:skilled#skills-or-tools' &&
+          (active.character.choices[key]?.entries?.length ?? 0) < countRange(choice.count).min;
+        const isNew = (offer: OpenChoice) =>
+          !known.includes(offer.key) || !active.character.choices[offer.key] || isShort(offer);
         const all = offeredChoices(active, {
           isShownTogether: (pick, offer) => isOfSpells(pick) === isOfSpells(offer),
+          isOpen: isNew,
+          sharesLists: true,
         });
         for (const step of steps) {
-          const expected = all
-            .filter((offer) => isOfSpells(offer) === (step === LevelUpStep.Spells))
-            .filter(({ key }) => !known.includes(key) || !active.character.choices[key]);
+          const expected = all.filter((offer) => isOfSpells(offer) === (step === LevelUpStep.Spells));
 
           expect(stepOffers(active, { workflow: 'level-up', step }).map(comparable)).toEqual(expected.map(comparable));
         }

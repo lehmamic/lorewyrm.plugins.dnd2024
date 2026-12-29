@@ -141,6 +141,55 @@ function magicItemRequests(name: string, finished: CharacterDraft): EngineReques
   return [...stepRequests(carrier, workflows.change, character, character), ...sheetRequests(carrier, character)];
 }
 
+const repeatedInvocations: Record<string, string> = {
+  'class:warlock#eldritch-invocations-5': 'feature:warlock-agonizing-blast',
+  'class:warlock#eldritch-invocations-7': 'feature:warlock-agonizing-blast',
+  'class:warlock#eldritch-invocations-9': 'feature:warlock-repelling-blast',
+  'class:warlock#eldritch-invocations-12': 'feature:warlock-repelling-blast',
+  'class:warlock#eldritch-invocations-15': 'feature:warlock-lessons-of-the-first-ones',
+  'class:warlock#eldritch-invocations-18': 'feature:warlock-lessons-of-the-first-ones',
+};
+
+const idsOf = (locals: string[]) => locals.map((local) => `dnd-2024:${local}`);
+
+const picksOfRepeated: Record<string, string[]> = {
+  'feature:warlock-agonizing-blast#cantrip': ['spell:eldritch-blast', 'spell:chill-touch'],
+  'feature:warlock-lessons-of-the-first-ones#feat': ['feat:magic-initiate-cleric', 'feat:skilled'],
+};
+
+const cantripKey = 'dnd-2024:class:warlock#cantrips-1';
+const legacyKey = 'dnd-2024:species:tiefling#legacy';
+
+// Why: a choice can name only some of its picks here, because the open ones cost as much as the others.
+function repeatedRequests(name: string, finished: CharacterDraft): EngineRequest[] {
+  if (finished.entries[0]?.id !== 'dnd-2024:class:warlock') {
+    return [];
+  }
+  const choices: CharacterDraft['choices'] = { ...finished.choices, [cantripKey]: { entries: idsOf(['spell:eldritch-blast', 'spell:chill-touch']) } };
+  for (const [key, entry] of Object.entries(repeatedInvocations)) {
+    choices[`dnd-2024:${key}`] = { entries: idsOf([entry]) };
+  }
+  for (const [key, entries] of Object.entries(picksOfRepeated)) {
+    choices[`dnd-2024:${key}`] = { entries: idsOf(entries) };
+  }
+  const title = `${name}, repeated invocations, magic items and purchases`;
+  const isTiefling = finished.entries.some(({ id }) => id === 'dnd-2024:species:tiefling');
+  const carrying = (changed: CharacterDraft['choices']) =>
+    withPurchases(withMagicItems({ ...finished, choices: { ...choices, ...changed } }));
+  const ofLegacy = carrying({
+    [cantripKey]: { entries: idsOf(['spell:eldritch-blast', 'spell:mage-hand']) },
+    [legacyKey]: { options: ['chthonic'] },
+  });
+  const character = carrying({});
+  const replaced = carrying({ [cantripKey]: { entries: idsOf(['spell:eldritch-blast', 'spell:mage-hand']) } });
+  const otherLegacy = { ...ofLegacy, choices: { ...ofLegacy.choices, [legacyKey]: { options: ['infernal'] } } };
+  return [
+    ...stepRequests(title, workflows.change, character, character),
+    ...stepRequests(`${title}, replaced cantrip`, workflows.change, replaced, character),
+    ...(isTiefling ? stepRequests(`${title}, replaced legacy`, workflows.change, otherLegacy, ofLegacy) : []),
+  ];
+}
+
 function laterRequests(name: string, { draft, finished }: PlayedLevel, before: CharacterDraft | undefined) {
   return [
     ...(before ? stepRequests(name, workflows.levelUp, draft, before) : []),
@@ -180,6 +229,7 @@ function* requestsOf(plan: AutoPlay): Generator<EngineRequest> {
     if (level.finished.level === 20) {
       yield* finishedRequests(name, playToLevel20(plan).draft);
       yield* magicItemRequests(name, level.finished);
+      yield* repeatedRequests(name, level.finished);
     }
     before = level.finished;
   }

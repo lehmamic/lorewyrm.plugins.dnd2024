@@ -102,7 +102,6 @@ The plugin also knows some things by name:
 | `data.ability` of a skill | The group of the skill in a feat choice |
 | The tags `melee` and `ranged` of a weapon | The range that an armor rule of the kind `weapon-style` asks for |
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
-| Feature picks with the tag `eldritch-invocation` | The SRD invocations that need a cantrip the character does not have are not offered |
 
 ### Bonuses, ranges, and reach
 
@@ -157,7 +156,7 @@ Some stat blocks leave a decision to the game master, such as a skill or a langu
 |---|---|---|---|
 | `languages` | `count` | The languages of the SRD that `data.languages` does not name | The names replace "plus one other language" to "plus five other languages" in the text, in German "und eine weitere Sprache" to "und fünf weitere Sprachen". What is not picked yet stays open in the text |
 | `skill` | `label`, `advantage`, `replaces` | The skills that `data.skills` does not have | The skill gets the ability modifier plus the Proficiency Bonus of the challenge rating. Perception also raises Passive Perception by the Proficiency Bonus, and by 5 more with `advantage: true` |
-| `text` | `label`, `options`, `replaces` | `options`, each with `id` and `label` | Only the text changes |
+| `text` | `label`, `options`, `replaces` | `options`, each with `id`, `label`, and an optional `description` that says in one or two short sentences what the option changes | Only the text changes |
 
 ```json
 {
@@ -165,8 +164,8 @@ Some stat blocks leave a decision to the game master, such as a skill or a langu
   "kind": "text",
   "label": { "en": "Lamp Color", "de": "Lampenfarbe" },
   "options": [
-    { "id": "blue", "label": { "en": "Blue", "de": "Blau" } },
-    { "id": "green", "label": { "en": "Green", "de": "Grün" } }
+    { "id": "blue", "label": { "en": "Blue", "de": "Blau" }, "description": { "en": "The lamp glows blue.", "de": "Die Lampe leuchtet blau." } },
+    { "id": "green", "label": { "en": "Green", "de": "Grün" }, "description": { "en": "The lamp glows green.", "de": "Die Lampe leuchtet grün." } }
   ],
   "replaces": [
     { "text": { "en": "a color of the GM’s choice", "de": "einer Farbe nach Wahl des SL" }, "with": { "en": "{option}", "de": "{option}" } }
@@ -200,7 +199,7 @@ The plugin says on each option of a species what it does, in the language of the
 
 A fixed option (in `options`) without a `description`, a paragraph, or a grant that the plugin knows has no text, and `check-options` reports it. Such an option needs a `description`.
 
-When a species choice offers entries (`from`), the text on each entry is the subtitle from `describeOptions`. Only these entry types can have one: `class`, `subclass`, `background`, `species`, `spell`, `skill`, `tool`, `feat`, `language`, `weapon`, and `armor`. The `description` of an entry of another type does not count, and `check-options` reports the entry.
+When a species choice offers entries (`from`), the text on each entry is the subtitle from `describeOptions`. A skill whose `summary` begins with its ability shows the summary alone, so that its card does not name the ability twice. Only these entry types can have one: `class`, `subclass`, `background`, `species`, `spell`, `skill`, `tool`, `feat`, `language`, `weapon`, and `armor`. The `description` of an entry of another type does not count, and `check-options` reports the entry.
 
 The plugin derives texts only for choices on the species entry itself, in `choices` or `progression`. Fixed options in the choices of a feature that the species grants get no text, and `check-options` does not report them.
 
@@ -239,7 +238,7 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 
 The tab "Features & Traits" shows the features and feats in groups: the class with its subclass, the species, and the feats. An entry belongs to the nearest entry of the type `class`, `species`, or `feat` that leads to it, and a feat is always with the feats. An entry that none of them leads to, such as an addition of the game master, has no group. Within a group, the entries are ordered by the level that gives them. A feature without a `description` is not listed, and neither is one with `data.prerequisiteOnly: true`. The SRD has three of those: Spellcasting, Pact Magic, and Fighting Style. Prerequisites ask for them, and each class has its own feature with the text for the player.
 
-A choice stands under the entry that its field `feature` names. It is a field of the choice in the plugin API, not of `data`. Without it, the choice stands under its own entry, and a choice of a repeated feat under that feat each time.
+A choice stands under the entry that its field `feature` names. It is a field of the choice in the plugin API, not of `data`. Without it, the choice stands under its own entry, and a choice of a repeatable entry under that entry.
 
 ### The tab Spells
 
@@ -272,7 +271,7 @@ An entry can also allow a change of a list that another entry offers, such as a 
 
 ### Picks that change at a level-up
 
-A level-up offers a choice from before again when its rule has `"change": "level"`, or `"new-picks"` at a level that brings a new choice of the same list or entry. It stands under its own key, with the current picks, and its label says that it is an earlier pick. The number of new picks is counted over the choices of a list, else of a feature or feat. The spell choices of a class or subclass without a list count together when they have the same `grantAs`, so a level allows one swap of the prepared spells and one of the cantrips. Any other choice of a class or subclass counts alone. `options` locks the other options with limits, and `validateStep` reports `too-many-changes`. A list replaces its picks from where its newest choice picks, such as the Magical Secrets of a Bard. A choice that needs a role is also offered again when the pick that gave the role is replaced.
+A level-up offers a choice from before again when its rule has `"change": "level"`, or `"new-picks"` at a level that brings a new choice of the same list or entry. It stands under its own key, with the current picks, and its label says that it is an earlier pick. The number of new picks is counted over the choices of a list, else of a feature or feat. The spell choices of a class or subclass without a list count together when they have the same `grantAs`, so a level allows one swap of the prepared spells and one of the cantrips. Any other choice of a class or subclass counts alone. `options` locks the other options with limits, and `validateStep` reports `too-many-changes`. A list replaces its picks from where its newest choice picks, such as the Magical Secrets of a Bard. A choice that needs a role is also offered again when the pick that gave the role is replaced, and a choice of a repeatable entry when the entry is taken once more or less.
 
 This needs `kept` in the request. The picks in it are never refused for a rule, so a finished character stays valid. A selection in `kept` whose entry the character did not have before the level does not count: the choice is offered as a new one.
 
@@ -288,15 +287,32 @@ This needs `kept` in the request. The picks in it are never refused for a rule, 
 | `maxSpellLevel` | its level is higher than the character can cast |
 | `byLevel` | a creature has a higher Challenge Rating or a Fly Speed than the level allows |
 
-A locked option is shown with the reason. `migrate` notes the picks of a stored character that a rule refuses in `data.keptPicks`, and they stay valid. When the request has `kept`, only the picks in `kept` do, so a pick that the player replaced does not come back. The build fails on a rule that `schema/data.schema.json` does not name.
+An entry that lists `prerequisites` is locked in the same way while the character does not meet them, with a reason such as "From level 9, needs Pact of the Tome.". `describeOptions` states the requirement of every feat and feature, so an entry of a content pack shows it too. A lock of a prerequisite alone never blocks a choice. The class comes before the ability scores, so a prerequisite of a score locks nothing until the scores and the bonus of the background are assigned. `validateStep` reports such a pick at any time.
+
+`data.prerequisiteNote` holds a prerequisite that `prerequisites` cannot express, such as a cantrip that deals damage, as a phrase in the words of the book. The entry is locked while a required choice of its own has nothing that the character can pick, and the reason holds the level, the note, and the step to choose in first. `validateStep` refuses a new pick of it with `prerequisite-unmet`. The step Class comes before the step Spells, so a new Warlock picks the cantrip and then goes back to the invocation. The steps can be done in any order.
+
+### Repeatable entries
+
+An entry with `data.repeatable: true` is offered again, marked with where the character has it from. It counts once for each pick, and once for everything that grants it. Its values count each time.
+
+A choice of the type `pick` is asked once for all times. It stays under `<entry>#<choice>`, and its count is multiplied by the times, so Skilled taken twice asks for six skills or tools. All of them are different, also fixed options. The text of the choice names every origin. The API finds what is picked only under such a key of the entry itself, so the app could neither ask the choices of a picked feat nor name its origin under any other key. When a level takes the entry once more, the level-up offers the choice again with the earlier picks.
+
+- Write an ability increase as a choice of the type `assign`. An increase written as fixed options could not raise the same ability twice.
+- An entry with the choice `spellcasting-ability` is not repeatable, whatever its data says. The spells of all times are in one choice, so they could not have different abilities. It is marked as owned with its origin. Magic Initiate is one entry for each spell list, and each counts once.
+
+Any other choice, such as the scores of Ability Score Improvement, is asked for each time. One time has it under the key of the entry: the grant if there is one, else the earliest pick without a selection of its own. Every other pick has it under `<owner>#<pick>-<choice>`. When that pick is a choice of more than one entry or belongs to a repeatable entry, the id of the entry stands between them, with `-` for `:`, because two entries can have a choice with the same id. These keys are stored with the character and must not change.
+
+The same entry cannot be picked twice in one choice, such as in the two invocations of level 2. The API names a pick only by the key of its choice, so both picks would be the same one, and `validateStep` refuses them with that reason. The entry can be picked again in another choice, such as at a later level. While fewer options are left than one more time needs, the entry is locked with a reason: every option is used, or there is none that fits yet.
+
+A locked option is shown with the reason. `migrate` notes the picks of a stored character that a rule refuses in `data.keptPicks`, and they stay valid. When the request has `kept`, only the picks in `kept` do, so a pick that the player replaced does not come back. A kept pick is refused when the player took away what it needed, such as the cantrip of an invocation or the skill of an Expertise. The build fails on a rule that `schema/data.schema.json` does not name.
 
 The host can only get an entry by its id, so the SRD ids that a rule can lock are in the generated `src/candidates.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/candidates -u`. An entry of a content pack is in no table: `validateStep` refuses one that does not fit, but `options` shows it as locked only once it is picked. An entry of a content pack that replaces an SRD entry keeps the facts of the SRD in `options` until it is picked, because the plugin cannot know which entries a pack replaces without reading each one. Once it is picked, `options` and `validateStep` both use the entry of the pack.
 
 ### Lists
 
-Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal. So in `create`, the picks of the other choices of the list in the same step stay in the offer and are marked as owned where the choice could offer them, and `validateStep` refuses a pick that another choice of the list has. `level-up` and `change-choices` show the choices one by one and leave these picks out. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
+Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal, and only in a step that does not pick an entry: Ability Scores, Spells, and the steps of a level-up. So the choices of a list that are offered together in a step offer the same, and `validateStep` refuses a pick that another choice of the list has. Where the app joins them, a pick of the field is not marked as owned, because the app drops such a mark. In the steps Class, Background, and Species the app shows each choice on its own, so the picks of the others are marked there. An earlier pick that a level-up offers again stands alone and is left out of the new choices. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
 
-Before version 1.12.0, two choices of a list could hold the same pick. The migration notes such ids in `data.doublePicks` of the character. They stay allowed, and every other double pick is refused, except of a repeatable feat.
+Before version 1.12.0, two choices of a list could hold the same pick. The migration notes such ids in `data.doublePicks` of the character. They stay allowed, and every other double pick is refused, except of a repeatable entry.
 
 A choice that changes after a rest can start to give a spell that another choice already holds, such as a land that brings a prepared spell. The held pick then stays valid, but the spell is not offered to a choice that does not have it. Two choices that both change after a rest cannot pick the same spell, with the exception below.
 
@@ -316,11 +332,38 @@ A content pack that replaces an SRD entry loses nothing without the following. T
 
 - `feature` and `list` on its choices. The spell choices of a class or subclass need `list` to get a pencil. Name the lists of the SRD, such as `wizard-prepared-spells`, so that the SRD features count for them.
 - `change` and `changeCount` in `data.choiceRules`.
+- `data.standardArray` and `data.primaryAbilities` on a class. A class of a pack replaces the whole SRD class, and the plugin does not fall back to the SRD table. Without `data.standardArray`, neither the scores nor the raise of the background are suggested, and the primary abilities are still marked. Without `data.primaryAbilities`, nothing is marked.
 - `data.listChanges` on a feature that lets the character change more.
 - The entries of the species traits, and their grants with `as: "species-trait"`.
 - `feature` on its `data.actions`, and `data.recovers`, when it has its own.
 
 A species in the older form, which grants the cantrip of an option and says with `option` and `replace` in `data.choiceRules` that it can be replaced, still gets the text of the option, but no pencil. In the newer form, the option opens a nested choice whose rule has `change` and `initial`. A character that was created with the older form has no stored pick. It gets one only at a migration, so a pack that moves to the newer form needs a release of this plugin after it.
+
+### The steps of the choices
+
+`create` and `change-choices` have the steps Class, Background, Species, Ability Scores, Equipment, Spells, and Details. A choice stands in the step of what brings it: the class and its features, the background, or the species. Four kinds stand elsewhere:
+
+- The raise of ability scores of a background is in Ability Scores.
+- Spells and the spellcasting ability are in Spells.
+- Equipment is in Equipment.
+- The languages of the character are in Species.
+
+A choice that depends on proficiencies, such as Expertise, offers what the character has at that moment and gives the reason for each locked option. The preview beside the steps lists saving throws, skills, and proficiencies.
+
+A choice that offers skills groups them by ability, a choice of only tools follows the [order of the list of tools](#order-of-entries), and a choice that gives proficiency or expertise lists what the character already has, with the origin. A choice of spells of a class, a subclass, or their features says in its description which ability casts them, by the same rule as [the tab Spells](#the-tab-spells). The spells of a feat and of a species have their own choice of the ability, or name it there.
+
+The alignment is a required choice of the step Details, stored as `create#alignment`. The nine options and their texts are in `src/alignments.ts`. A finished character without an alignment stays valid. The migration moves one of the nine ids from `data.details.alignment` into the choice and leaves a typed text where it is.
+
+### Suggestions
+
+`options` suggests picks, and the player takes them over with one button. A class suggests with these fields:
+
+| Field | Suggestion |
+|---|---|
+| `data.standardArray` | The six scores of the standard array, from the table "Standard Array by Class". With point buy the same scores, with rolled scores the rolled numbers in the same order of abilities. The raise of the background goes to the highest of them. All six abilities are needed, else there is no suggestion |
+| `data.primaryAbilities` | These abilities are marked as important |
+
+An owner of a choice with `initial` in its rule, such as the High Elf, suggests that pick for a new character.
 
 ### The background tab
 
@@ -606,7 +649,9 @@ An item with one possible base stays one entry and gets the data of the base. Fo
 
 ### Languages
 
-A character has one language choice, called Languages. Every character knows Common and chooses 2 languages. The free choices of its entries add to this number.
+Every character knows Common and chooses 2 languages. The free choices of its entries add to this number. The choice of everyone has the key `create#languages`, and each free choice keeps its own key and names its entry as `feature`, so it stands at that entry. They have no `list`: the app joins a list only in a step that does not pick an entry, and the languages are picked in the step Species.
+
+The rules count the picks of all of them together. So each choice carries the locks, the reasons, and the questions for the whole, with the picks of the others counted, and it does not offer what another one holds.
 
 A language entry says with a tag which table it is in:
 
@@ -620,7 +665,7 @@ An entry of any type can give languages in two ways:
 
 | Way | How to write it | Effect |
 |---|---|---|
-| Free choice | A `pick` with `types: ["language"]` and no `grantAs` | It raises the number by its `count` and allows that many rare languages. It is not shown as a choice of its own |
+| Free choice | A `pick` with `types: ["language"]` and no `grantAs` | It raises the number by its `count` and allows that many rare languages. It is a choice of its own in the step Species |
 | Fixed language | A grant of an entry of the type `language` | The character knows it. It uses no pick and allows no rare language |
 
 A free choice can name its languages with `ids`, `tags`, `anyTags`, or `exceptIds`. Then only these languages can fill its picks. With `ids`, its `count` goes down to the number of named languages that the player can still pick: a language without a tag, or one that the character already has from elsewhere, does not count. With `optional: true`, the player can skip its picks.
@@ -630,6 +675,8 @@ A `pick` with `grantAs`, with `options`, or with other types besides `language` 
 The rule option `rare-languages` is off by default. When the game master switches it on, each character can choose one rare language more if it fits the story. The number of languages stays the same. The app asks before such a pick. The exception exists once per character, over all levels.
 
 The game master can also give a language to a finished character, or take it away. This is an addition of the kind `language`. It uses no pick.
+
+Earlier versions stored all picks under `create#languages`. `migrate` hands the picks above 2 out to the choices that take them, rare ones first, and to the choices that need a pick before the ones that can stay open. A pick that no field can offer, such as Common, stays where it is.
 
 One limit remains for content packs. The plugin cannot list the entries of a pack, so it does not know a rare language of a pack before the character picks it, unless a free choice names it in `ids`. Such a language is not shown as locked and asks no question. After the pick it counts, and the server refuses too many rare languages.
 
@@ -650,6 +697,7 @@ A content pack also follows these conventions:
 Each spell choice lists the spells that the character already has and that it could offer, with their origin. So a cantrip never stands at the prepared spells, and a spell of another class list is not shown. They do not count towards a choice. A content pack needs nothing extra for this:
 
 - A spell is listed when an entry grants it or an earlier pick chose it, and only with a role, which is `as` of a grant or `grantAs` of a pick.
+- A choice also lists the spells picked at another choice of the same step, unless both share a `list`.
 - The origin is the nearest entry of the type `species`, `class`, `subclass`, `feat`, or `background` that leads to the spell. Without one it is the character sheet.
 - The `from` of the choice decides, also with `maxSpellLevel` and the rules in `data.choiceRules`. So the tags of a spell must fit its `data.level`: `cantrip` for 0, else `leveled` and `level-<n>`.
 - A spell that comes at a later level is not listed before that level.
@@ -661,7 +709,7 @@ Each spell choice lists the spells that the character already has and that it co
 
 ### Choices of feats
 
-A choice of a feat stands where the character gets the feat. It is in the step of the background, species, or class that brings the feat, and directly after the pick when the feat is picked in that step. At a level-up it is in the step Features. A choice of equipment stays in the step Equipment. A choice whose `from` names only `skill`, `tool`, or `language` in `types`, and whose `choiceRules` have `fromRole` or `requiresRole` of `proficiency`, stands in the step Skills, because its options come from the picks there. With only `ids` and no `types` it stays at the feat. At a level-up it is in Features like the others. A feat that the game master added, or that no background, species, or class brings, keeps the steps of other choices.
+A choice of a feat stands where the character gets the feat. It is in the step of the background, species, or class that brings the feat, and directly after the pick when the feat is picked in that step. At a level-up it is in the step Features. Its spells and its spellcasting ability stand in the step Spells, in both workflows, and its equipment in the step Equipment. A feat that the game master added, or that no background, species, or class brings, keeps the steps of other choices.
 
 The plugin explains each of these choices: the feat and where it comes from, what it gives, and how much to choose. What it gives is the first of these:
 
