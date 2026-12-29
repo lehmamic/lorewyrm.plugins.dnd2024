@@ -234,6 +234,41 @@ describe('every form of an SRD magic item with its own rarity or values', () => 
     expect(find(`${item}-chain-mail`)).not.toHaveProperty('grants');
   });
 
+  it.each([
+    { resistance: 'acid', dragons: ['black', 'copper'] },
+    { resistance: 'cold', dragons: ['silver', 'white'] },
+    { resistance: 'fire', dragons: ['brass', 'gold', 'red'] },
+    { resistance: 'lightning', dragons: ['blue', 'bronze'] },
+    { resistance: 'poison', dragons: ['green'] },
+  ])('gives resistance to $resistance with the scales of $dragons', ({ resistance, dragons }) => {
+    const found = variantsOfKind('dragon-scale-mail').filter(({ grants }) =>
+      grants!.some((grant) => grant.type === 'value' && grant.target === `resistance.${resistance}`),
+    );
+
+    expect(found.map((entry) => entry.id)).toEqual(dragons.map((dragon) => magic(`dragon-scale-mail-${dragon}`)));
+    expect(found.every(({ grants }) => grants!.length === 1)).toBe(true);
+  });
+
+  it.each(damageTypes.split(' '))('gives resistance to %s with its ring', (type) => {
+    expect(find(`ring-of-resistance-${type}`).grants).toEqual([
+      { type: 'value', target: `resistance.${type}`, amount: 1, mode: 'set' },
+    ]);
+  });
+
+  it.each([
+    { levels: ['cantrip', 'level-1', 'level-2'], save: 13, attack: 5 },
+    { levels: ['level-3', 'level-4'], save: 15, attack: 7 },
+    { levels: ['level-5', 'level-6'], save: 17, attack: 9 },
+    { levels: ['level-7', 'level-8'], save: 18, attack: 10 },
+    { levels: ['level-9'], save: 19, attack: 11 },
+  ])('names save DC $save and attack bonus +$attack for a scroll of $levels', ({ levels, save, attack }) => {
+    for (const level of levels) {
+      const { en, de } = find(`spell-scroll-${level}`).summary!;
+      expect(en).toContain(`Save DC ${save}, attack bonus +${attack}.`);
+      expect(de).toContain(`Rettungswurf-SG ${save}, Angriffsbonus +${attack}.`);
+    }
+  });
+
   it('has the healing dice of its potion', () => {
     const dice = ['standard', 'greater', 'superior', 'supreme'].map(
       (slug) => find(`potions-of-healing-${slug}`).rolls,

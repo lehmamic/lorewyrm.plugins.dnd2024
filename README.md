@@ -579,7 +579,7 @@ A magic item changes values only while it works: it is equipped and, with `attun
 | Armor Class only without armor or shield, or a formula for it | `data.armorRules`. Of all formulas that are allowed, the best counts |
 | Armor or a shield that everyone is trained with | `data.trained: true` |
 
-An effect that needs an activation, a charge, or a certain situation stays text, and so does one whose kind the game master chooses.
+An effect that needs an activation, a charge, or a certain situation stays text. When the game master chooses the kind of an item, such as the damage type of a Ring of Resistance, the effect is in the variant of each kind, and the collective entry has only the text.
 
 An item that is equipped but not attuned keeps what it has from `baseWeapon` or `baseArmor`, so it is still a weapon or armor. The plugin leaves out everything else.
 
