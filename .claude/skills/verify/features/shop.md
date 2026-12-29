@@ -12,7 +12,6 @@ A player spends the money of the starting packages on weapons, armor, tools and 
 - `shop-later` takes only the money for a purchase once the inventory was changed on the sheet.
 - `shop-worn` wears bought armor and a bought shield, and equips bought weapons.
 - `shop-groups` lists the offers in the groups and order of the tables of the SRD.
-
 - `shop-unsold` sells no entry of a content pack whose price is in `unsoldPrice`.
 
 ## How to get to it (user POV)

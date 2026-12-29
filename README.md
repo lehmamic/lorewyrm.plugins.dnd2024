@@ -510,8 +510,8 @@ An entry without the tags of a group stands at the end of the list. A weapon of 
 In the step `equipment` of `create` and `change-choices`, the player spends the money of the character on weapons, armor, tools, and gear. The hook `options` returns the shop, and `deriveStats` builds the purse with the same function, there also with the `currency` grants of items that only the inventory brings.
 
 - The budget is every `currency` grant of the character, such as the coins of the packages of class and background.
-- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. `cost` is what is sold. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without `cost` is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer mounts, ships, food, and services: they are monsters, vehicles, or have no entry. It sells saddles, feed, and the vehicles that an animal draws. `src/shop.ts` names the sample poisons of the gameplay toolbox, which are not sold, because the SRD leaves it to the game master where a character gets them. A poison of a content pack is sold when it has `cost`.
-- An entry of a content pack with a price that the shop must not sell has `data.unsoldPrice` in place of `cost`, with the same `amount` and `currency`. A weapon, armor, a tool and an item An entry with it cannot have `cost` or `bundles`.
+- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without `cost` is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer mounts, ships, food, and services: they are monsters, vehicles, or have no entry. It sells saddles, feed, and the vehicles that an animal draws. `src/shop.ts` names the sample poisons of the gameplay toolbox, which are not sold, because the SRD leaves it to the game master where a character gets them. A poison of a content pack is sold when it has `cost`.
+- An entry of a content pack with a price that the shop must not sell has `data.unsoldPrice` in place of `cost`, with the same `amount` and `currency`. The app shows it as the price of a weapon, armor, a tool, or an item. In the inventory it stands among the notes, because the column for the price reads only `cost`. An entry with `unsoldPrice` cannot have `cost` or `bundles`.
 - A weapon mastery choice offers every weapon that fits its type and tags, with `cost`, with `unsoldPrice`, or without a price. Where a character gets such a weapon is up to the game master.
 - A purchase is stored as an entry of the character with the role `purchased`, without its price. It joins the starting inventory, and gives no proficiency.
 - The starting inventory holds until the app stores the inventory, which it does on the first change on the sheet. The plugin never changes a stored one. A purchase or a return in `change-choices` then changes only the money, so items have to be added or removed on the sheet. The description of that step says so.
@@ -551,7 +551,7 @@ The kind comes from the tags:
 | `baseArmorClass`, `armorClassBonus`, `strength`, `stealthDisadvantage` | The notes of armor |
 | `range` | The notes of a weapon: normal and long range |
 | `display.damage` | The damage of a weapon as a flag of dice and type, such as `{ "1d8-slashing": true }`. The view has labels for every damage type of the SRD with `1` or with one to four dice of d4, d6, d8, d10 or d12. Other damage can be given as a text |
-| `display.properties`, `display.mastery` | The same as `properties` and `mastery` of a weapon, as flags such as `{ "light": true }`. The app cannot show a list. A property or mastery without a label in the view can be given as a text, which is shown as it is |
+| `display.properties`, `display.mastery` | The same as `properties` and `mastery` of a weapon, as flags such as `{ "light": true }`. The app cannot show a list. A property or mastery without a label in the view can be given as a text, which is shown as it is. The text of a property appears only in the rows of the inventory and the shop. The page of the weapon reads `properties`, see [Own properties and orders](#own-properties-and-orders) |
 | `display.versatileDice` | `versatileDice` as a flag, so that German shows `1W10`. The view has labels for one to four dice of d4, d6, d8, d10 or d12. Other dice can be given as a text |
 | `display.rarities` | Only for an item with several rarities or with `rarity-varies`: all of them as flags |
 | `attunement` | `true` if the item requires attunement |
@@ -574,12 +574,12 @@ The build derives `display` and the fields of the [relationships](#relationships
 A content pack names a weapon property or a bastion order of its own in `facets` of its manifest, and lists the slug in `data.properties` or `data.activities`:
 
 ```json
-{ "type": "weapon", "key": "properties", "label": { "en": "Properties" }, "values": { "tide-bound": { "en": "Tide-Bound" } } }
+{ "type": "weapon", "key": "properties", "label": { "en": "Properties", "de": "Eigenschaften" }, "values": { "tide-bound": { "en": "Tide-Bound", "de": "Gezeitengebunden" } } }
 ```
 
 The plugin labels the SRD properties. A magic weapon needs the same facet with the type `magic-item`. An order has no label from the plugin.
 
-The page of an entry shows these facets. A row of the inventory or the shop shows only the properties that the view labels, so an own property is missing there. A text in `display.properties` is shown in the row as it is, in one language.
+The page of an entry shows these names. A slug without a name is shown as it is. When the description of the entry begins with facts of its own, such as `**Properties:** Tide-Bound`, the page shows those in place of the properties and of all facts from `entryViews`. The relationships, and so the orders, stay. A row of the inventory or the shop shows only the properties that the view labels, so an own property is missing there. A text in `display.properties` is shown in the row as it is, in one language.
 
 ### Magic items
 

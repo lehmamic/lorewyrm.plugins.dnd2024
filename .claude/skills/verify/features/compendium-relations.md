@@ -10,7 +10,6 @@ A reader of the compendium sees on an entry what it belongs to, and on the other
 - `relations-other` leads from a weapon to its mastery and its ammunition, from a species to its traits, from a class to the magic items that only some classes attune to, and back. A feat names its category and prerequisite, a skill and a tool their ability.
 - `relations-variants` leads from "Weapon, +1, +2, or +3" and from a base item to the magic variants, and back.
 - `relations-dangers` leads from poisons, traps, contagions, curses and environmental effects to conditions and spells, and back.
-
 - `relations-packs` shows the facts of the weapons, siege equipment and bastion facilities of a content pack, with its own properties and orders.
 
 ## How to get to it (user POV)
