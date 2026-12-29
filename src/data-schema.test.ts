@@ -348,6 +348,32 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     armorRule({ kind: 'bonus', target: 'str', amount: 1, while: {} }),
     '/data/armorRules/0/target',
   ],
+  ['an unknown kind of condition rule', entry('rule', { conditionRules: [{ kind: 'aura' }] }), '/data/conditionRules/0/kind'],
+  [
+    'included conditions without any',
+    entry('rule', { conditionRules: [{ kind: 'includes', conditions: [] }] }),
+    '/data/conditionRules/0/conditions',
+  ],
+  [
+    'a penalty on D20 Tests without its amount',
+    entry('rule', { conditionRules: [{ kind: 'd20-tests' }] }),
+    '/data/conditionRules/0',
+  ],
+  [
+    'a slowing by nothing',
+    entry('rule', { conditionRules: [{ kind: 'speed', perLevel: 0 }] }),
+    '/data/conditionRules/0/perLevel',
+  ],
+  [
+    'a disadvantage on an ability',
+    entry('rule', { conditionRules: [{ kind: 'disadvantage', targets: ['str'] }] }),
+    '/data/conditionRules/0/targets/0',
+  ],
+  [
+    'an automatic failure without rolls',
+    entry('rule', { conditionRules: [{ kind: 'automatic-failure' }] }),
+    '/data/conditionRules/0',
+  ],
   ['an unknown kind of value rule', entry('feature', { valueRules: [{ kind: 'aura' }] }), '/data/valueRules/0/kind'],
   [
     'a value rule on an ability',

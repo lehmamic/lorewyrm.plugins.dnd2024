@@ -675,6 +675,90 @@
         }
       ]
     },
+    "AdvantageTarget": {
+      "enum": [
+        "initiative",
+        "save.str",
+        "save.dex",
+        "save.con",
+        "save.int",
+        "save.wis",
+        "save.cha",
+        "skill.acrobatics",
+        "skill.animalHandling",
+        "skill.arcana",
+        "skill.athletics",
+        "skill.deception",
+        "skill.history",
+        "skill.insight",
+        "skill.intimidation",
+        "skill.investigation",
+        "skill.medicine",
+        "skill.nature",
+        "skill.perception",
+        "skill.performance",
+        "skill.persuasion",
+        "skill.religion",
+        "skill.sleightOfHand",
+        "skill.stealth",
+        "skill.survival"
+      ]
+    },
+    "ConditionRule": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["includes", "d20-tests", "speed", "no-speed", "advantage", "disadvantage", "automatic-failure"] }
+      },
+      "required": ["kind"],
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "includes" } } },
+          "then": {
+            "properties": {
+              "conditions": {
+                "description": "Conditions that the character has together with this one, by id.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            },
+            "required": ["conditions"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "enum": ["d20-tests", "speed"] } } },
+          "then": {
+            "properties": {
+              "perLevel": {
+                "description": "How much every D20 Test (d20-tests) or every speed in feet (speed) is lower for each level of the condition.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": ["perLevel"]
+          }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": { "kind": { "enum": ["advantage", "disadvantage", "automatic-failure"] } }
+          },
+          "then": {
+            "properties": {
+              "targets": {
+                "description": "Rolls of the character. check.all is every ability check with skills and Initiative, save.all every saving throw, attack.all every attack roll.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "anyOf": [{ "$ref": "#/$defs/AdvantageTarget" }, { "enum": ["check.all", "save.all", "attack.all"] }]
+                }
+              }
+            },
+            "required": ["targets"]
+          }
+        }
+      ]
+    },
     "ValueRule": {
       "type": "object",
       "properties": {
@@ -715,35 +799,7 @@
                 "description": "Rolls of the character that always have advantage: initiative, saving throws, and skill checks.",
                 "type": "array",
                 "minItems": 1,
-                "items": {
-                  "enum": [
-                    "initiative",
-                    "save.str",
-                    "save.dex",
-                    "save.con",
-                    "save.int",
-                    "save.wis",
-                    "save.cha",
-                    "skill.acrobatics",
-                    "skill.animalHandling",
-                    "skill.arcana",
-                    "skill.athletics",
-                    "skill.deception",
-                    "skill.history",
-                    "skill.insight",
-                    "skill.intimidation",
-                    "skill.investigation",
-                    "skill.medicine",
-                    "skill.nature",
-                    "skill.perception",
-                    "skill.performance",
-                    "skill.persuasion",
-                    "skill.religion",
-                    "skill.sleightOfHand",
-                    "skill.stealth",
-                    "skill.survival"
-                  ]
-                }
+                "items": { "$ref": "#/$defs/AdvantageTarget" }
               }
             },
             "required": ["targets"]
@@ -1672,7 +1728,14 @@
     },
     "RuleData": {
       "type": "object",
-      "properties": { "category": { "description": "The family of the rule, such as condition.", "type": "string" } }
+      "properties": {
+        "category": { "description": "The family of the rule, such as condition.", "type": "string" },
+        "conditionRules": {
+          "description": "What the condition changes on the sheet and the rolls of the character while it is set. A rule with another kind or a missing field is ignored.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ConditionRule" }
+        }
+      }
     },
     "AbilityData": { "type": "object", "properties": { "ability": { "$ref": "#/$defs/Ability" } } },
     "Dice": { "type": "string", "pattern": "^\\d+d\\d+$" },

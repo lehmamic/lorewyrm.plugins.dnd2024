@@ -17,6 +17,15 @@ import { actionList } from './actions';
 import { carryInventory } from './carried-items';
 import { carryingCapacity } from './carrying-capacity';
 import {
+  type ActiveCondition,
+  activeConditions,
+  applyToD20Values,
+  applyToSpeeds,
+  conditionGrants,
+  conditionsFor,
+  d20Reduction,
+} from './conditions';
+import {
   type ActiveCharacter,
   activeCharacter,
   type ActiveEntry,
@@ -97,6 +106,7 @@ export type CharacterSheet = {
   spellBonuses: Record<string, number>;
   spellDamageBonus?: number;
   spellDieSides?: number;
+  conditions: ActiveCondition[];
 };
 
 const hitPointTarget = 'hitPoints.max';
@@ -387,10 +397,23 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
       values['speed.walk'] = Math.max(0, values['speed.walk'] - penalty);
     }
   }
+  const overrides = overridesOf(character);
+  const conditions = activeConditions(character.play?.conditions ?? {}, active.find, { ...values, ...overrides });
+  for (const grant of conditionGrants(conditions)) {
+    applySourced(values, grant, itemEffects);
+  }
+  applyToSpeeds(values, conditions);
+  applyToD20Values(values, conditions);
+  const reduction = d20Reduction(conditions);
   applyOverrides(values, character);
   for (const skill of passiveSkills) {
-    const advantage = advantageSources(valueRules, `skill.${skill}`).length > 0 ? 5 : 0;
-    values[`${passivePrefix}${skill}`] = 10 + values[`skill.${skill}`]! + advantage;
+    const key = `skill.${skill}` as const;
+    const check = { type: 'check', target: key } as const;
+    const isFavored =
+      advantageSources(valueRules, key).length > 0 || conditionsFor(conditions, 'advantage', check).length > 0;
+    const isHindered = conditionsFor(conditions, 'disadvantage', check).length > 0;
+    const unreduced = values[key]! + (overrides[key] === undefined ? reduction : 0);
+    values[`${passivePrefix}${skill}`] = 10 + unreduced + (isFavored ? 5 : 0) - (isHindered ? 5 : 0);
   }
   for (const grant of [
     ...grants.filter(({ target }) => target.startsWith(passivePrefix)),
@@ -419,8 +442,9 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     weaponProficiencies: weaponProficiencies(active),
     valueRules,
     itemEffects,
-    checkBonus,
-    spellBonuses,
+    checkBonus: checkBonus - reduction,
+    spellBonuses: { ...spellBonuses, spellAttack: spellBonuses.spellAttack! - reduction },
+    conditions,
   };
 }
 
