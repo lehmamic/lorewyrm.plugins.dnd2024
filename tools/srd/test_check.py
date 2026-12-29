@@ -278,6 +278,12 @@ class Sources(unittest.TestCase):
         moss['grants'].append({'entry': 'dnd-2024:rule:fern'})
         self.assertIn('dnd-2024:rule:fern', check.check_references([moss])[0].message)
 
+    def test_former_ids(self):
+        moss = entry('rule', 'moss', 'Moss', replaces=['dnd-2024:rule:fern'])
+        self.assertEqual(check.check_references([moss]), [])
+        problems = check.check_references([moss, entry('rule', 'fern', 'Fern')])
+        self.assertEqual([p.message for p in problems], ['replaces dnd-2024:rule:fern, which is still an entry'])
+
 
 class Files(unittest.TestCase):
     attribution = 'From the “SRD”, available at https://example.org/srd. Under the License, available at https://example.org/by.'

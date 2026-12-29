@@ -39,7 +39,7 @@ The unit tests read `dist/`. After a change, run `npm run build` before you call
 - Give every entry and every fixed option a `description` and a `summary` in both languages. `README.md` says which texts are SRD text, word for word, and which are written for the plugin.
 - If an entry and the SRD PDF differ, the PDF wins.
 - Add an exception to `srd/exceptions.yaml` only for a difference that has to stay. `README.md` lists the fields.
-- Do not change entry ids. Stored characters refer to them.
+- Do not change entry ids. Stored characters refer to them. The one exception is an entry that has another name in the books: its id follows the book, the former id goes into `replaces`, and it stays there. `README.md` describes it.
 - Never edit the character snapshots in `migrations/fixtures/` of a released version.
 - `manifest.json` and `package.json` have the same version.
 - A change of the package in `dist/` needs a new version. Without one it is not released, and nothing reports it.

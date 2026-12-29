@@ -271,9 +271,9 @@ Example poisons are detailed here in alphabetical order. Each poison’s descrip
 
 {{text dnd-2024:item:burnt-othur-fumes}}
 
-#### [Crawler Mucus](entry:dnd-2024:item:crawler-mucus) (200 GP)
+#### [Crawler Mucus](entry:dnd-2024:item:carrion-crawler-mucus) (200 GP)
 
-{{text dnd-2024:item:crawler-mucus}}
+{{text dnd-2024:item:carrion-crawler-mucus}}
 
 #### [Essence of Ether](entry:dnd-2024:item:essence-of-ether) (300 GP)
 
@@ -303,9 +303,9 @@ Example poisons are detailed here in alphabetical order. Each poison’s descrip
 
 {{text dnd-2024:item:serpent-venom}}
 
-#### [Spider’s Sting](entry:dnd-2024:item:spiders-sting) (200 GP)
+#### [Spider’s Sting](entry:dnd-2024:item:lolths-sting) (200 GP)
 
-{{text dnd-2024:item:spiders-sting}}
+{{text dnd-2024:item:lolths-sting}}
 
 #### [Torpor](entry:dnd-2024:item:torpor) (600 GP)
 
