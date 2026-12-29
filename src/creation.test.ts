@@ -36,6 +36,11 @@ const valuesOf = (draft: CharacterDraft) => deriveStats(draft, host).values;
 const hitPointsOf = (draft: CharacterDraft) => deriveStats(draft, host).resources!.hitPoints!.max;
 const offered = (step: string, draft: CharacterDraft) =>
   options({ workflow: 'create', step, character: draft }, host).choices!;
+function lockedIn(step: string, draft: CharacterDraft, key: string): Record<string, string> {
+  const { limits = [] } = options({ workflow: 'create', step, character: draft }, host).states?.[id(key)] ?? {};
+  return Object.fromEntries(limits.flatMap(({ options: ids, reason }) => ids.map((locked) => [locked, reason])));
+}
+
 const filterOf = (step: string, draft: CharacterDraft, key: string) =>
   (offered(step, draft).find((open) => open.key === id(key))!.choice as PickChoice).from!;
 const pickable = (step: string, draft: CharacterDraft, key: string) => {
@@ -313,10 +318,10 @@ describe('narrowed picks', () => {
       }),
       level: 2,
     });
-    const withheld = (cantrips: string[]) => filterOf('class', warlock(cantrips), invocations).exceptIds ?? [];
+    const locked = (cantrips: string[]) => lockedIn('class', warlock(cantrips), invocations);
 
-    expect(withheld(['eldritch-blast', 'mage-hand'])).not.toContain(id('feature:warlock-agonizing-blast'));
-    expect(withheld(['minor-illusion', 'mage-hand'])).toContain(id('feature:warlock-agonizing-blast'));
+    expect(locked(['eldritch-blast', 'mage-hand'])).not.toHaveProperty(id('feature:warlock-agonizing-blast'));
+    expect(locked(['minor-illusion', 'mage-hand'])).toHaveProperty(id('feature:warlock-agonizing-blast'));
     expect(
       pickable(
         'spells',
@@ -344,13 +349,13 @@ describe('narrowed picks', () => {
       level,
     });
     const accepted = (invocation: string) => pickable('spells', picking(invocation), `feature:${invocation}#cantrip`);
-    const withheld = filterOf('class', picking('warlock-agonizing-blast'), 'class:warlock#eldritch-invocations-2');
+    const locked = lockedIn('class', picking('warlock-agonizing-blast'), 'class:warlock#eldritch-invocations-2');
 
     expect(accepted('warlock-agonizing-blast')).toEqual([id('spell:true-strike')]);
     expect(accepted('warlock-repelling-blast')).toEqual([id('spell:true-strike')]);
     expect(accepted('warlock-eldritch-spear')).toEqual([]);
-    expect(withheld.exceptIds).toContain(id('feature:warlock-eldritch-spear'));
-    expect(withheld.exceptIds).not.toContain(id('feature:warlock-repelling-blast'));
+    expect(locked).toHaveProperty(id('feature:warlock-eldritch-spear'));
+    expect(locked).not.toHaveProperty(id('feature:warlock-repelling-blast'));
   });
 
   it('checks the prerequisites of a picked feat with the calculated scores', () => {

@@ -102,7 +102,6 @@ The plugin also knows some things by name:
 | `data.ability` of a skill | The group of the skill in a feat choice |
 | The tags `melee` and `ranged` of a weapon | The range that an armor rule of the kind `weapon-style` asks for |
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
-| Feature picks with the tag `eldritch-invocation` | The SRD invocations that need a cantrip the character does not have are not offered |
 
 ### Bonuses, ranges, and reach
 
@@ -200,7 +199,7 @@ The plugin says on each option of a species what it does, in the language of the
 
 A fixed option (in `options`) without a `description`, a paragraph, or a grant that the plugin knows has no text, and `check-options` reports it. Such an option needs a `description`.
 
-When a species choice offers entries (`from`), the text on each entry is the subtitle from `describeOptions`. Only these entry types can have one: `class`, `subclass`, `background`, `species`, `spell`, `skill`, `tool`, `feat`, `language`, `weapon`, and `armor`. The `description` of an entry of another type does not count, and `check-options` reports the entry.
+When a species choice offers entries (`from`), the text on each entry is the subtitle from `describeOptions`. A skill whose `summary` begins with its ability shows the summary alone, so that its card does not name the ability twice. Only these entry types can have one: `class`, `subclass`, `background`, `species`, `spell`, `skill`, `tool`, `feat`, `language`, `weapon`, and `armor`. The `description` of an entry of another type does not count, and `check-options` reports the entry.
 
 The plugin derives texts only for choices on the species entry itself, in `choices` or `progression`. Fixed options in the choices of a feature that the species grants get no text, and `check-options` does not report them.
 
@@ -239,7 +238,7 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 
 The tab "Features & Traits" shows the features and feats in groups: the class with its subclass, the species, and the feats. An entry belongs to the nearest entry of the type `class`, `species`, or `feat` that leads to it, and a feat is always with the feats. An entry that none of them leads to, such as an addition of the game master, has no group. Within a group, the entries are ordered by the level that gives them. A feature without a `description` is not listed, and neither is one with `data.prerequisiteOnly: true`. The SRD has three of those: Spellcasting, Pact Magic, and Fighting Style. Prerequisites ask for them, and each class has its own feature with the text for the player.
 
-A choice stands under the entry that its field `feature` names. It is a field of the choice in the plugin API, not of `data`. Without it, the choice stands under its own entry, and a choice of a repeated feat under that feat each time.
+A choice stands under the entry that its field `feature` names. It is a field of the choice in the plugin API, not of `data`. Without it, the choice stands under its own entry, and a choice of a repeatable entry under that entry each time.
 
 ### The tab Spells
 
@@ -290,6 +289,16 @@ This needs `kept` in the request. The picks in it are never refused for a rule, 
 
 An entry that lists `prerequisites` is locked in the same way while the character does not meet them, with a reason such as "From level 9, needs Pact of the Tome.". `describeOptions` states the requirement of every feat and feature, so an entry of a content pack shows it too. A lock of a prerequisite alone never blocks a choice. The class comes before the ability scores, so a prerequisite of a score locks nothing until the scores and the bonus of the background are assigned. `validateStep` reports such a pick at any time.
 
+`data.prerequisiteNote` holds a prerequisite that `prerequisites` cannot express, such as a cantrip that deals damage, as a phrase in the words of the book. The entry is locked while a required choice of its own has nothing that the character can pick, and the reason holds the level, the note, and the step to choose in first. `validateStep` refuses a new pick of it with `prerequisite-unmet`. The step Class comes before the step Spells, so a new Warlock picks the cantrip and then goes back to the invocation. The steps can be done in any order.
+
+### Repeatable entries
+
+An entry with `data.repeatable: true` is offered again, marked with where the character has it from. Each pick has the choices and grants of the entry for itself, and none of its choices takes what the same choice of another pick has, such as another cantrip. The choice of the spellcasting ability is the exception. While every option is used, the entry is locked with that reason. Magic Initiate is one entry for each spell list and is not marked, because each of its entries counts once.
+
+One pick has its choices under the keys of the entry, `<entry>#<choice>`: the grant if there is one, else the earliest pick without a selection of its own. Every other pick has them below its own key, `<owner>#<pick>-<choice>`. When that pick is a choice of more than one entry, the id of the entry stands between them, with `-` for `:`, because two entries of one pick can have a choice with the same id. These keys are stored with the character and must not change.
+
+The same entry cannot be picked twice in one choice, such as in the two invocations of level 2. The API names a pick only by the key of its choice, so both picks would be the same one, and `validateStep` refuses them. The entry can be picked again in another choice, such as at a later level.
+
 A locked option is shown with the reason. `migrate` notes the picks of a stored character that a rule refuses in `data.keptPicks`, and they stay valid. When the request has `kept`, only the picks in `kept` do, so a pick that the player replaced does not come back. The build fails on a rule that `schema/data.schema.json` does not name.
 
 The host can only get an entry by its id, so the SRD ids that a rule can lock are in the generated `src/candidates.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/candidates -u`. An entry of a content pack is in no table: `validateStep` refuses one that does not fit, but `options` shows it as locked only once it is picked. An entry of a content pack that replaces an SRD entry keeps the facts of the SRD in `options` until it is picked, because the plugin cannot know which entries a pack replaces without reading each one. Once it is picked, `options` and `validateStep` both use the entry of the pack.
@@ -298,7 +307,7 @@ The host can only get an entry by its id, so the SRD ids that a rule can lock ar
 
 Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal, and only in a step that does not pick an entry: Ability Scores, Spells, and the steps of a level-up. So the choices of a list that are offered together in a step offer the same, and `validateStep` refuses a pick that another choice of the list has. Where the app joins them, a pick of the field is not marked as owned, because the app drops such a mark. In the steps Class, Background, and Species the app shows each choice on its own, so the picks of the others are marked there. An earlier pick that a level-up offers again stands alone and is left out of the new choices. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
 
-Before version 1.12.0, two choices of a list could hold the same pick. The migration notes such ids in `data.doublePicks` of the character. They stay allowed, and every other double pick is refused, except of a repeatable feat.
+Before version 1.12.0, two choices of a list could hold the same pick. The migration notes such ids in `data.doublePicks` of the character. They stay allowed, and every other double pick is refused, except of a repeatable entry.
 
 A choice that changes after a rest can start to give a spell that another choice already holds, such as a land that brings a prepared spell. The held pick then stays valid, but the spell is not offered to a choice that does not have it. Two choices that both change after a rest cannot pick the same spell, with the exception below.
 

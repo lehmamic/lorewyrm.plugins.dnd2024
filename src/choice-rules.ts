@@ -2,7 +2,6 @@ import {
   type CharacterDraft,
   type Entry,
   type LocalizedText,
-  matchesFilter,
   meetsPrerequisite,
   type Prerequisite,
   type Roll,
@@ -12,8 +11,9 @@ import { abilityIssues } from './ability-methods';
 import { candidateIds, type Facts, factsOfCandidate, factsOfEntry } from './candidates';
 import { type ActiveCharacter, entriesById, fromsById, idsWithRole } from './character';
 import { isBackgroundBonus } from './choice-steps';
-import { canBeMet, requirementText } from './prerequisites';
-import { castingTimeReason, challengeRatingReason, lockReasons } from './rule-texts';
+import { fitsFilter } from './entry-filter';
+import { canBeMet, prerequisiteNoteOf, requirementText } from './prerequisites';
+import { castingTimeReason, challengeRatingReason, joinedTexts, lockReasons } from './rule-texts';
 import { weaponTags } from './stats';
 
 type LevelLimit = { maxChallengeRating?: string; flySpeed?: boolean };
@@ -44,7 +44,8 @@ export type LockRule =
   | 'castingTime'
   | 'maxSpellLevel'
   | 'byLevel'
-  | 'prerequisites';
+  | 'prerequisites'
+  | 'pickLack';
 
 export type Lock = { rule: LockRule; ids: string[]; reason: LocalizedText };
 
@@ -73,13 +74,16 @@ export function rulesOf(entry: Entry, choiceId: string): ChoiceRule[] {
   return rules.get(choiceId) ?? noRules;
 }
 
-type Context = {
+export type PickLack = 'no-spell' | 'nothing' | 'all-used';
+
+export type LockContext = {
   active: ActiveCharacter;
   type: string | undefined;
   isSourced: boolean;
   isOwn: (from: string) => boolean;
   spellLevelTags: () => readonly string[] | undefined;
   owned: () => CharacterDraft;
+  pickLack: (id: string) => PickLack | undefined;
 };
 
 type Check = (id: string, facts: () => Facts | undefined) => LocalizedText | undefined;
@@ -133,9 +137,9 @@ function ratingOf(text: string): number {
   return Number(top) / Number(bottom);
 }
 
-type ValueRule = Exclude<LockRule, 'prerequisites'>;
+type ValueRule = Exclude<LockRule, 'prerequisites' | 'pickLack'>;
 
-const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: Context) => Check | undefined } = {
+const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: LockContext) => Check | undefined } = {
   requiresRole: (role, { active, type }) => {
     if (isSourceRole(role)) {
       return undefined;
@@ -206,12 +210,23 @@ const lockRules = Object.keys(checks) as ValueRule[];
 // the entries of this character.
 const requirements = new WeakMap<ActiveCharacter, Map<string, LocalizedText>>();
 
-function requirementOf(prerequisites: Prerequisite, active: ActiveCharacter): LocalizedText {
+function requirementOf(
+  prerequisites: Prerequisite | undefined,
+  note: LocalizedText | undefined,
+  active: ActiveCharacter,
+  isLackingSpell = false,
+): LocalizedText {
   const known = requirements.get(active) ?? new Map<string, LocalizedText>();
   requirements.set(active, known);
-  const place = JSON.stringify(prerequisites);
-  const reason = known.get(place) ?? requirementText(prerequisites, (id) => active.find(id) ?? undefined);
-  known.set(place, reason);
+  const place = JSON.stringify([prerequisites, note, isLackingSpell]);
+  let reason = known.get(place);
+  if (!reason) {
+    reason = requirementText({ prerequisites, note }, (id) => active.find(id) ?? undefined);
+    if (isLackingSpell) {
+      reason = joinedTexts(reason, lockReasons.spellFirst);
+    }
+    known.set(place, reason);
+  }
   return reason;
 }
 
@@ -228,21 +243,54 @@ export function isRestrictable(types: readonly string[]): boolean {
   return types.includes('feat') || types.includes('feature');
 }
 
-function prerequisiteCheck({ active, type, owned }: Context): Check | undefined {
+function noteOf(id: string, facts: Facts | undefined, active: ActiveCharacter): LocalizedText | undefined {
+  return facts?.hasNote ? prerequisiteNoteOf(active.find(id)) : undefined;
+}
+
+function pickCheck({ active, type, pickLack }: LockContext): Check | undefined {
+  if (type === undefined || !isRestrictable([type])) {
+    return undefined;
+  }
+  return (id, facts) => {
+    const found = facts();
+    const lack = found?.hasNote ? pickLack(id) : undefined;
+    if (!lack) {
+      return undefined;
+    }
+    return lack === 'all-used'
+      ? lockReasons.allUsed
+      : requirementOf(found?.prerequisites, noteOf(id, found, active), active, lack === 'no-spell');
+  };
+}
+
+const metBy = new WeakMap<CharacterDraft, Map<string, boolean>>();
+
+// Why: many options ask for the same, such as a pact, and the engine pays for each search through the entries.
+export function meets(prerequisites: Prerequisite, character: CharacterDraft): boolean {
+  const known = metBy.get(character) ?? new Map<string, boolean>();
+  metBy.set(character, known);
+  const place = JSON.stringify(prerequisites);
+  const isMet = known.get(place) ?? meetsPrerequisite(prerequisites, character);
+  known.set(place, isMet);
+  return isMet;
+}
+
+function prerequisiteCheck({ active, type, owned }: LockContext): Check | undefined {
   if (type === undefined || !isRestrictable([type])) {
     return undefined;
   }
   let character: CharacterDraft | undefined;
   let isOpen: boolean | undefined;
-  return (_, facts) => {
-    const prerequisites = facts()?.prerequisites;
-    if (!prerequisites || meetsPrerequisite(prerequisites, (character ??= owned()))) {
+  return (id, facts) => {
+    const found = facts();
+    const prerequisites = found?.prerequisites;
+    if (!prerequisites || meets(prerequisites, (character ??= owned()))) {
       return undefined;
     }
     // Why: the class comes before the ability scores, and validateStep still reports a pick that they do not allow.
     return (isOpen ??= hasOpenScores(active)) && canBeMet(prerequisites, character)
       ? undefined
-      : requirementOf(prerequisites, active);
+      : requirementOf(prerequisites, noteOf(id, found, active), active);
   };
 }
 
@@ -275,17 +323,21 @@ export function changeValues(rules: readonly ChoiceRule[]): string {
   return rules.map(({ option, change, changeCount }) => `${option} ${change} ${changeCount}`).join();
 }
 
-function checkOf<K extends ValueRule>(key: K, rules: readonly ChoiceRule[], context: Context) {
+function checkOf<K extends ValueRule>(key: K, rules: readonly ChoiceRule[], context: LockContext) {
   const value = rules.find((rule) => rule[key] !== undefined)?.[key];
   const check = value === undefined ? undefined : checks[key](value as NonNullable<ChoiceRule[K]>, context);
   return check ? [{ rule: key, check }] : [];
 }
 
-export function locksOf(rules: readonly ChoiceRule[], ids: readonly string[], context: Context): Lock[] {
+export function locksOf(rules: readonly ChoiceRule[], ids: readonly string[], context: LockContext): Lock[] {
   const found: { rule: LockRule; check: Check }[] = lockRules.flatMap((key) => checkOf(key, rules, context));
   const ofPrerequisites = prerequisiteCheck(context);
   if (ofPrerequisites) {
     found.push({ rule: 'prerequisites', check: ofPrerequisites });
+  }
+  const ofPicks = pickCheck(context);
+  if (ofPicks) {
+    found.push({ rule: 'pickLack', check: ofPicks });
   }
   if (found.length === 0) {
     return [];
@@ -329,7 +381,7 @@ export function candidatesOf(
   const known = new Set(table);
   const held = idsWithRole(active.entries, [role]).filter((id) => {
     const entry = known.has(id) ? undefined : entriesById(active.entries).get(id)?.entry;
-    return entry && matchesFilter(entry, filter);
+    return entry && fitsFilter(entry, filter);
   });
   return held.length > 0 ? table.concat(held) : table;
 }

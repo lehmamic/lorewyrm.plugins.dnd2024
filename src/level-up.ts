@@ -9,7 +9,7 @@ import {
 
 import type { ActiveCharacter, ClassData } from './character';
 import { isHidden } from './choices';
-import { withFeatChoices, withProficiencies } from './feat-choices';
+import { withFeatChoices, withHeldPicks, withProficiencies } from './feat-choices';
 import {
   averageHitPoints,
   hitPointMethodId,
@@ -153,16 +153,15 @@ export function levelUpOptions(request: StepRequest, active: ActiveCharacter, ho
   };
   const listsSpells = (step === LevelUpStep.Spells && offers.length > 0) || offers.some(teachesSpells);
   const known = listsSpells ? withKnownSpells(shown, active, offers, host) : shown;
-  const isSwapping = offers.some(({ earlier }) => earlier);
   // Why: a step that only offers earlier choices still shows what the level brings.
   const onlyEarlier = step === LevelUpStep.Spells && offers.length > 0 && offers.every(({ earlier }) => earlier);
   const listed = {
-    ...(isSwapping ? withListPicks(known, active, offers, host, { isJoined: true }) : known),
+    ...withListPicks(known, active, offers, host, { isJoined: true }),
     ...(onlyEarlier ? withKnownSpells({}, active, [], host) : {}),
   };
   const spoken = withLanguages(listed, newLanguages(active, step, request, host));
   const withFeats = withFeatChoices(withProficiencies(spoken, active, offers, host), active, offers, host);
-  const locked = withLocks(withFeats, active, offers, host, kept);
+  const locked = withLocks(withHeldPicks(withFeats, active, offers, host), active, offers, host, kept);
   const cast = withCastingAbility(locked, active, offers, host);
   return withSwaps(withInitialSuggestions(cast, active, offers), active, offers, host);
 }

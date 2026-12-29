@@ -23,14 +23,14 @@ function raisedScores({ choices }: ActiveEntry, { character }: ActiveCharacter):
   });
 }
 
-function givenBy(background: ActiveEntry, { entries }: ActiveCharacter, type: 'feat' | 'skill' | 'tool') {
-  return entries
+function givenBy(background: ActiveEntry, active: ActiveCharacter, type: 'feat' | 'skill' | 'tool') {
+  return active.entries
     .filter(
       ({ entry, sources }) =>
         entry.type === type &&
         sources.some(
           (source) =>
-            ownerOf(source) === background.entry.id &&
+            ownerOf(source, active) === background.entry.id &&
             (type === 'feat' || (source.role !== undefined && proficient.includes(source.role))),
         ),
     )

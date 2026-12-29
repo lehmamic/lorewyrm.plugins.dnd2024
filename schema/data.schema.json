@@ -1009,8 +1009,12 @@
           "items": { "$ref": "#/$defs/ArmorRule" }
         },
         "repeatable": {
-          "description": "The entry can be taken more than once. It counts for an entry whose choices are all of type assign.",
+          "description": "The entry can be taken more than once. Each pick has the choices of the entry for itself, and none of them takes what the same choice of another pick has, except for the spellcasting ability.",
           "type": "boolean"
+        },
+        "prerequisiteNote": {
+          "description": "A prerequisite that the field prerequisites of the API cannot express, as a phrase in the words of the book that can follow the word Prerequisite, such as a cantrip that deals damage. The option shows it, and a pick is refused while a required choice of the entry has nothing to pick.",
+          "$ref": "#/$defs/LocalizedText"
         },
         "maxScore": {
           "description": "The highest score that the assign choices of the entry can reach.",

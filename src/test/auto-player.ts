@@ -65,7 +65,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
         matchesFilter(entry, choice.from) &&
         !locked.includes(entry.id) &&
         !inField.includes(entry.id) &&
-        !marked.some(({ id }) => id === entry.id),
+        !marked.some(({ id, repeatable }) => id === entry.id && !repeatable),
     );
     if (offered.some(({ id }) => id === preferred)) {
       return [preferred];

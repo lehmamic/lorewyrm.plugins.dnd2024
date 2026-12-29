@@ -12,7 +12,7 @@ import type {
 import type { ClassData } from './character';
 import { armorClassText, diceText, itemTexts } from './item-texts';
 import { featCategories, optionTexts, schools } from './option-texts';
-import { requirementText } from './prerequisites';
+import { prerequisiteNoteOf, requirementText } from './prerequisites';
 import { clamp, plainText } from './plain-text';
 import { type Size, statblockTexts } from './statblock-texts';
 import { type Ability, damageTypeText, isAbility, textsFor } from './tables';
@@ -181,8 +181,19 @@ function describeByAbility(entry: Entry, describer: Describer): OptionDescriptio
   return subtitle ? { subtitle } : {};
 }
 
-function requirementOf({ prerequisites }: Entry, { host }: Describer): string | undefined {
-  return prerequisites && host.localize(requirementText(prerequisites, (id) => host.entries.get<Entry>(id) ?? undefined));
+// Why: a card shows the subtitle beside the summary, and the summary of an SRD skill begins with the ability.
+function describeSkill(entry: Entry, describer: Describer): OptionDescription {
+  const described = describeByAbility(entry, describer);
+  const summary = entry.summary ? describer.host.localize(entry.summary) : '';
+  return described.subtitle && summary.startsWith(described.subtitle) ? {} : described;
+}
+
+function requirementOf(entry: Entry, { host }: Describer): string | undefined {
+  const { prerequisites } = entry;
+  const note = prerequisiteNoteOf(entry);
+  return prerequisites || note
+    ? host.localize(requirementText({ prerequisites, note }, (id) => host.entries.get<Entry>(id) ?? undefined))
+    : undefined;
 }
 
 function describeRequirement(entry: Entry, describer: Describer): OptionDescription {
@@ -244,7 +255,7 @@ const describers: Record<string, (entry: Entry, describer: Describer) => OptionD
   background: describeBackground,
   species: describeSpecies,
   spell: describeSpell,
-  skill: describeByAbility,
+  skill: describeSkill,
   tool: describeByAbility,
   feat: describeFeat,
   feature: describeRequirement,

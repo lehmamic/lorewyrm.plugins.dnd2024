@@ -19,6 +19,7 @@ const languages = {
     without: (what: string) => `not with ${what}`,
     proficiencyBonus: 'Proficiency Bonus',
     unknown: 'something that is not available',
+    note: (what: string) => `Prerequisite: ${what}.`,
     or: ' or ',
     and: ' and ',
   },
@@ -30,6 +31,7 @@ const languages = {
     without: (what: string) => `nicht mit ${what}`,
     proficiencyBonus: 'Übungsbonus',
     unknown: 'etwas, das nicht verfügbar ist',
+    note: (what: string) => `Voraussetzung: ${what}.`,
     or: ' oder ',
     and: ' und ',
   },
@@ -137,8 +139,19 @@ function sentence(prerequisite: Prerequisite, find: Find, language: Language): s
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
-export function requirementText(prerequisite: Prerequisite, find: Find): LocalizedText {
-  return { en: sentence(prerequisite, find, 'en'), de: sentence(prerequisite, find, 'de') };
+export function prerequisiteNoteOf(entry: Entry | null): LocalizedText | undefined {
+  return (entry?.data as { prerequisiteNote?: LocalizedText } | undefined)?.prerequisiteNote;
+}
+
+type Requirement = { prerequisites?: Prerequisite; note?: LocalizedText };
+
+export function requirementText({ prerequisites, note }: Requirement, find: Find): LocalizedText {
+  const textIn = (language: Language) =>
+    [
+      ...(prerequisites ? [sentence(prerequisites, find, language)] : []),
+      ...(note ? [languages[language].note(note[language] ?? note.en)] : []),
+    ].join(' ');
+  return { en: textIn('en'), de: textIn('de') };
 }
 
 export function canBeMet(prerequisite: Prerequisite, character: CharacterDraft, isScoreMet = true): boolean {

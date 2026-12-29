@@ -24,15 +24,19 @@ function isKind(type: string): type is OriginKind {
 
 export const originKinds = Object.keys(en.kinds).filter(isKind);
 
-export function ownerOf({ from }: Pick<EntryOrigin, 'from'>): string {
+export function ownerOf({ from }: Pick<EntryOrigin, 'from'>, { repeated }: Pick<ActiveCharacter, 'repeated'>): string {
+  const again = repeated.get(from);
+  if (again) {
+    return again.owner;
+  }
   const end = from.indexOf('#');
   return end < 0 ? from : from.slice(0, end);
 }
 
 // An origin such as `owned` or `create#languages` names no entry, and the server refuses to look it up.
-export function ownerEntryOf(source: EntryOrigin, { find }: Pick<ActiveCharacter, 'find'>): Entry | null {
-  const id = ownerOf(source);
-  return id.includes(':') ? find(id) : null;
+export function ownerEntryOf(source: EntryOrigin, active: ActiveCharacter): Entry | null {
+  const id = ownerOf(source, active);
+  return id.includes(':') ? active.find(id) : null;
 }
 
 export function isGrant({ from }: EntryOrigin): boolean {
@@ -41,21 +45,21 @@ export function isGrant({ from }: EntryOrigin): boolean {
 
 export function ownerWhere(
   source: Pick<EntryOrigin, 'from'>,
-  { entries }: ActiveCharacter,
+  active: ActiveCharacter,
   isWanted: (found: ActiveEntry) => boolean,
 ): ActiveEntry | undefined {
   const seen = new Set<string>();
-  let id = ownerOf(source);
+  let id = ownerOf(source, active);
   while (!seen.has(id)) {
     seen.add(id);
-    const found = entriesById(entries).get(id);
+    const found = entriesById(active.entries).get(id);
     if (!found) {
       return undefined;
     }
     if (isWanted(found)) {
       return found;
     }
-    id = ownerOf(found.sources[0]!);
+    id = ownerOf(found.sources[0]!, active);
   }
   return undefined;
 }
@@ -65,7 +69,11 @@ type EntryLevels = Map<string, number>;
 const entryLevels = new WeakMap<readonly ActiveEntry[], EntryLevels>();
 
 function arrivalOf(source: EntryOrigin, levels: EntryLevels, active: ActiveCharacter): number {
-  const ownerId = ownerOf(source);
+  const again = active.repeated.get(source.from);
+  if (again) {
+    return arrivalOf(again.pick, levels, active);
+  }
+  const ownerId = ownerOf(source, active);
   let at = source.step?.at;
   if (at === undefined && !isGrant(source)) {
     const choiceId = source.from.slice(ownerId.length + 1);
@@ -126,7 +134,7 @@ const originsByOwner = new WeakMap<readonly ActiveEntry[], Map<string, string>>(
 export function originOf(source: EntryOrigin, active: ActiveCharacter, host: HostApiV1): string {
   const known = originsByOwner.get(active.entries) ?? new Map<string, string>();
   originsByOwner.set(active.entries, known);
-  const place = `${host.locale} ${ownerOf(source)}`;
+  const place = `${host.locale} ${ownerOf(source, active)}`;
   const origin = known.get(place) ?? namedOrigin(source, active, host) ?? textsOf(host).sheet;
   known.set(place, origin);
   return origin;

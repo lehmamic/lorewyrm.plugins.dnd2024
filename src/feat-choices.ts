@@ -6,21 +6,21 @@ import {
   type EntryFilter,
   type EntryOrigin,
   type HostApiV1,
-  matchesFilter,
   type OpenChoice,
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
-import { entryViews } from '../pack.json';
 import skillTable from '../srd/entries/skill.json';
 import toolTable from '../srd/entries/tool.json';
-import type { ActiveCharacter, ActiveEntry } from './character';
+import { type ActiveCharacter, type ActiveEntry, entriesOfTypes } from './character';
 import type { PickChoice } from './choice-steps';
-import { type OfferedChoice, proficiencyElsewhere } from './choices';
+import { isRestrictable } from './choice-rules';
+import { keysOfOtherTimes, listPicks, type OfferedChoice, proficiencyElsewhere } from './choices';
+import { fitsFilter } from './entry-filter';
 import { optionTexts } from './option-texts';
-import { isGrant, namedOrigin, originOf } from './origins';
+import { isGrant, namedOrigin, originOf, ownerOf } from './origins';
 import { clamp, plainText } from './plain-text';
-import { sourceOfChoice } from './repeated-feats';
+import { isRepeatable, pickOfChoice } from './repeated-entries';
 import { paragraphText } from './species-options';
 import { abilityKeys, isAbility, textsFor } from './tables';
 
@@ -31,7 +31,6 @@ type FeatChoice = { found: ActiveEntry; open: OpenChoice };
 
 const stateLimit = 2000;
 const categoryLine = /^\*[^*\n]+\*$/;
-const toolGroups = entryViews.tool.groups.map(({ id }) => id as keyof typeof en.tools);
 const toolGroupOrder = abilityKeys.length;
 const listedIds: Record<string, string[]> = {
   skill: skillTable.map(({ id }) => id),
@@ -80,11 +79,14 @@ const en = {
   skills: (ability: string) => `Skills: ${ability}`,
   tools: {
     'artisan-tools': "Tools: Artisan's Tools",
-    'musical-instrument': 'Tools: Musical Instruments',
-    'gaming-set': 'Tools: Gaming Sets',
     'other-tools': 'Tools: Other',
+    'gaming-set': 'Tools: Gaming Sets',
+    'musical-instrument': 'Tools: Musical Instruments',
   },
 };
+
+// Why: the groups of entryViews in pack.json, which the engine would pay for as a whole.
+export const toolGroups = Object.keys(en.tools) as (keyof typeof en.tools)[];
 
 const de: typeof en = {
   has: (feat) => `Du hast das Talent ${feat}.`,
@@ -125,9 +127,9 @@ const de: typeof en = {
   skills: (ability) => `Fertigkeiten: ${ability}`,
   tools: {
     'artisan-tools': 'Werkzeuge: Handwerkszeug',
-    'musical-instrument': 'Werkzeuge: Musikinstrumente',
-    'gaming-set': 'Werkzeuge: Spiele',
     'other-tools': 'Werkzeuge: Andere',
+    'gaming-set': 'Werkzeuge: Spiele',
+    'musical-instrument': 'Werkzeuge: Musikinstrumente',
   },
 };
 
@@ -137,7 +139,7 @@ function textsOf({ locale }: HostApiV1) {
 
 function originSentence({ found, open }: FeatChoice, active: ActiveCharacter, host: HostApiV1): string {
   const texts = textsOf(host);
-  const source = sourceOfChoice(found, open);
+  const source = pickOfChoice(found, open.key, active.repeated);
   const origin = source.from === addedSource ? texts.gameMaster : namedOrigin(source, active, host);
   const feat = host.localize(found.entry.name);
   return origin ? texts.hasFrom(feat, origin) : texts.has(feat);
@@ -292,7 +294,7 @@ function groups(key: string, choice: PickChoice, active: ActiveCharacter, host: 
   return Object.fromEntries(
     ids.flatMap((id) => {
       const entry = active.find(id);
-      const group = entry && matchesFilter(entry, choice.from) ? groupOf(entry, host) : undefined;
+      const group = entry && fitsFilter(entry, choice.from) ? groupOf(entry, host) : undefined;
       return group ? [[id, { group }] as const] : [];
     }),
   );
@@ -312,25 +314,32 @@ function knownProficiencies(
 
 function ownedEntries(
   declared: EntryFilter,
-  isElsewhere: (source: EntryOrigin) => boolean,
+  isElsewhere: (source: EntryOrigin, entry: Entry) => boolean,
   isTaken: OfferedChoice['isTaken'],
   active: ActiveCharacter,
   host: HostApiV1,
 ): NonNullable<ChoiceState['owned']> {
-  return active.entries.flatMap(({ entry, sources }) => {
-    const found = matchesFilter(entry, declared) ? sources.filter(isElsewhere) : [];
-    const source = found.find(isGrant) ?? found[0];
-    if (!source) {
-      return [];
+  const owned: NonNullable<ChoiceState['owned']> = [];
+  // Why: loops without callbacks, because every choice of a step comes here and the engine pays for each call.
+  for (const { entry, sources } of declared.types ? entriesOfTypes(active.entries, declared.types) : active.entries) {
+    let source: EntryOrigin | undefined;
+    for (const candidate of fitsFilter(entry, declared) ? sources : []) {
+      if ((!source || (!isGrant(source) && isGrant(candidate))) && isElsewhere(candidate, entry)) {
+        source = candidate;
+      }
     }
-    return [
-      {
-        id: isTaken?.(entry.id) ? entry.id : `owned:${entry.id}`,
+    if (source) {
+      const taken = !!isTaken?.(entry.id);
+      const again = !taken && isRestrictable([entry.type]) && isRepeatable(entry);
+      owned.push({
+        ...(again ? { repeatable: true } : {}),
+        id: again || taken ? entry.id : `owned:${entry.id}`,
         label: host.localize(entry.name),
         origin: source.from === addedSource ? textsOf(host).gameMasterOrigin : originOf(source, active, host),
-      },
-    ];
-  });
+      });
+    }
+  }
+  return owned;
 }
 
 function stateOf(
@@ -378,11 +387,12 @@ export function withProficiencies(
   host: HostApiV1,
 ): StepOptions {
   const states = offers.flatMap((offer) => {
-    const { key, choice, wholeFilter, isTaken, pickedIn } = offer;
+    const { choice } = offer;
     const role = choice.type === 'pick' ? choice.grantAs : undefined;
-    if (pickedIn !== undefined || choice.type !== 'pick' || (role !== 'proficiency' && role !== 'expertise')) {
+    if (offer.pickedIn !== undefined || choice.type !== 'pick' || (role !== 'proficiency' && role !== 'expertise')) {
       return [];
     }
+    const { key, wholeFilter, isTaken } = offer;
     const isElsewhere =
       role === 'proficiency'
         ? proficiencyElsewhere(active, key)
@@ -399,4 +409,35 @@ export function withProficiencies(
     return Object.keys(state).length > 0 ? [[key, state] as const] : [];
   });
   return states.length > 0 ? { ...options, states: { ...options.states, ...Object.fromEntries(states) } } : options;
+}
+
+export function withHeldPicks(
+  options: StepOptions,
+  active: ActiveCharacter,
+  offers: readonly OfferedChoice[],
+  host: HostApiV1,
+): StepOptions {
+  const states = { ...options.states };
+  let isHolding = false;
+  for (const { key, choice, wholeFilter, isTaken } of offers) {
+    if (choice.type !== 'pick' || choice.grantAs || !wholeFilter) {
+      continue;
+    }
+    const isListing = isRestrictable(wholeFilter.types ?? []);
+    const ofOtherTimes = isListing ? [] : keysOfOtherTimes(active, ownerOf({ from: key }, active), key, choice);
+    if (!isListing && ofOtherTimes.length === 0) {
+      continue;
+    }
+    const inList = choice.list === undefined ? [] : listPicks(active, choice.list);
+    const isElsewhere = ({ from }: EntryOrigin, { id }: Entry) =>
+      isListing
+        ? from !== key && !inList.some((pick) => pick.id === id && pick.key === from)
+        : ofOtherTimes.includes(from);
+    const held = ownedEntries(wholeFilter, isElsewhere, isTaken, active, host);
+    if (held.length > 0) {
+      states[key] = { ...states[key], owned: (states[key]?.owned ?? []).concat(held) };
+      isHolding = true;
+    }
+  }
+  return isHolding ? { ...options, states } : options;
 }

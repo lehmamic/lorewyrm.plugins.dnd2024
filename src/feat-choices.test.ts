@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft, Entry, StepOptions, StepRequest } from '@lorewyrm/plugin-api';
 
+import { entryViews } from '../pack.json';
 import { activeCharacter } from './character';
 import { offeredChoices, validateChoices } from './choices';
+import { toolGroups as orderOfTools } from './feat-choices';
 import { fighter, testHost } from './test/characters';
 import { options, validateStep } from './workflow';
 
@@ -271,6 +273,10 @@ describe('the choice of Skilled at a Human', () => {
       ['bagpipes', 'drum', 'dulcimer', 'flute', 'horn', 'lute', 'lyre', 'pan-flute', 'shawm', 'viol'],
     ],
   ];
+
+  it('groups tools in the order of the compendium', () => {
+    expect(orderOfTools).toEqual(entryViews.tool.groups.map(({ id }) => id));
+  });
 
   it('groups skills by ability and then tools by kind', () => {
     const draft = fighter({ additions: [{ id: id('feat:skilled') }] });

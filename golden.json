@@ -13515,9 +13515,6 @@
       "dnd-2024:spell:fire-bolt": {
         "subtitle": "Hervorrufungsmagie"
       },
-      "dnd-2024:skill:arcana": {
-        "subtitle": "Intelligenz"
-      },
       "dnd-2024:feat:alert": {
         "subtitle": "Herkunftstalent · Du erhältst folgende Vorzüge: Initiative-Übung: Wenn du die Initiative auswürfelst, kannst du dem Ergebnis deinen Übungsbonus hinzufügen. Initiativetausch: Sofort nach dem Auswürfeln der Initiative kannst du deine Initiative mit der eines bereitwilligen Verbündeten im selben Kampf…"
       },
@@ -17085,6 +17082,9 @@
               "sparesKept": true
             }
           ]
+        },
+        "dnd-2024:species:human#versatile": {
+          "owned": [{ "id": "dnd-2024:feat:alert", "label": "Wachsam", "origin": "Hintergrund Krimineller" }]
         },
         "dnd-2024:feat:skilled#skills-or-tools": {
           "description": "Du hast das Talent Begabt. Herkunft: Spezies Mensch. Du bist in dem geübt, was du wählst. Wähle 3 Fertigkeiten oder Werkzeuge in beliebiger Kombination.",

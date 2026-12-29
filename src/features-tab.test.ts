@@ -574,7 +574,7 @@ describe('the choices of one list', () => {
     }
   });
 
-  it('hide the picks of the others in level-up', () => {
+  it('leave out the picks of the others in level-up and list them as owned', () => {
     const draft = { ...of('fighter'), level: 4 };
     const [first, second] = ['weapon-mastery-1', 'weapon-mastery-4'].map((id) => `dnd-2024:class:fighter#${id}`);
     const { [second!]: _, ...choices } = draft.choices;
@@ -582,7 +582,7 @@ describe('the choices of one list', () => {
     const choice = found.choices!.find(({ key }) => key === second)!.choice as PickChoice;
 
     expect(choice.from!.exceptIds).toEqual(expect.arrayContaining(picksOf(draft, first!)));
-    expect(found.states?.[second!]?.owned).toBeUndefined();
+    expect(found.states?.[second!]?.owned?.map(({ id }) => id).sort()).toEqual(picksOf(draft, first!).sort());
   });
 
   const forms = ['known-forms', 'known-forms-4', 'known-forms-8'].map(

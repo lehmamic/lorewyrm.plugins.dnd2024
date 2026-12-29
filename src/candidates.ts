@@ -11,6 +11,7 @@ export type Facts = {
   cr?: number;
   fly?: boolean;
   prerequisites?: Prerequisite;
+  hasNote?: boolean;
 };
 
 type EntryData = {
@@ -19,6 +20,7 @@ type EntryData = {
   weaponAttack?: boolean;
   cr?: number;
   speed?: { fly?: number };
+  prerequisiteNote?: object;
 };
 
 // Why: the host finds an entry only by its id, so the plugin carries the ids that a lock can name.
@@ -31,9 +33,11 @@ export function factsOfEntry({ type, tags = [], data, rolls, prerequisites }: En
     const { castingTime, rangeFeet, weaponAttack } = found;
     return { tags, rolls, castingTime, rangeFeet, weaponAttack };
   }
-  return type === 'monster'
-    ? { tags, rolls, cr: found.cr, fly: !!found.speed?.fly }
-    : { tags, rolls, prerequisites };
+  if (type === 'monster') {
+    return { tags, rolls, cr: found.cr, fly: !!found.speed?.fly };
+  }
+  const hasNote = (type === 'feat' || type === 'feature') && !!found.prerequisiteNote;
+  return { tags, rolls, prerequisites, ...(hasNote ? { hasNote } : {}) };
 }
 
 // Why: no regular expression and no copied object, because the engine of the server pays for both for every candidate.

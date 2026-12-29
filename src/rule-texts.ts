@@ -11,6 +11,11 @@ export const lockReasons = {
   cantripKnown: { en: 'You already know this cantrip.', de: 'Du beherrschst diesen Zaubertrick schon.' },
   expertise: { en: 'You already have Expertise in this skill.', de: 'Du hast in dieser Fertigkeit schon Expertise.' },
   taken: { en: 'You already have this.', de: 'Das hast du schon.' },
+  allUsed: { en: 'You already have this for every option that fits.', de: 'Das hast du schon für jede Option, die passt.' },
+  spellFirst: {
+    en: 'Choose it in the step “Spells” first, then come back to this choice.',
+    de: 'Wähle zuerst im Schritt „Zauber“ und komm dann zu dieser Wahl zurück.',
+  },
   noDamage: { en: 'This cantrip deals no damage.', de: 'Dieser Zaubertrick bewirkt keinen Schaden.' },
   noAttack: { en: 'This cantrip needs no attack roll.', de: 'Dieser Zaubertrick braucht keinen Angriffswurf.' },
   noRoll: { en: 'This cantrip has no such roll.', de: 'Dieser Zaubertrick hat keinen solchen Wurf.' },
@@ -24,6 +29,10 @@ export const lockReasons = {
     de: 'Auf deiner Stufe kannst du keine Kreatur mit einer Flugbewegungsrate wählen.',
   },
 } satisfies Record<string, LocalizedText>;
+
+export function joinedTexts(first: LocalizedText, second: LocalizedText): LocalizedText {
+  return { en: `${first.en} ${second.en}`, de: `${first.de} ${second.de}` };
+}
 
 export function castingTimeReason(castingTime: string): LocalizedText {
   return {

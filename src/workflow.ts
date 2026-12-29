@@ -12,7 +12,7 @@ import type { ActiveCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, isChoiceStep } from './choice-steps';
 import { choiceIssues, isHidden, type OfferedChoice } from './choices';
-import { withFeatChoices, withProficiencies } from './feat-choices';
+import { withFeatChoices, withHeldPicks, withProficiencies } from './feat-choices';
 import { levelUpWorkflow } from './hit-points';
 import { withoutLeftovers } from './kept-choices';
 import { teachesSpells, withCastingAbility, withKnownSpells } from './known-spells';
@@ -137,7 +137,8 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
     host,
   );
   const kept = request.kept?.choices;
-  const marked = withListPicks(withFeats, active, offers, host, { kept, isJoined: !requiredTypes.includes(step) });
+  const held = withHeldPicks(withFeats, active, offers, host);
+  const marked = withListPicks(held, active, offers, host, { kept, isJoined: !requiredTypes.includes(step) });
   const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, kept);
   const offered = withInitialSuggestions(withCastingAbility(locked, active, offers, host), active, offers);
   return step === 'equipment' ? { ...offered, entries: [], shop: shopOf(active.entries) } : offered;

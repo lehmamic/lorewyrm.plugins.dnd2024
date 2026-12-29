@@ -722,9 +722,14 @@ describe('the locks of finished characters', () => {
           const expected =
             byRule.includes(locked) || isPickedInList(choices, key, locked) ? 'refused' : lockOf(offered, locked);
           count[expected] += 1;
-          const isRefused = codesOf(picked, key, request).some(
-            (code) => code === 'not-allowed' || code === 'prerequisite-unmet',
-          );
+          // Why: an invocation that is picked once too often can be refused at any of its picks.
+          const isInvocation = locked.includes(':feature:');
+          const keys = choices
+            .map((other) => other.key)
+            .filter((other) => other === key || (isInvocation && picked.choices[other]?.entries?.includes(locked)));
+          const isRefused = keys
+            .flatMap((other) => codesOf(picked, other, request))
+            .some((code) => code === 'not-allowed' || code === 'prerequisite-unmet');
           if (isRefused !== (expected === 'refused')) {
             wrong.push(`${workflow} ${draft.level} ${key} ${locked} is not ${expected}`);
           }

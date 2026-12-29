@@ -1,9 +1,11 @@
-import { type Choice, matchesFilter, type StepOptions } from '@lorewyrm/plugin-api';
+import { type Choice, type StepOptions } from '@lorewyrm/plugin-api';
 
 import { costOf, isFullRoll, pointBuyKey, rolledKey, standardArray, standardArrayKey } from './ability-methods';
-import type { ActiveCharacter, ClassData } from './character';
+import { type ActiveCharacter, type ClassData, entriesById } from './character';
 import { rulesOf } from './choice-rules';
-import { applicableChoices, type OfferedChoice } from './choices';
+import type { OfferedChoice } from './choices';
+import { fitsFilter } from './entry-filter';
+import { ownerOf } from './origins';
 import { assignedScores } from './stats';
 import { type Ability, abilityKeys } from './tables';
 
@@ -119,17 +121,16 @@ export function withInitialSuggestions(
   active: ActiveCharacter,
   offers: readonly OfferedChoice[],
 ): StepOptions {
-  const owners = new Map(applicableChoices(active).map(({ key, found }) => [key, found.entry]));
   const states = { ...options.states };
   let isSuggesting = false;
   for (const { key, choice, locks = [] } of offers) {
-    const owner = owners.get(key);
+    const owner = entriesById(active.entries).get(ownerOf({ from: key }, active))?.entry;
     const initial = owner && rulesOf(owner, choice.id).find((rule) => rule.initial !== undefined)?.initial;
     const entry = initial === undefined ? null : active.find(initial);
     if (
       entry &&
       choice.type === 'pick' &&
-      matchesFilter(entry, choice.from) &&
+      fitsFilter(entry, choice.from) &&
       !locks.some(({ ids }) => ids.includes(entry.id))
     ) {
       states[key] = { ...states[key], suggestion: { selection: { entries: [entry.id] }, from: owner!.id } };

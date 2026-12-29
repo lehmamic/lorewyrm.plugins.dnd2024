@@ -3,19 +3,18 @@ import {
   type EntryFilter,
   type EntryOrigin,
   type HostApiV1,
-  matchesFilter,
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, entriesById } from './character';
-import { type OfferedChoice, rememberedByFilter } from './choices';
-import { isGrant, originOf } from './origins';
+import { isFromFeat, type OfferedChoice, rememberedByFilter } from './choices';
+import { fitsFilter } from './entry-filter';
+import { isGrant, originOf, ownerOf } from './origins';
 import { castingAbilityOf, sheetCastingAbility } from './stats';
 import { textsFor } from './tables';
 
 type SpellSources = { entry: Entry; sources: EntryOrigin[] };
 type KnownSpell = { entry: Entry; source: EntryOrigin };
-type PickedSpells = { byFeat: KnownSpell[]; byOthers: KnownSpell[] };
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 type ChoiceState = NonNullable<StepOptions['states']>[string];
@@ -42,24 +41,15 @@ function spellsElsewhere({ entries }: ActiveCharacter, shown: ReadonlySet<string
     .filter(({ sources }) => sources.length > 0);
 }
 
-function isOfFeat(key: string): boolean {
-  return key.includes(':feat:');
-}
-
-function spellsPickedHere({ entries }: ActiveCharacter, shown: ReadonlySet<string>): PickedSpells {
-  const picked: PickedSpells = { byFeat: [], byOthers: [] };
+function spellsPickedHere({ entries }: ActiveCharacter, shown: ReadonlySet<string>): KnownSpell[] {
+  const picked: KnownSpell[] = [];
   for (const { entry, sources } of entries) {
-    if (entry.type !== 'spell') {
-      continue;
-    }
-    const isHere = ({ from, role }: EntryOrigin) => !!role && shown.has(from);
-    const byFeat = sources.find((source) => isHere(source) && isOfFeat(source.from));
-    const byOther = sources.find((source) => isHere(source) && !isOfFeat(source.from));
-    if (byFeat) {
-      picked.byFeat.push({ entry, source: byFeat });
-    }
-    if (byOther) {
-      picked.byOthers.push({ entry, source: byOther });
+    if (entry.type === 'spell') {
+      for (const source of sources) {
+        if (source.role && shown.has(source.from)) {
+          picked.push({ entry, source });
+        }
+      }
     }
   }
   return picked;
@@ -72,6 +62,10 @@ function knownSpells(spells: readonly SpellSources[], exceptRoles: readonly stri
     return source ? [{ entry, source }] : [];
   });
   return [...known.filter(({ source }) => isGrant(source)), ...known.filter(({ source }) => !isGrant(source))];
+}
+
+function mayRepeatCantrip({ from, role }: EntryOrigin, key: string, active: ActiveCharacter): boolean {
+  return role === 'cantrip' && isFromFeat(from, active) !== isFromFeat(key, active);
 }
 
 export function informationId(id: string): string {
@@ -101,6 +95,23 @@ export function teachesSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
   return choice.type === 'pick' && !!choice.grantAs && picksSpells({ choice });
 }
 
+type SpellBeside = KnownSpell & { place: string | undefined; isOfFeat: boolean };
+
+function heldBeside(
+  { isTaken, locks = [], fromRoles = [] }: OfferedChoice,
+  beside: readonly SpellBeside[],
+  place: string,
+  isOfFeat: boolean,
+): KnownSpell[] {
+  const isLocked = (id: string) => locks.some(({ rule, ids }) => rule === 'lacksRole' && ids.includes(id));
+  return beside.filter(
+    (spell) =>
+      spell.place !== place &&
+      !fromRoles.includes(spell.source.role!) &&
+      (spell.isOfFeat !== isOfFeat || isTaken?.(spell.entry.id) || isLocked(spell.entry.id)),
+  );
+}
+
 function ownedByChoice(
   offers: readonly OfferedChoice[],
   shown: ReadonlySet<string>,
@@ -118,25 +129,24 @@ function ownedByChoice(
   const owned = new Map<string, OwnedList>();
   const firstWithFilter = rememberedByFilter<string>();
   const listed = new Map<string, Set<string>>();
-  const beside = spellsPickedHere(active, shown);
+  const places = new Map(teaching.map(({ key, choice }) => [key, (choice.type === 'pick' && choice.list) || key]));
+  const beside: SpellBeside[] = spellsPickedHere(active, shown).map((spell) => ({
+    ...spell,
+    place: places.get(spell.source.from),
+    isOfFeat: isFromFeat(spell.source.from, active),
+  }));
   for (const offer of teaching) {
-    const { key, choice, wholeFilter, fromRoles = [] } = offer;
-    const place = (choice.type === 'pick' && choice.list) || key;
+    const { key, wholeFilter, fromRoles = [] } = offer;
+    const place = places.get(key)!;
     const own: KnownSpell[] = [];
     const listedHere = listed.get(place) ?? new Set<string>();
     listed.set(place, listedHere);
     if (place === key || firstWithFilter(offer, () => key) === key) {
-      const list = (spell: KnownSpell) => {
-        const { id } = spell.entry;
-        if (!listedHere.has(id) && matchesFilter(spell.entry, wholeFilter)) {
-          listedHere.add(id);
+      const known = fromRoles.length > 0 ? knownSpells(spells, fromRoles) : now;
+      for (const spell of known.concat(heldBeside(offer, beside, place, isFromFeat(key, active)))) {
+        if (!listedHere.has(spell.entry.id) && fitsFilter(spell.entry, wholeFilter)) {
+          listedHere.add(spell.entry.id);
           own.push(spell);
-        }
-      };
-      (fromRoles.length > 0 ? knownSpells(spells, fromRoles) : now).forEach(list);
-      for (const picked of isOfFeat(key) ? beside.byOthers : beside.byFeat) {
-        if (!fromRoles.includes(picked.source.role!)) {
-          list(picked);
         }
       }
     }
@@ -178,7 +188,9 @@ export function withKnownSpells(
   const granted = now.filter(({ source }) => isGrant(source));
   const lockedIn = new Map<string, KnownSpell[]>();
   for (const { key, isTaken } of granted.length > 0 ? offers : []) {
-    const locked = isTaken ? granted.filter(({ entry }) => isTaken(entry.id)) : [];
+    const locked = isTaken
+      ? granted.filter(({ entry, source }) => isTaken(entry.id) && !mayRepeatCantrip(source, key, active))
+      : [];
     if (locked.length > 0) {
       lockedIn.set(key, locked);
     }
@@ -226,7 +238,7 @@ export function withCastingAbility(
   }
   const slug = found.id.split(':')[2];
   const isOfClass = (key: string) => {
-    const owner = entriesById(active.entries).get(key.split('#')[0]!)?.entry;
+    const owner = entriesById(active.entries).get(ownerOf({ from: key }, active))?.entry;
     return (
       owner?.type === 'class' ||
       owner?.type === 'subclass' ||

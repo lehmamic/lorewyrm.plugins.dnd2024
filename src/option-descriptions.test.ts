@@ -8,6 +8,7 @@ import {
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
+import { describeOptions } from './describe-options';
 import { statblockChoices } from './statblock-choices';
 import { createAutoPlayer } from './test/auto-player';
 import { testHost } from './test/characters';
@@ -102,6 +103,21 @@ describe('every option of a choice', () => {
 
     expect(offered.length).toBeGreaterThan(sizes.length);
     expect(offered.filter(({ option }) => !isComplete(option.description)).map(({ place }) => place)).toEqual([]);
+  });
+
+  it.each(['en', 'de'])('names the ability of a skill once on its card in %s', (locale) => {
+    const cards = testHost({ locale });
+    const skills = packEntries.filter(({ type }) => type === 'skill');
+    const described = describeOptions({ entries: skills.map(({ id }) => id) }, cards);
+
+    expect(skills.map(({ id }) => described[id]?.subtitle)).toEqual(skills.map(() => undefined));
+  });
+
+  it('names the ability of an invented skill that has no summary', () => {
+    const skill = { id: 'dnd-2024:skill:glass-singing', type: 'skill', name: { en: 'Glass Singing' }, data: { ability: 'cha' } };
+    const described = describeOptions({ entries: [skill.id] }, testHost({ extra: [skill] }));
+
+    expect(described[skill.id]?.subtitle).toBe('Charisma');
   });
 
   it('names the ability and an example use of every skill', () => {

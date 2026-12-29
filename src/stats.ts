@@ -174,10 +174,15 @@ export function isSaveProficient(entries: readonly ActiveEntry[], ability: Abili
   );
 }
 
-function pickedSpellcastingAbility({ character, entries }: ActiveCharacter, ownerId?: string): Ability | undefined {
-  const owner = ownerId === undefined ? undefined : entriesById(entries).get(ownerId);
-  return (ownerId === undefined ? entries : owner ? [owner] : [])
-    .flatMap(({ choices }) => choices.filter(({ choice }) => choice.id === 'spellcasting-ability'))
+function pickedSpellcastingAbility(active: ActiveCharacter, source?: Pick<EntryOrigin, 'from'>): Ability | undefined {
+  const { character, entries, repeated } = active;
+  const owner = source && entriesById(entries).get(ownerOf(source, active));
+  const pickOf = (key: string) => repeated.get(key)?.pick.from;
+  const isOfPick = (key: string) => !source || pickOf(key) === pickOf(source.from);
+  return (source ? (owner ? [owner] : []) : entries)
+    .flatMap(({ choices }) =>
+      choices.filter(({ key, choice }) => choice.id === 'spellcasting-ability' && isOfPick(key)),
+    )
     .flatMap(({ key }) => character.choices[key]?.options ?? [])
     .find(isAbility);
 }
@@ -208,7 +213,7 @@ export function skillBonus(factor: number, bonus: number, isHalf: boolean) {
 }
 
 export function castingAbilityOf(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): Ability | undefined {
-  const picked = pickedSpellcastingAbility(active, ownerOf(source));
+  const picked = pickedSpellcastingAbility(active, source);
   const owner = picked ? undefined : ownerWhere(source, active, ({ entry }) => namedAbility(entry) !== undefined);
   return picked ?? (owner ? namedAbility(owner.entry) : abilityOfClass(active.entries));
 }

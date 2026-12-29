@@ -31,7 +31,7 @@ function hadBefore(active: ActiveCharacter, kept: Kept, id: string, below: reado
     }
   }
   for (const key in kept) {
-    if (kept[key]!.entries?.includes(id) && hadOwner(ownerOf({ from: key }))) {
+    if (kept[key]!.entries?.includes(id) && hadOwner(ownerOf({ from: key }, active))) {
       return true;
     }
   }
@@ -52,8 +52,13 @@ export function withoutLeftovers(active: ActiveCharacter, kept: Kept): Kept {
     for (const { found, key } of applicableChoices(active)) {
       const { id } = found.entry;
       if (kept[key]) {
-        const had = owners.get(id) ?? hadBefore(active, kept, id);
-        owners.set(id, had);
+        const again = active.repeated.get(key);
+        const had = again
+          ? !!kept[again.pick.from]?.entries?.includes(id) && hadBefore(active, kept, ownerOf(again.pick, active))
+          : (owners.get(id) ?? hadBefore(active, kept, id));
+        if (!again) {
+          owners.set(id, had);
+        }
         if (!had) {
           leftovers.add(key);
         }
