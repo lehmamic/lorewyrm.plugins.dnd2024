@@ -113,6 +113,19 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ['magic ammunition without a bonus', entry('magic-item', { baseAmmunition: 'dnd-2024:item:glass' }), '/data'],
   ['properties of a magic item that are no list', entry('magic-item', { properties: 'light' }), '/data/properties'],
   ['a price that is a text', entry('item', { cost: '1 GP' }), '/data/cost'],
+  ['an unsold price that is a text', entry('item', { unsoldPrice: '1 GP' }), '/data/unsoldPrice'],
+  ['an unsold price without a currency', entry('weapon', { unsoldPrice: { amount: 1 } }), '/data/unsoldPrice'],
+  ['a price both sold and unsold', entry('item', { cost: glassPrice, unsoldPrice: glassPrice }), '/data'],
+  [
+    'an unsold price of an entry that is sold in bundles',
+    entry('item', { bundles: [{ count: 5, weight: 1, cost: glassPrice }], unsoldPrice: glassPrice }),
+    '/data',
+  ],
+  [
+    'a vulnerability of an object that is no list',
+    entry('hazard', { object: { vulnerabilities: 'fire' } }),
+    '/data/object/vulnerabilities',
+  ],
   ['an attunement that is a text', entry('magic-item', { attunement: 'yes' }), '/data/attunement'],
   ['a prerequisite of attunement that is a number', entry('magic-item', { attunementBy: 1 }), '/data/attunementBy'],
   [
@@ -561,8 +574,8 @@ describe('the schema of the data of entries', () => {
     expect(failuresOf(table.map(([id, data]) => ({ ...entry('feature', data), id })))).toEqual([]);
   });
 
-  it('accepts every entry of the sample content pack', () => {
-    const { entries } = read<ContentPack>('fixtures/content-packs/dnd-2024-classes/pack.json');
+  it.each(['classes', 'equipment'])('accepts every entry of the sample content pack of %s', (name) => {
+    const { entries } = read<ContentPack>(`fixtures/content-packs/dnd-2024-${name}/pack.json`);
 
     expect(failuresOf(entries)).toEqual([]);
   });

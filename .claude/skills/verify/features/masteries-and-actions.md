@@ -192,6 +192,16 @@ select "Ranger"
 see "- Hunter’s Mark: 1d10 force | "
 ```
 
+- **A weapon that is not sold.** The Weapon Mastery offers a weapon of a content pack also when the shop does not sell it.
+
+```steps
+pack fixtures/content-packs/dnd-2024-equipment
+create
+goto class
+select "Fighter"
+offers "Weapon Mastery" "Tide Glaive"
+```
+
 ## Gotchas
 
 - `change` takes all weapons of the choice, not only the new one.

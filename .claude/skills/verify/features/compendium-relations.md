@@ -11,6 +11,8 @@ A reader of the compendium sees on an entry what it belongs to, and on the other
 - `relations-variants` leads from "Weapon, +1, +2, or +3" and from a base item to the magic variants, and back.
 - `relations-dangers` leads from poisons, traps, contagions, curses and environmental effects to conditions and spells, and back.
 
+- `relations-packs` shows the facts of the weapons, siege equipment and bastion facilities of a content pack, with its own properties and orders.
+
 ## How to get to it (user POV)
 
 - The compendium, then an entry. A name under a relationship is a link.
@@ -116,8 +118,30 @@ answer "Grad: Tödlich, Lästig" "Stufen: 11–16, 17–20"
 locale en
 ```
 
+- **A content pack.** The fixture pack names a property and two orders of its own in the facets of its manifest.
+
+```steps
+pack fixtures/content-packs/dnd-2024-equipment
+facts "Tide Glaive"
+answer "Properties: Reach, Tide-Bound" "Price: 300 GP" "Damage: 3d6 Cold" "Range (ft.): 15" "Long (ft.): 40" "Versatile: 2d10"
+relations "Tide Glaive"
+answer "Mastery: Weapon Mastery: Sap"
+facts "Brine Thrower"
+answer "Price: 700 GP" "AC: 14" "Range (ft.): 120" "Long (ft.): 480"
+relations "Lantern Dock"
+answer "Level: 9" "Orders: Chart Tides, Polish Glass"
+facts "Lantern Dock"
+answer "Space (squares): 16" "Hirelings: 2"
+locale de
+facts "Gezeitenglefe"
+answer "Eigenschaften: Weitreichend, Gezeitengebunden" "Schaden: 3W6 Kälteschaden"
+relations "Laternensteg"
+answer "Befehle: Gezeiten vermessen, Glas polieren"
+locale en
+```
+
 ## Gotchas
 
-- The driver reads `pack.json` and the entries as the plugin API describes it. How the app renders the relationships is not driven.
+- The driver reads `pack.json`, the entries and the facets of a content pack as the plugin API describes it. How the app renders the relationships and facts is not driven.
 - The app lists up to 12 entries of the other side and then links to the filtered list. The driver names all of them.
 - The variants are unlisted: the app leaves them out of the list of all magic items, which is not driven.

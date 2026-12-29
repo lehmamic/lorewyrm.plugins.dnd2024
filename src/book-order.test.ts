@@ -183,10 +183,10 @@ describe('what the shop shows', () => {
   });
 
   it.each([
-    ['weapon', ['price', 'damage', 'versatileDice', 'properties', 'mastery', 'normalRange', 'longRange', 'weight']],
-    ['armor', ['price', 'baseArmorClass', 'armorClassBonus', 'strength', 'weight']],
-    ['tool', ['price', 'weight']],
-    ['item', ['price', 'weight']],
+    ['weapon', ['price', 'unsoldPrice', 'damage', 'versatileDice', 'properties', 'mastery', 'normalRange', 'longRange', 'weight']],
+    ['armor', ['price', 'unsoldPrice', 'baseArmorClass', 'armorClassBonus', 'strength', 'weight']],
+    ['tool', ['price', 'unsoldPrice', 'weight']],
+    ['item', ['price', 'unsoldPrice', 'weight']],
   ])('has every column of the view of the type %s', (type, facts) => {
     expect(entryViews![type]!.facts!.map(({ id }) => id).sort()).toEqual([...facts].sort());
   });
