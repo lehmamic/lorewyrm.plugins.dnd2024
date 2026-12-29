@@ -248,15 +248,16 @@ Hier endet die Geschichte.`;
   it('does not belong to a stat block of the pack', () => {
     const monsters = entries.filter((entry) => entry.type === 'monster');
     expect(monsters.length).toBeGreaterThan(0);
-    for (const { id, description, data } of monsters) {
-      for (const [locale, text] of [
-        ['en', englishText],
-        ['de', germanText],
-      ] as const) {
+    for (const [locale, text] of [
+      ['en', englishText],
+      ['de', germanText],
+    ] as const) {
+      const host = createTestHostApi({ entries, locale });
+      for (const { id, description, data } of monsters) {
         const statblock = description![locale]!;
-        expect(read(`${statblock}\n\n---\n\n${text}`, data, locale), `${id} ${locale}`).toEqual(
-          read(statblock, data, locale),
-        );
+        const readWith = (after: string) =>
+          readStatblock({ name: 'Test', description: `${statblock}${after}`, data }, host);
+        expect(readWith(`\n\n---\n\n${text}`), `${id} ${locale}`).toEqual(readWith(''));
       }
     }
   });
