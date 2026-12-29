@@ -65,7 +65,7 @@ export const targetsIn = (target: string): readonly string[] => groups[target] ?
 const isTarget = (value: unknown): value is string => isText(value) && !isAbility(value);
 const isMovement = (value: unknown): value is Movement => (movementIds as readonly unknown[]).includes(value);
 
-function isAdvantageTarget(value: unknown): value is AdvantageTarget {
+export function isAdvantageTarget(value: unknown): value is AdvantageTarget {
   if (value === 'initiative') {
     return true;
   }
