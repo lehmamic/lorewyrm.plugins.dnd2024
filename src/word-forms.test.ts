@@ -64,6 +64,15 @@ describe.each(locales)('the terms in the lists of the sheet in %s', (locale) => 
     expect(new Set(subtitles('spell', locale).map(entryOf))).toEqual(new Set([rule('schools-of-magic')]));
   });
 
+  it.each([
+    ['item', 'poisonType', 'poison-types'],
+    ['trap', 'severity', 'trap-severity'],
+  ])('lead to the rule of every value of a %s in %s', (type, key, slug) => {
+    const facet = pack.facets!.find((candidate) => candidate.type === type && candidate.key === key)!;
+
+    expect(new Set(Object.values(facet.values!).map((label) => entryOf(label[locale]!)))).toEqual(new Set([rule(slug)]));
+  });
+
   it('lead to the categories of the feats', () => {
     const fightingStyle = { en: 'Fighting Style', de: 'Kampfstil' }[locale];
     const categories = subtitles('feat', locale).filter((category) => category !== fightingStyle);
@@ -87,6 +96,8 @@ describe('the terms in the texts of the sheet', () => {
     ['en', 'Sorcery Points', 'feature:sorcerer-font-of-magic'],
     ['en', 'Focus Point', 'feature:monk-monks-focus'],
     ['en', 'spell slots', 'rule:spell-slot'],
+    ['en', 'spell components', 'rule:spell-components'],
+    ['en', 'casting time', 'rule:casting-time'],
     ['de', 'Geschicklichkeitsrettungswurf', 'rule:saving-throw'],
     ['de', 'Rettungswürfen', 'rule:saving-throw'],
     ['de', 'Zauberrettungswurf-SG', 'rule:saving-throw'],
@@ -113,7 +124,7 @@ describe('the terms in the texts of the sheet', () => {
   it.each([
     ['en', ['V', 'S', 'M', 'Light', 'Divine', 'Common']],
     ['de', ['V', 'G', 'M', 'Leicht', 'Selten', 'Feuerschaden', 'Blitzschaden', 'Verbündete']],
-  ] as const)('leave words of ordinary texts alone in %s', (locale, words) => {
+  ] as const)('give no word form to a short name or an ordinary word in %s', (locale, words) => {
     expect(words.filter((word) => formsOf('wordForms', locale).some(([form]) => form === word))).toEqual([]);
   });
 

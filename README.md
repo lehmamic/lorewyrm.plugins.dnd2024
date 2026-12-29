@@ -904,7 +904,7 @@ A text on the sheet links the name of an entry. An entry gives further forms of 
 - `listForms` hold the terms that only count in a list, such as `Leicht` in the properties of a weapon, `G` in the components of a spell, and `Bannmagie` below the name of a spell. A list form wins over an entry with the same name, so the school Divination does not lead to the spell.
 - A form belongs to one entry only.
 
-One entry can explain a group of terms, such as `rule:damage-types`, `rule:schools-of-magic`, and `rule:magic-item-rarity`. `src/word-forms.test.ts` checks that the properties, masteries, components, rarities, schools, and categories of feats in the lists lead to an entry.
+One entry can explain a group of terms, such as `rule:damage-types`, `rule:schools-of-magic`, and `rule:magic-item-rarity`. `src/word-forms.test.ts` checks that the properties, masteries, components, rarities, schools, types of poison, severities of traps, and categories of feats lead to an entry.
 
 These terms of the lists and views have no short name, because an entry with another name already explains them or the SRD has no text for them:
 
