@@ -7,6 +7,7 @@ export type HindranceKind = 'no-training' | 'stealth';
 
 type ArmorTexts = {
   marks: Record<RollCircumstance['tone'], { label: string; short: string }>;
+  automaticFailure: { label: string; short: string };
   reasons: Record<HindranceKind, (armor: string) => string>;
   armorTraining: (armor: string) => string;
   shieldTraining: (shield: string) => string;
@@ -39,6 +40,7 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
       unfavorable: { label: 'Disadvantage', short: 'D' },
       impossible: { label: 'Not possible', short: 'X' },
     },
+    automaticFailure: { label: 'Automatic failure', short: 'X' },
     reasons: {
       'no-training': (armor) => `No training with ${armor}`,
       stealth: (armor) => `Wearing ${armor}`,
@@ -76,6 +78,7 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
       unfavorable: { label: 'Nachteil', short: 'N' },
       impossible: { label: 'Nicht möglich', short: 'X' },
     },
+    automaticFailure: { label: 'Misslingt automatisch', short: 'X' },
     reasons: {
       'no-training': (armor) => `Keine Vertrautheit mit ${armor}`,
       stealth: (armor) => `${armor} angelegt`,

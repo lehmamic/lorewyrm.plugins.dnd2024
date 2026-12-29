@@ -83,7 +83,7 @@ The schema does not check these things:
 
 - Fields that the plugin does not read have any value, so a misspelled field name passes. A property whose description starts with "Not read by the plugin" records a convention and is not checked.
 - The fields that the plugin API requires, and its id patterns. Use the schema of [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) for them.
-- References, such as whether `choice` in `choiceRules`, `linkedChoices`, `valueRules`, or `armorRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists. A reference to another entry can also name a missing entry or one of the wrong type.
+- References, such as whether `choice` in `choiceRules`, `linkedChoices`, `valueRules`, or `armorRules` names a choice of the entry, whether a derived value in `armorRules` or `valueRules` exists, or whether `includes` in `conditionRules` names a condition. A reference to another entry can also name a missing entry or one of the wrong type.
 - The `data` of characters and of stat blocks that users write.
 
 The plugin also knows some things by name:
@@ -190,6 +190,56 @@ The sheet reads these from the values and entries of the character:
 | A proficiency | An entry of the type `proficiency` with the tag `armor` or `weapon`. A saving throw shows at its ability. Without one of these tags, the sheet does not list the proficiency |
 
 The damage types are `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, and `thunder`. Give a resistance or an immunity only when it always applies. What applies only for a time stays text.
+
+### Conditions
+
+`data.conditionRules` of a `rule` entry holds what a condition changes while it is set on the character. The player sets it in the field of the conditions, which offers the entries of the type `rule` with the tag `condition`, so an entry of a content pack works the same way. When the condition goes, the values are back. The plugin does not know any of these rules by the id of a condition.
+
+| `kind` | What it does |
+|---|---|
+| `includes` | The character also has the `conditions`, by id. They bring their own included conditions too |
+| `d20-tests` | Every ability check with skills and Initiative, every saving throw, and every attack roll is lower by `perLevel` times the level of the condition |
+| `speed` | Every speed is lower by `perLevel` feet times the level, and not below 0 |
+| `no-speed` | Every speed is 0 |
+| `advantage`, `disadvantage` | The rolls in `targets` have it. The reason on the roll is the name of the condition |
+| `automatic-failure` | The rolls in `targets` fail without dice |
+
+A target is `initiative`, `save.<ability>`, `skill.<name>` as in the values, `check.all` for every ability check with skills and Initiative, `save.all`, or `attack.all`. A rule of another kind or with a missing field is ignored. A resistance or an immunity that a condition gives is a grant of the value on the entry, as in [Senses, defenses, and proficiencies](#senses-defenses-and-proficiencies). Use the rules above for rolls and speeds, not grants.
+
+```json
+"conditionRules": [
+  { "kind": "includes", "conditions": ["dnd-2024:rule:incapacitated"] },
+  { "kind": "no-speed" },
+  { "kind": "automatic-failure", "targets": ["save.str", "save.dex"] }
+]
+```
+
+- **Inclusion.** A condition that another one brings counts like a condition that the player set, with level 1. The reason names what brings it, such as "Prone (Unconscious)".
+- **Counting once.** A condition counts once, however often it is there. Of two conditions that lower D20 Tests or speeds, the larger amount counts, not the sum. Any advantage and any disadvantage on a roll cancel each other.
+- **Immunity.** With the value `conditionImmunity.<condition>`, the condition has no effect and brings nothing. An immunity to an included condition removes only that one. The value comes from a grant, also of another condition, or is set by hand.
+- **Values set by hand** win over the conditions. A speed that equals the Speed, such as the Climb Speed of a Ranger, follows a Speed set by hand.
+- **Passive values** are no rolls, so a lower D20 Test leaves them. Disadvantage on the check lowers them by 5.
+- Armor Class, ability modifiers, the Proficiency Bonus, save DCs, and damage stay.
+
+The SRD conditions:
+
+| Condition | Calculated | Stays text, and why |
+|---|---|---|
+| Blinded | Disadvantage on attack rolls | Checks that need sight fail: the sheet does not know whether a check needs it. Attack rolls against you: they are not rolls of the character |
+| Charmed | Nothing | Both effects depend on who charmed you |
+| Deafened | Nothing | Checks that need hearing fail: the sheet does not know whether a check needs it |
+| Exhaustion | D20 Tests 2 lower and speed 5 feet lower per level | Death at level 6: the sheet does not end a character |
+| Frightened | Nothing | Disadvantage and the move depend on where the source of fear is |
+| Grappled | Speed 0 | Disadvantage on attack rolls depends on the target. Being moved is not a value |
+| Incapacitated | Disadvantage on Initiative | No actions, speech, or Concentration: the sheet does not block them |
+| Invisible | Advantage on Initiative and attack rolls | The exception for creatures that see you, and attack rolls against you, depend on others |
+| Paralyzed | Incapacitated, speed 0, Strength and Dexterity saving throws fail | Attack rolls against you and critical hits: they are not rolls of the character |
+| Petrified | As Paralyzed, plus resistance to every damage type and immunity to Poisoned | Attack rolls against you, and weight and aging, which the sheet does not track |
+| Poisoned | Disadvantage on attack rolls and ability checks | |
+| Prone | Disadvantage on attack rolls | Attack rolls against you depend on the distance. Crawling and standing up are moves |
+| Restrained | Speed 0, Disadvantage on attack rolls and Dexterity saving throws | Attack rolls against you |
+| Stunned | Incapacitated, Strength and Dexterity saving throws fail | Attack rolls against you |
+| Unconscious | Incapacitated and Prone, speed 0, Strength and Dexterity saving throws fail | Attack rolls against you, critical hits, and dropping what you hold. When it ends, set Prone by hand |
 
 ### Choices in stat blocks
 
@@ -914,6 +964,7 @@ These terms of the lists and views have no short name, because an entry with ano
 | Small, Medium | `rule:size` explains them |
 | Simple weapon, Martial weapon | `rule:weapon` explains them |
 | Creature types | `rule:creature-type` explains them |
+| The categories of magic items | `rule:magic-item-category` explains them. They stand only in headings, and Armor and Weapons are ordinary words of a list |
 | Fighting Style | The feature of the Fighter has this name |
 | Price, weight, the kinds of vehicles, "Rarity varies" | The SRD has no rule that explains them |
 

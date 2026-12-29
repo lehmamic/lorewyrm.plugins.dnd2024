@@ -4,21 +4,7 @@ Magische Gegenstände sind in den Horten besiegter Monster oder in lange verscho
 
 ## Kategorien magischer Gegenstände {#magic-item-categories}
 
-Jeder magische Gegenstand gehört zu einer Kategorie. In der Tabelle „Kategorien magischer Gegenstände“ sind die insgesamt neun Kategorien aufgeführt und mit Beispielen versehen. Danach findest du Regeln für die Kategorien.
-
-**Kategorien magischer Gegenstände**
-
-| Kategorie | Beispiele |
-|---|---|
-| Ringe | *Ring der Unsichtbarkeit* |
-| Rüstung | *Lederrüstung +1*, *Schild +1* |
-| Schriftrollen | *Zauberschriftrolle* |
-| Stäbe | *Stab des Schlagens* |
-| Tränke | *Heiltrank* |
-| Waffen | *Geschoss +1*, *Langschwert +1* |
-| Wundersame Gegenstände | *Nimmervoller Beutel*, *Stiefel der Elfen* |
-| Zauberstäbe | *Zauberstab der Feuerbälle* |
-| Zepter | *Unbewegliches Zepter* |
+{{text dnd-2024:rule:magic-item-category}}
 
 ### Ringe
 

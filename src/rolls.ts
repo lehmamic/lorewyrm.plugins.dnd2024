@@ -20,6 +20,9 @@ export function resolveRoll(request: RollRequest, host: HostApiV1): RollResult {
 
   const expression = d20Expression(roll, context);
   const state = d20State(expression, context.sheet, context.options);
+  if (state.failures) {
+    return { type: roll.type, total: null, dice: [], outcome: 'failure' };
+  }
   if (roll.type === 'attack' && state.tone === 'impossible') {
     return { type: roll.type, total: null, dice: [], outcome: null };
   }
