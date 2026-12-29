@@ -40,6 +40,7 @@ import { advantageEffects, applyItemScores, applySourced, type ItemEffect, type 
 import { withCommon } from './languages';
 import { baseItemOf } from './item-kinds';
 import { originKindOf, ownerOf, ownerWhere } from './origins';
+import { castingAbilityChoice } from './repeated-entries';
 import { resourcesOf } from './resources';
 import { shopOf } from './shop';
 import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
@@ -175,14 +176,10 @@ export function isSaveProficient(entries: readonly ActiveEntry[], ability: Abili
 }
 
 function pickedSpellcastingAbility(active: ActiveCharacter, source?: Pick<EntryOrigin, 'from'>): Ability | undefined {
-  const { character, entries, repeated } = active;
-  const owner = source && entriesById(entries).get(ownerOf(source, active));
-  const pickOf = (key: string) => repeated.get(key)?.pick.from;
-  const isOfPick = (key: string) => !source || pickOf(key) === pickOf(source.from);
+  const { character, entries } = active;
+  const owner = source && entriesById(entries).get(ownerOf(source));
   return (source ? (owner ? [owner] : []) : entries)
-    .flatMap(({ choices }) =>
-      choices.filter(({ key, choice }) => choice.id === 'spellcasting-ability' && isOfPick(key)),
-    )
+    .flatMap(({ choices }) => choices.filter(({ choice }) => choice.id === castingAbilityChoice))
     .flatMap(({ key }) => character.choices[key]?.options ?? [])
     .find(isAbility);
 }

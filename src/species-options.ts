@@ -3,6 +3,7 @@ import type { Choice, ChoiceOption, Entry, Grant, HostApiV1, LocalizedText, Step
 import type { ActiveCharacter } from './character';
 import { optionTexts } from './option-texts';
 import { clamp, plainText } from './plain-text';
+import { castingAbilityChoice } from './repeated-entries';
 import { isSize, type Size, sizes, statblockTexts } from './statblock-texts';
 import { isAbility, systemId, textsFor } from './tables';
 
@@ -211,7 +212,7 @@ export function speciesOptionText(request: OptionTextRequest, host: HostApiV1): 
   if (choice.id === 'size') {
     return isSize(option.id) && option.id !== 'small-or-medium' ? sizeText(option.id, host) : undefined;
   }
-  if (choice.id === 'spellcasting-ability') {
+  if (choice.id === castingAbilityChoice) {
     return isAbility(option.id)
       ? optionTexts(host.locale).spellcastingWith(textsFor(host.locale).abilities[option.id].name)
       : undefined;

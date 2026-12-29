@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, Entry, HostApiV1 } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, countRange, type Entry, type HostApiV1, type OpenChoice } from '@lorewyrm/plugin-api';
 
 import { activeCharacter } from './character';
 import { choiceSteps } from './choice-steps';
@@ -54,7 +54,12 @@ describe('the offers of a step', () => {
       for (const choices of [draft.choices, Object.fromEntries(picks.filter((_, index) => index % 3 > 0))]) {
         const active = activeCharacter({ ...draft, level, choices }, host);
         const known = levelBefore(active).entries.flatMap((found) => found.choices.map(({ key }) => key));
-        const isNew = ({ key }: { key: string }) => !known.includes(key) || !active.character.choices[key];
+        const isShort = ({ key, choice }: OpenChoice) =>
+          choice.type === 'pick' &&
+          key === 'dnd-2024:feat:skilled#skills-or-tools' &&
+          (active.character.choices[key]?.entries?.length ?? 0) < countRange(choice.count).min;
+        const isNew = (offer: OpenChoice) =>
+          !known.includes(offer.key) || !active.character.choices[offer.key] || isShort(offer);
         const all = offeredChoices(active, {
           isShownTogether: (pick, offer) => isOfSpells(pick) === isOfSpells(offer),
           isOpen: isNew,

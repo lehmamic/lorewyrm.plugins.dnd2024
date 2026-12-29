@@ -2,8 +2,7 @@ import {
   addedSource,
   type CharacterDraft,
   type Choice,
-  choiceKey,
-  type ChoiceSelection,
+  countRange,
   type Entry,
   type EntryOrigin,
   type FindEntry,
@@ -12,32 +11,49 @@ import {
   type TracedEntry,
 } from '@lorewyrm/plugin-api';
 
-export type RepeatedPick = { owner: Entry['id']; choiceId: string; pick: EntryOrigin };
-
-export type RepeatedPicks = ReadonlyMap<OpenChoice['key'], RepeatedPick>;
+/** The pick that a choice belongs to, for a further pick of an entry whose choices cannot be asked as one. */
+export type RepeatedPicks = ReadonlyMap<OpenChoice['key'], EntryOrigin>;
 
 type Trace = { traced: TracedEntry[]; repeated: RepeatedPicks };
-type ById = Map<string, TracedEntry>;
+type Held = Pick<TracedEntry, 'entry' | 'sources' | 'choices'>;
+type ById = ReadonlyMap<string, Held>;
+type Sources = Pick<TracedEntry, 'sources'>;
 
+export const castingAbilityChoice = 'spellcasting-ability';
+
+// Why: the picks of all times are one selection, so the spells of each time could not keep an ability of their own.
 export function isRepeatable(entry: Entry): boolean {
-  return (entry.data as { repeatable?: boolean } | undefined)?.repeatable === true;
+  return (
+    (entry.data as { repeatable?: boolean } | undefined)?.repeatable === true &&
+    !entry.choices?.some(({ id }) => id === castingAbilityChoice)
+  );
+}
+
+export function isGrant({ from }: Pick<EntryOrigin, 'from'>): boolean {
+  return !from.includes('#');
+}
+
+/** How often the character takes the entry: once for each pick, and once for everything that gives it. */
+export function timesOf({ sources }: Sources): number {
+  return occasionsOf(sources).length;
+}
+
+function occasionsOf(sources: readonly EntryOrigin[]): EntryOrigin[] {
+  const isSame = (one: EntryOrigin, other: EntryOrigin) => one.from === other.from || (isGrant(one) && isGrant(other));
+  return sources.filter((source, index) => sources.findIndex((other) => isSame(other, source)) === index);
 }
 
 function choiceOf(pick: string, byId: ById): Choice | undefined {
   const isPick = ({ key }: OpenChoice) => key === pick;
-  const owner = byId.get(pick.split('#')[0]!)?.choices.find(isPick);
-  return (owner ?? [...byId.values()].flatMap(({ choices }) => choices).find(isPick))?.choice;
+  return byId.get(pick.split('#')[0]!)?.choices.find(isPick)?.choice;
 }
 
-// Why: a choice of two can take two entries whose choices have the same id.
-function ownPrefix(entryId: string, pick: string, byId: ById): string {
-  const choice = choiceOf(pick, byId);
-  const isShared = choice?.type === 'pick' && choice.count !== 1;
-  return isShared ? `${pick}-${entryId.replaceAll(':', '-')}-` : `${pick}-`;
-}
-
-function picksOf({ sources }: TracedEntry): EntryOrigin[] {
-  return sources.filter(({ from }, index) => sources.findIndex((source) => source.from === from) === index);
+// Why: a choice that takes several entries can take two whose choices have the same id.
+function ownKey(entryId: string, pick: string, choiceId: string, byId: ById): string {
+  const owner = byId.get(pick.split('#')[0]!)?.entry;
+  const ofPick = choiceOf(pick, byId);
+  const isShared = (owner && isRepeatable(owner)) || (ofPick?.type === 'pick' && ofPick.count !== 1);
+  return isShared ? `${pick}-${entryId.replaceAll(':', '-')}-${choiceId}` : `${pick}-${choiceId}`;
 }
 
 function arrivalOf(source: EntryOrigin, byId: ById, below: readonly string[] = []): number {
@@ -49,151 +65,112 @@ function arrivalOf(source: EntryOrigin, byId: ById, below: readonly string[] = [
     : Math.max(at, Math.min(...owner.sources.map((next) => arrivalOf(next, byId, [...below, ownerId]))));
 }
 
-// Why: the choices of the entry itself belong to one pick, so stored characters keep their keys. It is the earliest pick
-// without choices of its own, and a grant has no key to put them under.
-function sharingPick(found: TracedEntry, selections: CharacterDraft['choices'], byId: ById): EntryOrigin | undefined {
-  const picks = picksOf(found).filter(
-    ({ from }) =>
-      !from.includes('#') ||
-      !found.choices.some(({ choice }) => selections[ownPrefix(found.id, from, byId) + choice.id]),
-  );
-  if (picks.length < 2) {
-    return picks[0];
-  }
-  const ranks = picks.map((pick) => (pick.from.includes('#') ? arrivalOf(pick, byId) : 0));
-  return picks[ranks.indexOf(Math.min(...ranks))];
+function choicesPerPick({ choices = [] }: Entry): Choice[] {
+  return choices.filter(({ type }) => type !== 'pick');
 }
 
-function withoutKeysOf(id: string, choices: CharacterDraft['choices']): CharacterDraft['choices'] {
-  return Object.fromEntries(Object.entries(choices).filter(([key]) => !key.startsWith(`${id}#`)));
+function timesCount(count: Extract<Choice, { type: 'pick' }>['count'], times: number) {
+  const { min, max } = countRange(count);
+  return { min: min * times, max: max * times };
 }
 
-// Why: the API traces an entry only once. A further pick is traced on its own, as an entry with an id that nothing else
-// has, and its choices then get keys below the one of the pick.
-function tracePick(
+function grantsOfEntry(entry: Entry, character: CharacterDraft) {
+  const alone = { ...character, entries: [{ id: entry.id }], additions: [], choices: {} };
+  const [found] = traceEntries(alone, (id) => (id === entry.id ? entry : null));
+  return found!.grants.filter(({ type }) => type !== 'entry' && type !== 'choice');
+}
+
+function takeAgain(
+  found: TracedEntry,
   entry: Entry,
-  pick: EntryOrigin,
-  prefix: string,
+  occasions: readonly EntryOrigin[],
   character: CharacterDraft,
-  find: FindEntry,
-): TracedEntry[] {
-  const copy: Entry = { ...entry, id: `${entry.id}@${pick.from.replace('#', '@')}` };
-  // Why: the other selections are only looked up, so they are not copied, which the engine pays for.
-  const choices = Object.create(character.choices) as Record<string, ChoiceSelection>;
-  for (const key in character.choices) {
-    if (key.startsWith(prefix)) {
-      choices[choiceKey(copy.id, key.slice(prefix.length))] = character.choices[key]!;
-    }
-  }
-  const draft = { ...character, entries: [{ id: copy.id }], additions: [], choices };
-  const traced = traceEntries(draft, (id) => (id === copy.id ? copy : find(id)));
-  const originOf = (source: EntryOrigin): EntryOrigin => {
-    const [ownerId, choiceId] = source.from.split('#');
-    const from = ownerId !== copy.id ? source.from : choiceId === undefined ? entry.id : prefix + choiceId;
-    return { ...source, from, root: pick.root };
-  };
-  return traced.map((found) =>
-    found.id === copy.id
-      ? {
-          ...found,
-          id: entry.id,
-          entry,
-          sources: [pick],
-          choices: found.choices.map(({ choice }) => ({
-            key: prefix + choice.id,
-            choice: { ...choice, feature: choice.feature ?? entry.id },
-          })),
-        }
-      : { ...found, sources: found.sources.map(originOf) },
+  byId: ById,
+): [OpenChoice['key'], EntryOrigin][] {
+  const { id } = found;
+  const times = occasions.length;
+  const ofEntry = choicesPerPick(entry);
+  const keyOf = ({ from }: EntryOrigin, choice: Choice) => ownKey(id, from, choice.id, byId);
+
+  // Why: the choices under the key of the entry belong to one occasion, so stored characters keep their keys. It is the
+  // earliest one without choices of its own, and a grant has no key to put them under.
+  const free = occasions.filter(
+    (source) => isGrant(source) || !ofEntry.some((choice) => character.choices[keyOf(source, choice)]),
   );
-}
+  const ranks = free.map((source) => (isGrant(source) ? 0 : arrivalOf(source, byId)));
+  const sharing = free[ranks.indexOf(Math.min(...ranks))];
 
-function addPick(byId: ById, [own, ...brought]: TracedEntry[]): void {
-  const held = byId.get(own!.id)!;
-  held.grants = held.grants.concat(own!.grants);
-  held.choices = held.choices.concat(own!.choices);
-  const known = new Set(byId.keys());
-  known.delete(own!.id);
-  for (const found of brought) {
-    const before = byId.get(found.id);
-    if (before) {
-      // Why: what an entry gives that the character already had is there already.
-      const added = found.sources.filter(({ from }) => !known.has(from.split('#')[0]!) || own!.choices.some(({ key }) => key === from));
-      before.sources = before.sources.concat(added);
-    } else {
-      byId.set(found.id, found);
+  const own = occasions
+    .filter((source) => source !== sharing)
+    .flatMap((source) =>
+      ofEntry.map((choice) => ({
+        source,
+        open: { key: keyOf(source, choice), choice: { ...choice, feature: choice.feature ?? id } },
+      })),
+    );
+  const shared = found.choices.flatMap(({ key, choice }): OpenChoice[] => {
+    if (choice.type === 'pick') {
+      return [{ key, choice: times === 1 ? choice : { ...choice, count: timesCount(choice.count, times) } }];
     }
+    return sharing || !ofEntry.includes(choice) ? [{ key, choice }] : [];
+  });
+  if (times > 1) {
+    const again = grantsOfEntry(entry, character);
+    found.grants = occasions.slice(1).reduce((grants) => grants.concat(again), found.grants);
   }
+  found.choices = shared.concat(own.map(({ open }) => open));
+  return own.map(({ source, open }) => [open.key, source]);
 }
 
-/** Traces a character in whom each further pick of a repeatable entry has the choices of the entry for itself. */
+/**
+ * Traces a character in whom a repeatable entry counts once for each time it is taken. Its picks stay under the key of
+ * the entry, with a count for all times, because the API finds what is picked only there.
+ */
 export function traceCharacter(character: CharacterDraft, find: FindEntry): Trace {
-  const repeated = new Map<OpenChoice['key'], RepeatedPick>();
-  const byId: ById = new Map(traceEntries(character, find).map((found) => [found.id, found]));
-  const done = new Map<string, Set<string>>();
-  // Why: a second pick can bring entries that are picked again themselves, such as a feat of an invocation. A map also
-  // goes through what is added during the loop, but not twice through an entry.
-  let isOpen = true;
-  while (isOpen) {
-    isOpen = false;
-    for (const found of byId.values()) {
-      const { id, entry } = found;
-      if (!entry || !isRepeatable(entry) || found.choices.length === 0) {
-        continue;
-      }
-      let traced = done.get(id);
-      if (!traced) {
-        const sharing = sharingPick(found, character.choices, byId);
-        if (!sharing) {
-          if (found.choices.some(({ key }) => character.choices[key])) {
-            return traceCharacter({ ...character, choices: withoutKeysOf(id, character.choices) }, find);
-          }
-          found.grants = [];
-          found.choices = [];
-        }
-        traced = new Set(sharing ? [sharing.from] : []);
-        done.set(id, traced);
-      }
-      for (const pick of picksOf(found)) {
-        if (!traced.has(pick.from) && pick.from.includes('#')) {
-          traced.add(pick.from);
-          const further = tracePick(entry, pick, ownPrefix(id, pick.from, byId), character, find);
-          for (const { key, choice } of further[0]!.choices) {
-            repeated.set(key, { owner: id, choiceId: choice.id, pick });
-          }
-          addPick(byId, further);
-          isOpen = true;
-        }
+  const traced = traceEntries(character, find);
+  let byId: ById | undefined;
+  const repeated: [OpenChoice['key'], EntryOrigin][] = [];
+  for (const found of traced) {
+    const { entry, sources } = found;
+    if (entry && isRepeatable(entry)) {
+      const occasions = occasionsOf(sources);
+      // Why: a further pick keeps its own choices when it is the only one that is left.
+      if (occasions.length > 1 || choicesPerPick(entry).length > 0) {
+        byId ??= new Map(traced.map((one) => [one.id, one]));
+        repeated.push(...takeAgain(found, entry, occasions, character, byId));
       }
     }
   }
-  return { traced: [...byId.values()], repeated };
+  return { traced, repeated: new Map(repeated) };
 }
 
-export function keyOfPick(
-  repeated: RepeatedPicks,
-  owner: Entry['id'],
-  from: string | undefined,
-  choiceId: string,
-): OpenChoice['key'] | undefined {
-  for (const [key, own] of repeated) {
-    if (own.owner === owner && own.pick.from === from && own.choiceId === choiceId) {
-      return key;
-    }
-  }
-  return undefined;
-}
-
-export function pickOfChoice(
-  { sources }: Pick<TracedEntry, 'sources'>,
-  key: OpenChoice['key'],
-  repeated: RepeatedPicks,
-): EntryOrigin {
-  const own = repeated.get(key)?.pick;
+export function pickOfChoice({ sources }: Sources, key: OpenChoice['key'], repeated: RepeatedPicks): EntryOrigin {
+  const own = repeated.get(key);
   if (own) {
     return own;
   }
-  const others = new Set([...repeated.values()].map(({ pick }) => pick.from));
+  const others = new Set([...repeated.values()].map(({ from }) => from));
   const sharing = sources.filter(({ from }) => !others.has(from));
   return sharing.find(({ from }) => from !== addedSource) ?? sharing[0] ?? sources[0]!;
+}
+
+/** Moves what a version before 1.29.0 stored below a choice of several entries, without the id of the entry. */
+export function withOwnKeysOfPicks(character: CharacterDraft, entries: readonly Held[]): CharacterDraft {
+  const byId: ById = new Map(entries.map((found) => [found.entry!.id, found]));
+  const choices = { ...character.choices };
+  let hasMoved = false;
+  for (const { entry, sources } of entries) {
+    for (const { from } of entry && isRepeatable(entry) ? sources.filter((source) => !isGrant(source)) : []) {
+      for (const { id } of choicesPerPick(entry!)) {
+        const former = `${from}-${id}`;
+        const key = ownKey(entry!.id, from, id, byId);
+        if (former !== key && character.choices[former]) {
+          choices[key] ??= character.choices[former];
+          delete choices[former];
+          hasMoved = true;
+        }
+      }
+    }
+  }
+  return hasMoved ? { ...character, choices } : character;
 }

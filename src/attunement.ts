@@ -51,7 +51,7 @@ export function requirementOf(entry: Entry | null | undefined): Requirement {
 function ownEntries(active: ActiveCharacter) {
   const byId = entriesById(active.entries);
   const isWithoutItem = (source: ActiveEntry['sources'][number], seen: ReadonlySet<string>): boolean => {
-    const id = ownerOf(source, active);
+    const id = ownerOf(source);
     if (seen.has(id)) {
       return false;
     }

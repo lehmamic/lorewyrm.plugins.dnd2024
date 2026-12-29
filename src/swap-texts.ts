@@ -1,5 +1,7 @@
 import type { LocalizedText } from '@lorewyrm/plugin-api';
 
+import { joinedTexts } from './rule-texts';
+
 export type SwapScope = 'own' | 'list' | 'spells' | 'entry';
 
 const scopes = {
@@ -28,6 +30,30 @@ export function swapLimitReason(count: number): LocalizedText {
     en: `At this level, you can replace only ${count === 1 ? 'one of these picks' : `${count} of these picks`}.`,
     de: `Auf dieser Stufe kannst du nur ${count === 1 ? 'eine dieser Auswahlen' : `${count} dieser Auswahlen`} ersetzen.`,
   };
+}
+
+export function againDescription(count: number, drops: number): LocalizedText {
+  const less = {
+    en: `You no longer have this as often as before, so take ${drops === 1 ? 'one pick' : `${drops} picks`} away.`,
+    de: `Du hast das nicht mehr so oft wie zuvor. Nimm deshalb ${drops === 1 ? 'eine Auswahl' : `${drops} Auswahlen`} weg.`,
+  };
+  const more = {
+    en: `You take this once more, so add ${count === 1 ? 'one pick' : `${count} picks`}.`,
+    de: `Du nimmst das ein weiteres Mal. Füge deshalb ${count === 1 ? 'eine Auswahl' : `${count} Auswahlen`} hinzu.`,
+  };
+  if (drops === 0) {
+    return more;
+  }
+  return count === 0 ? less : joinedTexts(less, more);
+}
+
+export function againLimitReason(count: number): LocalizedText {
+  return count === 0
+    ? { en: 'At this level, you can only take a pick away here.', de: 'Auf dieser Stufe kannst du hier nur eine Auswahl wegnehmen.' }
+    : {
+        en: `At this level, you can add only ${count === 1 ? 'one pick' : `${count} picks`}, the earlier ones stay.`,
+        de: `Auf dieser Stufe kannst du nur ${count === 1 ? 'eine Auswahl' : `${count} Auswahlen`} hinzufügen, die früheren bleiben.`,
+      };
 }
 
 export const chooseAgain: LocalizedText = {

@@ -54,6 +54,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     draft: CharacterDraft,
     choice: Extract<Choice, { type: 'pick' }>,
     { limits = [], owned: marked = [] }: ChoiceState,
+    before: readonly string[],
     inField: readonly string[],
     preferred: string,
     turn: number,
@@ -65,6 +66,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
         matchesFilter(entry, choice.from) &&
         !locked.includes(entry.id) &&
         !inField.includes(entry.id) &&
+        !before.includes(entry.id) &&
         !marked.some(({ id, repeatable }) => id === entry.id && !repeatable),
     );
     if (offered.some(({ id }) => id === preferred)) {
@@ -77,7 +79,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
       return picked.length >= max || limits.some((limit) => isLimitBroken(limit, [...inField, ...next]))
         ? picked
         : next;
-    }, []);
+    }, [...before]);
   }
 
   function assignments(choice: Extract<Choice, { type: 'assign' }>, turn: number): ChoiceSelection[] {
@@ -100,7 +102,8 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
   ): ChoiceSelection {
     switch (choice.type) {
       case 'pick': {
-        const picked = choice.from ? pickEntries(draft, choice, state, inField, subclassId, turn) : [];
+        const before = draft.choices[key]?.entries ?? [];
+        const picked = choice.from ? pickEntries(draft, choice, state, before, inField, subclassId, turn) : [];
         return picked.length > 0 || !choice.options
           ? { entries: picked }
           : {
@@ -161,9 +164,18 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     let draft = start;
     const issuesOf = (character: CharacterDraft) =>
       validateStep({ workflow, step, character }, host).map(({ choice }) => choice);
+    // Why: a feat that is taken again asks for more picks in the choice that has the earlier ones.
+    const tried = new Set<string>();
+    const amountOf = ({ key }: StepChoice) => draft.choices[key]?.entries?.length ?? 0;
+    const isOpen = (offered: StepChoice) =>
+      !draft.choices[offered.key] ||
+      (offered.choice.type === 'pick' &&
+        amountOf(offered) > 0 &&
+        amountOf(offered) < countRange(offered.choice.count).min &&
+        !tried.has(`${offered.key} ${amountOf(offered)}`));
     for (let round = 0; round < maxPicksPerStep; round++) {
       const { choices, states } = options({ workflow, step, character: draft }, host);
-      const unpicked = choices?.filter(({ key }) => !draft.choices[key]) ?? [];
+      const unpicked = choices?.filter(isOpen) ?? [];
       const feats = featKeys(draft);
       const open =
         unpicked.find(({ key }) => !feats.has(key)) ??
@@ -172,6 +184,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
         return draft;
       }
       const { state, inField } = fieldOf(draft, open, choices!, states ?? {});
+      tried.add(`${open.key} ${amountOf(open)}`);
       draft = select(draft, open.key, selectionFor(draft, open, state, inField, issuesOf, plan));
     }
     return draft;

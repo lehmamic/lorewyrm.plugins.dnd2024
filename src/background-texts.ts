@@ -30,7 +30,7 @@ function givenBy(background: ActiveEntry, active: ActiveCharacter, type: 'feat' 
         entry.type === type &&
         sources.some(
           (source) =>
-            ownerOf(source, active) === background.entry.id &&
+            ownerOf(source) === background.entry.id &&
             (type === 'feat' || (source.role !== undefined && proficient.includes(source.role))),
         ),
     )

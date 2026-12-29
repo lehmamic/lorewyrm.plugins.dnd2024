@@ -15,12 +15,12 @@ import toolTable from '../srd/entries/tool.json';
 import { type ActiveCharacter, type ActiveEntry, entriesOfTypes } from './character';
 import type { PickChoice } from './choice-steps';
 import { isRestrictable } from './choice-rules';
-import { keysOfOtherTimes, listPicks, type OfferedChoice, proficiencyElsewhere } from './choices';
+import { listPicks, type OfferedChoice, proficiencyElsewhere } from './choices';
 import { fitsFilter } from './entry-filter';
 import { optionTexts } from './option-texts';
-import { isGrant, namedOrigin, originOf, ownerOf } from './origins';
+import { namedOrigin, originOf } from './origins';
 import { clamp, plainText } from './plain-text';
-import { isRepeatable, pickOfChoice } from './repeated-entries';
+import { castingAbilityChoice, isGrant, isRepeatable, pickOfChoice, timesOf } from './repeated-entries';
 import { paragraphText } from './species-options';
 import { abilityKeys, isAbility, textsFor } from './tables';
 
@@ -42,6 +42,7 @@ type Noun = 'skill' | 'tool' | 'cantrip' | 'spell' | 'feat' | 'language' | 'weap
 const en = {
   has: (feat: string) => `You have the feat ${feat}.`,
   hasFrom: (feat: string, origin: string) => `You have the feat ${feat} from ${origin}.`,
+  forAll: (times: number) => `You have it ${times} times, and you choose here for all of them.`,
   gameMaster: 'your game master',
   gameMasterOrigin: 'Game master',
   cantrips: 'You learn the cantrips you pick.',
@@ -91,6 +92,7 @@ export const toolGroups = Object.keys(en.tools) as (keyof typeof en.tools)[];
 const de: typeof en = {
   has: (feat) => `Du hast das Talent ${feat}.`,
   hasFrom: (feat, origin) => `Du hast das Talent ${feat}. Herkunft: ${origin}.`,
+  forAll: (times) => `Du hast es ${times}-mal und wählst hier für alle.`,
   gameMaster: 'Spielleiter',
   gameMasterOrigin: 'Spielleiter',
   cantrips: 'Du beherrschst die Zaubertricks, die du wählst.',
@@ -139,10 +141,17 @@ function textsOf({ locale }: HostApiV1) {
 
 function originSentence({ found, open }: FeatChoice, active: ActiveCharacter, host: HostApiV1): string {
   const texts = textsOf(host);
-  const source = pickOfChoice(found, open.key, active.repeated);
-  const origin = source.from === addedSource ? texts.gameMaster : namedOrigin(source, active, host);
+  const isForAll = open.choice.type === 'pick' && isRepeatable(found.entry);
+  const sources = isForAll ? found.sources : [pickOfChoice(found, open.key, active.repeated)];
+  const origins = new Set(
+    sources.flatMap(
+      (source) => (source.from === addedSource ? texts.gameMaster : namedOrigin(source, active, host)) ?? [],
+    ),
+  );
   const feat = host.localize(found.entry.name);
-  return origin ? texts.hasFrom(feat, origin) : texts.has(feat);
+  const sentence = origins.size > 0 ? texts.hasFrom(feat, [...origins].join(` ${texts.and} `)) : texts.has(feat);
+  const times = isForAll ? timesOf(found) : 1;
+  return times > 1 ? `${sentence} ${texts.forAll(times)}` : sentence;
 }
 
 function featText({ description }: Entry, host: HostApiV1): string | undefined {
@@ -153,7 +162,7 @@ function featText({ description }: Entry, host: HostApiV1): string | undefined {
 
 function givenSentence(choice: Choice, host: HostApiV1): string | undefined {
   const texts = textsOf(host);
-  if (choice.id === 'spellcasting-ability') {
+  if (choice.id === castingAbilityChoice) {
     return texts.spellcasting;
   }
   switch (choice.type === 'pick' ? choice.grantAs : undefined) {
@@ -423,16 +432,12 @@ export function withHeldPicks(
     if (choice.type !== 'pick' || choice.grantAs || !wholeFilter) {
       continue;
     }
-    const isListing = isRestrictable(wholeFilter.types ?? []);
-    const ofOtherTimes = isListing ? [] : keysOfOtherTimes(active, ownerOf({ from: key }, active), key, choice);
-    if (!isListing && ofOtherTimes.length === 0) {
+    if (!isRestrictable(wholeFilter.types ?? [])) {
       continue;
     }
     const inList = choice.list === undefined ? [] : listPicks(active, choice.list);
     const isElsewhere = ({ from }: EntryOrigin, { id }: Entry) =>
-      isListing
-        ? from !== key && !inList.some((pick) => pick.id === id && pick.key === from)
-        : ofOtherTimes.includes(from);
+      from !== key && !inList.some((pick) => pick.id === id && pick.key === from);
     const held = ownedEntries(wholeFilter, isElsewhere, isTaken, active, host);
     if (held.length > 0) {
       states[key] = { ...states[key], owned: (states[key]?.owned ?? []).concat(held) };

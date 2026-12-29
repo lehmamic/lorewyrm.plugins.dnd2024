@@ -9,7 +9,8 @@ import {
 import { type ActiveCharacter, entriesById } from './character';
 import { isFromFeat, type OfferedChoice, rememberedByFilter } from './choices';
 import { fitsFilter } from './entry-filter';
-import { isGrant, originOf, ownerOf } from './origins';
+import { originOf, ownerOf } from './origins';
+import { isGrant } from './repeated-entries';
 import { castingAbilityOf, sheetCastingAbility } from './stats';
 import { textsFor } from './tables';
 
@@ -238,7 +239,7 @@ export function withCastingAbility(
   }
   const slug = found.id.split(':')[2];
   const isOfClass = (key: string) => {
-    const owner = entriesById(active.entries).get(ownerOf({ from: key }, active))?.entry;
+    const owner = entriesById(active.entries).get(ownerOf({ from: key }))?.entry;
     return (
       owner?.type === 'class' ||
       owner?.type === 'subclass' ||

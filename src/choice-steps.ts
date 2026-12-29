@@ -1,6 +1,7 @@
 import { type Choice, type Entry, type EntryFilter } from '@lorewyrm/plugin-api';
 
 import { fitsFilter } from './entry-filter';
+import { castingAbilityChoice } from './repeated-entries';
 import { isAbility } from './tables';
 
 export type PickChoice = Extract<Choice, { type: 'pick' }>;
@@ -36,7 +37,7 @@ export function stepOfChoice(choice: Choice, ownerType: string, rootType: string
     return 'abilities';
   }
   const types = choice.type === 'pick' ? (choice.from?.types ?? []) : [];
-  if (types.includes('spell') || choice.id === 'spellcasting-ability') {
+  if (types.includes('spell') || choice.id === castingAbilityChoice) {
     return 'spells';
   }
   if (isFreeLanguageChoice(choice)) {

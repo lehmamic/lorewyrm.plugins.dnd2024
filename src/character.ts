@@ -156,6 +156,11 @@ export function activeCharacter(
   return active;
 }
 
+/** The character with the choices that it had before the open workflow. */
+export function withChoices({ character, find }: ActiveCharacter, choices: CharacterDraft['choices']): ActiveCharacter {
+  return calculate({ ...character, choices }, find);
+}
+
 export function atLevel({ character, find }: ActiveCharacter, level: number): ActiveCharacter {
   return calculate({ ...character, level }, find);
 }

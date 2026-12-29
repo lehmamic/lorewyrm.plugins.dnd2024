@@ -1009,7 +1009,7 @@
           "items": { "$ref": "#/$defs/ArmorRule" }
         },
         "repeatable": {
-          "description": "The entry can be taken more than once. Each pick has the choices of the entry for itself, and none of them takes what the same choice of another pick has, except for the spellcasting ability.",
+          "description": "The entry can be taken more than once. Its picks are asked in one choice for all times, and all of them are different, so write an ability increase as a choice of the type assign, which is asked for each time. An entry with the choice spellcasting-ability cannot be repeated.",
           "type": "boolean"
         },
         "prerequisiteNote": {

@@ -3,12 +3,13 @@ import {
   type ChoiceIssue,
   countRange,
   type HostApiV1,
+  type LocalizedText,
   type OptionLimit,
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
 import { candidateIds } from './candidates';
-import { type ActiveCharacter, type ActiveEntry, idsWithRole } from './character';
+import { type ActiveCharacter, type ActiveEntry, idsWithRole, withChoices } from './character';
 import { levelRuleOf } from './choice-changes';
 import { choiceLabel } from './choice-labels';
 import { changeValues, locksOptions, rulesOf } from './choice-rules';
@@ -25,15 +26,34 @@ import {
   selectedIds,
 } from './choices';
 import { withOptionsOf } from './known-spells';
-import { chooseAgain, earlierLabel, swapDescription, swapLimitReason, type SwapScope } from './swap-texts';
+import { isGrant, isRepeatable, timesOf } from './repeated-entries';
+import { weaponTags } from './stats';
+import {
+  againDescription,
+  againLimitReason,
+  chooseAgain,
+  earlierLabel,
+  swapDescription,
+  swapLimitReason,
+  type SwapScope,
+} from './swap-texts';
 
-export type SwapGroup = { keys: string[]; held: Set<string>; count: number; scope: SwapScope };
+export type SwapGroup = { keys: string[]; held: Set<string>; count: number; scope: SwapScope | 'again'; drops?: number };
 
-export type Earlier = { swap?: SwapGroup; lost: ReadonlySet<string>; swappedAway: ReadonlySet<string> };
+export type Earlier = { swap?: SwapGroup; isAgain?: boolean; swappedAway: ReadonlySet<string> };
 
 type Applicable = ReturnType<typeof applicableChoices>[number];
 
 const noIds: ReadonlySet<string> = new Set();
+const charactersBefore = new WeakMap<Kept, WeakMap<ActiveCharacter, ActiveCharacter>>();
+
+function characterBefore(active: ActiveCharacter, kept: Kept): ActiveCharacter {
+  const known = charactersBefore.get(kept) ?? new WeakMap<ActiveCharacter, ActiveCharacter>();
+  charactersBefore.set(kept, known);
+  const before = known.get(active) ?? withChoices(active, kept);
+  known.set(active, before);
+  return before;
+}
 
 // Why: loops without callbacks and copies, because this reads every earlier choice and the engine pays for each.
 function swappedAwayIds({ character }: ActiveCharacter, kept: Kept): ReadonlySet<string> {
@@ -55,24 +75,80 @@ function swappedAwayIds({ character }: ActiveCharacter, kept: Kept): ReadonlySet
   return gone;
 }
 
+function isGivenUpAs({ entries, character }: ActiveCharacter, role: string, id: string, kept: Kept): boolean {
+  return entries.some(({ choices }) =>
+    choices.some(
+      ({ key, choice }) =>
+        choice.type === 'pick' &&
+        choice.grantAs === role &&
+        !!kept[key]?.entries?.includes(id) &&
+        !character.choices[key]?.entries?.includes(id),
+    ),
+  );
+}
+
 // Why: a pick such as the cantrip of an invocation stops fitting when the player replaces what it improves.
+// Only what no replaced pick explains needs the character before, such as an option or a proficiency with a kind of
+// weapon, because the engine pays for tracing a second character.
 function lostPicks(
   active: ActiveCharacter,
-  { found, key, choice }: Applicable,
+  { key, role }: { key: string; role: string | undefined },
   kept: Kept,
   swappedAway: ReadonlySet<string>,
 ): ReadonlySet<string> {
-  const rule = rulesOf(found.entry, choice.id).find((candidate) => candidate.requiresRole ?? candidate.fromRole);
-  const role = rule?.requiresRole ?? rule?.fromRole;
   if (role === undefined || swappedAway.size === 0) {
     return noIds;
   }
-  const picked = selectedIds(kept[key]).filter((id) => swappedAway.has(id));
-  if (picked.length === 0) {
-    return noIds;
+  const missing = notHeld(active, role, selectedIds(kept[key]));
+  const unexplained = missing.filter((id) => !isGivenUpAs(active, role, id, kept));
+  if (unexplained.length === 0) {
+    return missing.length > 0 ? new Set(missing) : noIds;
   }
+  const missingBefore = notHeld(characterBefore(active, kept), role, unexplained);
+  return new Set(missing.filter((id) => !missingBefore.includes(id)));
+}
+
+function notHeld(active: ActiveCharacter, role: string, ids: readonly string[]): string[] {
   const held = idsWithRole(active.entries, [role]);
-  return new Set(picked.filter((id) => !held.includes(id)));
+  return ids.filter((id) => {
+    const entry = held.includes(id) ? undefined : active.find(id);
+    return entry && !(entry.type === 'weapon' && entry.tags?.some((tag) => weaponTags(active).includes(tag)));
+  });
+}
+
+/** Marks what no longer fits in the choices of a finished character that a player changes. */
+export function withLostPicks(
+  active: ActiveCharacter,
+  offers: OfferedChoice[],
+  kept: Kept | undefined,
+): OfferedChoice[] {
+  const swappedAway = kept ? swappedAwayIds(active, kept) : noIds;
+  if (!kept || swappedAway.size === 0) {
+    return offers;
+  }
+  return offers.map((offer) => {
+    const lost = lostPicks(active, { key: offer.key, role: offer.fromRoles?.[0] }, kept, swappedAway);
+    return lost.size > 0 ? { ...offer, lost } : offer;
+  });
+}
+
+type Again = { count: number; drops: number };
+
+// Why: the picks of all times are one selection, so a level that takes an entry once more, or once less, asks for it
+// again. What it adds are the only new picks, because the earlier ones do not change.
+function againOf(active: ActiveCharacter, { found, key, choice }: Applicable, kept: Kept): Again | undefined {
+  const { entry, sources } = found;
+  if (choice.type !== 'pick' || !isRepeatable(entry)) {
+    return undefined;
+  }
+  const picks = new Set(sources.filter((source) => !isGrant(source)).map(({ from }) => from));
+  const isTaken = (choices: Kept, from: string) => !!choices[from]?.entries?.includes(entry.id);
+  const added = [...picks].filter((from) => !isTaken(kept, from)).length;
+  const isGivenUp = Object.keys(kept).some((from) => isTaken(kept, from) && !isTaken(active.character.choices, from));
+  const { min, max } = countRange(choice.count);
+  const before = selectedIds(kept[key]).length;
+  const count = Math.max((added * max) / timesOf(found), min - before);
+  return count > 0 || isGivenUp ? { count, drops: Math.max(0, before + count - max) } : undefined;
 }
 
 const listOf = (choice: Choice) => (choice.type === 'pick' ? choice.list : undefined);
@@ -122,15 +198,18 @@ function offersOfLists(active: ActiveCharacter, lists: ReadonlyMap<string, Reado
   };
 }
 
-function earlierOffer(offer: OfferedChoice, owner: ActiveEntry, kept: Kept, earlier: Earlier): OfferedChoice {
+function earlierOffer(
+  offer: OfferedChoice,
+  owner: ActiveEntry,
+  kept: Kept,
+  earlier: Earlier,
+  lost: ReadonlySet<string>,
+): OfferedChoice {
   const { choice } = offer;
-  const shown = selectedIds(kept[offer.key]).filter((id) => !earlier.lost.has(id));
+  const shown = selectedIds(kept[offer.key]).filter((id) => !lost.has(id));
   const from = choice.type === 'pick' && choice.from ? withOptionsOf(choice.from, shown) : undefined;
-  return {
-    ...offer,
-    choice: relabelled(from ? ({ ...choice, from } as Choice) : choice, owner),
-    earlier,
-  };
+  const asked = from ? ({ ...choice, from } as Choice) : choice;
+  return { ...offer, choice: earlier.isAgain ? asked : relabelled(asked, owner), earlier, lost };
 }
 
 export function earlierOffers(
@@ -162,13 +241,21 @@ export function earlierOffers(
   const earlier = applicable
     .filter(({ key }) => kept[key])
     .flatMap((found) => {
+      const [role] = requiredRoles(rulesOf(found.found.entry, found.choice.id));
+      const lost = lostPicks(active, { key: found.key, role }, kept, swappedAway);
+      const again = againOf(active, found, kept);
       const swap = swapOf(found);
-      const lost = lostPicks(active, found, kept, swappedAway);
-      return swap || lost.size > 0 ? [{ found, swap, lost }] : [];
+      if (!again) {
+        return swap || lost.size > 0 ? [{ found, swap, lost, isAgain: false }] : [];
+      }
+      const count = again.count + (swap?.count ?? lost.size);
+      const held = new Set(selectedIds(kept[found.key]));
+      const group = { keys: [found.key], held, count, scope: 'again', drops: again.drops } satisfies SwapGroup;
+      return [{ found, swap: group, lost, isAgain: true }];
     });
-  const inStep = earlier.flatMap(({ found, swap, lost }) => {
-    const place = located(active, found.found, found);
-    return isInStep(place) ? [{ found, place, swap, lost }] : [];
+  const inStep = earlier.flatMap((one) => {
+    const place = located(active, one.found.found, one.found);
+    return isInStep(place) ? [{ ...one, place }] : [];
   });
   const lists = new Map<string, Set<string>>();
   for (const { found } of inStep) {
@@ -178,8 +265,8 @@ export function earlierOffers(
     }
   }
   const offerFor = offersOfLists(active, lists);
-  return inStep.map(({ place, swap, lost }) =>
-    earlierOffer(offerFor(place), place.found, kept, { swap, lost, swappedAway }),
+  return inStep.map(({ place, swap, lost, isAgain }) =>
+    earlierOffer(offerFor(place), place.found, kept, { swap, isAgain, swappedAway }, lost),
   );
 }
 
@@ -225,6 +312,14 @@ function sentences(choice: Choice, shown: string | undefined, added: string, hos
   return own ? `${own} ${added}` : added;
 }
 
+function limitReason({ count, scope }: SwapGroup): LocalizedText {
+  return scope === 'again' ? againLimitReason(count) : swapLimitReason(count);
+}
+
+function descriptionOf({ count, scope, drops = 0 }: SwapGroup): LocalizedText {
+  return scope === 'again' ? againDescription(count, drops) : swapDescription(count, scope);
+}
+
 export function withSwaps(
   options: StepOptions,
   active: ActiveCharacter,
@@ -235,30 +330,23 @@ export function withSwaps(
   const optionIds = newOptionIds(active);
   let isSwapping = false;
   for (const offer of offers) {
-    const { key, choice, earlier, locks = [] } = offer;
+    const { key, choice, earlier } = offer;
     if (!earlier) {
       continue;
     }
     isSwapping = true;
-    const { swap, lost } = earlier;
+    const { swap } = earlier;
     const limits: OptionLimit[] = [...(states[key]?.limits ?? [])];
-    // Why: the locks of rules spare kept picks, but a pick that the swap took the ground from has to go.
-    for (const { ids, reason } of locks) {
-      const gone = ids.filter((id) => lost.has(id));
-      if (gone.length > 0) {
-        limits.push({ options: gone, max: 0, reason: host.localize(reason) });
-      }
-    }
     if (swap) {
       const others = swap.keys.filter((other) => other !== key);
       const elsewhere = others.reduce((sum, other) => sum + newPicks(active, other, swap), 0);
       const max = Math.max(0, swap.count - elsewhere);
       // Why: a limit that the count of the choice keeps anyway is not sent, because each one lists hundreds of ids.
       if (choice.type === 'pick' && max < countRange(choice.count).max) {
-        limits.push({ options: optionIds(key, choice, swap), max, reason: host.localize(swapLimitReason(swap.count)) });
+        limits.push({ options: optionIds(key, choice, swap), max, reason: host.localize(limitReason(swap)) });
       }
     }
-    const added = host.localize(swap ? swapDescription(swap.count, swap.scope) : chooseAgain);
+    const added = host.localize(swap ? descriptionOf(swap) : chooseAgain);
     states[key] = {
       ...states[key],
       description: sentences(choice, states[key]?.description, added, host),
