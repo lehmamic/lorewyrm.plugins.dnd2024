@@ -326,7 +326,7 @@ If a magic item description capitalizes a creature’s name and presents it in *
 
 {{entry dnd-2024:magic-item:animated-shield}}
 
-{{entry dnd-2024:magic-item:apparatus-of-the-crab}}
+{{entry dnd-2024:magic-item:apparatus-of-kwalish}}
 
 {{entry dnd-2024:magic-item:armor-1-2-or-3}}
 

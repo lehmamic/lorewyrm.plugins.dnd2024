@@ -450,7 +450,11 @@ def check_references(entries):
     for entry in entries:
         if not ENTRY_ID.match(entry['id']):
             problems.append(Problem('reference', entry['id'], None, 'is not an entry id of this plugin'))
-        found = {match for text in strings(entry) for match in REFERENCE.findall(text)}
+        former = set(entry.get('replaces', []))
+        for kept in sorted(former & ids):
+            problems.append(Problem('reference', entry['id'], None, f'replaces {kept}, which is still an entry'))
+        rest = {key: value for key, value in entry.items() if key != 'replaces'}
+        found = {match for text in strings(rest) for match in REFERENCE.findall(text)}
         for missing in sorted(found - ids):
             problems.append(Problem('reference', entry['id'], None, f'refers to {missing}, which does not exist'))
     return problems
