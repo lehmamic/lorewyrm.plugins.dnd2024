@@ -55,17 +55,21 @@ function unavailable(conditions: readonly WornCondition[]): LocalizedText {
   });
 }
 
-function strikeRoll({ strike }: ActionRule, owner: ActiveEntry | undefined): string | undefined {
+type Owner = { sheet: CharacterSheet; active: ActiveEntry };
+
+function strikeRoll(rule: ActionRule, owner: Owner | undefined): string | undefined {
+  const { strike } = rule;
   if (strike === 'save') {
     return unarmedRollIds.save;
   }
   if (strike === 'attack') {
-    return owner && hasOwnStrikeRoll(owner) ? unarmedRollIds.bonusAttack : unarmedRollIds.attack;
+    const isOwn = owner && hasOwnStrikeRoll(owner.sheet, owner.active, rule);
+    return isOwn ? unarmedRollIds.bonusAttack : unarmedRollIds.attack;
   }
   return undefined;
 }
 
-function strikeRolls(rules: readonly ActionRule[], owner?: ActiveEntry): string[] {
+function strikeRolls(rules: readonly ActionRule[], owner?: Owner): string[] {
   return rules.flatMap((rule) => strikeRoll(rule, owner) ?? []);
 }
 
@@ -190,10 +194,15 @@ function ownAction({ sheet, resources, joined, ofEntry, damage, unmarked }: OwnA
   const { found, parts } = joined;
   const { active, rule } = found;
   const { entry } = active;
-  const marked = [...strikeRolls([rule], active), ...ofEntry, ...strikeRolls(parts, active)];
+  const owner = { sheet, active };
+  const ofStrike = strikeRolls([rule], owner);
+  const marked = [...ofStrike, ...ofEntry, ...strikeRolls(parts, owner)];
   const ofDamage = [rule, ...parts].flatMap((part) => damage.get(damageKey({ active, rule: part }))?.roll.id ?? []);
   const isMarkedOnRoll = marked.length > 0 && !marked.some((id) => unmarked.includes(id));
-  const unmet = isItem(entry) || rule.anyArmor || isMarkedOnRoll ? [] : unmetConditions(active, sheet.worn);
+  const blocking = isItem(entry) || rule.anyArmor ? [] : unmetConditions(sheet, active, rule.option);
+  // Why: the own rolls of an entry carry only its rules without an option.
+  const carried = ofStrike.includes(unarmedRollIds.bonusAttack) ? blocking : unmetConditions(sheet, active);
+  const unmet = isMarkedOnRoll ? blocking.filter((condition) => !carried.includes(condition)) : blocking;
   const isSpell = entry.type === 'spell';
   const spellLevel = isSpell ? (spellData(active).level ?? 0) : undefined;
   const range = isSpell ? spellRange(sheet, active) : undefined;

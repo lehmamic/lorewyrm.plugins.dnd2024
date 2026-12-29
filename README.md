@@ -35,7 +35,7 @@ To check that the plugin offers every class and option of a content pack, and th
 npx lorewyrm pack check-options <pack> --plugin .
 ```
 
-The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`.
+The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`.
 
 ### The memory limit of the server
 
@@ -83,7 +83,7 @@ The schema does not check these things:
 
 - Fields that the plugin does not read have any value, so a misspelled field name passes. A property whose description starts with "Not read by the plugin" records a convention and is not checked.
 - The fields that the plugin API requires, and its id patterns. Use the schema of [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) for them.
-- References, such as whether `choice` in `choiceRules`, `linkedChoices`, or `valueRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists. A reference to another entry can also name a missing entry or one of the wrong type.
+- References, such as whether `choice` in `choiceRules`, `linkedChoices`, `valueRules`, or `armorRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists. A reference to another entry can also name a missing entry or one of the wrong type.
 - The `data` of characters and of stat blocks that users write.
 
 The plugin also knows some things by name:
@@ -100,7 +100,7 @@ The plugin also knows some things by name:
 | The feat `dnd-2024:feat:alert` | It adds the proficiency bonus to initiative |
 | The tags `artisan-tools`, `musical-instrument`, and `gaming-set` of a tool | The group of the tool, also in a feat choice that offers skills and tools. Every other tool is an other tool there |
 | `data.ability` of a skill | The group of the skill in a feat choice |
-| The tags `melee` and `ranged` of a weapon | The range that an armor rule of the kind `weapon-style` asks for |
+| The tags `melee` and `ranged` of a weapon | The range that a weapon filter of an armor rule asks for, see [Armor rules](#armor-rules) |
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
 
 ### Bonuses, ranges, and reach
@@ -131,6 +131,48 @@ The plugin also knows some things by name:
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
 The damage of a spell has the bonus and the other die only in `describeRolls` with a character. A single damage roll in `resolveRoll` does not name its spell.
+
+### Armor rules
+
+`data.armorRules` of an entry holds what depends on what the character wears and holds. Like the value rules, they count while the entry is in use. Each rule has `kind`, the condition `while`, and optionally `option`.
+
+| Kind | Fields | Effect while the condition is met |
+|---|---|---|
+| `armor-class` | `base`, `abilities` | A formula for the Armor Class: `base` plus the modifiers of the abilities. The best of the formulas and the worn armor counts, and a shield is added |
+| `bonus` | `target`, `amount` | Adds the amount to a derived value, not an ability. `amount` is a whole number, or `{ "value" }` with a derived value |
+| `grants` | `targets` | The grants of the entry to these values count only while the condition is met. With `option`, only the grants that this option brings |
+| `weapon-style` | `weapons`, `ability`, `die`, `unarmed` | With these weapons, `ability` counts for attack and damage rolls when better, and the die replaces a smaller one. `die` is a derived value or a number of sides above 1. With `unarmed: true`, also for the Unarmed Strike and its save DC. Without the field, what `armor-rules.json` says for the id of the entry counts |
+| `unarmed-strike` | `attack`, `damage` | At least one of the two. `attack` is an ability for the attack roll of the Unarmed Strike, when better. It changes neither the damage nor the save DC. `damage`, `{ "die", "ability" }`, is another damage: one die plus the modifier of the ability. It counts when its average is higher than that of the normal damage. With `"ability": "str"`, the better ability of an unarmed `weapon-style` replaces Strength. The flat bonuses and the damage type stay |
+| `max-dexterity` | `max` | Up to this much of the Dexterity modifier counts in the Armor Class of Medium armor, instead of 2. `max` is at least 3, and the highest of several counts. Light armor has no limit, and Heavy armor never counts Dexterity |
+| `feature` | | Nothing is calculated. The entry counts only while the condition is met |
+
+All fields of `while` must hold, and `{}` always holds:
+
+| Field | Meaning |
+|---|---|
+| `armor` | A list of `none`, `light`, `medium`, and `heavy` |
+| `shield` | `true` or `false` |
+| `weapons` | The equipped weapons of the inventory: `"none"`, `"any"` for at least one, or `{ "only": [filters] }` when every weapon matches one filter, which also holds without a weapon. A filter is `{ "category", "range", "property" }` as in `weapon-style`, and `property` is optional. A magic weapon counts as its base |
+| `anyOf` | A list of conditions, of which at least one holds. They have no `anyOf` of their own. A shield or a weapon is `{ "anyOf": [{ "shield": true }, { "weapons": "any" }] }` |
+
+`option`, `{ "choice", "option" }`, is as in `valueRules`: without this pick, the rule does not exist.
+
+A rule that is not met is named under "Inactive features" or "Inactive Item Effects", and the rolls and actions of the entry show as not possible. A rule with `option` blocks only the actions with the same `option`, not the rolls of the entry. An action with `partOf` follows the action that it is part of. An `unarmed-strike` rule that is not met is left out while another one of the same entry and option gives an `attack` or `damage` in its place. So an entry can have a small die always and a bigger one only without a shield and a weapon:
+
+```json
+{
+  "armorRules": [
+    { "kind": "unarmed-strike", "damage": { "die": 4, "ability": "str" }, "while": {} },
+    {
+      "kind": "unarmed-strike",
+      "damage": { "die": 10, "ability": "str" },
+      "while": { "shield": false, "weapons": "none" }
+    }
+  ]
+}
+```
+
+A feature such as an invented Glass Fists has these as its `data`. An entry without `data.armorRules` takes the rules of `armor-rules.json` for its id.
 
 ### Senses, defenses, and proficiencies
 
@@ -232,7 +274,6 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
 | `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
-| `unarmed` of an armor rule of the kind `weapon-style` | The rule also holds for the Unarmed Strike: its ability, when better, and its die. Without the field, what `armor-rules.json` says for the id of the entry counts |
 
 ### Groups of the features
 

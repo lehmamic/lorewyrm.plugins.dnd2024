@@ -1,13 +1,13 @@
 import type { AttackRoll, SaveRoll } from '@lorewyrm/plugin-api';
 
-import { offeredActions } from './action-rules';
+import { type ActionRule, offeredActions } from './action-rules';
 import type { WornCondition } from './armor-rules';
 import type { ActiveEntry } from './character';
 import { abilityModifier, attackAbility } from './expressions';
 import type { CharacterSheet } from './stats';
 import { isAbility } from './tables';
 import { unarmedRule } from './value-rules';
-import { rulesInUse, unmetConditions } from './worn-armor';
+import { isSameOption, unmetConditions } from './worn-armor';
 
 export const unarmedRollIds = {
   attack: 'unarmed-strike',
@@ -18,14 +18,16 @@ export const unarmedRollIds = {
 const unarmed = { unarmed: true };
 const plainStrike = { attack: 0, damage: 0, dice: '1d1', damageType: 'bludgeoning' };
 
-export function hasOwnStrikeRoll(active: ActiveEntry): boolean {
-  return rulesInUse(active).length > 0;
+export function hasOwnStrikeRoll({ armorRules }: CharacterSheet, active: ActiveEntry, { option }: ActionRule): boolean {
+  return armorRules.some(
+    ({ rule, source }) => source === active && (!rule.option || isSameOption(rule.option, option)),
+  );
 }
 
 function unmetOfBonusStrikes(sheet: CharacterSheet): WornCondition[][] {
   return offeredActions(sheet).flatMap(({ active, rule }) =>
-    rule.strike === 'attack' && hasOwnStrikeRoll(active)
-      ? [rule.anyArmor ? [] : unmetConditions(active, sheet.worn)]
+    rule.strike === 'attack' && hasOwnStrikeRoll(sheet, active, rule)
+      ? [rule.anyArmor ? [] : unmetConditions(sheet, active, rule.option)]
       : [],
   );
 }
