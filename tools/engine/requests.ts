@@ -141,6 +141,34 @@ function magicItemRequests(name: string, finished: CharacterDraft): EngineReques
   return [...stepRequests(carrier, workflows.change, character, character), ...sheetRequests(carrier, character)];
 }
 
+const repeatedInvocations: Record<string, string> = {
+  'class:warlock#eldritch-invocations-5': 'feature:warlock-agonizing-blast',
+  'class:warlock#eldritch-invocations-7': 'feature:warlock-agonizing-blast',
+  'class:warlock#eldritch-invocations-9': 'feature:warlock-repelling-blast',
+  'class:warlock#eldritch-invocations-12': 'feature:warlock-repelling-blast',
+  'class:warlock#eldritch-invocations-15': 'feature:warlock-lessons-of-the-first-ones',
+  'class:warlock#eldritch-invocations-18': 'feature:warlock-lessons-of-the-first-ones',
+};
+
+const picksOfRepeated: Record<string, string> = {
+  'feature:warlock-agonizing-blast#cantrip': 'spell:eldritch-blast',
+  'class:warlock#eldritch-invocations-7-cantrip': 'spell:chill-touch',
+  'class:warlock#eldritch-invocations-18-feat': 'feat:magic-initiate-cleric',
+};
+
+// Why: a choice can name only some of its picks here, because the open ones cost as much as the others.
+function repeatedRequests(name: string, finished: CharacterDraft): EngineRequest[] {
+  if (finished.entries[0]?.id !== 'dnd-2024:class:warlock') {
+    return [];
+  }
+  const choices = { ...finished.choices };
+  for (const [key, entry] of Object.entries({ ...repeatedInvocations, ...picksOfRepeated })) {
+    choices[`dnd-2024:${key}`] = { entries: [`dnd-2024:${entry}`] };
+  }
+  const character = withPurchases(withMagicItems({ ...finished, choices }));
+  return stepRequests(`${name}, repeated invocations, magic items and purchases`, workflows.change, character, character);
+}
+
 function laterRequests(name: string, { draft, finished }: PlayedLevel, before: CharacterDraft | undefined) {
   return [
     ...(before ? stepRequests(name, workflows.levelUp, draft, before) : []),
@@ -180,6 +208,7 @@ function* requestsOf(plan: AutoPlay): Generator<EngineRequest> {
     if (level.finished.level === 20) {
       yield* finishedRequests(name, playToLevel20(plan).draft);
       yield* magicItemRequests(name, level.finished);
+      yield* repeatedRequests(name, level.finished);
     }
     before = level.finished;
   }

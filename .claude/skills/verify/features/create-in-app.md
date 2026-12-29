@@ -69,6 +69,8 @@ value values.skill.nature 6
 value resources.hitPoints.max 11
 value resources.spellSlots.level1.max 2
 see "Shillelagh" "Produce Flame" "Goodberry" "Shield"
+pencils
+answer "Cantrips (druid-cantrips) under Spellcasting: Guidance, Shillelagh, Produce Flame [level-up 1 new]"
 ```
 
 - **Level 2 and a long rest.** 11 + 5 + 2 + 1 hit points and a third slot of level 1. After the rest a prepared spell is swapped, after the next rest another one. The one of level 2 stays.

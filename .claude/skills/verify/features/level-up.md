@@ -10,6 +10,7 @@ A finished character gains a level: hit points by average or by die, the feature
 - `level-feat` raises ability scores on level 4, and hit points of all levels follow.
 - `level-open-points` refuses to finish while a choice is missing.
 - `level-swaps` offers earlier picks that the rules let replace, in the number the level allows.
+- `level-repeats` offers what the rules call repeatable again, with choices of its own.
 - `level-locks` locks an option that a rule does not allow, and says why.
 
 ## How to get to it (user POV)
@@ -216,6 +217,88 @@ choose "class:warlock#eldritch-invocations-5" "Eldritch Spear"
 goto spells
 locked "feature:warlock-eldritch-spear#cantrip" "True Strike" "The range of this spell is too short."
 choose "feature:warlock-eldritch-spear#cantrip" "Eldritch Blast"
+```
+
+- **The same feat and the same invocation twice.** Skilled comes from the human and again at level 4, Agonizing Blast at level 2 and again at level 5. Each pick
+  has choices of its own. Charisma 15 gives +2 on the damage of both cantrips.
+
+```steps
+create
+goto class
+select "Warlock"
+choose "class:warlock#skills" "Arcana" "Deception"
+choose "class:warlock#eldritch-invocations-1" "Eldritch Mind"
+goto background
+select "Criminal"
+goto species
+select "Human"
+choose "Size" "Medium"
+choose "Skillful" "Perception"
+choose "Languages" "Elvish" "Dwarvish"
+choose "Versatile" "Skilled"
+goto species
+choose "feat:skilled#skills-or-tools" "Athletics" "Survival" "Flute"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
+assign "Ability Scores" dex=1 con=2
+goto spells
+choose "class:warlock#cantrips-1" "Eldritch Blast" "Chill Touch"
+choose "class:warlock#prepared-spells-1" "Hex" "Charm Person"
+goto equipment
+choose "class:warlock#equipment" "Package A"
+choose "background:criminal#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Armor of Shadows"
+goto features
+goto spells
+choose "class:warlock#prepared-spells-2" "Bane"
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "Warlock Subclass" "Fiend Patron"
+goto spells
+choose "class:warlock#prepared-spells-3" "Invisibility"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+answer "known: Skilled (Species Human)" "known: Alert (Background Criminal)"
+choose "class:warlock#feat-4" "Skilled"
+goto features
+answer "You have the feat Skilled from Class Warlock."
+withholds "class:warlock#feat-4-skills-or-tools" "Athletics" "Flute"
+choose "class:warlock#feat-4-skills-or-tools" "Nature" "Religion" "Lute"
+goto spells
+choose "class:warlock#cantrips-4" "Mage Hand"
+choose "class:warlock#prepared-spells-4" "Misty Step"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+answer "known: Agonizing Blast (Class Warlock)"
+choose "class:warlock#eldritch-invocations-5" "Agonizing Blast" "Repelling Blast"
+goto spells
+answer "known: Eldritch Blast (Class Warlock)"
+refuses "class:warlock#eldritch-invocations-5-dnd-2024-feature-warlock-agonizing-blast-cantrip" "Eldritch Blast"
+choose "class:warlock#eldritch-invocations-5-dnd-2024-feature-warlock-agonizing-blast-cantrip" "Chill Touch"
+choose "feature:warlock-repelling-blast#cantrip" "Eldritch Blast"
+choose "class:warlock#prepared-spells-5" "Fly"
+clean
+finish
+see "Athletics" "Nature" "Lute" "Flute" /Chill Touch: 1d20\+5, 2d10\+2/
+surface repeated features spells
 ```
 
 ## Gotchas
