@@ -196,6 +196,91 @@ describe('readStatblock', () => {
   });
 });
 
+describe('the text after the separator', () => {
+  const englishText = `## The Lantern Keepers
+
+> “It never blinks.”
+> — Orla, ferry pilot
+
+**Habitat** Ruins **AC** 99
+
+**Speed** 5 ft.
+
+### Traits
+
+***Old Oath.*** Nobody knows who built it.
+
+### Actions
+
+| 1d4 | Its lantern shows |
+|---|---|
+| 1 | A door |
+
+---
+
+### Legendary Actions
+
+The tale ends here.`;
+  const germanText = `## Die Laternenhüter
+
+> „Sie blinzelt nie.“
+
+**Lebensraum** Ruinen **RK** 99
+
+**Bewegungsrate** 1 m
+
+### Merkmale
+
+***Alter Eid.*** Niemand weiß, wer sie gebaut hat.
+
+### Aktionen
+
+| 1W4 | Ihre Laterne zeigt |
+|---|---|
+| 1 | Eine Tür |
+
+---
+
+### Legendäre Aktionen
+
+Hier endet die Geschichte.`;
+
+  it('does not belong to a stat block of the pack', () => {
+    const monsters = entries.filter((entry) => entry.type === 'monster');
+    expect(monsters.length).toBeGreaterThan(0);
+    for (const { id, description, data } of monsters) {
+      for (const [locale, text] of [
+        ['en', englishText],
+        ['de', germanText],
+      ] as const) {
+        const statblock = description![locale]!;
+        expect(read(`${statblock}\n\n---\n\n${text}`, data, locale), `${id} ${locale}`).toEqual(
+          read(statblock, data, locale),
+        );
+      }
+    }
+  });
+
+  it.each([
+    ['more blank lines and spaces', '\n \n\n --- \n\n\n'],
+    ['nothing after it', '\n\n---'],
+    ['a line break after it', '\n\n---\n'],
+  ])('is found with %s', (_, separator) => {
+    const after = separator.endsWith('\n\n') ? englishText : '';
+
+    expect(read(`${englishWarden}${separator}${after}`, warden)).toEqual(read(englishWarden, warden));
+  });
+
+  it('leaves only the data when nothing stands before the separator', () => {
+    expect(read(`---\n\n${englishText}`, warden)).toEqual(read('', warden));
+  });
+
+  it('starts only after a separator that is a paragraph of its own', () => {
+    expect(read('A pale toad.\n---\nIt sings.').traits).toBe('A pale toad.\n---\nIt sings.');
+    expect(read('A pale toad.\n\n--- It sings.').traits).toBe('A pale toad.\n\n--- It sings.');
+  });
+});
+
 describe('stat blocks of the pack', () => {
   const monsters = entries.filter((entry) => entry.type === 'monster');
 
