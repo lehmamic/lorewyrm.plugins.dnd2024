@@ -101,6 +101,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   describe "<entry>"                    What a player reads on the card before choosing
   browse <type> [key=value]…            Entries of a type, filtered by their data
   relations "<entry>"                   The relationships that the compendium shows on an entry, both sides
+  facts "<entry>"                       The facts that the page of an entry shows below its relationships
+  row "<entry>"                         The facts that a row of the inventory or the shop shows
   roll "<entry>" [seed=1]               Rolls the dice of an entry
   text "<entry>"                        The description of an entry, for answer
   statblock "<monster>" [<choice>=<option>,…]…
@@ -297,13 +299,14 @@ function pairsOf(args) {
 function createDriver(plugin, folder, state, unpictured) {
   const { api, testing, bundle, pack, books, manifest, call } = plugin;
   const packs = new Map();
-  const packEntries = (folder) => {
+  const packOf = (folder) => {
     if (!packs.has(folder)) {
       const file = resolve(root, folder, 'pack.json');
-      packs.set(folder, existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).entries : fail(`No content pack ${folder}.`));
+      packs.set(folder, existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : fail(`No content pack ${folder}.`));
     }
     return packs.get(folder);
   };
+  const packEntries = (folder) => packOf(folder).entries;
   const find = (id) => (state.packs ?? []).flatMap(packEntries).findLast((entry) => entry.id === id) ?? plugin.find(id);
   const known = () => [...new Map([...plugin.entries, ...(state.packs ?? []).flatMap(packEntries)].map((entry) => [entry.id, entry])).values()];
   const text = (localized, locale = state.locale) =>
@@ -1177,6 +1180,56 @@ function createDriver(plugin, folder, state, unpictured) {
     return `gave back ${offerLabel(entry, offer)}, left ${coinsText(shop, api.shopAccount(shop, state.character, find).left)}`;
   }
 
+  const valuesOf = (entry, key) => [entry.data?.[key] ?? []].flat();
+  const isNamed = (value, target, type) =>
+    target.type === type && (value === target.id || target.id === `${target.id.split(':')[0]}:${type}:${value}`);
+
+  function facetsOf(type) {
+    const declared = [...pack.facets, ...(state.packs ?? []).flatMap((folder) => packOf(folder).manifest.facets ?? [])].filter(
+      (facet) => facet.type === type,
+    );
+    return [...new Set(declared.map(({ key }) => key))].map((key) => {
+      const [first, ...others] = declared.filter((facet) => facet.key === key);
+      return { ...first, values: Object.assign({}, first.values, ...others.map(({ values }) => values)) };
+    });
+  }
+
+  const relationsOf = (type) =>
+    (pack.entryViews[type]?.relations ?? []).map((relation) => ({
+      type,
+      ...facetsOf(type).find(({ key }) => key === relation.facet),
+      ...relation,
+    }));
+
+  function facetLine(entry, { key, facet = key, label, entryType, values }) {
+    const names = valuesOf(entry, facet).map((value) => {
+      if (!entryType) return text(values?.[value]) || value;
+      const target = known().find((other) => isNamed(value, other, entryType));
+      return target ? text(target.name) : fail(`${entry.id} names ${value}, which is no ${entryType}.`);
+    });
+    return names.length > 0 ? [{ label: text(label), value: names.join(', ') }] : [];
+  }
+
+  const relationLines = (entry) => relationsOf(entry.type).flatMap((relation) => facetLine(entry, relation));
+
+  function factValue({ format, flags = [], currencies = [] }, value) {
+    if (format === 'price') {
+      return `${value.amount} ${text(currencies.find(({ key }) => key === value.currency).label)}`;
+    }
+    if (format === 'flags' && typeof value === 'object') {
+      return flags.filter(({ key }) => value[key]).map(({ label }) => text(label)).join(', ');
+    }
+    return format === 'signed' && value >= 0 ? `+${value}` : String(value);
+  }
+
+  function viewFacts(entry) {
+    return (pack.entryViews[entry.type]?.facts ?? []).flatMap((fact) => {
+      const found = fact.path.split('.').reduce((value, key) => value?.[key], entry.data);
+      const value = found === undefined ? '' : factValue(fact, found);
+      return value ? [{ label: text(fact.label), value, listOnly: fact.listOnly }] : [];
+    });
+  }
+
   const driver = {
     locale: ([locale]) => (state.locale = manifest.languages.includes(locale) ? locale : fail(`No language ${locale}.`)),
     create: ([level = '1']) => {
@@ -1638,21 +1691,7 @@ function createDriver(plugin, folder, state, unpictured) {
     },
     relations: ([name]) => {
       const entry = entryNamed(name);
-      const facetOf = (type, key) => pack.facets.find((facet) => facet.type === type && facet.key === key);
-      const relationsOf = (type) =>
-        (pack.entryViews[type]?.relations ?? []).map((relation) => ({ type, ...facetOf(type, relation.facet), ...relation }));
-      const valuesOf = (other, key) => [other.data?.[key] ?? []].flat();
-      const isNamed = (value, target, type) =>
-        target.type === type && (value === target.id || target.id === `${target.id.split(':')[0]}:${type}:${value}`);
-      const nameOfValue = (value, { entryType, values }) => {
-        if (!entryType) return text(values?.[value]) || value;
-        const target = known().find((other) => isNamed(value, other, entryType));
-        return target ? text(target.name) : fail(`${entry.id} names ${value}, which is no ${entryType}.`);
-      };
-      const lines = relationsOf(entry.type).flatMap((relation) => {
-        const names = valuesOf(entry, relation.facet).map((value) => nameOfValue(value, relation));
-        return names.length > 0 ? [`${text(relation.label)}: ${names.join(', ')}`] : [];
-      });
+      const lines = relationLines(entry).map(({ label, value }) => `${label}: ${value}`);
       const reverse = Object.keys(pack.entryViews)
         .flatMap(relationsOf)
         .filter((relation) => relation.reverse && relation.entryType === entry.type)
@@ -1665,6 +1704,21 @@ function createDriver(plugin, folder, state, unpictured) {
         });
       return [...lines, ...reverse].join('\n') || 'none';
     },
+    facts: ([name]) => {
+      const entry = entryNamed(name);
+      const head = text(entry.description).split('\n\n')[0];
+      if (head.startsWith('**')) {
+        return head;
+      }
+      const relations = relationsOf(entry.type).map(({ facet }) => facet);
+      const onTop = new Set(relationLines(entry).map(({ label }) => label));
+      const facets = facetsOf(entry.type)
+        .filter(({ key }) => !relations.includes(key))
+        .flatMap((facet) => facetLine(entry, facet));
+      const lines = [...facets, ...viewFacts(entry).filter(({ listOnly }) => !listOnly)].filter(({ label }) => !onTop.has(label));
+      return lines.map(({ label, value }) => `${label}: ${value}`).join('\n') || 'none';
+    },
+    row: ([name]) => viewFacts(entryNamed(name)).map(({ label, value }) => `${label}: ${value}`).join('\n') || 'none',
     roll: ([name, seed = 'seed=1']) => {
       const entry = entryNamed(name);
       return (entry.rolls ?? fail(`${entry.id} has no dice.`))

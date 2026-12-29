@@ -1127,6 +1127,12 @@
           "type": "object",
           "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
         },
+        "unsoldPrice": {
+          "description": "A price that the app shows and for which the shop does not sell the entry. Never together with cost or bundles, for which the shop sells it.",
+          "type": "object",
+          "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } },
+          "required": ["amount", "currency"]
+        },
         "weight": {
           "description": "The weight of one piece in pounds, which the app shows and adds up in the inventory. Without it, the entry has no weight.",
           "type": "number",
@@ -1174,7 +1180,8 @@
             "abilities": { "$ref": "#/$defs/DisplayFlags" }
           }
         }
-      }
+      },
+      "not": { "required": ["unsoldPrice"], "anyOf": [{ "required": ["cost"] }, { "required": ["bundles"] }] }
     },
     "ClassData": {
       "type": "object",
@@ -1703,6 +1710,7 @@
         "hp": { "type": "integer", "minimum": 1 },
         "damageThreshold": { "type": "integer", "minimum": 1 },
         "immunities": { "description": "Damage types.", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "vulnerabilities": { "description": "Damage types.", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
         "initiative": { "description": "The bonus on Initiative.", "type": "integer" },
         "speed": { "description": "In feet per turn.", "type": "number", "exclusiveMinimum": 0 }
       }
@@ -1894,7 +1902,7 @@
         "damageThreshold": { "type": "integer", "minimum": 1 },
         "immunities": { "description": "Damage types.", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
         "range": {
-          "description": "Not read by the plugin. The normal and the long range in feet. Attacks and damage are rolls of the entry.",
+          "description": "The normal and the long range in feet, which the app shows. Attacks and damage are rolls of the entry.",
           "type": "object",
           "properties": {
             "normal": { "type": "number", "exclusiveMinimum": 0 },
@@ -1928,7 +1936,7 @@
           "type": "string"
         },
         "squares": {
-          "description": "Not read by the plugin. The largest area in squares of 5 feet.",
+          "description": "The largest area in squares of 5 feet, which the app shows.",
           "type": "integer",
           "minimum": 1
         },
@@ -1937,9 +1945,9 @@
           "type": "integer",
           "minimum": 1
         },
-        "hirelings": { "description": "Not read by the plugin. The number of hirelings.", "type": "integer", "minimum": 0 },
+        "hirelings": { "description": "The number of hirelings, which the app shows.", "type": "integer", "minimum": 0 },
         "activities": {
-          "description": "Not read by the plugin. What can be ordered there, as slugs of the content pack.",
+          "description": "What can be ordered there, as slugs of the content pack, which the app shows. The pack names them in the facets of its manifest.",
           "type": "array",
           "items": { "type": "string" },
           "uniqueItems": true
