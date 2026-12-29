@@ -150,23 +150,44 @@ const repeatedInvocations: Record<string, string> = {
   'class:warlock#eldritch-invocations-18': 'feature:warlock-lessons-of-the-first-ones',
 };
 
-const picksOfRepeated: Record<string, string> = {
-  'feature:warlock-agonizing-blast#cantrip': 'spell:eldritch-blast',
-  'class:warlock#eldritch-invocations-7-cantrip': 'spell:chill-touch',
-  'class:warlock#eldritch-invocations-18-feat': 'feat:magic-initiate-cleric',
+const idsOf = (locals: string[]) => locals.map((local) => `dnd-2024:${local}`);
+
+const picksOfRepeated: Record<string, string[]> = {
+  'feature:warlock-agonizing-blast#cantrip': ['spell:eldritch-blast', 'spell:chill-touch'],
+  'feature:warlock-lessons-of-the-first-ones#feat': ['feat:magic-initiate-cleric', 'feat:skilled'],
 };
+
+const cantripKey = 'dnd-2024:class:warlock#cantrips-1';
+const legacyKey = 'dnd-2024:species:tiefling#legacy';
 
 // Why: a choice can name only some of its picks here, because the open ones cost as much as the others.
 function repeatedRequests(name: string, finished: CharacterDraft): EngineRequest[] {
   if (finished.entries[0]?.id !== 'dnd-2024:class:warlock') {
     return [];
   }
-  const choices = { ...finished.choices };
-  for (const [key, entry] of Object.entries({ ...repeatedInvocations, ...picksOfRepeated })) {
-    choices[`dnd-2024:${key}`] = { entries: [`dnd-2024:${entry}`] };
+  const choices: CharacterDraft['choices'] = { ...finished.choices, [cantripKey]: { entries: idsOf(['spell:eldritch-blast', 'spell:chill-touch']) } };
+  for (const [key, entry] of Object.entries(repeatedInvocations)) {
+    choices[`dnd-2024:${key}`] = { entries: idsOf([entry]) };
   }
-  const character = withPurchases(withMagicItems({ ...finished, choices }));
-  return stepRequests(`${name}, repeated invocations, magic items and purchases`, workflows.change, character, character);
+  for (const [key, entries] of Object.entries(picksOfRepeated)) {
+    choices[`dnd-2024:${key}`] = { entries: idsOf(entries) };
+  }
+  const title = `${name}, repeated invocations, magic items and purchases`;
+  const isTiefling = finished.entries.some(({ id }) => id === 'dnd-2024:species:tiefling');
+  const carrying = (changed: CharacterDraft['choices']) =>
+    withPurchases(withMagicItems({ ...finished, choices: { ...choices, ...changed } }));
+  const ofLegacy = carrying({
+    [cantripKey]: { entries: idsOf(['spell:eldritch-blast', 'spell:mage-hand']) },
+    [legacyKey]: { options: ['chthonic'] },
+  });
+  const character = carrying({});
+  const replaced = carrying({ [cantripKey]: { entries: idsOf(['spell:eldritch-blast', 'spell:mage-hand']) } });
+  const otherLegacy = { ...ofLegacy, choices: { ...ofLegacy.choices, [legacyKey]: { options: ['infernal'] } } };
+  return [
+    ...stepRequests(title, workflows.change, character, character),
+    ...stepRequests(`${title}, replaced cantrip`, workflows.change, replaced, character),
+    ...(isTiefling ? stepRequests(`${title}, replaced legacy`, workflows.change, otherLegacy, ofLegacy) : []),
+  ];
 }
 
 function laterRequests(name: string, { draft, finished }: PlayedLevel, before: CharacterDraft | undefined) {
