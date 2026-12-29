@@ -225,7 +225,7 @@ function varied(slug: string, data: object, text: [en: string, de: string], fiel
 }
 
 const plain: [string, string] = ['*Wondrous Item, Rarity Varies*\n\nIt rings.', '*Ding, Seltenheit variiert*\n\nEs klingt.'];
-const built1 = (item: Entry) => magicKinds([plate, pane, item]).filter((found) => found.type === 'magic-item');
+const magicItemsWith = (item: Entry) => magicKinds([plate, pane, item]).filter((found) => found.type === 'magic-item');
 const short = ({ id }: Entry) => id.split(':')[2];
 
 describe('the kinds of a magic item on base items', () => {
@@ -246,7 +246,7 @@ describe('the kinds of a magic item on base items', () => {
     );
 
   it('are one variant of each kind for each base, beside those of the bases', () => {
-    const found = built1(ward('Glass Plate or Pane'));
+    const found = magicItemsWith(ward('Glass Plate or Pane'));
     const last = found.at(-1)!;
 
     expect(found.map(short)).toEqual([
@@ -265,7 +265,7 @@ describe('the kinds of a magic item on base items', () => {
   });
 
   it('are made from the entry on the base when there is only one', () => {
-    const found = built1(ward('Glass Plate'));
+    const found = magicItemsWith(ward('Glass Plate'));
 
     expect(found.map(short)).toEqual(['ward', 'ward-ember', 'ward-frost']);
     expect(found[1]!.name).toEqual(both('Chime (ember)', 'Klang (ember-de)'));
@@ -283,7 +283,7 @@ describe('the rolls of a kind', () => {
   );
 
   it('are those of the item unless the kind has its own', () => {
-    const [, same, none, own] = built1(item);
+    const [, same, none, own] = magicItemsWith(item);
 
     expect(same!.rolls).toEqual([roll('shared')]);
     expect(none).not.toHaveProperty('rolls');
@@ -316,7 +316,7 @@ describe('the text of a kind', () => {
     kind('red', { name: both('Red Chime', 'Red Chime') }),
     kind('blue', { name: both('Blue Chime', 'Blue Chime') }),
   ];
-  const [, low, high, red] = built1(
+  const [, low, high, red] = magicItemsWith(
     varied('chime', { magic: { kinds } }, [text, text.replace('Rarity Varies', 'Seltenheit variiert')]),
   );
   const rest = (found: Entry) => found.description!.en!.split('\n\n').slice(1);
@@ -341,7 +341,7 @@ describe('an open rarity', () => {
   ]);
 
   it('becomes that of the kind in every line that lists several', () => {
-    const [, tin] = built1(item);
+    const [, tin] = magicItemsWith(item);
 
     expect(tin!.description!.en).toContain('*Wondrous Item, Very Rare (Requires Attunement)*');
     expect(tin!.description!.de).toContain('*Wondrous Item, sehr selten (Requires Attunement)*');
@@ -350,13 +350,13 @@ describe('an open rarity', () => {
   it('stops the build when its line has nothing to replace', () => {
     const fixed = varied('chime', { magic: { kinds: [kind('tin')] } }, ['*Item, Rare*', '*Ding, selten*']);
 
-    expect(() => built1(fixed)).toThrow('dnd-2024:magic-item:chime');
+    expect(() => magicItemsWith(fixed)).toThrow('dnd-2024:magic-item:chime');
   });
 
   it.each([{ rarity: 'rarity-varies' }, { rarity: ['rare', 'legendary'] }])(
     'stops the build without kinds or base items: $rarity',
     ({ rarity }) => {
-      expect(() => built1(varied('chime', { rarity }, plain))).toThrow('needs kinds');
+      expect(() => magicItemsWith(varied('chime', { rarity }, plain))).toThrow('needs kinds');
     },
   );
 });
