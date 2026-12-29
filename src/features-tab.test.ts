@@ -520,9 +520,13 @@ describe('the choices of one list', () => {
       entries: [{ id: `dnd-2024:class:${classId}` }],
       choices: { [`${order}#${choiceId}`]: { options: [option] } },
     });
-    const extra = offersOf(draft).find(({ key }) => key === `${order}#${option}-cantrip`)!.choice as PickChoice;
+    const offers = offersOf(draft);
+    const extra = offers.find(({ key }) => key === `${order}#${option}-cantrip`)!.choice as PickChoice;
+    const ofClass = offers.find(({ key }) => key === `dnd-2024:class:${classId}#cantrips-1`)!.choice;
 
     expect(extra.list).toBe(`${classId}-cantrips`);
+    expect(changesOf(extra)).toEqual([{ at: 'level-up', count: 1 }]);
+    expect(changesOf(extra)).toEqual(changesOf(ofClass));
   });
 
   it.each(listClasses)('of a %s have equal offers in create, marked only where the app shows two', (classId) => {

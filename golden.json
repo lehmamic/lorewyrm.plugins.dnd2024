@@ -17357,7 +17357,8 @@
               "exceptIds": ["dnd-2024:spell:thaumaturgy"]
             },
             "grantAs": "cantrip",
-            "list": "druid-cantrips"
+            "list": "druid-cantrips",
+            "changes": [{ "at": "level-up", "count": 1 }]
           }
         },
         {
@@ -17477,11 +17478,6 @@
               "id": "owned:dnd-2024:spell:poison-spray",
               "label": "Poison Spray",
               "origin": "Species Tiefling"
-            },
-            {
-              "id": "dnd-2024:spell:shillelagh",
-              "label": "Shillelagh",
-              "origin": "Class Druid"
             }
           ],
           "limits": [
