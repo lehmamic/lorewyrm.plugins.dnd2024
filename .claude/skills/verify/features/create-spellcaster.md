@@ -128,9 +128,11 @@ goto class
 answer "known: Skilled (Species Human)" "known: Alert (Background Criminal)"
 choose "class:warlock#feat-4" "Skilled"
 goto class
-answer "You have the feat Skilled from Class Warlock." "known: Flute (Feat Skilled)"
-withholds "class:warlock#feat-4-skills-or-tools" "Athletics" "Survival" "Flute"
-choose "class:warlock#feat-4-skills-or-tools" "Nature" "Religion" "Lute"
+withholds "class:warlock#feat-4" "Alert"
+goto species
+answer "You have the feat Skilled from Class Warlock and Species Human." "Choose 6 skills or tools, in any combination."
+issue count-mismatch "Skills or Tools"
+choose "feat:skilled#skills-or-tools" "Athletics" "Survival" "Flute" "Nature" "Religion" "Lute"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
@@ -147,9 +149,7 @@ answer "known: Agonizing Blast (Class Warlock)"
 choose "class:warlock#eldritch-invocations-5" "Agonizing Blast" "Repelling Blast"
 goto spells
 locked "feature:warlock-agonizing-blast#cantrip" "Mage Hand" "This cantrip deals no damage."
-choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast"
-refuses "class:warlock#eldritch-invocations-5-dnd-2024-feature-warlock-agonizing-blast-cantrip" "Eldritch Blast"
-choose "class:warlock#eldritch-invocations-5-dnd-2024-feature-warlock-agonizing-blast-cantrip" "Chill Touch"
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast" "Chill Touch"
 choose "feature:warlock-repelling-blast#cantrip" "Eldritch Blast"
 choose "feature:warlock-pact-of-the-tome#tome-cantrips" "Guidance" "Light" "Mending"
 choose "feature:warlock-pact-of-the-tome#tome-rituals" "Alarm" "Identify"

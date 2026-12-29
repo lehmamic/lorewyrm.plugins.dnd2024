@@ -10,7 +10,8 @@ A finished character gains a level: hit points by average or by die, the feature
 - `level-feat` raises ability scores on level 4, and hit points of all levels follow.
 - `level-open-points` refuses to finish while a choice is missing.
 - `level-swaps` offers earlier picks that the rules let replace, in the number the level allows.
-- `level-repeats` offers what the rules call repeatable again, with choices of its own.
+- `level-repeats` offers what the rules call repeatable again, with the picks of all times in one choice.
+- `level-lost-picks` reports in `Change choices` what a replaced pick leaves open.
 - `level-locks` locks an option that a rule does not allow, and says why.
 
 ## How to get to it (user POV)
@@ -219,8 +220,8 @@ locked "feature:warlock-eldritch-spear#cantrip" "True Strike" "The range of this
 choose "feature:warlock-eldritch-spear#cantrip" "Eldritch Blast"
 ```
 
-- **The same feat and the same invocation twice.** Skilled comes from the human and again at level 4, Agonizing Blast at level 2 and again at level 5. Each pick
-  has choices of its own. Charisma 15 gives +2 on the damage of both cantrips.
+- **The same feat and the same invocation twice.** Skilled comes from the human and again at level 4, Agonizing Blast at level 2 and again at level 5,
+  as Lessons of the First Ones, whose feats are Magic Initiate and Skilled for the third time. The picks of both times are in one choice, with the origins of both. Charisma 15 gives +2 on the damage of both cantrips.
 
 ```steps
 create
@@ -255,9 +256,13 @@ level-up
 goto hit-points
 choose "Hit Points" "Average (5)"
 goto features
-choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Armor of Shadows"
+choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Lessons of the First Ones"
 goto features
+choose "feature:warlock-lessons-of-the-first-ones#feat" "Magic Initiate (Cleric)"
 goto spells
+choose "feat:magic-initiate-cleric#cantrips" "Guidance" "Light"
+choose "feat:magic-initiate-cleric#level-1-spell" "Bless"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Charisma"
 choose "class:warlock#prepared-spells-2" "Bane"
 choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast"
 finish
@@ -276,9 +281,9 @@ goto features
 answer "known: Skilled (Species Human)" "known: Alert (Background Criminal)"
 choose "class:warlock#feat-4" "Skilled"
 goto features
-answer "You have the feat Skilled from Class Warlock."
-withholds "class:warlock#feat-4-skills-or-tools" "Athletics" "Flute"
-choose "class:warlock#feat-4-skills-or-tools" "Nature" "Religion" "Lute"
+answer "You have the feat Skilled from Class Warlock and Species Human." "Choose 6 skills or tools, in any combination."
+issue count-mismatch "Skills or Tools"
+choose "feat:skilled#skills-or-tools" "Athletics" "Survival" "Flute" "Nature" "Religion" "Lute"
 goto spells
 choose "class:warlock#cantrips-4" "Mage Hand"
 choose "class:warlock#prepared-spells-4" "Misty Step"
@@ -288,16 +293,38 @@ goto hit-points
 choose "Hit Points" "Average (5)"
 goto features
 answer "known: Agonizing Blast (Class Warlock)"
-choose "class:warlock#eldritch-invocations-5" "Agonizing Blast" "Repelling Blast"
+choose "class:warlock#eldritch-invocations-5" "Agonizing Blast" "Lessons of the First Ones"
+goto features
+answer "You take this once more, so add one pick." "known: Alert (Background Criminal)"
+choose "feature:warlock-lessons-of-the-first-ones#feat" "Magic Initiate (Cleric)" "Skilled"
+goto features
+answer "You have it 3 times" "Choose 9 skills or tools, in any combination."
+choose "feat:skilled#skills-or-tools" "Athletics" "Survival" "Flute" "Nature" "Religion" "Lute" "History" "Medicine" "Drum"
 goto spells
 answer "known: Eldritch Blast (Class Warlock)"
-refuses "class:warlock#eldritch-invocations-5-dnd-2024-feature-warlock-agonizing-blast-cantrip" "Eldritch Blast"
-choose "class:warlock#eldritch-invocations-5-dnd-2024-feature-warlock-agonizing-blast-cantrip" "Chill Touch"
-choose "feature:warlock-repelling-blast#cantrip" "Eldritch Blast"
+issue count-mismatch
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast" "Chill Touch"
 choose "class:warlock#prepared-spells-5" "Fly"
 clean
 finish
 see "Athletics" "Nature" "Lute" "Flute" /Chill Touch: 1d20\+5, 2d10\+2/
+```
+
+- **Change choices reports what a replaced cantrip leaves open.** Chill Touch goes, so the second Agonizing Blast needs another cantrip that deals damage.
+
+```steps
+change-choices
+goto spells
+choose "class:warlock#cantrips-1" "Eldritch Blast" "Poison Spray"
+issue not-allowed
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast"
+locked "feature:warlock-agonizing-blast#cantrip" "Chill Touch" "You don’t know this cantrip."
+refuses "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast" "Chill Touch"
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast" "Poison Spray"
+clean
+finish
+see "Athletics" "Nature" "Lute" "Flute" /Poison Spray: .*\+2/
+gone "Chill Touch"
 surface repeated features spells
 ```
 
