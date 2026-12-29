@@ -116,7 +116,7 @@ shot potent-spellcasting actions
 ```
 
 - **A Warlock of level 2 with Agonizing Blast.** Charisma 15 + 2 is 17, which gives +3: Eldritch Blast does 1d10 + 3. Sacred Flame of the feat stays 1d8.
-Without a cantrip that deals damage, no step offers the invocation. Mage Hand deals none and cannot be improved.
+Without a cantrip that deals damage, the invocation is locked with its reason. Mage Hand deals none and cannot be improved.
 
 ```steps
 create 2
@@ -131,14 +131,15 @@ choose "Method" "Standard array"
 assign "Standard array" str=8 dex=13 con=14 int=10 wis=12 cha=15
 assign "Ability Scores" cha=2 wis=1
 goto class
-withholds "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
+locked "class:warlock#eldritch-invocations-2" "Agonizing Blast" "From level 2. Prerequisite: a Warlock Cantrip That Deals Damage. Choose it in the step “Spells” first, then come back to this choice."
+locked "class:warlock#eldritch-invocations-2" "Eldritch Spear" "From level 2. Prerequisite: a Warlock Cantrip That Deals Damage. Choose it in the step “Spells” first, then come back to this choice."
 goto spells
 choose "class:warlock#cantrips-1" "Eldritch Blast" "Mage Hand"
 choose "class:warlock#prepared-spells-1" "Charm Person" "Hex"
 choose "class:warlock#prepared-spells-2" "Bane"
 goto class
 choose "class:warlock#eldritch-invocations-1" "Armor of Shadows"
-offers "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
+unlocked "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
 goto spells
 offers "warlock-agonizing-blast#cantrip" "Eldritch Blast"
