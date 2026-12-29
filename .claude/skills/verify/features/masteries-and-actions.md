@@ -193,6 +193,16 @@ select "Ranger"
 see "- Hunter’s Mark: 1d10 force | "
 ```
 
+- **A weapon that is not sold.** The Weapon Mastery offers a weapon of a content pack also when the shop does not sell it.
+
+```steps
+pack fixtures/content-packs/dnd-2024-equipment
+create
+goto class
+select "Fighter"
+offers "Weapon Mastery" "Tide Glaive"
+```
+
 - **Two Light weapons.** Dexterity 17 gives +3, attacks are 3 + 2 = +5. The extra attack has no modifier in the damage: 1d6 and 1d4. With Nick, the dagger moves to the actions. With one Light weapon, only the general row is there.
 
 ```steps

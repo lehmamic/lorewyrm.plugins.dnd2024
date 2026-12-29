@@ -35,7 +35,7 @@ To check that the plugin offers every class and option of a content pack, and th
 npx lorewyrm pack check-options <pack> --plugin .
 ```
 
-The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`.
+The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-equipment` holds invented equipment, a bastion facility and a hazard, for `npm test` and the skill `verify`.
 
 ### The memory limit of the server
 
@@ -503,10 +503,10 @@ These entries stand only in the compendium and the book. The plugin gives their 
 
 | Type only in content packs | Fields of `data` |
 |---|---|
-| `hazard` | The same as a trap, all optional |
-| `siege-equipment` | `size`, `ac`, `hp`, `damageThreshold`, `immunities`, `cost`, `range`. How to load, aim, and fire it can be `actions` |
+| `hazard` | The same as a trap, all optional. An `object` can have `vulnerabilities`, a list of damage types like `immunities` |
+| `siege-equipment` | `size`, `ac`, `hp`, `damageThreshold`, `immunities`, `cost`, `range`. The compendium shows the price, `ac`, `hp`, `damageThreshold` and the two distances of `range`. How to load, aim, and fire it can be `actions` |
 | `blessing`, `charm` | `duration`, `charges`, `spells`. Uses that come back after a rest are `uses` |
-| `bastion-facility` | `level`, `kind`, `cost`, `squares`, `buildDays`, `hirelings`, `activities` |
+| `bastion-facility` | `level`, `kind`, `cost`, `squares`, `buildDays`, `hirelings`, `activities`. The compendium shows `level`, `activities`, the price, `squares` and `hirelings`. The pack names its `activities`, see [Own properties and orders](#own-properties-and-orders) |
 
 A magical environment effect or a disease that a content pack brings uses `environmental-effect` or `contagion`, and the hazards of the rules glossary stay entries of the type `rule`.
 
@@ -546,6 +546,7 @@ The compendium shows on an entry what it belongs to, and what belongs to it (API
 | `spells` of a blessing, a charm | Spells | Blessings, Charms | none in the SRD |
 | `kind` of a vehicle | Kind | | maintained |
 | `level` of a bastion facility | Level | | none in the SRD |
+| `activities` of a bastion facility | Orders | | none in the SRD |
 | `attunementClasses` of a magic item | Attunement by | Magic items | derived: the classes in `attunementBy` |
 | `base` of a magic item | Variant of | Variants | generated, see [Magic variants](#magic-variants) |
 | `baseWeapon`, `baseArmor`, `baseAmmunition` of a magic item | Weapon, Armor, Ammunition | Magic variants | generated |
@@ -614,7 +615,9 @@ An entry without the tags of a group stands at the end of the list. A weapon of 
 In the step `equipment` of `create` and `change-choices`, the player spends the money of the character on weapons, armor, tools, and gear. The hook `options` returns the shop, and `deriveStats` builds the purse with the same function, there also with the `currency` grants of items that only the inventory brings.
 
 - The budget is every `currency` grant of the character, such as the coins of the packages of class and background.
-- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without a price is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer mounts, ships, food, and services: they are monsters, vehicles, or have no entry. It sells saddles, feed, and the vehicles that an animal draws. `src/shop.ts` names the sample poisons of the gameplay toolbox, which are not sold, because the SRD leaves it to the game master where a character gets them. A poison of a content pack is sold when it has a price.
+- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without `cost` is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer mounts, ships, food, and services: they are monsters, vehicles, or have no entry. It sells saddles, feed, and the vehicles that an animal draws. `src/shop.ts` names the sample poisons of the gameplay toolbox, which are not sold, because the SRD leaves it to the game master where a character gets them. A poison of a content pack is sold when it has `cost`.
+- An entry of a content pack with a price that the shop must not sell has `data.unsoldPrice` in place of `cost`, with the same `amount` and `currency`. The app shows it as the price of a weapon, armor, a tool, or an item. In the inventory it stands among the notes, because the column for the price reads only `cost`. An entry with `unsoldPrice` cannot have `cost` or `bundles`.
+- A weapon mastery choice offers every weapon that fits its type and tags, with `cost`, with `unsoldPrice`, or without a price. Where a character gets such a weapon is up to the game master.
 - A purchase is stored as an entry of the character with the role `purchased`, without its price. It joins the starting inventory, and gives no proficiency.
 - The starting inventory holds until the app stores the inventory, which it does on the first change on the sheet. The plugin never changes a stored one. A purchase or a return in `change-choices` then changes only the money, so items have to be added or removed on the sheet. The description of that step says so.
 - In the starting inventory, bought armor and shields are worn instead of those of a package. Armor that a character has with the role `equipped` stays worn. Bought weapons are equipped.
@@ -647,13 +650,14 @@ The kind comes from the tags:
 
 | Field of `data` | Meaning |
 |---|---|
-| `cost` | The price as `{ "amount", "currency" }` with `cp`, `sp`, `ep`, `gp`, or `pp`. Without it, no price is shown |
+| `cost` | The price as `{ "amount", "currency" }` with `cp`, `sp`, `ep`, `gp`, or `pp`. The shop sells for it |
+| `unsoldPrice` | A price in the same form that the shop does not sell for, of a weapon, armor, a tool or an item. Without it and without `cost`, no price is shown |
 | `weight` | The weight of one piece in pounds, as a number. Without it, no weight is shown |
 | `baseArmorClass`, `armorClassBonus`, `strength`, `stealthDisadvantage` | The notes of armor |
 | `range` | The notes of a weapon: normal and long range |
-| `display.damage` | The damage of a weapon as a flag of dice and type, such as `{ "1d8-slashing": true }`. The view has labels for the damage of the SRD weapons, other damage can be given as a text |
-| `display.properties`, `display.mastery` | The same as `properties` and `mastery` of a weapon, as flags such as `{ "light": true }`. The app cannot show a list. A property or mastery without a label in the view can be given as a text, which is shown as it is |
-| `display.versatileDice` | `versatileDice` as a flag, so that German shows `1W10`. The view has labels for `1d8` and `1d10`, other dice can be given as a text |
+| `display.damage` | The damage of a weapon as a flag of dice and type, such as `{ "1d8-slashing": true }`. The view has labels for every damage type of the SRD with `1` or with one to four dice of d4, d6, d8, d10 or d12. Other damage can be given as a text |
+| `display.properties`, `display.mastery` | The same as `properties` and `mastery` of a weapon, as flags such as `{ "light": true }`. The app cannot show a list. A property or mastery without a label in the view can be given as a text, which is shown as it is. The text of a property appears only in the rows of the inventory and the shop. The page of the weapon reads `properties`, see [Own properties and orders](#own-properties-and-orders) |
+| `display.versatileDice` | `versatileDice` as a flag, so that German shows `1W10`. The view has labels for one to four dice of d4, d6, d8, d10 or d12. Other dice can be given as a text |
 | `display.rarities` | Only for an item with several rarities or with `rarity-varies`: all of them as flags |
 | `attunement` | `true` if the item requires attunement |
 | `attunementBy` | Who can attune, when not every creature can. As flags, the keys are ids of classes, species, or items, or `spellcaster`, and one that the character meets is enough. A text is shown as it is |
@@ -669,6 +673,18 @@ The plugin locks attunement while the character meets none of the keys:
 A text, or an object without a key set to `true`, gives no lock.
 
 The build derives `display` and the fields of the [relationships](#relationships) of the SRD pack from the entries in `srd/entries/`, so they do not hold them. A content pack writes them into its entries, derived from the other fields.
+
+#### Own properties and orders
+
+A content pack names a weapon property or a bastion order of its own in `facets` of its manifest, and lists the slug in `data.properties` or `data.activities`:
+
+```json
+{ "type": "weapon", "key": "properties", "label": { "en": "Properties", "de": "Eigenschaften" }, "values": { "tide-bound": { "en": "Tide-Bound", "de": "Gezeitengebunden" } } }
+```
+
+The plugin labels the SRD properties. A magic weapon needs the same facet with the type `magic-item`. An order has no label from the plugin.
+
+The page of an entry shows these names. A slug without a name is shown as it is. When the description of the entry begins with facts of its own, such as `**Properties:** Tide-Bound`, the page shows those in place of the properties and of all facts from `entryViews`. The relationships, and so the orders, stay. The app also takes a paragraph in bold for such a fact when it follows a short first paragraph, such as `**Tide-Bound.** It floats.` The cards of the choices and the tab "Actions" do not know the names of the pack and show the slug of an own property. A row of the inventory or the shop shows only the properties that the view labels, so an own property is missing there. A text in `display.properties` is shown in the row as it is, in one language.
 
 ### Magic items
 

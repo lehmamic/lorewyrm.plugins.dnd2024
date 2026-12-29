@@ -44,6 +44,7 @@ describe('the facets of the compendium', () => {
       'background.tools',
       'weapon.masteryRule',
       'weapon.ammunition',
+      'weapon.properties',
       'item.base',
       'item.poisonType',
       'item.conditions',
@@ -52,6 +53,7 @@ describe('the facets of the compendium', () => {
       'magic-item.baseWeapon',
       'magic-item.baseArmor',
       'magic-item.baseAmmunition',
+      'magic-item.properties',
       'skill.ability',
       'tool.ability',
       'proficiency.ability',
@@ -73,6 +75,7 @@ describe('the facets of the compendium', () => {
       'blessing.spells',
       'charm.spells',
       'bastion-facility.level',
+      'bastion-facility.activities',
     ]);
   });
 
