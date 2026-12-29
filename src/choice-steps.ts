@@ -1,5 +1,6 @@
-import { type Choice, type Entry, type EntryFilter, matchesFilter } from '@lorewyrm/plugin-api';
+import { type Choice, type Entry, type EntryFilter } from '@lorewyrm/plugin-api';
 
+import { fitsFilter } from './entry-filter';
 import { isAbility } from './tables';
 
 export type PickChoice = Extract<Choice, { type: 'pick' }>;
@@ -15,7 +16,7 @@ export function isChoiceStep(step: string): step is ChoiceStep {
 export const pickableLanguages: EntryFilter = { types: ['language'], anyTags: ['standard', 'rare'] };
 
 export function isUnpickableLanguage(entry: Entry): boolean {
-  return entry.type === 'language' && !matchesFilter(entry, pickableLanguages);
+  return entry.type === 'language' && !fitsFilter(entry, pickableLanguages);
 }
 
 export function isFreeLanguageChoice(choice: Choice): choice is PickChoice {

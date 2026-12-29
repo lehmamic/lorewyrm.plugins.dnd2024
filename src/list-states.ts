@@ -1,7 +1,8 @@
-import { changesOf, type EntryFilter, type HostApiV1, matchesFilter, type StepOptions } from '@lorewyrm/plugin-api';
+import { changesOf, type EntryFilter, type HostApiV1, type StepOptions } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, entriesById } from './character';
 import { type Kept, listPicks, type OfferedChoice, rememberedByFilter } from './choices';
+import { fitsFilter } from './entry-filter';
 import { informationId } from './known-spells';
 import { originOf } from './origins';
 
@@ -20,7 +21,7 @@ function marksOfList(
   return listPicks(active, list).flatMap(({ id, key }) => {
     const found = byId.get(id);
     const source = found?.sources.find((candidate) => candidate.from === key);
-    if (!found || !source || !matchesFilter(found.entry, filter)) {
+    if (!found || !source || !fitsFilter(found.entry, filter)) {
       return [];
     }
     const mark = made.get(id) ?? { id, label: host.localize(found.entry.name), origin: originOf(source, active, host) };

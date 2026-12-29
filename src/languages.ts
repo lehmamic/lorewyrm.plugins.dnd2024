@@ -8,7 +8,6 @@ import {
   type EntryOrigin,
   type HostApiV1,
   type LocalizedText,
-  matchesFilter,
   ownedSource,
   type StepOptions,
   type StepRequest,
@@ -20,6 +19,7 @@ import { createWorkflow } from './ability-methods';
 import type { ActiveCharacter } from './character';
 import { isFreeLanguageChoice, isUnpickableLanguage, type PickChoice, pickableLanguages } from './choice-steps';
 import { applicableChoices, type OfferedChoice } from './choices';
+import { fitsFilter } from './entry-filter';
 import type { ListedEntry } from './stats';
 import { ruleEntryIds } from './tables';
 
@@ -133,7 +133,7 @@ function usableCount(
     if (!entry || isUnpickableLanguage(entry)) {
       return own.includes(id);
     }
-    return matchesFilter(entry, from) && (picked.includes(id) || !given.includes(id));
+    return fitsFilter(entry, from) && (picked.includes(id) || !given.includes(id));
   }).length;
 }
 
@@ -166,7 +166,7 @@ function accepts(slot: Slot, entry: Entry): boolean {
     case 'exception':
       return true;
     case 'free':
-      return matchesFilter(entry, slot.from);
+      return fitsFilter(entry, slot.from);
   }
 }
 
@@ -213,7 +213,7 @@ function candidatesOf(active: ActiveCharacter, slots: readonly FreeSlot[], picks
   const named = slots.flatMap(({ from }) => from.ids ?? []);
   return [...new Set([...srdLanguages, ...named, ...picks])].flatMap((id) => {
     const entry = id === commonId ? null : active.find(id);
-    return entry && matchesFilter(entry, pickableLanguages) ? [entry] : [];
+    return entry && fitsFilter(entry, pickableLanguages) ? [entry] : [];
   });
 }
 
@@ -354,7 +354,7 @@ function addedSentences(slots: readonly FreeSlot[], host: HostApiV1): string[] {
 
 function isPickable(active: ActiveCharacter, id: string): boolean {
   const entry = id === commonId ? null : active.find(id);
-  return !!entry && matchesFilter(entry, pickableLanguages);
+  return !!entry && fitsFilter(entry, pickableLanguages);
 }
 
 // Why: a pick that cannot be offered, such as Common from an earlier version, stays where it is.
