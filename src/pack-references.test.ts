@@ -294,7 +294,13 @@ describe('the header of the sheet', () => {
         'texts.armorTraining',
         'texts.armorStrength',
       ],
-      defenses: ['values.resistance', 'values.immunity', 'values.conditionImmunity', 'conditions'],
+      defenses: [
+        'values.resistance',
+        'values.immunity',
+        'values.conditionImmunity',
+        'texts.saveAdvantages',
+        'conditions',
+      ],
       'hit-points': ['resources.hitPoints', 'resources.hitDice', 'resources.deathSaves'],
     });
   });

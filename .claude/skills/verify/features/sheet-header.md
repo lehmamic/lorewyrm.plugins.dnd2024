@@ -94,7 +94,7 @@ value values.str 14
 value resources.hitPoints.max 12
 play prone
 see "Hit Points 12/12"
-gone "## Defenses" "## Armor"
+gone "Resistances" "## Armor"
 shot no-resistance features
 ```
 

@@ -2,7 +2,7 @@ import type { Roll } from '@lorewyrm/plugin-api';
 
 import type { ActiveEntry } from './character';
 import { isWeapon } from './item-kinds';
-import { type CharacterSheet, sheetForSpell } from './stats';
+import { type CharacterSheet, sheetForEntry, sheetForSpell } from './stats';
 
 export type EntryRolls = {
   active: ActiveEntry;
@@ -20,7 +20,7 @@ export function entryRolls(sheet: CharacterSheet): EntryRolls[] {
     if (!entry.rolls?.length || (isWeapon(entry) && !active.equipped)) {
       return [];
     }
-    const ownSheet = entry.type === 'spell' ? sheetForSpell(sheet, active) : sheet;
+    const ownSheet = entry.type === 'spell' ? sheetForSpell(sheet, active) : sheetForEntry(sheet, active);
     if (!ownSheet) {
       return [];
     }

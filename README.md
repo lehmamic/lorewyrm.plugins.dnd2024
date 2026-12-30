@@ -91,7 +91,7 @@ The plugin also knows some things by name:
 | Name | Meaning |
 |---|---|
 | A choice with the id `equipment`, or one that starts with `equipment-` | It belongs to the equipment step |
-| The choice `spellcasting-ability` | Its option is the spellcasting ability. The option ids are abilities |
+| The choice `spellcasting-ability` | Its option is the spellcasting ability. The option ids are abilities. An entry with `data.spellcastingAbilityChoice` names another choice, see [The tab Spells](#the-tab-spells) |
 | The choice `skills` in the first progression step of a class | The description of the class shows it |
 | The choice `size` of a species | It is the size of the character. The option ids are sizes, and the text of an option says which space the character has and whom it can grapple |
 | The proficiencies `dnd-2024:proficiency:<category>-weapons`, `<category>-armor`, `shields`, and `save-<ability>` | Training in weapons, armor, shields, and saving throws |
@@ -111,9 +111,10 @@ The plugin also knows some things by name:
 
 | Kind | Fields | Effect |
 |---|---|---|
-| `bonus` | `targets`, `amount` | Adds the amount to each target, a derived value such as `skill.arcana` or `save.wis`, not an ability. Passive values follow their skill, so do not name both. `save.all` stands for every saving throw, and `check.all` for every ability check with the skills and Initiative. `spellAttack` and `spellSaveDc` count only for a character that casts spells, for every spellcasting ability |
+| `bonus` | `targets`, `amount` | Adds the amount to each target, a derived value such as `skill.arcana` or `save.wis`, not an ability. Passive values follow their skill, so do not name both. `save.all` stands for every saving throw, and `check.all` for every ability check with the skills and Initiative. `check.<ability>`, such as `check.cha`, is the checks of this ability that are no skill of the sheet, such as the plain ability check or a skill with another ability. It covers neither Initiative nor the skills, so name those too. `spellAttack` and `spellSaveDc` count only for a character that casts spells, for every spellcasting ability |
 | `half-proficiency` | | Half the Proficiency Bonus, rounded down, on skills without proficiency. It counts once |
 | `advantage` | `targets` | Advantage that always applies on each target: `initiative`, `save.<ability>`, or `skill.<name>`, such as `skill.sleightOfHand`. The roll uses two dice and names the entry, and a disadvantage at the same time cancels it. On Perception, Investigation, and Insight it also adds 5 to the passive value |
+| `save-advantage` | `on` | Advantage that always applies on saving throws that no single roll of the sheet shows: `death`, `concentration`, `spells`, `magic` for spells and other magical effects, and the conditions, such as `poisoned`. It changes no roll. The section "Defenses" names them, from `texts.saveAdvantages` |
 | `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
 | `speed` | `movements` | The `climb`, `swim`, `fly`, or `burrow` speed equals the Speed. A higher speed stays |
 | `spell-die` | `spells`, `sides` | The damage dice of these spells have this many sides, not those of healing. Of several rules the most sides count |
@@ -122,7 +123,7 @@ The plugin also knows some things by name:
 | `reach` | `attacks`, `feet`, `during` | Adds the feet to the reach. `attacks` is `{ "by": "unarmed" }` for the Unarmed Strike, or `{ "by": "weapons", "properties" }` for the melee weapons with any of these properties, without `properties` for every melee weapon. With `during: "own-turn"`, the action shows both distances |
 | `ability-increase` | `ability`, `amount`, `max` | Adds the amount to the ability score, up to `max`. A score that is already higher stays. |
 | `raise-minimum` | `items`, `amount`, `max` | The score that one of these magic items sets, a grant with `mode: "min"` on an ability, is higher by the amount, up to `max`. |
-| `weapon` | `weapons`, `proficient`, `damage` | Attacks with these weapons, given by their ids, count as proficient with `proficient: true` and have the bonus `damage`. A magic weapon counts as its base |
+| `weapon` | `weapons`, `proficient`, `attack`, `damage`, `alone` | Attacks with these weapons count as proficient with `proficient: true`, add `attack` to the attack roll, and add `damage` to the damage. A weapon is an id, or a filter `{ "category", "range", "property" }` as in [Armor rules](#armor-rules). A magic weapon counts as its base. With `alone: true`, only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property `two-handed`. A row with a quantity above 1 counts as that many weapons, as for the extra attack. The two-handed damage of a Versatile weapon does not get it, and a shield does not matter |
 | `second-weapon` | `range`, `without` | The weapon of the extra attack of the Light property does not need to be Light, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property). `range` is `melee` or `ranged`, for only these weapons, and `without` lists properties that the weapon must not have, such as `["two-handed"]`. Both are optional. The first weapon still has to be Light |
 | `unarmed` | `attack`, `damage`, `dice`, `damageType` | The Unarmed Strike has these bonuses, dice, and damage type |
 | `unhindered` | | Armor does not reduce the Speed |
@@ -130,6 +131,8 @@ The plugin also knows some things by name:
 `spells` can also be `{ "by": "ids", "ids" }` for the spells with one of these ids, or `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
 
 `amount` of a `bonus` is a whole number, or as in `spell-damage` `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. The plugin ignores a rule that it cannot read.
+
+An entry with `data.maxScore` raises an ability score only up to it, with its `assign` choices and with its grants of mode `add`, such as `{ "type": "value", "target": "str", "amount": 4 }`. A score that is already higher stays. The increases count from the lowest maximum to the highest, those of grants without a maximum last, so the order of the entries does not change the score. This does not apply to items.
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
@@ -185,9 +188,11 @@ The sheet reads these from the values and entries of the character:
 |---|---|
 | A sense | A grant of the value `senses.<sense>` in feet: `darkvision`, `blindsight`, `truesight`, or `tremorsense`. With `mode: "set"` it is a range, and the longest range counts. With `mode: "add"`, the default, it adds to the range |
 | Resistance | A grant of the value `resistance.<damage type>` with `amount: 1` and `mode: "set"` |
+| Resistance to the damage of spells | The same with `resistance.spells` |
 | Immunity to damage | The same with `immunity.<damage type>` |
 | Immunity to a condition | The same with `conditionImmunity.<condition>`, such as `conditionImmunity.poisoned` |
 | A proficiency | An entry of the type `proficiency` with the tag `armor` or `weapon`. A saving throw shows at its ability. Without one of these tags, the sheet does not list the proficiency |
+| Advantage on some saving throws | `save-advantage` in `data.valueRules`, see [Bonuses, ranges, and reach](#bonuses-ranges-and-reach) |
 
 The damage types are `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, and `thunder`. Give a resistance or an immunity only when it always applies. What applies only for a time stays text.
 
@@ -355,8 +360,22 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
 | `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action. It has no effect while `spell` puts the action into the row of a spell |
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
-| `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level |
+| `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level, or `{ "kind": "sum", "of" }` with a list of these, which are added up |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
+
+#### What stays text
+
+The sheet cannot show these, so they stay in the text of the entry.
+
+| What | Why |
+|---|---|
+| An action that spends several resources, several uses, or a chosen number | An action of the plugin API has one resource and spends one use |
+| Uses that something else than a rest gives back: another resource, a spell slot, a spell, or Initiative | It is decided in play |
+| A die that is spent only on a success | It is decided in play |
+| Advantage on ability checks for one purpose, such as ending a grapple, and on saving throws against one kind of creature or effect | No roll of the sheet knows the purpose |
+| A weapon bonus only for thrown attacks | The sheet has one roll for a weapon, thrown or not |
+
+The range of a single spell needs no new rule: `spell-range` with `{ "by": "ids" }`.
 
 ### The extra attack of the Light property
 
@@ -388,7 +407,11 @@ The tab shows a table of the spells per level, from "Cantrips" to "Level 9", wit
 
 The app names the origin of a spell from the stored picks. A choice in `data.linkedChoices` stores none, so the plugin gives such a spell the role `from-species`, `from-subclass`, and so on, and `roleLabels` in `pack.json` has the word for it.
 
-The values above the tables are the spellcasting modifier, the spell attack, which can be rolled, and the save DC. A spell has the ability that was picked at the entry that gives it. Without one it has that of the nearest entry on the way to the class that names `data.spellcastingAbility`, such as a feature or a subclass, else that of the class. Of several sources the best counts. The values above the tables take the class, else such a subclass or feature, else a picked ability.
+The values above the tables are the spellcasting modifier, the spell attack, which can be rolled, and the save DC. A spell has the ability that was picked at the entry that gives it, or that this entry names. Without one it has that of the nearest entry on the way to the class that has a picked or a named ability, else that of the class. Of several sources the best counts.
+
+An ability is picked in the choice `spellcasting-ability`. An entry with `data.spellcastingAbilityChoice`, such as a feat that raises an ability, names another choice of its own: a `pick` whose option is an ability, or an `assign`, where the raised ability counts. As long as nothing is picked, it is as without the field. The save DC of the own rolls of an entry, such as of a feat with a saving throw, uses this ability too.
+
+An entry names an ability in `data.spellcastingAbility`: a class, a subclass, a feature, or a species. That of a species counts only for the spells that the species and its traits give, not for those of a feat that is picked at the species. The values above the tables take the class, else such a subclass or feature, else a picked ability.
 
 ### Choices that change after a rest
 
@@ -433,7 +456,7 @@ An entry with `data.repeatable: true` is offered again, marked with where the ch
 A choice of the type `pick` is asked once for all times. It stays under `<entry>#<choice>`, and its count is multiplied by the times, so Skilled taken twice asks for six skills or tools. All of them are different, also fixed options. The text of the choice names every origin. The API finds what is picked only under such a key of the entry itself, so the app could neither ask the choices of a picked feat nor name its origin under any other key. When a level takes the entry once more, the level-up offers the choice again with the earlier picks.
 
 - Write an ability increase as a choice of the type `assign`. An increase written as fixed options could not raise the same ability twice.
-- An entry with the choice `spellcasting-ability` is not repeatable, whatever its data says. The spells of all times are in one choice, so they could not have different abilities. It is marked as owned with its origin. Magic Initiate is one entry for each spell list, and each counts once.
+- An entry with the choice `spellcasting-ability`, or the one that `data.spellcastingAbilityChoice` names, is not repeatable, whatever its data says. The spells of all times are in one choice, so they could not have different abilities. It is marked as owned with its origin. Magic Initiate is one entry for each spell list, and each counts once.
 
 Any other choice, such as the scores of Ability Score Improvement, is asked for each time. One time has it under the key of the entry: the grant if there is one, else the earliest pick without a selection of its own. Every other pick has it under `<owner>#<pick>-<choice>`. When that pick is a choice of more than one entry or belongs to a repeatable entry, the id of the entry stands between them, with `-` for `:`, because two entries can have a choice with the same id. These keys are stored with the character and must not change.
 
@@ -611,7 +634,7 @@ The schema requires `level`, `school` and `classes` of a spell, `class` of a sub
 
 `sheet.print` in `pack.json` has two pages, arranged like the character sheet of 2024. The second page holds the spells next to equipment and languages, so a spellcaster needs no third page. The app never prints more pages than the layout has.
 
-Class features, species traits, and feats print their `summary` after the name. A species trait is printed only when it is an entry with the role `species-trait`, see [Species traits](#species-traits), so a species of a content pack without such entries has an empty block. The explanations of the chosen weapon masteries stand below the attacks.
+Class features, species traits, and feats print their `summary` after the name. A species trait is printed only when it is an entry with the role `species-trait`, see [Species traits](#species-traits), so a species of a content pack without such entries has an empty block. The explanations of the chosen weapon masteries stand below the attacks. The advantages on saving throws have a labelled line below the languages on the second page. The traits, feats, and items that give them stand on the first page.
 
 When a list does not fit its block, the app uses empty space of the blocks above and below, then a smaller text, and only then shortens the short texts. So the blocks have the heights that a character of level 10 needs. At level 20, some classes with many features or feats get shortened texts, more often in German. So does a character of level 10 whose armor prints hints below the class features, such as a missing training. A part with a `height` in `pack.json` never gets more than that, so give it the room that its longest text needs.
 
@@ -725,7 +748,7 @@ A magic item changes values only while it works: it is equipped and, with `attun
 | An ability score of at least a number, such as "your Strength is 19" | A grant of the value of the ability, such as `str`, with `mode: "min"`. It does not lower a higher score |
 | A higher ability score with a limit | `ability-increase` in `data.valueRules` |
 | A bonus to Armor Class, saving throws, skills, spells, or the Proficiency Bonus | `bonus` in `data.valueRules`. Of the variants of one item, which have the same `base`, only the highest counts, because a character cannot attune to two copies of an item |
-| Advantage that always applies | `advantage` in `data.valueRules` |
+| Advantage that always applies | `advantage` in `data.valueRules`, or `save-advantage` for saving throws that no roll shows |
 | A sense, a speed, a resistance, or an immunity | A grant of the value, as in [Senses, defenses, and proficiencies](#senses-defenses-and-proficiencies) |
 | Armor Class only without armor or shield, or a formula for it | `data.armorRules`. Of all formulas that are allowed, the best counts |
 | Armor or a shield that everyone is trained with | `data.trained: true` |

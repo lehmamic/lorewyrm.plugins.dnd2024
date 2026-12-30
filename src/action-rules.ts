@@ -1,4 +1,4 @@
-import type { Entry, LocalizedText } from '@lorewyrm/plugin-api';
+import { type Entry, type LocalizedText, sum } from '@lorewyrm/plugin-api';
 
 import table from '../action-rules.json';
 import { withinLimit } from './armor-texts';
@@ -16,7 +16,8 @@ export type ActionGroupId = (typeof actionGroupIds)[number];
 export type Maximum =
   | { kind: 'fixed'; amount: number }
   | { kind: 'value'; value: string; times?: number; plus?: number; min?: number }
-  | { kind: 'steps'; steps: readonly { at: number; amount: number }[] };
+  | { kind: 'steps'; steps: readonly { at: number; amount: number }[] }
+  | { kind: 'sum'; of: readonly Maximum[] };
 
 export type ChosenOption = { choice: string; option: string };
 
@@ -180,6 +181,10 @@ export function readMaximum(value: unknown): Maximum | undefined {
     }
     case 'steps':
       return Array.isArray(value.steps) ? { kind: 'steps', steps: value.steps.flatMap(readStep) } : undefined;
+    case 'sum': {
+      const parts = Array.isArray(value.of) ? value.of.map(readMaximum) : [];
+      return parts.length > 0 && parts.every((part) => part !== undefined) ? { kind: 'sum', of: parts } : undefined;
+    }
     default:
       return undefined;
   }
@@ -195,6 +200,8 @@ export function maximumAmount(max: Maximum, { level, values }: Pick<CharacterShe
     }
     case 'steps':
       return max.steps.filter((step) => step.at <= level).at(-1)?.amount ?? 0;
+    case 'sum':
+      return sum(max.of.map((part) => maximumAmount(part, { level, values })));
     default: {
       const unknown: never = max;
       return unknown;

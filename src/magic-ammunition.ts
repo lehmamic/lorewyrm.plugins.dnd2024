@@ -3,7 +3,10 @@ import type { Entry } from '@lorewyrm/plugin-api';
 import { ammunitionBonus, ammunitionOf } from './item-kinds';
 import type { CharacterSheet } from './stats';
 
-export function weaponWith({ entries, active }: CharacterSheet, id: string | undefined): Entry | undefined {
+export function weaponWith(
+  { entries, active }: Pick<CharacterSheet, 'entries' | 'active'>,
+  id: string | undefined,
+): Entry | undefined {
   if (id === undefined) {
     return undefined;
   }
