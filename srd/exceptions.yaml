@@ -7,9 +7,10 @@
 #   pattern: a regular expression that matches the whole of such an id or name
 # A fixed option of an entry is '<id of the entry>#<choice>.<option>'.
 # `lang: en` or `lang: de` is given when the problem is one of one language.
-# The checks text, pairing, data and book also need `extra` and `missing`, copied from the message of the check, so that
+# The checks text, heading, pairing, data and book also need `extra` and `missing`, copied from the message of the check, so that
 # any other difference in the same entry still fails. `own` allows a description that is written for this plugin, because
-# the SRD has only a row of a table or no text of its own. An exception that no problem needs is a problem itself.
+# the SRD has only a row of a table or no text of its own. `heading` allows a name that is not the heading in the PDF, and
+# the text below that heading is still compared. An exception that no problem needs is a problem itself.
 - check: list
   pattern: 'features/[^/]+/\d+/(.+ Subclass|Ability Score Improvement|Epic Boon)'
   reason: These rows of the class tables are choices of the class, not features.
@@ -90,6 +91,24 @@
   reason: The German PDF misprints the Hit Point Dice. The English PDF and the average of 65 give 10d8+20.
   extra: 'hpDice 10d8+30'
   missing: 'hpDice 10d8+20'
+- check: heading
+  entry: dnd-2024:spell:light
+  lang: de
+  reason: The German PDF contradicts itself. The heading of the spell says Leicht (not heavy), its spell lists and texts say Licht.
+  extra: 'Leicht'
+  missing: 'Licht'
+- check: book
+  name: spells/spell-descriptions-g-l
+  lang: de
+  reason: The heading Leicht of the German PDF stands in the book as Licht, the name in its spell lists and texts.
+  extra: 'Leicht'
+  missing: ''
+- check: book
+  name: spells/spell-descriptions-g-l
+  lang: de
+  reason: The heading Leicht of the German PDF stands in the book as Licht, the name in its spell lists and texts.
+  extra: ''
+  missing: 'Licht'
 - check: text
   entry: dnd-2024:spell:demiplane
   lang: de
