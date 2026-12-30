@@ -328,7 +328,7 @@ export function activeValueRules(
   const unpaired: ActiveValueRule[] = [];
   for (const source of entries) {
     const isUsed = isInUse(source);
-    if (!isUsed && !attuned.includes(source.entry)) {
+    if (!isUsed && !attuned.some(({ id }) => id === source.entry.id)) {
       continue;
     }
     for (const rule of valueRulesOf(source.entry)) {
@@ -382,7 +382,7 @@ export function spellBonusGrants(rules: readonly ActiveValueRule[], values: Reco
       .filter((target) => values[target] !== undefined)
       .map((target) => ({ type: 'value', target, amount, spells, source: source.entry, owner: source }));
   });
-  return strongestOfEachItem(grants);
+  return strongestOfEachItem(grants, ({ target, spells }) => `${target} ${JSON.stringify(spells)}`);
 }
 
 export type InitiativeDie = { dice: string; count: number; sides: number; source: Entry };
@@ -410,14 +410,21 @@ function itemOf({ source }: { source: Entry }): unknown {
 }
 
 // Why: a character cannot attune to two copies of an item, and all variants of an item are that item.
-function strongestOfEachItem<T extends SourcedGrant>(grants: readonly T[]): T[] {
-  const totalOf = ({ source, target }: T) =>
-    sum(grants.filter((other) => other.source === source && other.target === target).map(({ amount }) => amount));
+function strongestOfEachItem<T extends SourcedGrant>(
+  grants: readonly T[],
+  effectOf: (grant: T) => string = ({ target }) => target,
+): T[] {
+  const totalOf = (grant: T) =>
+    sum(
+      grants
+        .filter((other) => other.source === grant.source && effectOf(other) === effectOf(grant))
+        .map(({ amount }) => amount),
+    );
   return grants.filter((grant, index) => {
     const item = itemOf(grant);
     const isBeaten = (other: T, at: number) =>
       other.source !== grant.source &&
-      other.target === grant.target &&
+      effectOf(other) === effectOf(grant) &&
       itemOf(other) === item &&
       (totalOf(other) > totalOf(grant) || (totalOf(other) === totalOf(grant) && at < index));
     return item === undefined || !grants.some(isBeaten);

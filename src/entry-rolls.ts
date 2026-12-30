@@ -1,9 +1,10 @@
-import type { Entry, Roll } from '@lorewyrm/plugin-api';
+import type { Roll } from '@lorewyrm/plugin-api';
 
 import { type ActionRule, actionsOf, isOffered } from './action-rules';
 import type { ActiveEntry } from './character';
 import { isWeapon } from './item-kinds';
 import { type CharacterSheet, sheetForEntry, sheetForSpell } from './stats';
+import { type InitiativeDie, initiativeDice } from './value-rules';
 
 export type EntryRolls = {
   active: ActiveEntry;
@@ -15,8 +16,21 @@ export function slugOf(entryId: string): string {
   return entryId.split(':').pop()!;
 }
 
-export function initiativeDieId({ id }: Entry): string {
-  return `initiative-die-${slugOf(id)}`;
+export function uniqueId(wanted: string, taken: Set<string>): string {
+  let id = wanted;
+  for (let count = 2; taken.has(id); count++) {
+    id = `${wanted}-${count}`;
+  }
+  taken.add(id);
+  return id;
+}
+
+export function initiativeDieRolls({ valueRules }: Pick<CharacterSheet, 'valueRules'>): (InitiativeDie & { id: string })[] {
+  const taken = new Set<string>();
+  return initiativeDice(valueRules).map((die) => ({
+    ...die,
+    id: uniqueId(`initiative-die-${slugOf(die.source.id)}`, taken),
+  }));
 }
 
 export function availableRolls(active: ActiveEntry, sheet: CharacterSheet): EntryRolls['rolls'] {

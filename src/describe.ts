@@ -12,7 +12,7 @@ import { actionDamageRolls, shownEntry } from './action-damage';
 import { type ActionRule, offeredActions } from './action-rules';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
-import { entryRolls, initiativeDieId } from './entry-rolls';
+import { entryRolls, initiativeDieRolls } from './entry-rolls';
 import {
   attackCount,
   checkBonus,
@@ -36,7 +36,7 @@ import { optionTexts, weaponProperties } from './option-texts';
 import { type CharacterSheet, isSaveProficient } from './stats';
 import { type Ability, abilityKeys, camelCase, damageTypeText, ruleEntryIds, skillId, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
-import { hasHalfProficiency, initiativeDice } from './value-rules';
+import { hasHalfProficiency } from './value-rules';
 import { weaponAttacks } from './weapon-attacks';
 import { attackNotes } from './weapon-notes';
 import { unmetConditions, untrainedArmor } from './worn-armor';
@@ -112,9 +112,9 @@ function withExtraDice(
   };
 }
 
-function initiativeDieRolls({ valueRules }: CharacterSheet, { host, texts }: Describer): RollDescription[] {
-  return initiativeDice(valueRules).map(({ dice, source }) => ({
-    id: initiativeDieId(source),
+function initiativeDieDescriptions(sheet: CharacterSheet, { host, texts }: Describer): RollDescription[] {
+  return initiativeDieRolls(sheet).map(({ id, dice, source }) => ({
+    id,
     type: 'check',
     entry: source.id,
     label: `${texts.initiative} (${host.localize(source.name)})`,
@@ -345,7 +345,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
       modifier: values.initiative!,
       target: 'initiative',
     }),
-    ...initiativeDieRolls(sheet, describer),
+    ...initiativeDieDescriptions(sheet, describer),
   ];
   for (const ability of abilityKeys) {
     const label = texts.abilities[ability].name;

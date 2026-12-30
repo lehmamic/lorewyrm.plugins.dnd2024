@@ -6,7 +6,7 @@ import { type ActiveEntry, applyValue, overridesOf } from './character';
 import { isItem } from './inventory';
 import { optionTexts } from './option-texts';
 import { type SaveAdvantage, saveAdvantageText } from './save-advantages';
-import type { CharacterSheet } from './stats';
+import { type CharacterSheet, countsForSpell } from './stats';
 import { camelCase, isAbility, skillId, skills, textsFor } from './tables';
 import type { Lent } from './item-proficiencies';
 import {
@@ -234,7 +234,25 @@ function inBoth(written: (locale: Locale) => string): LocalizedText {
 export function itemTexts(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
   const overrides = overridesOf(sheet.active.character);
   const isSetByHand = (target: string) => targetsIn(target).every((key) => overrides[key] !== undefined);
-  const shown = sheet.itemEffects.filter(({ target, kind }) => kind === 'advantage' || kind === 'die' || !isSetByHand(target));
+  const raisesSomeSpell = ({ target, items }: ItemEffect) =>
+    sheet.bonusesOfSpells.some(
+      (bonus) =>
+        bonus.target === target &&
+        bonus.source === items[0] &&
+        sheet.entries.some(
+          (active) =>
+            active.entry.type === 'spell' && active.sources.some((source) => countsForSpell(sheet, bonus, active, source)),
+        ),
+    );
+  const shown = sheet.itemEffects.filter((effect) => {
+    const { kind, target } = effect;
+    return (
+      kind === 'advantage' ||
+      kind === 'die' ||
+      !isSetByHand(target) ||
+      (kind === 'spell-bonus' && raisesSomeSpell(effect))
+    );
+  });
   const targets = [...new Set(shown.map(({ target }) => target))];
   const dormant = sheet.entries.flatMap((active) => (active.dormant ? [{ ...active, reason: active.dormant }] : []));
   const unmet = inactiveFeatures(sheet).filter(({ source }) => isItem(source.entry));

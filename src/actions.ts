@@ -5,7 +5,7 @@ import { type ActionGroupId, type ActionRule, generalActions, type OfferedAction
 import type { WornCondition } from './armor-rules';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
-import { availableRolls, type EntryRolls, entryRolls, initiativeDieId, slugOf } from './entry-rolls';
+import { availableRolls, type EntryRolls, entryRolls, initiativeDieRolls, slugOf, uniqueId } from './entry-rolls';
 import { type ExtraAttack, extraAttacks } from './extra-attacks';
 import { isInUse, isItem } from './inventory';
 import { baseWeaponId, isWeapon } from './item-kinds';
@@ -16,7 +16,7 @@ import { isShownElsewhere, type Resources, resourceSources } from './resources';
 import type { CharacterSheet } from './stats';
 import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
-import { initiativeDice, unarmedRule, weaponRules } from './value-rules';
+import { unarmedRule, weaponRules } from './value-rules';
 import { usedMastery } from './weapon-masteries';
 import { type WeaponAttackRoll, weaponAttacks } from './weapon-attacks';
 import { propertyNames } from './weapon-notes';
@@ -377,34 +377,24 @@ function generalList(sheet: CharacterSheet, resources: Resources): Listed[] {
 }
 
 function initiativeActions(sheet: CharacterSheet): Listed[] {
-  return initiativeDice(sheet.valueRules).map(({ dice, source }) => {
-    const id = initiativeDieId(source);
-    return {
-      action: {
-        id,
-        label: inBoth((locale) => `${source.name[locale] ?? source.name.en} (Initiative)`),
-        rolls: [id],
-        entry: source.id,
-        description: {
-          en: `When you roll Initiative, also roll ${dice} and add it to the total.`,
-          de: `Wenn du für die Initiative würfelst, würfle auch ${diceText(dice, 'de')} und zähle das Ergebnis dazu.`,
-        },
+  return initiativeDieRolls(sheet).map(({ id, dice, source }) => ({
+    action: {
+      id,
+      label: inBoth((locale) => `${source.name[locale] ?? source.name.en} (Initiative)`),
+      rolls: [id],
+      entry: source.id,
+      description: {
+        en: `When you roll Initiative, also roll ${dice} and add it to the total.`,
+        de: `Wenn du für die Initiative würfelst, würfle auch ${diceText(dice, 'de')} und zähle das Ergebnis dazu.`,
       },
-      rank: ranks.own,
-    };
-  });
+    },
+    rank: ranks.own,
+  }));
 }
 
 function withUniqueIds(listed: readonly Listed[]): Listed[] {
   const taken = new Set<string>();
-  return listed.map((found) => {
-    let id = found.action.id;
-    for (let count = 2; taken.has(id); count++) {
-      id = `${found.action.id}-${count}`;
-    }
-    taken.add(id);
-    return { ...found, action: { ...found.action, id } };
-  });
+  return listed.map((found) => ({ ...found, action: { ...found.action, id: uniqueId(found.action.id, taken) } }));
 }
 
 function withinActionLimit(listed: readonly Listed[]): Listed[] {

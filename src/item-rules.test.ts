@@ -33,11 +33,16 @@ const blade = (slug: string, name: string, base: string, bonus: number): Entry =
 });
 
 const pair = { attunedWith: [id('magic-item:fog-right')] };
-const focus = (slug: string, amount: number, base?: string) =>
+const focus = (slug: string, amount: number, base?: string, classes = ['wizard']) =>
   charm(
     slug,
     `Fog Focus ${amount}`,
-    [{ kind: 'spell-bonus', targets: ['spellSaveDc'], spells: { by: 'class', class: id('class:wizard') }, amount }],
+    classes.map((slugOfClass) => ({
+      kind: 'spell-bonus',
+      targets: ['spellSaveDc'],
+      spells: { by: 'class', class: id(`class:${slugOfClass}`) },
+      amount,
+    })),
     base ? { data: { base: id(`magic-item:${base}`) } } : {},
   );
 
@@ -52,6 +57,13 @@ const invented: Entry[] = [
   focus('fog-focus', 2),
   focus('fog-focus-1', 1, 'fog-focus-any'),
   focus('fog-focus-3', 3, 'fog-focus-any'),
+  focus('fog-focus-many', 1, 'fog-focus-any', ['wizard', 'cleric', 'sorcerer', 'bard']),
+  focus('fog-chalice', 2, undefined, ['cleric']),
+  charm('fog-bells', 'Fog Bells', [
+    { kind: 'initiative-die', dice: '1d4' },
+    { kind: 'initiative-die', dice: '1d6' },
+  ]),
+  charm('fog-grip', 'Fog Grip', [{ kind: 'proficiency', entries: [id('weapon:longsword')] }]),
   charm('fog-drum', 'Fog Drum', [{ kind: 'initiative-die', dice: '1d4' }]),
   charm('fog-horn', 'Fog Horn', [
     { kind: 'initiative-die', dice: '1d6' },
@@ -149,6 +161,8 @@ describe('a proficiency from an item', () => {
       de: expect.stringMatching(/^Übung: .*\(Fog Gloves \(de\)\), .*Arkane Kunde \(Fog Gloves \(de\)\)$/) as string,
     });
     expect(wearing({ classId: 'rogue', items: { 'fog-gloves': 'attuned' } }).effects!.en).not.toContain('Thieves');
+    expect(wearing({ classId: 'wizard', items: { 'fog-grip': 'attuned' } }).effects!.en).toBe('Proficiency: Longsword (Fog Grip)');
+    expect(wearing({ classId: 'fighter', items: { 'fog-grip': 'attuned' } }).effects).toBeUndefined();
   });
 
   it('covers weapons, armor, and saving throws', () => {
@@ -191,7 +205,7 @@ describe('a bonus to the spells of a class', () => {
       owned: ['feat:magic-initiate-cleric'],
       choices: {
         [`${id('class:wizard')}#spellbook-1`]: { entries: [id('spell:burning-hands')] },
-        [`${id('class:wizard')}#prepared`]: { entries: [id('spell:burning-hands')] },
+        [`${id('class:wizard')}#prepared-spells-1`]: { entries: [id('spell:burning-hands')] },
         [`${ofFeat}#cantrips`]: { entries: [id('spell:sacred-flame')] },
         [`${ofFeat}#spellcasting-ability`]: { options: ['wis'] },
       },
@@ -221,8 +235,60 @@ describe('a bonus to the spells of a class', () => {
     expect(roll('burning-hands-save').difficulty).toBe(13 + 3);
   });
 
+  it('compares two variants of an item for each class', () => {
+    const { roll } = caster({ 'fog-focus-many': 'attuned', 'fog-focus-3': 'attuned' });
+
+    expect(roll('burning-hands-save').difficulty).toBe(13 + 3);
+  });
+
+  describe('for a character with two classes', () => {
+    const spells = { entries: [id('spell:burning-hands')] };
+    const ofTwo = (
+      [first, second]: [string, string],
+      abilities: { int: number; wis: number },
+      items: Record<string, State>,
+      overrides?: Record<string, number>,
+    ) =>
+      wearing({
+        classId: first,
+        level: 2,
+        abilities,
+        choices: {
+          'level-up@2#class': { entries: [id(`class:${second}`)] },
+          [`${id('class:wizard')}#spellbook-1`]: spells,
+          [`${id('class:wizard')}#prepared-spells-1`]: spells,
+          [`${id('class:cleric')}#cantrips-1`]: { entries: [id('spell:sacred-flame')] },
+          [`${id('class:cleric')}#prepared-spells-1`]: { entries: [id('spell:burning-hands')] },
+        },
+        items,
+        overrides,
+      });
+
+    it.each([
+      ['wizard', 'cleric'],
+      ['cleric', 'wizard'],
+    ] as [string, string][])('casts a spell of both in the better way: %s, then %s', (...classes) => {
+      const difficulty = (int: number, wis: number, item: string) =>
+        ofTwo(classes, { int, wis }, { [item]: 'attuned' }).roll('burning-hands-save').difficulty;
+
+      expect(difficulty(16, 16, 'fog-chalice')).toBe(8 + 2 + 3 + 2);
+      expect(difficulty(14, 16, 'fog-focus')).toBe(8 + 2 + 2 + 2);
+      expect(difficulty(12, 18, 'fog-focus')).toBe(8 + 2 + 4);
+    });
+
+    it('names the item while a set save DC leaves the spells of the other class', () => {
+      const { roll, effects } = ofTwo(['wizard', 'cleric'], { int: 14, wis: 16 }, { 'fog-chalice': 'attuned' }, { spellSaveDc: 11 });
+
+      expect(roll('sacred-flame-save').difficulty).toBe(8 + 2 + 3 + 2);
+      expect(effects!.en).toBe('Spell Save DC: +2 for Cleric spells (Fog Focus 2)');
+    });
+  });
+
   it('leaves a save DC that the player set', () => {
-    expect(caster({ 'fog-focus': 'attuned' }, { spellSaveDc: 11 }).roll('burning-hands-save').difficulty).toBe(11);
+    const { roll, effects } = caster({ 'fog-focus': 'attuned' }, { spellSaveDc: 11 });
+
+    expect(roll('burning-hands-save').difficulty).toBe(11);
+    expect(effects).toBeUndefined();
   });
 
   it('is not named for a character without spells', () => {
@@ -262,6 +328,17 @@ describe('a die for initiative', () => {
     expect(roll('initiative').text).toBe('2d20kh1+1d4+1d6+3');
     expect(roll('initiative').circumstance).toMatchObject({ label: 'Advantage, Extra die: +1d4 +1d6', short: 'A +1d4+1d6' });
     expect(resolve(initiative).dice.map(({ sides }) => sides)).toEqual([20, 20, 4, 6]);
+  });
+
+  it('is a roll and an action for each die of an item', () => {
+    const { roll, actions } = wearing({ items: { 'fog-bells': 'attuned' } });
+
+    expect(roll('initiative-die-fog-bells').dice).toBe('1d4');
+    expect(roll('initiative-die-fog-bells-2').dice).toBe('1d6');
+    expect(actions.flatMap(({ entry, rolls }) => (entry === id('magic-item:fog-bells') ? rolls! : []))).toEqual([
+      'initiative-die-fog-bells',
+      'initiative-die-fog-bells-2',
+    ]);
   });
 
   it('is only for initiative and only while the item is in use', () => {
@@ -346,6 +423,17 @@ describe('an effect of two items', () => {
   it('accepts a variant of the other item, and one that is not equipped', () => {
     expect(wearing({ items: { ...alone, 'fog-right-old': 'attuned' } }).values.initiative).toBe(5);
     expect(wearing({ items: { ...alone, 'fog-right': 'attuned-only' } }).values.initiative).toBe(5);
+  });
+
+  it('accepts a second copy that the character is attuned to', () => {
+    const inventory = {
+      left: rowOf('fog-left', 'attuned'),
+      worn: rowOf('fog-right-old', 'equipped'),
+      stored: rowOf('fog-right-old', 'attuned-only'),
+    };
+    const character = { ...armored({ classId: 'fighter' }), play: { inventory } };
+
+    expect(deriveStats(character, testHost({ extra: invented })).values.initiative).toBe(5);
   });
 
   it('needs attunement to the other item and a place for it', () => {

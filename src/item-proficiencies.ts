@@ -1,25 +1,27 @@
 import type { Entry, EntryOrigin } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, type ActiveEntry, entriesById, proficiencyFactor } from './character';
+import { weaponTags } from './stats';
 import { ruleEntryIds } from './tables';
 import type { ActiveValueRule } from './value-rules';
 
 export type Lent = { kind: 'proficiency' | 'language'; entry: Entry; source: Entry };
 
-function isKnown(kind: Lent['kind'], id: string, entries: readonly ActiveEntry[]): boolean {
-  return kind === 'proficiency'
-    ? proficiencyFactor(entries, id) > 0
-    : id === ruleEntryIds.common || entriesById(entries).has(id);
+function isKnown(kind: Lent['kind'], { id, type, tags = [] }: Entry, active: ActiveCharacter): boolean {
+  if (kind === 'language') {
+    return id === ruleEntryIds.common || entriesById(active.entries).has(id);
+  }
+  const isOfKnownCategory = type === 'weapon' && weaponTags(active).some((tag) => tags.includes(tag));
+  return isOfKnownCategory || proficiencyFactor(active.entries, id) > 0;
 }
 
-/** What the items give that the character does not have without them. */
-export function lentBy(rules: readonly ActiveValueRule[], entries: readonly ActiveEntry[], { find }: ActiveCharacter): Lent[] {
+export function lentBy(rules: readonly ActiveValueRule[], active: ActiveCharacter): Lent[] {
   const lent = new Map<string, Lent>();
   for (const { rule, source } of rules) {
     if (rule.kind === 'proficiency' || rule.kind === 'language') {
       for (const id of rule.entries) {
-        const entry = lent.has(id) || isKnown(rule.kind, id, entries) ? null : find(id);
-        if (entry) {
+        const entry = lent.has(id) ? null : active.find(id);
+        if (entry && !isKnown(rule.kind, entry, active)) {
           lent.set(id, { kind: rule.kind, entry, source: source.entry });
         }
       }

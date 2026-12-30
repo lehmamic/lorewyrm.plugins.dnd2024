@@ -82,6 +82,6 @@ export function carryInventory(active: ActiveCharacter): Carried {
     ),
   );
   const entries = [...kept, ...added].map(carried);
-  const attuned = entries.map(({ entry }) => entry).filter(({ id }) => attunedIds.has(id));
+  const attuned = [...attunedIds].flatMap((id) => active.find(id) ?? []);
   return { entries, inventory, attuned };
 }

@@ -227,7 +227,7 @@ const weaponTagsOf: Record<string, string[]> = {
   'martial-finesse-or-light': ['finesse', 'light'],
 };
 
-export function weaponTags(active: ActiveCharacter): string[] {
+export function weaponTags(active: Pick<ActiveCharacter, 'classByLevel' | 'entries'>): string[] {
   return [...new Set(weaponProficiencies(active).flatMap((category) => weaponTagsOf[category] ?? [category]))];
 }
 
@@ -312,33 +312,56 @@ export function sheetForEntry(sheet: CharacterSheet, { entry }: ActiveEntry): Ch
   return sheetWithAbility(sheet, [ownedAbility({ from: entry.id }, sheet.active)]) ?? sheet;
 }
 
-function withSpellBonuses(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet {
-  const { active, bonusesOfSpells, spellcastingAbility } = sheet;
-  if (bonusesOfSpells.length === 0) {
-    return sheet;
+export function countsForSpell(
+  { active, entries }: Pick<CharacterSheet, 'active' | 'entries'>,
+  { target, spells, owner }: SpellBonus,
+  spell: ActiveEntry,
+  source: EntryOrigin,
+): boolean {
+  const ofSheet = sheetCastingAbility(active, entries);
+  const isSetByHand =
+    overridesOf(active.character)[target] !== undefined && (castingAbilityOf(source, active) ?? ofSheet) === ofSheet;
+  return !isSetByHand && selectsSpell(spells, { ...spell, sources: [source] }, owner, active);
+}
+
+const rollOfTarget: Record<string, string> = { spellSaveDc: 'save', spellAttack: 'attack' };
+
+// Why: a character casts a spell of two classes as a spell of one of them, with its ability and only its bonuses.
+function castAs(sheet: CharacterSheet, spell: ActiveEntry, source: EntryOrigin) {
+  const cast = sheetWithAbility(sheet, [castingAbilityOf(source, sheet.active)]);
+  if (!cast) {
+    return [];
   }
-  // Why: a spell of two classes has the ability of one of them, and the bonus for the other class does not count then.
-  const sources = spell.sources.filter((source) => castingAbilityOf(source, active) === spellcastingAbility);
-  const isSetByHand = (target: string) =>
-    overridesOf(active.character)[target] !== undefined && spellcastingAbility === sheetCastingAbility(active, sheet.entries);
-  const values = { ...sheet.values };
-  for (const { target, amount, spells, owner } of bonusesOfSpells) {
-    if (!isSetByHand(target) && selectsSpell(spells, { ...spell, sources }, owner, active)) {
-      values[target] = values[target]! + amount;
+  const values = { ...cast.values };
+  const modifier = values[`${cast.spellcastingAbility!}Modifier`]!;
+  let total = modifier;
+  for (const bonus of sheet.bonusesOfSpells) {
+    if (countsForSpell(sheet, bonus, spell, source)) {
+      values[bonus.target] = values[bonus.target]! + bonus.amount;
+      total += spell.entry.rolls?.some(({ type }) => type === rollOfTarget[bonus.target]) ? bonus.amount : 0;
     }
   }
-  return { ...sheet, values };
+  return [{ total, modifier, sheet: { ...cast, values } }];
+}
+
+function castSheet(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | undefined {
+  if (sheet.bonusesOfSpells.length === 0) {
+    return sheetWithAbility(
+      sheet,
+      spell.sources.map((source) => castingAbilityOf(source, sheet.active)),
+    );
+  }
+  const [best] = spell.sources
+    .flatMap((source) => castAs(sheet, spell, source))
+    .sort((left, right) => right.total - left.total || right.modifier - left.modifier);
+  return best?.sheet;
 }
 
 export function sheetForSpell(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | undefined {
-  const cast = sheetWithAbility(
-    sheet,
-    spell.sources.map((source) => castingAbilityOf(source, sheet.active)),
-  );
-  if (!cast) {
+  const own = castSheet(sheet, spell);
+  if (!own) {
     return undefined;
   }
-  const own = withSpellBonuses(cast, spell);
   const damageBonus = spellDamageBonus(own, spell);
   const sides = spellDieSides(own, spell);
   return {
@@ -408,7 +431,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   const { level } = active;
   const { entries: carried, inventory, attuned } = carryInventory(active);
   const { valueRules, unpaired } = activeValueRules(active, carried, attuned);
-  const lent = lentBy(valueRules, carried, active);
+  const lent = lentBy(valueRules, { ...active, entries: carried });
   const entries = withLent(withoutUnpairedGrants(carried, unpaired), lent, level);
   const itemEffects: ItemEffect[] = lentEffects(lent);
   const scores = abilityScores(active);
