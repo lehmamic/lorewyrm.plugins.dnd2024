@@ -1,6 +1,7 @@
 import type { EntryId, Shop } from '@lorewyrm/plugin-api';
 
-import type { ActiveEntry } from './character';
+import type { ActiveCharacter } from './character';
+import { startingMoney } from './higher-start';
 
 const currencies: Shop['currencies'] = [
   { key: 'cp', label: { en: 'CP', de: 'KM' }, value: 1 },
@@ -27,16 +28,18 @@ const poisonsOfTheGameMaster = [
   'wyvern-poison',
 ].map((slug): EntryId => `dnd-2024:item:${slug}`);
 
-export function shopOf(entries: readonly ActiveEntry[]): Shop {
+export function shopOf({ entries, character }: Pick<ActiveCharacter, 'entries' | 'character'>): Shop {
   return {
     entries: { types: ['weapon', 'armor', 'tool', 'item'], exceptIds: poisonsOfTheGameMaster },
     price: 'cost',
     bundles: { path: 'bundles', count: 'count', price: 'cost', label: 'for' },
     currencies,
-    budget: entries.flatMap(({ grants }) =>
-      grants.flatMap((grant) =>
-        grant.type === 'currency' ? [{ currency: grant.currency, amount: grant.amount }] : [],
-      ),
-    ),
+    budget: entries
+      .flatMap(({ grants }) =>
+        grants.flatMap((grant) =>
+          grant.type === 'currency' ? [{ currency: grant.currency, amount: grant.amount }] : [],
+        ),
+      )
+      .concat(startingMoney(character)),
   };
 }

@@ -1,0 +1,6 @@
+{
+  "common": [],
+  "uncommon": ["adamantine-armor","ammunition-1-2-or-3","bag-of-tricks","elemental-gem","mithral-armor","potion-of-resistance","shield-1-2-or-3","wand-of-the-war-mage-1-2-or-3","weapon-1-2-or-3","weapon-of-warning"],
+  "rare": ["ammunition-1-2-or-3","armor-1-2-or-3","armor-of-resistance","armor-of-vulnerability","berserker-axe","dragon-slayer","elven-chain","flame-tongue","giant-slayer","horn-of-valhalla","ring-of-resistance","shield-1-2-or-3","sword-of-life-stealing","sword-of-wounding","vicious-weapon","wand-of-the-war-mage-1-2-or-3","weapon-1-2-or-3"],
+  "very-rare": ["ammunition-1-2-or-3","ammunition-of-slaying","armor-1-2-or-3","carpet-of-flying","dancing-sword","demon-armor","dragon-scale-mail","dwarven-plate","energy-bow","frost-brand","horn-of-valhalla","manual-of-golems","nine-lives-stealer","oathbow","shield-1-2-or-3","sword-of-sharpness","wand-of-the-war-mage-1-2-or-3","weapon-1-2-or-3"]
+}

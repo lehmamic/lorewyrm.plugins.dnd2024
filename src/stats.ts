@@ -46,6 +46,7 @@ import {
   valueGrants,
 } from './character';
 import { groupsOf } from './feature-groups';
+import { startingExperience } from './higher-start';
 import { hitDiceKinds, hitPointMaximum } from './hit-points';
 import { isItem } from './inventory';
 import {
@@ -545,7 +546,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   const ofOtherAbilities = [...otherAbilities].map((ability) => ({ ability, own: spellcastingValues(values, ability) }));
 
   const withoutCasterLevels = addProgressionValues(values, entries);
-  const shop = shopOf(entries);
+  const shop = shopOf({ entries, character: active.character });
   if (shop.budget.length > 0) {
     const purse = coinsFor(shop, shopAccount(shop, active.character, active.find).left);
     for (const [key, coin] of Object.entries(coins)) {
@@ -622,6 +623,10 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   values['experience.current'] = experienceByLevel[level - 1] ?? 0;
   if (level < experienceByLevel.length) {
     values['experience.next'] = experienceByLevel[level]!;
+  }
+  const experience = startingExperience(active.character);
+  if (experience !== undefined) {
+    values.experience = experience;
   }
   const checkedSpellBonuses = { ...spellBonuses, spellAttack: spellBonuses.spellAttack! - reduction };
   for (const { ability, own } of ofOtherAbilities) {

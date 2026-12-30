@@ -10,6 +10,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, type ActiveEntry, ownedEntries } from './character';
+import { isStartingPick } from './higher-start';
 import { isArmor, itemCategory } from './item-kinds';
 
 type CompendiumItem = Extract<InventoryItem, { entry: string }>;
@@ -69,6 +70,10 @@ function isBought({ sources }: ActiveEntry): boolean {
   return sources.some(({ role }) => role === purchasedRole);
 }
 
+function isPicked({ sources }: ActiveEntry): boolean {
+  return sources.some(({ from }) => isStartingPick(from));
+}
+
 function startingItems(active: ActiveCharacter): ActiveEntry[] {
   const isCarried = (item: ActiveEntry) =>
     item.equipped ||
@@ -76,7 +81,7 @@ function startingItems(active: ActiveCharacter): ActiveEntry[] {
     item.sources.some(({ from, role }) => from !== ownedSource && role === undefined);
   const items = active.entries.filter(isPossession).map((item) => ({ ...item, equipped: isCarried(item) }));
   const worn = active.entries.filter(({ entry }) => slotOf(entry));
-  const preferred = [worn.filter(({ equipped }) => equipped), worn.filter(isBought)];
+  const preferred = [worn.filter(({ equipped }) => equipped), worn.filter(isPicked), worn.filter(isBought)];
   return items.map((item) => {
     const slot = slotOf(item.entry);
     const winners = preferred
