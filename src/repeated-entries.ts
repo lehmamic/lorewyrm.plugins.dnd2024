@@ -21,11 +21,17 @@ type Sources = Pick<TracedEntry, 'sources'>;
 
 export const castingAbilityChoice = 'spellcasting-ability';
 
+/** The id of the choice whose answer is the spellcasting ability for the spells of the entry. */
+export function abilityChoiceOf(entry: Entry): string {
+  const named = (entry.data as { spellcastingAbilityChoice?: unknown } | undefined)?.spellcastingAbilityChoice;
+  return typeof named === 'string' && named !== '' ? named : castingAbilityChoice;
+}
+
 // Why: the picks of all times are one selection, so the spells of each time could not keep an ability of their own.
 export function isRepeatable(entry: Entry): boolean {
   return (
     (entry.data as { repeatable?: boolean } | undefined)?.repeatable === true &&
-    !entry.choices?.some(({ id }) => id === castingAbilityChoice)
+    !entry.choices?.some(({ id }) => id === abilityChoiceOf(entry))
   );
 }
 

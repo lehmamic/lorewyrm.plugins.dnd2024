@@ -11,9 +11,13 @@ import {
   readMaximum,
   readOption,
 } from './action-rules';
+import { isWeaponFilter, matchesWeapon, type WeaponFilter } from './armor-rules';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse, isItem } from './inventory';
 import type { SourcedGrant } from './item-effects';
+import { baseItemOf, baseWeaponId, isWeapon } from './item-kinds';
+import { weaponWith } from './magic-ammunition';
+import { isSaveAdvantage, type SaveAdvantage } from './save-advantages';
 import type { CharacterSheet } from './stats';
 import { type Ability, abilityKeys, camelCase, isAbility, skills } from './tables';
 
@@ -45,7 +49,15 @@ export type ValueRule = { option?: ChosenOption; from?: number } & (
   | { kind: 'carrying-size'; steps: number }
   | { kind: 'ability-increase'; ability: Ability; amount: number; max: number }
   | { kind: 'raise-minimum'; items: readonly string[]; amount: number; max: number }
-  | { kind: 'weapon'; weapons: readonly string[]; proficient: boolean; damage: number }
+  | {
+      kind: 'weapon';
+      weapons: readonly (string | WeaponFilter)[];
+      proficient: boolean;
+      attack: number;
+      damage: number;
+      alone?: boolean;
+    }
+  | { kind: 'save-advantage'; on: readonly SaveAdvantage[] }
   | { kind: 'unarmed'; attack: number; damage: number; dice: string; damageType: string }
   | { kind: 'unhindered' }
 );
@@ -54,14 +66,17 @@ export type ActiveValueRule = { rule: ValueRule; source: ActiveEntry };
 
 export const everySave = 'save.all';
 export const everyCheck = 'check.all';
+export const checkPrefix = 'check.';
+export const abilityChecks: readonly string[] = abilityKeys.map((key) => `${checkPrefix}${key}`);
 
 const groups: Record<string, readonly string[]> = {
   [everySave]: abilityKeys.map((key) => `save.${key}`),
-  [everyCheck]: [everyCheck, 'initiative', ...Object.keys(skills).map((slug) => `skill.${camelCase(slug)}`)],
+  [everyCheck]: [...abilityChecks, 'initiative', ...Object.keys(skills).map((slug) => `skill.${camelCase(slug)}`)],
 };
 
 export const targetsIn = (target: string): readonly string[] => groups[target] ?? [target];
 const isTarget = (value: unknown): value is string => isText(value) && !isAbility(value);
+const isWeaponSelection = (value: unknown): value is string | WeaponFilter => isText(value) || isWeaponFilter(value);
 const isMovement = (value: unknown): value is Movement => (movementIds as readonly unknown[]).includes(value);
 
 function isAdvantageTarget(value: unknown): value is AdvantageTarget {
@@ -205,11 +220,17 @@ function readRule(value: unknown): ValueRule[] {
       return items && isWhole(amount) && isWhole(max) ? [{ kind: 'raise-minimum', items, amount, max, ...chosen }] : [];
     }
     case 'weapon': {
-      const weapons = listOf(value.weapons, isText);
-      const { proficient = false, damage = 0 } = value;
-      return weapons && typeof proficient === 'boolean' && isWhole(damage)
-        ? [{ kind: 'weapon', weapons, proficient, damage, ...chosen }]
+      const weapons = listOf(value.weapons, isWeaponSelection);
+      const { proficient = false, attack = 0, damage = 0, alone = false } = value;
+      const isRead =
+        typeof proficient === 'boolean' && typeof alone === 'boolean' && isWhole(attack) && isWhole(damage);
+      return weapons && isRead
+        ? [{ kind: 'weapon', weapons, proficient, attack, damage, ...(alone ? { alone } : {}), ...chosen }]
         : [];
+    }
+    case 'save-advantage': {
+      const on = listOf(value.on, isSaveAdvantage);
+      return on ? [{ kind: 'save-advantage', on, ...chosen }] : [];
     }
     case 'unarmed': {
       const { attack = 0, damage = 0, dice, damageType } = value;
@@ -273,10 +294,37 @@ function strongestOfEachItem(grants: readonly SourcedGrant[]): SourcedGrant[] {
   });
 }
 
-export function weaponRules(rules: readonly ActiveValueRule[], weapon: string | undefined) {
-  return rules.flatMap(({ rule, source }) =>
-    rule.kind === 'weapon' && weapon !== undefined && rule.weapons.includes(weapon) ? [{ rule, source }] : [],
+type Armed = Pick<CharacterSheet, 'valueRules' | 'entries' | 'inventory' | 'active'>;
+
+function isHeldAlone({ entries, inventory }: Armed, weapon: Entry): boolean {
+  const held = Object.values(inventory).flatMap((item) =>
+    'entry' in item && item.equipped
+      ? entries.filter(({ entry }) => entry.id === item.entry && isWeapon(entry))
+      : [],
   );
+  const [only, ...others] = held;
+  const properties = (weapon.data as { properties?: string[] } | undefined)?.properties ?? [];
+  return (
+    only !== undefined &&
+    others.length === 0 &&
+    (baseWeaponId(only.entry) ?? only.entry.id) === weapon.id &&
+    !properties.includes('two-handed')
+  );
+}
+
+export function weaponRules(sheet: Armed, weaponId: string | undefined, { twoHanded = false } = {}) {
+  const rules = sheet.valueRules.flatMap(({ rule, source }) => (rule.kind === 'weapon' ? [{ rule, source }] : []));
+  if (weaponId === undefined || rules.length === 0) {
+    return [];
+  }
+  const named = weaponWith(sheet, weaponId);
+  const weapon = named && (baseItemOf(named, sheet.active.find) ?? named);
+  return rules.filter(({ rule }) => {
+    const isCovered = rule.weapons.some((wanted) =>
+      typeof wanted === 'string' ? wanted === weaponId : weapon !== undefined && matchesWeapon(weapon, wanted),
+    );
+    return isCovered && (!rule.alone || (!twoHanded && weapon !== undefined && isHeldAlone(sheet, weapon)));
+  });
 }
 
 export function unhinderedBy(rules: readonly ActiveValueRule[]): Entry | undefined {

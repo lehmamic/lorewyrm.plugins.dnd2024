@@ -678,7 +678,7 @@
     "ValueRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "unarmed", "unhindered"] },
+        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "unarmed", "unhindered"] },
         "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
@@ -692,7 +692,7 @@
           "then": {
             "properties": {
               "targets": {
-                "description": "Derived values that get the bonus, not abilities. save.all is every saving throw, check.all every ability check.",
+                "description": "Derived values that get the bonus, not abilities. save.all is every saving throw. check.all is every ability check with the skills and initiative. check.<ability>, such as check.cha, is the checks of this ability that are no skill of the sheet.",
                 "type": "array",
                 "minItems": 1,
                 "items": { "type": "string", "minLength": 1, "not": { "$ref": "#/$defs/Ability" } }
@@ -747,6 +747,42 @@
               }
             },
             "required": ["targets"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "save-advantage" } } },
+          "then": {
+            "properties": {
+              "on": {
+                "description": "Saving throws that always have advantage and that no single roll of the sheet shows: death saving throws, those for concentration, those against spells, against spells and other magical effects (magic), and those against a condition. The sheet names them; no roll changes.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "death",
+                    "concentration",
+                    "spells",
+                    "magic",
+                    "blinded",
+                    "charmed",
+                    "deafened",
+                    "exhaustion",
+                    "frightened",
+                    "grappled",
+                    "incapacitated",
+                    "invisible",
+                    "paralyzed",
+                    "petrified",
+                    "poisoned",
+                    "prone",
+                    "restrained",
+                    "stunned",
+                    "unconscious"
+                  ]
+                }
+              }
+            },
+            "required": ["on"]
           }
         },
         {
@@ -860,13 +896,18 @@
           "then": {
             "properties": {
               "weapons": {
-                "description": "The weapons, and every magic weapon with one of them as its base.",
+                "description": "The weapons, by id or by a filter, and every magic weapon with one of them as its base.",
                 "type": "array",
                 "minItems": 1,
-                "items": { "$ref": "#/$defs/EntryId" }
+                "items": { "anyOf": [{ "$ref": "#/$defs/EntryId" }, { "$ref": "#/$defs/WeaponFilter" }] }
               },
               "proficient": { "description": "The character is proficient with the weapons.", "type": "boolean" },
-              "damage": { "description": "Added to the damage rolls of the weapons.", "type": "integer" }
+              "attack": { "description": "Added to the attack rolls of the weapons.", "type": "integer" },
+              "damage": { "description": "Added to the damage rolls of the weapons.", "type": "integer" },
+              "alone": {
+                "description": "The rule holds only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property two-handed. The two-handed damage of a Versatile weapon does not get it. A shield does not matter.",
+                "type": "boolean"
+              }
             },
             "required": ["weapons"]
           }
@@ -957,7 +998,7 @@
     },
     "Maximum": {
       "type": "object",
-      "properties": { "kind": { "enum": ["fixed", "value", "steps"] } },
+      "properties": { "kind": { "enum": ["fixed", "value", "steps", "sum"] } },
       "required": ["kind"],
       "allOf": [
         {
@@ -991,6 +1032,20 @@
               }
             },
             "required": ["steps"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "sum" } } },
+          "then": {
+            "properties": {
+              "of": {
+                "description": "The parts that are added up.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/Maximum" }
+              }
+            },
+            "required": ["of"]
           }
         }
       ]
@@ -1069,7 +1124,7 @@
           "items": { "$ref": "#/$defs/ListChange" }
         },
         "valueRules": {
-          "description": "What depends on another value of the character and always applies: bonuses, permanent advantage, speeds that equal the Speed, longer spell ranges, a longer reach, and what a magic item changes. The rules of a magic item count while it is equipped and, if it needs that, attuned.",
+          "description": "What depends on another value of the character and always applies: bonuses, permanent advantage, also on saving throws that no roll shows, speeds that equal the Speed, longer spell ranges, a longer reach, and what a magic item changes. The rules of a magic item count while it is equipped and, if it needs that, attuned.",
           "type": "array",
           "items": { "$ref": "#/$defs/ValueRule" }
         },
@@ -1079,7 +1134,7 @@
           "items": { "$ref": "#/$defs/ArmorRule" }
         },
         "repeatable": {
-          "description": "The entry can be taken more than once. Its picks are asked in one choice for all times, and all of them are different, so write an ability increase as a choice of the type assign, which is asked for each time. An entry with the choice spellcasting-ability cannot be repeated.",
+          "description": "The entry can be taken more than once. Its picks are asked in one choice for all times, and all of them are different, so write an ability increase as a choice of the type assign, which is asked for each time. An entry with the choice that gives its spellcasting ability, spellcasting-ability or the one that spellcastingAbilityChoice names, cannot be repeated.",
           "type": "boolean"
         },
         "prerequisiteNote": {
@@ -1087,8 +1142,13 @@
           "$ref": "#/$defs/LocalizedText"
         },
         "maxScore": {
-          "description": "The highest score that the assign choices of the entry can reach.",
+          "description": "The highest score that the assign choices of the entry can reach, and up to which its value grants of mode add raise an ability score. A higher score stays. Not for items.",
           "type": "integer"
+        },
+        "spellcastingAbilityChoice": {
+          "description": "The id of the choice of the entry whose answer is the spellcasting ability for its spells, such as an assign choice that raises an ability. Without it, the choice spellcasting-ability.",
+          "type": "string",
+          "minLength": 1
         },
         "rarity": {
           "description": "The rarity, or a list of which the lowest counts.",
@@ -1498,6 +1558,10 @@
           "type": "object",
           "properties": { "choice": { "type": "string" } },
           "required": ["choice"]
+        },
+        "spellcastingAbility": {
+          "description": "The spellcasting ability for the spells that the species or its traits give. Never that of the values of the sheet.",
+          "$ref": "#/$defs/Ability"
         }
       }
     },

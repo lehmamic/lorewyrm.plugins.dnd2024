@@ -15,7 +15,7 @@ import { type ActiveEntry, proficiencyFactor } from './character';
 import { magicAmmunition, weaponWith } from './magic-ammunition';
 import { buildSheet, type CharacterSheet, skillBonus } from './stats';
 import { type Ability, camelCase, isAbility, skillId, skills, systemId } from './tables';
-import { type AdvantageTarget, advantageSources, hasHalfProficiency, weaponRules } from './value-rules';
+import { type AdvantageTarget, advantageSources, checkPrefix, hasHalfProficiency, weaponRules } from './value-rules';
 import { untrainedArmor, type Worn, wornState } from './worn-armor';
 
 export type RollOptions = Record<string, string | number | boolean>;
@@ -118,7 +118,7 @@ function isProficientWith(id: string, sheet: CharacterSheet): boolean {
   return (
     proficiencyFactor(sheet.entries, id) > 0 ||
     (weapon?.category !== undefined && sheet.weaponProficiencies.includes(weapon.category)) ||
-    weaponRules(sheet.valueRules, id).some(({ rule }) => rule.proficient) ||
+    weaponRules(sheet, id).some(({ rule }) => rule.proficient) ||
     (weapon?.properties ?? []).some(
       (property) =>
         (property === 'light' && sheet.weaponProficiencies.includes('martial-light')) ||
@@ -237,15 +237,19 @@ function checkTarget(roll: Roll, stat: string, skill: string | undefined): Advan
   return own === undefined ? undefined : `skill.${camelCase(own)}`;
 }
 
+export function checkBonus({ checkBonuses }: CharacterSheet, ability: string): number {
+  return checkBonuses[`${checkPrefix}${ability}`] ?? 0;
+}
+
 function skillModifier(sheet: CharacterSheet, stat: string, skill: string | undefined) {
   if (skill === undefined) {
-    return abilityModifier(sheet, stat) + sheet.checkBonus;
+    return abilityModifier(sheet, stat) + checkBonus(sheet, stat);
   }
   const own = ownSkill(stat, skill);
   const ofSheet = own === undefined ? undefined : sheet.values[`skill.${camelCase(own)}`];
   const factor = proficiencyFactor(sheet.entries, skill);
   const isHalf = hasHalfProficiency(sheet.valueRules);
-  const bonus = skillBonus(factor, sheet.values.proficiencyBonus!, isHalf) + sheet.checkBonus;
+  const bonus = skillBonus(factor, sheet.values.proficiencyBonus!, isHalf) + checkBonus(sheet, stat);
   return ofSheet ?? abilityModifier(sheet, stat) + bonus;
 }
 
@@ -278,6 +282,7 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
         abilityModifier(sheet, used) +
         (isProficient(roll, data, sheet) ? bonusOf : 0) +
         bonus +
+        sum(weaponRules(sheet, data.weapon).map(({ rule }) => rule.attack)) +
         (data.ownAmmunition ? 0 : (magicAmmunition(sheet, data.weapon)?.bonus ?? 0)),
       ability: isAbility(used) ? used : undefined,
       ...(unmet && unmet.length > 0 ? { unmet } : {}),
@@ -317,7 +322,13 @@ function scalingDice(scaling: ScalingData | undefined, sides: number, context: R
   return Math.max(0, slotLevel - (scaling.baseLevel ?? slotLevel)) * extra.count;
 }
 
-export function damageExpression(roll: DamageRoll, context: RollContext, attackWeapon?: string): DiceExpression {
+export type Grip = { attackWeapon?: string; twoHanded?: boolean };
+
+export function damageExpression(
+  roll: DamageRoll,
+  context: RollContext,
+  { attackWeapon, twoHanded }: Grip = {},
+): DiceExpression {
   const sheet = context.sheet;
   const data = dataOf(roll);
   const weapon = data.weapon ?? attackWeapon;
@@ -327,7 +338,7 @@ export function damageExpression(roll: DamageRoll, context: RollContext, attackW
   if (sheet && own) {
     modifier += abilityModifier(sheet, own.ability);
     modifier += data.ownAmmunition ? 0 : (magicAmmunition(sheet, weapon)?.bonus ?? 0);
-    modifier += sum(weaponRules(sheet.valueRules, weapon).map(({ rule }) => rule.damage));
+    modifier += sum(weaponRules(sheet, weapon, { twoHanded }).map(({ rule }) => rule.damage));
   }
   if (sheet && data.addModifier === 'spellcasting' && sheet.spellcastingAbility) {
     modifier += abilityModifier(sheet, sheet.spellcastingAbility);

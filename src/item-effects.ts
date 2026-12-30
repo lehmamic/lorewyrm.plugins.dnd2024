@@ -5,6 +5,7 @@ import { armorTexts, withinLimit } from './armor-texts';
 import { type ActiveEntry, applyValue, overridesOf } from './character';
 import { isItem } from './inventory';
 import { optionTexts } from './option-texts';
+import { type SaveAdvantage, saveAdvantageText } from './save-advantages';
 import type { CharacterSheet } from './stats';
 import { camelCase, isAbility, skillId, skills, textsFor } from './tables';
 import { type ActiveValueRule, everyCheck, everySave, targetsIn } from './value-rules';
@@ -12,10 +13,15 @@ import { inactiveFeatures, inactiveText } from './worn-armor';
 
 export type SourcedGrant = ValueGrant & { source: Entry; group?: string };
 
-type Change = { kind: 'bonus' | 'value'; amount: number } | { kind: 'advantage' } | { kind: 'unhindered' };
+type Change =
+  | { kind: 'bonus' | 'value'; amount: number }
+  | { kind: 'save-advantage'; on: readonly SaveAdvantage[] }
+  | { kind: 'advantage' }
+  | { kind: 'unhindered' };
 
 export type ItemEffect = { target: string; items: readonly Entry[] } & Change;
 
+const saveAdvantageTarget = 'saveAdvantage';
 const flags = ['resistance.', 'immunity.', 'conditionImmunity.'];
 const distances = ['speed.', 'senses.'];
 
@@ -86,23 +92,31 @@ export function applyItemScores(
 }
 
 export function advantageEffects(rules: readonly ActiveValueRule[]): ItemEffect[] {
-  return rules.flatMap(({ rule, source: { entry } }) =>
-    rule.kind === 'advantage' && isItem(entry)
-      ? rule.targets.map((target): ItemEffect => ({ target, items: [entry], kind: 'advantage' }))
-      : [],
-  );
+  return rules.flatMap(({ rule, source: { entry } }): ItemEffect[] => {
+    if (!isItem(entry)) {
+      return [];
+    }
+    if (rule.kind === 'save-advantage') {
+      return [{ target: saveAdvantageTarget, items: [entry], kind: 'save-advantage', on: rule.on }];
+    }
+    return rule.kind === 'advantage'
+      ? rule.targets.map((target) => ({ target, items: [entry], kind: 'advantage' }))
+      : [];
+  });
 }
 
 const texts = {
   en: {
     [everySave]: 'Saving Throws',
     [everyCheck]: 'Ability Checks',
+    saveAdvantage: 'Advantage on Saving Throws',
     unhindered: 'not reduced by armor',
     dormant: { open: 'not attuned', locked: 'attunement not possible', full: 'attuned to too many items' },
   },
   de: {
     [everySave]: 'Rettungswürfe',
     [everyCheck]: 'Attributswürfe',
+    saveAdvantage: 'Vorteil auf Rettungswürfe',
     unhindered: 'nicht durch Rüstung verringert',
     dormant: {
       open: 'nicht eingestimmt',
@@ -121,6 +135,12 @@ function labelOf(target: string, locale: Locale, host: HostApiV1): string {
   if (target === everySave || target === everyCheck) {
     return texts[locale][target];
   }
+  if (target === saveAdvantageTarget) {
+    return texts[locale].saveAdvantage;
+  }
+  if (kind === 'check' && isAbility(key)) {
+    return `${texts[locale][everyCheck]} (${textsFor(locale).abilities[key].name})`;
+  }
   if (kind === 'save' && isAbility(key)) {
     return textsFor(locale).saveLabel(textsFor(locale).abilities[key].name);
   }
@@ -132,9 +152,12 @@ function labelOf(target: string, locale: Locale, host: HostApiV1): string {
   return label.replace(/ \((?:ft\.|Fuß)\)$/, '');
 }
 
-function changeText(effect: ItemEffect, locale: Locale): string {
+function changeText(effect: ItemEffect, locale: Locale, host: HostApiV1): string {
   if (effect.kind === 'advantage') {
     return armorTexts(locale).marks.favorable.label;
+  }
+  if (effect.kind === 'save-advantage') {
+    return saveAdvantageText(effect.on, locale, host);
   }
   if (effect.kind === 'unhindered') {
     return texts[locale].unhindered;
@@ -162,7 +185,7 @@ export function itemTexts(sheet: CharacterSheet, host: HostApiV1): Record<string
       .map((effect) => {
         const names = effect.items.map(({ name }) => host.localize(name, locale)).join(', ');
         const isFlag = flags.some((start) => target.startsWith(start));
-        return isFlag ? `(${names})` : `${changeText(effect, locale)} (${names})`;
+        return isFlag ? `(${names})` : `${changeText(effect, locale, host)} (${names})`;
       });
     const separator = parts[0]!.startsWith('(') ? ' ' : ': ';
     return `${labelOf(target, locale, host)}${separator}${parts.join(', ')}`;

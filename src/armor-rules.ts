@@ -39,7 +39,7 @@ const isWornKind = (value: unknown): value is WornKind => (wornKinds as readonly
 const isAbilityKey = (value: unknown): value is Ability => isText(value) && isAbility(value);
 const isDerivedValue = (value: unknown): value is string => isText(value) && !isAbility(value);
 
-function isWeaponFilter(value: unknown): value is WeaponFilter {
+export function isWeaponFilter(value: unknown): value is WeaponFilter {
   return (
     isObject(value) &&
     isText(value.category) &&
