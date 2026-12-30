@@ -344,14 +344,21 @@ function castAs(sheet: CharacterSheet, spell: ActiveEntry, source: EntryOrigin) 
   return [{ total, modifier, sheet: { ...cast, values } }];
 }
 
+export function castSources({ sources }: ActiveEntry): readonly EntryOrigin[] {
+  // Why: a spell is cast as it is prepared, and the page in a spellbook only counts when nothing else gives the spell.
+  const prepared = sources.filter(({ role }) => role !== 'spellbook');
+  return prepared.length > 0 ? prepared : sources;
+}
+
 function castSheet(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | undefined {
+  const sources = castSources(spell);
   if (sheet.bonusesOfSpells.length === 0) {
     return sheetWithAbility(
       sheet,
-      spell.sources.map((source) => castingAbilityOf(source, sheet.active)),
+      sources.map((source) => castingAbilityOf(source, sheet.active)),
     );
   }
-  const [best] = spell.sources
+  const [best] = sources
     .flatMap((source) => castAs(sheet, spell, source))
     .sort((left, right) => right.total - left.total || right.modifier - left.modifier);
   return best?.sheet;

@@ -6,7 +6,7 @@ import { type ActiveEntry, applyValue, overridesOf } from './character';
 import { isItem } from './inventory';
 import { optionTexts } from './option-texts';
 import { type SaveAdvantage, saveAdvantageText } from './save-advantages';
-import { type CharacterSheet, countsForSpell } from './stats';
+import { castSources, type CharacterSheet, countsForSpell } from './stats';
 import { camelCase, isAbility, skillId, skills, textsFor } from './tables';
 import type { Lent } from './item-proficiencies';
 import {
@@ -241,7 +241,7 @@ export function itemTexts(sheet: CharacterSheet, host: HostApiV1): Record<string
         bonus.source === items[0] &&
         sheet.entries.some(
           (active) =>
-            active.entry.type === 'spell' && active.sources.some((source) => countsForSpell(sheet, bonus, active, source)),
+            active.entry.type === 'spell' && castSources(active).some((source) => countsForSpell(sheet, bonus, active, source)),
         ),
     );
   const shown = sheet.itemEffects.filter((effect) => {

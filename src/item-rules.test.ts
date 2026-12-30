@@ -276,6 +276,22 @@ describe('a bonus to the spells of a class', () => {
       expect(difficulty(12, 18, 'fog-focus')).toBe(8 + 2 + 4);
     });
 
+    it('casts a spell as the class that prepared it, not as the one with the spellbook', () => {
+      const { roll } = wearing({
+        classId: 'wizard',
+        level: 2,
+        abilities: { int: 18, wis: 16 },
+        choices: {
+          'level-up@2#class': { entries: [id('class:cleric')] },
+          [`${id('class:wizard')}#spellbook-1`]: spells,
+          [`${id('class:cleric')}#prepared-spells-1`]: spells,
+        },
+        items: { 'fog-focus': 'attuned' },
+      });
+
+      expect(roll('burning-hands-save').difficulty).toBe(8 + 2 + 3);
+    });
+
     it('names the item while a set save DC leaves the spells of the other class', () => {
       const { roll, effects } = ofTwo(['wizard', 'cleric'], { int: 14, wis: 16 }, { 'fog-chalice': 'attuned' }, { spellSaveDc: 11 });
 
@@ -309,7 +325,14 @@ describe('a die for initiative', () => {
       modifier: 3,
       circumstance: { tone: 'favorable', label: 'Extra die: +1d4', short: '+1d4', reason: '+1d4 (Fog Drum)' },
     });
-    expect(roll('initiative-die-fog-drum')).toMatchObject({ dice: '1d4', label: 'Initiative (Fog Drum)' });
+    expect(roll('initiative-die-fog-drum')).toEqual({
+      id: 'initiative-die-fog-drum',
+      type: 'check',
+      entry: id('magic-item:fog-drum'),
+      label: 'Initiative (Fog Drum)',
+      dice: '1d4',
+      text: '1d4',
+    });
     expect(actions.find(({ rolls }) => rolls?.includes('initiative-die-fog-drum'))?.entry).toBe(id('magic-item:fog-drum'));
     expect(effects).toEqual({ en: 'Initiative: +1d4 (Fog Drum)', de: 'Initiative: +1W4 (Fog Drum (de))' });
   });

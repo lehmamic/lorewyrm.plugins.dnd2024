@@ -119,7 +119,6 @@ function initiativeDieDescriptions(sheet: CharacterSheet, { host, texts }: Descr
     entry: source.id,
     label: `${texts.initiative} (${host.localize(source.name)})`,
     dice,
-    modifier: 0,
     text: dice,
   }));
 }
