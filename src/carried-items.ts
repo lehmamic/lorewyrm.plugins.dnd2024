@@ -72,6 +72,7 @@ export function carryInventory(active: ActiveCharacter): { entries: ActiveEntry[
       grants: entry.grants ?? [],
       choices: [],
       equipped: false,
+      level: active.level,
     }));
   return { entries: [...kept, ...added].map(carried), inventory };
 }

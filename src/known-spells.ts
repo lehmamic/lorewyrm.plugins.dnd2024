@@ -6,7 +6,7 @@ import {
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
-import { type ActiveCharacter, entriesById } from './character';
+import { type ActiveCharacter, entriesById, entriesOfTypes } from './character';
 import { isFromFeat, type OfferedChoice, rememberedByFilter } from './choices';
 import { fitsFilter } from './entry-filter';
 import { originOf, ownerOf } from './origins';
@@ -36,20 +36,17 @@ function textsOf({ locale }: HostApiV1) {
 }
 
 function spellsElsewhere({ entries }: ActiveCharacter, shown: ReadonlySet<string>): SpellSources[] {
-  return entries
-    .filter(({ entry }) => entry.type === 'spell')
+  return entriesOfTypes(entries, ['spell'])
     .map(({ entry, sources }) => ({ entry, sources: sources.filter(({ from, role }) => role && !shown.has(from)) }))
     .filter(({ sources }) => sources.length > 0);
 }
 
 function spellsPickedHere({ entries }: ActiveCharacter, shown: ReadonlySet<string>): KnownSpell[] {
   const picked: KnownSpell[] = [];
-  for (const { entry, sources } of entries) {
-    if (entry.type === 'spell') {
-      for (const source of sources) {
-        if (source.role && shown.has(source.from)) {
-          picked.push({ entry, source });
-        }
+  for (const { entry, sources } of entriesOfTypes(entries, ['spell'])) {
+    for (const source of sources) {
+      if (source.role && shown.has(source.from)) {
+        picked.push({ entry, source });
       }
     }
   }

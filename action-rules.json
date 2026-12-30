@@ -502,7 +502,8 @@
         "rest": "short-rest",
         "amount": 1
       }
-    ]
+    ],
+    "ownUses": ["channelDivinity"]
   },
   "dnd-2024:feature:cleric-divine-intervention": {
     "actions": [
@@ -1278,7 +1279,8 @@
         "rest": "short-rest",
         "amount": 1
       }
-    ]
+    ],
+    "ownUses": ["channelDivinity"]
   },
   "dnd-2024:feature:paladin-faithful-steed": {
     "actions": [

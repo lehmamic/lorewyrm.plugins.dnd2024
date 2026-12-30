@@ -22,12 +22,15 @@ import {
   activeCharacter,
   type ActiveEntry,
   entriesById,
+  entriesOfTypes,
   fromsById,
   holdersOf,
   linkedChoices,
   maxScoreOf,
   progressionValue,
+  rootEntry,
 } from './character';
+import type { Leveled } from './class-levels';
 import { factsOfEntry } from './candidates';
 import { changesFor, isChangedAtRest, levelChangesFor, levelRuleOf, type ListChange } from './choice-changes';
 import { choiceLabel } from './choice-labels';
@@ -126,28 +129,34 @@ function remembered<V, K extends object>(known: Known<V, K>, owner: K, place: st
   return found.get(place)!;
 }
 
-export function asOwned(active: ActiveCharacter): CharacterDraft {
-  return {
-    ...active.character,
-    level: active.level,
-    values: prerequisiteValues(active),
-    entries: active.entries.map(({ entry }) => ({ id: entry.id })),
-  };
+const ownedCharacters: Known<CharacterDraft> = new WeakMap();
+
+// Why: the ability scores and the entries are the same at every level, and the engine pays for them at every call.
+export function ownedOf(active: ActiveCharacter, level: number): CharacterDraft {
+  return remembered(ownedCharacters, active, String(level), () => {
+    if (level !== active.level) {
+      const owned = ownedOf(active, active.level);
+      return { ...owned, level, values: { ...owned.values, level } };
+    }
+    return {
+      ...active.character,
+      level,
+      values: { ...prerequisiteValues(active), level },
+      entries: active.entries.map((found) => ({ id: found.entry.id })),
+    };
+  });
 }
 
-const ownedCharacters = new WeakMap<ActiveCharacter, CharacterDraft>();
-
-// Why: the ability scores are calculated for it, and the engine pays for that at every call.
-function ownedOf(active: ActiveCharacter): CharacterDraft {
-  const owned = ownedCharacters.get(active) ?? asOwned(active);
-  ownedCharacters.set(active, owned);
-  return owned;
+// Why: a class asks for its own level, such as for an invocation, but a feat asks for that of the character.
+function requiredLevel(active: ActiveCharacter, owner: Leveled, choice: Choice): Leveled {
+  const isOfFeats = choice.type === 'pick' && choice.from?.types?.includes('feat');
+  return isOfFeats ? { level: active.level } : owner;
 }
 
 function sourcesOfEverySkill(active: ActiveCharacter): string[] {
-  const proficiencies = active.entries
-    .filter(({ entry }) => entry.type === 'skill')
-    .flatMap(({ sources }) => sources.filter(({ role }) => role === 'proficiency').map(({ from }) => from));
+  const proficiencies = entriesOfTypes(active.entries, ['skill']).flatMap(({ sources }) =>
+    sources.filter(({ role }) => role === 'proficiency').map(({ from }) => from),
+  );
   return [...new Set(proficiencies)].filter(
     (from) => proficiencies.filter((other) => other === from).length === Object.keys(skills).length,
   );
@@ -179,8 +188,8 @@ function listMembers(active: ActiveCharacter, list: string): OpenChoice[] {
   let lists = listsOf.get(active);
   if (!lists) {
     lists = new Map();
-    for (const { choices } of active.entries) {
-      for (const open of choices) {
+    for (const found of active.entries) {
+      for (const open of found.choices) {
         const name = listOf(open.choice);
         if (name !== undefined && !active.linkedKeys.has(open.key)) {
           const members = lists.get(name) ?? [];
@@ -481,8 +490,7 @@ function takenElsewhere(
       : heldElsewhere();
   }
   const types = (choice.from?.types ?? []).filter((type) => exclusiveTypes.includes(type));
-  return active.entries
-    .filter(({ entry }) => types.includes(entry.type))
+  return entriesOfTypes(active.entries, types)
     .filter(({ entry, sources }) => !isRepeatable(entry) && sources.some(({ from }) => isElsewhereInList(from)))
     .map(({ entry }) => entry.id);
 }
@@ -513,11 +521,15 @@ function requiredIds(
   );
 }
 
+function leveledOf(active: ActiveCharacter, id: string): Leveled {
+  return entriesById(active.entries).get(id) ?? active;
+}
+
 function spellLevelTags(active: ActiveCharacter, owner: Entry): string[] | undefined {
   return remembered(spellLevelTagsOf, active, owner.id, () => {
     const highest =
-      progressionValue(owner, active.level, 'maxSpellLevel') ??
-      Math.max(0, ...active.entries.map(({ entry }) => progressionValue(entry, active.level, 'maxSpellLevel') ?? 0));
+      progressionValue(owner, leveledOf(active, owner.id).level, 'maxSpellLevel') ??
+      Math.max(0, ...active.entries.map(({ entry, level }) => progressionValue(entry, level, 'maxSpellLevel') ?? 0));
     return highest > 0 ? Array.from({ length: highest }, (_, index) => `level-${index + 1}`) : undefined;
   });
 }
@@ -626,13 +638,17 @@ function locked(
   { isOwn, lacked }: Locking,
   hidden: string[],
 ): Locked {
+  const leveled = leveledOf(active, owner.id);
+  const prerequisiteLevel = requiredLevel(active, leveled, choice);
   const context: LockContext = {
     active,
+    prerequisiteLevel,
+    ownerLevel: leveled,
     type: filter.types?.length === 1 ? filter.types[0] : undefined,
     isSourced: rules.some(({ fromRole, requiresRole }) => (fromRole ?? requiresRole) !== undefined),
     isOwn,
     spellLevelTags: () => spellLevelTags(active, owner),
-    owned: () => ownedOf(active),
+    owned: () => ownedOf(active, prerequisiteLevel.level),
     pickLack: (id: string) => pickLack(active, id),
   };
   if (choice.options) {
@@ -640,7 +656,7 @@ function locked(
   }
   const { exceptIds: _, ...whole } = filter;
   const place = JSON.stringify(
-    locksOptions(rules) ? [owner.id, listOf(choice) ?? key, whole, lockValues(rules)] : [whole],
+    locksOptions(rules) ? [owner.id, listOf(choice) ?? key, whole, lockValues(rules)] : [whole, prerequisiteLevel.classId],
   );
   const candidates = candidatesOf(active, rules, whole);
   const ofCandidates = remembered(locksOfActive, active, place, () => locksOf(rules, candidates, context));
@@ -827,7 +843,7 @@ function replacementsOf(active: ActiveCharacter, choice: PickChoice, entry: Entr
 
 export function located(active: ActiveCharacter, found: ActiveEntry, { key, choice }: OpenChoice): LocatedChoice {
   const { entry, sources } = found;
-  const stepOf = ({ root }: EntryOrigin) => stepOfChoice(choice, entry.type, active.find(root)?.type);
+  const stepOf = ({ root }: EntryOrigin) => stepOfChoice(choice, entry.type, rootEntry(active, root)?.type);
   if (entry.type !== 'feat') {
     return { found, key, choice, step: stepOf(sources[0]!) };
   }
@@ -877,18 +893,18 @@ export function applicableChoices(active: ActiveCharacter): (OpenChoice & { foun
 }
 
 function withMetRules(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {
-  let owned: CharacterDraft | undefined;
-  const withChoices = active.entries.filter(({ choices }) => choices.length > 0);
-  return withChoices.flatMap((found) =>
-    found.choices
-      .filter(({ key }) => !active.linkedKeys.has(key))
-      .filter(({ choice }) =>
-        rulesOf(found.entry, choice.id).every(
-          ({ onlyIf }) => !onlyIf || meetsPrerequisite(onlyIf, (owned ??= asOwned(active))),
-        ),
-      )
-      .map(({ key, choice }) => ({ found, key, choice })),
-  );
+  return active.entries
+    .filter((found) => found.choices.length > 0)
+    .flatMap((found) =>
+      found.choices
+        .filter(({ key }) => !active.linkedKeys.has(key))
+        .filter(({ choice }) =>
+          rulesOf(found.entry, choice.id).every(
+            ({ onlyIf }) => !onlyIf || meetsPrerequisite(onlyIf, ownedOf(active, found.level)),
+          ),
+        )
+        .map(({ key, choice }) => ({ found, key, choice })),
+    );
 }
 
 function afterTheirPicks(offers: readonly LocatedChoice[], isShownTogether: SharedStep): LocatedChoice[] {
@@ -1135,7 +1151,7 @@ export function choiceIssues(
           offer,
           choice,
           selection,
-          () => ownedOf(active),
+          () => ownedOf(active, requiredLevel(active, leveledOf(active, ownerOf({ from: key })), choice).level),
           refusedByRules(offer, context, active.character),
           (id) => sparedPicks(active.character, context.kept, key).includes(id),
           sparingOf(active, offer, context.kept),

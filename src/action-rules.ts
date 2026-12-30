@@ -5,9 +5,10 @@ import { withinLimit } from './armor-texts';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse } from './inventory';
 import { isWeapon } from './item-kinds';
+import { arrivalLevel } from './origins';
 import { isMoreThanListed } from './spell-groups';
 import type { CharacterSheet } from './stats';
-import { systemId } from './tables';
+import { camelCase, systemId } from './tables';
 
 export const actionGroupIds = ['action', 'bonus-action', 'reaction'] as const;
 
@@ -49,6 +50,7 @@ export type EntryActions = {
   actions: readonly ActionRule[];
   uses: readonly UsesRule[];
   recovers: readonly RecoverRule[];
+  ownUses: readonly string[];
 };
 
 export type OfferedAction = { active: ActiveEntry; rule: ActionRule };
@@ -190,18 +192,23 @@ export function readMaximum(value: unknown): Maximum | undefined {
   }
 }
 
-export function maximumAmount(max: Maximum, { level, values }: Pick<CharacterSheet, 'level' | 'values'>): number {
+export function maximumAmount(
+  max: Maximum,
+  source: ActiveEntry,
+  sheet: Pick<CharacterSheet, 'values'>,
+): number {
+  const { level } = source;
   switch (max.kind) {
     case 'fixed':
       return max.amount;
     case 'value': {
-      const value = max.value === 'level' ? level : (values[max.value] ?? 0);
+      const value = max.value === 'level' ? level : (sheet.values[max.value] ?? 0);
       return Math.max(value * (max.times ?? 1) + (max.plus ?? 0), max.min ?? 0);
     }
     case 'steps':
       return max.steps.filter((step) => step.at <= level).at(-1)?.amount ?? 0;
     case 'sum':
-      return sum(max.of.map((part) => maximumAmount(part, { level, values })));
+      return sum(max.of.map((part) => maximumAmount(part, source, sheet)));
     default: {
       const unknown: never = max;
       return unknown;
@@ -239,15 +246,16 @@ const listOf = <T>(value: unknown, read: (item: unknown) => T[]) => (Array.isArr
 // Why: a book layer replaces an entry with its data, and would lose what only the entry of the SRD says.
 export function actionsOf(entry: Entry): EntryActions {
   if (entry.type === 'monster') {
-    return { actions: [], uses: [], recovers: [] };
+    return { actions: [], uses: [], recovers: [], ownUses: [] };
   }
-  type Raw = { actions?: unknown; uses?: unknown; recovers?: unknown };
+  type Raw = { actions?: unknown; uses?: unknown; recovers?: unknown; ownUses?: unknown };
   const own = entry.data as Raw | undefined;
   const ofTable = (table as Record<string, Raw>)[entry.id];
   return {
     actions: listOf(own?.actions ?? ofTable?.actions, readAction),
     uses: listOf(own?.uses ?? ofTable?.uses, readUses),
     recovers: listOf(own?.recovers ?? ofTable?.recovers, readRecovery),
+    ownUses: listOf(own?.ownUses ?? ofTable?.ownUses, (key) => (isResourceKey(key) ? [key] : [])),
   };
 }
 
@@ -269,14 +277,46 @@ export function isChosen(
   return !option || pickedIn(option.choice, source, active).includes(option.option);
 }
 
+type Owners = ReadonlyMap<string, readonly string[]>;
+
+const ownersOf = new WeakMap<ActiveCharacter, Owners>();
+
+function ownersOfResources(active: ActiveCharacter): Owners {
+  const known = ownersOf.get(active);
+  if (known) {
+    return known;
+  }
+  const holders = active.entries
+    .flatMap(({ entry, classId }) =>
+      classId === undefined ? [] : actionsOf(entry).ownUses.map((resource) => ({ resource, classId, id: entry.id })),
+    )
+    .sort((one, other) => arrivalLevel(one.id, active) - arrivalLevel(other.id, active));
+  const owners = new Map<string, string[]>();
+  for (const { resource, classId } of holders) {
+    owners.set(resource, [...new Set([...(owners.get(resource) ?? []), classId])]);
+  }
+  ownersOf.set(active, owners);
+  return owners;
+}
+
+export function resourceKey(resource: string, { classId = '' }: ActiveEntry, active: ActiveCharacter): string {
+  const place = ownersOfResources(active).get(resource)?.indexOf(classId) ?? 0;
+  return place > 0 ? `${resource}.${camelCase(classId.split(':')[2]!)}` : resource;
+}
+
+function withOwnResource(rule: ActionRule, source: ActiveEntry, { active }: CharacterSheet): ActionRule {
+  const resource = rule.resource && resourceKey(rule.resource, source, active);
+  return resource === rule.resource ? rule : { ...rule, resource };
+}
+
 export function offeredActions(sheet: CharacterSheet): OfferedAction[] {
   return sheet.entries
     .filter((active) => isInUse(active) && !active.entry.id.startsWith(rulePrefix))
     .filter((active) => active.entry.type !== 'spell' || isMoreThanListed(active))
     .flatMap((active) =>
       actionsOf(active.entry)
-        .actions.filter((rule) => (rule.from ?? 1) <= sheet.level && isChosen(rule, active, sheet))
-        .map((rule) => ({ active, rule })),
+        .actions.filter((rule) => (rule.from ?? 1) <= active.level && isChosen(rule, active, sheet))
+        .map((rule) => ({ active, rule: withOwnResource(rule, active, sheet) })),
     );
 }
 

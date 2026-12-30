@@ -75,7 +75,7 @@
         "experience.current": 0,
         "experience.next": 300
       },
-      "texts": { "hitDice": { "en": "1d10", "de": "1W10" } },
+      "texts": { "classes": { "en": "Fighter", "de": "Kämpfer" }, "hitDice": { "en": "1d10", "de": "1W10" } },
       "resources": {
         "hitPoints": {
           "max": 12,
@@ -428,7 +428,7 @@
         "experience.current": 6500,
         "experience.next": 14000
       },
-      "texts": { "hitDice": { "en": "5d10", "de": "5W10" } },
+      "texts": { "classes": { "en": "Fighter", "de": "Kämpfer" }, "hitDice": { "en": "5d10", "de": "5W10" } },
       "resources": {
         "hitPoints": {
           "max": 44,
@@ -822,7 +822,7 @@
         "hitDie.sides": 10,
         "experience.current": 355000
       },
-      "texts": { "hitDice": { "en": "20d10", "de": "20W10" } },
+      "texts": { "classes": { "en": "Fighter", "de": "Kämpfer" }, "hitDice": { "en": "20d10", "de": "20W10" } },
       "resources": {
         "hitPoints": {
           "max": 164,
@@ -1256,6 +1256,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Wizard", "de": "Magier" },
         "hitDice": { "en": "1d6", "de": "1W6" },
         "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
         "spellcastingModifier": { "en": "+3 (INT)", "de": "+3 (INT)" }
@@ -1606,6 +1607,7 @@
           "en": "No training with Shield: no Armor Class bonus.",
           "de": "Keine Vertrautheit mit Schild: kein Bonus auf die Rüstungsklasse."
         },
+        "classes": { "en": "Wizard", "de": "Magier" },
         "hitDice": { "en": "9d6", "de": "9W6" },
         "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
         "spellcastingModifier": { "en": "+3 (INT)", "de": "+3 (INT)" }
@@ -1983,6 +1985,7 @@
         "experience.next": 6500
       },
       "texts": {
+        "classes": { "en": "Wizard", "de": "Magier" },
         "hitDice": { "en": "4d6", "de": "4W6" },
         "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
         "spellcastingModifier": { "en": "-1 (INT)", "de": "-1 (INT)" }
@@ -2895,6 +2898,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Wizard", "de": "Magier" },
         "hitDice": { "en": "1d6", "de": "1W6" },
         "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
         "spellcastingModifier": { "en": "+3 (INT)", "de": "+3 (INT)" },
@@ -3506,6 +3510,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": { "en": "1d10", "de": "1W10" },
         "backgroundScores": { "en": "Strength +2, Constitution +1", "de": "Stärke +2, Konstitution +1" },
         "backgroundFeat": { "en": "Savage Attacker", "de": "Wilder Angreifer" },
@@ -3941,6 +3946,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Wizard", "de": "Magier" },
         "hitDice": { "en": "1d6", "de": "1W6" },
         "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
         "spellcastingModifier": { "en": "+3 (INT)", "de": "+3 (INT)" },
@@ -4377,6 +4383,7 @@
         "experience.next": 48000
       },
       "texts": {
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": { "en": "8d10", "de": "8W10" },
         "backgroundScores": { "en": "Strength +2, Constitution +1", "de": "Stärke +2, Konstitution +1" },
         "backgroundFeat": { "en": "Savage Attacker", "de": "Wilder Angreifer" },
@@ -4846,6 +4853,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": { "en": "1d10", "de": "1W10" },
         "backgroundScores": { "en": "Strength +2, Constitution +1", "de": "Stärke +2, Konstitution +1" },
         "backgroundFeat": { "en": "Savage Attacker", "de": "Wilder Angreifer" },
@@ -9174,6 +9182,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": { "en": "1d10", "de": "1W10" },
         "backgroundScores": { "en": "Strength +2, Constitution +1", "de": "Stärke +2, Konstitution +1" },
         "backgroundFeat": { "en": "Savage Attacker", "de": "Wilder Angreifer" },
@@ -9566,6 +9575,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": { "en": "1d10", "de": "1W10" },
         "backgroundScores": { "en": "Strength +2, Constitution +1", "de": "Stärke +2, Konstitution +1" },
         "backgroundFeat": { "en": "Savage Attacker", "de": "Wilder Angreifer" },
@@ -9962,6 +9972,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": { "en": "1d10", "de": "1W10" },
         "backgroundScores": { "en": "Strength +2, Constitution +1", "de": "Stärke +2, Konstitution +1" },
         "backgroundFeat": { "en": "Savage Attacker", "de": "Wilder Angreifer" },
@@ -10364,6 +10375,7 @@
       "texts": {
         "size": { "en": "Medium", "de": "Mittelgroß" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": { "en": "1d10", "de": "1W10" },
         "backgroundScores": { "en": "Strength +2, Constitution +1", "de": "Stärke +2, Konstitution +1" },
         "backgroundFeat": { "en": "Savage Attacker", "de": "Wilder Angreifer" },
@@ -11789,7 +11801,7 @@
         "experience.current": 0,
         "experience.next": 300
       },
-      "texts": { "hitDice": { "en": "1d10", "de": "1W10" } },
+      "texts": { "classes": { "en": "Fighter", "de": "Kämpfer" }, "hitDice": { "en": "1d10", "de": "1W10" } },
       "resources": {
         "hitPoints": {
           "max": 30,
@@ -12154,7 +12166,7 @@
         "experience.current": 900,
         "experience.next": 2700
       },
-      "texts": { "hitDice": { "en": "3d10", "de": "3W10" } },
+      "texts": { "classes": { "en": "Fighter", "de": "Kämpfer" }, "hitDice": { "en": "3d10", "de": "3W10" } },
       "resources": {
         "hitPoints": {
           "max": 22,
@@ -13601,6 +13613,7 @@
       "texts": {
         "size": { "en": "Small", "de": "Klein" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": { "en": "3d10", "de": "3W10" }
       },
       "resources": {
@@ -13929,6 +13942,7 @@
         "saveAdvantages": { "en": "against Frightened", "de": "gegen Verängstigt" },
         "size": { "en": "Small", "de": "Klein" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "classes": { "en": "Cleric", "de": "Kleriker" },
         "hitDice": { "en": "1d8", "de": "1W8" },
         "spellcastingAbility": { "en": "Wisdom", "de": "Weisheit" },
         "spellcastingModifier": { "en": "+0 (WIS)", "de": "+0 (WEI)" }
@@ -14243,6 +14257,7 @@
           "en": "Martial Arts (only without armor and shield)\nUnarmored Defense (only without armor and shield)",
           "de": "Kampfkünste (nur ohne Rüstung und Schild)\nUngerüstete Verteidigung (nur ohne Rüstung und Schild)"
         },
+        "classes": { "en": "Monk", "de": "Mönch" },
         "hitDice": {
           "en": "1d8",
           "de": "1W8"
@@ -14595,6 +14610,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Monk", "de": "Mönch" },
         "hitDice": {
           "en": "1d8",
           "de": "1W8"
@@ -16411,6 +16427,7 @@
           "en": "Dagger (Nick): You can make the extra attack of the Light property as part of the Attack action instead of as a Bonus Action. You can make it only once per turn.\nGreatsword (Graze): If your attack roll with the weapon misses a creature, you can deal it damage of the weapon’s type equal to the ability modifier of the attack. Only a higher modifier raises this damage.",
           "de": "Dolch (Einkerben): Den zusätzlichen Angriff der Eigenschaft Leicht kannst du als Teil der Angriffsaktion statt als Bonusaktion ausführen. Er ist nur einmal pro Zug möglich.\nZweihandschwert (Streifen): Verfehlt dein Angriffswurf mit der Waffe eine Kreatur, kannst du ihr Schaden der Waffenart in Höhe des Attributsmodifikators des Angriffs zufügen. Nur ein höherer Modifikator erhöht diesen Schaden."
         },
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": { "en": "1d10", "de": "1W10" }
       },
       "resources": {
@@ -17883,6 +17900,7 @@
           "en": "30 ft.",
           "de": "30 Fuß"
         },
+        "classes": { "en": "Druid", "de": "Druide" },
         "hitDice": {
           "en": "1d8",
           "de": "1W8"
@@ -18355,6 +18373,7 @@
           "en": "40 ft.",
           "de": "40 Fuß"
         },
+        "classes": { "en": "Ranger", "de": "Waldläufer" },
         "hitDice": {
           "en": "6d10",
           "de": "6W10"
@@ -19296,6 +19315,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": {
           "en": "1d10",
           "de": "1W10"
@@ -19861,6 +19881,7 @@
         },
         "size": { "en": "Medium", "de": "Mittelgroß" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "classes": { "en": "Paladin", "de": "Paladin" },
         "hitDice": { "en": "5d10", "de": "5W10" },
         "spellcastingAbility": { "en": "Charisma", "de": "Charisma" },
         "spellcastingModifier": { "en": "+3 (CHA)", "de": "+3 (CHA)" }
@@ -20498,6 +20519,7 @@
         "backgroundTools": { "en": "Calligrapher’s Supplies", "de": "Kalligrafiewerkzeug" },
         "size": { "en": "Medium", "de": "Mittelgroß" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "classes": { "en": "Warlock", "de": "Hexenmeister" },
         "hitDice": { "en": "11d8", "de": "11W8" },
         "spellcastingAbility": { "en": "Charisma", "de": "Charisma" },
         "spellcastingModifier": { "en": "+4 (CHA)", "de": "+4 (CHA)" }
@@ -21179,6 +21201,7 @@
         "backgroundTools": { "en": "Calligrapher’s Supplies", "de": "Kalligrafiewerkzeug" },
         "size": { "en": "Medium", "de": "Mittelgroß" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
+        "classes": { "en": "Wizard", "de": "Magier" },
         "hitDice": { "en": "5d6", "de": "5W6" },
         "spellcastingAbility": { "en": "Intelligence", "de": "Intelligenz" },
         "spellcastingModifier": { "en": "+4 (INT)", "de": "+4 (INT)" }
@@ -21731,6 +21754,7 @@
         "experience.next": 300
       },
       "texts": {
+        "classes": { "en": "Fighter", "de": "Kämpfer" },
         "hitDice": { "en": "1d10", "de": "1W10" },
         "backgroundScores": { "en": "Strength +2, Constitution +1", "de": "Stärke +2, Konstitution +1" },
         "backgroundFeat": { "en": "Savage Attacker", "de": "Wilder Angreifer" },

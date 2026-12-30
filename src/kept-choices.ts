@@ -1,4 +1,4 @@
-import { type ActiveCharacter, entriesById } from './character';
+import { type ActiveCharacter, entriesById, levelReached } from './character';
 import { applicableChoices, type Kept } from './choices';
 import { ownerOf } from './origins';
 import { isGrant, isRepeatable, pickOfChoice } from './repeated-entries';
@@ -26,7 +26,9 @@ function hadBefore(active: ActiveCharacter, kept: Kept, id: string, below: reado
   const hadOwner = (owner: string) => hadBefore(active, kept, owner, [...below, id]);
   for (const source of found.sources) {
     const { from, step } = source;
-    const isNewAtLevel = step?.track === 'level' && step.at >= active.level;
+    const owner = entriesById(active.entries).get(from);
+    const isNewAtLevel =
+      step?.track === 'level' && (owner ? levelReached(active, owner, step.at) : step.at) >= active.level;
     if (isGrant(source) && !isNewAtLevel && isOptionFromBefore(active, kept, from, id) && hadOwner(from)) {
       return true;
     }

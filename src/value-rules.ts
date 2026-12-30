@@ -262,25 +262,29 @@ export function valueRulesOf(entry: Entry): readonly ValueRule[] {
 export function activeValueRules(active: ActiveCharacter, entries: readonly ActiveEntry[]): ActiveValueRule[] {
   return entries.filter(isInUse).flatMap((source) =>
     valueRulesOf(source.entry)
-      .filter((rule) => (rule.from ?? 1) <= active.level && isChosen(rule, source, { active }))
+      .filter((rule) => (rule.from ?? 1) <= source.level && isChosen(rule, source, { active }))
       .map((rule) => ({ rule, source })),
   );
 }
 
-function amountOf({ value, min }: DerivedAmount, values: Record<string, number>): number | undefined {
-  const amount = values[value];
+function amountOf(
+  { value, min }: DerivedAmount,
+  { level }: ActiveEntry,
+  values: Record<string, number>,
+): number | undefined {
+  const amount = value === 'level' ? level : values[value];
   return amount === undefined || min === undefined ? amount : Math.max(min, amount);
 }
 
 export function bonusGrants(rules: readonly ActiveValueRule[], values: Record<string, number>): SourcedGrant[] {
-  const grants = rules.flatMap(({ rule, source: { entry } }): SourcedGrant[] => {
+  const grants = rules.flatMap(({ rule, source }): SourcedGrant[] => {
     if (rule.kind !== 'bonus') {
       return [];
     }
-    const amount = typeof rule.amount === 'number' ? rule.amount : amountOf(rule.amount, values);
+    const amount = typeof rule.amount === 'number' ? rule.amount : amountOf(rule.amount, source, values);
     return amount === undefined
       ? []
-      : rule.targets.map((target) => ({ type: 'value', target, amount, source: entry }));
+      : rule.targets.map((target) => ({ type: 'value', target, amount, source: source.entry }));
   });
   return strongestOfEachItem(grants).flatMap((grant) =>
     targetsIn(grant.target).map((target) => ({ ...grant, target, group: grant.target })),
@@ -386,7 +390,7 @@ export function selectsSpell(
 }
 
 export function spellDamageBonus(
-  { valueRules, active, level, values }: Pick<CharacterSheet, 'valueRules' | 'active' | 'level' | 'values'>,
+  { valueRules, active, values }: Pick<CharacterSheet, 'valueRules' | 'active' | 'values'>,
   spell: ActiveEntry,
 ): number {
   return valueRules.reduce((total, { rule, source }) => {
@@ -394,7 +398,7 @@ export function spellDamageBonus(
       return total;
     }
     const isSelected = selectsSpell(rule.spells, spell, source, active);
-    return isSelected ? total + (amountOf(rule.amount, { ...values, level }) ?? 0) : total;
+    return isSelected ? total + (amountOf(rule.amount, source, values) ?? 0) : total;
   }, 0);
 }
 

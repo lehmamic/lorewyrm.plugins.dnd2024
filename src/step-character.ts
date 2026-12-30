@@ -4,7 +4,7 @@ import { createWorkflow } from './ability-methods';
 import { type ActiveCharacter, activeCharacter, atLevel } from './character';
 import type { ChoiceStep } from './choice-steps';
 import { type Kept, type LocatedChoice, type OfferedChoice, offeredChoices, selectedIds } from './choices';
-import { levelUpWorkflow } from './hit-points';
+import { levelUpWorkflow } from './class-levels';
 import type { LevelUpStep } from './level-up';
 import { isRepeatable } from './repeated-entries';
 import { earlierOffers } from './swaps';

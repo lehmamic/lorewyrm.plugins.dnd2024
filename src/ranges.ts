@@ -42,14 +42,14 @@ function inBoth(written: Written): LocalizedText {
 function reachOf(sheet: CharacterSheet, base: number, covers: (attacks: ReachSelection) => boolean): Written {
   let always = base;
   let onOwnTurn = 0;
-  for (const { rule } of sheet.valueRules) {
+  for (const { rule, source } of sheet.valueRules) {
     if (rule.kind !== 'reach' || !covers(rule.attacks)) {
       continue;
     }
     if (rule.during === 'own-turn') {
-      onOwnTurn += maximumAmount(rule.feet, sheet);
+      onOwnTurn += maximumAmount(rule.feet, source, sheet);
     } else {
-      always += maximumAmount(rule.feet, sheet);
+      always += maximumAmount(rule.feet, source, sheet);
     }
   }
   return (locale) => {
@@ -87,7 +87,7 @@ export function spellRange(sheet: CharacterSheet, spell: ActiveEntry): Localized
       rule.kind === 'spell-range' &&
       rangeFeet >= (rule.minRangeFeet ?? 0) &&
       selectsSpell(rule.spells, spell, source, sheet.active);
-    return applies ? total + maximumAmount(rule.feet, sheet) : total;
+    return applies ? total + maximumAmount(rule.feet, source, sheet) : total;
   }, 0);
   const miles = bonus === 0 ? /^(\d+) miles?$/.exec(range)?.[1] : undefined;
   return inBoth((locale) =>

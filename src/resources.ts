@@ -1,7 +1,8 @@
 import type { DerivedStats, Entry } from '@lorewyrm/plugin-api';
 
-import { actionsOf, isChosen, maximumAmount } from './action-rules';
+import { actionsOf, isChosen, maximumAmount, resourceKey } from './action-rules';
 import { attunementPlaces, attunementResource } from './attunement';
+import { hitDiceKinds } from './hit-points';
 import { isInUse } from './inventory';
 import type { CharacterSheet } from './stats';
 
@@ -22,6 +23,12 @@ function slots(values: Record<string, number>): Resources {
   );
 }
 
+function hitDice({ active }: CharacterSheet): Resources {
+  return Object.fromEntries(
+    hitDiceKinds(active).map(({ resource, count }) => [resource, { max: count, recharge: longRest }]),
+  );
+}
+
 function add(resources: Resources, key: string, found: Resource) {
   const known = resources[key];
   const isBetter =
@@ -31,11 +38,15 @@ function add(resources: Resources, key: string, found: Resource) {
   }
 }
 
-function granted({ entries }: CharacterSheet): Resources {
+function granted({ active, entries }: CharacterSheet): Resources {
   const resources: Resources = {};
-  for (const grant of entries.flatMap(({ grants }) => grants.filter((candidate) => candidate.type === 'resource'))) {
-    const { resource, max, recharge } = grant;
-    add(resources, resource, { max, ...(recharge ? { recharge } : {}) });
+  for (const found of entries) {
+    for (const grant of found.grants) {
+      if (grant.type === 'resource') {
+        const { resource, max, recharge } = grant;
+        add(resources, resourceKey(resource, found, active), { max, ...(recharge ? { recharge } : {}) });
+      }
+    }
   }
   return resources;
 }
@@ -45,7 +56,8 @@ function used(sheet: CharacterSheet, resources: Resources): Resources {
     for (const { resource, max, recharge } of actionsOf(active.entry).uses.filter((rule) =>
       isChosen(rule, active, sheet),
     )) {
-      add(resources, resource, { max: maximumAmount(max, sheet), recharge });
+      const key = resourceKey(resource, active, sheet.active);
+      add(resources, key, { max: maximumAmount(max, active, sheet), recharge });
     }
   }
   return resources;
@@ -56,7 +68,12 @@ function givesAll(recharge: string | undefined, rest: string): boolean {
 }
 
 function recovered(sheet: CharacterSheet, resources: Resources): Resources {
-  const rules = sheet.entries.filter(isInUse).flatMap(({ entry }) => actionsOf(entry).recovers);
+  const rules = sheet.entries.filter(isInUse).flatMap((source) =>
+    actionsOf(source.entry).recovers.map((rule) => ({
+      ...rule,
+      resource: resourceKey(rule.resource, source, sheet.active),
+    })),
+  );
   for (const [key, { max, recharge }] of Object.entries(resources)) {
     const parts = new Map<string, number>();
     for (const { resource, rest, amount } of rules) {
@@ -72,7 +89,7 @@ function recovered(sheet: CharacterSheet, resources: Resources): Resources {
   return resources;
 }
 
-const elsewhere = /^(hitPoints|hitDice|attunement|pactSlots|spellSlots\..+|deathSaves\..+)$/;
+const elsewhere = /^(hitPoints|hitDice(\..+)?|attunement|pactSlots|spellSlots\..+|deathSaves\..+)$/;
 
 export function isShownElsewhere(resource: string): boolean {
   return elsewhere.test(resource);
@@ -87,7 +104,8 @@ export function resourceSources(sheet: CharacterSheet): Map<string, Entry> {
           .uses.filter((rule) => isChosen(rule, active, sheet))
           .map(({ resource }) => resource)
       : [];
-    for (const resource of [...ofGrants, ...ofUses]) {
+    for (const name of [...ofGrants, ...ofUses]) {
+      const resource = resourceKey(name, active, sheet.active);
       if (!sources.has(resource)) {
         sources.set(resource, active.entry);
       }
@@ -99,7 +117,7 @@ export function resourceSources(sheet: CharacterSheet): Map<string, Entry> {
 export function resourcesOf(sheet: CharacterSheet): Resources {
   return recovered(sheet, {
     hitPoints: { max: sheet.hitPoints, recharge: longRest },
-    hitDice: { max: sheet.level, recharge: longRest },
+    ...hitDice(sheet),
     'deathSaves.successes': { max: 3, recharge: shortRest },
     'deathSaves.failures': { max: 3, recharge: shortRest },
     ...slots(sheet.values),

@@ -32,7 +32,7 @@ import {
   type ActiveEntry,
   applyValue,
   type ClassData,
-  classData,
+  firstClassData,
   hasRole,
   idsWithRole,
   maxScoreOf,
@@ -44,7 +44,7 @@ import {
   valueGrants,
 } from './character';
 import { groupsOf } from './feature-groups';
-import { hitPointMaximum } from './hit-points';
+import { hitDiceKinds, hitPointMaximum } from './hit-points';
 import { isItem } from './inventory';
 import { advantageEffects, applyItemScores, applySourced, type ItemEffect, type SourcedGrant } from './item-effects';
 import { withCommon } from './languages';
@@ -160,7 +160,7 @@ export function abilityScores(active: ActiveCharacter) {
     }),
   );
   const grants = active.entries
-    .filter(({ entry }) => !isItem(entry))
+    .filter((found) => !isItem(found.entry))
     .flatMap((found) => valueGrants([found]).map((grant) => ({ grant, cap: maxScoreOf(found.entry) ?? Infinity })))
     .filter(({ grant }) => isAbility(grant.target))
     .map(({ grant, cap }): ScoreChange => {
@@ -198,7 +198,7 @@ export function prerequisiteValues(active: ActiveCharacter): Record<string, numb
 }
 
 function weaponProficiencies(active: ActiveCharacter): string[] {
-  const ofClass = active.entries.find(({ entry }) => entry.type === 'class')?.entry.data as ClassData | undefined;
+  const ofClass = active.classByLevel[0]?.data as ClassData | undefined;
   const prefix = `${systemId}:proficiency:`;
   const granted = idsWithRole(active.entries, ['proficiency'])
     .filter((id) => id.startsWith(prefix) && id.includes('-weapons'))
@@ -215,9 +215,9 @@ export function weaponTags(active: ActiveCharacter): string[] {
   return [...new Set(weaponProficiencies(active).flatMap((category) => weaponTagsOf[category] ?? [category]))];
 }
 
-export function isSaveProficient(entries: readonly ActiveEntry[], ability: Ability) {
+export function isSaveProficient(active: ActiveCharacter, entries: readonly ActiveEntry[], ability: Ability) {
   return (
-    classData(entries).savingThrows.includes(ability) ||
+    firstClassData(active).savingThrows.includes(ability) ||
     hasRole(entries, `${systemId}:proficiency:save-${ability}`, 'proficiency')
   );
 }
@@ -243,8 +243,8 @@ function namedAbility(entry: Entry, namers: readonly string[]): Ability | undefi
   return named !== undefined && isAbility(named) ? named : undefined;
 }
 
-function abilityOfClass(entries: readonly ActiveEntry[]): Ability | undefined {
-  const named = classData(entries).spellcastingAbility;
+function abilityOfClass(active: ActiveCharacter): Ability | undefined {
+  const named = firstClassData(active).spellcastingAbility;
   return named !== undefined && isAbility(named) ? named : undefined;
 }
 
@@ -262,13 +262,13 @@ function ownedAbility(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter
 }
 
 export function castingAbilityOf(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): Ability | undefined {
-  return ownedAbility(source, active) ?? abilityOfClass(active.entries);
+  return ownedAbility(source, active) ?? abilityOfClass(active);
 }
 
 export function sheetCastingAbility(active: ActiveCharacter, entries = active.entries): Ability | undefined {
   const ofPart = entries.map(({ entry }) => namedAbility(entry, typesNamingSheetAbility)).find((found) => found !== undefined);
   const picked = () => active.entries.map((found) => pickedSpellcastingAbility(active, found)).find(Boolean);
-  return abilityOfClass(entries) ?? ofPart ?? picked();
+  return abilityOfClass(active) ?? ofPart ?? picked();
 }
 
 function withBonuses(values: Record<string, number>, bonuses: Record<string, number>) {
@@ -355,11 +355,25 @@ function armorEffects(
   ];
 }
 
+// Why: two classes can have the same column in their tables, and the columns do not add up.
+function addProgressionValues(values: Record<string, number>, entries: readonly ActiveEntry[]) {
+  const columnsByClass = new Map<string | undefined, Record<string, number>>();
+  for (const { entry, level, classId } of entries) {
+    columnsByClass.set(classId, { ...columnsByClass.get(classId), ...progressionValues(entry, level) });
+  }
+  const highest: Record<string, number> = {};
+  for (const columns of columnsByClass.values()) {
+    for (const [key, value] of Object.entries(columns)) {
+      highest[key] = Math.max(highest[key] ?? value, value);
+    }
+  }
+  Object.assign(values, highest);
+}
+
 export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
   const active = activeCharacter(character, host);
   const { level } = active;
   const { entries, inventory } = carryInventory(active);
-  const data = classData(entries);
   const valueRules = activeValueRules(active, entries);
   const itemEffects: ItemEffect[] = [];
   const scores = abilityScores(active);
@@ -374,7 +388,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   values.proficiencyBonus = proficiencyBonus(level);
   const armorRules = activeArmorRules(active, entries);
   const worn = wornArmor(entries, active.find);
-  for (const grant of bonusGrants(valueRules, { ...values, level }).filter(isProficiencyBonus)) {
+  for (const grant of bonusGrants(valueRules, values).filter(isProficiencyBonus)) {
     applySourced(values, grant, itemEffects);
   }
   const bonus = values.proficiencyBonus;
@@ -385,7 +399,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   values.carryingCapacity = carryingCapacity({ active, entries, valueRules, values });
   values.initiative = values.dexModifier! + (entries.some(({ entry }) => entry.id === ruleEntryIds.alert) ? bonus : 0);
   for (const key of abilityKeys) {
-    values[`save.${key}`] = values[`${key}Modifier`]! + (isSaveProficient(entries, key) ? bonus : 0);
+    values[`save.${key}`] = values[`${key}Modifier`]! + (isSaveProficient(active, entries, key) ? bonus : 0);
   }
   for (const [slug, ability] of Object.entries(skills)) {
     const factor = proficiencyFactor(entries, skillId(slug));
@@ -396,9 +410,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     Object.assign(values, spellcastingValues(values, spellcastingAbility));
   }
 
-  for (const { entry } of entries) {
-    Object.assign(values, progressionValues(entry, level));
-  }
+  addProgressionValues(values, entries);
   const shop = shopOf(entries);
   if (shop.budget.length > 0) {
     const purse = coinsFor(shop, shopAccount(shop, active.character, active.find).left);
@@ -409,9 +421,9 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
 
   const grants = [
     ...grantsWhileWorn({ entries, armorRules, worn }, values).filter(({ target }) => !isAbility(target)),
-    ...bonusGrants(valueRules, { ...values, level }).filter((grant) => !isProficiencyBonus(grant)),
+    ...bonusGrants(valueRules, values).filter((grant) => !isProficiencyBonus(grant)),
   ];
-  const total = { [hitPointTarget]: hitPointMaximum(active.character, data, values.conModifier!) };
+  const total = { [hitPointTarget]: hitPointMaximum(active, values.conModifier!) };
   for (const grant of grants.filter(({ target }) => target === hitPointTarget)) {
     applySourced(total, grant, itemEffects);
   }
@@ -469,7 +481,9 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     applySourced(values, grant, itemEffects);
   }
   itemEffects.push(...advantageEffects(valueRules));
-  values['hitDie.sides'] = data.hitDie;
+  for (const { sidesKey, sides } of hitDiceKinds(active)) {
+    values[sidesKey] = sides;
+  }
   values['experience.current'] = experienceByLevel[level - 1] ?? 0;
   if (level < experienceByLevel.length) {
     values['experience.next'] = experienceByLevel[level]!;
@@ -496,6 +510,8 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
 }
 
 const ownedRole = 'owned';
+// Why: the text `classLevels` names several classes with their levels, so their entries need no line of their own.
+const leveledRole = 'leveled';
 
 export type ListedEntry = NonNullable<DerivedStats['entries']>[number];
 
@@ -536,10 +552,10 @@ function listedEntries(
   placeOf: ReturnType<typeof groupsOf>['placeOf'],
 ): ListedEntry[] {
   const listed = entries.flatMap((active): { found: ListedEntry; order: number }[] => {
-    const { entry, sources } = active;
-    const roles = [...new Set(sources.map(({ role }) => role ?? ownedRole))].filter(
-      (role) => !isItem(entry) || (role !== ownedRole && role !== 'equipped' && role !== purchasedRole),
-    );
+    const { entry, sources, classId } = active;
+    const roles = [
+      ...new Set(sources.map(({ role }) => (classId === entry.id ? leveledRole : (role ?? ownedRole)))),
+    ].filter((role) => !isItem(entry) || (role !== ownedRole && role !== 'equipped' && role !== purchasedRole));
     if (roles.length === 0 || (entry.type === 'feature' && isUnlistedFeature(entry))) {
       return [];
     }

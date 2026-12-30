@@ -40,28 +40,33 @@ export function factsOfEntry({ type, tags = [], data, rolls, prerequisites }: En
   return { tags, rolls, prerequisites, ...(hasNote ? { hasNote } : {}) };
 }
 
-// Why: no regular expression and no copied object, because the engine of the server pays for both for every candidate.
+const factsById = new Map<string, Facts>();
+const readTypes = new Set<string>();
+
+// Why: the engine of the server pays much more for a call of JSON.parse than for what it reads, so the facts of a type
+// are parsed at once.
+function readFacts(type: string) {
+  const lines = tableOfType[type]!.split('\n').map((line) => line.split('|'));
+  const parsed = JSON.parse(`[${lines.map((line) => line[2] || '{}').join()}]`) as Facts[];
+  lines.forEach((line, index) => {
+    const facts = parsed[index]!;
+    facts.tags = line[1]!.trim().split(' ');
+    if (type === 'spell') {
+      facts.castingTime ??= 'Action';
+    }
+    factsById.set(`${systemPrefix}${type}:${line[0]}`, facts);
+  });
+}
+
 export function factsOfCandidate(id: string): Facts | undefined {
-  const mark = id.indexOf(':', systemPrefix.length);
-  const type = id.slice(systemPrefix.length, mark);
-  const table = tableOfType[type] ?? '';
-  const slug = `${id.slice(mark + 1)}|`;
-  const start = table.startsWith(slug) ? 0 : table.indexOf(`\n${slug}`) + 1 || -1;
-  if (start < 0) {
-    return undefined;
+  const found = factsById.get(id);
+  const type = found ? '' : id.slice(systemPrefix.length, id.indexOf(':', systemPrefix.length));
+  if (found || readTypes.has(type) || tableOfType[type] === undefined) {
+    return found;
   }
-  const end = table.indexOf('\n', start);
-  const tagsEnd = table.indexOf('|', start + slug.length);
-  const stored = table.slice(tagsEnd + 1, end < 0 ? undefined : end);
-  const facts = (stored ? JSON.parse(stored) : {}) as Facts;
-  facts.tags = table
-    .slice(start + slug.length, tagsEnd)
-    .trim()
-    .split(' ');
-  if (type === 'spell') {
-    facts.castingTime ??= 'Action';
-  }
-  return facts;
+  readTypes.add(type);
+  readFacts(type);
+  return factsById.get(id);
 }
 
 const matching = new Map<string, readonly string[]>();
