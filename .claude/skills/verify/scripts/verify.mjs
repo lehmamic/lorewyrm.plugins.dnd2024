@@ -36,7 +36,8 @@ const help = `Usage: node .claude/skills/verify/scripts/verify.mjs <command>
 Steps: names in double quotes are exact, /…/ is a regular expression. A choice is named by its label, or by the end of its key ("class:fighter#equipment").
 
   locale en|de                          Language of the labels, messages and the sheet
-  create [level]                        New character, workflow create, of level 1 or a higher one
+  create [level] [start=<level>]        New character, workflow create, of level 1 or a higher one. With start, the creation goes
+                                        up to that level: finish the steps of level 1, then level-up until it is reached
   goto <step>                           Opens a step and prints what it offers
   fill "<field>" "<text>"               Writes a text field of the open step, or picks its option by name, "" empties it
   hidden <step>                         The workflow has this step but does not show it
@@ -1282,21 +1283,34 @@ function createDriver(plugin, folder, state, unpictured) {
 
   const driver = {
     locale: ([locale]) => (state.locale = manifest.languages.includes(locale) ? locale : fail(`No language ${locale}.`)),
-    create: ([level = '1']) => {
+    create: (args) => {
+      const { start } = pairsOf(args.filter((arg) => arg.includes('=')));
+      const [level = '1'] = args.filter((arg) => !arg.includes('='));
+      if (start !== undefined && !(start > 1 && start <= (manifest.maxStartLevel ?? 1))) {
+        fail(`The plugin takes a start level from 2 to ${manifest.maxStartLevel ?? 1}.`);
+      }
       const values = Object.fromEntries(
         Object.entries(pack.values).flatMap(([id, value]) => (value.default === undefined ? [] : [[id, value.default]])),
       );
       state.character = { systemId: manifest.id, level: 1, values, choices: {}, entries: [] };
       state.character.level = Number(level);
+      if (start !== undefined) {
+        state.character.startLevel = start;
+      }
       state.workflow = 'create';
       state.step = undefined;
       delete state.kept;
       delete state.agreed;
-      startTrail({ kind: 'create', id: 'create', before: ['create'], steps: [], after: [] });
+      startTrail({ kind: 'create', id: 'create', before: start === undefined ? ['create'] : [], steps: [], after: [] });
+      // Why: the preview has no start level of its own, but it opens a draft that has one.
+      if (start !== undefined) {
+        const step = pack.workflows.find(({ id }) => id === 'create').steps[0].id;
+        state.trail.start = { workflow: 'create', step, name: '', character: structuredClone(state.character) };
+      }
       if (state.character.level > 1) {
         state.trail.blocked = `it creates at level 1, this character starts at level ${level}`;
       }
-      return `Empty character of level ${level}`;
+      return `Empty character of level ${level}${start === undefined ? '' : `, created up to level ${start}`}`;
     },
     goto: ([id]) => {
       state.step = visibleSteps().some((step) => step.id === id)
@@ -1484,8 +1498,14 @@ function createDriver(plugin, folder, state, unpictured) {
       const { key, choice } = open;
       const rolls = numbers.map(Number);
       const rolled = `${choice.dice}: ${numbers.join(', ')}`;
-      if (choice.type !== 'roll') {
-        select(key, { rolls });
+      if (choice.type === 'table') {
+        const row = choice.rows.find(({ when }) =>
+          when.every((one, index) => rolls[index] >= (one.min ?? one) && rolls[index] <= (one.max ?? one)),
+        );
+        select(key, { rolls, options: row ? [row.result.id] : [] });
+        if (!row) {
+          return `${rolled}\nnot on the surface: no row has these numbers`;
+        }
       } else {
         const isRollable = canRoll(choice, rolls);
         const assigned = isRollable && choice.targets.length === 1 ? { [choice.targets[0]]: rolls[0] } : {};
@@ -1526,11 +1546,13 @@ function createDriver(plugin, folder, state, unpictured) {
       if (issues.length > 0) {
         fail(`The workflow cannot be finished.\n${issues.join('\n')}`);
       }
-      const { level } = state.character;
-      if (state.workflow === 'create' && !state.kept) {
+      const { level, startLevel = 1 } = state.character;
+      const isCreation = state.workflow === 'create' && !state.kept;
+      if (isCreation) {
         visit('app.name', 'goto app.name', `type "What is your character called?" "${characterName}"`);
       }
-      endRun('finish');
+      // Why: below the start level the last button is "Continue to level …", not Finish.
+      endRun(...(isCreation && level < startLevel ? ['click "Review upcoming"', `click "Continue to level ${level + 1}"`] : ['finish']));
       state.workflow = undefined;
       delete state.kept;
       return `Level ${level} is finished`;

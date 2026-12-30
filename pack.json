@@ -2771,6 +2771,18 @@
         "de": "Ein Spieler darf pro Charakter eine seltene Sprache zusätzlich wählen, wenn sie zur Geschichte passt und der Spielleiter zustimmt. Die Anzahl der Sprachen bleibt gleich."
       },
       "default": false
+    },
+    {
+      "id": "starting-magic-items",
+      "label": {
+        "en": "Magic items at a higher start",
+        "de": "Magische Gegenstände bei höherer Startstufe"
+      },
+      "description": {
+        "en": "Characters who start above level 1 pick the magic items of the table Starting Equipment at Higher Levels. The table is a guide: switch this off to give no magic items. The money stays.",
+        "de": "Charaktere, die über Stufe 1 beginnen, wählen die magischen Gegenstände der Tabelle „Anfangsausrüstung auf höheren Stufen“. Die Tabelle dient als Orientierung: Schalte das aus, um keine magischen Gegenstände zu vergeben. Das Geld bleibt."
+      },
+      "default": true
     }
   ],
   "additionKinds": [

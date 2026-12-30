@@ -268,7 +268,8 @@ const describers: Record<string, (entry: Entry, describer: Describer) => OptionD
 
 export function describeOptions({ entries }: OptionDescriptionRequest, host: HostApiV1): OptionDescriptions {
   const describer = { host, texts: optionTexts(host.locale) };
-  const found = entries.map((id) => host.entries.get<Entry>(id));
+  // Why: reading an entry costs memory, and a long list, such as magic items, can have nothing to describe.
+  const found = entries.filter((id) => id.split(':')[1]! in describers).map((id) => host.entries.get<Entry>(id));
   return Object.fromEntries(
     found.flatMap((entry) => {
       const described = entry && describers[entry.type]?.(entry, describer);

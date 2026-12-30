@@ -34,6 +34,7 @@ export type AutoPlay = {
   backgroundId: string;
   speciesId: string;
   turn?: number;
+  startLevel?: number;
   /** The class of a level of the character that is not of the first class. */
   classAt?: Readonly<Record<number, string>>;
   everyScore?: number;
@@ -276,6 +277,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     let draft: CharacterDraft = {
       systemId: 'dnd-2024',
       level: 1,
+      ...(plan.startLevel ? { startLevel: plan.startLevel } : {}),
       values: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
       choices: scoresOf(plan),
       entries: [{ id: plan.classId }, { id: plan.backgroundId }, { id: plan.speciesId }],
@@ -303,8 +305,14 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     }
   }
 
-  function playToLevel20(plan: AutoPlay): AutoPlayResult {
-    const levels = [...playLevels(plan)];
+  function playToLevel(plan: AutoPlay, target: number): AutoPlayResult {
+    const levels: PlayedLevel[] = [];
+    for (const played of playLevels(plan)) {
+      levels.push(played);
+      if (played.draft.level === target) {
+        break;
+      }
+    }
     const issues = levels.flatMap(({ draft }) =>
       draft.level === 1
         ? problems(draft, createWorkflow, creationSteps)
@@ -315,5 +323,7 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     return { draft, issues };
   }
 
-  return { playLevels, playToLevel20 };
+  const playToLevel20 = (plan: AutoPlay) => playToLevel(plan, highestLevel);
+
+  return { playLevels, playToLevel, playToLevel20 };
 }

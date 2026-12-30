@@ -1,7 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { CharacterDraft, ContentPack, Entry, PluginOperation, PluginPack, StepRequest } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type ContentPack,
+  type Entry,
+  matchesFilter,
+  type PluginOperation,
+  type PluginPack,
+  type StepRequest,
+} from '@lorewyrm/plugin-api';
 
 import { type AutoPlay, createAutoPlayer, type PlayedLevel } from '../../src/test/auto-player';
 import { testHost } from '../../src/test/characters';
@@ -9,6 +17,7 @@ import { keptOf, keptOfLevelUp } from '../../src/test/kept';
 import { pack, packEntries } from '../../src/test/pack';
 import { classOf, ofType, severalClasses } from '../../src/test/play-every-subclass';
 import { withEverySwap } from '../../src/test/swaps';
+import { options } from '../../src/workflow';
 
 export type EngineRequest = {
   character: string;
@@ -34,7 +43,7 @@ const samplePack = JSON.parse(
 ) as ContentPack;
 
 const host = testHost();
-const { playLevels, playToLevel20 } = createAutoPlayer(packEntries, host);
+const { playLevels, playToLevel, playToLevel20 } = createAutoPlayer(packEntries, host);
 
 function workflowOf(kind: PluginWorkflow['kind']): PluginWorkflow {
   const workflow = pack.workflows?.find((candidate) => candidate.kind === kind);
@@ -252,6 +261,39 @@ function* requestsOf(plan: AutoPlay): Generator<EngineRequest> {
   }
 }
 
+const higherStart: AutoPlay = {
+  classId: 'dnd-2024:class:wizard',
+  subclassId: 'dnd-2024:subclass:evoker',
+  ...playedToLevel20[0]!,
+  startLevel: 17,
+};
+
+function listRequests(name: string, character: CharacterDraft): EngineRequest[] {
+  const step = { workflow: workflows.create.id, step: 'equipment', character, ruleOptions };
+  return (options(step, host).choices ?? []).flatMap(({ key, choice }) =>
+    key.startsWith('create#magic-items-') && choice.type === 'pick'
+      ? [
+          {
+            character: name,
+            group: `describeOptions ${key}`,
+            operation: 'describeOptions' as const,
+            input: { entries: packEntries.filter((entry) => matchesFilter(entry, choice.from)).map(({ id }) => id) },
+            expectsNoIssue: false,
+          },
+        ]
+      : [],
+  );
+}
+
+function* higherStartRequests(plan: AutoPlay): Generator<EngineRequest> {
+  const name = `${nameOf(plan.classId)}, started on level ${plan.startLevel}`;
+  const { draft } = playToLevel(plan, plan.startLevel!);
+  yield* finishedRequests(name, draft);
+  yield* stepRequests(name, workflows.change, draft, draft);
+  yield* sheetRequests(name, draft);
+  yield* listRequests(name, draft);
+}
+
 export function* engineRequests(): Generator<EngineRequest> {
   for (const plan of ofType(packEntries, 'subclass').flatMap(plans)) {
     yield* requestsOf(plan);
@@ -259,4 +301,5 @@ export function* engineRequests(): Generator<EngineRequest> {
   for (const plan of severalClasses(packEntries)) {
     yield* requestsOf({ ...plan, ...playedToLevel20[0]! });
   }
+  yield* higherStartRequests(higherStart);
 }

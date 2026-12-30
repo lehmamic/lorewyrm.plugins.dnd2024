@@ -105,6 +105,7 @@ The plugin also knows some things by name:
 | The tags `artisan-tools`, `musical-instrument`, and `gaming-set` of a tool | The group of the tool, also in a feat choice that offers skills and tools. Every other tool is an other tool there |
 | `data.ability` of a skill | The group of the skill in a feat choice |
 | The tags `melee` and `ranged` of a weapon | The range that a weapon filter of an armor rule asks for, see [Armor rules](#armor-rules) |
+| The tags `common`, `uncommon`, `rare`, and `very-rare` of a magic item | The rarity that a [higher start level](#a-higher-start-level) offers the item for. A collective entry of a content pack must not have such a tag, because it would be offered |
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
 
 ### Bonuses, ranges, and reach
@@ -820,11 +821,23 @@ An entry without the tags of a group stands at the end of the list. A weapon of 
 
 `src/book-order.test.ts` compares these views with the tables and headings of `srd/book/`.
 
+### A higher start level
+
+A character who is created above level 1 (`character.startLevel`, API 1.57, up to level 20 with `maxStartLevel`) gets what the table Starting Equipment at Higher Levels of the SRD names. `src/higher-start.ts` holds the table, and a test compares it with the book.
+
+- `deriveStats` sets `values.experience` to the XP of the start level. A value that the player edited on the sheet wins.
+- From level 5, the equipment step asks for the result of 1d10 with the choice `create#starting-gold`, a table that the player rolls on or picks a row of. The fixed amount is in the shop at once, the amount of the row as soon as it is stored. Both are in the purse of `deriveStats`.
+- For each rarity of the row, the step asks for the magic items with the choice `create#magic-items-<rarity>`. It offers every entry of the type `magic-item` with the tag of the rarity, also of content packs. The entries that stand for [magic variants](#magic-variants) are left out. Their ids are in the generated `src/collective-items.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/collective-items -u`.
+- The picked items join the starting inventory. Picked armor and shields are worn instead of those of a package or bought ones. An item that requires attunement works once the player attunes to it.
+- The rule option `starting-magic-items` is on by default. A game master who switches it off gives no magic items. A character keeps the items that it already had. The gold does not depend on the option.
+- Up to the start level, the character takes exactly the number of the table. A finished one can have fewer.
+- Like purchases, a changed pick does not reach an inventory that the player already changed on the sheet. The choice then says so.
+
 ### The shop
 
 In the step `equipment` of `create` and `change-choices`, the player spends the money of the character on weapons, armor, tools, and gear. The hook `options` returns the shop, and `deriveStats` builds the purse with the same function, there also with the `currency` grants of items that only the inventory brings.
 
-- The budget is every `currency` grant of the character, such as the coins of the packages of class and background.
+- The budget is every `currency` grant of the character, such as the coins of the packages of class and background, and the gold of a [higher start level](#a-higher-start-level).
 - An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without `cost` is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer mounts, ships, food, and services: they are monsters, vehicles, or have no entry. It sells saddles, feed, and the vehicles that an animal draws. `src/shop.ts` names the sample poisons of the gameplay toolbox, which are not sold, because the SRD leaves it to the game master where a character gets them. A poison of a content pack is sold when it has `cost`.
 - An entry of a content pack with a price that the shop must not sell has `data.unsoldPrice` in place of `cost`, with the same `amount` and `currency`. The app shows it as the price of a weapon, armor, a tool, or an item. In the inventory it stands among the notes, because the column for the price reads only `cost`. An entry with `unsoldPrice` cannot have `cost` or `bundles`.
 - A weapon mastery choice offers every weapon that fits its type and tags, with `cost`, with `unsoldPrice`, or without a price. Where a character gets such a weapon is up to the game master.
@@ -834,7 +847,7 @@ In the step `equipment` of `create` and `change-choices`, the player spends the 
 - The app and the server check that the money suffices.
 - A value that the player edited on the sheet wins, so an edited coin value hides what purchases take from that coin, and the budget of the shop does not read it.
 
-The step gives nothing for free: `options` offers no entries for it. Its `entries` filter only keeps armor and weapons that a character of an earlier version equipped there, so that they can be seen and removed.
+The step gives no equipment for free next to the shop: `options` offers no entries for it. Its `entries` filter only keeps armor and weapons that a character of an earlier version equipped there, so that they can be seen and removed.
 
 ### The inventory
 
