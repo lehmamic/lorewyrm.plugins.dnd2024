@@ -1,4 +1,4 @@
-import type { HostApiV1, RollRequest, RollResult } from '@lorewyrm/plugin-api';
+import { type HostApiV1, type RollRequest, type RollResult, sum } from '@lorewyrm/plugin-api';
 
 import { d20Expression, d20State, damageExpression, rollContext } from './expressions';
 
@@ -28,7 +28,8 @@ export function resolveRoll(request: RollRequest, host: HostApiV1): RollResult {
   }
   const result = host.dice.roll(state.dice);
   const natural = result.kept[0]!;
-  const total = natural + expression.modifier;
+  const extra = state.extraDice.map(({ count, sides }) => host.dice.roll({ count, sides }));
+  const total = natural + expression.modifier + sum(extra.map((rolled) => rolled.total));
   const difficulty =
     roll.type === 'attack' ? request.target?.armorClass : (expression.difficulty ?? request.target?.difficulty);
   let outcome: RollResult['outcome'] = difficulty === undefined ? null : total >= difficulty ? 'success' : 'failure';
@@ -41,5 +42,5 @@ export function resolveRoll(request: RollRequest, host: HostApiV1): RollResult {
   if (roll.type === 'save' && roll.onSuccess === 'half') {
     details.onSuccess = 'half';
   }
-  return { type: roll.type, total, dice: result.dice, outcome, details };
+  return { type: roll.type, total, dice: [result, ...extra].flatMap(({ dice }) => dice), outcome, details };
 }

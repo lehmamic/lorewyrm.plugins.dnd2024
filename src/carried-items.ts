@@ -1,6 +1,6 @@
 import type { Entry, FindEntry, Inventory } from '@lorewyrm/plugin-api';
 
-import { attunementsOf, withAttunement } from './attunement';
+import { attunedState, attunementsOf, withAttunement } from './attunement';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse, isItem, isPlain, placedInventory } from './inventory';
 import { baseItemOf, itemCategory } from './item-kinds';
@@ -37,7 +37,9 @@ function withoutMagic(entry: Entry, find: FindEntry): Entry {
   };
 }
 
-export function carryInventory(active: ActiveCharacter): { entries: ActiveEntry[]; inventory: Inventory } {
+export type Carried = { entries: ActiveEntry[]; inventory: Inventory; attuned: Entry[] };
+
+export function carryInventory(active: ActiveCharacter): Carried {
   const inventory = withAttunement(placedInventory(active), active);
   const attunements = attunementsOf(inventory, active);
   const items = Object.entries(inventory).flatMap(([row, item]) => ('entry' in item ? [{ row, item }] : []));
@@ -74,5 +76,12 @@ export function carryInventory(active: ActiveCharacter): { entries: ActiveEntry[
       equipped: false,
       level: active.level,
     }));
-  return { entries: [...kept, ...added].map(carried), inventory };
+  const attunedIds = new Set(
+    items.flatMap(({ row, item }) =>
+      item.states?.[attunedState] === true && attunements.get(row) === 'works' ? [item.entry] : [],
+    ),
+  );
+  const entries = [...kept, ...added].map(carried);
+  const attuned = [...attunedIds].flatMap((id) => active.find(id) ?? []);
+  return { entries, inventory, attuned };
 }

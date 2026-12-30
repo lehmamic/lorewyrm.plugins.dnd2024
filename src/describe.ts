@@ -10,9 +10,9 @@ import type {
 
 import { actionDamageRolls, shownEntry } from './action-damage';
 import { type ActionRule, offeredActions } from './action-rules';
-import { armorTexts, conditionText, withinLimit } from './armor-texts';
+import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
-import { entryRolls } from './entry-rolls';
+import { entryRolls, initiativeDieRolls } from './entry-rolls';
 import {
   attackCount,
   checkBonus,
@@ -62,6 +62,8 @@ function reasonOf(hindrance: Hindrance, host: HostApiV1): string {
       return conditionText(hindrance.condition, host.locale);
     case 'status':
       return sourceName(hindrance.status, host);
+    case 'other-weapon':
+      return armorTexts(host.locale).reasons[hindrance.kind](host.localize(hindrance.item.name));
     default:
       return armorTexts(host.locale).reasons[hindrance.kind](host.localize(hindrance.armor.entry.name));
   }
@@ -88,11 +90,45 @@ function circumstanceOf(
   return { tone, ...mark, reason: withinLimit([...new Set(reasons)].join('; ')) };
 }
 
+const shortLimit = 10;
+
+// Why: the app rolls one kind of dice per button, so the mark at the button says which die to add.
+function withExtraDice(
+  circumstance: RollCircumstance | undefined,
+  { extraDice }: D20State,
+  host: HostApiV1,
+): RollCircumstance | undefined {
+  if (extraDice.length === 0) {
+    return circumstance;
+  }
+  const added = extraDice.map(({ dice }) => `+${diceText(dice, host.locale)}`);
+  const reasons = extraDice.map(({ source }, index) => `${added[index]} (${host.localize(source.name)})`);
+  const label = `${armorTexts(host.locale).extraDie}: ${added.join(' ')}`;
+  return {
+    tone: circumstance?.tone ?? 'favorable',
+    label: withinLimit(circumstance ? `${circumstance.label}, ${label}` : label, 100),
+    short: withinLimit([circumstance?.short, added.join('')].filter(Boolean).join(' '), shortLimit),
+    reason: withinLimit([circumstance?.reason, ...reasons].filter(Boolean).join('; ')),
+  };
+}
+
+function initiativeDieDescriptions(sheet: CharacterSheet, { host, texts }: Describer): RollDescription[] {
+  return initiativeDieRolls(sheet).map(({ id, dice, source }) => ({
+    id,
+    type: 'check',
+    entry: source.id,
+    label: `${texts.initiative} (${host.localize(source.name)})`,
+    dice,
+    text: dice,
+  }));
+}
+
 function d20Roll(describer: Describer, expression: D20Expression) {
   const state = d20State(expression, describer.context.sheet, describer.context.options);
   const dice = `${state.dice}${formatModifier(expression.modifier)}`;
-  const circumstance = circumstanceOf(describer.host, state);
-  return { dice, modifier: expression.modifier, text: dice, ...(circumstance ? { circumstance } : {}) };
+  const circumstance = withExtraDice(circumstanceOf(describer.host, state), state, describer.host);
+  const text = [state.dice, ...state.extraDice.map((extra) => extra.dice)].join('+') + formatModifier(expression.modifier);
+  return { dice, modifier: expression.modifier, text, ...(circumstance ? { circumstance } : {}) };
 }
 
 function describeDamage(roll: DamageRoll, describer: Describer, grip?: Grip): RollDescription {
@@ -308,6 +344,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
       modifier: values.initiative!,
       target: 'initiative',
     }),
+    ...initiativeDieDescriptions(sheet, describer),
   ];
   for (const ability of abilityKeys) {
     const label = texts.abilities[ability].name;
@@ -350,7 +387,8 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   }
   for (const { active, sheet: ownSheet, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;
-    const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };
+    const weapon = isWeapon(entry) ? { weapon: entry.id } : {};
+    const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet, ...weapon } };
     const notes = isWeapon(entry) ? attackNotes(sheet, active, host) : '';
     for (const { id, roll, namedBy } of own) {
       const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host, namedBy);
@@ -370,7 +408,8 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   for (const { roll, types, weapon, action, sheet: ownSheet, hasOwnDice } of [...weaponAttacks(sheet).values()].flat()) {
     const { active, rule } = action;
     const { entry } = active;
-    const weaponDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };
+    const context = { ...describer.context, sheet: ownSheet, weapon: weapon.entry.id };
+    const weaponDescriber = { ...describer, context };
     const plain = describeRoll(roll, weaponDescriber);
     const described = hasOwnDice ? withTwoHandedDamage(plain, roll, weapon, weaponDescriber) : plain;
     const first = described.damage?.[0]?.id;
@@ -387,7 +426,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     });
   }
   for (const { active, rolls: own, label, notes, modifierSource } of extraAttacks(sheet)) {
-    const context = { ...describer.context, isWithoutAbilityDamage: !modifierSource };
+    const context = { ...describer.context, isWithoutAbilityDamage: !modifierSource, weapon: active.entry.id };
     for (const { id, roll } of own) {
       rolls.push({
         ...describeRoll(roll, { ...describer, context }),

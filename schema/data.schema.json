@@ -580,7 +580,7 @@
     },
     "SpellSelection": {
       "type": "object",
-      "properties": { "by": { "enum": ["tags", "choice", "ids", "roll"] } },
+      "properties": { "by": { "enum": ["tags", "choice", "ids", "roll", "class"] } },
       "required": ["by"],
       "allOf": [
         {
@@ -625,6 +625,18 @@
           "then": {
             "properties": { "roll": { "description": "The spells with an attack roll.", "const": "attack" } },
             "required": ["roll"]
+          }
+        },
+        {
+          "if": { "required": ["by"], "properties": { "by": { "const": "class" } } },
+          "then": {
+            "properties": {
+              "class": {
+                "description": "The spells that the character has from this class or its subclass, not from a feat.",
+                "$ref": "#/$defs/EntryId"
+              }
+            },
+            "required": ["class"]
           }
         }
       ]
@@ -736,11 +748,17 @@
     "ValueRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "second-weapon", "unarmed", "unhindered"] },
+        "kind": { "enum": ["bonus", "spell-bonus", "proficiency", "language", "initiative-die", "other-weapons", "grants", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "second-weapon", "unarmed", "unhindered"] },
         "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
           "$ref": "#/$defs/ChosenOption"
+        },
+        "attunedWith": {
+          "description": "The rule holds only while the character is also attuned to each of these other magic items, or to a variant of it. The other items do not have to be equipped.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/EntryId" }
         }
       },
       "required": ["kind"],
@@ -763,6 +781,82 @@
               }
             },
             "required": ["targets", "amount"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "spell-bonus" } } },
+          "then": {
+            "properties": {
+              "targets": {
+                "description": "What gets the bonus, for each of the spells on its own. The values of the sheet stay.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "enum": ["spellAttack", "spellSaveDc"] }
+              },
+              "spells": { "$ref": "#/$defs/SpellSelection" },
+              "amount": {
+                "description": "A number, or an amount that depends on another value.",
+                "if": { "type": "object" },
+                "then": { "$ref": "#/$defs/DerivedAmount" },
+                "else": { "type": "integer" }
+              }
+            },
+            "required": ["targets", "spells", "amount"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "proficiency" } } },
+          "then": {
+            "properties": {
+              "entries": {
+                "description": "Tools, skills, weapons, or entries of the type proficiency that the character is proficient with while the rule holds.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/EntryId" }
+              }
+            },
+            "required": ["entries"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "language" } } },
+          "then": {
+            "properties": {
+              "entries": {
+                "description": "Languages that the character knows while the rule holds.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/EntryId" }
+              }
+            },
+            "required": ["entries"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "initiative-die" } } },
+          "then": {
+            "properties": {
+              "dice": {
+                "description": "Dice added to the initiative roll, such as 1d4.",
+                "type": "string",
+                "pattern": "^[1-9]\\d*d[1-9]\\d*$"
+              }
+            },
+            "required": ["dice"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "grants" } } },
+          "then": {
+            "properties": {
+              "targets": {
+                "description": "The grants of the entry to these values count only while the rule holds.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            },
+            "required": ["targets", "attunedWith"]
           }
         },
         {
