@@ -5,6 +5,7 @@ type TableFacts = { castingTime?: string; cr?: number; fly?: true; prerequisites
 const swappableFeatures = ['metamagic', 'eldritch-invocation'];
 
 const isCandidate: Record<string, (entry: Entry) => boolean> = {
+  class: () => true,
   feat: () => true,
   feature: ({ tags = [] }) => swappableFeatures.some((tag) => tags.includes(tag)),
   monster: ({ tags = [] }) => tags.includes('beast'),

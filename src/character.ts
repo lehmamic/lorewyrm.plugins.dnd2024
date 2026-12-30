@@ -1,6 +1,7 @@
 import {
   type CharacterDraft,
   type CharacterEntry,
+  type Choice,
   choiceKey,
   type ChoiceSelection,
   type Entry,
@@ -10,6 +11,7 @@ import {
   type HostApiV1,
   type OpenChoice,
   ownedSource,
+  type Prerequisite,
   type ValueGrant,
 } from '@lorewyrm/plugin-api';
 
@@ -18,8 +20,8 @@ import {
   characterLevelAt,
   type ClassTimeline,
   type Leveled,
-  runningClass,
   withoutLaterClasses,
+  withClassPicks,
   withoutRunningClass,
 } from './class-levels';
 import { type RepeatedPicks, traceCharacter } from './repeated-entries';
@@ -39,6 +41,7 @@ export type ClassData = {
   spellcastingAbility?: string;
   weaponProficiencies?: string[];
   primaryAbilities?: string[];
+  multiclass?: { prerequisites?: Prerequisite; grants?: Grant[]; choices?: Choice[] };
   standardArray?: Partial<Record<string, number>>;
 };
 
@@ -143,7 +146,7 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
     }
   }
   const unknownIds = traced
-    .filter(({ entry, sources }) => !entry && sources.some(({ from }) => from === ownedSource))
+    .filter((found) => !found.entry && found.sources.some(({ from }) => from === ownedSource))
     .map(({ id }) => id)
     .concat(unknownClasses);
   return {
@@ -172,7 +175,7 @@ export function activeCharacter(
 
 /** The character with the choices that it had before the open workflow. */
 export function withChoices({ character, find }: ActiveCharacter, choices: CharacterDraft['choices']): ActiveCharacter {
-  return calculate({ ...character, choices: { ...choices, ...runningClass(character.choices) } }, find);
+  return calculate({ ...character, choices: withClassPicks(choices, character) }, find);
 }
 
 export function atLevel({ character, find }: ActiveCharacter, level: number): ActiveCharacter {
@@ -236,12 +239,13 @@ const spellRoles: readonly string[] = ['cantrip', 'prepared', 'always-prepared',
 
 export function isSpellOfOtherClass(
   entries: readonly ActiveEntry[],
-  { from, role }: Pick<EntryOrigin, 'from' | 'role'>,
+  origin: Pick<EntryOrigin, 'from' | 'role'>,
   classId: string | undefined,
 ): boolean {
-  if (classId === undefined || role === undefined || !spellRoles.includes(role)) {
+  if (classId === undefined || origin.role === undefined || !spellRoles.includes(origin.role)) {
     return false;
   }
+  const { from } = origin;
   const end = from.indexOf('#');
   const owner = entriesById(entries).get(end < 0 ? from : from.slice(0, end));
   return owner?.classId !== undefined && owner.classId !== classId;

@@ -12,7 +12,7 @@ export const ofType = (entries: readonly Entry[], type: string) => entries.filte
 export const classOf = (subclass: Entry) => (subclass.data as { class: string }).class;
 
 /** Characters that together have levels in every class, each in three classes with a different share of the levels. */
-export function severalClasses(entries: readonly Entry[]): Pick<AutoPlay, 'classId' | 'subclassId' | 'classAt'>[] {
+export function severalClasses(entries: readonly Entry[]): Pick<AutoPlay, 'classId' | 'subclassId' | 'classAt' | 'everyScore'>[] {
   const subclasses = ofType(entries, 'subclass');
   const third = Math.floor(subclasses.length / 3);
   return subclasses.slice(0, third).map((subclass, index) => {
@@ -21,7 +21,7 @@ export function severalClasses(entries: readonly Entry[]): Pick<AutoPlay, 'class
     const later = levels.flatMap((level) =>
       level % 3 === 0 ? [[level, second]] : level % 4 === 1 ? [[level, last]] : [],
     );
-    return { classId: classOf(subclass), subclassId: subclass.id, classAt: Object.fromEntries(later) };
+    return { classId: classOf(subclass), subclassId: subclass.id, classAt: Object.fromEntries(later), everyScore: 13 };
   });
 }
 

@@ -10,15 +10,20 @@ import {
   meetsPrerequisite,
   type OptionLimit,
   type StepOptions,
+  type StepRequest,
 } from '@lorewyrm/plugin-api';
 
 import { createWorkflow } from '../ability-methods';
 import { activeCharacter } from '../character';
 import { choiceSteps, stepOfChoice } from '../choice-steps';
 import { offeredChoices, ownedOf } from '../choices';
+import { classKey } from '../class-choice';
 import { levelUpWorkflow } from '../class-levels';
 import { LevelUpStep } from '../level-up';
+import { abilityKeys } from '../tables';
 import { options, validateStep } from '../workflow';
+import { keptOfLevelUp } from './kept';
+import { randomOf } from './random';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 type ChoiceState = NonNullable<StepOptions['states']>[string];
@@ -32,6 +37,8 @@ export type AutoPlay = {
   startLevel?: number;
   /** The class of a level of the character that is not of the first class. */
   classAt?: Readonly<Record<number, string>>;
+  everyScore?: number;
+  classSeed?: number;
 };
 
 export type AutoPlayResult = { draft: CharacterDraft; issues: string[] };
@@ -40,6 +47,7 @@ export type PlayedLevel = { draft: CharacterDraft; finished: CharacterDraft };
 
 const creationSteps = ['class', 'background', 'species', 'abilities', 'equipment', 'spells', 'details'];
 const levelUpSteps = Object.values(LevelUpStep);
+const levelUpStepsAfterClass = levelUpSteps.filter((step) => step !== LevelUpStep.Class);
 const highestLevel = 20;
 const maxPicksPerStep = 60;
 
@@ -229,14 +237,40 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     return steps.reduce((draft, step) => playStep(draft, workflow, step, plan), early);
   }
 
+  function allowedClasses(character: CharacterDraft, kept: StepRequest['kept']): string[] {
+    const offered = entries.filter(({ type }) => type === 'class').map(({ id }) => id);
+    const { states } = options({ workflow: levelUpWorkflow, step: LevelUpStep.Class, character, kept }, host);
+    const limits = states?.[classKey]?.limits ?? [];
+    return offered.filter((id) => !limits.some((limit) => isLimitBroken(limit, [id])));
+  }
+
+  function scoresOf({ everyScore }: AutoPlay): CharacterDraft['choices'] {
+    return everyScore === undefined
+      ? {
+          [`${createWorkflow}#ability-method`]: { options: ['standard-array'] },
+          [`${createWorkflow}#standard-array`]: {
+            assign: { str: 13, dex: 14, con: 12, int: 10, wis: 15, cha: 8 },
+          },
+        }
+      : {
+          [`${createWorkflow}#ability-method`]: { options: ['roll'] },
+          [`${createWorkflow}#rolled-scores`]: {
+            rolls: abilityKeys.map(() => everyScore),
+            assign: Object.fromEntries(abilityKeys.map((ability) => [ability, everyScore])),
+          },
+        };
+  }
+
   function finishLevel(draft: CharacterDraft): CharacterDraft {
+    const taken = draft.choices[classKey]?.entries?.[0];
+    const isNew = taken !== undefined && !draft.entries.some(({ id }) => id === taken);
     const choices = Object.fromEntries(
       Object.entries(draft.choices).map(([key, selection]) => [
         key.replace(/^level-up#/, `${levelUpWorkflow}@${draft.level}#`),
         selection,
       ]),
     );
-    return { ...draft, choices };
+    return { ...draft, choices, entries: isNew ? [...draft.entries, { id: taken }] : draft.entries };
   }
 
   function* playLevels(plan: AutoPlay): Generator<PlayedLevel, void, undefined> {
@@ -245,27 +279,26 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
       level: 1,
       ...(plan.startLevel ? { startLevel: plan.startLevel } : {}),
       values: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
-      choices: {
-        [`${createWorkflow}#ability-method`]: { options: ['standard-array'] },
-        [`${createWorkflow}#standard-array`]: {
-          assign: { str: 13, dex: 14, con: 12, int: 10, wis: 15, cha: 8 },
-        },
-      },
+      choices: scoresOf(plan),
       entries: [{ id: plan.classId }, { id: plan.backgroundId }, { id: plan.speciesId }],
     };
     const turn = plan.turn ?? 0;
+    const random = plan.classSeed === undefined ? undefined : randomOf(plan.classSeed);
     draft = playSteps(draft, createWorkflow, creationSteps, plan);
     draft = replaceRefused(draft, createWorkflow, creationSteps, plan);
     yield { draft, finished: draft };
 
     for (let level = 2; level <= highestLevel; level++) {
+      const kept = keptOfLevelUp(draft);
       draft = { ...draft, level };
-      const classId = plan.classAt?.[level];
+      const isLater = draft.entries.filter(({ id }) => host.entries.get<Entry>(id)?.type === 'class').length > 1;
+      const classId =
+        random?.one(allowedClasses(draft, kept)) ?? plan.classAt?.[level] ?? (isLater ? plan.classId : undefined);
       if (classId) {
-        draft = select(draft, `${levelUpWorkflow}#class`, { entries: [classId] });
+        draft = select(draft, classKey, { entries: [classId] });
       }
-      draft = playSteps(draft, levelUpWorkflow, levelUpSteps, { ...plan, turn: turn + level });
-      draft = replaceRefused(draft, levelUpWorkflow, levelUpSteps, plan);
+      draft = playSteps(draft, levelUpWorkflow, levelUpStepsAfterClass, { ...plan, turn: turn + level });
+      draft = replaceRefused(draft, levelUpWorkflow, levelUpStepsAfterClass, plan);
       const finished = finishLevel(draft);
       yield { draft, finished };
       draft = finished;

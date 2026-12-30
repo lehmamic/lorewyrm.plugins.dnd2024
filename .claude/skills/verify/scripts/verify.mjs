@@ -42,6 +42,7 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   fill "<field>" "<text>"               Writes a text field of the open step, or picks its option by name, "" empties it
   hidden <step>                         The workflow has this step but does not show it
   select "<entry>"                      Takes a card of the step (class, background, species), replaces the one before
+  only-card "<entry>" "<why>"           The step has no other card, for this reason. Opens the list of cards on the surface
   choose "<choice>" "<option>"…         Picks options or entries, refuses what the app locks or has not asked about
   confirm "<choice>" "<option>"         Answers yes to the question of an option, for the choose that follows
   send "<choice>" "<option>"…           Stores picks past the locks of the app, to show the check of the server
@@ -62,8 +63,7 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   refuses-buy "<item>"                  Fails unless the money does not suffice or the shop does not sell it
   give-back "<item>"                    Takes back what was bought of it
   finish                                Ends the workflow, fails when a step has a problem
-  level-up ["<class>"]                  Next level, workflow level-up. With a class, the level is of that class. No step offers
-                                        this pick yet, so it is test data, and surface cannot play it
+  level-up                              Next level, workflow level-up. Its first step class asks which class gains the level
   change-choices                        Opens the steps of create again on a finished character
   rule <id> on|off                      The game master switches a rule option of the campaign
   give "<entry>" | take "<entry>"       The game master gives a finished character an entry, or takes it away
@@ -355,7 +355,10 @@ function createDriver(plugin, folder, state, unpictured) {
     const found = typed.filter((entry) => isName(text(entry.name), name) || entry.id.endsWith(`:${name}`));
     return only(found, `entries are called ${name}`, found.map(({ id }) => id));
   };
-  const cardsOf = (step) => known().filter((entry) => step.entries && api.matchesFilter(entry, step.entries));
+  const cardsOf = (step) => {
+    const { entries } = optionsOf(step.id);
+    return known().filter((entry) => step.entries && api.matchesFilter(entry, step.entries) && (entries?.includes(entry.id) ?? true));
+  };
   const choiceNamed = (name) => {
     const choices = optionsOf(openStep().id).choices ?? [];
     const found = choices.filter(({ key, choice }) => isName(text(choice.label), name) || key.endsWith(`:${name}`));
@@ -450,8 +453,10 @@ function createDriver(plugin, folder, state, unpictured) {
     for (const { choice } of options.flatMap((option) => option.grants ?? []).filter((grant) => grant.type === 'choice')) {
       const key = `${owner}#${choice.id}`;
       dropGranted(owner, (choice.options ?? []).filter(({ id }) => picksOf(key).includes(id)));
+      if (state.character.choices[key]) {
+        resetValues(choice.targets ?? choice.items?.map(({ target }) => target) ?? []);
+      }
       dropChoice(key);
-      resetValues(choice.targets ?? choice.items?.map(({ target }) => target) ?? []);
     }
   }
 
@@ -571,12 +576,20 @@ function createDriver(plugin, folder, state, unpictured) {
 
   const isAllowedAddition = (entry) => (pack.additionKinds ?? []).find(({ from }) => api.matchesFilter(entry, from));
 
-  function dropOrphans() {
-    const ids = new Set(api.traceEntries(state.character, find).map(({ id }) => id));
-    const orphans = Object.keys(state.character.choices).filter((key) => ownerOf(key).includes(':') && !ids.has(ownerOf(key)));
+  const traced = () => api.traceEntries(state.character, find, api.entryLevelsOf(pack));
+  const openKeys = () => traced().flatMap(({ choices }) => choices.map(({ key }) => key));
+
+  // Why: a level that goes to another class closes choices of the class before, which stays with the character.
+  function dropOrphans(openBefore = []) {
+    const ids = new Set(traced().map(({ id }) => id));
+    const open = new Set(openKeys());
+    const closed = new Set(openBefore.filter((key) => !open.has(key)));
+    const orphans = Object.keys(state.character.choices).filter(
+      (key) => closed.has(key) || (ownerOf(key).includes(':') && !ids.has(ownerOf(key))),
+    );
     orphans.forEach((key) => dropChoice(key));
     if (orphans.length > 0) {
-      dropOrphans();
+      dropOrphans(openBefore);
     }
   }
 
@@ -1312,11 +1325,12 @@ function createDriver(plugin, folder, state, unpictured) {
         ? id
         : fail(`The step ${id} is not shown. Shown: ${visibleSteps().map((step) => step.id).join(', ')}`);
       visit(id, `goto ${id}`);
-      const { choices = [], gains = [] } = optionsOf(id);
+      const { choices = [], gains = [], offer } = optionsOf(id);
       const cards = openStep().kind === 'select-entry' ? cardsOf(openStep()).map(({ name }) => text(name)) : [];
       return [
         text(openStep().label),
         ...(cards.length > 0 ? [`cards: ${cards.join(', ')}`] : []),
+        ...(offer?.description ? [offer.description] : []),
         ...(gains.length > 0 ? [`gains: ${gains.map((gain) => nameOf(gain)).join(', ')}`] : []),
         ...(openStep().fields ?? []).map(({ label, section }) => `field: ${text(label)}${section ? ` (${section})` : ''}`),
         ...choices.map(describeChoice),
@@ -1368,14 +1382,24 @@ function createDriver(plugin, folder, state, unpictured) {
       english(() => record(`select ${flowText(text(card.name))}`));
       return card.id;
     },
+    'only-card': ([name, reason]) => {
+      const cards = cardsOf(openStep()).map((entry) => text(entry.name));
+      const { offer } = optionsOf(openStep().id);
+      if (cards.join() !== name || offer?.description !== reason) {
+        fail(`The step offers ${cards.join(', ')}, and says: ${offer?.description ?? 'nothing'}`);
+      }
+      english(() => record(`click ${flowText(`Change ${cardsOf(openStep()).map((entry) => text(entry.name))[0]}`)}`));
+      return `${name}: ${reason}`;
+    },
     choose: ([name, ...picks]) => {
       const open = choiceNamed(name);
       const wanted = picks.map((pickName) => offered(open, pickName));
       const field = english(() => lineNameOf(open));
       const removed = (open.choice.options ?? []).filter(({ id }) => picksOf(open.key).includes(id) && !wanted.some((other) => other.id === id));
+      const openBefore = openKeys();
       const stored = pick(open, wanted);
       dropGranted(ownerOf(open.key), removed);
-      dropOrphans();
+      dropOrphans(openBefore);
       // Why: a line of the flow sets the whole field, so it names the picks of the other choices of the field too.
       english(() => record(['choose', field, ...pickNamesOf(fieldOf(open), open, wanted)].join(' ')));
       return stored;
@@ -1542,20 +1566,20 @@ function createDriver(plugin, folder, state, unpictured) {
       delete state.kept;
       return `Level ${level} is finished`;
     },
-    'level-up': ([className]) => {
+    'level-up': () => {
       finished();
-      const ofClass = className && entryNamed(className, 'class');
       const { choices, level } = state.character;
+      // Why: the app keeps the class of a level with the entries of the character once the next level-up starts.
+      const added = (choices['level-up#class']?.entries ?? []).filter((id) => !topEntries().includes(id));
+      state.character.entries.push(...added.map((id) => ({ id })));
       const keep = (key) => key.replace(/^level-up#/, `level-up@${level}#`);
-      state.character.choices = Object.fromEntries(Object.entries(choices).map(([key, value]) => [keep(key), value]));
+      state.character.choices = Object.fromEntries(Object.entries(choices).filter(([key]) => !key.startsWith('level-up#')));
       rememberKept();
+      state.character.choices = Object.fromEntries(Object.entries(choices).map(([key, value]) => [keep(key), value]));
       state.character.level += 1;
-      if (ofClass) {
-        state.character.choices['level-up#class'] = { entries: [ofClass.id] };
-      }
       state.workflow = 'level-up';
       addRun(`level-${state.character.level}`, ['level-up']);
-      return `Level ${state.character.level}${ofClass ? ` as ${text(ofClass.name)}` : ''}`;
+      return `Level ${state.character.level}`;
     },
     changeable: () =>
       changeableChoices()

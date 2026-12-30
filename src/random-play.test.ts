@@ -12,11 +12,14 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { createWorkflow } from './ability-methods';
-import { levelUpWorkflow } from './class-levels';
+import { activeCharacter } from './character';
+import { classLevel, levelsFor, levelUpWorkflow } from './class-levels';
 import { LevelUpStep } from './level-up';
 import { deriveStats } from './stats';
 import { testHost } from './test/characters';
+import { keptOf, keptOfLevelUp } from './test/kept';
 import { packEntries } from './test/pack';
+import { randomOf } from './test/random';
 import { options, validateStep } from './workflow';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
@@ -30,36 +33,28 @@ const plays = Number(process.env.RANDOM_PLAYS ?? 2);
 const firstSeed = Number(process.env.RANDOM_SEED ?? 1);
 const maxRounds = 80;
 
-function randomOf(seed: number) {
-  let state = seed;
-  const next = () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-  };
-  const one = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)]!;
-  const shuffled = <T>(items: readonly T[]): T[] =>
-    items
-      .map((item) => ({ item, at: next() }))
-      .sort((left, right) => left.at - right.at)
-      .map(({ item }) => item);
-  return { next, one, shuffled };
-}
-
 const isRepeatable = (entry: Entry | null) => (entry?.data as { repeatable?: boolean } | undefined)?.repeatable === true;
+const trace = (draft: CharacterDraft) => traceEntries(draft, find, levelsFor(draft, find));
 const idsIn = (selection: ChoiceSelection | undefined) => [...(selection?.entries ?? []), ...(selection?.options ?? [])];
 
-function play(classSlug: string, speciesSlug: string, backgroundSlug: string, seed: number) {
+type Plan = {
+  classSlug: string;
+  speciesSlug: string;
+  backgroundSlug: string;
+  seed: number;
+  takesClasses?: boolean;
+};
+
+function play({ classSlug, speciesSlug, backgroundSlug, seed, takesClasses }: Plan) {
   const random = randomOf(seed);
   const problems: string[] = [];
-  const counts = { repeats: 0, swaps: 0, changes: 0, dropped: 0, undone: 0, back: 0 };
+  const counts = { repeats: 0, swaps: 0, changes: 0, dropped: 0, undone: 0, back: 0, classes: 0 };
   let kept: { choices: CharacterDraft['choices']; entries: string[] } | undefined;
   let workflow = createWorkflow;
 
   // The app drops every selection whose entry the character no longer has.
   function withoutOrphans(draft: CharacterDraft): CharacterDraft {
-    const traced = new Set<string>(traceEntries(draft, find).map((entry) => entry.id));
+    const traced = new Set<string>(trace(draft).map((entry) => entry.id));
     const choices = Object.fromEntries(
       Object.entries(draft.choices).filter(([key]) => {
         const owner = key.slice(0, key.lastIndexOf('#'));
@@ -72,7 +67,8 @@ function play(classSlug: string, speciesSlug: string, backgroundSlug: string, se
   function select(draft: CharacterDraft, key: string, selection: ChoiceSelection): CharacterDraft {
     const next = withoutOrphans({ ...draft, choices: { ...draft.choices, [key]: selection } });
     const lost = Object.keys(draft.choices).filter((other) => !next.choices[other]);
-    const isReplaced = idsIn(draft.choices[key]).some((pick) => !idsIn(selection).includes(pick));
+    const isFirstAnswer = key === `${levelUpWorkflow}#class` && !draft.choices[key];
+    const isReplaced = isFirstAnswer || idsIn(draft.choices[key]).some((pick) => !idsIn(selection).includes(pick));
     counts.dropped += lost.length;
     if (!next.choices[key]) {
       problems.push(`${workflow} ${draft.level}: the app drops the pick of ${key}`);
@@ -156,10 +152,25 @@ function play(classSlug: string, speciesSlug: string, backgroundSlug: string, se
     }
   }
 
+  // The app drops what was chosen for the class before when the level goes to another one.
+  function pickClass(draft: CharacterDraft): CharacterDraft {
+    const shown = optionsOf(draft, LevelUpStep.Class);
+    const openKeys = (character: CharacterDraft) =>
+      new Set<string>(trace(character).flatMap((entry) => entry.choices.map(({ key }) => key)));
+    const before = openKeys(draft);
+    const next = answer(draft, LevelUpStep.Class, shown.choices![0]!, shown, true);
+    const after = openKeys(next);
+    const choices = Object.fromEntries(
+      Object.entries(next.choices).filter(([key]) => !before.has(key) || after.has(key)),
+    );
+    counts.classes++;
+    return { ...next, choices };
+  }
+
   // A player who cannot go on takes another entry where the open choice comes from.
   function goBack(draft: CharacterDraft, key: string): CharacterDraft {
     const owner = key.slice(0, key.lastIndexOf('#'));
-    const from = traceEntries(draft, find)
+    const from = trace(draft)
       .find((entry) => entry.id === owner)
       ?.sources.map((source) => source.from)
       .filter((source) => source.includes('#') && draft.choices[source]);
@@ -247,7 +258,7 @@ function play(classSlug: string, speciesSlug: string, backgroundSlug: string, se
   }
 
   function check(draft: CharacterDraft) {
-    const traced = traceEntries(draft, find);
+    const traced = trace(draft);
     const known = new Set<string>(traced.map((entry) => entry.id));
     // Why: the pick of a choice that a replaced option brought stays stored, but counts for nothing.
     const isOfReplacedOption = (key: string) => {
@@ -287,11 +298,6 @@ function play(classSlug: string, speciesSlug: string, backgroundSlug: string, se
     }
   }
 
-  const keptOf = (draft: CharacterDraft) => ({
-    choices: draft.choices,
-    entries: draft.entries.map((entry) => entry.id),
-  });
-
   let draft: CharacterDraft = {
     systemId: 'dnd-2024',
     level: 1,
@@ -305,11 +311,17 @@ function play(classSlug: string, speciesSlug: string, backgroundSlug: string, se
   draft = finish(draft, creationSteps);
   check(draft);
   for (let level = 2; level <= 20 && problems.length === 0; level++) {
-    kept = keptOf(draft);
+    kept = keptOfLevelUp(draft);
     workflow = levelUpWorkflow;
     draft = { ...draft, level };
+    if (takesClasses && random.next() < 0.8) {
+      draft = pickClass(draft);
+    }
     if (random.next() < 0.6) {
       draft = finish(draft, Object.values(LevelUpStep));
+      if (takesClasses && random.next() < 0.4) {
+        draft = finish(pickClass(draft), Object.values(LevelUpStep));
+      }
       const swapped = replaceOne(draft, [LevelUpStep.Features, LevelUpStep.Spells]);
       const isRefused = Object.values(LevelUpStep).some((step) =>
         issuesOf(swapped, step).some(({ code }) => code === 'too-many-changes'),
@@ -317,6 +329,10 @@ function play(classSlug: string, speciesSlug: string, backgroundSlug: string, se
       draft = isRefused ? draft : swapped;
     }
     draft = finish(draft, Object.values(LevelUpStep));
+    const ofLevel = activeCharacter(draft, host).classByLevel.at(-1)!.id;
+    if (!draft.entries.some((entry) => entry.id === ofLevel)) {
+      draft = { ...draft, entries: [...draft.entries, { id: ofLevel }] };
+    }
     const choices = Object.fromEntries(
       Object.entries(draft.choices).map(([key, selection]) => [
         key.replace(/^level-up#/, `${levelUpWorkflow}@${level}#`),
@@ -357,8 +373,8 @@ describe('random characters with repeated picks', () => {
 
   it.each(plans)(
     'a $speciesSlug $classSlug of $backgroundSlug with seed $seed can be finished on every level',
-    ({ classSlug, speciesSlug, backgroundSlug, seed }) => {
-      const { problems, counts } = play(classSlug, speciesSlug, backgroundSlug, seed);
+    (plan) => {
+      const { problems, counts } = play(plan);
       for (const [name, count] of Object.entries(counts)) {
         totals[name] = (totals[name] ?? 0) + count;
       }
@@ -371,4 +387,31 @@ describe('random characters with repeated picks', () => {
   it('repeats, swaps and changes picks', () => {
     expect(Math.min(totals.repeats!, totals.swaps!, totals.changes!)).toBeGreaterThan(0);
   });
+});
+
+describe('random characters with random classes', () => {
+  const plans = ['class:fighter', 'class:warlock', 'class:rogue', 'class:sorcerer'].flatMap((classSlug, index) =>
+    Array.from({ length: plays }, (_, turn) => ({
+      classSlug,
+      speciesSlug: species[(turn + index) % species.length]!,
+      backgroundSlug: backgrounds[(turn + index) % backgrounds.length]!,
+      seed: firstSeed + (index + 10) * 100_000 + turn,
+      takesClasses: true,
+    })),
+  );
+
+  it.each(plans)(
+    'a $classSlug of $backgroundSlug with seed $seed takes levels in allowed classes up to level 20',
+    (plan) => {
+      const { draft, problems, counts } = play(plan);
+      const { classByLevel } = activeCharacter(draft, host);
+      const levels = [...new Set(classByLevel.map((entry) => entry.id))].map((of) => classLevel(classByLevel, of));
+
+      expect(problems).toEqual([]);
+      expect(counts.classes).toBeGreaterThan(0);
+      expect(levels.length).toBeGreaterThan(1);
+      expect(levels.reduce((total, level) => total + level, 0)).toBe(20);
+    },
+    120_000,
+  );
 });

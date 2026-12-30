@@ -166,7 +166,9 @@ function againOf(active: ActiveCharacter, { found, key, choice }: Applicable, ke
   const { min, max } = countRange(choice.count);
   const before = selectedIds(kept[key]).length;
   const count = Math.max((added * max) / timesOf(found), min - before);
-  return count > 0 || isGivenUp ? { count, drops: Math.max(0, before + count - max) } : undefined;
+  // Why: the picks of a time that the open level-up took and gave up again stay stored.
+  const hasTooMany = selectedIds(active.character.choices[key]).length > max;
+  return count > 0 || isGivenUp || hasTooMany ? { count, drops: Math.max(0, before + count - max) } : undefined;
 }
 
 const listOf = (choice: Choice) => (choice.type === 'pick' ? choice.list : undefined);

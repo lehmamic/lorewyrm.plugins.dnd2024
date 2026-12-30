@@ -12,7 +12,7 @@ A character with several classes that cast spells has the slots of the table for
 
 ## How to get to it (user POV)
 
-- No step offers the class of a level yet. The driver sets it as test data, with `level-up "<class>"`.
+- The step `Class` of a level-up gives a level to a second class, see [Levels in several classes](class-levels.md).
 - The steps `Spells` of a level-up, and the tabs `Spells` and `Actions` of the finished character.
 
 ## Driving it with verify.mjs
@@ -58,7 +58,9 @@ lacks "Spellcasting: Charisma" "Several Classes"
   Sorcerer 3 it is 4: slots 4 and 3. The sorcerer picks spells of level 2.
 
 ```steps
-level-up "Sorcerer"
+level-up
+goto class
+choose "Class" "Sorcerer"
 goto hit-points
 choose "Hit Points" "Average (4)"
 goto spells
@@ -67,18 +69,22 @@ choose "Cantrips (Sorcerer)" "Fire Bolt" "Mending" "Message" "Prestidigitation"
 choose "Prepared Spells (Sorcerer)" "Fog Cloud" "Burning Hands"
 finish
 value resources.spellSlots.level1.max 3
-level-up "Sorcerer"
+level-up
+goto class
+choose "Class" "Sorcerer"
 goto hit-points
 choose "Hit Points" "Average (4)"
 goto features
-choose "Metamagic" "Distant Spell" "Subtle Spell"
+choose "Metamagic (Sorcerer)" "Distant Spell" "Subtle Spell"
 goto spells
 withholds "class:sorcerer#prepared-spells-2" "Misty Step"
 choose "class:sorcerer#prepared-spells-2" "Shield" "Magic Missile"
 finish
 value resources.spellSlots.level1.max 4
 value resources.spellSlots.level2.max 2
-level-up "Sorcerer"
+level-up
+goto class
+choose "Class" "Sorcerer"
 goto hit-points
 choose "Hit Points" "Average (4)"
 goto features
@@ -94,33 +100,39 @@ value resources.spellSlots.level2.max 3
   character has slots of level 3. Wisdom 18 gives +4: attack 4 + 3 = 7, DC 15. Charisma 15 gives +2: attack 5, DC 13. The feat keeps Intelligence 10: DC 11.
 
 ```steps
-level-up "Ranger"
+level-up
+goto class
+choose "Class" "Ranger"
 goto hit-points
 choose "Hit Points" "Average (6)"
 goto features
-choose "Expertise" "Stealth"
-choose "Fighting Style" "Fighting Style Feat"
+choose "Expertise (Ranger)" "Stealth"
+choose "Fighting Style (Ranger)" "Fighting Style Feat"
 choose "feature:ranger-fighting-style#fighting-style-feat" "Archery"
 choose "feature:ranger-deft-explorer#languages" "Dwarvish" "Orc"
 goto spells
 withholds "class:ranger#prepared-spells-2" "Aid" "Shield"
 choose "class:ranger#prepared-spells-2" "Goodberry"
 finish
-level-up "Ranger"
+level-up
+goto class
+choose "Class" "Ranger"
 goto hit-points
 choose "Hit Points" "Average (6)"
 goto features
 choose "Ranger Subclass" "Hunter"
-choose "Hunter’s Prey" "Colossus Slayer"
+choose "Hunter’s Prey (Ranger)" "Colossus Slayer"
 goto spells
 withholds "class:ranger#prepared-spells-3" "Aid" "Pass without Trace"
 choose "class:ranger#prepared-spells-3" "Longstrider"
 finish
-level-up "Ranger"
+level-up
+goto class
+choose "Class" "Ranger"
 goto hit-points
 choose "Hit Points" "Average (6)"
 goto features
-choose "Feat" "Ability Score Improvement"
+choose "Feat (Ranger)" "Ability Score Improvement"
 assign "Ability Scores" wis=1 cha=1
 goto spells
 withholds "class:ranger#prepared-spells-4" "Aid" "Pass without Trace"
@@ -144,11 +156,13 @@ shot ranger-sorcerer spells actions
 - **A Warlock joins.** One pact slot of level 1 that comes back after a Short Rest. The other slots do not change. Poison Spray is new for the warlock.
 
 ```steps
-level-up "Warlock"
+level-up
+goto class
+choose "Class" "Warlock"
 goto hit-points
 choose "Hit Points" "Average (5)"
 goto features
-choose "Eldritch Invocations" "Armor of Shadows"
+choose "Eldritch Invocations (Warlock)" "Armor of Shadows"
 goto spells
 offers "Cantrips (Warlock)" "Prestidigitation"
 choose "Cantrips (Warlock)" "Eldritch Blast" "Poison Spray"
@@ -165,6 +179,5 @@ shot with-warlock spells
 ## Gotchas
 
 - The app has one row for each entry, so a spell of two classes is one row with a line for each class, not two rows.
-- `level-up "<class>"` writes a pick that no step offers, so `surface` cannot play it.
 - A class of a content pack without `data.casterLevels` gives no slots beside another one, and the tab names it. `src/several-casters.test.ts` proves it, together with
   the subclasses that count for a third.

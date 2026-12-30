@@ -54,9 +54,15 @@ function pickKey(level: number): string {
   return choiceKey(`${levelUpWorkflow}@${level}`, classLevels.choice);
 }
 
-export function runningClass(choices: Choices): Choices {
-  const selection = choices[runningKey];
-  return selection ? { [runningKey]: selection } : {};
+const pickOfClass = new RegExp(`^${levelUpWorkflow}(@\\d+)?#${classLevels.choice}$`);
+
+export function isClassPick(key: string): boolean {
+  return pickOfClass.test(key);
+}
+
+// Why: a level-up gets the choices from before without those of the last level-up, so the class of that level is missing.
+export function withClassPicks(choices: Choices, { choices: current }: CharacterDraft): Choices {
+  return { ...choices, ...Object.fromEntries(Object.entries(current).filter(([key]) => isClassPick(key))) };
 }
 
 export function withoutRunningClass(character: CharacterDraft): CharacterDraft {

@@ -31,7 +31,7 @@ import {
   progressionValue,
   rootEntry,
 } from './character';
-import type { Leveled } from './class-levels';
+import { distinctClasses, type Leveled } from './class-levels';
 import { factsOfEntry } from './candidates';
 import { changesFor, isChangedAtRest, levelChangesFor, levelRuleOf, type ListChange } from './choice-changes';
 import { choiceLabel } from './choice-labels';
@@ -464,8 +464,8 @@ function takenElsewhere(
     // Why: a class and a feat may teach the same cantrip. The SRD has too few cleric cantrips to forbid it.
     const counts = (from: string) => isElsewhereInList(from) && isFromFeat(from, active) === isFromFeat(key, active);
     return holdersOf(active.entries, ['cantrip'], classId)
-      .filter(({ froms }) => froms.some(counts))
-      .filter(({ entry, froms }) => !picked.includes(entry.id) || !staysValid(entry.id, froms, counts))
+      .filter((holder) => holder.froms.some(counts))
+      .filter((holder) => !picked.includes(holder.entry.id) || !staysValid(holder.entry.id, holder.froms, counts))
       .map(({ entry }) => entry.id);
   }
   if (choice.grantAs === 'proficiency') {
@@ -810,8 +810,11 @@ function isMasteryPick(choice: Choice): choice is PickChoice {
 
 export function labelWithClass(active: ActiveCharacter, choice: Choice, { classId }: Leveled): LocalizedText {
   const label = choiceLabel(choice);
-  const className = classId !== undefined && isOfSpells(choice) ? active.find(classId)?.name : undefined;
-  return className
+  const className = classId !== undefined ? active.find(classId)?.name : undefined;
+  const names = className ? [className.en, className.de] : [];
+  // Why: the label of an app that already translated it can be in another language than the first name.
+  const isNamed = names.some((name) => name && (label.en.includes(name) || label.de?.includes(name)));
+  return className && !isNamed
     ? { en: `${label.en} (${className.en})`, de: `${label.de ?? label.en} (${className.de ?? className.en})` }
     : label;
 }
@@ -912,6 +915,10 @@ export function offerOf(
   const { from, wholeFilter, fromRoles, isBlocked, isBlockedOnlyInStep, isTaken, locks } = narrowed;
   // Why: changed in place, because the engine pays for a second copy of every choice.
   labelled.from = from;
+  // Why: a further class can come without the proficiencies that its features build on. They then give nothing.
+  if (isBlocked && distinctClasses(active.classByLevel).length > 1) {
+    labelled.optional = true;
+  }
   return { ...place, choice: labelled, wholeFilter, fromRoles, isBlocked, isBlockedOnlyInStep, isTaken, locks };
 }
 
@@ -931,9 +938,9 @@ function withMetRules(active: ActiveCharacter): (OpenChoice & { found: ActiveEnt
     .filter((found) => found.choices.length > 0)
     .flatMap((found) =>
       found.choices
-        .filter(({ key }) => !active.linkedKeys.has(key))
-        .filter(({ choice }) =>
-          rulesOf(found.entry, choice.id).every(
+        .filter((open) => !active.linkedKeys.has(open.key))
+        .filter((open) =>
+          rulesOf(found.entry, open.choice.id).every(
             ({ onlyIf }) => !onlyIf || meetsPrerequisite(onlyIf, ownedOf(active, found.level)),
           ),
         )
@@ -1171,7 +1178,7 @@ export function choiceIssues(
       return [];
     }
     if (isStuck(offer, active, context)) {
-      return [{ choice: key, code: 'blocked' }];
+      return isOptional && selectedIds(selection).length === 0 ? [] : [{ choice: key, code: 'blocked' }];
     }
     if (!selection) {
       return [{ choice: key, code: 'missing' }];

@@ -1,10 +1,10 @@
-import { type CharacterDraft, countRange, type HostApiV1 } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, countRange, type HostApiV1, type StepRequest } from '@lorewyrm/plugin-api';
 
 import { createWorkflow } from './ability-methods';
-import { type ActiveCharacter, activeCharacter, atLevel } from './character';
+import { type ActiveCharacter, activeCharacter, atLevel, characterLevel } from './character';
 import type { ChoiceStep } from './choice-steps';
 import { type Kept, type LocatedChoice, type OfferedChoice, offeredChoices, selectedIds } from './choices';
-import { levelUpWorkflow } from './class-levels';
+import { levelUpWorkflow, withClassPicks, withoutRunningClass } from './class-levels';
 import type { LevelUpStep } from './level-up';
 import { isRepeatable } from './repeated-entries';
 import { earlierOffers } from './swaps';
@@ -16,6 +16,7 @@ export type OfferScope =
   | { workflow: typeof levelUpWorkflow; step: LevelUpStep };
 
 const characters = new WeakMap<HostApiV1, WeakMap<CharacterDraft, ActiveCharacter>>();
+const formerCharacters: typeof characters = new WeakMap();
 const charactersBefore = new WeakMap<ActiveCharacter, ActiveCharacter>();
 const offers = new WeakMap<ActiveCharacter, Map<string, OfferedChoice[]>>();
 const levelUpOffersOf = new WeakMap<Kept, WeakMap<ActiveCharacter, Map<LevelUpStep, OfferedChoice[]>>>();
@@ -39,6 +40,16 @@ function remembered<K, V>(
 export function stepCharacter(draft: CharacterDraft, host: HostApiV1): ActiveCharacter {
   const ofHost = remembered(characters, host, () => new WeakMap<CharacterDraft, ActiveCharacter>());
   return remembered(ofHost, draft, () => activeCharacter(draft, host, { isTolerant: true }));
+}
+
+/** The character before the open level-up. */
+export function characterBefore({ character, kept }: StepRequest, host: HostApiV1): ActiveCharacter {
+  const ofHost = remembered(formerCharacters, host, () => new WeakMap<CharacterDraft, ActiveCharacter>());
+  return remembered(ofHost, character, () => {
+    const choices = kept ? withClassPicks(kept.choices, character) : character.choices;
+    const former = withoutRunningClass({ ...character, choices });
+    return activeCharacter({ ...former, level: characterLevel(character) - 1 }, host, { isTolerant: true });
+  });
 }
 
 export function levelBefore(active: ActiveCharacter): ActiveCharacter {
