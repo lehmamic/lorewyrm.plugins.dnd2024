@@ -590,6 +590,35 @@
       }
     ]
   },
+  "dnd-2024:feature:cleric-sear-undead": {
+    "actions": [
+      {
+        "id": "sear-undead",
+        "text": {
+          "en": "When you use Turn Undead, each Undead that fails its saving throw also takes this Radiant damage. It doesn’t end the turn effect.",
+          "de": "Wenn du Untote vertreiben einsetzt, erleidet jeder Untote, dessen Rettungswurf misslingt, zudem diesen gleißenden Schaden. Er beendet den Effekt von Untote vertreiben nicht."
+        },
+        "condition": {
+          "en": "With Turn Undead, on a failed save",
+          "de": "Mit Untote vertreiben, bei misslungenem Rettungswurf"
+        },
+        "damage": {
+          "count": {
+            "kind": "value",
+            "value": "wisModifier",
+            "min": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 8
+          },
+          "types": [
+            "radiant"
+          ]
+        }
+      }
+    ]
+  },
   "dnd-2024:feature:college-of-lore-cutting-words": {
     "actions": [
       {
@@ -1128,7 +1157,21 @@
           "en": "If Deflect Attacks reduces the damage to 0, expend 1 Focus Point: a creature you can see within 5 ft. (melee attack) or within 60 ft. and not behind Total Cover (ranged attack) makes a Dexterity saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus) or takes two rolls of your Martial Arts die plus your Dexterity modifier.",
           "de": "Verringert Angriffe umleiten den Schaden auf 0, kannst du 1 Fokuspunkt verbrauchen: Eine Kreatur, die du sehen kannst, im Abstand von bis zu 5 Fuß (Nahkampfangriff) oder bis zu 60 Fuß und ohne vollständige Deckung (Fernkampfangriff) muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Weisheitsmodifikator plus dein Übungsbonus) bestehen, oder sie erleidet Schaden in Höhe von zwei Würfen mit deinem Kampfkünste-Würfel plus deinem Geschicklichkeitsmodifikator."
         },
-        "resource": "focusPoints"
+        "resource": "focusPoints",
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 2
+          },
+          "die": {
+            "kind": "value",
+            "value": "martialArtsDie"
+          },
+          "bonus": {
+            "kind": "value",
+            "value": "dexModifier"
+          }
+        }
       }
     ]
   },

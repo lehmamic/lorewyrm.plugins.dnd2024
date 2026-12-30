@@ -59,6 +59,7 @@ const wording = new RegExp(
     /\b(expend|regain|restore|spend)/,
     /each of your turns|without (expending )?a spell slot|roll initiative/,
     /\bextra\b[^.]{0,60}\bdamage/,
+    /\broll a number of d\d+s\b/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),

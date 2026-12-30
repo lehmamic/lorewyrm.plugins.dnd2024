@@ -355,7 +355,7 @@ select "Fighter"
 see /- Second Wind: 1d10\+7 healing \|/
 ```
 
-- **Dice of a saving throw.** The Breath Weapon of a dragonborn of level 5 is 2d10, without a type because the ancestry decides it. Storm's Thunder of a goliath is 1d8.
+- **Dice of a saving throw.** The Breath Weapon of a dragonborn of level 5 is 2d10, without a type because the ancestry decides it. Storm's Thunder of a goliath is 1d8. A monk of level 5 with Dexterity 15 redirects 2d8 + 2, and a cleric with Wisdom 15 sears Undead with 2d8.
 
 ```steps
 create 5
@@ -368,6 +368,20 @@ goto species
 select "Goliath"
 choose "species:goliath#giant-ancestry" "Storm’s Thunder"
 see /- Storm’s Thunder: 1d8 thunder \|/
+create 5
+goto class
+select "Monk"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=12 dex=15 con=13 int=10 wis=14 cha=8
+see /- Deflect Attacks \(1 Focus Point\): 2d8\+2 \|/
+create 5
+goto class
+select "Cleric"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=12 dex=10 con=13 int=8 wis=15 cha=14
+see "- Sear Undead: 2d8 radiant | With Turn Undead, on a failed save"
 ```
 
 ## Gotchas

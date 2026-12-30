@@ -93,6 +93,24 @@ describe('dice with a bonus', () => {
       'oath-of-devotion-holy-nimbus-holy-nimbus',
       '10 radiant',
     ],
+    [
+      'feature:monk-deflect-attacks',
+      { classId: 'monk', level: 11 },
+      'monk-deflect-attacks-redirect',
+      '2d10+3',
+    ],
+    [
+      'feature:cleric-sear-undead',
+      { classId: 'cleric', level: 5, abilities: { wis: 17 } },
+      'cleric-sear-undead-sear-undead',
+      '3d8 radiant',
+    ],
+    [
+      'feature:cleric-sear-undead with a low Wisdom',
+      { classId: 'cleric', level: 5, abilities: { wis: 8 } },
+      'cleric-sear-undead-sear-undead',
+      '1d8 radiant',
+    ],
   ])('rolls the dice of %s', (_, hero, id, expected) => {
     expect(sheetOf(hero).shown(id)).toEqual([expected]);
   });

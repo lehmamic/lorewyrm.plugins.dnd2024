@@ -415,6 +415,7 @@ The sheet cannot show these, so they stay in the text of the entry.
 | A bonus to the attacks with a weapon for some time, such as Sacred Weapon | It would repeat the row of every weapon, also on the printed sheet, which has no room for that |
 | A magic Ranged weapon as a pact weapon | The filters of `withWeapon` do not know whether a weapon is magic, so Pact of the Blade takes only Melee weapons |
 | Dice that reduce damage or give Temporary Hit Points | `damage` is damage or healing |
+| Damage or healing that follows the slot of another spell, such as Overchannel and Blessed Healer | A roll knows only the slot of its own spell |
 | A higher spell slot that raises one of two damages by choice | A roll knows the level of the slot, but not the choice made at the casting |
 
 The range of a single spell needs no new rule: `spell-range` with `{ "by": "ids" }`.
