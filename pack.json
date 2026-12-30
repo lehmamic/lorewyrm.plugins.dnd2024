@@ -4427,7 +4427,7 @@
           "format": "flags",
           "flags": [
             { "key": "verbal", "label": { "en": "V", "de": "V" } },
-            { "key": "somatic", "label": { "en": "S", "de": "S" } },
+            { "key": "somatic", "label": { "en": "S", "de": "G" } },
             { "key": "material", "label": { "en": "M", "de": "M" } }
           ],
           "detail": "components.materialText"

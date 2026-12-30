@@ -37,15 +37,11 @@ You must have training with any armor you are wearing to cast spells while weari
 
 ### Spell Level
 
-Every spell has a level from 0 to 9, which is indicated in a spell’s description. A spell’s level is an indicator of how powerful it is. Cantrips—simple spells that can be cast almost by rote—are level 0. The rules for each spellcasting class say when its members gain access to spells of certain levels.
+{{text dnd-2024:rule:spell-level}}
 
 #### Spell Slots
 
-Spellcasting is taxing, so a spellcaster can cast only a limited number of level 1+ spells before resting. Spell slots are the main way a spellcaster’s magical potential is represented. Each spellcasting class gives its members a limited number of spell slots of certain spell levels. For example, a level 3 Wizard has four level 1 spell slots and two level 2 slots.
-
-When you cast a spell, you expend a slot of that spell’s level or higher, effectively “filling” a slot with the spell. Imagine a spell slot is a groove of a certain size—small for a level 1 slot and larger for a higher-level spell. A level 1 spell fits into a slot of any size, but a level 2 spell fits only into a slot that’s at least level 2. So when a level 3 Wizard casts *Magic Missile*, a level 1 spell, that Wizard spends one of four level 1 slots and has three remaining.
-
-Finishing a Long Rest restores any expended spell slots.
+{{text dnd-2024:rule:spell-slot}}
 
 #### Casting without Slots
 
@@ -67,20 +63,7 @@ Some spells, such as *Magic Missile* and *Cure Wounds*, have more powerful effec
 
 ### School of Magic
 
-Each spell belongs to a school of magic. The schools are listed in the Schools of Magic table. These categories help describe spells but have no rules of their own, although some other rules refer to them.
-
-**Schools of Magic**
-
-| School | Typical Effects |
-|---|---|
-| Abjuration | Prevents or reverses harmful effects |
-| Conjuration | Transports creatures or objects |
-| Divination | Reveals information |
-| Enchantment | Influences minds |
-| Evocation | Channels energy to create effects that are often destructive |
-| Illusion | Deceives the mind or senses |
-| Necromancy | Manipulates life and death |
-| Transmutation | Transforms creatures or objects |
+{{text dnd-2024:rule:schools-of-magic}}
 
 ### Class Spell Lists
 
@@ -88,7 +71,7 @@ If a spell is on a class’s spell list, the class’s name appears in parenthes
 
 ### Casting Time
 
-Most spells require the Magic action to cast, but some spells require a Bonus Action, a Reaction, or 1 minute or more. A spell’s Casting Time entry specifies which of those is required.
+{{text dnd-2024:rule:casting-time}}
 
 #### One Spell with a Spell Slot per Turn
 
@@ -104,45 +87,27 @@ Certain spells—including a spell cast as a Ritual—require more time to cast:
 
 ### Range
 
-A spell’s range indicates how far from the spellcaster the spell’s effect can originate, and the spell’s description specifies which part of the effect is limited by the range.
-
-A range usually takes one of the following forms:
-
-**Distance.** The range is expressed in feet.
-
-**Touch**. The spell’s effect originates on something, as defined by the spell, that the spellcaster must touch within their reach.
-
-**Self.** The spell is cast on the spellcaster or emanates from them, as specified in the spell.
-
-If a spell has movable effects, they aren’t restricted by its range unless the spell’s description says otherwise.
+{{text dnd-2024:rule:spell-range}}
 
 ### Components
 
-A spell’s components are physical requirements the spellcaster must meet to cast the spell. Each spell’s description indicates whether it requires Verbal (V), Somatic (S), or Material (M) components. If the spellcaster can’t provide one or more of a spell’s components, the spellcaster can’t cast the spell.
+{{text dnd-2024:rule:spell-components}}
 
 #### Verbal (V)
 
-A Verbal component is the chanting of esoteric words that sound like nonsense to the uninitiated. The words must be uttered in a normal speaking voice. The words themselves aren’t the source of the spell’s power; rather, the particular combination of sounds, with specific pitch and resonance, sets the threads of magic in motion. Thus, a creature who is gagged or in an area of magical silence can’t cast a spell with a Verbal component.
+{{text dnd-2024:rule:spell-component-verbal}}
 
 #### Somatic (S)
 
-A Somatic component is a forceful gesticulation or an intricate set of gestures. A spellcaster must use at least one of their hands to perform these movements.
+{{text dnd-2024:rule:spell-component-somatic}}
 
 #### Material (M)
 
-A Material component is a particular material used in a spell’s casting, as specified in parentheses in the Components entry. These materials aren’t consumed by the spell unless the spell’s description states otherwise. The spellcaster must have a hand free to access them, but it can be the same hand used to perform Somatic components, if any.
-
-If a spell doesn’t consume its materials and doesn’t specify a cost for them, a spellcaster can use a Component Pouch (see “Equipment”) instead of providing the materials specified in the spell, or the spellcaster can substitute a Spellcasting Focus if the caster has a feature that allows that substitution. To use a Component Pouch, you must have a hand free to reach into it, and to use a Spellcasting Focus, you must hold it unless its description says otherwise (see “Equipment” for descriptions).
+{{text dnd-2024:rule:spell-component-material}}
 
 ### Duration
 
-A spell’s duration is the length of time the spell persists after it is cast. A duration typically takes one of the following forms:
-
-**Concentration.** A duration that requires Concentration follows the Concentration rules (see “Rules Glossary”).
-
-**Instantaneous.** An instantaneous duration means the spell’s magic appears only for a moment and then disappears.
-
-**Time Span.** A duration that provides a time span specifies how long the spell lasts in rounds, minutes, hours, or the like. For example, a Duration entry might say “1 minute,” meaning the spell ends after 1 minute has passed. While a time-span spell that you cast is ongoing, you can dismiss it (no action required) if you don’t have the Incapacitated condition.
+{{text dnd-2024:rule:spell-duration}}
 
 ### Effects
 

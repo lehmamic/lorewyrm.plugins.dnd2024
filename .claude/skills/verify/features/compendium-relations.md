@@ -10,6 +10,7 @@ A reader of the compendium sees on an entry what it belongs to, and on the other
 - `relations-other` leads from a weapon to its mastery and its ammunition, from a species to its traits, from a class to the magic items that only some classes attune to, and back. A feat names its category and prerequisite, a skill and a tool their ability.
 - `relations-variants` leads from "Weapon, +1, +2, or +3" and from a base item to the magic variants, and back.
 - `relations-dangers` leads from poisons, traps, contagions, curses and environmental effects to conditions and spells, and back.
+- `relations-components` shows the components of a spell and the rules that explain them, with the letters of the language.
 - `relations-packs` shows the facts of the weapons, siege equipment and bastion facilities of a content pack, with its own properties and orders.
 
 ## How to get to it (user POV)
@@ -27,6 +28,21 @@ relations "Acid Splash"
 answer "School: Evocation" "Level: Cantrip" "Classes: Sorcerer, Wizard"
 relations "class:wizard"
 answer "Subclasses (1): Evoker" "Features (" "Spells (" "Acid Splash"
+```
+
+- **The components of a spell.** Fireball needs all three. In German the Somatic component is G.
+
+```steps
+row "spell:fireball"
+answer "V, S, M"
+text "rule:spell-component-somatic"
+answer "at least one of their hands"
+locale de
+row "spell:fireball"
+answer "V, G, M"
+text "rule:spell-component-somatic"
+answer "schwungvolle Geste"
+locale en
 ```
 
 - **A subclass.** The Life Domain belongs to the Cleric and always has Bless prepared.
