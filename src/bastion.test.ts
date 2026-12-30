@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import Ajv2020 from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
 
 import { type CharacterDraft, type ContentPack, type Entry, holdingAnswerErrors } from '@lorewyrm/plugin-api';
+import apiSchema from '@lorewyrm/plugin-api/schema/v1.json' with { type: 'json' };
 
 import plugin from './system';
 import { fighter, testHost } from './test/characters';
@@ -12,6 +14,10 @@ import { pack } from './test/pack';
 const { entries } = JSON.parse(
   readFileSync(join(import.meta.dirname, '../fixtures/content-packs/dnd-2024-bastions/pack.json'), 'utf8'),
 ) as ContentPack;
+
+const ajv = new Ajv2020({ strict: false });
+ajv.addSchema(apiSchema, 'api');
+const isAnswer = ajv.getSchema('api#/$defs/HoldingAnswer')!;
 
 const rulesId = 'dnd-2024:bastion-rules:tide-bastion';
 const idsOfType = (type: string) => entries.filter((entry) => entry.type === type).map(({ id }) => id);
@@ -24,6 +30,8 @@ function answer({ character = fighter({ level: 3 }), extra = [], rules = [rulesI
   const host = testHost({ extra: [...extra, ...entries.filter((entry) => !extra.some(({ id }) => id === entry.id))], locale });
   const found = plugin.holding!({ character, facilities: ids ?? [...facilities, ...extra.map(({ id }) => id)], rules }, host);
   expect(holdingAnswerErrors(pack.holding, found)).toEqual([]);
+  isAnswer(found);
+  expect(isAnswer.errors ?? []).toEqual([]);
   return found;
 }
 

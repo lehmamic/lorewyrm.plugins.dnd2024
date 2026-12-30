@@ -138,9 +138,8 @@ function sizesOf(kind: Kind, { sizes: own, squares, cost, buildDays }: BastionFa
   return offered.map((size, index) => {
     const override = own?.find(({ id }) => id === size.id);
     const isSmallest = index === 0;
-    // Why: the price of the rules leads from the size before, so it would be wrong after a skipped size.
-    const isNextSize = all[all.indexOf(size) - 1] === offered[index - 1];
-    const enlarge = isSmallest ? undefined : (override?.enlarge ?? (isNextSize ? size.enlarge : undefined));
+    const hasSameSizeBeforeInRules = all[all.indexOf(size) - 1] === offered[index - 1];
+    const enlarge = isSmallest ? undefined : (override?.enlarge ?? (hasSameSizeBeforeInRules ? size.enlarge : undefined));
     return {
       id: size.id,
       name: size.name,

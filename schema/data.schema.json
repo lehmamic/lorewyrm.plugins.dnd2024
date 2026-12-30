@@ -2255,8 +2255,8 @@
       "description": "One thing that a finished order gives: a `text` for the history, an `entry` for the inventory, or `money` for the purse.",
       "type": "object",
       "properties": {
-        "text": { "description": "What the history of the character says.", "$ref": "#/$defs/LocalizedText" },
-        "entry": { "description": "The entry that goes into the inventory.", "$ref": "#/$defs/EntryId" },
+        "text": { "description": "What the history of the character says.", "$ref": "#/$defs/BastionDescription" },
+        "entry": { "description": "The entry that goes into the inventory.", "$ref": "#/$defs/BastionEntryId" },
         "count": { "description": "How many of the `entry`, 1 without it.", "$ref": "#/$defs/BastionCount" },
         "money": { "description": "The coins that go into the purse.", "$ref": "#/$defs/BastionCount" },
         "times": {
@@ -2284,7 +2284,7 @@
       "type": "object",
       "properties": {
         "id": { "description": "A slug of the content pack. The first of an id counts.", "$ref": "#/$defs/BastionSlug" },
-        "name": { "description": "The name of the size.", "$ref": "#/$defs/LocalizedText" },
+        "name": { "description": "The name of the size.", "$ref": "#/$defs/BastionName" },
         "squares": {
           "description": "The area in squares of 5 feet. A facility without `sizes` offers the sizes that are not larger than its `squares`. Without it every facility of the kind offers the size.",
           "type": "integer",
@@ -2303,13 +2303,48 @@
       },
       "required": ["id", "name"]
     },
+    "BastionLocale": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+    "BastionName": {
+      "description": "A name in each language of the pack.",
+      "type": "object",
+      "required": ["en"],
+      "propertyNames": { "$ref": "#/$defs/BastionLocale" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 200 }
+    },
+    "BastionDescription": {
+      "description": "A text in each language of the pack.",
+      "type": "object",
+      "required": ["en"],
+      "propertyNames": { "$ref": "#/$defs/BastionLocale" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 2000 }
+    },
+    "BastionNote": {
+      "description": "A text in each language of the pack.",
+      "type": "object",
+      "required": ["en"],
+      "propertyNames": { "$ref": "#/$defs/BastionLocale" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 1000 }
+    },
+    "BastionPrerequisiteNote": {
+      "description": "A phrase in each language of the pack.",
+      "type": "object",
+      "required": ["en"],
+      "propertyNames": { "$ref": "#/$defs/BastionLocale" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 400 }
+    },
+    "BastionEntryId": {
+      "description": "The whole id of an entry.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*){2}$",
+      "maxLength": 200
+    },
     "BastionSlug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
     "BastionKind": {
       "description": "A group of facilities with the same sizes.",
       "type": "object",
       "properties": {
         "id": { "description": "A slug that `kind` of a facility names. The first of an id counts.", "$ref": "#/$defs/BastionSlug" },
-        "name": { "description": "The name of the kind, which labels its limit.", "$ref": "#/$defs/LocalizedText" },
+        "name": { "description": "The name of the kind, which labels its limit.", "$ref": "#/$defs/BastionName" },
         "counts": {
           "description": "How many facilities of the kind a bastion may have from a character level on. The highest level that the character has reached counts, 0 below the first. Without it there is no limit.",
           "type": "array",
@@ -2343,8 +2378,8 @@
       "type": "object",
       "properties": {
         "id": { "description": "The slug of the activity. The first of an id counts.", "$ref": "#/$defs/BastionSlug" },
-        "name": { "description": "The name of the order.", "$ref": "#/$defs/LocalizedText" },
-        "description": { "description": "What the order does.", "$ref": "#/$defs/LocalizedText" },
+        "name": { "description": "The name of the order.", "$ref": "#/$defs/BastionName" },
+        "description": { "description": "What the order does.", "$ref": "#/$defs/BastionDescription" },
         "level": { "description": "The character level that the order needs, none without it.", "type": "integer", "minimum": 1, "maximum": 20 },
         "days": {
           "description": "The days that the order takes, the `turnDays` of the rules without it.",
@@ -2372,7 +2407,7 @@
           "maximum": 20
         },
         "turnDays": { "description": "The days that pass with one turn.", "type": "integer", "minimum": 1, "maximum": 100000 },
-        "note": { "description": "A text that the app shows with the bastion, none without it.", "$ref": "#/$defs/LocalizedText" },
+        "note": { "description": "A text that the app shows when the player adds a facility, none without it.", "$ref": "#/$defs/BastionNote" },
         "kinds": {
           "description": "The kinds of facilities. A facility of another kind cannot be built.",
           "type": "array",
@@ -2389,7 +2424,7 @@
         "events": {
           "description": "Entries with a random table that gives the events of a turn, none without it.",
           "type": "array",
-          "items": { "$ref": "#/$defs/EntryId" },
+          "items": { "$ref": "#/$defs/BastionEntryId" },
           "maxItems": 20,
           "uniqueItems": true
         }
@@ -2409,7 +2444,7 @@
           "$ref": "#/$defs/BastionPrice"
         },
         "squares": {
-          "description": "The largest area in squares of 5 feet, which the app shows. Without `sizes` the facility offers the sizes of its kind that are not larger, all without it.",
+          "description": "The largest area in squares of 5 feet, which the app shows. Without `sizes` the facility offers every size of its kind that is not larger, all without `squares`. A facility of one fixed size needs `sizes`.",
           "type": "integer",
           "minimum": 1
         },
@@ -2423,6 +2458,7 @@
           "description": "What can be ordered there, as slugs of the content pack, which the app shows. The pack names them in the facets of its manifest. A slug gives the order of the rules with that `id`, or the own `orders` of that activity.",
           "type": "array",
           "items": { "type": "string" },
+          "maxItems": 25,
           "uniqueItems": true
         },
         "copies": {
@@ -2463,9 +2499,9 @@
               "activity": { "description": "The activity that the order belongs to, its `id` without it.", "$ref": "#/$defs/BastionSlug" },
               "name": {
                 "description": "The name. Without it that of the order of the rules; an order without any name is left out.",
-                "$ref": "#/$defs/LocalizedText"
+                "$ref": "#/$defs/BastionName"
               },
-              "description": { "description": "What the order does.", "$ref": "#/$defs/LocalizedText" },
+              "description": { "description": "What the order does.", "$ref": "#/$defs/BastionDescription" },
               "level": { "description": "The character level that the order needs.", "type": "integer", "minimum": 1, "maximum": 20 },
               "days": {
                 "description": "The days that the order takes. Without it those of the order of the rules, else the `turnDays`.",
@@ -2489,11 +2525,11 @@
             },
             "required": ["id"]
           },
-          "maxItems": 50
+          "maxItems": 25
         },
         "prerequisiteNote": {
           "description": "A prerequisite that the sheet cannot check. It shows it as met and says so.",
-          "$ref": "#/$defs/LocalizedText"
+          "$ref": "#/$defs/BastionPrerequisiteNote"
         }
       }
     }
