@@ -192,7 +192,9 @@ function requirementOf(entry: Entry, { host }: Describer): string | undefined {
   const { prerequisites } = entry;
   const note = prerequisiteNoteOf(entry);
   return prerequisites || note
-    ? host.localize(requirementText({ prerequisites, note }, (id) => host.entries.get<Entry>(id) ?? undefined))
+    ? host.localize(
+        requirementText({ prerequisites, note }, { find: (id) => host.entries.get<Entry>(id) ?? undefined }),
+      )
     : undefined;
 }
 

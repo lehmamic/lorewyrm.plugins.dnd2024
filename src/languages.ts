@@ -16,7 +16,7 @@ import {
 
 import table from '../srd/entries/language.json';
 import { createWorkflow } from './ability-methods';
-import type { ActiveCharacter } from './character';
+import { type ActiveCharacter, rootEntry } from './character';
 import { isFreeLanguageChoice, isUnpickableLanguage, type PickChoice, pickableLanguages } from './choice-steps';
 import { applicableChoices, type OfferedChoice } from './choices';
 import { fitsFilter } from './entry-filter';
@@ -228,7 +228,7 @@ function originOf({ from, root }: EntryOrigin, active: ActiveCharacter, host: Ho
   if (root === createKey) {
     return texts.creation;
   }
-  const entry = active.find(root);
+  const entry = rootEntry(active, root);
   return entry ? host.localize(entry.name) : texts.sheet;
 }
 

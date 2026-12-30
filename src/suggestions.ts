@@ -16,10 +16,6 @@ type AssignChoice = Extract<Choice, { type: 'assign' }>;
 
 const highestScore = 20;
 
-function classOf({ entries }: ActiveCharacter) {
-  return entries.find(({ entry }) => entry.type === 'class')?.entry;
-}
-
 function scoreTable(data: ClassData | undefined): Scores | undefined {
   const table = data?.standardArray;
   return table && abilityKeys.every((ability) => Number.isInteger(table[ability])) ? (table as Scores) : undefined;
@@ -80,7 +76,7 @@ export function abilityStates(
   methodChoices: readonly StepChoice[],
   offers: readonly OfferedChoice[],
 ): Pick<StepOptions, 'states'> {
-  const owner = classOf(active);
+  const owner = active.classByLevel[0];
   const data = owner?.data as ClassData | undefined;
   const table = scoreTable(data);
   const primary = data?.primaryAbilities ?? [];

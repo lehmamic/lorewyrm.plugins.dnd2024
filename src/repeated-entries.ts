@@ -11,10 +11,25 @@ import {
   type TracedEntry,
 } from '@lorewyrm/plugin-api';
 
+import {
+  characterLevelAt,
+  classesOf,
+  type ClassTimeline,
+  type Leveled,
+  levelsFor,
+  levelsOfEntries,
+} from './class-levels';
+
 /** The pick that a choice belongs to, for a further pick of an entry whose choices cannot be asked as one. */
 export type RepeatedPicks = ReadonlyMap<OpenChoice['key'], EntryOrigin>;
 
-type Trace = { traced: TracedEntry[]; repeated: RepeatedPicks };
+type Trace = {
+  traced: TracedEntry[];
+  repeated: RepeatedPicks;
+  classByLevel: ClassTimeline;
+  unknownClasses: string[];
+  leveledOf: (id: string) => Leveled;
+};
 type Held = Pick<TracedEntry, 'entry' | 'sources' | 'choices'>;
 type ById = ReadonlyMap<string, Held>;
 type Sources = Pick<TracedEntry, 'sources'>;
@@ -61,13 +76,20 @@ function ownKey(entryId: string, pick: string, choiceId: string, byId: ById): st
   return isShared ? `${pick}-${entryId.replaceAll(':', '-')}-${choiceId}` : `${pick}-${choiceId}`;
 }
 
-function arrivalOf(source: EntryOrigin, byId: ById, below: readonly string[] = []): number {
+type Arrival = { byId: ById; classByLevel: ClassTimeline; leveledOf: Trace['leveledOf'] };
+
+function arrivalOf(source: EntryOrigin, arrival: Arrival, below: readonly string[] = []): number {
+  const { byId, classByLevel, leveledOf } = arrival;
   const ownerId = source.from.split('#')[0]!;
   const owner = byId.get(ownerId);
-  const at = source.step?.at ?? choiceOf(source.from, byId)?.level ?? 1;
+  const at = characterLevelAt(
+    classByLevel,
+    leveledOf(ownerId).classId,
+    source.step?.at ?? choiceOf(source.from, byId)?.level ?? 1,
+  );
   return !owner || below.includes(ownerId)
     ? at
-    : Math.max(at, Math.min(...owner.sources.map((next) => arrivalOf(next, byId, [...below, ownerId]))));
+    : Math.max(at, Math.min(...owner.sources.map((next) => arrivalOf(next, arrival, [...below, ownerId]))));
 }
 
 function choicesPerPick({ choices = [] }: Entry): Choice[] {
@@ -79,8 +101,8 @@ function timesCount(count: Extract<Choice, { type: 'pick' }>['count'], times: nu
   return { min: min * times, max: max * times };
 }
 
-function grantsOfEntry(entry: Entry, character: CharacterDraft) {
-  const alone = { ...character, entries: [{ id: entry.id }], additions: [], choices: {} };
+function grantsOfEntry(entry: Entry, character: CharacterDraft, level: number) {
+  const alone = { ...character, level, entries: [{ id: entry.id }], additions: [], choices: {} };
   const [found] = traceEntries(alone, (id) => (id === entry.id ? entry : null));
   return found!.grants.filter(({ type }) => type !== 'entry' && type !== 'choice');
 }
@@ -90,9 +112,10 @@ function takeAgain(
   entry: Entry,
   occasions: readonly EntryOrigin[],
   character: CharacterDraft,
-  byId: ById,
+  arrival: Arrival,
 ): [OpenChoice['key'], EntryOrigin][] {
   const { id } = found;
+  const { byId } = arrival;
   const times = occasions.length;
   const ofEntry = choicesPerPick(entry);
   const keyOf = ({ from }: EntryOrigin, choice: Choice) => ownKey(id, from, choice.id, byId);
@@ -102,7 +125,7 @@ function takeAgain(
   const free = occasions.filter(
     (source) => isGrant(source) || !ofEntry.some((choice) => character.choices[keyOf(source, choice)]),
   );
-  const ranks = free.map((source) => (isGrant(source) ? 0 : arrivalOf(source, byId)));
+  const ranks = free.map((source) => (isGrant(source) ? 0 : arrivalOf(source, arrival)));
   const sharing = free[ranks.indexOf(Math.min(...ranks))];
 
   const own = occasions
@@ -120,7 +143,7 @@ function takeAgain(
     return sharing || !ofEntry.includes(choice) ? [{ key, choice }] : [];
   });
   if (times > 1) {
-    const again = grantsOfEntry(entry, character);
+    const again = grantsOfEntry(entry, character, found.level);
     found.grants = occasions.slice(1).reduce((grants) => grants.concat(again), found.grants);
   }
   found.choices = shared.concat(own.map(({ open }) => open));
@@ -132,21 +155,27 @@ function takeAgain(
  * the entry, with a count for all times, because the API finds what is picked only there.
  */
 export function traceCharacter(character: CharacterDraft, find: FindEntry): Trace {
-  const traced = traceEntries(character, find);
-  let byId: ById | undefined;
+  const level = character.level ?? 1;
+  const all = traceEntries(character, find, levelsFor(character, find));
+  const { byLevel: classByLevel, unknownIds: unknownClasses } = classesOf(character, level, all, find);
+  const leveledOf = levelsOfEntries(all, classByLevel, level);
+  const lacksLevel = (found: TracedEntry) =>
+    found.entry?.type === 'class' && !classByLevel.some(({ id }) => id === found.entry!.id);
+  const traced = all.some(lacksLevel) ? all.filter((found) => !lacksLevel(found)) : all;
+  let arrival: Arrival | undefined;
   const repeated: [OpenChoice['key'], EntryOrigin][] = [];
   for (const found of traced) {
-    const { entry, sources } = found;
+    const { entry } = found;
     if (entry && isRepeatable(entry)) {
-      const occasions = occasionsOf(sources);
+      const occasions = occasionsOf(found.sources);
       // Why: a further pick keeps its own choices when it is the only one that is left.
       if (occasions.length > 1 || choicesPerPick(entry).length > 0) {
-        byId ??= new Map(traced.map((one) => [one.id, one]));
-        repeated.push(...takeAgain(found, entry, occasions, character, byId));
+        arrival ??= { byId: new Map(traced.map((one) => [one.id, one])), classByLevel, leveledOf };
+        repeated.push(...takeAgain(found, entry, occasions, character, arrival));
       }
     }
   }
-  return { traced, repeated: new Map(repeated) };
+  return { traced, repeated: new Map(repeated), classByLevel, unknownClasses, leveledOf };
 }
 
 export function pickOfChoice({ sources }: Sources, key: OpenChoice['key'], repeated: RepeatedPicks): EntryOrigin {

@@ -150,10 +150,21 @@
             "id": "class",
             "widget": "entries",
             "bind": "entries:class",
+            "exceptRoles": ["leveled"],
             "label": {
               "en": "Class",
               "de": "Klasse"
             }
+          },
+          {
+            "id": "class-levels",
+            "widget": "text",
+            "bind": "texts.classLevels",
+            "label": {
+              "en": "Classes",
+              "de": "Klassen"
+            },
+            "hideEmpty": true
           },
           {
             "id": "subclass",
@@ -1355,7 +1366,7 @@
                       "bind": "entries:background",
                       "x": 14,
                       "y": 27,
-                      "width": 118
+                      "width": 96
                     },
                     {
                       "id": "class",
@@ -1363,10 +1374,10 @@
                         "en": "Class",
                         "de": "Klasse"
                       },
-                      "bind": "entries:class",
-                      "x": 138,
+                      "bind": "texts.classes",
+                      "x": 116,
                       "y": 27,
-                      "width": 94
+                      "width": 116
                     },
                     {
                       "id": "species",
@@ -1377,7 +1388,7 @@
                       "bind": "entries:species",
                       "x": 14,
                       "y": 49,
-                      "width": 118
+                      "width": 96
                     },
                     {
                       "id": "subclass",
@@ -1386,9 +1397,9 @@
                         "de": "Unterklasse"
                       },
                       "bind": "entries:subclass",
-                      "x": 138,
+                      "x": 116,
                       "y": 49,
-                      "width": 94
+                      "width": 116
                     }
                   ]
                 }
@@ -1554,7 +1565,7 @@
                       },
                       "bind": "texts.hitDice",
                       "x": 4,
-                      "y": 33,
+                      "y": 28,
                       "width": 41
                     }
                   ]
@@ -2503,12 +2514,38 @@
           "de": "Mindestens eine Stunde. Mit Trefferwürfeln bekommst du Trefferpunkte zurück."
         },
         "recharge": ["short-rest"],
-        "spend": {
-          "resource": "hitDice",
-          "restores": "hitPoints",
-          "sides": "hitDie.sides",
-          "bonus": "conModifier"
-        }
+        "spends": [
+          {
+            "resource": "hitDice",
+            "restores": "hitPoints",
+            "sides": "hitDie.sides",
+            "bonus": "conModifier"
+          },
+          {
+            "resource": "hitDice.d6",
+            "restores": "hitPoints",
+            "sides": "hitDie.d6",
+            "bonus": "conModifier"
+          },
+          {
+            "resource": "hitDice.d8",
+            "restores": "hitPoints",
+            "sides": "hitDie.d8",
+            "bonus": "conModifier"
+          },
+          {
+            "resource": "hitDice.d10",
+            "restores": "hitPoints",
+            "sides": "hitDie.d10",
+            "bonus": "conModifier"
+          },
+          {
+            "resource": "hitDice.d12",
+            "restores": "hitPoints",
+            "sides": "hitDie.d12",
+            "bonus": "conModifier"
+          }
+        ]
       },
       {
         "id": "long-rest",
@@ -2796,6 +2833,15 @@
         "not": {
           "value": "level",
           "min": 20
+        }
+      },
+      "entryLevels": {
+        "choice": "class",
+        "entries": { "types": ["class"] },
+        "later": {
+          "withoutRoles": ["proficiency"],
+          "withoutChoices": ["equipment"],
+          "data": "multiclass"
         }
       },
       "steps": [
@@ -3264,6 +3310,30 @@
         "de": "Trefferwürfel"
       }
     },
+    "hitDice.d6": {
+      "label": {
+        "en": "Hit Dice (d6)",
+        "de": "Trefferwürfel (W6)"
+      }
+    },
+    "hitDice.d8": {
+      "label": {
+        "en": "Hit Dice (d8)",
+        "de": "Trefferwürfel (W8)"
+      }
+    },
+    "hitDice.d10": {
+      "label": {
+        "en": "Hit Dice (d10)",
+        "de": "Trefferwürfel (W10)"
+      }
+    },
+    "hitDice.d12": {
+      "label": {
+        "en": "Hit Dice (d12)",
+        "de": "Trefferwürfel (W12)"
+      }
+    },
     "attunement": {
       "label": {
         "en": "Attunement",
@@ -3275,6 +3345,30 @@
       "label": {
         "en": "Hit Die",
         "de": "Trefferwürfel"
+      }
+    },
+    "hitDie.d6": {
+      "label": {
+        "en": "Hit Die (d6)",
+        "de": "Trefferwürfel (W6)"
+      }
+    },
+    "hitDie.d8": {
+      "label": {
+        "en": "Hit Die (d8)",
+        "de": "Trefferwürfel (W8)"
+      }
+    },
+    "hitDie.d10": {
+      "label": {
+        "en": "Hit Die (d10)",
+        "de": "Trefferwürfel (W10)"
+      }
+    },
+    "hitDie.d12": {
+      "label": {
+        "en": "Hit Die (d12)",
+        "de": "Trefferwürfel (W12)"
       }
     },
     "hitPointRoll": {
@@ -3743,6 +3837,18 @@
       "label": {
         "en": "Channel Divinity",
         "de": "Göttliche Macht fokussieren"
+      }
+    },
+    "channelDivinity.cleric": {
+      "label": {
+        "en": "Channel Divinity (Cleric)",
+        "de": "Göttliche Macht fokussieren (Kleriker)"
+      }
+    },
+    "channelDivinity.paladin": {
+      "label": {
+        "en": "Channel Divinity (Paladin)",
+        "de": "Göttliche Macht fokussieren (Paladin)"
       }
     },
     "focusPoints": {

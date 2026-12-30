@@ -4,7 +4,9 @@ import { alignmentText } from './alignments';
 import { armorTexts, withinLimit } from './armor-texts';
 import { backgroundTexts } from './background-texts';
 import { sizeOf } from './carrying-capacity';
+import { classLevel, distinctClasses } from './class-levels';
 import { formatModifier } from './expressions';
+import { hitDiceKinds } from './hit-points';
 import { isItem } from './inventory';
 import { itemTexts } from './item-effects';
 import { openLanguageCount } from './languages';
@@ -69,11 +71,27 @@ function armorHints(sheet: CharacterSheet, host: HostApiV1): Record<string, Loca
   };
 }
 
+function hitDice({ active, values }: CharacterSheet, locale: keyof typeof hitDieLetters): string {
+  return hitDiceKinds(active)
+    .map(({ count, sidesKey }) => `${count}${hitDieLetters[locale]}${values[sidesKey]}`)
+    .join(' + ');
+}
+
+function classTexts({ active: { classByLevel } }: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
+  const classes = distinctClasses(classByLevel);
+  const isLeveled = classes.length > 1;
+  const text = inEveryLanguage((locale) =>
+    classes
+      .map(({ id, name }) => `${host.localize(name, locale)}${isLeveled ? ` ${classLevel(classByLevel, id)}` : ''}`)
+      .join(' / '),
+  );
+  return { classes: text, ...(isLeveled ? { classLevels: text } : {}) };
+}
+
 export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
-  const { level, spellcastingAbility, values } = sheet;
+  const { spellcastingAbility, values } = sheet;
   const size = sizeOf(sheet);
   const speed = values['speed.walk'];
-  const sides = values['hitDie.sides'];
   const masteries = masteryList(sheet, host);
   const open = openLanguageCount(sheet.active);
   const alignment = alignmentText(sheet.active.character);
@@ -87,9 +105,8 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
     ...(open > 0 ? { openLanguages: { en: openLanguages.en(open), de: openLanguages.de(open) } } : {}),
     ...(size ? { size: inEveryLanguage((locale) => statblockTexts(locale).sizes[size]) } : {}),
     ...(speed === undefined ? {} : { speed: { en: `${speed} ft.`, de: `${speed} Fuß` } }),
-    ...(sides === undefined
-      ? {}
-      : { hitDice: { en: `${level}${hitDieLetters.en}${sides}`, de: `${level}${hitDieLetters.de}${sides}` } }),
+    ...classTexts(sheet, host),
+    hitDice: { en: hitDice(sheet, 'en'), de: hitDice(sheet, 'de') },
     ...(spellcastingAbility
       ? {
           spellcastingAbility: inEveryLanguage((locale) => textsFor(locale).abilities[spellcastingAbility].name),

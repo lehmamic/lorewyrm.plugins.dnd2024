@@ -198,8 +198,8 @@ function ownRoll(describer: Describer, roll: OwnRoll): RollDescription {
   };
 }
 
-function savingThrowProficiency({ entries }: CharacterSheet, ability: Ability) {
-  return isSaveProficient(entries, ability) ? 'proficient' : 'none';
+function savingThrowProficiency({ active, entries }: CharacterSheet, ability: Ability) {
+  return isSaveProficient(active, entries, ability) ? 'proficient' : 'none';
 }
 
 const proficiencies = ['none', 'proficient', 'expertise'] as const;

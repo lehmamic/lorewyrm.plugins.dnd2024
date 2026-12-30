@@ -43,10 +43,12 @@ The server runs the plugin in the JavaScript engine [Jint](https://github.com/se
 
 It has two parts:
 
-- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
+- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
 - `tools/engine/engine-check.csproj` runs each request in a new engine, with the package in `dist/` and the host scripts of `@lorewyrm/plugin-api`. It counts the bytes that the call allocates, without the setup of the engine. It also measures the `options` and `validateStep` cases of `golden.json`.
 
 It prints the most expensive call of each step. `deriveStats`, `describeRolls`, and `validateChoices` are in the table without a limit. The time in the table depends on the machine and is not checked.
+
+Two things cost much more in this engine than they look. A call of `JSON.parse` needs about 6 KB, however short its text is. Taking an object apart, as in `for (const { entry } of entries)` or `({ entry }) => …`, needs about 200 bytes each time, which adds up in a loop over all entries of a character. A plain loop with `found.entry` needs nothing.
 
 To measure another build with the same requests, pass a folder that holds its `dist/`:
 
@@ -381,6 +383,27 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
 | `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level, or `{ "kind": "sum", "of" }` with a list of these, which are added up |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
+| `data.ownUses[]` | Resources whose uses belong to one class. See [Levels in several classes](#levels-in-several-classes) |
+
+### Levels in several classes
+
+`entryLevels` of the workflow `level-up` in `pack.json` says that each level of the character belongs to a class. The class is the pick `level-up#class`, or `level-up@<n>#class` of a finished level. No step offers this pick yet. A level without a pick belongs to the first class, so a character with one class needs none. The level of a class is counted from these picks and never stored. `src/class-levels.ts` does this, with the same declaration as the pack.
+
+| What | Follows |
+|---|---|
+| Features, subclass, choices, uses, values of the class table, and `level` in what comes through a class | the level of this class |
+| Proficiency Bonus, experience, cantrip damage, and `level` in feats, items, and species | the level of the character |
+| Hit points | the full die at level 1 of the character, then the die of the class of each level |
+| Replacing an earlier pick with a new level | the class of the new level, or every level for a feat |
+| Saving throws, weapon and armor training | everything of the first class, and of a later class only its `data.multiclass` |
+
+Hit Dice of one kind are the resource `hitDice` with the sides `hitDie.sides`. With several kinds, each has its own resource, such as `hitDice.d8` with `hitDie.d8`. The app has a row in the short rest for a d6, d8, d10, and d12. So the spent Hit Dice of a character count from zero when its second kind is added.
+
+When two classes have a resource or a column of the class table with the same name, the higher one counts. Uses that the rules give to one class, as "this class's Channel Divinity" does, stay apart: `data.ownUses` of the feature names the resource, and the class that gets it second has it as `<resource>.<class>`, such as `channelDivinity.paladin`. `pack.json` needs a label for this key.
+
+One limit remains for content packs. When a class gives a feat, the app compares the `level` of the choices and progression steps of this feat with the level in the class. The plugin uses the level of the character for everything else in the feat.
+
+Spell slots, save DC, and spell lists do not follow the rules for several classes yet.
 
 #### Attack rolls of an action
 
@@ -681,7 +704,7 @@ Class features, species traits, and feats print their `summary` after the name. 
 
 When a list does not fit its block, the app uses empty space of the blocks above and below, then a smaller text, and only then shortens the short texts. So the blocks have the heights that a character of level 10 needs. At level 20, some classes with many features or feats get shortened texts, more often in German. So does a character of level 10 whose armor prints hints below the class features, such as a missing training. A part with a `height` in `pack.json` never gets more than that, so give it the room that its longest text needs.
 
-`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield, and with six of the magic items worn. What the magic items change stands below the proficiencies. It needs Chrome or Chromium, or `CHROME_PATH` set to its program, and does not run in CI. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
+`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield, and with six of the magic items worn. Four characters of level 10 with two classes are checked too. They have more features than one class, so their texts may be shortened. What the magic items change stands below the proficiencies. It needs Chrome or Chromium, or `CHROME_PATH` set to its program, and does not run in CI. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
 
 The npm packages do not contain the print view of the app. The check follows the rules in the section "Print" of the README of `@lorewyrm/plugin-api`, with its own fonts, margins, and spacing. It shows whether the blocks have the right sizes, not how the app draws them. Print a character in the app to see that.
 
@@ -907,7 +930,7 @@ A content pack also follows these conventions:
 
 - A spell pick with the tag `leveled` is limited by the value `maxSpellLevel` of the progression.
 - A progression step of a column choice holds only the increase.
-- `level` in `progression` and `prerequisites` is the level in the class in an entry of the type `class` and in every entry with `data.class`, and the character level everywhere else.
+- `level` in `progression`, `prerequisites`, and the rules in `data` is the level in the class in a class, a subclass, and every feature that comes through them, and the character level everywhere else, also in a feat that a class gives. See [Levels in several classes](#levels-in-several-classes).
 - An entry without `data.armorRules` takes the rules of `armor-rules.json` for its id.
 - An entry without `data.actions` or `data.uses` takes those of `action-rules.json` for its id.
 - A weapon says `melee` or `ranged` in its tags. A melee weapon reaches 5 ft., with the property `reach` 10 ft. `data.range` is its normal and long range.
@@ -969,7 +992,7 @@ The upload needs the repository secret `LOREWYRM_PUBLISHER_SECRET`.
 
 ### When the run is red
 
-The log is public, so it shows only ids, versions, statuses, and counts. It counts the other lines of the CLI as hidden. To see them, sign in with your own account and run a dry run:
+The log is public, so it shows only ids, versions, statuses, and counts. For a failed golden case, it also shows the file and the name of the case, but not the expected and actual values. It counts the other lines of the CLI as hidden. To see them, sign in with your own account and run a dry run:
 
 ```sh
 npm run build

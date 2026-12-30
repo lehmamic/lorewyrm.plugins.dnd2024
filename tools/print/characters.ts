@@ -5,7 +5,7 @@ import { deriveStats } from '../../src/stats';
 import { createAutoPlayer } from '../../src/test/auto-player';
 import { testHost } from '../../src/test/characters';
 import { pack, packEntries } from '../../src/test/pack';
-import { classOf, ofType } from '../../src/test/play-every-subclass';
+import { classOf, ofType, severalClasses } from '../../src/test/play-every-subclass';
 import type { PrintedCharacter, SheetTexts } from './sheet-html';
 
 const printedLevels: readonly (number | undefined)[] = [10, 20];
@@ -62,6 +62,17 @@ function* playedCharacters(): Generator<{ name: string; character: CharacterDraf
             yield { name: `${className}-${speciesName}-in-plate-10`, character: { ...character, entries } };
           }
         }
+      }
+    }
+  }
+  for (const [index, plan] of severalClasses(packEntries).entries()) {
+    const origin = { backgroundId: backgrounds[index % backgrounds.length]!.id, speciesId: species[index]!.id };
+    const [second] = Object.values(plan.classAt!);
+    const classAt = Object.fromEntries(Object.entries(plan.classAt!).filter(([, id]) => id === second));
+    for (const { finished } of playLevels({ ...plan, ...origin, classAt })) {
+      if (finished.level === 10) {
+        const classes = [plan.classId, second!].map((id) => id.split(':')[2]);
+        yield { name: `${classes.join('-and-')}-10-several-classes`, character: { ...finished, data } };
       }
     }
   }

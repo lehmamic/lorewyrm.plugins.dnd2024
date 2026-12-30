@@ -1,6 +1,7 @@
 import type { DamageRoll } from '@lorewyrm/plugin-api';
 
 import { type ActionDamage, type ActionRule, maximumAmount, type OfferedAction, offeredActions } from './action-rules';
+import type { ActiveEntry } from './character';
 import { entryRolls, slugOf } from './entry-rolls';
 import type { CharacterSheet } from './stats';
 
@@ -26,17 +27,18 @@ export function shownEntry(entryId: string, { feature }: ActionRule, { entries }
 
 export function diceOf(
   { count, die, bonus }: ActionDamage,
+  source: ActiveEntry,
   sheet: CharacterSheet,
 ): { dice: string; bonus?: number } | undefined {
-  const amount = maximumAmount(count, sheet);
+  const amount = maximumAmount(count, source, sheet);
   if (amount < 1) {
     return undefined;
   }
-  const added = bonus ? maximumAmount(bonus, sheet, Number.NEGATIVE_INFINITY) : 0;
+  const added = bonus ? maximumAmount(bonus, source, sheet, Number.NEGATIVE_INFINITY) : 0;
   if (!die) {
     return { dice: '1d1', bonus: amount - 1 + added };
   }
-  const sides = maximumAmount(die, sheet);
+  const sides = maximumAmount(die, source, sheet);
   return sides > 0 ? { dice: `${amount}d${sides}`, ...(added === 0 ? {} : { bonus: added }) } : undefined;
 }
 
@@ -45,7 +47,7 @@ export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDama
   const found = new Map<string, ActionDamageRoll>();
   for (const offered of offeredActions(sheet)) {
     const { active, rule } = offered;
-    const dice = rule.damage && diceOf(rule.damage, sheet);
+    const dice = rule.damage && diceOf(rule.damage, active, sheet);
     if (!dice) {
       continue;
     }

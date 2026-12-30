@@ -7,17 +7,11 @@ import {
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
-import type { ActiveCharacter, ClassData } from './character';
+import type { ActiveCharacter } from './character';
 import { isHidden } from './choices';
+import { levelUpWorkflow } from './class-levels';
 import { withFeatChoices, withHeldPicks, withProficiencies } from './feat-choices';
-import {
-  averageHitPoints,
-  hitPointMethodId,
-  hitPointRollId,
-  isHitDieRoll,
-  levelUpWorkflow,
-  rollMethod,
-} from './hit-points';
+import { averageHitPoints, hitDiceOf, hitPointMethodId, hitPointRollId, isHitDieRoll, rollMethod } from './hit-points';
 import { isItem } from './inventory';
 import { withoutLeftovers } from './kept-choices';
 import { teachesSpells, withCastingAbility, withKnownSpells } from './known-spells';
@@ -46,12 +40,8 @@ export function isLevelUpStep(step: string): step is LevelUpStep {
   return (Object.values(LevelUpStep) as string[]).includes(step);
 }
 
-function hitDieOf({ entries }: ActiveCharacter): number | undefined {
-  return (entries.find(({ entry }) => entry.type === 'class')?.entry.data as ClassData | undefined)?.hitDie;
-}
-
 export function hitPointChoices(active: ActiveCharacter): StepChoice[] {
-  const hitDie = hitDieOf(active);
+  const hitDie = hitDiceOf(active).at(-1);
   if (hitDie === undefined) {
     return [];
   }
@@ -111,7 +101,7 @@ export function hitPointIssues(active: ActiveCharacter): ChoiceIssue[] {
     return [];
   }
   const rolls = choices[rollKey]?.rolls ?? [];
-  return rolls.length === 1 && isHitDieRoll(rolls[0], hitDieOf(active) ?? 0)
+  return rolls.length === 1 && isHitDieRoll(rolls[0], hitDiceOf(active).at(-1) ?? 0)
     ? []
     : [{ choice: rollKey, code: 'missing' }];
 }

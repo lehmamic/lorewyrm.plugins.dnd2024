@@ -61,7 +61,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   refuses-buy "<item>"                  Fails unless the money does not suffice or the shop does not sell it
   give-back "<item>"                    Takes back what was bought of it
   finish                                Ends the workflow, fails when a step has a problem
-  level-up                              Next level, workflow level-up
+  level-up ["<class>"]                  Next level, workflow level-up. With a class, the level is of that class. No step offers
+                                        this pick yet, so it is test data, and surface cannot play it
   change-choices                        Opens the steps of create again on a finished character
   rule <id> on|off                      The game master switches a rule option of the campaign
   give "<entry>" | take "<entry>"       The game master gives a finished character an entry, or takes it away
@@ -1475,16 +1476,20 @@ function createDriver(plugin, folder, state, unpictured) {
       delete state.kept;
       return `Level ${level} is finished`;
     },
-    'level-up': () => {
+    'level-up': ([className]) => {
       finished();
+      const ofClass = className && entryNamed(className, 'class');
       const { choices, level } = state.character;
       const keep = (key) => key.replace(/^level-up#/, `level-up@${level}#`);
       state.character.choices = Object.fromEntries(Object.entries(choices).map(([key, value]) => [keep(key), value]));
       rememberKept();
       state.character.level += 1;
+      if (ofClass) {
+        state.character.choices['level-up#class'] = { entries: [ofClass.id] };
+      }
       state.workflow = 'level-up';
       addRun(`level-${state.character.level}`, ['level-up']);
-      return `Level ${state.character.level}`;
+      return `Level ${state.character.level}${ofClass ? ` as ${text(ofClass.name)}` : ''}`;
     },
     changeable: () =>
       changeableChoices()

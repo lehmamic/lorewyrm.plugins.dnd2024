@@ -3,7 +3,7 @@ import type { CharacterDraft, Entry, PluginOperation, PluginPack, StepRequest } 
 import { type AutoPlay, createAutoPlayer, type PlayedLevel } from '../../src/test/auto-player';
 import { testHost } from '../../src/test/characters';
 import { pack, packEntries } from '../../src/test/pack';
-import { classOf, ofType } from '../../src/test/play-every-subclass';
+import { classOf, ofType, severalClasses } from '../../src/test/play-every-subclass';
 import { withEverySwap } from '../../src/test/swaps';
 
 export type EngineRequest = {
@@ -217,7 +217,8 @@ function isPlayedToLevel20({ speciesId, backgroundId }: AutoPlay): boolean {
 function* requestsOf(plan: AutoPlay): Generator<EngineRequest> {
   let before: CharacterDraft | undefined;
   for (const level of playLevels(plan)) {
-    const origin = [plan.classId, plan.speciesId, plan.backgroundId].map(nameOf).join(', ');
+    const classes = new Set([plan.classId, ...Object.values(plan.classAt ?? {})]);
+    const origin = [...classes, plan.speciesId, plan.backgroundId].map(nameOf).join(', ');
     const name = `${origin}, level ${level.draft.level}`;
     if (!before) {
       yield* stepRequests(name, workflows.create, level.draft);
@@ -238,5 +239,8 @@ function* requestsOf(plan: AutoPlay): Generator<EngineRequest> {
 export function* engineRequests(): Generator<EngineRequest> {
   for (const plan of ofType(packEntries, 'subclass').flatMap(plans)) {
     yield* requestsOf(plan);
+  }
+  for (const plan of severalClasses(packEntries)) {
+    yield* requestsOf({ ...plan, ...playedToLevel20[0]! });
   }
 }

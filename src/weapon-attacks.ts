@@ -36,8 +36,8 @@ function withAbility<T extends AttackRoll | DamageRoll>(roll: T, stat: string | 
   return stat && roll.stat ? { ...roll, stat, data: changedData(roll.data, 'finesse', false) } : roll;
 }
 
-function damageOf(first: DamageRoll, rule: WeaponAttack, sheet: CharacterSheet, spellBonus: number) {
-  const dice = rule.damage && diceOf(rule.damage, sheet);
+function damageOf(first: DamageRoll, rule: WeaponAttack, source: ActiveEntry, sheet: CharacterSheet, spellBonus: number) {
+  const dice = rule.damage && diceOf(rule.damage, source, sheet);
   const { damageType, ...untyped } = first;
   const ownTypes = rule.damage?.types ?? (damageType ? [damageType] : []);
   const types = [...new Set([...ownTypes, ...(rule.orTypes ?? [])])];
@@ -53,10 +53,16 @@ function damageOf(first: DamageRoll, rule: WeaponAttack, sheet: CharacterSheet, 
   return { roll, types, hasOwnDice: !dice };
 }
 
-function attackWith(roll: WeaponAttackRoll['roll'], rule: WeaponAttack, sheet: CharacterSheet, spellBonus: number) {
+function attackWith(
+  roll: WeaponAttackRoll['roll'],
+  rule: WeaponAttack,
+  source: ActiveEntry,
+  sheet: CharacterSheet,
+  spellBonus: number,
+) {
   const stat = replacedAbility(roll, rule, sheet);
   const [first, ...further] = (roll.damage ?? []).map((damage) => withAbility(damage, stat));
-  const damage = first && damageOf(first, rule, sheet, spellBonus);
+  const damage = first && damageOf(first, rule, source, sheet, spellBonus);
   return {
     roll: {
       ...withAbility(roll, stat),
@@ -86,7 +92,7 @@ function attacksOf(action: OfferedAction, rule: WeaponAttack, sheet: CharacterSh
           return [];
         }
         const id = `${actionId(entry.id, action.rule.id)}-${slugOf(weapon.entry.id)}-${roll.id}`;
-        return [{ ...attackWith({ ...roll, id }, rule, ofWeapon, spellBonus), weapon, action, sheet: ofWeapon }];
+        return [{ ...attackWith({ ...roll, id }, rule, action.active, ofWeapon, spellBonus), weapon, action, sheet: ofWeapon }];
       }),
     );
 }

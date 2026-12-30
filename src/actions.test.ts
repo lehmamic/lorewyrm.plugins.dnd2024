@@ -237,7 +237,12 @@ describe('actions of an entry', () => {
       uses: [{ resource: 'glass', max: { kind: 'many' }, recharge: 'long-rest' }, null],
     });
 
-    expect(actionsOf(entry)).toEqual({ actions: [{ id: 'good', text: text('y') }], uses: [], recovers: [] });
+    expect(actionsOf(entry)).toEqual({
+      actions: [{ id: 'good', text: text('y') }],
+      uses: [],
+      recovers: [],
+      ownUses: [],
+    });
   });
 
   it.each([
@@ -256,13 +261,14 @@ describe('actions of an entry', () => {
       actions: isRead ? [action] : [],
       uses: isRead ? [uses] : [],
       recovers: [],
+      ownUses: [],
     });
   });
 
   it('prefers the data of an entry over the table, each on its own', () => {
     const own = invented('glass-own', { actions: [], uses: [], recovers: [] });
 
-    expect(actionsOf(own)).toEqual({ actions: [], uses: [], recovers: [] });
+    expect(actionsOf(own)).toEqual({ actions: [], uses: [], recovers: [], ownUses: [] });
   });
 });
 
@@ -461,7 +467,7 @@ describe('the actions of the SRD', () => {
   it('does not read the actions of a stat block', () => {
     const monster = packEntries.find(({ type, data }) => type === 'monster' && data?.actions)!;
 
-    expect(actionsOf(monster)).toEqual({ actions: [], uses: [], recovers: [] });
+    expect(actionsOf(monster)).toEqual({ actions: [], uses: [], recovers: [], ownUses: [] });
   });
 });
 

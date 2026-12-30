@@ -12,7 +12,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { createWorkflow } from './ability-methods';
-import { levelUpWorkflow } from './hit-points';
+import { levelUpWorkflow } from './class-levels';
 import { LevelUpStep } from './level-up';
 import { deriveStats } from './stats';
 import { testHost } from './test/characters';

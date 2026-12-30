@@ -12,8 +12,8 @@ import type { ActiveCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, isChoiceStep } from './choice-steps';
 import { choiceIssues, isHidden, type Kept, type OfferedChoice } from './choices';
+import { levelUpWorkflow } from './class-levels';
 import { withFeatChoices, withHeldPicks, withProficiencies } from './feat-choices';
-import { levelUpWorkflow } from './hit-points';
 import { withoutLeftovers } from './kept-choices';
 import { teachesSpells, withCastingAbility, withKnownSpells } from './known-spells';
 import {
