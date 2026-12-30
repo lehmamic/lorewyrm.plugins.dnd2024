@@ -267,6 +267,9 @@ locale en
 
 ## Gotchas
 
+- Proficiencies, languages, a die for initiative, a bonus for the spells of one class, disadvantage with other weapons, and effects of two items are
+  not driven: no item of the SRD pack has these rules. `src/item-rules.test.ts` covers them. To see one, write a content pack with an invented item
+  outside of the repository and load it with `pack`.
 - `refuses-attune` shows that the app says no. A character that is attuned to too many items anyway is covered by `src/magic-items.test.ts`.
 - The numbers of `Goggles of Night` depend on the species: an orc has Darkvision 120 ft., and the goggles add 60.
 - Not driven: Thief level 13 with four items, two copies, and most items. `src/magic-items.test.ts` covers them.

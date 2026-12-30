@@ -17,6 +17,7 @@ import { isInUse, isItem } from './inventory';
 import type { SourcedGrant } from './item-effects';
 import { baseItemOf, baseWeaponId, isWeapon } from './item-kinds';
 import { weaponWith } from './magic-ammunition';
+import { ownerWhere } from './origins';
 import { isSaveAdvantage, type SaveAdvantage } from './save-advantages';
 import type { CharacterSheet } from './stats';
 import { type Ability, abilityKeys, camelCase, isAbility, skills } from './tables';
@@ -31,14 +32,23 @@ type SpellSelection =
   | { by: 'tags'; tags: readonly string[] }
   | { by: 'choice'; choice: string }
   | { by: 'ids'; ids: readonly string[] }
-  | { by: 'roll'; roll: 'attack' };
+  | { by: 'roll'; roll: 'attack' }
+  | { by: 'class'; class: string };
+
+export type SpellTarget = 'spellAttack' | 'spellSaveDc';
 
 export type ReachSelection = { by: 'unarmed' } | { by: 'weapons'; properties?: readonly string[] };
 
 export type AdvantageTarget = 'initiative' | `save.${Ability}` | `skill.${string}`;
 
-export type ValueRule = { option?: ChosenOption; from?: number } & (
+export type ValueRule = { option?: ChosenOption; from?: number; attunedWith?: readonly string[] } & (
   | { kind: 'bonus'; targets: readonly string[]; amount: DerivedAmount | number }
+  | { kind: 'spell-bonus'; targets: readonly SpellTarget[]; spells: SpellSelection; amount: DerivedAmount | number }
+  | { kind: 'proficiency'; entries: readonly string[] }
+  | { kind: 'language'; entries: readonly string[] }
+  | { kind: 'initiative-die'; dice: string }
+  | { kind: 'other-weapons' }
+  | { kind: 'grants'; targets: readonly string[] }
   | { kind: 'half-proficiency' }
   | { kind: 'advantage'; targets: readonly AdvantageTarget[] }
   | { kind: 'spell-damage'; spells: SpellSelection; amount: DerivedAmount }
@@ -65,6 +75,8 @@ export type ValueRule = { option?: ChosenOption; from?: number } & (
 
 export type ActiveValueRule = { rule: ValueRule; source: ActiveEntry };
 
+export type SpellBonus = SourcedGrant & { target: SpellTarget; spells: SpellSelection; owner: ActiveEntry };
+
 export const everySave = 'save.all';
 export const everyCheck = 'check.all';
 export const checkPrefix = 'check.';
@@ -77,6 +89,9 @@ const groups: Record<string, readonly string[]> = {
 
 export const targetsIn = (target: string): readonly string[] => groups[target] ?? [target];
 const isTarget = (value: unknown): value is string => isText(value) && !isAbility(value);
+const spellTargets: readonly unknown[] = ['spellAttack', 'spellSaveDc'] satisfies SpellTarget[];
+export const isSpellTarget = (value: unknown): value is SpellTarget => spellTargets.includes(value);
+const plainDice = /^[1-9]\d*d[1-9]\d*$/;
 const isMovement = (value: unknown): value is Movement => (movementIds as readonly unknown[]).includes(value);
 
 export function isAdvantageTarget(value: unknown): value is AdvantageTarget {
@@ -109,6 +124,8 @@ function readAmount(value: unknown): DerivedAmount | undefined {
   return isWhole(min) ? { value: value.value, min } : undefined;
 }
 
+const readBonus = (value: unknown) => (isWhole(value) ? value : readAmount(value));
+
 function readSpells(value: unknown): SpellSelection | undefined {
   if (!isObject(value)) {
     return undefined;
@@ -126,6 +143,8 @@ function readSpells(value: unknown): SpellSelection | undefined {
     }
     case 'roll':
       return value.roll === 'attack' ? { by: 'roll', roll: 'attack' } : undefined;
+    case 'class':
+      return isText(value.class) ? { by: 'class', class: value.class } : undefined;
     default:
       return undefined;
   }
@@ -156,15 +175,48 @@ function readRule(value: unknown): ValueRule[] {
   }
   const option = value.option === undefined ? undefined : readOption(value.option);
   const { from } = value;
-  if ((value.option !== undefined && !option) || (from !== undefined && !isWhole(from))) {
+  const attunedWith = value.attunedWith === undefined ? undefined : listOf(value.attunedWith, isText);
+  if (
+    (value.option !== undefined && !option) ||
+    (from !== undefined && !isWhole(from)) ||
+    (value.attunedWith !== undefined && !attunedWith)
+  ) {
     return [];
   }
-  const chosen = { ...(option ? { option } : {}), ...(from === undefined ? {} : { from }) };
+  const chosen = {
+    ...(option ? { option } : {}),
+    ...(from === undefined ? {} : { from }),
+    ...(attunedWith ? { attunedWith } : {}),
+  };
   switch (value.kind) {
     case 'bonus': {
       const targets = listOf(value.targets, isTarget);
-      const amount = isWhole(value.amount) ? value.amount : readAmount(value.amount);
+      const amount = readBonus(value.amount);
       return targets && amount !== undefined ? [{ kind: 'bonus', targets, amount, ...chosen }] : [];
+    }
+    case 'spell-bonus': {
+      const targets = listOf(value.targets, isSpellTarget);
+      const spells = readSpells(value.spells);
+      const amount = readBonus(value.amount);
+      return targets && spells && amount !== undefined
+        ? [{ kind: 'spell-bonus', targets, spells, amount, ...chosen }]
+        : [];
+    }
+    case 'proficiency':
+    case 'language': {
+      const { kind } = value;
+      const entries = listOf(value.entries, isText);
+      return entries ? [{ kind, entries, ...chosen }] : [];
+    }
+    case 'initiative-die': {
+      const { dice } = value;
+      return isText(dice) && plainDice.test(dice) ? [{ kind: 'initiative-die', dice, ...chosen }] : [];
+    }
+    case 'other-weapons':
+      return [{ kind: 'other-weapons', ...chosen }];
+    case 'grants': {
+      const targets = listOf(value.targets, isText);
+      return targets && attunedWith ? [{ kind: 'grants', targets, ...chosen }] : [];
     }
     case 'half-proficiency':
       return [{ kind: 'half-proficiency', ...chosen }];
@@ -258,21 +310,50 @@ export function valueRulesOf(entry: Entry): readonly ValueRule[] {
   return Array.isArray(rules) ? rules.flatMap(readRule) : [];
 }
 
-export function activeValueRules(active: ActiveCharacter, entries: readonly ActiveEntry[]): ActiveValueRule[] {
-  return entries.filter(isInUse).flatMap((source) =>
-    valueRulesOf(source.entry)
-      .filter((rule) => (rule.from ?? 1) <= source.level && isChosen(rule, source, { active }))
-      .map((rule) => ({ rule, source })),
-  );
+export function missingItems(
+  { attunedWith = [] }: ValueRule,
+  { entry }: ActiveEntry,
+  attuned: readonly Entry[],
+): readonly string[] {
+  const others = attuned.filter(({ id }) => id !== entry.id);
+  return attunedWith.filter((wanted) => !others.some(({ id, data }) => id === wanted || data?.base === wanted));
+}
+
+export function activeValueRules(
+  active: ActiveCharacter,
+  entries: readonly ActiveEntry[],
+  attuned: readonly Entry[],
+): { valueRules: ActiveValueRule[]; unpaired: ActiveValueRule[] } {
+  const valueRules: ActiveValueRule[] = [];
+  const unpaired: ActiveValueRule[] = [];
+  for (const source of entries) {
+    const isUsed = isInUse(source);
+    if (!isUsed && !attuned.some(({ id }) => id === source.entry.id)) {
+      continue;
+    }
+    for (const rule of valueRulesOf(source.entry)) {
+      // Why: a curse stays while the character is attuned, also when another weapon is in the hand.
+      const isActive = isUsed || rule.kind === 'other-weapons';
+      if (isActive && (rule.from ?? 1) <= source.level && isChosen(rule, source, { active })) {
+        const isPaired = missingItems(rule, source, attuned).length === 0;
+        (isPaired ? valueRules : unpaired).push({ rule, source });
+      }
+    }
+  }
+  return { valueRules, unpaired };
 }
 
 function amountOf(
-  { value, min }: DerivedAmount,
+  amount: DerivedAmount | number,
   { level }: ActiveEntry,
   values: Record<string, number>,
 ): number | undefined {
-  const amount = value === 'level' ? level : values[value];
-  return amount === undefined || min === undefined ? amount : Math.max(min, amount);
+  if (typeof amount === 'number') {
+    return amount;
+  }
+  const { value, min } = amount;
+  const found = value === 'level' ? level : values[value];
+  return found === undefined || min === undefined ? found : Math.max(min, found);
 }
 
 export function bonusGrants(rules: readonly ActiveValueRule[], values: Record<string, number>): SourcedGrant[] {
@@ -280,7 +361,7 @@ export function bonusGrants(rules: readonly ActiveValueRule[], values: Record<st
     if (rule.kind !== 'bonus') {
       return [];
     }
-    const amount = typeof rule.amount === 'number' ? rule.amount : amountOf(rule.amount, source, values);
+    const amount = amountOf(rule.amount, source, values);
     return amount === undefined
       ? []
       : rule.targets.map((target) => ({ type: 'value', target, amount, source: source.entry }));
@@ -290,16 +371,60 @@ export function bonusGrants(rules: readonly ActiveValueRule[], values: Record<st
   );
 }
 
+export function spellBonusGrants(rules: readonly ActiveValueRule[], values: Record<string, number>): SpellBonus[] {
+  const grants = rules.flatMap(({ rule, source }): SpellBonus[] => {
+    const amount = rule.kind === 'spell-bonus' ? amountOf(rule.amount, source, values) : undefined;
+    if (rule.kind !== 'spell-bonus' || amount === undefined) {
+      return [];
+    }
+    const { spells } = rule;
+    return rule.targets
+      .filter((target) => values[target] !== undefined)
+      .map((target) => ({ type: 'value', target, amount, spells, source: source.entry, owner: source }));
+  });
+  return strongestOfEachItem(grants, ({ target, spells }) => `${target} ${JSON.stringify(spells)}`);
+}
+
+export type InitiativeDie = { dice: string; count: number; sides: number; source: Entry };
+
+export function initiativeDice(rules: readonly ActiveValueRule[]): InitiativeDie[] {
+  const found = rules.flatMap(({ rule, source: { entry: source } }): InitiativeDie[] => {
+    if (rule.kind !== 'initiative-die') {
+      return [];
+    }
+    const [count, sides] = rule.dice.split('d').map(Number) as [number, number];
+    return [{ dice: rule.dice, count, sides, source }];
+  });
+  const average = ({ count, sides }: InitiativeDie) => count * (sides + 1);
+  return found.filter((die, index) => {
+    const isBeaten = (other: InitiativeDie, at: number) =>
+      other.source !== die.source &&
+      itemOf(other) === itemOf(die) &&
+      (average(other) > average(die) || (average(other) === average(die) && at < index));
+    return itemOf(die) === undefined || !found.some(isBeaten);
+  });
+}
+
+function itemOf({ source }: { source: Entry }): unknown {
+  return isItem(source) ? (source.data?.base ?? source.id) : undefined;
+}
+
 // Why: a character cannot attune to two copies of an item, and all variants of an item are that item.
-function strongestOfEachItem(grants: readonly SourcedGrant[]): SourcedGrant[] {
-  const itemOf = ({ source }: SourcedGrant) => (isItem(source) ? (source.data?.base ?? source.id) : undefined);
-  const totalOf = ({ source, target }: SourcedGrant) =>
-    sum(grants.filter((other) => other.source === source && other.target === target).map(({ amount }) => amount));
+function strongestOfEachItem<T extends SourcedGrant>(
+  grants: readonly T[],
+  effectOf: (grant: T) => string = ({ target }) => target,
+): T[] {
+  const totalOf = (grant: T) =>
+    sum(
+      grants
+        .filter((other) => other.source === grant.source && effectOf(other) === effectOf(grant))
+        .map(({ amount }) => amount),
+    );
   return grants.filter((grant, index) => {
     const item = itemOf(grant);
-    const isBeaten = (other: SourcedGrant, at: number) =>
+    const isBeaten = (other: T, at: number) =>
       other.source !== grant.source &&
-      other.target === grant.target &&
+      effectOf(other) === effectOf(grant) &&
       itemOf(other) === item &&
       (totalOf(other) > totalOf(grant) || (totalOf(other) === totalOf(grant) && at < index));
     return item === undefined || !grants.some(isBeaten);
@@ -375,6 +500,14 @@ export function advantageSources(rules: readonly ActiveValueRule[], target: Adva
   );
 }
 
+const spellGivers: readonly string[] = ['class', 'species', 'background', 'feat'];
+
+function isSpellOfClass({ sources }: ActiveEntry, classId: string, active: ActiveCharacter): boolean {
+  return sources.some(
+    (source) => ownerWhere(source, active, ({ entry }) => spellGivers.includes(entry.type))?.entry.id === classId,
+  );
+}
+
 export function selectsSpell(
   spells: SpellSelection,
   spell: ActiveEntry,
@@ -392,6 +525,8 @@ export function selectsSpell(
       return spells.ids.includes(spell.entry.id);
     case 'roll':
       return spell.entry.rolls?.some(({ type }) => type === spells.roll) ?? false;
+    case 'class':
+      return (castingClass ?? spells.class) === spells.class && isSpellOfClass(spell, spells.class, active);
     default: {
       const unknown: never = spells;
       return unknown;

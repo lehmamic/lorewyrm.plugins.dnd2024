@@ -62,7 +62,34 @@ const glassWeapon = { weapons: ['dnd-2024:weapon:club', { category: 'martial', r
 const glassRolls = { rollTable: { dice: '1d4', rows: [{ when: { min: 1, max: 4 }, results: [{ text: { en: 'Glass' } }] }] } };
 const table = (data?: Entry['data']) => entry('table', data, glassRolls);
 
+const glassSpells = {
+  kind: 'spell-bonus',
+  targets: ['spellSaveDc'],
+  spells: { by: 'class', class: 'dnd-2024:class:glass' },
+  amount: 1,
+};
+const itemRule = (rule: object) => entry('magic-item', { valueRules: [rule] });
+
 const invalid: [name: string, entry: Entry, path: string][] = [
+  ['a proficiency without entries', itemRule({ kind: 'proficiency' }), '/data/valueRules/0'],
+  ['a language that is no id', itemRule({ kind: 'language', entries: ['glass'] }), '/data/valueRules/0/entries/0'],
+  [
+    'a bonus to something else for some spells',
+    itemRule({ ...glassSpells, targets: ['armorClass'] }),
+    '/data/valueRules/0/targets/0',
+  ],
+  ['the spells of no class', itemRule({ ...glassSpells, spells: { by: 'class' } }), '/data/valueRules/0/spells'],
+  ['a die for initiative with a bonus', itemRule({ kind: 'initiative-die', dice: '1d4+1' }), '/data/valueRules/0/dice'],
+  [
+    'grants under a condition without the other item',
+    itemRule({ kind: 'grants', targets: ['resistance.poison'] }),
+    '/data/valueRules/0',
+  ],
+  [
+    'an effect of two items without the other one',
+    itemRule({ kind: 'other-weapons', attunedWith: [] }),
+    '/data/valueRules/0/attunedWith',
+  ],
   ['a bonus on dice that is a number', glassAction({ damage: { ...glassDie, bonus: 3 } }), '/data/actions/0/damage/bonus'],
   [
     'damage of an action that grows at slot levels without the levels',
@@ -645,6 +672,20 @@ const valid: [name: string, entry: Entry][] = [
       ],
     }),
   ],
+  [
+    'the rules of magic items',
+    entry('magic-item', {
+      valueRules: [
+        { kind: 'proficiency', entries: ['dnd-2024:tool:glass'], attunedWith: ['dnd-2024:magic-item:glass'] },
+        { kind: 'language', entries: ['dnd-2024:language:glass'] },
+        glassSpells,
+        { ...glassSpells, amount: { value: 'proficiencyBonus' } },
+        { kind: 'initiative-die', dice: '1d4' },
+        { kind: 'other-weapons' },
+        { kind: 'grants', targets: ['resistance.poison'], attunedWith: ['dnd-2024:magic-item:glass'] },
+      ],
+    }),
+  ],
   ['a species with a spellcasting ability', entry('species', { spellcastingAbility: 'cha' })],
   [
     'a second weapon of every kind and one of a range without properties',
@@ -874,6 +915,18 @@ const invented: Entry[] = [
     },
     { id: 'dnd-2024:feature:glass-reach' },
   ),
+  entry(
+    'feature',
+    {
+      valueRules: [
+        glassSpells,
+        { kind: 'proficiency', entries: ['dnd-2024:tool:drum'] },
+        { kind: 'initiative-die', dice: '1d4' },
+        { kind: 'grants', targets: ['resistance.poison'], attunedWith: ['dnd-2024:magic-item:glass-blade'] },
+      ],
+    },
+    { id: 'dnd-2024:feature:glass-lending' },
+  ),
   entry('feature', {
     choiceRules: [
       {
@@ -928,8 +981,12 @@ describe('the reads of the plugin', () => {
         'feature data.actions[].withWeapon.weapons[].property',
         'feature data.armorRules[].weapons[].property',
         'feature data.valueRules[].attacks.properties',
+        'feature data.valueRules[].attunedWith',
+        'feature data.valueRules[].dice',
         'feature data.valueRules[].during',
+        'feature data.valueRules[].entries',
         'feature data.valueRules[].minRangeFeet',
+        'feature data.valueRules[].spells.class',
         'magic-item data.category',
         'magic-item data.properties',
         'monster data.choices[].advantage',

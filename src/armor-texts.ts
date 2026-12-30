@@ -3,12 +3,13 @@ import type { RollCircumstance } from '@lorewyrm/plugin-api';
 import type { WeaponCondition, WeaponFilter, WornCondition, WornKind } from './armor-rules';
 import { weaponProperties } from './option-texts';
 
-export type HindranceKind = 'no-training' | 'stealth';
+export type HindranceKind = 'no-training' | 'stealth' | 'other-weapon';
 
 type ArmorTexts = {
   marks: Record<RollCircumstance['tone'], { label: string; short: string }>;
   automaticFailure: { label: string; short: string };
-  reasons: Record<HindranceKind, (armor: string) => string>;
+  extraDie: string;
+  reasons: Record<HindranceKind, (item: string) => string>;
   armorTraining: (armor: string) => string;
   shieldTraining: (shield: string) => string;
   armorStrength: (armor: string, strength: number) => string;
@@ -41,9 +42,11 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
       impossible: { label: 'Not possible', short: 'X' },
     },
     automaticFailure: { label: 'Automatic failure', short: 'X' },
+    extraDie: 'Extra die',
     reasons: {
       'no-training': (armor) => `No training with ${armor}`,
       stealth: (armor) => `Wearing ${armor}`,
+      'other-weapon': (weapon) => `Attack with a weapon other than ${weapon}`,
     },
     armorTraining: (armor) =>
       `No training with ${armor}: Disadvantage on D20 Tests with Strength or Dexterity, and no spells can be cast.`,
@@ -79,9 +82,11 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
       impossible: { label: 'Nicht möglich', short: 'X' },
     },
     automaticFailure: { label: 'Misslingt automatisch', short: 'X' },
+    extraDie: 'Zusatzwürfel',
     reasons: {
       'no-training': (armor) => `Keine Vertrautheit mit ${armor}`,
       stealth: (armor) => `${armor} angelegt`,
+      'other-weapon': (weapon) => `Angriff mit einer anderen Waffe als ${weapon}`,
     },
     armorTraining: (armor) =>
       `Keine Vertrautheit mit ${armor}: Nachteil bei W20-Prüfungen mit Stärke oder Geschicklichkeit, und du kannst keine Zauber wirken.`,
@@ -119,6 +124,10 @@ const reasonLimit = 1000;
 
 export function armorTexts(locale: string): ArmorTexts {
   return locale.split('-')[0] === 'de' ? texts.de : texts.en;
+}
+
+export function diceText(dice: string, locale: string): string {
+  return locale.split('-')[0] === 'de' ? dice.replace('d', 'W') : dice;
 }
 
 export function withinLimit(text: string, limit = reasonLimit): string {

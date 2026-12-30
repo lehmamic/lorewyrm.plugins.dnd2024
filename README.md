@@ -114,6 +114,12 @@ The plugin also knows some things by name:
 | Kind | Fields | Effect |
 |---|---|---|
 | `bonus` | `targets`, `amount` | Adds the amount to each target, a derived value such as `skill.arcana` or `save.wis`, not an ability. Passive values follow their skill, so do not name both. `save.all` stands for every saving throw, and `check.all` for every ability check with the skills and Initiative. `check.<ability>`, such as `check.cha`, is the checks of this ability that are no skill of the sheet, such as the plain ability check or a skill with another ability. It covers neither Initiative nor the skills, so name those too. `spellAttack` and `spellSaveDc` count only for a character that casts spells, for every spellcasting ability |
+| `spell-bonus` | `targets`, `spells`, `amount` | Adds the amount to `spellSaveDc`, `spellAttack`, or both, but only for these spells and for each of them on its own. The values of the sheet stay. A number that the player set by hand stays too |
+| `proficiency` | `entries` | The character is proficient with these tools, skills, weapons, or entries of the type `proficiency` while the rule holds. It changes no choice of a workflow |
+| `language` | `entries` | The character knows these languages while the rule holds. It changes no choice of a workflow |
+| `initiative-die` | `dice` | Adds dice such as `1d4` to the initiative roll, see [Rules of magic items](#rules-of-magic-items) |
+| `other-weapons` | | Disadvantage on attack rolls with every weapon other than the item with this rule, see [Rules of magic items](#rules-of-magic-items) |
+| `grants` | `targets`, `attunedWith` | The grants of the entry to these values, such as `resistance.poison`, count only while the character is also attuned to the items in `attunedWith`. The other grants of the entry always count |
 | `half-proficiency` | | Half the Proficiency Bonus, rounded down, on skills without proficiency. It counts once |
 | `advantage` | `targets` | Advantage that always applies on each target: `initiative`, `save.<ability>`, or `skill.<name>`, such as `skill.sleightOfHand`. The roll uses two dice and names the entry, and a disadvantage at the same time cancels it. On Perception, Investigation, and Insight it also adds 5 to the passive value |
 | `save-advantage` | `on` | Advantage that always applies on saving throws that no single roll of the sheet shows: `death`, `concentration`, `spells`, `magic` for spells and other magical effects, and the conditions, such as `poisoned`. It changes no roll. The section "Defenses" names them, from `texts.saveAdvantages` |
@@ -130,9 +136,9 @@ The plugin also knows some things by name:
 | `unarmed` | `attack`, `damage`, `dice`, `damageType` | The Unarmed Strike has these bonuses, dice, and damage type |
 | `unhindered` | | Armor does not reduce the Speed |
 
-`spells` can also be `{ "by": "ids", "ids" }` for the spells with one of these ids, or `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
+`spells` can also be `{ "by": "ids", "ids" }` for the spells with one of these ids, `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll, or `{ "by": "class", "class": "dnd-2024:class:wizard" }` for the spells that the character has from this class or its subclass. A spell from a feat, a species, or a background is not a spell of the class. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
 
-`amount` of a `bonus` is a whole number, or as in `spell-damage` `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. The plugin ignores a rule that it cannot read.
+`amount` of a `bonus` or a `spell-bonus` is a whole number, or as in `spell-damage` `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. With `attunedWith`, a list of ids of other magic items, it holds only while the character is also attuned to each of them. The plugin ignores a rule that it cannot read.
 
 An entry with `data.maxScore` raises an ability score only up to it, with its `assign` choices and with its grants of mode `add`, such as `{ "type": "value", "target": "str", "amount": 4 }`. A score that is already higher stays. The increases count from the lowest maximum to the highest, those of grants without a maximum last, so the order of the entries does not change the score. This does not apply to items.
 
@@ -850,6 +856,11 @@ A magic item changes values only while it works: it is equipped and, with `attun
 | A higher ability score with a limit | `ability-increase` in `data.valueRules` |
 | A bonus to Armor Class, saving throws, skills, spells, or the Proficiency Bonus | `bonus` in `data.valueRules`. Of the variants of one item, which have the same `base`, only the highest counts, because a character cannot attune to two copies of an item |
 | Advantage that always applies | `advantage` in `data.valueRules`, or `save-advantage` for saving throws that no roll shows |
+| A proficiency or a language that ends with the use of the item | `proficiency` or `language` in `data.valueRules`. Do not use a grant of the entry: it would stay when the item is taken off |
+| A bonus to the save DC or the spell attack for the spells of one class | `spell-bonus` in `data.valueRules` |
+| A die for initiative | `initiative-die` in `data.valueRules` |
+| Disadvantage on attack rolls with other weapons | `other-weapons` in `data.valueRules` |
+| An effect that needs attunement to another item too | `attunedWith` at the rule in `data.valueRules`. For a grant, a rule of the kind `grants` |
 | A sense, a speed, a resistance, or an immunity | A grant of the value, as in [Senses, defenses, and proficiencies](#senses-defenses-and-proficiencies) |
 | Armor Class only without armor or shield, or a formula for it | `data.armorRules`. Of all formulas that are allowed, the best counts |
 | Armor or a shield that everyone is trained with | `data.trained: true` |
@@ -861,6 +872,31 @@ An item that is equipped but not attuned keeps what it has from `baseWeapon` or 
 A character can attune to three items. A grant of the resource `attunement` with a higher `max` on an entry that is not an item raises this number, such as Use Magic Device of the Thief. An attuned item takes a place even when it is not equipped. Two copies of an item count once. When more items are attuned than there are places, the first ones in the inventory work. A number that the player set by hand for `attunement.max` counts instead.
 
 The sheet names the source of each change in the section "Magic Item Effects", from `texts.itemEffects`. A value that the player set by hand is not in it. The section "Inactive Item Effects" in the tab "Inventory", from `texts.inactiveItems`, names each equipped item whose calculated effects do not count, with the reason.
+
+#### Rules of magic items
+
+These rules of an invented Fog Drum need attunement to the drum. The resistance and the language also need attunement to its Fog Sticks:
+
+```json
+{
+  "grants": [{ "type": "value", "target": "resistance.poison", "amount": 1, "mode": "set" }],
+  "data": {
+    "attunement": true,
+    "valueRules": [
+      { "kind": "initiative-die", "dice": "1d4" },
+      { "kind": "proficiency", "entries": ["dnd-2024:tool:drum"] },
+      { "kind": "language", "entries": ["dnd-2024:language:giant"], "attunedWith": ["dnd-2024:magic-item:fog-sticks"] },
+      { "kind": "grants", "targets": ["resistance.poison"], "attunedWith": ["dnd-2024:magic-item:fog-sticks"] }
+    ]
+  }
+}
+```
+
+- **Two items.** `attunedWith` names an item or the collective entry of its variants, never the item itself. The other item needs a place for attunement, but it does not have to be equipped. Write the rule on one of the two items, or it counts twice. While the other item is missing, the section "Inactive Item Effects" names it.
+- **A die for initiative.** The app rolls one kind of dice per button. So the roll `initiative` keeps `1d20` in `dice`, its `text` and its mark show the extra die, and the tab "Actions" has a button for the die. The player adds the two results. `resolveRoll` rolls both and returns the sum. The dice of several items add up. Of the variants of one item, only the best die counts.
+- **Other weapons.** The rule holds while the character is attuned to the item, even when the item is not equipped, because then another weapon is in use. An item without attunement has to be equipped. An Unarmed Strike and a spell attack are not attacks with a weapon. An attack that a spell or a feature makes with an equipped weapon is one. A request of `resolveRoll` does not say which weapon it belongs to, so two weapons with the same base and the same bonus count as the same there.
+- **Spells of a class.** A spell that the character has from two classes has a line for each of them, with its ability and only its bonuses. A page in the spellbook does not count when another class prepared the spell. When a class, a feat, or a species give the same spell to a character with one class, the sheet shows the way with the higher save DC or attack bonus.
+- **Proficiency.** What the character is proficient with anyway, or a language that they know, is not named as an effect of the item.
 
 ### The facts in the text of an item
 
