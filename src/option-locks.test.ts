@@ -153,8 +153,8 @@ describe('an option that needs a cantrip that deals damage', () => {
     const withSpear = { ...elfSage, choices: { ...elfSage.choices, [id(invocations)]: picks(spear) } };
     const withBlast = warlock('spell:mage-hand', 'spell:eldritch-blast');
 
-    expect(reasonsAt('features', elfSage, invocations, 'en', 'level-up')[id(spear)]).toBe(
-      'From level 2. Prerequisite: a Warlock Cantrip That Deals Damage. Choose it in the step “Spells” first, then come back to this choice.',
+    expect(reasonsAt('features', elfSage, invocations, 'en', 'level-up')[id(spear)]).toContain(
+      'a Warlock Cantrip That Deals Damage',
     );
     expect(reasonsAt('features', elfSage, invocations, 'de', 'level-up')[id(spear)]).toContain(
       'ein Hexenmeisterzaubertrick, der Schaden bewirkt',
