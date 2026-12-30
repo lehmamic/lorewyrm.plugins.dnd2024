@@ -45,14 +45,14 @@
   lang: de
   reason: The names of the entries start with Waffeneigenschaft, the headings of the PDF do not. The book check compares their texts.
 - check: list
-  pattern: 'dnd-2024:rule:(spell-(component-(material|somatic|verbal)|components|duration|level|range|slot)|casting-time|schools-of-magic|feat-category|magic-item-(category|rarity)|poison-types|trap-severity)'
+  pattern: 'dnd-2024:rule:(spell-(component-(material|somatic|verbal)|components|duration|level|range|save-dc|slot)|casting-time|schools-of-magic|feat-category|magic-item-(category|rarity)|proficiency-bonus|poison-types|trap-severity)'
   reason: The entries hold rules of the spells, feats, magic items, poisons and traps chapters. The name list has only the rules of the glossary.
 - check: name
-  pattern: 'dnd-2024:rule:(spell-(component-(material|somatic|verbal)|components|duration|level|range|slot)|casting-time|schools-of-magic|feat-category|magic-item-(category|rarity)|poison-types|trap-severity)'
+  pattern: 'dnd-2024:rule:(spell-(component-(material|somatic|verbal)|components|duration|level|range|save-dc|slot)|casting-time|schools-of-magic|feat-category|magic-item-(category|rarity)|proficiency-bonus|poison-types|trap-severity)'
   lang: en
   reason: The PDF explains the rule outside of the glossary, so it is no rule heading there. The book check compares the text.
 - check: name
-  pattern: 'dnd-2024:rule:(spell-(component-(material|somatic|verbal)|components|duration|level|range|slot)|casting-time|schools-of-magic|feat-category|magic-item-(category|rarity)|poison-types|trap-severity)'
+  pattern: 'dnd-2024:rule:(spell-(component-(material|somatic|verbal)|components|duration|level|range|save-dc|slot)|casting-time|schools-of-magic|feat-category|magic-item-(category|rarity)|proficiency-bonus|poison-types|trap-severity)'
   lang: de
   reason: The PDF explains the rule outside of the glossary, so it is no rule heading there. The book check compares the text.
 - check: name

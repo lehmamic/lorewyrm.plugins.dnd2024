@@ -184,6 +184,14 @@ describe('the variants of a collective magic item', () => {
     ]);
   });
 
+  it('are crafted only by those who craft the collective entry', () => {
+    const craftedBy = { creatures: both('glassblowers', 'Glasbläser') };
+    const restricted = { ...weapons, data: { ...weapons.data, craftedBy } };
+
+    expect(magicVariants([shard, blade, bow, restricted]).map(({ data }) => data!.craftedBy)).toContainEqual(craftedBy);
+    expect(variant('glass-blade-1').data).not.toHaveProperty('craftedBy');
+  });
+
   it('have a summary in both languages', () => {
     expect(variant('glass-blade-1').summary).toEqual(
       both(

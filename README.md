@@ -892,6 +892,7 @@ A player asks the app what it takes to craft an item. The hook `crafting` in `sr
 - **Nonmagical items.** Half of `cost`, or of `unsoldPrice`, rounded down to a CP, and one day per 10 GP of the whole price, rounded up. For `bundles`, one recipe makes the first bundle, and the note names the others. An item without a price, such as the Spellbook, has no recipe.
 - **Tools.** The character needs proficiency with a tool whose `data.crafts` fits the item, and that tool in the inventory. When several fit, the ones with proficiency count. An item that no tool names is possible: the requirement says that the game master determines the tool, and nothing checks it.
 - **Spell Scrolls.** `data.scrollLevel` chooses the row of the table. A cantrip, a prepared spell, or one that is always prepared counts. A spell that is only in the spellbook does not. The recipe has no helpers, because the SRD names none.
+- **Who crafts it.** An item with `craftedBy` asks first whether the character is one of those who can craft it, in front of the other requirements of the recipe.
 - **Magic items.** `data.rarity` chooses the row of the table. The character needs Arcana, a tool of the category, and every spell in `data.casts`. A magic weapon or armor needs a tool that also makes its base. If none of the category does, such as for a shield, the game master determines the tool. An item with an open base, such as a Flame Tongue, needs proficiency with one of the tools of the category. The whole price of the base is part of the cost, and the note names the lower cost for a character who crafts the base. An Artifact and a collective entry with several rarities have no recipe.
 - **Consumables.** A potion, a scroll that is no Spell Scroll, and an item with `consumable` need half the cost and half the days, rounded down.
 - **Helpers.** One other character can help when the work takes more than a day. The note says that the game master can allow more.
@@ -902,10 +903,13 @@ A player asks the app what it takes to craft an item. The hook `crafting` in `sr
 | `craftsMagic` | `tool` | The categories of magic items that it makes, such as `ring` |
 | `crafting` | every type that can be crafted | A fixed `cost` and `days` in place of the general rule, such as for the Potion of Healing |
 | `scrollLevel` | every type that can be crafted | The level of the spell on a Spell Scroll, 0 for a cantrip |
+| `craftedBy` | every type that can be crafted | Who can craft it, when not every character can: `creatures`, a text in each language that follows "Crafted only by:", and `ids`, the entries such as a species or a feature of which the character needs one. Without `ids`, or with an empty list, nobody at the table can. The variants of a collective entry take it over |
 | `consumable` | `magic-item` | `true` halves cost and time. Potions and scrolls do not need it |
 | `pieces` | `magic-item` | How many pieces one recipe makes, 1 without it |
 | `casts` | `magic-item` | The ids of the spells that the item lets its user cast |
-| `baseItem` | `magic-item` | The id of the nonmagical item that a wondrous item is based on. Weapons, armor, and ammunition have `baseWeapon`, `baseArmor`, and `baseAmmunition` |
+| `baseItem` | `magic-item` | The id of the nonmagical item that the item incorporates. Weapons, armor, and ammunition have `baseWeapon`, `baseArmor`, and `baseAmmunition` |
+
+An SRD item has a `baseItem` only when its text calls it by the name of the equipment in both languages and neither material nor size contradict, such as a Horn of Blasting, which is a Horn. A staff that is a Quarterstaff has a `baseWeapon`, which the build adds.
 
 The host finds entries only by id, so `src/crafting.ts` lists the tools of the SRD. A tool of a content pack counts once the character is proficient with it or carries it. A tool or item of a content pack that replaces one of the SRD keeps the fields that it does not bring. To drop one, name it in `omits`, such as `"omits": ["data.crafts"]`. `src/crafting.test.ts` compares the data of the tools with their text and the terms with the tables of the book.
 
@@ -1261,6 +1265,12 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 | `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives. The `weight`, `bundles`, or `varies` of an item differs from a place that names its weight: a table with a weight, also in the description of another entry, the line of a tool, or a sentence of its own description. Both languages are compared, one kilogram as two pounds. An item without such a place must have no weight. The `data` and the `rolls` of a poison, a trap, a contagion, a curse, and an environmental effect differ from the description, or those of a ship from its row in the table or its description: saving throws, checks, damage, conditions, and every other field, in both languages. The price of a poison is compared with its heading in the PDF. A new field that is not compared is reported |
 
 The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. Weights in sentences also need a known wording, see `WRITTEN` in `tools/srd/weights.py`. The check compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as how much Speed heavy armor costs. Compare these with the PDF yourself.
+
+### The rule of a value
+
+Each value in `values` of `pack.json` names in `entry` the entry that explains it, so the app can link the name of the value on the sheet. The uses of a feature lead to the feature or feat. A value names one entry, and a word leads to the same entry as a value with that label.
+
+A value that no entry explains, such as a coin, has no `entry`. Its reason goes into `reasonsWithoutEntry` in `src/value-entries.test.ts`, which fails for a value with neither or with both.
 
 ### Word forms and short names
 

@@ -10,6 +10,8 @@ A player asks for an entry of the compendium what it takes to craft it, and sees
 - `crafting-scrolls` scribes a Spell Scroll with a prepared spell of its level.
 - `crafting-magic` goes by rarity, with Arcana, the tool of the category, and the spells that the item casts.
 - `crafting-base` adds the price of the nonmagical item, and halves the terms of consumables.
+- `crafting-incorporated` adds the price of the tool or weapon that an item is, such as a horn or a staff.
+- `crafting-restricted` asks first whether the character is one of those who can craft an item with `craftedBy`.
 - `crafting-none` has no recipe where the SRD has no terms.
 - `crafting-german` names all of it in German.
 
@@ -78,6 +80,14 @@ answer "3500 GP, 50 days" "[met: Proficiency in Arcana]" "you pay 2,000 GP here"
 answer "[met: Burning Hands prepared]" "[missing: Fireball prepared]" "[missing: Wall of Fire prepared]" "25 GP, 2 days" "1005 SP, 5 days, gives 10"
 ```
 
+- **The item itself.** A Candle of Invocation is very rare and consumed: 20,000 / 2 = 10,000 GP and 125 / 2 = 62 days, plus 1 CP for the Candle. The Herbalism Kit
+  makes candles. A Horn of Blasting adds 3 GP for the Horn to 2,000 GP, a Staff of Striking 2 SP for the Quarterstaff to 20,000 GP.
+
+```steps
+craft "magic-item:candle-of-invocation" "magic-item:horn-of-blasting" "magic-item:staff-of-striking"
+answer "1000001 CP, 62 days" "Herbalism Kit" "Gate prepared" "2003 GP, 50 days" "200002 SP, 125 days"
+```
+
 - **No recipe.** The Spellbook has no price in the SRD, the Dragon Orb is an Artifact, and the collective entry has no rarity of its own.
 
 ```steps
@@ -98,4 +108,6 @@ locale en
 
 - The driver prints what the plugin answers. Paying, counting the days and putting the item into the inventory are the part of the app. For pictures, open
   `npx lorewyrm plugin preview . --character <file> --no-open` with Playwright.
+- No SRD item has `craftedBy`. `src/crafting.test.ts` covers it with an invented item. To drive it, use a content pack with an invented item outside the
+  repository and the step `pack`.
 - The words around the numbers, such as "days", are those of the driver and stay English.

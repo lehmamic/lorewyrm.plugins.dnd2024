@@ -439,6 +439,27 @@ describe('the crafting of magic items', () => {
     );
   });
 
+  it('needs half for a Candle of Invocation, the candle itself, a tool that makes candles, and Gate', () => {
+    const found = recipe('magic-item:candle-of-invocation');
+    const character = crafter({ proficient: ['tool:herbalism-kit'], held: ['tool:herbalism-kit'], prepared: ['gate'] });
+
+    expect([found.cost, found.days]).toEqual([cp(1_000_001), 62]);
+    expect(found.note).toContain('The cost includes 1 CP for Candle.');
+    expect(requirements('magic-item:candle-of-invocation', { character })).toEqual([
+      'missing: Proficiency in Arcana',
+      'met: Proficiency with Herbalism Kit',
+      'met: Herbalism Kit in the inventory',
+      'met: Gate prepared',
+    ]);
+  });
+
+  it.each([
+    ['horn-of-blasting', gp(2_003), 50],
+    ['iron-flask', cp(10_000_002), 250],
+  ])('adds the price of the item that %s is', (slug, cost, days) => {
+    expect(terms(`magic-item:${slug}`)).toEqual([cost, days, 1]);
+  });
+
   it('needs one of the tools of the category for an item whose base is open', () => {
     expect(requirements('magic-item:flame-tongue')[1]).toBe(
       'missing: Proficiency with Leatherworker’s Tools, Smith’s Tools, or Woodcarver’s Tools, depending on the kind of item. The sheet does not check which one fits.',
@@ -516,6 +537,52 @@ describe('the spells of the magic items', () => {
         expect(castsOf(entry).map(nameOf).sort(), entry.id).toEqual(body.map(([cell]) => cell!.replace(/ \(.*/, '')).sort());
       }
     }
+  });
+});
+
+describe('an item that only some can craft', () => {
+  const craftedBy = { creatures: { en: 'glassblowers of the moon', de: 'Glasbläser des Mondes' }, ids: [id('species:gnome'), id('feature:cleric-channel-divinity')] };
+  const lens = (data: object, type = 'item'): Entry => ({
+    id: id(`${type}:moon-lens`),
+    type,
+    name: { en: 'Moon Lens' },
+    data: { ...data },
+  });
+  const plain = lens({ cost: { amount: 20, currency: 'gp' }, craftedBy });
+  const gnome = fighter({ entries: [{ id: id('class:fighter') }, { id: id('species:gnome') }] });
+  const first = (entry: Entry, request: Request = {}) =>
+    requirements(entry.id.slice('dnd-2024:'.length), { extra: [entry], ...request })[0];
+
+  it.each([
+    ['a plain item', plain],
+    ['a magic item', lens({ category: 'ring', rarity: 'rare', craftedBy }, 'magic-item')],
+    ['a scroll', lens({ scrollLevel: 1, craftedBy })],
+  ])('asks who crafts it first, for %s', (_, entry) => {
+    expect(first(entry)).toBe('missing: Crafted only by: glassblowers of the moon.');
+    expect(first(entry, { character: gnome })).toBe('met: Crafted only by: glassblowers of the moon.');
+    expect(first(entry, { locale: 'de' })).toBe('missing: Herstellbar nur durch: Glasbläser des Mondes.');
+  });
+
+  it('counts a feature of the character', () => {
+    const cleric = fighter({ entries: [{ id: id('class:cleric') }, { id: id('feature:cleric-channel-divinity') }] });
+
+    expect(first(plain, { character: cleric })).toBe('met: Crafted only by: glassblowers of the moon.');
+  });
+
+  it.each([
+    ['without ids', { creatures: craftedBy.creatures }],
+    ['with an empty list of ids', { creatures: craftedBy.creatures, ids: [] }],
+  ])('is crafted by nobody at the table %s', (_, nobody) => {
+    const entry = lens({ cost: { amount: 20, currency: 'gp' }, craftedBy: nobody });
+
+    expect(first(entry, { character: gnome })).toBe('missing: Crafted only by: glassblowers of the moon.');
+  });
+
+  it('keeps the rest of the recipe as without the field', () => {
+    const open = lens({ cost: { amount: 20, currency: 'gp' } });
+    const { requirements: all, ...rest } = recipe('item:moon-lens', { extra: [plain] });
+
+    expect(recipe('item:moon-lens', { extra: [open] })).toEqual({ ...rest, requirements: all!.slice(1) });
   });
 });
 

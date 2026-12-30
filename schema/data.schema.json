@@ -1949,7 +1949,7 @@
           "$ref": "#/$defs/EntryId"
         },
         "baseItem": {
-          "description": "The whole id of the nonmagical item that a wondrous item is based on. Crafting adds its price and allows its tool.",
+          "description": "The whole id of the nonmagical item that the item incorporates. Crafting adds its price, and for a wondrous item allows its tool.",
           "$ref": "#/$defs/EntryId"
         },
         "category": { "description": "The category of the magic item, such as ring. It decides the tool that makes it.", "type": "string" },
@@ -2034,6 +2034,23 @@
             "days": { "type": "integer", "minimum": 1, "maximum": 100000 }
           },
           "required": ["cost", "days"],
+          "additionalProperties": false
+        },
+        "craftedBy": {
+          "description": "Who can craft the item, when not every character can. The recipe then asks for it.",
+          "type": "object",
+          "properties": {
+            "creatures": {
+              "description": "Says who, as a noun phrase that follows \"Crafted only by:\".",
+              "$ref": "#/$defs/LocalizedText"
+            },
+            "ids": {
+              "description": "Entries such as a species or a feature, of which the character needs one. Without them no character can craft the item.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/EntryId" }
+            }
+          },
+          "required": ["creatures"],
           "additionalProperties": false
         },
         "scrollLevel": {

@@ -26,7 +26,10 @@ type ItemData = {
   base?: EntryId;
   crafting?: { cost: Price; days: number };
   scrollLevel?: number;
+  craftedBy?: CraftedBy;
 };
+
+type CraftedBy = { creatures: LocalizedText; ids?: EntryId[] };
 
 type MagicItemData = {
   category?: string;
@@ -55,6 +58,7 @@ type Context = {
   tools: readonly Entry[];
   heldTools: ReadonlySet<string>;
   prepared: ReadonlySet<string>;
+  owned: ReadonlySet<string>;
   isProficient: (id: string) => boolean;
 };
 
@@ -132,6 +136,7 @@ function contextOf(active: ActiveCharacter, host: HostApiV1): Context {
     tools: [...new Set([...craftingTools, ...own, ...held])].flatMap((id) => find(id) ?? []),
     heldTools: new Set(held),
     prepared: new Set(idsWithRole(entries, preparedRoles)),
+    owned: new Set(entries.map(({ entry }) => entry.id)),
     isProficient: (id) => proficiencyFactor(entries, id) > 0,
   };
 }
@@ -305,12 +310,27 @@ function magicRecipe(entry: Entry, context: Context): CraftingRecipe | undefined
   };
 }
 
-function recipeOf(entry: Entry, context: Context): CraftingRecipe | undefined {
+function creatorRequirement({ creatures, ids = [] }: CraftedBy, { host, texts, owned }: Context): CraftingRequirement {
+  return {
+    text: withinLimit(texts.craftedOnlyBy(host.localize(creatures)), textLimit),
+    met: ids.some((id) => owned.has(id)),
+  };
+}
+
+function recipeByKind(entry: Entry, context: Context): CraftingRecipe | undefined {
   const { scrollLevel, crafting: fixed } = itemDataOf(entry);
   if (scrollLevel !== undefined) {
     return scrollRecipe(entry, scrollLevel, context);
   }
   return entry.type === 'magic-item' && !fixed ? magicRecipe(entry, context) : plainRecipe(entry, context);
+}
+
+function recipeOf(entry: Entry, context: Context): CraftingRecipe | undefined {
+  const recipe = recipeByKind(entry, context);
+  const { craftedBy } = itemDataOf(entry);
+  return recipe && craftedBy
+    ? { ...recipe, requirements: [creatorRequirement(craftedBy, context), ...(recipe.requirements ?? [])] }
+    : recipe;
 }
 
 export const crafting: NonNullable<PluginV1['crafting']> = ({ character, entries }, host) => {

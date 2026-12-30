@@ -131,9 +131,7 @@ Wenn der Zauber normalerweise keinen Effekt auf ein Ziel hat, das einen Rettungs
 
 #### Rettungswürfe
 
-In der Beschreibung vieler Zauber ist angegeben, dass das Ziel einen Rettungswurf ausführt, um den Effekt ganz oder teilweise zu verhindern. Die Beschreibung gibt außerdem an, welches Attribut vom Ziel für den Rettungswurf verwendet wird und was bei einem Erfolg oder Misserfolg geschieht. Der SG deiner Zauber errechnet sich wie folgt:
-
-**Zauberrettungswurf-SG** = 8 + dein Übungsbonus + dein Zauberwirken-Attributsmodifikator
+{{text dnd-2024:rule:spell-save-dc}}
 
 #### Angriffswürfe
 

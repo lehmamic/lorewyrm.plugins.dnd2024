@@ -3283,7 +3283,8 @@
       },
       "min": 3,
       "max": 20,
-      "default": 8
+      "default": 8,
+      "entry": "dnd-2024:rule:ability-score-and-modifier"
     },
     "dex": {
       "label": {
@@ -3296,7 +3297,8 @@
       },
       "min": 3,
       "max": 20,
-      "default": 8
+      "default": 8,
+      "entry": "dnd-2024:rule:ability-score-and-modifier"
     },
     "con": {
       "label": {
@@ -3309,7 +3311,8 @@
       },
       "min": 3,
       "max": 20,
-      "default": 8
+      "default": 8,
+      "entry": "dnd-2024:rule:ability-score-and-modifier"
     },
     "int": {
       "label": {
@@ -3322,7 +3325,8 @@
       },
       "min": 3,
       "max": 20,
-      "default": 8
+      "default": 8,
+      "entry": "dnd-2024:rule:ability-score-and-modifier"
     },
     "wis": {
       "label": {
@@ -3335,7 +3339,8 @@
       },
       "min": 3,
       "max": 20,
-      "default": 8
+      "default": 8,
+      "entry": "dnd-2024:rule:ability-score-and-modifier"
     },
     "cha": {
       "label": {
@@ -3348,7 +3353,8 @@
       },
       "min": 3,
       "max": 20,
-      "default": 8
+      "default": 8,
+      "entry": "dnd-2024:rule:ability-score-and-modifier"
     },
     "armorClass": {
       "label": {
@@ -3379,7 +3385,8 @@
       "label": {
         "en": "Proficiency Bonus",
         "de": "Übungsbonus"
-      }
+      },
+      "entry": "dnd-2024:rule:proficiency-bonus"
     },
     "hitPoints": {
       "label": {
@@ -3389,7 +3396,8 @@
       "abbreviation": {
         "en": "HP",
         "de": "TP"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-points"
     },
     "spellSaveDc": {
       "label": {
@@ -3399,13 +3407,15 @@
       "abbreviation": {
         "en": "DC",
         "de": "SG"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-save-dc"
     },
     "spellAttack": {
       "label": {
         "en": "Spell Attack",
         "de": "Zauberangriff"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-attack"
     },
     "spellSaveDc.int": {
       "label": {
@@ -3415,7 +3425,8 @@
       "abbreviation": {
         "en": "DC",
         "de": "SG"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-save-dc"
     },
     "spellSaveDc.wis": {
       "label": {
@@ -3425,7 +3436,8 @@
       "abbreviation": {
         "en": "DC",
         "de": "SG"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-save-dc"
     },
     "spellSaveDc.cha": {
       "label": {
@@ -3435,25 +3447,29 @@
       "abbreviation": {
         "en": "DC",
         "de": "SG"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-save-dc"
     },
     "spellAttack.int": {
       "label": {
         "en": "Spell Attack",
         "de": "Zauberangriff"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-attack"
     },
     "spellAttack.wis": {
       "label": {
         "en": "Spell Attack",
         "de": "Zauberangriff"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-attack"
     },
     "spellAttack.cha": {
       "label": {
         "en": "Spell Attack",
         "de": "Zauberangriff"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-attack"
     },
     "platinum": {
       "label": {
@@ -3550,37 +3566,43 @@
         "en": "Temporary Hit Points",
         "de": "Temporäre Trefferpunkte"
       },
-      "min": 0
+      "min": 0,
+      "entry": "dnd-2024:rule:temporary-hit-points"
     },
     "hitDice": {
       "label": {
         "en": "Hit Dice",
         "de": "Trefferwürfel"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "hitDice.d6": {
       "label": {
         "en": "Hit Dice (d6)",
         "de": "Trefferwürfel (W6)"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "hitDice.d8": {
       "label": {
         "en": "Hit Dice (d8)",
         "de": "Trefferwürfel (W8)"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "hitDice.d10": {
       "label": {
         "en": "Hit Dice (d10)",
         "de": "Trefferwürfel (W10)"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "hitDice.d12": {
       "label": {
         "en": "Hit Dice (d12)",
         "de": "Trefferwürfel (W12)"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "attunement": {
       "label": {
@@ -3593,43 +3615,50 @@
       "label": {
         "en": "Hit Die",
         "de": "Trefferwürfel"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "hitDie.d6": {
       "label": {
         "en": "Hit Die (d6)",
         "de": "Trefferwürfel (W6)"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "hitDie.d8": {
       "label": {
         "en": "Hit Die (d8)",
         "de": "Trefferwürfel (W8)"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "hitDie.d10": {
       "label": {
         "en": "Hit Die (d10)",
         "de": "Trefferwürfel (W10)"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "hitDie.d12": {
       "label": {
         "en": "Hit Die (d12)",
         "de": "Trefferwürfel (W12)"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "hitPointRoll": {
       "label": {
         "en": "Hit Die Roll",
         "de": "Trefferwürfelwurf"
-      }
+      },
+      "entry": "dnd-2024:rule:hit-point-dice"
     },
     "conModifier": {
       "label": {
         "en": "Constitution Modifier",
         "de": "Konstitutionsmodifikator"
-      }
+      },
+      "entry": "dnd-2024:rule:ability-score-and-modifier"
     },
     "experience": {
       "label": {
@@ -3640,13 +3669,15 @@
       "abbreviation": {
         "en": "XP",
         "de": "EP"
-      }
+      },
+      "entry": "dnd-2024:rule:experience-points"
     },
     "experience.next": {
       "label": {
         "en": "Next Level",
         "de": "Nächste Stufe"
-      }
+      },
+      "entry": "dnd-2024:rule:experience-points"
     },
     "heroicInspiration": {
       "label": {
@@ -3654,73 +3685,85 @@
         "de": "Heldenhafte Inspiration"
       },
       "min": 0,
-      "max": 1
+      "max": 1,
+      "entry": "dnd-2024:rule:heroic-inspiration"
     },
     "pactSlots": {
       "label": {
         "en": "Pact Magic Slots",
         "de": "Paktmagie-Zauberplätze"
-      }
+      },
+      "entry": "dnd-2024:feature:warlock-pact-magic"
     },
     "pactSlotLevel": {
       "label": {
         "en": "Pact Magic Slot Level",
         "de": "Grad der Paktmagie-Plätze"
-      }
+      },
+      "entry": "dnd-2024:feature:warlock-pact-magic"
     },
     "spellSlots.level1": {
       "label": {
         "en": "Level 1 Slots",
         "de": "Zauberplätze 1. Grad"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-slot"
     },
     "spellSlots.level2": {
       "label": {
         "en": "Level 2 Slots",
         "de": "Zauberplätze 2. Grad"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-slot"
     },
     "spellSlots.level3": {
       "label": {
         "en": "Level 3 Slots",
         "de": "Zauberplätze 3. Grad"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-slot"
     },
     "spellSlots.level4": {
       "label": {
         "en": "Level 4 Slots",
         "de": "Zauberplätze 4. Grad"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-slot"
     },
     "spellSlots.level5": {
       "label": {
         "en": "Level 5 Slots",
         "de": "Zauberplätze 5. Grad"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-slot"
     },
     "spellSlots.level6": {
       "label": {
         "en": "Level 6 Slots",
         "de": "Zauberplätze 6. Grad"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-slot"
     },
     "spellSlots.level7": {
       "label": {
         "en": "Level 7 Slots",
         "de": "Zauberplätze 7. Grad"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-slot"
     },
     "spellSlots.level8": {
       "label": {
         "en": "Level 8 Slots",
         "de": "Zauberplätze 8. Grad"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-slot"
     },
     "spellSlots.level9": {
       "label": {
         "en": "Level 9 Slots",
         "de": "Zauberplätze 9. Grad"
-      }
+      },
+      "entry": "dnd-2024:rule:spell-slot"
     },
     "passive.perception": {
       "label": {
@@ -3733,13 +3776,15 @@
       "label": {
         "en": "Passive Investigation",
         "de": "Passive Nachforschungen"
-      }
+      },
+      "entry": "dnd-2024:skill:investigation"
     },
     "passive.insight": {
       "label": {
         "en": "Passive Insight",
         "de": "Passives Motiv erkennen"
-      }
+      },
+      "entry": "dnd-2024:skill:insight"
     },
     "senses.darkvision": {
       "label": {
@@ -4067,19 +4112,22 @@
       "label": {
         "en": "Rage",
         "de": "Kampfrausch"
-      }
+      },
+      "entry": "dnd-2024:feature:barbarian-rage"
     },
     "secondWind": {
       "label": {
         "en": "Second Wind",
         "de": "Durchschnaufen"
-      }
+      },
+      "entry": "dnd-2024:feature:fighter-second-wind"
     },
     "actionSurge": {
       "label": {
         "en": "Action Surge",
         "de": "Tatendrang"
-      }
+      },
+      "entry": "dnd-2024:feature:fighter-action-surge"
     },
     "channelDivinity": {
       "label": {
@@ -4091,355 +4139,414 @@
       "label": {
         "en": "Channel Divinity (Cleric)",
         "de": "Göttliche Macht fokussieren (Kleriker)"
-      }
+      },
+      "entry": "dnd-2024:feature:cleric-channel-divinity"
     },
     "channelDivinity.paladin": {
       "label": {
         "en": "Channel Divinity (Paladin)",
         "de": "Göttliche Macht fokussieren (Paladin)"
-      }
+      },
+      "entry": "dnd-2024:feature:paladin-channel-divinity"
     },
     "focusPoints": {
       "label": {
         "en": "Focus Points",
         "de": "Fokuspunkte"
-      }
+      },
+      "entry": "dnd-2024:feature:monk-monks-focus"
     },
     "indomitable": {
       "label": {
         "en": "Indomitable",
         "de": "Unbeugsam"
-      }
+      },
+      "entry": "dnd-2024:feature:fighter-indomitable"
     },
     "sorceryPoints": {
       "label": {
         "en": "Sorcery Points",
         "de": "Zaubereipunkte"
-      }
+      },
+      "entry": "dnd-2024:feature:sorcerer-font-of-magic"
     },
     "wildShape": {
       "label": {
         "en": "Wild Shape",
         "de": "Tiergestalt"
-      }
+      },
+      "entry": "dnd-2024:feature:druid-wild-shape"
     },
     "favoredEnemy": {
       "label": {
         "en": "Favored Enemy",
         "de": "Erzfeind"
-      }
+      },
+      "entry": "dnd-2024:feature:ranger-favored-enemy"
     },
     "adrenalineRush": {
       "label": {
         "en": "Adrenaline Rush",
         "de": "Adrenalinrausch"
-      }
+      },
+      "entry": "dnd-2024:feature:orc-adrenaline-rush"
     },
     "arcaneRecovery": {
       "label": {
         "en": "Arcane Recovery",
         "de": "Arkane Erholung"
-      }
+      },
+      "entry": "dnd-2024:feature:wizard-arcane-recovery"
     },
     "bardicInspiration": {
       "label": {
         "en": "Bardic Inspiration",
         "de": "Bardische Inspiration"
-      }
+      },
+      "entry": "dnd-2024:feature:bard-bardic-inspiration"
     },
     "breathWeapon": {
       "label": {
         "en": "Breath Weapon",
         "de": "Odemwaffe"
-      }
+      },
+      "entry": "dnd-2024:feature:dragonborn-breath-weapon"
     },
     "contactPatron": {
       "label": {
         "en": "Contact Patron",
         "de": "Schutzherrn kontaktieren"
-      }
+      },
+      "entry": "dnd-2024:feature:warlock-contact-patron"
     },
     "darkOnesOwnLuck": {
       "label": {
         "en": "Dark One’s Own Luck",
         "de": "Schicksal des Dunklen Meisters"
-      }
+      },
+      "entry": "dnd-2024:feature:fiend-patron-dark-ones-own-luck"
     },
     "divineIntervention": {
       "label": {
         "en": "Divine Intervention",
         "de": "Göttliche Intervention"
-      }
+      },
+      "entry": "dnd-2024:feature:cleric-divine-intervention"
     },
     "draconicFlight": {
       "label": {
         "en": "Draconic Flight",
         "de": "Drakonischer Flug"
-      }
+      },
+      "entry": "dnd-2024:feature:dragonborn-draconic-flight"
     },
     "dragonCompanion": {
       "label": {
         "en": "Dragon Companion",
         "de": "Drachengefährte"
-      }
+      },
+      "entry": "dnd-2024:feature:draconic-sorcery-dragon-companion"
     },
     "dragonWings": {
       "label": {
         "en": "Dragon Wings",
         "de": "Drachenflügel"
-      }
+      },
+      "entry": "dnd-2024:feature:draconic-sorcery-dragon-wings"
     },
     "elvenLineage3": {
       "label": {
         "en": "Elven Lineage (Level 3 Spell)",
         "de": "Elfische Abstammung (Zauber der 3. Stufe)"
-      }
+      },
+      "entry": "dnd-2024:feature:elf-elven-lineage"
     },
     "elvenLineage5": {
       "label": {
         "en": "Elven Lineage (Level 5 Spell)",
         "de": "Elfische Abstammung (Zauber der 5. Stufe)"
-      }
+      },
+      "entry": "dnd-2024:feature:elf-elven-lineage"
     },
     "faithfulSteed": {
       "label": {
         "en": "Faithful Steed",
         "de": "Treues Reittier"
-      }
+      },
+      "entry": "dnd-2024:feature:paladin-faithful-steed"
     },
     "fiendishLegacy3": {
       "label": {
         "en": "Fiendish Legacy (Level 3 Spell)",
         "de": "Unholdisches Erbe (Zauber der 3. Stufe)"
-      }
+      },
+      "entry": "dnd-2024:feature:tiefling-fiendish-legacy"
     },
     "fiendishLegacy5": {
       "label": {
         "en": "Fiendish Legacy (Level 5 Spell)",
         "de": "Unholdisches Erbe (Zauber der 5. Stufe)"
-      }
+      },
+      "entry": "dnd-2024:feature:tiefling-fiendish-legacy"
     },
     "forestGnomeSpeakWithAnimals": {
       "label": {
         "en": "Forest Gnome: Speak with Animals",
         "de": "Waldgnom: Mit Tieren sprechen"
-      }
+      },
+      "entry": "dnd-2024:feature:gnome-gnomish-lineage"
     },
     "giantAncestry": {
       "label": {
         "en": "Giant Ancestry",
         "de": "Riesische Abstammung"
-      }
+      },
+      "entry": "dnd-2024:feature:goliath-giant-ancestry"
     },
     "giftOfTheDepths": {
       "label": {
         "en": "Gift of the Depths",
         "de": "Gabe der Tiefen"
-      }
+      },
+      "entry": "dnd-2024:feature:warlock-gift-of-the-depths"
     },
     "giftOfTheProtectors": {
       "label": {
         "en": "Gift of the Protectors",
         "de": "Gabe der Beschützer"
-      }
+      },
+      "entry": "dnd-2024:feature:warlock-gift-of-the-protectors"
     },
     "holyNimbus": {
       "label": {
         "en": "Holy Nimbus",
         "de": "Heiliger Nimbus"
-      }
+      },
+      "entry": "dnd-2024:feature:oath-of-devotion-holy-nimbus"
     },
     "hurlThroughHell": {
       "label": {
         "en": "Hurl Through Hell",
         "de": "Schlund des Wahnsinns"
-      }
+      },
+      "entry": "dnd-2024:feature:fiend-patron-hurl-through-hell"
     },
     "improveFate": {
       "label": {
         "en": "Improve Fate",
         "de": "Schicksal verbessern"
-      }
+      },
+      "entry": "dnd-2024:feat:boon-of-fate"
     },
     "innateSorcery": {
       "label": {
         "en": "Innate Sorcery",
         "de": "Intuitive Zauberei"
-      }
+      },
+      "entry": "dnd-2024:feature:sorcerer-innate-sorcery"
     },
     "intimidatingPresence": {
       "label": {
         "en": "Intimidating Presence",
         "de": "Einschüchternde Präsenz"
-      }
+      },
+      "entry": "dnd-2024:feature:path-of-the-berserker-intimidating-presence"
     },
     "largeForm": {
       "label": {
         "en": "Large Form",
         "de": "Große Gestalt"
-      }
+      },
+      "entry": "dnd-2024:feature:goliath-large-form"
     },
     "layOnHands": {
       "label": {
         "en": "Lay On Hands",
         "de": "Handauflegen"
-      }
+      },
+      "entry": "dnd-2024:feature:paladin-lay-on-hands"
     },
     "magicInitiateCleric": {
       "label": {
         "en": "Magic Initiate (Cleric)",
         "de": "Eingeweihter der Magie (Kleriker)"
-      }
+      },
+      "entry": "dnd-2024:feat:magic-initiate-cleric"
     },
     "magicInitiateDruid": {
       "label": {
         "en": "Magic Initiate (Druid)",
         "de": "Eingeweihter der Magie (Druide)"
-      }
+      },
+      "entry": "dnd-2024:feat:magic-initiate-druid"
     },
     "magicInitiateWizard": {
       "label": {
         "en": "Magic Initiate (Wizard)",
         "de": "Eingeweihter der Magie (Magier)"
-      }
+      },
+      "entry": "dnd-2024:feat:magic-initiate-wizard"
     },
     "magicalCunning": {
       "label": {
         "en": "Magical Cunning",
         "de": "Magische Raffinesse"
-      }
+      },
+      "entry": "dnd-2024:feature:warlock-magical-cunning"
     },
     "mysticArcanum6": {
       "label": {
         "en": "Mystic Arcanum (Level 6)",
         "de": "Mystisches Arkanum (6. Grad)"
-      }
+      },
+      "entry": "dnd-2024:feature:warlock-mystic-arcanum"
     },
     "mysticArcanum7": {
       "label": {
         "en": "Mystic Arcanum (Level 7)",
         "de": "Mystisches Arkanum (7. Grad)"
-      }
+      },
+      "entry": "dnd-2024:feature:warlock-mystic-arcanum"
     },
     "mysticArcanum8": {
       "label": {
         "en": "Mystic Arcanum (Level 8)",
         "de": "Mystisches Arkanum (8. Grad)"
-      }
+      },
+      "entry": "dnd-2024:feature:warlock-mystic-arcanum"
     },
     "mysticArcanum9": {
       "label": {
         "en": "Mystic Arcanum (Level 9)",
         "de": "Mystisches Arkanum (9. Grad)"
-      }
+      },
+      "entry": "dnd-2024:feature:warlock-mystic-arcanum"
     },
     "naturalRecovery": {
       "label": {
         "en": "Natural Recovery: Spell Slots",
         "de": "Natürliche Erholung: Zauberplätze"
-      }
+      },
+      "entry": "dnd-2024:feature:circle-of-the-land-natural-recovery"
     },
     "naturalRecoverySpell": {
       "label": {
         "en": "Natural Recovery: Circle Spell",
         "de": "Natürliche Erholung: Zirkelzauber"
-      }
+      },
+      "entry": "dnd-2024:feature:circle-of-the-land-natural-recovery"
     },
     "natureMagician": {
       "label": {
         "en": "Nature Magician",
         "de": "Naturmagier"
-      }
+      },
+      "entry": "dnd-2024:feature:druid-archdruid"
     },
     "naturesVeil": {
       "label": {
         "en": "Nature’s Veil",
         "de": "Naturschleier"
-      }
+      },
+      "entry": "dnd-2024:feature:ranger-natures-veil"
     },
     "overchannel": {
       "label": {
         "en": "Overchannel (without damage)",
         "de": "Überladen (ohne Schaden)"
-      }
+      },
+      "entry": "dnd-2024:feature:evoker-overchannel"
     },
     "paladinsSmite": {
       "label": {
         "en": "Paladin’s Smite",
         "de": "Paladin-Niederstrecken"
-      }
+      },
+      "entry": "dnd-2024:feature:paladin-paladins-smite"
     },
     "persistentRage": {
       "label": {
         "en": "Persistent Rage",
         "de": "Anhaltender Kampfrausch"
-      }
+      },
+      "entry": "dnd-2024:feature:barbarian-persistent-rage"
     },
     "relentlessEndurance": {
       "label": {
         "en": "Relentless Endurance",
         "de": "Durchhaltevermögen"
-      }
+      },
+      "entry": "dnd-2024:feature:orc-relentless-endurance"
     },
     "signatureSpells": {
       "label": {
         "en": "Signature Spells",
         "de": "Lieblingszauber"
-      }
+      },
+      "entry": "dnd-2024:feature:wizard-signature-spells"
     },
     "sorcerousRestoration": {
       "label": {
         "en": "Sorcerous Restoration",
         "de": "Zaubereiauffrischung"
-      }
+      },
+      "entry": "dnd-2024:feature:sorcerer-sorcerous-restoration"
     },
     "stonecunning": {
       "label": {
         "en": "Stonecunning",
         "de": "Steingespür"
-      }
+      },
+      "entry": "dnd-2024:feature:dwarf-stonecunning"
     },
     "strokeOfLuck": {
       "label": {
         "en": "Stroke of Luck",
         "de": "Glückstreffer"
-      }
+      },
+      "entry": "dnd-2024:feature:rogue-stroke-of-luck"
     },
     "tireless": {
       "label": {
         "en": "Tireless",
         "de": "Unermüdlichkeit"
-      }
+      },
+      "entry": "dnd-2024:feature:ranger-tireless"
     },
     "uncannyMetabolism": {
       "label": {
         "en": "Uncanny Metabolism",
         "de": "Unglaublicher Stoffwechsel"
-      }
+      },
+      "entry": "dnd-2024:feature:monk-uncanny-metabolism"
     },
     "wholenessOfBody": {
       "label": {
         "en": "Wholeness of Body",
         "de": "Unversehrtheit des Körpers"
-      }
+      },
+      "entry": "dnd-2024:feature:warrior-of-the-open-hand-wholeness-of-body"
     },
     "wildResurgence": {
       "label": {
         "en": "Wild Resurgence: Spell Slot",
         "de": "Wilde Wiederkehr: Zauberplatz"
-      }
+      },
+      "entry": "dnd-2024:feature:druid-wild-resurgence"
     },
     "deathSaves.successes": {
       "label": {
         "en": "Successes",
         "de": "Erfolge"
-      }
+      },
+      "entry": "dnd-2024:rule:death-saving-throw"
     },
     "deathSaves.failures": {
       "label": {
         "en": "Failures",
         "de": "Fehlschläge"
-      }
+      },
+      "entry": "dnd-2024:rule:death-saving-throw"
     }
   },
   "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints", "roll": "initiative" },
