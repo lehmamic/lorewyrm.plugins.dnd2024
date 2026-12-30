@@ -2,6 +2,7 @@ const inBrackets = (what: string) => (what ? ` (${what})` : '');
 
 const en = {
   or: 'or',
+  craftedOnlyBy: (who: string) => `Crafted only by: ${who}.`,
   proficiency: (tools: string) => `Proficiency with ${tools}`,
   atHand: (tools: string) => `${tools} in the inventory`,
   gameMasterTool: 'Proficiency with a tool that the GM determines. The sheet does not check it.',
@@ -33,6 +34,7 @@ export type CraftingTexts = typeof en;
 
 const de: CraftingTexts = {
   or: 'oder',
+  craftedOnlyBy: (who) => `Herstellbar nur durch: ${who}.`,
   proficiency: (tools) => `Übung im Umgang mit ${tools}`,
   atHand: (tools) => `${tools} im Inventar`,
   gameMasterTool: 'Übung im Umgang mit einem Werkzeug, das der SL bestimmt. Der Bogen prüft sie nicht.',

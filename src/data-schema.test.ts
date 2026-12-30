@@ -75,6 +75,13 @@ const glassSpells = {
 const itemRule = (rule: object) => entry('magic-item', { valueRules: [rule] });
 
 const invalid: [name: string, entry: Entry, path: string][] = [
+  ['creators without a text', entry('item', { craftedBy: { ids: ['dnd-2024:species:glass'] } }), '/data/craftedBy'],
+  [
+    'a creator that is no id',
+    entry('item', { craftedBy: { creatures: { en: 'glass' }, ids: ['glass'] } }),
+    '/data/craftedBy/ids/0',
+  ],
+  ['a field of the creators that is not there', entry('item', { craftedBy: { creatures: { en: 'glass' }, who: 1 } }), '/data/craftedBy'],
   ['a proficiency without entries', itemRule({ kind: 'proficiency' }), '/data/valueRules/0'],
   ['a language that is no id', itemRule({ kind: 'language', entries: ['glass'] }), '/data/valueRules/0/entries/0'],
   [
@@ -667,6 +674,8 @@ invalid.push(
 );
 
 const valid: [name: string, entry: Entry][] = [
+  ['creators that no character is', entry('item', { craftedBy: { creatures: { en: 'glass' }, ids: [] } })],
+  ['creators by their species', entry('magic-item', { craftedBy: { creatures: { en: 'glass' }, ids: ['dnd-2024:species:glass'] } })],
   ['a table of an item', table({ category: 'treasure', magicItem: 'dnd-2024:magic-item:glass' })],
   ['a table of a spell with a category of its own', table({ category: 'glass-things', spell: 'glass' })],
   [

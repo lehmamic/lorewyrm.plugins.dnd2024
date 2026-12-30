@@ -519,6 +519,46 @@ describe('the spells of the magic items', () => {
   });
 });
 
+describe('an item that only some can craft', () => {
+  const craftedBy = { creatures: { en: 'glassblowers of the moon', de: 'Glasbläser des Mondes' }, ids: [id('species:gnome')] };
+  const lens = (data: object, type = 'item'): Entry => ({
+    id: id(`${type}:moon-lens`),
+    type,
+    name: { en: 'Moon Lens' },
+    data: { ...data },
+  });
+  const plain = lens({ cost: { amount: 20, currency: 'gp' }, craftedBy });
+  const gnome = fighter({ entries: [{ id: id('class:fighter') }, { id: id('species:gnome') }] });
+  const first = (entry: Entry, request: Request = {}) =>
+    requirements(entry.id.slice('dnd-2024:'.length), { extra: [entry], ...request })[0];
+
+  it.each([
+    ['a plain item', plain],
+    ['a magic item', lens({ category: 'ring', rarity: 'rare', craftedBy }, 'magic-item')],
+    ['a scroll', lens({ scrollLevel: 1, craftedBy })],
+  ])('asks who crafts it first, for %s', (_, entry) => {
+    expect(first(entry)).toBe('missing: Crafted only by: glassblowers of the moon.');
+    expect(first(entry, { character: gnome })).toBe('met: Crafted only by: glassblowers of the moon.');
+    expect(first(entry, { locale: 'de' })).toBe('missing: Herstellbar nur durch: Glasbläser des Mondes.');
+  });
+
+  it.each([
+    ['without ids', { creatures: craftedBy.creatures }],
+    ['with an empty list of ids', { creatures: craftedBy.creatures, ids: [] }],
+  ])('is crafted by nobody at the table %s', (_, nobody) => {
+    const entry = lens({ cost: { amount: 20, currency: 'gp' }, craftedBy: nobody });
+
+    expect(first(entry, { character: gnome })).toBe('missing: Crafted only by: glassblowers of the moon.');
+  });
+
+  it('keeps the rest of the recipe as without the field', () => {
+    const open = lens({ cost: { amount: 20, currency: 'gp' } });
+    const { requirements: all, ...rest } = recipe('item:moon-lens', { extra: [plain] });
+
+    expect(recipe('item:moon-lens', { extra: [open] })).toEqual({ ...rest, requirements: all!.slice(1) });
+  });
+});
+
 describe('helpers', () => {
   it('divide the time of one person among two', () => {
     const { days, helpers } = recipe('weapon:heavy-crossbow');

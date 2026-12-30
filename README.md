@@ -892,6 +892,7 @@ A player asks the app what it takes to craft an item. The hook `crafting` in `sr
 - **Nonmagical items.** Half of `cost`, or of `unsoldPrice`, rounded down to a CP, and one day per 10 GP of the whole price, rounded up. For `bundles`, one recipe makes the first bundle, and the note names the others. An item without a price, such as the Spellbook, has no recipe.
 - **Tools.** The character needs proficiency with a tool whose `data.crafts` fits the item, and that tool in the inventory. When several fit, the ones with proficiency count. An item that no tool names is possible: the requirement says that the game master determines the tool, and nothing checks it.
 - **Spell Scrolls.** `data.scrollLevel` chooses the row of the table. A cantrip, a prepared spell, or one that is always prepared counts. A spell that is only in the spellbook does not. The recipe has no helpers, because the SRD names none.
+- **Who crafts it.** An item with `craftedBy` asks first whether the character is one of those who can craft it, in front of the other requirements of the recipe.
 - **Magic items.** `data.rarity` chooses the row of the table. The character needs Arcana, a tool of the category, and every spell in `data.casts`. A magic weapon or armor needs a tool that also makes its base. If none of the category does, such as for a shield, the game master determines the tool. An item with an open base, such as a Flame Tongue, needs proficiency with one of the tools of the category. The whole price of the base is part of the cost, and the note names the lower cost for a character who crafts the base. An Artifact and a collective entry with several rarities have no recipe.
 - **Consumables.** A potion, a scroll that is no Spell Scroll, and an item with `consumable` need half the cost and half the days, rounded down.
 - **Helpers.** One other character can help when the work takes more than a day. The note says that the game master can allow more.
@@ -902,6 +903,7 @@ A player asks the app what it takes to craft an item. The hook `crafting` in `sr
 | `craftsMagic` | `tool` | The categories of magic items that it makes, such as `ring` |
 | `crafting` | every type that can be crafted | A fixed `cost` and `days` in place of the general rule, such as for the Potion of Healing |
 | `scrollLevel` | every type that can be crafted | The level of the spell on a Spell Scroll, 0 for a cantrip |
+| `craftedBy` | every type that can be crafted | Who can craft it, when not every character can: `creatures`, a text in each language that follows "Crafted only by:", and `ids`, the entries such as a species or a feature of which the character needs one. Without `ids`, or with an empty list, nobody at the table can. The variants of a collective entry take it over |
 | `consumable` | `magic-item` | `true` halves cost and time. Potions and scrolls do not need it |
 | `pieces` | `magic-item` | How many pieces one recipe makes, 1 without it |
 | `casts` | `magic-item` | The ids of the spells that the item lets its user cast |
