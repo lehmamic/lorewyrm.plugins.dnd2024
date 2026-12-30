@@ -1,5 +1,6 @@
 import type { Roll } from '@lorewyrm/plugin-api';
 
+import { type ActionRule, actionsOf, isOffered } from './action-rules';
 import type { ActiveEntry } from './character';
 import { isWeapon } from './item-kinds';
 import { type CharacterSheet, sheetForEntry, sheetForSpell } from './stats';
@@ -7,11 +8,25 @@ import { type CharacterSheet, sheetForEntry, sheetForSpell } from './stats';
 export type EntryRolls = {
   active: ActiveEntry;
   sheet: CharacterSheet;
-  rolls: { id: string; roll: Roll }[];
+  rolls: { id: string; roll: Roll; namedBy?: readonly ActionRule[] }[];
 };
 
 export function slugOf(entryId: string): string {
   return entryId.split(':').pop()!;
+}
+
+export function availableRolls(active: ActiveEntry, sheet: CharacterSheet): EntryRolls['rolls'] {
+  const { entry } = active;
+  const naming = actionsOf(entry).actions.filter(({ rolls }) => rolls);
+  return (entry.rolls ?? []).flatMap((roll) => {
+    const id = `${slugOf(entry.id)}-${roll.id}`;
+    const all = naming.filter(({ rolls }) => rolls!.includes(roll.id));
+    if (all.length === 0) {
+      return [{ id, roll }];
+    }
+    const namedBy = all.filter((rule) => isOffered(rule, active, sheet));
+    return namedBy.length > 0 ? [{ id, roll, namedBy }] : [];
+  });
 }
 
 export function entryRolls(sheet: CharacterSheet): EntryRolls[] {
@@ -24,7 +39,7 @@ export function entryRolls(sheet: CharacterSheet): EntryRolls[] {
     if (!ownSheet) {
       return [];
     }
-    const rolls = entry.rolls.map((roll) => ({ id: `${slugOf(entry.id)}-${roll.id}`, roll }));
-    return [{ active, sheet: ownSheet, rolls }];
+    const rolls = availableRolls(active, sheet);
+    return rolls.length > 0 ? [{ active, sheet: ownSheet, rolls }] : [];
   });
 }

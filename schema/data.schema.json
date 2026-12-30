@@ -210,37 +210,7 @@
       "properties": {
         "finesse": { "description": "The higher of Strength and Dexterity counts.", "type": "boolean" },
         "addModifier": { "description": "Adds the spellcasting modifier to the damage.", "const": "spellcasting" },
-        "scaling": {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "description": "cantrip: more dice at the character levels in levels. slot: more dice for each slot level above baseLevel. cantrip-attacks, on an attack roll: one more attack at each of the character levels in levels.",
-              "enum": ["cantrip", "slot", "cantrip-attacks"]
-            },
-            "dice": {
-              "description": "The dice of one step, without a bonus. They count only when they have the sides of the damage die.",
-              "type": "string",
-              "pattern": "^\\s*\\d+\\s*d\\s*\\d+\\s*$"
-            },
-            "levels": { "type": "array", "items": { "type": "integer" }, "minItems": 1 },
-            "baseLevel": { "type": "integer" }
-          },
-          "required": ["kind"],
-          "allOf": [
-            {
-              "if": { "required": ["kind"], "properties": { "kind": { "enum": ["cantrip", "slot"] } } },
-              "then": { "required": ["dice"] }
-            },
-            {
-              "if": { "required": ["kind"], "properties": { "kind": { "enum": ["cantrip", "cantrip-attacks"] } } },
-              "then": { "required": ["levels"] }
-            },
-            {
-              "if": { "required": ["kind"], "properties": { "kind": { "const": "slot" } } },
-              "then": { "required": ["baseLevel"] }
-            }
-          ]
-        },
+        "scaling": { "$ref": "#/$defs/Scaling" },
         "weapon": {
           "description": "The id of the weapon, an entry of any type. Its category and properties are read.",
           "type": "string"
@@ -1015,6 +985,12 @@
           "$ref": "#/$defs/LocalizedText"
         },
         "damage": { "$ref": "#/$defs/ActionDamage" },
+        "rolls": {
+          "description": "The ids of rolls of the entry that belong to this action. A roll that only actions name is there while the character has one of them. Rolls that no action names are at the first action of the entry.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "withWeapon": { "$ref": "#/$defs/WeaponAttack" },
         "spell": {
           "description": "The id of a spell that the action casts without a spell slot. When the spell has a row of its own, that row gets the resource and the text, and the action is not listed.",
           "type": "string"
@@ -1056,18 +1032,96 @@
       "required": ["id", "text"]
     },
     "ActionDamage": {
-      "description": "Damage that the action adds. Without die, count is a flat number.",
+      "description": "Damage that the action adds, or Hit Points that it restores with the type healing. Without die, count is a flat number.",
       "type": "object",
       "properties": {
         "count": { "description": "The number of dice, or the flat damage.", "$ref": "#/$defs/Maximum" },
         "die": { "description": "The sides of the dice.", "$ref": "#/$defs/Maximum" },
+        "bonus": {
+          "description": "Added to the dice, and not doubled by a Critical Hit. A negative value counts, unless min limits it.",
+          "$ref": "#/$defs/Maximum"
+        },
         "types": {
           "description": "The damage types, joined with or. Without them, the damage has the type of the weapon.",
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
+        },
+        "scaling": {
+          "description": "More dice with the character level or the spell slot. Without die, the dice have one side, such as 1d1.",
+          "$ref": "#/$defs/DiceScaling"
         }
       },
       "required": ["count"]
+    },
+    "Scaling": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "cantrip: more dice at the character levels in levels. slot: more dice for each slot level above baseLevel. slot-levels: more dice at each of the slot levels in levels. cantrip-attacks, on an attack roll: one more attack at each of the character levels in levels.",
+          "enum": ["cantrip", "slot", "slot-levels", "cantrip-attacks"]
+        },
+        "dice": {
+          "description": "The dice of one step, without a bonus. They count only when they have the sides of the damage die.",
+          "type": "string",
+          "pattern": "^\\s*\\d+\\s*d\\s*\\d+\\s*$"
+        },
+        "levels": { "type": "array", "items": { "type": "integer" }, "minItems": 1 },
+        "baseLevel": { "type": "integer" }
+      },
+      "required": ["kind"],
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "enum": ["cantrip", "slot", "slot-levels"] } } },
+          "then": { "required": ["dice"] }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "enum": ["cantrip", "slot-levels", "cantrip-attacks"] } } },
+          "then": { "required": ["levels"] }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "slot" } } },
+          "then": { "required": ["baseLevel"] }
+        }
+      ]
+    },
+    "DiceScaling": {
+      "type": "object",
+      "$ref": "#/$defs/Scaling",
+      "properties": { "kind": { "enum": ["cantrip", "slot", "slot-levels"] } }
+    },
+    "WeaponAttack": {
+      "description": "The action is an attack with an equipped weapon, by rules of its own. It has the attack roll of each weapon that fits.",
+      "type": "object",
+      "properties": {
+        "weapons": {
+          "description": "Ids of weapons, which also stand for magic items based on them, or filters.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "anyOf": [{ "type": "string", "minLength": 1 }, { "$ref": "#/$defs/WeaponFilter" }] }
+        },
+        "ability": {
+          "description": "The ability of the attack roll and the damage roll instead of the one of the weapon. spellcasting is the spellcasting ability of the entry.",
+          "enum": ["str", "dex", "con", "int", "wis", "cha", "spellcasting"]
+        },
+        "orOwnAbility": {
+          "description": "The ability of the weapon stays when its modifier is not lower.",
+          "type": "boolean"
+        },
+        "proficiency": {
+          "description": "given: the attack has the Proficiency Bonus with every weapon. needed: only weapons with which the character is proficient fit.",
+          "enum": ["given", "needed"]
+        },
+        "damage": {
+          "description": "Replaces the damage dice of the weapon, and with types its damage type. The ability modifier and the bonuses of the weapon stay.",
+          "$ref": "#/$defs/ActionDamage"
+        },
+        "orTypes": {
+          "description": "Damage types that the attack can have instead of its own.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "required": ["weapons"]
     },
     "Maximum": {
       "type": "object",

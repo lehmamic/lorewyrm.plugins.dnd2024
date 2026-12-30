@@ -327,7 +327,34 @@
           "en": "Expend a use of Wild Shape. Creatures of your choice in a 10 ft. radius Sphere around a point within 60 ft. make a Constitution saving throw against your spell save DC and take 2d6 Necrotic damage, half on a success; one creature there regains 2d6 Hit Points. Both are 3d6 at level 10 and 4d6 at 14.",
           "de": "Verbrauche eine Anwendung von Tiergestalt. Kreaturen deiner Wahl in einer Kugel mit einem Radius von 10 Fuß um einen Punkt im Abstand von bis zu 60 Fuß führen einen Konstitutionsrettungswurf gegen deinen Zauberrettungswurf-SG aus und erleiden 2W6 nekrotischen Schaden, bei einem Erfolg die Hälfte; eine Kreatur dort erhält 2W6 Trefferpunkte zurück. Beides beträgt 3W6 ab der 10. und 4W6 ab der 14. Stufe."
         },
-        "resource": "wildShape"
+        "resource": "wildShape",
+        "damage": {
+          "count": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 1,
+                "amount": 2
+              },
+              {
+                "at": 10,
+                "amount": 3
+              },
+              {
+                "at": 14,
+                "amount": 4
+              }
+            ]
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 6
+          },
+          "types": [
+            "healing",
+            "necrotic"
+          ]
+        }
       }
     ]
   },
@@ -480,7 +507,43 @@
           "en": "Another creature you can see within 30 ft.: roll 1d8 plus your Wisdom modifier (2d8 at level 7, 3d8 at 13, 4d8 at 18). It regains that many Hit Points, or it makes a Constitution saving throw against your spell save DC and takes that much Necrotic or Radiant damage, half on a success.",
           "de": "Eine andere Kreatur im Abstand von bis zu 30 Fuß, die du sehen kannst: Würfle mit 1W8 plus deinem Weisheitsmodifikator (2W8 ab der 7. Stufe, 3W8 ab der 13., 4W8 ab der 18.). Sie erhält so viele Trefferpunkte zurück, oder sie führt einen Konstitutionsrettungswurf gegen deinen Zauberrettungswurf-SG aus und erleidet so viel gleißenden oder nekrotischen Schaden, bei einem Erfolg die Hälfte."
         },
-        "resource": "channelDivinity"
+        "resource": "channelDivinity",
+        "damage": {
+          "count": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 1,
+                "amount": 1
+              },
+              {
+                "at": 7,
+                "amount": 2
+              },
+              {
+                "at": 13,
+                "amount": 3
+              },
+              {
+                "at": 18,
+                "amount": 4
+              }
+            ]
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 8
+          },
+          "bonus": {
+            "kind": "value",
+            "value": "wisModifier"
+          },
+          "types": [
+            "healing",
+            "necrotic",
+            "radiant"
+          ]
+        }
       },
       {
         "id": "turn-undead",
@@ -525,6 +588,35 @@
           "amount": 1
         },
         "recharge": "long-rest"
+      }
+    ]
+  },
+  "dnd-2024:feature:cleric-sear-undead": {
+    "actions": [
+      {
+        "id": "sear-undead",
+        "text": {
+          "en": "When you use Turn Undead, each Undead that fails its saving throw also takes this Radiant damage. It doesn’t end the turn effect.",
+          "de": "Wenn du Untote vertreiben einsetzt, erleidet jeder Untote, dessen Rettungswurf misslingt, zudem diesen gleißenden Schaden. Er beendet den Effekt von Untote vertreiben nicht."
+        },
+        "condition": {
+          "en": "With Turn Undead, on a failed save",
+          "de": "Mit Untote vertreiben, bei misslungenem Rettungswurf"
+        },
+        "damage": {
+          "count": {
+            "kind": "value",
+            "value": "wisModifier",
+            "min": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 8
+          },
+          "types": [
+            "radiant"
+          ]
+        }
       }
     ]
   },
@@ -891,7 +983,24 @@
           "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
           "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
         },
-        "resource": "secondWind"
+        "resource": "secondWind",
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 10
+          },
+          "bonus": {
+            "kind": "value",
+            "value": "level"
+          },
+          "types": [
+            "healing"
+          ]
+        }
       }
     ],
     "recovers": [
@@ -1049,7 +1158,21 @@
           "en": "If Deflect Attacks reduces the damage to 0, expend 1 Focus Point: a creature you can see within 5 ft. (melee attack) or within 60 ft. and not behind Total Cover (ranged attack) makes a Dexterity saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus) or takes two rolls of your Martial Arts die plus your Dexterity modifier.",
           "de": "Verringert Angriffe umleiten den Schaden auf 0, kannst du 1 Fokuspunkt verbrauchen: Eine Kreatur, die du sehen kannst, im Abstand von bis zu 5 Fuß (Nahkampfangriff) oder bis zu 60 Fuß und ohne vollständige Deckung (Fernkampfangriff) muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Weisheitsmodifikator plus dein Übungsbonus) bestehen, oder sie erleidet Schaden in Höhe von zwei Würfen mit deinem Kampfkünste-Würfel plus deinem Geschicklichkeitsmodifikator."
         },
-        "resource": "focusPoints"
+        "resource": "focusPoints",
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 2
+          },
+          "die": {
+            "kind": "value",
+            "value": "martialArtsDie"
+          },
+          "bonus": {
+            "kind": "value",
+            "value": "dexModifier"
+          }
+        }
       }
     ]
   },
@@ -1194,7 +1317,24 @@
           "en": "When you roll Initiative, you can regain all expended Focus Points. You also regain Hit Points equal to your Monk level plus a roll of your Martial Arts die.",
           "de": "Wenn du die Initiative auswürfelst, kannst du alle verbrauchten Fokuspunkte zurückerhalten. Du erhältst dann auch Trefferpunkte in Höhe deiner Mönchsstufe plus eines Wurfs mit deinem Kampfkünste-Würfel zurück."
         },
-        "resource": "uncannyMetabolism"
+        "resource": "uncannyMetabolism",
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "value",
+            "value": "martialArtsDie"
+          },
+          "bonus": {
+            "kind": "value",
+            "value": "level"
+          },
+          "types": [
+            "healing"
+          ]
+        }
       }
     ],
     "uses": [
@@ -1217,7 +1357,25 @@
           "en": "For 10 minutes, your Aura of Protection is filled with sunlight, you have Advantage on saving throws forced by Fiends and Undead, and enemies that start their turn in it take Radiant damage equal to your Charisma modifier plus your Proficiency Bonus. A level 5 spell slot restores your use.",
           "de": "Zehn Minuten lang ist deine Aura des Schutzes von Sonnenlicht erfüllt, du bist bei Rettungswürfen im Vorteil, zu denen dich Unholde oder Untote zwingen, und Gegner, die ihren Zug darin beginnen, erleiden gleißenden Schaden in Höhe deines Charismamodifikators plus deines Übungsbonus. Ein Zauberplatz des 5. Grades stellt die Anwendung wieder her."
         },
-        "resource": "holyNimbus"
+        "resource": "holyNimbus",
+        "damage": {
+          "count": {
+            "kind": "sum",
+            "of": [
+              {
+                "kind": "value",
+                "value": "chaModifier"
+              },
+              {
+                "kind": "value",
+                "value": "proficiencyBonus"
+              }
+            ]
+          },
+          "types": [
+            "radiant"
+          ]
+        }
       }
     ],
     "uses": [
@@ -2129,6 +2287,26 @@
         "text": {
           "en": "Conjure a Simple or Martial Melee weapon in your hand, or bond with a magic weapon you touch. You are proficient with it, can use Charisma for its attack and damage rolls, and can make it deal Necrotic, Psychic, or Radiant damage.",
           "de": "Beschwöre eine einfache Nahkampfwaffe oder Nahkampf-Kriegswaffe in deiner Hand, oder stelle eine Bindung mit einer magischen Waffe her, die du berührst. Du bist im Umgang mit ihr geübt, kannst für ihre Angriffs- und Schadenswürfe Charisma verwenden und mit ihr gleißenden, nekrotischen oder psychischen Schaden bewirken."
+        },
+        "withWeapon": {
+          "weapons": [
+            {
+              "category": "simple",
+              "range": "melee"
+            },
+            {
+              "category": "martial",
+              "range": "melee"
+            }
+          ],
+          "ability": "cha",
+          "orOwnAbility": true,
+          "proficiency": "given",
+          "orTypes": [
+            "necrotic",
+            "psychic",
+            "radiant"
+          ]
         }
       }
     ]
@@ -2181,6 +2359,19 @@
         "text": {
           "en": "End the vibrations, also in place of one attack of your Attack action, while you and the target are on the same plane. The target makes a Constitution saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus) and takes 10d12 Force damage, half on a success.",
           "de": "Beende die Vibrationen, auch anstelle eines Angriffs deiner Angriffsaktion, wenn du und das Ziel auf derselben Existenzebene seid. Das Ziel führt einen Konstitutionsrettungswurf (SG 8 plus dein Weisheitsmodifikator plus dein Übungsbonus) aus und erleidet 10W12 Energieschaden, bei einem Erfolg die Hälfte."
+        },
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 10
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 12
+          },
+          "types": [
+            "force"
+          ]
         }
       }
     ]
@@ -2194,7 +2385,24 @@
           "en": "Regain Hit Points equal to a roll of your Martial Arts die plus your Wisdom modifier (minimum of 1).",
           "de": "Du erhältst Trefferpunkte in Höhe eines Wurfs mit deinem Kampfkünste-Würfel plus deines Weisheitsmodifikators zurück (mindestens 1)."
         },
-        "resource": "wholenessOfBody"
+        "resource": "wholenessOfBody",
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "value",
+            "value": "martialArtsDie"
+          },
+          "bonus": {
+            "kind": "value",
+            "value": "wisModifier"
+          },
+          "types": [
+            "healing"
+          ]
+        }
       }
     ],
     "uses": [
@@ -2485,7 +2693,34 @@
           "de": "Ersetze einen Angriff deiner Angriffsaktion durch einen Kegel von 15 Fuß oder eine 30 Fuß lange und 5 Fuß breite Linie. Kreaturen darin führen einen Geschicklichkeitsrettungswurf (SG 8 plus dein Konstitutionsmodifikator plus dein Übungsbonus) aus und erleiden 1W10 Schaden der Art deiner Abstammung, bei einem Erfolg die Hälfte; 2W10 ab der 5. Stufe, 3W10 ab der 11., 4W10 ab der 17."
         },
         "resource": "breathWeapon",
-        "feature": "dnd-2024:feature:dragonborn-breath-weapon"
+        "feature": "dnd-2024:feature:dragonborn-breath-weapon",
+        "damage": {
+          "count": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 1,
+                "amount": 1
+              },
+              {
+                "at": 5,
+                "amount": 2
+              },
+              {
+                "at": 11,
+                "amount": 3
+              },
+              {
+                "at": 17,
+                "amount": 4
+              }
+            ]
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 10
+          }
+        }
       },
       {
         "id": "draconic-flight",
@@ -2910,7 +3145,20 @@
           "choice": "giant-ancestry",
           "option": "storms-thunder"
         },
-        "feature": "dnd-2024:feature:goliath-giant-ancestry"
+        "feature": "dnd-2024:feature:goliath-giant-ancestry",
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 8
+          },
+          "types": [
+            "thunder"
+          ]
+        }
       },
       {
         "id": "large-form",
@@ -3246,6 +3494,14 @@
           "count": {
             "kind": "fixed",
             "amount": 1
+          },
+          "scaling": {
+            "kind": "slot-levels",
+            "dice": "1d1",
+            "levels": [
+              3,
+              6
+            ]
           }
         }
       }
@@ -3267,6 +3523,65 @@
       }
     ]
   },
+  "dnd-2024:spell:shillelagh": {
+    "actions": [
+      {
+        "id": "shillelagh",
+        "group": "bonus-action",
+        "text": {
+          "en": "A Club or Quarterstaff you are holding is imbued with nature’s power for a minute: you can use your spellcasting ability instead of Strength for its melee attack and damage rolls, its damage die becomes a d8 (d10 at level 5, d12 at 11, 2d6 at 17), and it can deal Force damage.",
+          "de": "Ein Knüppel oder Kampfstab, den du hältst, ist eine Minute lang von der Macht der Natur erfüllt: Für seine Angriffs- und Schadenswürfe im Nahkampf kannst du dein Attribut zum Zauberwirken statt Stärke verwenden, sein Schadenswürfel wird zu einem W8 (W10 ab der 5. Stufe, W12 ab der 11., 2W6 ab der 17.), und er kann Energieschaden bewirken."
+        },
+        "withWeapon": {
+          "weapons": [
+            "dnd-2024:weapon:club",
+            "dnd-2024:weapon:quarterstaff"
+          ],
+          "ability": "spellcasting",
+          "orOwnAbility": true,
+          "damage": {
+            "count": {
+              "kind": "steps",
+              "steps": [
+                {
+                  "at": 1,
+                  "amount": 1
+                },
+                {
+                  "at": 17,
+                  "amount": 2
+                }
+              ]
+            },
+            "die": {
+              "kind": "steps",
+              "steps": [
+                {
+                  "at": 1,
+                  "amount": 8
+                },
+                {
+                  "at": 5,
+                  "amount": 10
+                },
+                {
+                  "at": 11,
+                  "amount": 12
+                },
+                {
+                  "at": 17,
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "orTypes": [
+            "force"
+          ]
+        }
+      }
+    ]
+  },
   "dnd-2024:spell:shining-smite": {
     "actions": [
       {
@@ -3279,6 +3594,69 @@
         "condition": {
           "en": "immediately after a melee or unarmed hit; attacks on it have Advantage",
           "de": "sofort nach einem Treffer im Nahkampf oder waffenlos; Angriffe dagegen im Vorteil"
+        }
+      }
+    ]
+  },
+  "dnd-2024:spell:true-strike": {
+    "actions": [
+      {
+        "id": "true-strike",
+        "group": "action",
+        "text": {
+          "en": "Make one attack with the weapon used in the casting, with which you must be proficient. It uses your spellcasting ability for the attack and damage rolls and deals Radiant or normal damage, and from level 5 extra Radiant damage: 1d6, 2d6 at level 11, 3d6 at 17.",
+          "de": "Führe einen Angriff mit der Waffe aus, mit der du den Zauber wirkst und mit der du geübt sein musst. Er nutzt dein Attribut zum Zauberwirken für Angriffs- und Schadenswürfe und bewirkt gleißenden oder normalen Schaden, ab der 5. Stufe zusätzlichen gleißenden Schaden: 1W6, 2W6 ab der 11. Stufe, 3W6 ab der 17."
+        },
+        "damage": {
+          "count": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 5,
+                "amount": 1
+              },
+              {
+                "at": 11,
+                "amount": 2
+              },
+              {
+                "at": 17,
+                "amount": 3
+              }
+            ]
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 6
+          },
+          "types": [
+            "radiant"
+          ]
+        },
+        "withWeapon": {
+          "weapons": [
+            {
+              "category": "simple",
+              "range": "melee"
+            },
+            {
+              "category": "martial",
+              "range": "melee"
+            },
+            {
+              "category": "simple",
+              "range": "ranged"
+            },
+            {
+              "category": "martial",
+              "range": "ranged"
+            }
+          ],
+          "ability": "spellcasting",
+          "proficiency": "needed",
+          "orTypes": [
+            "radiant"
+          ]
         }
       }
     ]

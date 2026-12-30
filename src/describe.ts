@@ -8,8 +8,8 @@ import type {
   RollDescriptionRequest,
 } from '@lorewyrm/plugin-api';
 
-import { actionDamageRolls } from './action-damage';
-import { offeredActions } from './action-rules';
+import { actionDamageRolls, shownEntry } from './action-damage';
+import { type ActionRule, offeredActions } from './action-rules';
 import { armorTexts, conditionText, withinLimit } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
 import { entryRolls } from './entry-rolls';
@@ -37,6 +37,7 @@ import { type CharacterSheet, isSaveProficient } from './stats';
 import { type Ability, abilityKeys, camelCase, damageTypeText, ruleEntryIds, skillId, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
 import { hasHalfProficiency } from './value-rules';
+import { weaponAttacks } from './weapon-attacks';
 import { attackNotes } from './weapon-notes';
 import { unmetConditions, untrainedArmor } from './worn-armor';
 
@@ -221,9 +222,11 @@ function blockedCircumstance(
   sheet: CharacterSheet,
   active: ActiveEntry,
   host: HostApiV1,
+  rules?: readonly ActionRule[],
 ): RollCircumstance | undefined {
   const unmet = isItem(active.entry) || active.entry.type === 'spell' ? [] : unmetConditions(sheet, active);
-  if (unmet.length === 0 || isFirstActionForAnyArmor(sheet, active)) {
+  const isForAnyArmor = rules?.some(({ anyArmor }) => anyArmor) ?? isFirstActionForAnyArmor(sheet, active);
+  if (unmet.length === 0 || isForAnyArmor) {
     return undefined;
   }
   const hindrances = unmet.map((condition) => ({ kind: 'condition' as const, condition }));
@@ -349,8 +352,8 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     const { entry } = active;
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };
     const notes = isWeapon(entry) ? attackNotes(sheet, active, host) : '';
-    const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host);
-    for (const { id, roll } of own) {
+    for (const { id, roll, namedBy } of own) {
+      const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host, namedBy);
       const described = withTwoHandedDamage(describeRoll(roll, entryDescriber), roll, active, entryDescriber);
       const label = described.label ?? host.localize(entry.name);
       const attacks = attackCount(roll, describer.context);
@@ -363,6 +366,25 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
         ...(notes && roll.type === 'attack' ? { notes } : {}),
       });
     }
+  }
+  for (const { roll, types, weapon, action, sheet: ownSheet, hasOwnDice } of [...weaponAttacks(sheet).values()].flat()) {
+    const { active, rule } = action;
+    const { entry } = active;
+    const weaponDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };
+    const plain = describeRoll(roll, weaponDescriber);
+    const described = hasOwnDice ? withTwoHandedDamage(plain, roll, weapon, weaponDescriber) : plain;
+    const first = described.damage?.[0]?.id;
+    const damage = described.damage?.map((part) =>
+      part.id === first || part.alternative ? withDamageTypes(part, types, describer) : part,
+    );
+    const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host, [rule]);
+    rolls.push({
+      ...described,
+      ...(damage ? { damage } : {}),
+      entry: shownEntry(entry.id, rule, sheet),
+      label: `${host.localize(weapon.entry.name)} (${host.localize(rule.label ?? entry.name)})`,
+      ...(circumstance ? { circumstance } : {}),
+    });
   }
   for (const { active, rolls: own, label, notes, modifierSource } of extraAttacks(sheet)) {
     const context = { ...describer.context, isWithoutAbilityDamage: !modifierSource };

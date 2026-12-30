@@ -159,6 +159,22 @@ describe('a character with two classes', () => {
     ).toBe('2d10');
   });
 
+  it('rolls the dice of a feature by its class, and an attack of a cantrip by the character', () => {
+    const character = leveled(
+      [
+        ['druid', 1],
+        ['fighter', 4],
+      ],
+      { choices: { [`${classId('druid')}#cantrips-1`]: picks('spell:shillelagh') } },
+    );
+    const entries = [...character.entries, { id: id('weapon:club'), as: 'equipped' }];
+    const rolls = describeRolls({ character: { ...character, entries } }, host);
+    const roll = (rollId: string) => rolls.find((found) => found.id === rollId)!;
+
+    expect(roll('fighter-second-wind-second-wind-damage').text).toBe('1d10+4 healing');
+    expect(roll('shillelagh-club-attack').damage![0]!.dice).toBe('1d10+3');
+  });
+
   it('has the full die only at level 1 and then the die of each class', () => {
     const constitution = 2;
     const fighterFirst = leveled([

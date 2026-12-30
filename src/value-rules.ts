@@ -11,7 +11,7 @@ import {
   readMaximum,
   readOption,
 } from './action-rules';
-import { isWeaponFilter, matchesWeapon, type WeaponFilter } from './armor-rules';
+import { isWeaponSelection, matchesWeapon, type WeaponFilter } from './armor-rules';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse, isItem } from './inventory';
 import type { SourcedGrant } from './item-effects';
@@ -77,7 +77,6 @@ const groups: Record<string, readonly string[]> = {
 
 export const targetsIn = (target: string): readonly string[] => groups[target] ?? [target];
 const isTarget = (value: unknown): value is string => isText(value) && !isAbility(value);
-const isWeaponSelection = (value: unknown): value is string | WeaponFilter => isText(value) || isWeaponFilter(value);
 const isMovement = (value: unknown): value is Movement => (movementIds as readonly unknown[]).includes(value);
 
 export function isAdvantageTarget(value: unknown): value is AdvantageTarget {
@@ -322,6 +321,15 @@ function isHeldAlone({ entries, inventory }: Armed, weapon: Entry): boolean {
     (baseWeaponId(only.entry) ?? only.entry.id) === weapon.id &&
     !properties.includes('two-handed')
   );
+}
+
+export function isSelectedWeapon(
+  { active }: Pick<CharacterSheet, 'active'>,
+  weapon: Entry,
+  wanted: readonly (string | WeaponFilter)[],
+): boolean {
+  const base = baseItemOf(weapon, active.find) ?? weapon;
+  return wanted.some((one) => (typeof one === 'string' ? [weapon.id, base.id].includes(one) : matchesWeapon(base, one)));
 }
 
 export function weaponRules(sheet: Armed, weaponId: string | undefined, { twoHanded = false } = {}) {

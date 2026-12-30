@@ -5,7 +5,7 @@ import { type ActionGroupId, type ActionRule, generalActions, type OfferedAction
 import type { WornCondition } from './armor-rules';
 import { armorTexts, conditionText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
-import { type EntryRolls, entryRolls, slugOf } from './entry-rolls';
+import { availableRolls, type EntryRolls, entryRolls, slugOf } from './entry-rolls';
 import { type ExtraAttack, extraAttacks } from './extra-attacks';
 import { isInUse, isItem } from './inventory';
 import { baseWeaponId, isWeapon } from './item-kinds';
@@ -18,6 +18,7 @@ import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
 import { unarmedRule, weaponRules } from './value-rules';
 import { usedMastery } from './weapon-masteries';
+import { type WeaponAttackRoll, weaponAttacks } from './weapon-attacks';
 import { propertyNames } from './weapon-notes';
 import { unmetConditions } from './worn-armor';
 
@@ -169,7 +170,7 @@ function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Lis
 
 function extraAttackAction(sheet: CharacterSheet, extra: ExtraAttack): Listed {
   const { id, active, rolls, group, label, condition, description, modifierSource } = extra;
-  const others = (active.entry.rolls ?? []).filter(({ type }) => type !== 'attack');
+  const others = availableRolls(active, sheet).filter(({ roll, namedBy }) => roll.type !== 'attack' && !namedBy);
   const ofWeapon = weaponAction(sheet, { active, sheet, rolls: [] }).action;
   const marks = [
     ...(modifierSource ? [{ label: modifierSource.name, entry: modifierSource.id }] : []),
@@ -183,7 +184,7 @@ function extraAttackAction(sheet: CharacterSheet, extra: ExtraAttack): Listed {
     properties: condition,
     ...(marks.length > 0 ? { marks } : {}),
     description,
-    rolls: [...rolls.map((roll) => roll.id), ...others.map((roll) => `${slugOf(active.entry.id)}-${roll.id}`)].slice(
+    rolls: [...rolls.map((roll) => roll.id), ...others.map((roll) => roll.id)].slice(
       0,
       rollLimit,
     ),
@@ -215,16 +216,29 @@ type OwnAction = {
   joined: Joined<OfferedAction>;
   ofEntry: readonly string[];
   damage: ReturnType<typeof actionDamageRolls>;
+  attacks: ReadonlyMap<string, readonly WeaponAttackRoll[]>;
   unmarked: readonly string[];
 };
 
-function ownAction({ sheet, resources, joined, ofEntry, damage, unmarked }: OwnAction): Listed {
+function weaponRanges(sheet: CharacterSheet, attacks: readonly WeaponAttackRoll[]): LocalizedText | undefined {
+  const ranges = attacks.map(({ weapon }) => weaponRange(sheet, weapon.entry)).filter((range) => range !== undefined);
+  if (ranges.length === 0) {
+    return undefined;
+  }
+  return inBoth((locale) => {
+    const or = ` ${optionTexts(locale).or} `;
+    return [...new Set(ranges.flatMap((range) => (range[locale] ?? range.en).split(or)))].join(or);
+  });
+}
+
+function ownAction({ sheet, resources, joined, ofEntry, damage, attacks, unmarked }: OwnAction): Listed {
   const { found, parts } = joined;
   const { active, rule } = found;
   const { entry } = active;
   const owner = { sheet, active };
   const ofStrike = strikeRolls([rule], owner);
-  const marked = [...ofStrike, ...ofEntry, ...strikeRolls(parts, owner)];
+  const withWeapons = [rule, ...parts].flatMap((part) => attacks.get(damageKey({ active, rule: part })) ?? []);
+  const marked = [...ofStrike, ...withWeapons.map(({ roll }) => roll.id), ...ofEntry, ...strikeRolls(parts, owner)];
   const ofDamage = [rule, ...parts].flatMap((part) => damage.get(damageKey({ active, rule: part }))?.roll.id ?? []);
   const isMarkedOnRoll = marked.length > 0 && !marked.some((id) => unmarked.includes(id));
   const blocking = isItem(entry) || rule.anyArmor ? [] : unmetConditions(sheet, active, rule.option);
@@ -232,12 +246,17 @@ function ownAction({ sheet, resources, joined, ofEntry, damage, unmarked }: OwnA
   const carried = ofStrike.includes(unarmedRollIds.bonusAttack) ? blocking : unmetConditions(sheet, active);
   const unmet = isMarkedOnRoll ? blocking.filter((condition) => !carried.includes(condition)) : blocking;
   const isSpell = entry.type === 'spell';
+  const weapon = withWeapons.length === 1 ? withWeapons[0]!.weapon : undefined;
   const spellLevel = isSpell ? (spellData(active).level ?? 0) : undefined;
-  const range = isSpell ? spellRange(sheet, active) : undefined;
+  const range = isSpell ? spellRange(sheet, active) : weaponRanges(sheet, withWeapons);
   const rolls = [...marked, ...ofDamage];
   const action = ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellLevel });
   return {
-    action: { ...action, ...(range ? { range } : {}) },
+    action: {
+      ...(weapon ? { properties: propertyNames(weapon.entry, usedMastery(weapon, sheet.entries)) } : {}),
+      ...action,
+      ...(range ? { range } : {}),
+    },
     ...(isSpell ? { rank: ranks.spell, spellLevel } : { rank: ranks.own }),
     ...(rule.spell ? { castBy: { spell: rule.spell, resource: rule.resource, text: rule.text } } : {}),
   };
@@ -294,6 +313,7 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
   const rolled = new Map(entryRolls(sheet).map((found) => [found.active.entry.id, found]));
   const offered = offeredActions(sheet);
   const damage = actionDamageRolls(sheet);
+  const attacks = weaponAttacks(sheet);
   const withRules = new Set<string>();
   const unmarked: string[] = [
     unarmedRollIds.save,
@@ -303,8 +323,11 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
     const { entry } = joined.found.active;
     const isFirst = !withRules.has(entry.id);
     withRules.add(entry.id);
-    const ofEntry = (isFirst && !isWeapon(entry) && rolled.get(entry.id)?.rolls) || [];
-    return ownAction({ sheet, resources, joined, ofEntry: ofEntry.map(({ id }) => id), damage, unmarked });
+    const rules = [joined.found.rule, ...joined.parts].map(({ id }) => id);
+    const ofEntry = (rolled.get(entry.id)?.rolls ?? [])
+      .filter(({ namedBy }) => namedBy?.some(({ id }) => rules.includes(id)) ?? (isFirst && !isWeapon(entry)))
+      .map(({ id }) => id);
+    return ownAction({ sheet, resources, joined, ofEntry, damage, attacks, unmarked });
   });
   const others = [...rolled.values()].flatMap((found): Listed[] => {
     if (!isInUse(found.active)) {
@@ -312,7 +335,8 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
     }
     const { type, id } = found.active.entry;
     if (isWeapon(found.active.entry)) {
-      return [weaponAction(sheet, found)];
+      const unnamed = found.rolls.filter(({ namedBy }) => !namedBy);
+      return [weaponAction(sheet, { ...found, rolls: unnamed })];
     }
     if (withRules.has(id)) {
       return [];
