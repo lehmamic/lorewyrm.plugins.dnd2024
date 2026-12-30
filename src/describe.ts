@@ -12,7 +12,7 @@ import { actionDamageRolls, shownEntry } from './action-damage';
 import { type ActionRule, offeredActions } from './action-rules';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
-import { entryRolls, initiativeDieRolls } from './entry-rolls';
+import { availableRolls, entryRolls, idOfCaster, initiativeDieRolls, slugOf } from './entry-rolls';
 import {
   attackCount,
   checkBonus,
@@ -33,7 +33,7 @@ import { extraAttacks } from './extra-attacks';
 import { isItem } from './inventory';
 import { isWeapon } from './item-kinds';
 import { optionTexts, weaponProperties } from './option-texts';
-import { type CharacterSheet, isSaveProficient } from './stats';
+import { type CharacterSheet, isSaveProficient, spellCastings } from './stats';
 import { type Ability, abilityKeys, camelCase, damageTypeText, ruleEntryIds, skillId, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
 import { hasHalfProficiency } from './value-rules';
@@ -49,6 +49,10 @@ function labelOf(roll: { label?: Roll['label'] }, host: HostApiV1) {
 
 function abbreviation(describer: Describer, ability: Ability | undefined) {
   return ability ? describer.texts.abilities[ability].abbreviation : undefined;
+}
+
+function ofCaster(label: string, caster: Entry | undefined, host: HostApiV1): string {
+  return caster ? `${label} (${host.localize(caster.name)})` : label;
 }
 
 function sourceName({ entry, from = [] }: { entry: Entry; from?: readonly Entry[] }, host: HostApiV1): string {
@@ -315,21 +319,64 @@ function withTwoHandedDamage(
   };
 }
 
-function spellAttackRoll({ values, spellcastingAbility }: CharacterSheet, describer: Describer): RollDescription[] {
-  const modifier = values.spellAttack;
-  if (modifier === undefined) {
+function spellAttackRolls(
+  { values, spellcastingAbility, casters }: CharacterSheet,
+  describer: Describer,
+): RollDescription[] {
+  const { host, texts } = describer;
+  const isOneAbility = casters.every(({ ability }) => ability === spellcastingAbility);
+  const labelOf = (of: Ability | undefined) => {
+    const classes = isOneAbility ? [] : casters.filter(({ ability }) => ability === of);
+    const names = classes.map(({ entry }) => host.localize(entry.name));
+    return names.length > 0 ? `${texts.spellAttack} (${names.join(', ')})` : texts.spellAttack;
+  };
+  const ofAbility = (id: string, modifier: number | undefined, ability: Ability | undefined): RollDescription[] => {
+    if (modifier === undefined) {
+      return [];
+    }
+    const stat = abbreviation(describer, ability);
+    return [
+      {
+        id,
+        type: 'attack',
+        label: labelOf(ability),
+        ...(stat ? { stat } : {}),
+        ...d20Roll(describer, { type: 'attack', modifier, isSpellAttack: true }),
+      },
+    ];
+  };
+  return [
+    ...ofAbility('spell-attack', values.spellAttack, spellcastingAbility),
+    ...abilityKeys.flatMap((ability) =>
+      ofAbility(`spell-attack-${ability}`, values[`spellAttack.${ability}`], ability),
+    ),
+  ];
+}
+
+// Why: the app shows a spell once and names a class only at a roll, so a spell without one gets a line for each class.
+function castersOfSpells(sheet: CharacterSheet, describer: Describer): RollDescription[] {
+  if (sheet.casters.length < 2) {
     return [];
   }
-  const stat = abbreviation(describer, spellcastingAbility);
-  return [
-    {
-      id: 'spell-attack',
-      type: 'attack',
-      label: describer.texts.spellAttack,
-      ...(stat ? { stat } : {}),
-      ...d20Roll(describer, { type: 'attack', modifier, isSpellAttack: true }),
-    },
-  ];
+  const { host } = describer;
+  const withWeapon = new Set([...weaponAttacks(sheet).values()].flat().map(({ action }) => action.active));
+  return sheet.entries
+    .filter((active) => active.entry.type === 'spell' && !withWeapon.has(active) && availableRolls(active, sheet).length === 0)
+    .flatMap((active) =>
+      spellCastings(sheet, active).flatMap(({ sheet: own, caster }) =>
+        caster
+          ? [
+              {
+                id: idOfCaster(slugOf(active.entry.id), caster),
+                type: 'check' as const,
+                entry: active.entry.id,
+                label: host.localize(caster.name),
+                text: abbreviation(describer, own.spellcastingAbility) ?? '',
+              },
+            ]
+          : [],
+      ),
+    );
 }
 
 function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescription[] {
@@ -379,21 +426,21 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     );
   }
   rolls.push(...unarmedStrikeRolls(sheet, describer));
-  rolls.push(...spellAttackRoll(sheet, describer));
+  rolls.push(...spellAttackRolls(sheet, describer), ...castersOfSpells(sheet, describer));
   const ofSpells = spellCircumstance(sheet, host);
   for (const { roll, types, entry, isSpell } of actionDamageRolls(sheet).values()) {
     const described = withDamageTypes(describeDamage(roll, describer), types, describer);
     rolls.push({ ...described, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
   }
-  for (const { active, sheet: ownSheet, rolls: own } of entryRolls(sheet)) {
+  for (const { active, sheet: ownSheet, caster, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;
     const weapon = isWeapon(entry) ? { weapon: entry.id } : {};
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet, ...weapon } };
     const notes = isWeapon(entry) ? attackNotes(sheet, active, host) : '';
-    for (const { id, roll, namedBy } of own) {
+    for (const { id, roll, namedBy, damage, isAlternative } of own) {
       const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host, namedBy);
       const described = withTwoHandedDamage(describeRoll(roll, entryDescriber), roll, active, entryDescriber);
-      const label = described.label ?? host.localize(entry.name);
+      const label = ofCaster(described.label ?? host.localize(entry.name), caster, host);
       const attacks = attackCount(roll, describer.context);
       rolls.push({
         ...described,
@@ -401,11 +448,13 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
         entry: entry.id,
         label: attacks > 1 ? `${label} (${texts.attacks(attacks)})` : label,
         ...(circumstance ? { circumstance } : {}),
+        ...(damage ? { damage: damage.map((part) => describeDamage(part, entryDescriber)) } : {}),
+        ...(isAlternative ? { alternative: true } : {}),
         ...(notes && roll.type === 'attack' ? { notes } : {}),
       });
     }
   }
-  for (const { roll, types, weapon, action, sheet: ownSheet, hasOwnDice } of [...weaponAttacks(sheet).values()].flat()) {
+  for (const { roll, types, weapon, action, sheet: ownSheet, caster, hasOwnDice } of [...weaponAttacks(sheet).values()].flat()) {
     const { active, rule } = action;
     const { entry } = active;
     const context = { ...describer.context, sheet: ownSheet, weapon: weapon.entry.id };
@@ -421,7 +470,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
       ...described,
       ...(damage ? { damage } : {}),
       entry: shownEntry(entry.id, rule, sheet),
-      label: `${host.localize(weapon.entry.name)} (${host.localize(rule.label ?? entry.name)})`,
+      label: ofCaster(`${host.localize(weapon.entry.name)} (${host.localize(rule.label ?? entry.name)})`, caster, host),
       ...(circumstance ? { circumstance } : {}),
     });
   }

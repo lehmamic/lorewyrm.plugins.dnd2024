@@ -15,6 +15,7 @@ import {
   everySave,
   type InitiativeDie,
   initiativeDice,
+  isSpellTarget,
   missingItems,
   type SpellBonus,
   targetsIn,
@@ -234,6 +235,9 @@ function inBoth(written: (locale: Locale) => string): LocalizedText {
 export function itemTexts(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
   const overrides = overridesOf(sheet.active.character);
   const isSetByHand = (target: string) => targetsIn(target).every((key) => overrides[key] !== undefined);
+  const staysForOtherClass = (target: string) =>
+    isSpellTarget(target) &&
+    Object.keys(sheet.values).some((key) => key.startsWith(`${target}.`) && overrides[key] === undefined);
   const raisesSomeSpell = ({ target, items }: ItemEffect) =>
     sheet.bonusesOfSpells.some(
       (bonus) =>
@@ -250,7 +254,7 @@ export function itemTexts(sheet: CharacterSheet, host: HostApiV1): Record<string
       kind === 'advantage' ||
       kind === 'die' ||
       !isSetByHand(target) ||
-      (kind === 'spell-bonus' && raisesSomeSpell(effect))
+      (kind === 'spell-bonus' ? raisesSomeSpell(effect) : staysForOtherClass(target))
     );
   });
   const targets = [...new Set(shown.map(({ target }) => target))];

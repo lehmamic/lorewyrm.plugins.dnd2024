@@ -744,6 +744,16 @@
         "layout": "grid",
         "fields": [
           {
+            "id": "spellcasting-classes",
+            "widget": "stat",
+            "bind": "texts.spellcastingClasses",
+            "label": {
+              "en": "Class",
+              "de": "Klasse"
+            },
+            "hideEmpty": true
+          },
+          {
             "id": "spellcasting-modifier",
             "widget": "stat",
             "bind": "texts.spellcastingModifier",
@@ -767,6 +777,175 @@
             "bind": "values.spellSaveDc",
             "hideEmpty": true,
             "edit": "override"
+          }
+        ]
+      },
+      {
+        "id": "spellcasting-int",
+        "tab": "spells",
+        "label": {
+          "en": "Spellcasting: Intelligence",
+          "de": "Zauberwirken: Intelligenz"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "spellcasting-classes",
+            "widget": "stat",
+            "bind": "texts.spellcastingClasses.int",
+            "label": {
+              "en": "Class",
+              "de": "Klasse"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "spellcasting-modifier",
+            "widget": "stat",
+            "bind": "texts.spellcastingModifier.int",
+            "label": {
+              "en": "Spellcasting Modifier",
+              "de": "Zaubermodifikator"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "spell-attack",
+            "widget": "number",
+            "bind": "values.spellAttack.int",
+            "roll": "spell-attack-int",
+            "hideEmpty": true,
+            "edit": "override"
+          },
+          {
+            "id": "spell-save-dc",
+            "widget": "number",
+            "bind": "values.spellSaveDc.int",
+            "hideEmpty": true,
+            "edit": "override"
+          }
+        ]
+      },
+      {
+        "id": "spellcasting-wis",
+        "tab": "spells",
+        "label": {
+          "en": "Spellcasting: Wisdom",
+          "de": "Zauberwirken: Weisheit"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "spellcasting-classes",
+            "widget": "stat",
+            "bind": "texts.spellcastingClasses.wis",
+            "label": {
+              "en": "Class",
+              "de": "Klasse"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "spellcasting-modifier",
+            "widget": "stat",
+            "bind": "texts.spellcastingModifier.wis",
+            "label": {
+              "en": "Spellcasting Modifier",
+              "de": "Zaubermodifikator"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "spell-attack",
+            "widget": "number",
+            "bind": "values.spellAttack.wis",
+            "roll": "spell-attack-wis",
+            "hideEmpty": true,
+            "edit": "override"
+          },
+          {
+            "id": "spell-save-dc",
+            "widget": "number",
+            "bind": "values.spellSaveDc.wis",
+            "hideEmpty": true,
+            "edit": "override"
+          }
+        ]
+      },
+      {
+        "id": "spellcasting-cha",
+        "tab": "spells",
+        "label": {
+          "en": "Spellcasting: Charisma",
+          "de": "Zauberwirken: Charisma"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "spellcasting-classes",
+            "widget": "stat",
+            "bind": "texts.spellcastingClasses.cha",
+            "label": {
+              "en": "Class",
+              "de": "Klasse"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "spellcasting-modifier",
+            "widget": "stat",
+            "bind": "texts.spellcastingModifier.cha",
+            "label": {
+              "en": "Spellcasting Modifier",
+              "de": "Zaubermodifikator"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "spell-attack",
+            "widget": "number",
+            "bind": "values.spellAttack.cha",
+            "roll": "spell-attack-cha",
+            "hideEmpty": true,
+            "edit": "override"
+          },
+          {
+            "id": "spell-save-dc",
+            "widget": "number",
+            "bind": "values.spellSaveDc.cha",
+            "hideEmpty": true,
+            "edit": "override"
+          }
+        ]
+      },
+      {
+        "id": "spell-slot-hints",
+        "tab": "spells",
+        "label": {
+          "en": "Spell Slots",
+          "de": "Zauberplätze"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "without-caster-levels",
+            "widget": "text",
+            "bind": "texts.withoutCasterLevels",
+            "label": {
+              "en": "Missing Data",
+              "de": "Fehlende Angabe"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "shared-spell-slots",
+            "widget": "text",
+            "bind": "texts.sharedSpellSlots",
+            "label": {
+              "en": "Several Classes",
+              "de": "Mehrere Klassen"
+            },
+            "hideEmpty": true
           }
         ]
       },
@@ -1989,7 +2168,7 @@
                     "en": "Weapon Masteries",
                     "de": "Waffenbeherrschung"
                   },
-                  "height": 95,
+                  "height": 90,
                   "fields": [
                     {
                       "id": "weapon-masteries",
@@ -2261,6 +2440,23 @@
                 "de": "Zaubertricks und vorbereitete Zauber"
               },
               "parts": [
+                {
+                  "kind": "text",
+                  "fields": [
+                    {
+                      "id": "by-class",
+                      "bind": "texts.spellcastingByClass"
+                    },
+                    {
+                      "id": "without-caster-levels",
+                      "bind": "texts.withoutCasterLevels"
+                    },
+                    {
+                      "id": "shared-spell-slots",
+                      "bind": "texts.sharedSpellSlots"
+                    }
+                  ]
+                },
                 {
                   "kind": "spells",
                   "bind": "entries:spell",
@@ -3202,6 +3398,54 @@
       }
     },
     "spellAttack": {
+      "label": {
+        "en": "Spell Attack",
+        "de": "Zauberangriff"
+      }
+    },
+    "spellSaveDc.int": {
+      "label": {
+        "en": "Spell Save DC",
+        "de": "Zauberrettungswurf-SG"
+      },
+      "abbreviation": {
+        "en": "DC",
+        "de": "SG"
+      }
+    },
+    "spellSaveDc.wis": {
+      "label": {
+        "en": "Spell Save DC",
+        "de": "Zauberrettungswurf-SG"
+      },
+      "abbreviation": {
+        "en": "DC",
+        "de": "SG"
+      }
+    },
+    "spellSaveDc.cha": {
+      "label": {
+        "en": "Spell Save DC",
+        "de": "Zauberrettungswurf-SG"
+      },
+      "abbreviation": {
+        "en": "DC",
+        "de": "SG"
+      }
+    },
+    "spellAttack.int": {
+      "label": {
+        "en": "Spell Attack",
+        "de": "Zauberangriff"
+      }
+    },
+    "spellAttack.wis": {
+      "label": {
+        "en": "Spell Attack",
+        "de": "Zauberangriff"
+      }
+    },
+    "spellAttack.cha": {
       "label": {
         "en": "Spell Attack",
         "de": "Zauberangriff"

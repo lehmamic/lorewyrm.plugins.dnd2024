@@ -183,6 +183,10 @@
       ]
     },
     "Ability": { "enum": ["str", "dex", "con", "int", "wis", "cha"] },
+    "CasterLevels": {
+      "description": "How the levels count for the spell slots of a character that has the feature Spellcasting from several classes: full, half (the half levels of all these classes together, rounded up) or third (rounded down). It belongs on every class or subclass whose table has the columns spellSlots, else such a character gets no spell slots and the sheet names the entry. Not for Pact Magic.",
+      "enum": ["full", "half", "third"]
+    },
     "Size": { "enum": ["tiny", "small", "small-or-medium", "medium", "large", "huge", "gargantuan"] },
     "EntryRef": {
       "description": "An entry of the same rule system, by slug or by whole id `<system>:<type>:<slug>`.",
@@ -1466,6 +1470,7 @@
         "hitDie": { "description": "The sides of the hit die.", "type": "integer", "minimum": 2, "multipleOf": 2 },
         "savingThrows": { "type": "array", "items": { "$ref": "#/$defs/Ability" } },
         "spellcastingAbility": { "$ref": "#/$defs/Ability" },
+        "casterLevels": { "$ref": "#/$defs/CasterLevels" },
         "primaryAbilities": {
           "description": "The abilities that are marked as important at the ability scores and the bonus of the background, also without standardArray.",
           "type": "array",
@@ -1842,7 +1847,8 @@
         "spellcastingAbility": {
           "description": "The spellcasting ability for the spells that the entry gives, and on the values of the sheet when the class has none.",
           "$ref": "#/$defs/Ability"
-        }
+        },
+        "casterLevels": { "$ref": "#/$defs/CasterLevels" }
       },
       "required": ["class"]
     },

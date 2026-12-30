@@ -18,6 +18,7 @@ import {
   applicableChoices,
   isClassSpellsWithoutList,
   type Kept,
+  labelWithClass,
   located,
   type LocatedChoice,
   offerOf,
@@ -26,6 +27,7 @@ import {
   selectedIds,
 } from './choices';
 import { withOptionsOf } from './known-spells';
+import { classOf } from './origins';
 import { isGrant, isRepeatable, timesOf } from './repeated-entries';
 import { weaponTags } from './stats';
 import {
@@ -102,23 +104,29 @@ function isGivenUpAs({ entries, character }: ActiveCharacter, role: string, id: 
 function lostPicks(
   active: ActiveCharacter,
   { key, role }: { key: string; role: string | undefined },
+  classId: string | undefined,
   kept: Kept,
   swappedAway: ReadonlySet<string>,
 ): ReadonlySet<string> {
   if (role === undefined || swappedAway.size === 0) {
     return noIds;
   }
-  const missing = notHeld(active, role, selectedIds(kept[key]));
+  const missing = notHeld(active, role, classId, selectedIds(kept[key]));
   const unexplained = missing.filter((id) => !isGivenUpAs(active, role, id, kept));
   if (unexplained.length === 0) {
     return missing.length > 0 ? new Set(missing) : noIds;
   }
-  const missingBefore = notHeld(characterBefore(active, kept), role, unexplained);
+  const missingBefore = notHeld(characterBefore(active, kept), role, classId, unexplained);
   return new Set(missing.filter((id) => !missingBefore.includes(id)));
 }
 
-function notHeld(active: ActiveCharacter, role: string, ids: readonly string[]): string[] {
-  const held = idsWithRole(active.entries, [role]);
+function notHeld(
+  active: ActiveCharacter,
+  role: string,
+  classId: string | undefined,
+  ids: readonly string[],
+): string[] {
+  const held = idsWithRole(active.entries, [role], classId);
   return ids.filter((id) => {
     const entry = held.includes(id) ? undefined : active.find(id);
     return entry && !(entry.type === 'weapon' && entry.tags?.some((tag) => weaponTags(active).includes(tag)));
@@ -136,7 +144,8 @@ export function withLostPicks(
     return offers;
   }
   return offers.map((offer) => {
-    const lost = lostPicks(active, { key: offer.key, role: offer.fromRoles?.[0] }, kept, swappedAway);
+    const { key, fromRoles } = offer;
+    const lost = lostPicks(active, { key, role: fromRoles?.[0] }, classOf({ from: key }, active), kept, swappedAway);
     return lost.size > 0 ? { ...offer, lost } : offer;
   });
 }
@@ -202,7 +211,8 @@ function offersOfLists(active: ActiveCharacter, lists: ReadonlyMap<string, Reado
     }
     const { changes, from } = same.choice;
     const { wholeFilter, fromRoles, isBlocked, isTaken, locks } = same;
-    const asked = { ...choice, label: choiceLabel(choice), ...(changes ? { changes } : {}), ...(from ? { from } : {}) };
+    const label = labelWithClass(active, choice, owner);
+    const asked = { ...choice, label, ...(changes ? { changes } : {}), ...(from ? { from } : {}) };
     return { key, step: place.step, choice: asked, wholeFilter, fromRoles, isBlocked, isTaken, locks };
   };
 }
@@ -253,7 +263,7 @@ export function earlierOffers(
     .filter(({ key }) => kept[key])
     .flatMap((found) => {
       const [role] = requiredRoles(rulesOf(found.found.entry, found.choice.id));
-      const lost = lostPicks(active, { key: found.key, role }, kept, swappedAway);
+      const lost = lostPicks(active, { key: found.key, role }, found.found.classId, kept, swappedAway);
       const again = againOf(active, found, kept);
       const swap = swapOf(found);
       if (!again) {

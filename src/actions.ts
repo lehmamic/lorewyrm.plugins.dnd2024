@@ -5,7 +5,15 @@ import { type ActionGroupId, type ActionRule, generalActions, type OfferedAction
 import type { WornCondition } from './armor-rules';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
-import { availableRolls, type EntryRolls, entryRolls, initiativeDieRolls, slugOf, uniqueId } from './entry-rolls';
+import {
+  availableRolls,
+  type EntryRolls,
+  entryRolls,
+  idOfCaster,
+  initiativeDieRolls,
+  slugOf,
+  uniqueId,
+} from './entry-rolls';
 import { type ExtraAttack, extraAttacks } from './extra-attacks';
 import { isInUse, isItem } from './inventory';
 import { baseWeaponId, isWeapon } from './item-kinds';
@@ -13,7 +21,7 @@ import { magicAmmunition } from './magic-ammunition';
 import { optionTexts } from './option-texts';
 import { spellRange, unarmedRange, weaponRange } from './ranges';
 import { isShownElsewhere, type Resources, resourceSources } from './resources';
-import type { CharacterSheet } from './stats';
+import { type CharacterSheet, type SpellCasting, spellCastings } from './stats';
 import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
 import { unarmedRule, weaponRules } from './value-rules';
@@ -24,11 +32,11 @@ import { unmetConditions } from './worn-armor';
 
 type Action = NonNullable<DerivedStats['actions']>[number];
 
-type Listed = { action: Action; rank: number; spellLevel?: number; castBy?: CastBy };
+type Listed = { action: Action; rank: number; spellLevel?: number; caster?: Entry; castBy?: CastBy };
 
 type Casting = Listed & { castBy: CastBy };
 
-type CastBy = { spell: string; resource?: string; text: LocalizedText };
+type CastBy = { spell: string; resource?: string; text: LocalizedText; through?: string };
 
 type SpellData = { level?: number; castingTime?: unknown };
 
@@ -140,6 +148,16 @@ function ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellL
   };
 }
 
+function withCaster(listed: Listed, caster: Entry | undefined): Listed {
+  if (!caster) {
+    return listed;
+  }
+  const { action } = listed;
+  const nameIn = (locale: 'en' | 'de', { [locale]: name, en }: LocalizedText) => name ?? en;
+  const label = inBoth((locale) => `${nameIn(locale, action.label)} (${nameIn(locale, caster.name)})`);
+  return { ...listed, caster, action: { ...action, id: idOfCaster(action.id, caster), label } };
+}
+
 function entryAction({ entry }: ActiveEntry, rolls: EntryRolls['rolls'], group?: ActionGroupId): Action {
   return {
     id: slugOf(entry.id),
@@ -201,13 +219,13 @@ function spellData({ entry }: ActiveEntry): SpellData {
   return (entry.data ?? {}) as SpellData;
 }
 
-function spellAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Listed {
+function spellAction({ active, sheet, caster, rolls }: EntryRolls): Listed {
   const { level = 0, castingTime } = spellData(active);
   const group =
     typeof castingTime === 'string' ? castingGroups.find(([start]) => castingTime.startsWith(start))?.[1] : undefined;
   const range = spellRange(sheet, active);
   const action = { ...entryAction(active, rolls, group), ...(range ? { range } : {}) };
-  return { action, rank: ranks.spell, spellLevel: level };
+  return withCaster({ action, rank: ranks.spell, spellLevel: level }, caster);
 }
 
 type OwnAction = {
@@ -218,6 +236,7 @@ type OwnAction = {
   damage: ReturnType<typeof actionDamageRolls>;
   attacks: ReadonlyMap<string, readonly WeaponAttackRoll[]>;
   unmarked: readonly string[];
+  casting?: SpellCasting;
 };
 
 function weaponRanges(sheet: CharacterSheet, attacks: readonly WeaponAttackRoll[]): LocalizedText | undefined {
@@ -231,13 +250,16 @@ function weaponRanges(sheet: CharacterSheet, attacks: readonly WeaponAttackRoll[
   });
 }
 
-function ownAction({ sheet, resources, joined, ofEntry, damage, attacks, unmarked }: OwnAction): Listed {
+function ownAction({ sheet, resources, joined, ofEntry, damage, attacks, unmarked, casting }: OwnAction): Listed {
   const { found, parts } = joined;
   const { active, rule } = found;
   const { entry } = active;
   const owner = { sheet, active };
   const ofStrike = strikeRolls([rule], owner);
-  const withWeapons = [rule, ...parts].flatMap((part) => attacks.get(damageKey({ active, rule: part })) ?? []);
+  const caster = casting?.caster;
+  const withWeapons = [rule, ...parts]
+    .flatMap((part) => attacks.get(damageKey({ active, rule: part })) ?? [])
+    .filter((attack) => attack.caster === caster);
   const marked = [...ofStrike, ...withWeapons.map(({ roll }) => roll.id), ...ofEntry, ...strikeRolls(parts, owner)];
   const ofDamage = [rule, ...parts].flatMap((part) => damage.get(damageKey({ active, rule: part }))?.roll.id ?? []);
   const isMarkedOnRoll = marked.length > 0 && !marked.some((id) => unmarked.includes(id));
@@ -248,18 +270,21 @@ function ownAction({ sheet, resources, joined, ofEntry, damage, attacks, unmarke
   const isSpell = entry.type === 'spell';
   const weapon = withWeapons.length === 1 ? withWeapons[0]!.weapon : undefined;
   const spellLevel = isSpell ? (spellData(active).level ?? 0) : undefined;
-  const range = isSpell ? spellRange(sheet, active) : weaponRanges(sheet, withWeapons);
+  const range = isSpell ? spellRange(casting?.sheet ?? sheet, active) : weaponRanges(sheet, withWeapons);
   const rolls = [...marked, ...ofDamage];
   const action = ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellLevel });
-  return {
+  const listed: Listed = {
     action: {
       ...(weapon ? { properties: propertyNames(weapon.entry, usedMastery(weapon, sheet.entries)) } : {}),
       ...action,
       ...(range ? { range } : {}),
     },
     ...(isSpell ? { rank: ranks.spell, spellLevel } : { rank: ranks.own }),
-    ...(rule.spell ? { castBy: { spell: rule.spell, resource: rule.resource, text: rule.text } } : {}),
+    ...(rule.spell
+      ? { castBy: { spell: rule.spell, resource: rule.resource, text: rule.text, through: active.classId ?? entry.id } }
+      : {}),
   };
+  return withCaster(listed, caster);
 }
 
 function joinedText(first: LocalizedText | undefined, second: LocalizedText): LocalizedText {
@@ -296,11 +321,14 @@ function withCasting(row: Listed, { action, castBy }: Casting, resources: Resour
 function mergedIntoSpells(listed: readonly Listed[], resources: Resources): Listed[] {
   const merged = [...listed];
   for (const casting of listed.filter(isCasting)) {
-    const { spell, resource } = casting.castBy;
-    const at = merged.findIndex(
-      (row) =>
-        row !== casting && row.rank === ranks.spell && row.action.entry === spell && (!resource || (row.action.resource ?? resource) === resource),
-    );
+    const { spell, resource, through } = casting.castBy;
+    const fits = (row: Listed) =>
+      row !== casting &&
+      row.rank === ranks.spell &&
+      row.action.entry === spell &&
+      (!resource || (row.action.resource ?? resource) === resource);
+    const ofCaster = merged.findIndex((row) => row.caster?.id === through && fits(row));
+    const at = ofCaster >= 0 ? ofCaster : merged.findIndex(fits);
     if (at >= 0) {
       merged[at] = withCasting(merged[at]!, casting, resources);
       merged.splice(merged.indexOf(casting), 1);
@@ -310,7 +338,8 @@ function mergedIntoSpells(listed: readonly Listed[], resources: Resources): List
 }
 
 function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
-  const rolled = new Map(entryRolls(sheet).map((found) => [found.active.entry.id, found]));
+  const rolled = entryRolls(sheet);
+  const rolledBy = new Map(rolled.map((found) => [`${found.active.entry.id} ${found.caster?.id}`, found]));
   const offered = offeredActions(sheet);
   const damage = actionDamageRolls(sheet);
   const attacks = weaponAttacks(sheet);
@@ -319,17 +348,21 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
     unarmedRollIds.save,
     ...(isBonusStrikeAvailable(sheet) ? [unarmedRollIds.bonusAttack] : []),
   ];
-  const own = withParts(offered, ({ active }) => active.entry).map((joined): Listed => {
+  const own = withParts(offered, ({ active }) => active.entry).flatMap((joined): Listed[] => {
     const { entry } = joined.found.active;
     const isFirst = !withRules.has(entry.id);
     withRules.add(entry.id);
     const rules = [joined.found.rule, ...joined.parts].map(({ id }) => id);
-    const ofEntry = (rolled.get(entry.id)?.rolls ?? [])
-      .filter(({ namedBy }) => namedBy?.some(({ id }) => rules.includes(id)) ?? (isFirst && !isWeapon(entry)))
-      .map(({ id }) => id);
-    return ownAction({ sheet, resources, joined, ofEntry, damage, attacks, unmarked });
+    const listedFor = (casting?: SpellCasting) => {
+      const ofEntry = (rolledBy.get(`${entry.id} ${casting?.caster?.id}`)?.rolls ?? [])
+        .filter(({ namedBy }) => namedBy?.some(({ id }) => rules.includes(id)) ?? (isFirst && !isWeapon(entry)))
+        .map(({ id }) => id);
+      return ownAction({ sheet, resources, joined, ofEntry, damage, attacks, unmarked, casting });
+    };
+    const castings = entry.type === 'spell' ? spellCastings(sheet, joined.found.active) : [];
+    return castings.length > 0 ? castings.map(listedFor) : [listedFor()];
   });
-  const others = [...rolled.values()].flatMap((found): Listed[] => {
+  const others = rolled.flatMap((found): Listed[] => {
     if (!isInUse(found.active)) {
       return [];
     }
@@ -342,7 +375,7 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
       return [];
     }
     if (type === 'spell') {
-      return isAttackSpell(found.active) ? [spellAction(sheet, found)] : [];
+      return isAttackSpell(found.active) ? [spellAction(found)] : [];
     }
     return [{ action: entryAction(found.active, found.rolls), rank: ranks.own }];
   });

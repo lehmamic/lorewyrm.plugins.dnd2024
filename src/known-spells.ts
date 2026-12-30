@@ -6,10 +6,10 @@ import {
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
-import { type ActiveCharacter, entriesById, entriesOfTypes } from './character';
+import { type ActiveCharacter, entriesById, entriesOfTypes, isSpellOfOtherClass } from './character';
 import { isFromFeat, type OfferedChoice, rememberedByFilter } from './choices';
 import { fitsFilter } from './entry-filter';
-import { originOf, ownerOf } from './origins';
+import { classOf, originOf, ownerOf } from './origins';
 import { isGrant } from './repeated-entries';
 import { castingAbilityOf, sheetCastingAbility } from './stats';
 import { textsFor } from './tables';
@@ -51,6 +51,33 @@ function spellsPickedHere({ entries }: ActiveCharacter, shown: ReadonlySet<strin
     }
   }
   return picked;
+}
+
+type SpellsOfClass = (classId: ClassId, exceptRoles?: readonly string[]) => KnownSpell[];
+
+type ClassId = string | undefined;
+
+function remembering<T>(calculate: (classId: ClassId) => T): (classId: ClassId) => T {
+  const known = new Map<ClassId, T>();
+  return (classId) => {
+    const found = known.get(classId) ?? calculate(classId);
+    known.set(classId, found);
+    return found;
+  };
+}
+
+function spellsOfClass({ entries }: ActiveCharacter, spells: readonly SpellSources[]): SpellsOfClass {
+  const ofClass = remembering((classId) =>
+    classId === undefined
+      ? spells
+      : spells.map(({ entry, sources }) => ({
+          entry,
+          sources: sources.filter((source) => !isSpellOfOtherClass(entries, source, classId)),
+        })),
+  );
+  const all = remembering((classId) => knownSpells(ofClass(classId), []));
+  return (classId, exceptRoles = []) =>
+    exceptRoles.length > 0 ? knownSpells(ofClass(classId), exceptRoles) : all(classId);
 }
 
 function knownSpells(spells: readonly SpellSources[], exceptRoles: readonly string[]): KnownSpell[] {
@@ -102,25 +129,31 @@ function heldBeside(
   isOfFeat: boolean,
 ): KnownSpell[] {
   const isLocked = (id: string) => locks.some(({ rule, ids }) => rule === 'lacksRole' && ids.includes(id));
-  return beside.filter(
-    (spell) =>
+  const held: KnownSpell[] = [];
+  // Why: a loop without a callback, because this runs for every picked spell at every choice and the engine pays for each.
+  for (const spell of beside) {
+    if (
       spell.place !== place &&
       !fromRoles.includes(spell.source.role!) &&
-      (spell.isOfFeat !== isOfFeat || isTaken?.(spell.entry.id) || isLocked(spell.entry.id)),
-  );
+      (spell.isOfFeat !== isOfFeat || isTaken?.(spell.entry.id) || isLocked(spell.entry.id))
+    ) {
+      held.push(spell);
+    }
+  }
+  return held;
 }
 
 function ownedByChoice(
   offers: readonly OfferedChoice[],
   shown: ReadonlySet<string>,
-  spells: readonly SpellSources[],
-  now: readonly KnownSpell[],
+  knownBy: SpellsOfClass,
   active: ActiveCharacter,
   host: HostApiV1,
 ): Map<string, OwnedList> {
   const teaching = offers.filter(teachesSpells);
   const ownedList = ownedRows(active, host);
   if (teaching.length === 0) {
+    const now = knownBy(undefined);
     const first = offers.find((offer) => !picksSpells(offer));
     return new Map(first && now.length > 0 ? [[first.key, ownedList(now)]] : []);
   }
@@ -133,15 +166,19 @@ function ownedByChoice(
     place: places.get(spell.source.from),
     isOfFeat: isFromFeat(spell.source.from, active),
   }));
+  const besideOf = remembering((classId) =>
+    classId === undefined ? beside : beside.filter(({ source }) => !isSpellOfOtherClass(active.entries, source, classId)),
+  );
   for (const offer of teaching) {
     const { key, wholeFilter, fromRoles = [] } = offer;
     const place = places.get(key)!;
+    const classId = classOf({ from: key }, active);
     const own: KnownSpell[] = [];
     const listedHere = listed.get(place) ?? new Set<string>();
     listed.set(place, listedHere);
     if (place === key || firstWithFilter(offer, () => key) === key) {
-      const known = fromRoles.length > 0 ? knownSpells(spells, fromRoles) : now;
-      for (const spell of known.concat(heldBeside(offer, beside, place, isFromFeat(key, active)))) {
+      const besideHere = heldBeside(offer, besideOf(classId), place, isFromFeat(key, active));
+      for (const spell of knownBy(classId, fromRoles).concat(besideHere)) {
         if (!listedHere.has(spell.entry.id) && fitsFilter(spell.entry, wholeFilter)) {
           listedHere.add(spell.entry.id);
           own.push(spell);
@@ -172,35 +209,43 @@ export function withKnownSpells(
   const texts = textsOf(host);
   const shown = new Set(offers.map(({ key }) => key));
   const spells = spellsElsewhere(active, shown);
-  const now = knownSpells(spells, []);
+  const knownBy = spellsOfClass(active, spells);
+  const now = knownBy(undefined);
   if (offers.length === 0) {
     const gains = now.filter(({ source }) => isGrant(source)).map(({ entry }) => entry.id);
     return gains.length > 0 ? { ...options, gains } : options;
   }
 
-  const ownedOf = ownedByChoice(offers, shown, spells, now, active, host);
+  const ownedOf = ownedByChoice(offers, shown, knownBy, active, host);
   if (ownedOf.size === 0) {
     return options;
   }
 
-  const granted = now.filter(({ source }) => isGrant(source));
+  const grantedBy = remembering((classId) => knownBy(classId).filter(({ source }) => isGrant(source)));
   const lockedIn = new Map<string, KnownSpell[]>();
-  for (const { key, isTaken } of granted.length > 0 ? offers : []) {
-    const locked = isTaken
-      ? granted.filter(({ entry, source }) => isTaken(entry.id) && !mayRepeatCantrip(source, key, active))
-      : [];
+  for (const { key, isTaken, wholeFilter } of offers) {
+    if (!isTaken || (wholeFilter?.types && !wholeFilter.types.includes('spell'))) {
+      continue;
+    }
+    const locked: KnownSpell[] = [];
+    for (const spell of grantedBy(classOf({ from: key }, active))) {
+      if (isTaken(spell.entry.id) && !mayRepeatCantrip(spell.source, key, active)) {
+        locked.push(spell);
+      }
+    }
     if (locked.length > 0) {
       lockedIn.set(key, locked);
     }
   }
-  const locks = new Map<string, NonNullable<ChoiceState['limits']>[number]>();
-  const lockOf = ({ entry, source }: KnownSpell) => {
-    const lock = locks.get(entry.id) ?? {
+  const locks = new Map<KnownSpell, NonNullable<ChoiceState['limits']>[number]>();
+  const lockOf = (spell: KnownSpell) => {
+    const { entry, source } = spell;
+    const lock = locks.get(spell) ?? {
       options: [entry.id],
       max: 0,
       reason: texts.owned(originOf(source, active, host)),
     };
-    locks.set(entry.id, lock);
+    locks.set(spell, lock);
     return lock;
   };
   const states: Record<string, ChoiceState> = { ...options.states };
@@ -230,17 +275,17 @@ export function withCastingAbility(
   offers: readonly OfferedChoice[],
   host: HostApiV1,
 ): StepOptions {
-  const found = active.entries.find(({ entry }) => entry.type === 'class')?.entry;
-  if (!found) {
+  const first = active.classByLevel[0];
+  if (!first) {
     return options;
   }
-  const slug = found.id.split(':')[2];
   const isOfClass = (key: string) => {
-    const owner = entriesById(active.entries).get(ownerOf({ from: key }))?.entry;
+    const owner = entriesById(active.entries).get(ownerOf({ from: key }));
+    const slug = (owner?.classId ?? first.id).split(':')[2];
     return (
-      owner?.type === 'class' ||
-      owner?.type === 'subclass' ||
-      (owner?.type === 'feature' && (owner.data as { class?: string } | undefined)?.class === slug)
+      owner?.entry.type === 'class' ||
+      owner?.entry.type === 'subclass' ||
+      (owner?.entry.type === 'feature' && (owner.entry.data as { class?: string } | undefined)?.class === slug)
     );
   };
   const states = { ...options.states };

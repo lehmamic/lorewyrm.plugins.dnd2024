@@ -54,6 +54,9 @@ const invented: Entry[] = [
     { kind: 'proficiency', entries: [id('proficiency:martial-weapons'), id('proficiency:heavy-armor'), id('proficiency:save-wis')] },
   ]),
   charm('fog-mask', 'Fog Mask', [{ kind: 'language', entries: [id('language:giant'), id('language:common'), id('language:missing')] }]),
+  charm('fog-star', 'Fog Star', [], {
+    grants: [{ type: 'value', target: 'spellSaveDc', amount: 1 }],
+  }),
   focus('fog-focus', 2),
   focus('fog-focus-1', 1, 'fog-focus-any'),
   focus('fog-focus-3', 3, 'fog-focus-any'),
@@ -267,13 +270,19 @@ describe('a bonus to the spells of a class', () => {
     it.each([
       ['wizard', 'cleric'],
       ['cleric', 'wizard'],
-    ] as [string, string][])('casts a spell of both in the better way: %s, then %s', (...classes) => {
-      const difficulty = (int: number, wis: number, item: string) =>
-        ofTwo(classes, { int, wis }, { [item]: 'attuned' }).roll('burning-hands-save').difficulty;
+    ] as [string, string][])('casts a spell of both as each class, with only its bonus: %s, then %s', (...classes) => {
+      const difficulties = (int: number, wis: number, item: string, overrides?: Record<string, number>) => {
+        const { roll } = ofTwo(classes, { int, wis }, { [item]: 'attuned' }, overrides);
+        return ['wizard', 'cleric'].map((slug) => roll(`burning-hands-save-${slug}`).difficulty);
+      };
+      const ofSecond = `spellSaveDc.${classes[1] === 'wizard' ? 'int' : 'wis'}`;
 
-      expect(difficulty(16, 16, 'fog-chalice')).toBe(8 + 2 + 3 + 2);
-      expect(difficulty(14, 16, 'fog-focus')).toBe(8 + 2 + 2 + 2);
-      expect(difficulty(12, 18, 'fog-focus')).toBe(8 + 2 + 4);
+      expect(difficulties(16, 16, 'fog-chalice')).toEqual([8 + 2 + 3, 8 + 2 + 3 + 2]);
+      expect(difficulties(14, 16, 'fog-focus')).toEqual([8 + 2 + 2 + 2, 8 + 2 + 3]);
+      expect(difficulties(12, 18, 'fog-focus')).toEqual([8 + 2 + 1 + 2, 8 + 2 + 4]);
+      for (const item of ['fog-chalice', 'fog-focus']) {
+        expect(difficulties(16, 16, item, { [ofSecond]: 9 })[classes[1] === 'wizard' ? 0 : 1]).toBe(9);
+      }
     });
 
     it('casts a spell as the class that prepared it, not as the one with the spellbook', () => {
@@ -298,6 +307,20 @@ describe('a bonus to the spells of a class', () => {
       expect(roll('sacred-flame-save').difficulty).toBe(8 + 2 + 3 + 2);
       expect(effects!.en).toBe('Spell Save DC: +2 for Cleric spells (Fog Focus 2)');
     });
+  });
+
+  it('is named while a set save DC leaves that of the other class, also when it is for all spells', () => {
+    const effectsWith = (overrides: Record<string, number>) =>
+      wearing({
+        classId: 'wizard',
+        level: 2,
+        choices: { 'level-up@2#class': { entries: [id('class:cleric')] } },
+        items: { 'fog-star': 'attuned' },
+        overrides,
+      }).effects?.en;
+
+    expect(effectsWith({ spellSaveDc: 11 })).toBe('Spell Save DC: +1 (Fog Star)');
+    expect(effectsWith({ spellSaveDc: 11, 'spellSaveDc.wis': 11 })).toBeUndefined();
   });
 
   it('leaves a save DC that the player set', () => {
