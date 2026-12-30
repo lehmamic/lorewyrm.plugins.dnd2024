@@ -552,7 +552,7 @@ This needs `kept` in the request. The picks in it are never refused for a rule, 
 
 An entry that lists `prerequisites` is locked in the same way while the character does not meet them, with a reason such as "From level 9, needs Pact of the Tome.". `describeOptions` states the requirement of every feat and feature, so an entry of a content pack shows it too. A lock of a prerequisite alone never blocks a choice. The class comes before the ability scores, so a prerequisite of a score locks nothing until the scores and the bonus of the background are assigned. `validateStep` reports such a pick at any time.
 
-`data.prerequisiteNote` holds a prerequisite that `prerequisites` cannot express, such as a cantrip that deals damage, as a phrase in the words of the book. The entry is locked while a required choice of its own has nothing that the character can pick, and the reason holds the level, the note, and the step to choose in first. `validateStep` refuses a new pick of it with `prerequisite-unmet`. The step Class comes before the step Spells, so a new Warlock picks the cantrip and then goes back to the invocation. The steps can be done in any order.
+`data.prerequisiteNote` holds a prerequisite that `prerequisites` cannot express, such as a cantrip that deals damage, as a phrase in the words of the book. The entry is locked while a required choice of its own asks for something that the character has to hold and does not, and the reason holds the level, the note, and the step to choose in first. `validateStep` refuses a new pick of it with `prerequisite-unmet`. The step Class comes before the step Spells, so a new Warlock picks the cantrip and then goes back to the invocation. The steps can be done in any order.
 
 ### Repeatable entries
 
@@ -576,7 +576,7 @@ A lock names the ids that a rule does not allow. The plugin gets them from two p
 - The SRD ids that a rule can lock, with the facts that the rules compare, are in the generated `src/candidates.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/candidates -u`.
 - `manifest.json` sets `offeredEntries`, so the app sends the ids that it offers at each choice in `request.offered` (API 1.55). The plugin reads only the entries of these ids that the table lacks, which are those of content packs. Reading all of them needs more memory than [the server allows](#the-memory-limit-of-the-server).
 
-So an entry of a content pack is locked, counted at a level-up, and keeps a choice open in the same way as an SRD entry. One limit remains: an entry of a content pack that replaces an SRD entry keeps the facts of the SRD in `options` until it is picked. Once it is picked, `options` and `validateStep` both use the entry of the pack.
+So an entry of a content pack is locked, counted at a level-up, and keeps a choice open in the same way as an SRD entry. A limit remains: an entry of a content pack that replaces an SRD entry keeps the facts of the SRD in `options` until it is picked. Once it is picked, `options` and `validateStep` both use the entry of the pack. So an entry that a content pack makes easier to take stays locked by the prerequisites of the SRD.
 
 ### Lists
 
