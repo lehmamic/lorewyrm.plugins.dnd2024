@@ -107,7 +107,11 @@ const versionForm = String.raw`(\d+\.\d+\.\d+)`;
 const statusForm = '(imported|updated|unchanged)';
 const guidForm = '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})';
 
-function reportLineParser({ id }: PluginManifest): (line: string) => ReportLine | null {
+function reportLineParser(
+  { id }: PluginManifest,
+  goldenCases: readonly string[],
+): (line: string) => ReportLine | null {
+  const longestFirst = [...goldenCases].sort((left, right) => right.length - left.length);
   const packId = `${id}-srd`;
   const forms: readonly [RegExp, (groups: string[]) => ReportLine][] = [
     [
@@ -186,6 +190,10 @@ function reportLineParser({ id }: PluginManifest): (line: string) => ReportLine 
     ],
   ];
   return (line) => {
+    const failedCase = longestFirst.find((name) => line.startsWith(`- golden.json: ${name}: expected `));
+    if (failedCase !== undefined) {
+      return { text: `- golden.json: ${failedCase}`, fact: other };
+    }
     for (const [form, rebuild] of forms) {
       const match = form.exec(line);
       if (match) {
@@ -199,14 +207,16 @@ function reportLineParser({ id }: PluginManifest): (line: string) => ReportLine 
 export function reportUpload({
   output,
   manifest,
+  goldenCases,
   isDryRun,
 }: {
   output: string;
   manifest: PluginManifest;
+  goldenCases: readonly string[];
   isDryRun: boolean;
 }): UploadReport {
   const written = output.split(/\r?\n/).filter((line) => line.trim() !== '');
-  const known = written.map(reportLineParser(manifest)).filter((line) => line !== null);
+  const known = written.map(reportLineParser(manifest, goldenCases)).filter((line) => line !== null);
   const facts = known.map(({ fact }) => fact);
   const released = (id: string) =>
     facts.find((fact) => fact.kind === 'package' && fact.id === id && fact.version === manifest.version);
