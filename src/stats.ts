@@ -124,7 +124,8 @@ export type CharacterSheet = {
   spellcastingAbility?: Ability;
   casters: ClassCaster[];
   withoutCasterLevels: Entry[];
-  castingClass?: string;
+  /** The id of the class, species, or feat through which a spell is cast. */
+  castingThrough?: string;
   weaponProficiencies: string[];
   valueRules: ActiveValueRule[];
   unpaired: ActiveValueRule[];
@@ -350,8 +351,8 @@ export function spellCastings(sheet: CharacterSheet, spell: ActiveEntry): SpellC
   const sources = castSources(given.length > 0 ? { sources: given } : spell);
   const classes = new Set(casters.length > 0 ? sources.flatMap((source) => classOf(source, active) ?? []) : []);
   if (classes.size < 2) {
-    const [castingClass] = classes;
-    const own = sheetForSpell({ ...sheet, castingClass }, spell, sources);
+    const [castingThrough] = classes;
+    const own = sheetForSpell({ ...sheet, castingThrough }, spell, sources);
     return own ? [{ sheet: own }] : [];
   }
   const byCaster = new Map<Entry, EntryOrigin[]>();
@@ -361,14 +362,13 @@ export function spellCastings(sheet: CharacterSheet, spell: ActiveEntry): SpellC
     byCaster.set(caster, [...(byCaster.get(caster) ?? []), source]);
   }
   return [...byCaster].flatMap(([caster, own]) => {
-    const castingClass = classes.has(caster.id) ? caster.id : undefined;
-    const found = sheetForSpell({ ...sheet, castingClass }, { ...spell, sources: own }, own);
+    const found = sheetForSpell({ ...sheet, castingThrough: caster.id }, { ...spell, sources: own }, own);
     return found ? [{ sheet: found, caster }] : [];
   });
 }
 
 export function countsForSpell(
-  sheet: Pick<CharacterSheet, 'active' | 'spellcastingAbility' | 'castingClass'>,
+  sheet: Pick<CharacterSheet, 'active' | 'spellcastingAbility' | 'castingThrough'>,
   { target, spells, owner }: SpellBonus,
   spell: ActiveEntry,
   source: EntryOrigin,

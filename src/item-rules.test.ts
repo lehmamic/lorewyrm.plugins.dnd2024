@@ -54,6 +54,9 @@ const invented: Entry[] = [
     { kind: 'proficiency', entries: [id('proficiency:martial-weapons'), id('proficiency:heavy-armor'), id('proficiency:save-wis')] },
   ]),
   charm('fog-mask', 'Fog Mask', [{ kind: 'language', entries: [id('language:giant'), id('language:common'), id('language:missing')] }]),
+  charm('fog-star', 'Fog Star', [], {
+    grants: [{ type: 'value', target: 'spellSaveDc', amount: 1 }],
+  }),
   focus('fog-focus', 2),
   focus('fog-focus-1', 1, 'fog-focus-any'),
   focus('fog-focus-3', 3, 'fog-focus-any'),
@@ -304,6 +307,20 @@ describe('a bonus to the spells of a class', () => {
       expect(roll('sacred-flame-save').difficulty).toBe(8 + 2 + 3 + 2);
       expect(effects!.en).toBe('Spell Save DC: +2 for Cleric spells (Fog Focus 2)');
     });
+  });
+
+  it('is named while a set save DC leaves that of the other class, also when it is for all spells', () => {
+    const effectsWith = (overrides: Record<string, number>) =>
+      wearing({
+        classId: 'wizard',
+        level: 2,
+        choices: { 'level-up@2#class': { entries: [id('class:cleric')] } },
+        items: { 'fog-star': 'attuned' },
+        overrides,
+      }).effects?.en;
+
+    expect(effectsWith({ spellSaveDc: 11 })).toBe('Spell Save DC: +1 (Fog Star)');
+    expect(effectsWith({ spellSaveDc: 11, 'spellSaveDc.wis': 11 })).toBeUndefined();
   });
 
   it('leaves a save DC that the player set', () => {

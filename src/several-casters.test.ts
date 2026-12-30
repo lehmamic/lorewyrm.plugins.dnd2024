@@ -411,6 +411,30 @@ describe('a spell of a feat or species', () => {
     expect(lines).toEqual(expect.arrayContaining([...ofClasses, ['Poison Spray (Tiefling)', 3]]));
   });
 
+  it('gets no bonus of a class in this line', () => {
+    const character = withSpells([['druid', 15], ['wizard', 1]], cantrips, {
+      values: abilities,
+      entries: [{ id: id('class:druid') }, { id: id('species:tiefling') }],
+      choices: {
+        [id('feature:druid-elemental-fury#elemental-fury')]: { options: ['potent-spellcasting'] },
+        [id('species:tiefling#legacy')]: { options: ['abyssal'] },
+        [id('species:tiefling#spellcasting-ability')]: { options: ['cha'] },
+      },
+    });
+    const rows = deriveStats(character, host).actions!.filter(({ entry }) => entry === id('spell:poison-spray'));
+
+    expect(Object.fromEntries(rollsOf(character, 'poison-spray').map(({ label, damage }) => [label, damage![0]!.text]))).toEqual({
+      'Poison Spray (Druid)': '3d12+3 poison',
+      'Poison Spray (Wizard)': '3d12 poison',
+      'Poison Spray (Tiefling)': '3d12 poison',
+    });
+    expect(Object.fromEntries(rows.map(({ label, range }) => [label.en, range!.en]))).toEqual({
+      'Poison Spray (Druid)': '330 ft.',
+      'Poison Spray (Wizard)': '30 ft.',
+      'Poison Spray (Tiefling)': '30 ft.',
+    });
+  });
+
   it('counts for the first class when no entry gives it', () => {
     expect(linesOf({ entries: [{ id: id('class:druid') }, { id: id('spell:poison-spray') }] })).toEqual(ofClasses);
   });

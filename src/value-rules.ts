@@ -512,10 +512,10 @@ export function selectsSpell(
   spells: SpellSelection,
   spell: ActiveEntry,
   source: ActiveEntry,
-  { active, castingClass }: Pick<CharacterSheet, 'active' | 'castingClass'>,
+  { active, castingThrough }: Pick<CharacterSheet, 'active' | 'castingThrough'>,
 ): boolean {
   const isOfClass =
-    castingClass === undefined || source.classId === undefined || source.classId === castingClass;
+    castingThrough === undefined || source.classId === undefined || source.classId === castingThrough;
   switch (spells.by) {
     case 'tags':
       return isOfClass && spells.tags.every((tag) => spell.entry.tags?.includes(tag));
@@ -526,7 +526,7 @@ export function selectsSpell(
     case 'roll':
       return spell.entry.rolls?.some(({ type }) => type === spells.roll) ?? false;
     case 'class':
-      return (castingClass ?? spells.class) === spells.class && isSpellOfClass(spell, spells.class, active);
+      return (castingThrough ?? spells.class) === spells.class && isSpellOfClass(spell, spells.class, active);
     default: {
       const unknown: never = spells;
       return unknown;
@@ -535,7 +535,7 @@ export function selectsSpell(
 }
 
 export function spellDamageBonus(
-  sheet: Pick<CharacterSheet, 'valueRules' | 'active' | 'values' | 'castingClass'>,
+  sheet: Pick<CharacterSheet, 'valueRules' | 'active' | 'values' | 'castingThrough'>,
   spell: ActiveEntry,
 ): number {
   const { valueRules, values } = sheet;
@@ -549,7 +549,7 @@ export function spellDamageBonus(
 }
 
 export function spellDieSides(
-  sheet: Pick<CharacterSheet, 'valueRules' | 'active' | 'castingClass'>,
+  sheet: Pick<CharacterSheet, 'valueRules' | 'active' | 'castingThrough'>,
   spell: ActiveEntry,
 ): number | undefined {
   const sides = sheet.valueRules.flatMap(({ rule, source }) =>
