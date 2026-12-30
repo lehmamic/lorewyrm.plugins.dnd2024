@@ -9,7 +9,7 @@ A player spends the money of the starting packages on weapons, armor, tools and 
 - `shop-refuse` sells nothing that the money does not pay for.
 - `shop-give-back` returns a purchase.
 - `shop-unpack` puts the parts of a bought pack into the inventory instead of the pack.
-- `shop-later` takes only the money for a purchase once the inventory was changed on the sheet.
+- `shop-later` brings a purchase into an inventory that was changed on the sheet, and takes a returned one out.
 - `shop-worn` wears bought armor and a bought shield, and equips bought weapons.
 - `shop-groups` lists the offers in the groups and order of the tables of the SRD.
 - `shop-unsold` sells no entry of a content pack whose price is in `unsoldPrice`.
@@ -99,17 +99,28 @@ see "Backpack ×1" "Rations ×10" "Torch ×10"
 gone "Explorer’s Pack"
 ```
 
-- **After a change of the inventory.** A second longsword costs 15 GP, but the inventory keeps the one it has. 92.96 GP − 15 GP = 77.96 GP.
+- **After a change of the inventory.** A second longsword costs 15 GP and joins the one that is there, a lute is bought for 35 GP and given back.
+  The coin of the player stays. 92.96 GP − 15 GP = 77.96 GP.
 
 ```steps
 add-own "Lucky coin"
 change-choices
 goto equipment
+lacks "add or remove the items on the sheet"
 buy "Longsword"
+buy "Lute"
 finish
+answer "Longsword +1" "Lute +1"
+see "Longsword ×2 (equipped)" "Lute ×1" "Lucky coin"
+change-choices
+goto equipment
+give-back "Lute"
+finish
+answer "Lute -1"
 value values.gold 77
 value values.silver 4
-see "Longsword ×1 (equipped)" "Lucky coin"
+see "Longsword ×2 (equipped)" "Lucky coin"
+gone "Lute"
 ```
 
 - **A price that is not sold.** The Shell Whistle of the fixture pack costs 2 GP, the Tide Glaive has a price that the shop does not sell it
@@ -133,5 +144,5 @@ value values.gold 75
 
 - The offer of a bundle is named with its size, such as `Arrow, 20`, and with its kind, such as `Bullet, 20 Sling`.
 - A purchase is stored without its price. `change-choices` shows the same shop with the same purchases.
-- The app stores the inventory on the first change on the sheet. From then on `change-choices` changes only the money, and the player adds or
-  removes the item on the sheet. The description of the step says so.
+- The app stores the inventory on the first change on the sheet. From then on it applies the difference of the starting inventory at the end of
+  `change-choices`. The plugin has no part in it: the driver does it in a simple form at `finish`, and `surface` refuses such a drive.

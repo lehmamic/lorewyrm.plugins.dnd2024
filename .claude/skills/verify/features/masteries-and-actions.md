@@ -13,13 +13,13 @@ A player finds everything the character can do in one list, reads what each chos
 - `actions-with-weapon` shows the attack of Shillelagh, True Strike and a pact weapon with the weapon that is held, next to the row of the weapon.
 - `actions-casting` shows the free cast of a class at the row of the spell, not as a row of its own.
 - `actions-extra-attack` shows the extra attack of the Light property at each weapon that can be the second one, as a bonus action or with Nick as an action.
-- `mastery-list` lists every chosen weapon among the features, also one that is not carried.
+- `mastery-list` lists every chosen weapon at its feature, also one that is not carried, and in no block of its own.
 - `mastery-change` swaps the weapons of a finished character and refuses what the rules do not allow.
 - `mastery-levels` tells the later mastery choices apart by their level.
 
 ## How to get to it (user POV)
 
-- Sheet, tab `Actions`: the list of actions. Tab `Features & Traits`: the text block `Weapon Masteries`.
+- Sheet, tab `Actions`: the list of actions. Tab `Features & Traits`: the chosen weapons at the feature `Weapon Mastery`. The printed sheet explains their masteries.
 - `Change choices` on the sheet, or the offer after a Long Rest.
 
 ## Driving it with verify.mjs
@@ -60,7 +60,9 @@ see "- Unarmed Strike: 1d20+5, 4 bludgeoning; DC 13 STR or DEX | Range 5 ft. | *
 gone "- Grapple: " "- Shove: "
 see "- Dash (general): " "- Dodge (general): " "- Utilize (general): " /### Reaction\n- Opportunity Attack \(general\): /
 see /### Bonus Action[^#]*- Second Wind: 1d10\+1 healing \| Second Wind 2\/2 \|/ /### Bonus Action[^#]*- Stonecunning: Stonecunning 2\/2 \|/
-see "Weapon Masteries: Greatsword (Graze):" /Longbow \(Slow\): When you hit a creature/
+features
+answer "Weapon Mastery" "Greatsword" "Longbow"
+gone "Weapon Masteries: " "Longbow (Slow)"
 gone "bonus-action" "(Nick)"
 shot level-1 actions features
 ```
@@ -81,20 +83,24 @@ see /- Dagger: 1d20\+5, 1d4\+3 piercing \| Range 5 ft\. or 20\/60 ft\. \| Finess
 gone "* Weapon Mastery: Nick"
 change "Weapon Mastery" "Dagger" "Greatsword" "Longbow"
 see /- Dagger: 1d20\+5, 1d4\+3 piercing \| Range 5 ft\. or 20\/60 ft\. \| Finesse, Light, Thrown \| \* Weapon Mastery: Nick: /
-see /### Bonus Action[^#]*Light/ "Dagger (Nick):"
-gone "Flail (Sap)" "* Weapon Mastery: Sap: "
+see /### Bonus Action[^#]*Light/
+gone "* Weapon Mastery: Sap: "
 locale de
-see "Dolch (Einkerben):" "### Bonusaktion" "- Waffenloser Angriff: 1d20+5, 4 Wucht" "Range 5 Fuß oder 20/60 Fuß" "* Waffenmeisterung: Einkerben: " "* Packen: "
+see "### Bonusaktion" "- Waffenloser Angriff: 1d20+5, 4 Wucht" "Range 5 Fuß oder 20/60 Fuß" "* Waffenmeisterung: Einkerben: " "* Packen: "
 shot swapped-german actions
 locale en
 ```
 
-- **All three swapped.** The text of the feature allows a fighter one change. The server does not count, and `change` does not either.
+- **All three swapped.** A fighter changes one weapon after a Long Rest, so it takes three. The server does not count, the app and `change` do.
 
 ```steps
+refuses-change "Weapon Mastery" "Shortsword" "Warhammer" "Longbow"
+answer "Only 1 can change at a long-rest, not Shortsword, Warhammer."
+change "Weapon Mastery" "Shortsword" "Greatsword" "Longbow"
+change "Weapon Mastery" "Shortsword" "Warhammer" "Longbow"
 change "Weapon Mastery" "Shortsword" "Warhammer" "Maul"
-see "Shortsword (Vex):" "Warhammer (Push):" "Maul (Topple):"
-gone "Dagger (Nick)" "Greatsword (Graze)" "Longbow (Slow)"
+changeable
+answer "Shortsword, Warhammer, Maul"
 ```
 
 - **Level 4, a second choice.** The second label names its level, and a weapon of the first choice is refused in the second. Second Wind has 3 uses from level 4.
@@ -122,8 +128,9 @@ changeable
 answer "Weapon Mastery (dnd-2024:class:fighter#weapon-mastery-1): Shortsword, Warhammer, Maul" "Weapon Mastery (Level 4) (dnd-2024:class:fighter#weapon-mastery-4): Longsword"
 refuses-change "Weapon Mastery (Level 4)" "Maul"
 change "Weapon Mastery (Level 4)" "Greataxe"
-see "Greataxe (Cleave):" /Second Wind 3\/3/
-gone "Longsword (Sap)"
+see /Second Wind 3\/3/
+changeable
+answer "Weapon Mastery (Level 4) (dnd-2024:class:fighter#weapon-mastery-4): Greataxe"
 shot level-4 actions features
 ```
 

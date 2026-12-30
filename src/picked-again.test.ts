@@ -238,6 +238,34 @@ describe('a feat that is picked again', () => {
     expect(owned).toContainEqual({ id: id('feat:glass-lessons'), label: 'Glass Lessons', origin: 'Class Fighter' });
   });
 
+  it('raises a score of its own for each pick in one choice, and names the keys that the app moves', () => {
+    const feats = 'background:glass-choir#feats';
+    const tone = 'feat:glass-tone';
+    const draft = (choices: Record<string, ChoiceSelection>) =>
+      character('fighter', 1, { [feats]: picks(tone, tone), ...choices }, 'background:glass-choir');
+    const open = draft({});
+    const done = draft({
+      [`${tone}#score`]: { assign: { int: 1 } },
+      [`${tone}#score@2`]: { assign: { wis: 1 } },
+      [`${tone}#color`]: { options: ['amber'] },
+      [`${tone}#color@2`]: { options: ['jade'] },
+    });
+
+    expect(stepOf('background', open).states?.[id(feats)]?.options?.[id(tone)]).toEqual({
+      repeatable: true,
+      choices: [id(`${feats}-dnd-2024-feat-glass-tone-score`)],
+    });
+    expect(issuesOf('background', open).filter(([key]) => key?.startsWith(tone))).toEqual([
+      [`${tone}#score`, 'missing'],
+      [`${tone}#color`, 'missing'],
+      [`${tone}#score@2`, 'missing'],
+      [`${tone}#color@2`, 'missing'],
+    ]);
+    expect(issuesOf('background', done)).toEqual([]);
+    expect(deriveStats(done, host).values).toMatchObject({ int: 15, wis: 13 });
+    expect(deriveStats(done, host).resources!.hitPoints!.max).toBe(10 + 1 + 6);
+  });
+
   it('keeps the scores that an earlier version stored below a choice of two feats', () => {
     const stored = character(
       'fighter',
@@ -300,15 +328,148 @@ describe('an invocation that is picked again', () => {
     );
   });
 
-  it('is refused twice in the same choice, and says so', () => {
-    const doubled = warlock(5, { ...known, [invocations(2)]: picks(agonizing, agonizing) });
-    const messages = (locale: string) =>
-      validateStep({ workflow: 'create', step: 'class', character: doubled }, testHost({ extra: invented, locale }))
-        .filter(({ choice }) => choice === id(invocations(2)))
-        .map(({ message }) => message);
+  const doubled = { ...known, [invocations(2)]: picks(agonizing, agonizing) };
+  const secondCantrip = `${agonizing}#cantrip@2`;
 
-    expect(messages('en').join()).toContain('only once in the same choice');
-    expect(messages('de').join()).toContain('nur einmal in derselben Wahl');
+  it('can be taken twice in the same choice, with a cantrip of its own for each', () => {
+    const open = warlock(2, { ...doubled, [cantrip]: picks('spell:eldritch-blast') });
+    const done = { ...open, choices: { ...open.choices, [id(secondCantrip)]: picks('spell:chill-touch') } };
+    const same = { ...done, choices: { ...done.choices, [id(secondCantrip)]: picks('spell:eldritch-blast') } };
+    const damageOf = (slug: string) =>
+      describeRolls({ character: done }, host).find((roll) => roll.id === `${slug}-attack`)?.damage;
+    const state = stepOf('class', open).states?.[id(invocations(2))];
+
+    expect(state?.options?.[id(agonizing)]).toMatchObject({ repeatable: true });
+    expect(state?.options?.[id('feature:warlock-devils-sight')]?.repeatable).toBeUndefined();
+    expect(issuesOf('class', open).filter(([key]) => key === invocations(2))).toEqual([]);
+    expect(issuesOf('spells', open)).toContainEqual([secondCantrip, 'missing']);
+    expect(offerOf(stepOf('spells', open), secondCantrip).reasonOf('spell:eldritch-blast')).toBeDefined();
+    expect(issuesOf('spells', same)).toContainEqual([secondCantrip, 'not-allowed']);
+    expect(issuesOf('spells', done).filter(([key]) => key?.startsWith(agonizing))).toEqual([]);
+    expect(damageOf('eldritch-blast')).toMatchObject([{ dice: '1d10+3' }]);
+    expect(damageOf('chill-touch')).toMatchObject([{ dice: '1d10+3' }]);
+  });
+
+  // The app moves the answers of the later pick to the keys of the first one.
+  const spells = {
+    'class:warlock#cantrips-1': picks('spell:eldritch-blast', 'spell:chill-touch'),
+    'class:warlock#cantrips-4': picks('spell:poison-spray'),
+  };
+  const both = {
+    ...doubled,
+    ...spells,
+    [cantrip]: picks('spell:eldritch-blast'),
+    [secondCantrip]: picks('spell:chill-touch'),
+  };
+  const firstCleared = {
+    ...spells,
+    [invocations(2)]: picks(agonizing, 'feature:warlock-devils-sight'),
+    [cantrip]: picks('spell:chill-touch'),
+  };
+
+  it('keeps the cantrip of the other pick when the first one is cleared', () => {
+    const left = warlock(4, firstCleared);
+    const damageOf = (slug: string) =>
+      describeRolls({ character: left }, host).find((roll) => roll.id === `${slug}-attack`)?.damage;
+
+    expect(issuesOf('spells', left).filter(([key]) => key?.startsWith(agonizing))).toEqual([]);
+    expect(damageOf('chill-touch')).toMatchObject([{ dice: '1d10+3' }]);
+    expect(damageOf('eldritch-blast')).toMatchObject([{ dice: '1d10' }]);
+  });
+
+  it('counts a cantrip that moved up at a level-up as an earlier pick', () => {
+    const before = warlock(6, both);
+    const cleared = warlock(7, firstCleared);
+    const draft = (...cantrips: string[]) =>
+      warlock(7, { ...firstCleared, [invocations(7)]: picks(agonizing), [cantrip]: picks(...cantrips) });
+    const again = draft('spell:chill-touch', 'spell:poison-spray');
+
+    const { choice, reasonOf } = offerOf(stepOf('spells', cleared, 'level-up', before), cantrip);
+
+    expect(choice).toBeDefined();
+    expect(reasonOf('spell:poison-spray')).toBe('At this level, you can only keep earlier picks here.');
+    expect(levelUpIssues('spells', before, cleared, cantrip)).toEqual([]);
+    expect(levelUpIssues('spells', before, again, cantrip)).toEqual([]);
+    expect(offerOf(stepOf('spells', again, 'level-up', before), cantrip).reasonOf('spell:chill-touch')).toBeUndefined();
+  });
+
+  it('keeps the feat of the other pick when the first one is cleared at a level-up', () => {
+    const before = warlock(6, {
+      ...known,
+      [invocations(2)]: picks(lessons, lessons),
+      [feat]: picks('feat:savage-attacker'),
+      [`${feat}@2`]: picks('feat:alert'),
+    });
+    const draft = warlock(7, {
+      ...known,
+      [invocations(2)]: picks(lessons, 'feature:warlock-devils-sight'),
+      [invocations(7)]: picks(lessons),
+      [feat]: picks('feat:alert', 'feat:skilled'),
+    });
+
+    expect(levelUpIssues('features', before, draft, feat)).toEqual([]);
+  });
+
+  it('can be taken in one choice only as often as there are cantrips that fit', () => {
+    const only = { ...doubled, 'class:warlock#cantrips-1': picks('spell:eldritch-blast', 'spell:mage-hand') };
+    const { limits } = offerOf(stepOf('class', warlock(2, only)), invocations(2));
+
+    expect(limits).toContainEqual({
+      options: [id(agonizing)],
+      max: 1,
+      reason: 'You already have this for every option that fits.',
+    });
+    expect(issuesOf('class', warlock(2, only))).toContainEqual([invocations(2), 'prerequisite-unmet']);
+  });
+
+  it('adds up what several picks in one choice and in another one ask for', () => {
+    const three = warlock(5, {
+      ...doubled,
+      'class:warlock#cantrips-1': picks('spell:eldritch-blast', 'spell:chill-touch'),
+      'class:warlock#cantrips-4': picks('spell:poison-spray'),
+      [invocations(5)]: picks(agonizing),
+      [cantrip]: picks('spell:eldritch-blast', 'spell:poison-spray'),
+      [secondCantrip]: picks('spell:chill-touch'),
+    });
+
+    expect(offerOf(stepOf('spells', three), cantrip).choice).toMatchObject({ count: { min: 2, max: 2 } });
+    expect(offerOf(stepOf('spells', three), secondCantrip).choice).toMatchObject({ count: 1 });
+    expect(issuesOf('spells', three).filter(([key]) => key?.startsWith(agonizing))).toEqual([]);
+  });
+
+  it('counts a further pick at a level-up as a swap, and offers it', () => {
+    const before = warlock(5, {
+      ...known,
+      [invocations(2)]: picks(agonizing, 'feature:warlock-devils-sight'),
+      [cantrip]: picks('spell:eldritch-blast'),
+    });
+    const draft = (choices: Record<string, ChoiceSelection>) =>
+      warlock(6, {
+        ...known,
+        [invocations(2)]: picks(agonizing, agonizing),
+        [cantrip]: picks('spell:eldritch-blast'),
+        ...choices,
+      });
+    const { limits } = offerOf(stepOf('features', draft({}), 'level-up', before), invocations(2));
+    const done = draft({ [secondCantrip]: picks('spell:chill-touch') });
+
+    expect(limits.filter(({ options: ids }) => ids.includes(id(agonizing))).map(({ max }) => max)).toEqual([2]);
+    expect(levelUpIssues('features', before, draft({}), invocations(2))).toEqual([]);
+    expect(levelUpIssues('spells', before, draft({}), secondCantrip)).toEqual([[secondCantrip, 'missing']]);
+    expect(levelUpIssues('spells', before, done, secondCantrip)).toEqual([]);
+  });
+
+  it('gives a feat for each pick in one choice, with the choices of each feat', () => {
+    const initiate = 'feat:magic-initiate-wizard';
+    const taken = { ...known, [invocations(2)]: picks(lessons, lessons), [feat]: picks('feat:savage-attacker') };
+    const cantrips = `${initiate}#cantrips@2`;
+    const draft = warlock(2, { ...taken, [`${feat}@2`]: picks(initiate) });
+
+    expect(offerOf(stepOf('class', draft), `${feat}@2`).reasonOf('feat:savage-attacker')).toBeDefined();
+    expect(issuesOf('class', draft).filter(([key]) => key?.includes(lessons))).toEqual([]);
+    expect(offerOf(stepOf('spells', draft), cantrips).choice).toBeDefined();
+    expect(sourcesInApp(draft, 'feat:savage-attacker')).toEqual([feat]);
+    expect(sourcesInApp(draft, initiate)).toEqual([`${feat}@2`]);
   });
 
   it('asks again at a level-up after the pick that had the cantrip was swapped away', () => {

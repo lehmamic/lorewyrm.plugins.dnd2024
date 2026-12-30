@@ -38,7 +38,8 @@ const offered = (step: string, draft: CharacterDraft) =>
   options({ workflow: 'create', step, character: draft }, host).choices!;
 function lockedIn(step: string, draft: CharacterDraft, key: string): Record<string, string> {
   const { limits = [] } = options({ workflow: 'create', step, character: draft }, host).states?.[id(key)] ?? {};
-  return Object.fromEntries(limits.flatMap(({ options: ids, reason }) => ids.map((locked) => [locked, reason])));
+  const locks = limits.filter(({ max }) => max === 0);
+  return Object.fromEntries(locks.flatMap(({ options: ids, reason }) => ids.map((locked) => [locked, reason])));
 }
 
 const filterOf = (step: string, draft: CharacterDraft, key: string) =>

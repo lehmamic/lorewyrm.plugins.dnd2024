@@ -4,6 +4,7 @@ import {
   countRange,
   type HostApiV1,
   type LocalizedText,
+  type OpenChoice,
   type OptionLimit,
   type StepOptions,
 } from '@lorewyrm/plugin-api';
@@ -12,23 +13,23 @@ import { addedIds, candidateIds } from './candidates';
 import { type ActiveCharacter, type ActiveEntry, idsWithRole, withChoices } from './character';
 import { levelRuleOf } from './choice-changes';
 import { choiceLabel } from './choice-labels';
-import { changeValues, locksOptions, rulesOf } from './choice-rules';
+import { isRestrictable, locksOptions, rulesOf } from './choice-rules';
 import { isFreeLanguageChoice, type PickChoice } from './choice-steps';
 import {
   applicableChoices,
+  canTakeAgain,
   isClassSpellsWithoutList,
   type Kept,
-  labelWithClass,
   located,
   type LocatedChoice,
-  offerOf,
+  offersOfLists,
   type OfferedChoice,
   requiredRoles,
   selectedIds,
 } from './choices';
 import { withOptionsOf } from './known-spells';
 import { classOf } from './origins';
-import { isGrant, isRepeatable, timesOf } from './repeated-entries';
+import { isGrant, isRepeatable, sourcesOfChoice, splitPickKey, takesPick, timesOf } from './repeated-entries';
 import { weaponTags } from './stats';
 import {
   againDescription,
@@ -40,7 +41,7 @@ import {
   type SwapScope,
 } from './swap-texts';
 
-export type SwapGroup = { keys: string[]; held: Set<string>; count: number; scope: SwapScope | 'again'; drops?: number };
+export type SwapGroup = { held: Map<OpenChoice['key'], readonly string[]>; count: number; scope: SwapScope | 'again'; drops?: number };
 
 export type Earlier = { swap?: SwapGroup; isAgain?: boolean; swappedAway: ReadonlySet<string> };
 
@@ -58,6 +59,14 @@ function characterBefore(active: ActiveCharacter, kept: Kept): ActiveCharacter {
   return before;
 }
 
+function addMissing(gone: Set<string>, before: readonly string[] | undefined, now: readonly string[] | undefined) {
+  for (let index = 0; before && index < before.length; index++) {
+    if (!now?.includes(before[index]!)) {
+      gone.add(before[index]!);
+    }
+  }
+}
+
 // Why: loops without callbacks and copies, because this reads every earlier choice and the engine pays for each.
 function swappedAwayIds(active: ActiveCharacter, kept: Kept): ReadonlySet<string> {
   const known = idsSwappedAway.get(kept) ?? new WeakMap<ActiveCharacter, ReadonlySet<string>>();
@@ -71,16 +80,8 @@ function swappedAwayIds(active: ActiveCharacter, kept: Kept): ReadonlySet<string
   for (const key in kept) {
     const before = kept[key]!;
     const now = character.choices[key];
-    for (const id of before.entries ?? []) {
-      if (!now?.entries?.includes(id)) {
-        gone.add(id);
-      }
-    }
-    for (const id of before.options ?? []) {
-      if (!now?.options?.includes(id)) {
-        gone.add(id);
-      }
-    }
+    addMissing(gone, before.entries, now?.entries);
+    addMissing(gone, before.options, now?.options);
   }
   known.set(active, gone);
   return gone;
@@ -155,20 +156,36 @@ type Again = { count: number; drops: number };
 // Why: the picks of all times are one selection, so a level that takes an entry once more, or once less, asks for it
 // again. What it adds are the only new picks, because the earlier ones do not change.
 function againOf(active: ActiveCharacter, { found, key, choice }: Applicable, kept: Kept): Again | undefined {
-  const { entry, sources } = found;
+  const { entry } = found;
   if (choice.type !== 'pick' || !isRepeatable(entry)) {
     return undefined;
   }
+  const sources = sourcesOfChoice(found, key);
+  const { pick } = splitPickKey(key);
   const picks = new Set(sources.filter((source) => !isGrant(source)).map(({ from }) => from));
-  const isTaken = (choices: Kept, from: string) => !!choices[from]?.entries?.includes(entry.id);
-  const added = [...picks].filter((from) => !isTaken(kept, from)).length;
-  const isGivenUp = Object.keys(kept).some((from) => isTaken(kept, from) && !isTaken(active.character.choices, from));
+  const isTaken = (from: string) => takesPick(kept, { from, pick }, entry.id);
+  const timesIn = (choices: Kept, from: string) => selectedIds(choices[from]).filter((id) => id === entry.id).length;
+  const added = [...picks].filter((from) => !isTaken(from)).length;
+  // Why: when a pick goes, the app moves the answers of the later ones up, so each answer of the choice can be another.
+  const isGivenUp = Object.keys(kept).some(
+    (from) => isTaken(from) && timesIn(kept, from) > timesIn(active.character.choices, from),
+  );
   const { min, max } = countRange(choice.count);
   const before = selectedIds(kept[key]).length;
-  const count = Math.max((added * max) / timesOf(found), min - before);
+  const count = Math.max((added * max) / timesOf({ sources }), min - before);
   // Why: the picks of a time that the open level-up took and gave up again stay stored.
   const hasTooMany = selectedIds(active.character.choices[key]).length > max;
   return count > 0 || isGivenUp || hasTooMany ? { count, drops: Math.max(0, before + count - max) } : undefined;
+}
+
+/** The earlier picks of a choice, with those that the app moved here from a later pick of the entry. */
+function heldBy({ character }: ActiveCharacter, key: string, kept: Kept): string[] {
+  const { base } = splitPickKey(key);
+  const moved = Object.keys(kept).filter((other) => other !== key && splitPickKey(other).base === base);
+  return [key, ...moved].flatMap((from) => {
+    const now = from === key ? [] : selectedIds(character.choices[from]);
+    return selectedIds(kept[from]).filter((id) => !now.includes(id));
+  });
 }
 
 const listOf = (choice: Choice) => (choice.type === 'pick' ? choice.list : undefined);
@@ -190,33 +207,6 @@ function relabelled(choice: Choice, { entry }: ActiveEntry): Choice {
   const isNumbered = level !== undefined && (entry.type === 'class' || entry.type === 'subclass' || isSpellLevel);
   const label = choice.label ?? choiceLabel(choice);
   return { ...choice, label: earlierLabel(label, isNumbered ? Number(level) : undefined, isSpellLevel) };
-}
-
-// Why: the choices of a list that no rule locks offer the same, and the engine pays for each one that is worked out.
-function offersOfLists(active: ActiveCharacter, lists: ReadonlyMap<string, ReadonlySet<string>>) {
-  const made = new Map<string, OfferedChoice>();
-  return (place: LocatedChoice): OfferedChoice => {
-    const { found: owner, key, choice } = place;
-    const list = listOf(choice);
-    const shared = list === undefined ? undefined : lists.get(list);
-    const rules = rulesOf(owner.entry, choice.id);
-    if (choice.type !== 'pick' || list === undefined || locksOptions(rules)) {
-      return offerOf(active, place, shared);
-    }
-    const source = `${owner.entry.id} ${requiredRoles(rules).join()} ${JSON.stringify(choice.from)}`;
-    const alike = `${list} ${changeValues(rules)} ${source}`;
-    const same = made.get(alike);
-    if (!same || same.choice.type !== 'pick') {
-      const offer = offerOf(active, place, shared);
-      made.set(alike, offer);
-      return offer;
-    }
-    const { changes, from } = same.choice;
-    const { wholeFilter, fromRoles, isBlocked, isTaken, locks } = same;
-    const label = labelWithClass(active, choice, owner);
-    const asked = { ...choice, label, ...(changes ? { changes } : {}), ...(from ? { from } : {}) };
-    return { key, step: place.step, choice: asked, wholeFilter, fromRoles, isBlocked, isTaken, locks };
-  };
 }
 
 function earlierOffer(
@@ -252,11 +242,8 @@ export function earlierOffers(
     if (!rule || isOfOtherClass(found) || (rule.change === 'new-picks' && !hasNewPicks())) {
       return undefined;
     }
-    const group = groups.get(id) ?? { keys: [], held: new Set(), count: rule.changeCount ?? 1, scope };
-    group.keys.push(found.key);
-    for (const pick of selectedIds(kept[found.key])) {
-      group.held.add(pick);
-    }
+    const group = groups.get(id) ?? { held: new Map(), count: rule.changeCount ?? 1, scope };
+    group.held.set(found.key, selectedIds(kept[found.key]));
     groups.set(id, group);
     return group;
   };
@@ -272,8 +259,8 @@ export function earlierOffers(
         return swap || lost.size > 0 ? [{ found, swap, lost, isAgain: false }] : [];
       }
       const count = again.count + (swap?.count ?? lost.size);
-      const held = new Set(selectedIds(kept[found.key]));
-      const group = { keys: [found.key], held, count, scope: 'again', drops: again.drops } satisfies SwapGroup;
+      const held = new Map([[found.key, heldBy(active, found.key, kept)]]);
+      const group = { held, count, scope: 'again', drops: again.drops } satisfies SwapGroup;
       return [{ found, swap: group, lost, isAgain: true }];
     });
   const inStep = earlier.flatMap((one) => {
@@ -287,26 +274,44 @@ export function earlierOffers(
       lists.set(list, (lists.get(list) ?? new Set()).add(found.key));
     }
   }
-  const offerFor = offersOfLists(active, lists);
+  const offerFor = offersOfLists(active, (place) => lists.get(listOf(place.choice) ?? ''));
   return inStep.map(({ place, swap, lost, isAgain }) =>
     earlierOffer(offerFor(place), place.found, kept, { swap, isAgain, swappedAway }, lost),
   );
 }
 
-function newPicks({ character }: ActiveCharacter, key: string, { held }: SwapGroup): number {
-  return selectedIds(character.choices[key]).filter((id) => !held.has(id)).length;
+function without(ids: readonly string[], taken: string[]): string[] {
+  return ids.filter((id) => {
+    const index = taken.indexOf(id);
+    if (index >= 0) {
+      taken.splice(index, 1);
+    }
+    return index < 0;
+  });
+}
+
+function newPicks({ character }: ActiveCharacter, { held }: SwapGroup): Map<string, string[]> {
+  // Why: an earlier pick that moved to another choice of the group is not a new one.
+  const movable: string[] = [];
+  const added = [...held].map(([key, ids]): [string, string[]] => {
+    const own = [...ids];
+    const others = without(selectedIds(character.choices[key]), own);
+    movable.push(...own);
+    return [key, others];
+  });
+  return new Map(added.map(([key, ids]) => [key, without(ids, movable)]));
 }
 
 export function swapIssues(active: ActiveCharacter, offers: readonly OfferedChoice[]): ChoiceIssue[] {
   const groups = new Set(offers.flatMap(({ earlier }) => earlier?.swap ?? []));
   return [...groups].flatMap((group) => {
     const isOffered = (key: string) => offers.some((offer) => offer.key === key);
+    const picks = [...newPicks(active, group)];
     // Why: the picks of the other step count first, so that the open step names one of its own.
-    let count = group.keys.reduce((sum, key) => sum + (isOffered(key) ? 0 : newPicks(active, key, group)), 0);
-    return group.keys.filter(isOffered).flatMap((key) => {
-      const added = newPicks(active, key, group);
-      count += added;
-      return added > 0 && count > group.count ? [{ choice: key, code: 'too-many-changes' }] : [];
+    let count = picks.reduce((sum, [key, { length }]) => sum + (isOffered(key) ? 0 : length), 0);
+    return picks.flatMap(([key, { length: added }]) => {
+      count += isOffered(key) ? added : 0;
+      return isOffered(key) && added > 0 && count > group.count ? [{ choice: key, code: 'too-many-changes' }] : [];
     });
   });
 }
@@ -315,20 +320,31 @@ function newOptionIds(active: ActiveCharacter) {
   // Why: the choices of a list share their long list of ids, because the engine pays for each copy.
   const known = new Map<SwapGroup, Map<readonly string[], string[]>>();
   return (key: string, choice: PickChoice, swap: SwapGroup): string[] => {
+    const held = new Set([...swap.held.values()].flat());
     if (!choice.from) {
-      return (choice.options ?? []).map(({ id }) => id).filter((id) => !swap.held.has(id));
+      return (choice.options ?? []).map(({ id }) => id).filter((id) => !held.has(id));
     }
     const candidates = candidateIds(choice.from);
     const ofGroup = known.get(swap) ?? new Map<readonly string[], string[]>();
     known.set(swap, ofGroup);
-    const listed = ofGroup.get(candidates) ?? candidates.filter((id) => !swap.held.has(id));
+    const listed = ofGroup.get(candidates) ?? candidates.filter((id) => !held.has(id));
     ofGroup.set(candidates, listed);
     // Why: a pick that is in no list still counts, so it is named too.
     const added = addedIds(choice.from, active.offered?.[key]);
     const picked = selectedIds(active.character.choices[key]).filter((id) => !added.includes(id));
-    const extras = [...added, ...picked].filter((id) => !swap.held.has(id) && !listed.includes(id));
+    const extras = [...added, ...picked].filter((id) => !held.has(id) && !listed.includes(id));
     return extras.length > 0 ? listed.concat(extras) : listed;
   };
+}
+
+function heldAgain(active: ActiveCharacter, key: string, choice: PickChoice, { held }: SwapGroup): string[] {
+  if (!isRestrictable(choice.from?.types ?? [])) {
+    return [];
+  }
+  return [...new Set([...held.values()].flat())].filter((id) => {
+    const entry = active.find(id);
+    return !!entry && canTakeAgain(active, key, entry);
+  });
 }
 
 function sentences(choice: Choice, shown: string | undefined, added: string, host: HostApiV1): string {
@@ -352,6 +368,7 @@ export function withSwaps(
 ): StepOptions {
   const states = { ...options.states };
   const optionIds = newOptionIds(active);
+  const newPicksOf = new Map<SwapGroup, Map<string, string[]>>();
   let isSwapping = false;
   for (const offer of offers) {
     const { key, choice, earlier } = offer;
@@ -362,12 +379,21 @@ export function withSwaps(
     const { swap } = earlier;
     const limits: OptionLimit[] = [...(states[key]?.limits ?? [])];
     if (swap) {
-      const others = swap.keys.filter((other) => other !== key);
-      const elsewhere = others.reduce((sum, other) => sum + newPicks(active, other, swap), 0);
+      const picks = newPicksOf.get(swap) ?? newPicks(active, swap);
+      newPicksOf.set(swap, picks);
+      const elsewhere = [...picks].reduce((sum, [other, { length }]) => sum + (other === key ? 0 : length), 0);
       const max = Math.max(0, swap.count - elsewhere);
       // Why: a limit that the count of the choice keeps anyway is not sent, because each one lists hundreds of ids.
       if (choice.type === 'pick' && max < countRange(choice.count).max) {
-        limits.push({ options: optionIds(key, choice, swap), max, reason: host.localize(limitReason(swap)) });
+        // Why: a further pick of an earlier entry is a swap too, so the entry is named and what stays of it counts on top.
+        const again = heldAgain(active, key, choice, swap);
+        const count = (ids: readonly string[]) => ids.filter((id) => again.includes(id)).length;
+        const options = optionIds(key, choice, swap);
+        limits.push({
+          options: again.length > 0 ? options.concat(again) : options,
+          max: max + count(selectedIds(active.character.choices[key])) - count(picks.get(key) ?? []),
+          reason: host.localize(limitReason(swap)),
+        });
       }
     }
     const added = host.localize(swap ? descriptionOf(swap) : chooseAgain);

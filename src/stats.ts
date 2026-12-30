@@ -187,20 +187,25 @@ export function abilityScores(active: ActiveCharacter) {
       apply: (scores) => applyAssignment(scores, raise),
     }),
   );
-  const grants = active.entries
-    .filter((found) => !isItem(found.entry))
-    .flatMap((found) => valueGrants([found]).map((grant) => ({ grant, cap: maxScoreOf(found.entry) ?? Infinity })))
-    .filter(({ grant }) => isAbility(grant.target))
-    .map(({ grant, cap }): ScoreChange => {
-      const isIncrease = (grant.mode ?? 'add') === 'add';
-      return {
-        maximum: isIncrease ? cap : 0,
-        apply: (scores) => {
-          const room = isIncrease ? Math.max(0, cap - (scores[grant.target] ?? 10)) : Infinity;
-          applyValue(scores, { ...grant, amount: Math.min(grant.amount, room) }, 10);
-        },
-      };
-    });
+  const grants: ScoreChange[] = [];
+  for (const found of active.entries) {
+    if (isItem(found.entry)) {
+      continue;
+    }
+    for (const grant of found.grants) {
+      if (grant.type === 'value' && isAbility(grant.target)) {
+        const cap = maxScoreOf(found.entry) ?? Infinity;
+        const isIncrease = (grant.mode ?? 'add') === 'add';
+        grants.push({
+          maximum: isIncrease ? cap : 0,
+          apply: (scores) => {
+            const room = isIncrease ? Math.max(0, cap - (scores[grant.target] ?? 10)) : Infinity;
+            applyValue(scores, { ...grant, amount: Math.min(grant.amount, room) }, 10);
+          },
+        });
+      }
+    }
+  }
   const scores = baseScores(active);
   const lowestMaximumFirst = [...raises, ...grants].sort((left, right) =>
     left.maximum === right.maximum ? 0 : left.maximum - right.maximum,

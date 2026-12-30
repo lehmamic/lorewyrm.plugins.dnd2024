@@ -50,7 +50,7 @@ The check does not measure [entries of a content pack that the plugin reads for 
 
 It prints the most expensive call of each step. `deriveStats`, `describeRolls`, and `validateChoices` are in the table without a limit. The time in the table depends on the machine and is not checked.
 
-Two things cost much more in this engine than they look. A call of `JSON.parse` needs about 6 KB, however short its text is. Taking an object apart, as in `for (const { entry } of entries)` or `({ entry }) => …`, needs about 200 bytes each time, which adds up in a loop over all entries of a character. A plain loop with `found.entry` needs nothing.
+Some things cost much more in this engine than they look. A call of `JSON.parse` needs about 6 KB, however short its text is. Taking an object apart, as in `for (const { entry } of entries)` or `({ entry }) => …`, needs about 200 bytes each time, which adds up in a loop over all entries of a character. A plain loop with `found.entry` needs nothing. Each `for (const … of …)` needs about 360 bytes, also for an empty list, and each new callback about 280. So a loop inside of another loop counts with an index. An entry without `grants`, `choices`, and `progression`, such as a spell, is left out while the API traces the character, because its empty lists cost about 5 KB.
 
 To measure another build with the same requests, pass a folder that holds its `dist/`:
 
@@ -558,14 +558,21 @@ An entry that lists `prerequisites` is locked in the same way while the characte
 
 An entry with `data.repeatable: true` is offered again, marked with where the character has it from. It counts once for each pick, and once for everything that grants it. Its values count each time.
 
-A choice of the type `pick` is asked once for all times. It stays under `<entry>#<choice>`, and its count is multiplied by the times, so Skilled taken twice asks for six skills or tools. All of them are different, also fixed options. The text of the choice names every origin. The API finds what is picked only under such a key of the entry itself, so the app could neither ask the choices of a picked feat nor name its origin under any other key. When a level takes the entry once more, the level-up offers the choice again with the earlier picks.
+A choice of the type `pick` is asked once for all times that come from different places. It stays under `<entry>#<choice>`, and its count is multiplied by the times, so Skilled taken twice asks for six skills or tools. All of them are different, also fixed options. The text of the choice names every origin. The API finds what is picked only under such a key of the entry itself, so the app could neither ask the choices of a picked feat nor name its origin under any other key. When a level takes the entry once more, the level-up offers the choice again with the earlier picks.
 
 - Write an ability increase as a choice of the type `assign`. An increase written as fixed options could not raise the same ability twice.
 - An entry with the choice `spellcasting-ability`, or the one that `data.spellcastingAbilityChoice` names, is not repeatable, whatever its data says. The spells of all times are in one choice, so they could not have different abilities. It is marked as owned with its origin. Magic Initiate is one entry for each spell list, and each counts once.
 
 Any other choice, such as the scores of Ability Score Improvement, is asked for each time. One time has it under the key of the entry: the grant if there is one, else the earliest pick without a selection of its own. Every other pick has it under `<owner>#<pick>-<choice>`. When that pick is a choice of more than one entry or belongs to a repeatable entry, the id of the entry stands between them, with `-` for `:`, because two entries can have a choice with the same id. These keys are stored with the character and must not change.
 
-The same entry cannot be picked twice in one choice, such as in the two invocations of level 2. The API names a pick only by the key of its choice, so both picks would be the same one, and `validateStep` refuses them with that reason. The entry can be picked again in another choice, such as at a later level. While fewer options are left than one more time needs, the entry is locked with a reason: every option is used, or there is none that fits yet.
+The same entry can be picked several times in one choice, such as Agonizing Blast for both invocations of level 2 (API 1.61). `options` marks such an entry with `repeatable`, and `src/repeat-states.ts` does it. These rules hold for these picks:
+
+- The choices of the first pick keep their keys. Those of each further pick end with its number, such as `<entry>#cantrip@2`. So each pick in one choice has a choice of its own, with the count of one time. A first pick in another choice shares the key without a number, as described above.
+- The keys that the plugin makes up, `<owner>#<pick>-<choice>`, get the same number. `options` names them in `choices` of the option. When the player clears one pick, the app moves the answers of the later ones up with them.
+- While another choice has the entry too, both share the key without a number, and the app keeps that one. Clearing a pick then drops the answers of the last number, and the player corrects them in the shared choice.
+- Each time asks for something else, as in the SRD. What another pick of the entry holds is locked. For the same reason, a choice that belongs to a repeatable entry, such as the feat of Lessons of the First Ones, takes no entry twice.
+
+While fewer options are left than one more time needs, the entry is locked with a reason: every option is used, or there is none that fits yet. In one choice, a limit says how many times are possible.
 
 A locked option is shown with the reason. `migrate` notes the picks of a stored character that a rule refuses in `data.keptPicks`, and they stay valid. When the request has `kept`, only the picks in `kept` do, so a pick that the player replaced does not come back. A kept pick is refused when the player took away what it needed, such as the cantrip of an invocation or the skill of an Expertise. The build fails on a rule that `schema/data.schema.json` does not name.
 
@@ -580,7 +587,9 @@ So an entry of a content pack is locked, counted at a level-up, and keeps a choi
 
 ### Lists
 
-Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal, and only in a step that does not pick an entry: Ability Scores, Spells, and the steps of a level-up. So the choices of a list that are offered together in a step offer the same, and `validateStep` refuses a pick that another choice of the list has. Where the app joins them, a pick of the field is not marked as owned, because the app drops such a mark. In the steps Class, Background, and Species the app shows each choice on its own, so the picks of the others are marked there. An earlier pick that a level-up offers again stands alone and is left out of the new choices. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
+Choices with the same `list`, a field of the choice in the plugin API, are shown as one list, such as the weapon masteries of several levels. The app joins them only when their offers are equal, and only in a step that does not pick an entry: Ability Scores, Spells, and the steps of a level-up. So the choices of a list that are offered together in a step offer the same, with the exception below, and `validateStep` refuses a pick that another choice of the list has. Where the app joins them, a pick of the field is not marked as owned, because the app drops such a mark. In the steps Class, Background, and Species the app shows each choice on its own, so the picks of the others are marked there. An earlier pick that a level-up offers again stands alone and is left out of the new choices. The first choice of a list gives it its name. The list names of the SRD start with the class, such as `fighter-weapon-mastery`.
+
+The two choices of Spell Mastery share the list `wizard-spell-mastery` although they offer spells of different levels. The app shows them as two fields and counts the changes after a rest over the whole list (API 1.53), so a Long Rest replaces one of the two spells.
 
 Before version 1.12.0, two choices of a list could hold the same pick. The migration notes such ids in `data.doublePicks` of the character. They stay allowed, and every other double pick is refused, except of a repeatable entry.
 
@@ -855,7 +864,7 @@ A character who is created above level 1 (`character.startLevel`, API 1.57, up t
 - The picked items join the starting inventory. Picked armor and shields are worn instead of those of a package or bought ones. An item that requires attunement works once the player attunes to it.
 - The rule option `starting-magic-items` is on by default. A game master who switches it off gives no magic items. A character keeps the items that it already had. The gold does not depend on the option.
 - Up to the start level, the character takes exactly the number of the table. A finished one can have fewer.
-- Like purchases, a changed pick does not reach an inventory that the player already changed on the sheet. The choice then says so.
+- Like a purchase, a changed pick also reaches an inventory that the app has stored, see [The shop](#the-shop).
 
 ### The shop
 
@@ -866,7 +875,7 @@ In the step `equipment` of `create` and `change-choices`, the player spends the 
 - An entry of a content pack with a price that the shop must not sell has `data.unsoldPrice` in place of `cost`, with the same `amount` and `currency`. The app shows it as the price of a weapon, armor, a tool, or an item. In the inventory it stands among the notes, because the column for the price reads only `cost`. An entry with `unsoldPrice` cannot have `cost` or `bundles`.
 - A weapon mastery choice offers every weapon that fits its type and tags, with `cost`, with `unsoldPrice`, or without a price. Where a character gets such a weapon is up to the game master.
 - A purchase is stored as an entry of the character with the role `purchased`, without its price. It joins the starting inventory, and gives no proficiency.
-- The starting inventory holds until the app stores the inventory, which it does on the first change on the sheet. The plugin never changes a stored one. A purchase or a return in `change-choices` then changes only the money, so items have to be added or removed on the sheet. The description of that step says so.
+- The starting inventory holds until the app stores the inventory, which it does on the first change on the sheet. The plugin never changes a stored one. When the player changes the choices of a finished character, the app compares the starting inventory before and after, and applies the difference to the stored one. So a purchase, a return, and another starting package reach it.
 - In the starting inventory, bought armor and shields are worn instead of those of a package. Armor that a character has with the role `equipped` stays worn. Bought weapons are equipped.
 - The app and the server check that the money suffices.
 - A value that the player edited on the sheet wins, so an edited coin value hides what purchases take from that coin, and the budget of the shop does not read it.

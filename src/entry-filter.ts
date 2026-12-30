@@ -29,7 +29,7 @@ export function fitsFilter(entry: Entry, filter: EntryFilter | undefined): boole
   const own = entry.tags ?? noTags;
   return (
     (!filter.types || filter.types.includes(entry.type)) &&
-    (!filter.tags || hasEvery(own, filter.tags)) &&
+    (!filter.tags || (filter.tags.length === 1 ? own.includes(filter.tags[0]!) : hasEvery(own, filter.tags))) &&
     (!filter.anyTags || hasAny(own, filter.anyTags)) &&
     (!filter.ids || filter.ids.includes(entry.id)) &&
     !filter.exceptIds?.includes(entry.id)

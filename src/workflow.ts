@@ -35,6 +35,7 @@ import {
 } from './level-up';
 import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
+import { withRepeats } from './repeat-states';
 import { shopOf } from './shop';
 import { choiceStates } from './species-options';
 import { changeWorkflow, levelUpOffers, type OfferScope, stepCharacter, stepOffers } from './step-character';
@@ -55,8 +56,6 @@ const messages = {
     'count-mismatch': (label: string) => `${label}: the number of picks does not fit.`,
     'pattern-mismatch': (label: string) => `${label}: assign every bonus of one pattern.`,
     'not-allowed': (label: string) => `${label}: one of the picks is not available or you already have it.`,
-    'twice-in-choice': (label: string) =>
-      `${label}: you can take the same option only once in the same choice. Take another one here, and this one again at a later level.`,
     'too-many-changes': (label: string) => `${label}: you replace more picks than this level allows.`,
     'prerequisite-unmet': (label: string) => `${label}: you do not meet the prerequisites of one of the picks.`,
     'points-mismatch': (label: string) => `${label}: spend exactly 27 points on scores from 8 to 15.`,
@@ -74,8 +73,6 @@ const messages = {
     'count-mismatch': (label: string) => `${label}: Die Anzahl der Auswahlen passt nicht.`,
     'pattern-mismatch': (label: string) => `${label}: Verteile alle Boni eines Musters.`,
     'not-allowed': (label: string) => `${label}: Eine der Auswahlen ist nicht verfügbar oder du hast sie schon.`,
-    'twice-in-choice': (label: string) =>
-      `${label}: Du kannst dieselbe Option nur einmal in derselben Wahl nehmen. Nimm hier eine andere und diese auf einer späteren Stufe noch einmal.`,
     'too-many-changes': (label: string) => `${label}: Du ersetzt mehr Auswahlen, als diese Stufe erlaubt.`,
     'prerequisite-unmet': (label: string) => `${label}: Du erfüllst die Voraussetzungen einer der Auswahlen nicht.`,
     'points-mismatch': (label: string) => `${label}: Gib genau 27 Punkte für Werte von 8 bis 15 aus.`,
@@ -149,8 +146,10 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
     host,
   );
   const held = withHeldPicks(withFeats, active, offers, host);
-  const marked = withListPicks(held, active, offers, host, { kept, isJoined: !requiredTypes.includes(step) });
-  const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, kept);
+  const isJoined = !requiredTypes.includes(step);
+  const marked = withListPicks(held, active, offers, host, { kept, isJoined });
+  const repeated = withRepeats(marked, active, offers, host, { isJoined });
+  const locked = withLocks(withMasteryTexts(repeated, active, offers, host), active, offers, host, kept);
   const offered = withInitialSuggestions(withCastingAbility(locked, active, offers, host), active, offers);
   if (step === 'equipment') {
     return equipmentOptions(offered, active, request, host);

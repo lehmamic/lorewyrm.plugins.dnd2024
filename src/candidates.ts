@@ -1,6 +1,7 @@
 import type { Entry, EntryFilter, Prerequisite, Roll } from '@lorewyrm/plugin-api';
 
 import table from './candidates.json';
+import { isRepeatable } from './repeated-entries';
 
 export type Facts = {
   tags: readonly string[];
@@ -12,6 +13,7 @@ export type Facts = {
   fly?: boolean;
   prerequisites?: Prerequisite;
   hasNote?: boolean;
+  isRepeatable?: boolean;
 };
 
 type EntryData = {
@@ -28,7 +30,8 @@ type EntryData = {
 const tableOfType: Record<string, string> = table;
 const systemPrefix = 'dnd-2024:';
 
-export function factsOfEntry({ type, tags = [], data, rolls, prerequisites }: Entry): Facts {
+export function factsOfEntry(entry: Entry): Facts {
+  const { type, tags = [], data, rolls, prerequisites } = entry;
   const found = (data ?? {}) as EntryData;
   if (type === 'spell') {
     const { castingTime, rangeFeet, weaponAttack } = found;
@@ -38,7 +41,13 @@ export function factsOfEntry({ type, tags = [], data, rolls, prerequisites }: En
     return { tags, rolls, cr: found.cr, fly: !!found.speed?.fly };
   }
   const hasNote = (type === 'feat' || type === 'feature') && !!found.prerequisiteNote;
-  return { tags, rolls, prerequisites, ...(hasNote ? { hasNote } : {}) };
+  return {
+    tags,
+    rolls,
+    prerequisites,
+    ...(hasNote ? { hasNote } : {}),
+    ...(isRepeatable(entry) ? { isRepeatable: true } : {}),
+  };
 }
 
 const factsById = new Map<string, Facts>();
@@ -76,7 +85,7 @@ const matching = new Map<string, readonly string[]>();
 function linesWith(tags: readonly string[], anyTags: readonly string[] | undefined): RegExp {
   const has = (tag: string) => `(?=[^|\\n]* ${tag} )`;
   const any = anyTags ? has(`(?:${anyTags.join('|')})`) : '';
-  return new RegExp(`^([^|\\n]*)\\|${tags.map(has).join('')}${any}`, 'gm');
+  return new RegExp(`^[^|\\n]*\\|${tags.map(has).join('')}${any}`, 'gm');
 }
 
 export function candidateIds({ types, tags = [], anyTags, ids }: EntryFilter): readonly string[] {
@@ -89,8 +98,9 @@ export function candidateIds({ types, tags = [], anyTags, ids }: EntryFilter): r
     const matches: string[] = [];
     const lines = linesWith(tags, anyTags);
     for (const type of types ?? Object.keys(tableOfType)) {
-      for (const [, slug] of (tableOfType[type] ?? '').matchAll(lines)) {
-        matches.push(`${systemPrefix}${type}:${slug}`);
+      // Why: `match` gives only texts, and each match of `matchAll` is an object that the engine pays for.
+      for (const slug of (tableOfType[type] ?? '').match(lines) ?? []) {
+        matches.push(`${systemPrefix}${type}:${slug.slice(0, -1)}`);
       }
     }
     found = matches;
