@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { PluginManifest } from '@lorewyrm/plugin-api';
+import type { GoldenCase, PluginManifest } from '@lorewyrm/plugin-api';
 
 export const root = join(import.meta.dirname, '../..');
 
@@ -9,6 +9,11 @@ export class Refusal extends Error {}
 
 export function readManifest(): PluginManifest {
   return JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8')) as PluginManifest;
+}
+
+export function readGoldenCaseNames(): string[] {
+  const cases = JSON.parse(readFileSync(join(root, 'golden.json'), 'utf8')) as GoldenCase[];
+  return cases.map(({ name }) => name);
 }
 
 export async function runCommand(command: () => void | Promise<void>): Promise<void> {
