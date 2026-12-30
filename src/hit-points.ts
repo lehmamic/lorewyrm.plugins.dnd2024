@@ -27,14 +27,12 @@ function rolledHitPoints(character: CharacterDraft, level: number, hitDie: numbe
   return isHitDieRoll(roll, hitDie) ? roll : undefined;
 }
 
-/** The sides of the hit die that every level of the character brings. */
 export function hitDiceOf({ classByLevel }: ActiveCharacter): number[] {
   return classByLevel.map(({ data }) => (data as ClassData).hitDie);
 }
 
 type HitDice = { resource: string; sidesKey: string; sides: number; count: number };
 
-/** Dice of the same kind are one pool. Only a character with several kinds has the kind in the name of the pool. */
 export function hitDiceKinds(active: ActiveCharacter): HitDice[] {
   const dice = hitDiceOf(active);
   const kinds = [...new Set(dice)];

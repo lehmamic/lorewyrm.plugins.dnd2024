@@ -24,7 +24,6 @@ import {
 } from './class-levels';
 import { type RepeatedPicks, traceCharacter } from './repeated-entries';
 
-/** level is what the conditions and formulas of the entry mean, which is that of its class with several classes. */
 export type ActiveEntry = Leveled & {
   entry: Entry;
   sources: EntryOrigin[];
@@ -176,8 +175,7 @@ export function atLevel({ character, find }: ActiveCharacter, level: number): Ac
   return calculate({ ...withoutRunningClass(character), level }, find);
 }
 
-/** The data of the first class, which alone gives the saving throws and all the weapon proficiencies. */
-export function classData({ classByLevel }: ActiveCharacter): ClassData {
+export function firstClassData({ classByLevel }: ActiveCharacter): ClassData {
   const [first] = classByLevel;
   if (!first) {
     throw new Error('The character has no class.');
@@ -185,13 +183,12 @@ export function classData({ classByLevel }: ActiveCharacter): ClassData {
   return first.data as ClassData;
 }
 
-/** The entry at the start of the way of a source. A later class starts at the choice of a level-up that picked it. */
+// Why: for an entry picked in a workflow, the API gives the key of the choice as the root, not the id of an entry.
 export function rootEntry({ character, find }: ActiveCharacter, root: string): Entry | null {
   const id = root.includes(':') ? root : character.choices[root]?.entries?.[0];
   return id === undefined ? null : find(id);
 }
 
-/** The level of the character at which the entry reached this level of its own. */
 export function levelReached({ classByLevel }: ActiveCharacter, { classId }: Leveled, level: number): number {
   return characterLevelAt(classByLevel, classId, level);
 }

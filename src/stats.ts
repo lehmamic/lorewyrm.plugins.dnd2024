@@ -32,7 +32,7 @@ import {
   type ActiveEntry,
   applyValue,
   type ClassData,
-  classData,
+  firstClassData,
   hasRole,
   idsWithRole,
   maxScoreOf,
@@ -217,7 +217,7 @@ export function weaponTags(active: ActiveCharacter): string[] {
 
 export function isSaveProficient(active: ActiveCharacter, entries: readonly ActiveEntry[], ability: Ability) {
   return (
-    classData(active).savingThrows.includes(ability) ||
+    firstClassData(active).savingThrows.includes(ability) ||
     hasRole(entries, `${systemId}:proficiency:save-${ability}`, 'proficiency')
   );
 }
@@ -244,7 +244,7 @@ function namedAbility(entry: Entry, namers: readonly string[]): Ability | undefi
 }
 
 function abilityOfClass(active: ActiveCharacter): Ability | undefined {
-  const named = classData(active).spellcastingAbility;
+  const named = firstClassData(active).spellcastingAbility;
   return named !== undefined && isAbility(named) ? named : undefined;
 }
 
@@ -357,14 +357,17 @@ function armorEffects(
 
 // Why: two classes can have the same column in their tables, and the columns do not add up.
 function addProgressionValues(values: Record<string, number>, entries: readonly ActiveEntry[]) {
-  const classOfValue = new Map<string, string | undefined>();
+  const columnsByClass = new Map<string | undefined, Record<string, number>>();
   for (const { entry, level, classId } of entries) {
-    for (const [key, value] of Object.entries(progressionValues(entry, level))) {
-      const isOfOtherClass = classId !== undefined && (classOfValue.get(key) ?? classId) !== classId;
-      values[key] = isOfOtherClass ? Math.max(values[key]!, value) : value;
-      classOfValue.set(key, classId);
+    columnsByClass.set(classId, { ...columnsByClass.get(classId), ...progressionValues(entry, level) });
+  }
+  const highest: Record<string, number> = {};
+  for (const columns of columnsByClass.values()) {
+    for (const [key, value] of Object.entries(columns)) {
+      highest[key] = Math.max(highest[key] ?? value, value);
     }
   }
+  Object.assign(values, highest);
 }
 
 export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
@@ -507,7 +510,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
 }
 
 const ownedRole = 'owned';
-// Why: the sheet names the classes with their levels in one text then, so their entries need no line of their own.
+// Why: the text `classLevels` names several classes with their levels, so their entries need no line of their own.
 const leveledRole = 'leveled';
 
 export type ListedEntry = NonNullable<DerivedStats['entries']>[number];

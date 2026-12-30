@@ -281,7 +281,6 @@ type Owners = ReadonlyMap<string, readonly string[]>;
 
 const ownersOf = new WeakMap<ActiveCharacter, Owners>();
 
-/** The classes that each have uses of their own of a resource, in the order in which the character got them. */
 function ownersOfResources(active: ActiveCharacter): Owners {
   const known = ownersOf.get(active);
   if (known) {
@@ -300,7 +299,6 @@ function ownersOfResources(active: ActiveCharacter): Owners {
   return owners;
 }
 
-/** Where a character with several classes counts the uses that an entry means by the name of a resource. */
 export function resourceKey(resource: string, { classId = '' }: ActiveEntry, active: ActiveCharacter): string {
   const place = ownersOfResources(active).get(resource)?.indexOf(classId) ?? 0;
   return place > 0 ? `${resource}.${camelCase(classId.split(':')[2]!)}` : resource;

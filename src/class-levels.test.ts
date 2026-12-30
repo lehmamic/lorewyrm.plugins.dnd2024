@@ -15,7 +15,6 @@ const id = (local: string) => `dnd-2024:${local}`;
 const classId = (slug: string) => id(`class:${slug}`);
 const picks = (...locals: string[]) => ({ entries: locals.map(id) });
 
-/** A finished character that took its levels in blocks, such as five as a Cleric and then five as a Paladin. */
 function leveled(
   blocks: readonly (readonly [string, number])[],
   { choices, ...rest }: Partial<CharacterDraft> = {},
@@ -506,6 +505,35 @@ describe('the swaps of a level-up', () => {
   it('are always those of a feat', () => {
     expect(offered('fighter', 'spells')).toContain(id('feat:magic-initiate-cleric#cantrips'));
     expect(offered('sorcerer', 'spells')).toContain(id('feat:magic-initiate-cleric#cantrips'));
+  });
+});
+
+describe('a column that several classes have', () => {
+  const blocks = [
+    ['fighter', 10],
+    ['barbarian', 3],
+  ] as const;
+
+  it('has the value of the class with the most', () => {
+    expect(sheet(leveled(blocks)).values.weaponMasteries).toBe(5);
+    expect(sheet(leveled([...blocks].reverse())).values.weaponMasteries).toBe(5);
+  });
+
+  it('keeps it when the subclass of the other class sets the column too', () => {
+    const subclass = {
+      id: 'demo:subclass:lamp-bearer',
+      type: 'subclass',
+      name: { en: 'Lamp Bearer' },
+      data: { class: classId('barbarian') },
+      progression: { track: 'level', max: 20, steps: [{ at: 3, values: { weaponMasteries: 3 } }] },
+    };
+    const character = leveled(blocks, {
+      choices: { [`${classId('barbarian')}#subclass`]: { entries: [subclass.id] } },
+    });
+    const { values, entries } = deriveStats(character, testHost({ extra: [subclass] }));
+
+    expect(entries!.map((entry) => entry.id)).toContain(subclass.id);
+    expect(values.weaponMasteries).toBe(5);
   });
 });
 

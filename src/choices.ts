@@ -639,16 +639,16 @@ function locked(
   hidden: string[],
 ): Locked {
   const leveled = leveledOf(active, owner.id);
-  const required = requiredLevel(active, leveled, choice);
+  const prerequisiteLevel = requiredLevel(active, leveled, choice);
   const context: LockContext = {
     active,
-    required,
-    owner: leveled,
+    prerequisiteLevel,
+    ownerLevel: leveled,
     type: filter.types?.length === 1 ? filter.types[0] : undefined,
     isSourced: rules.some(({ fromRole, requiresRole }) => (fromRole ?? requiresRole) !== undefined),
     isOwn,
     spellLevelTags: () => spellLevelTags(active, owner),
-    owned: () => ownedOf(active, required.level),
+    owned: () => ownedOf(active, prerequisiteLevel.level),
     pickLack: (id: string) => pickLack(active, id),
   };
   if (choice.options) {
@@ -656,7 +656,7 @@ function locked(
   }
   const { exceptIds: _, ...whole } = filter;
   const place = JSON.stringify(
-    locksOptions(rules) ? [owner.id, listOf(choice) ?? key, whole, lockValues(rules)] : [whole, required.classId],
+    locksOptions(rules) ? [owner.id, listOf(choice) ?? key, whole, lockValues(rules)] : [whole, prerequisiteLevel.classId],
   );
   const candidates = candidatesOf(active, rules, whole);
   const ofCandidates = remembered(locksOfActive, active, place, () => locksOf(rules, candidates, context));

@@ -80,10 +80,8 @@ export type PickLack = 'no-spell' | 'nothing' | 'all-used';
 
 export type LockContext = {
   active: ActiveCharacter;
-  /** The level that the prerequisites of the options mean. */
-  required: Leveled;
-  /** The level of the entry that has the choice. */
-  owner: Leveled;
+  prerequisiteLevel: Leveled;
+  ownerLevel: Leveled;
   type: string | undefined;
   isSourced: boolean;
   isOwn: (from: string) => boolean;
@@ -190,10 +188,10 @@ const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: L
         }
       : undefined;
   },
-  byLevel: (limits, { owner }) => {
+  byLevel: (limits, { ownerLevel }) => {
     const reached = Object.keys(limits)
       .map(Number)
-      .filter((level) => level <= owner.level);
+      .filter((level) => level <= ownerLevel.level);
     if (reached.length === 0) {
       return undefined;
     }
@@ -219,7 +217,7 @@ const requirements = new WeakMap<ActiveCharacter, Map<string, LocalizedText>>();
 function requirementOf(
   prerequisites: Prerequisite | undefined,
   note: LocalizedText | undefined,
-  { active, required: { classId } }: LockContext,
+  { active, prerequisiteLevel: { classId } }: LockContext,
   isLackingSpell = false,
 ): LocalizedText {
   const known = requirements.get(active) ?? new Map<string, LocalizedText>();

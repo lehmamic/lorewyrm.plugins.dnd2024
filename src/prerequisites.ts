@@ -8,7 +8,6 @@ import {
 
 import { isAbility, textsFor } from './tables';
 
-/** className is the class whose level a condition means, when the character has several. */
 type Names = { find: (id: string) => Entry | undefined; className?: LocalizedText };
 
 const languages = {

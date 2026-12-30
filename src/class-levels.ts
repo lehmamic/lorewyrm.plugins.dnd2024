@@ -9,7 +9,6 @@ import {
 
 export const levelUpWorkflow = 'level-up';
 
-/** What `entryLevels` of the workflow in pack.json declares. */
 export const classLevels: EntryLevels = {
   workflow: levelUpWorkflow,
   choice: 'class',
@@ -17,13 +16,13 @@ export const classLevels: EntryLevels = {
   later: { withoutRoles: ['proficiency'], withoutChoices: ['equipment'], data: 'multiclass' },
 };
 
-/** The declaration, unless all the levels of the character belong to one class without it. */
+// Why: with a declaration the API visits every entry twice, which the engine of the server pays for, so a character
+// with one class goes without it.
 export function levelsFor(
   { entries, additions = [], choices }: CharacterDraft,
   find: FindEntry,
 ): EntryLevels | undefined {
   let first: string | undefined;
-  // Why: with a declaration the API visits every entry twice, which the engine of the server pays for.
   const isSecond = (id: string) => {
     const entry = find(id);
     if (entry?.type !== 'class') {
@@ -48,7 +47,7 @@ type Choices = CharacterDraft['choices'];
 /** The class of every level of the character. */
 export type ClassTimeline = readonly Entry[];
 
-/** The level that an entry follows. Only with several classes, classId names the class of that level. */
+/** The level that the conditions and formulas of an entry mean. With several classes, classId names the class of it. */
 export type Leveled = { level: number; classId?: string };
 
 function pickKey(level: number): string {
@@ -117,7 +116,6 @@ export function classLevel(byLevel: ClassTimeline, classId: string): number {
   return byLevel.filter(({ id }) => id === classId).length;
 }
 
-/** The level of the character at which a class had this level. */
 export function characterLevelAt(byLevel: ClassTimeline, classId: string | undefined, level: number): number {
   if (classId === undefined) {
     return level;
@@ -132,12 +130,9 @@ export function characterLevelAt(byLevel: ClassTimeline, classId: string | undef
   return level;
 }
 
+// Why: a feat has the level of the character, also when a class gives it.
 const followingTypes: readonly string[] = ['class', 'subclass', 'feature'];
 
-/**
- * The level that conditions and formulas of an entry mean. Classes and what comes through them have the level of the
- * class. Everything else, such as a feat that a class gives, has the level of the character.
- */
 export function levelsOfEntries(
   traced: readonly TracedEntry[],
   byLevel: ClassTimeline,
