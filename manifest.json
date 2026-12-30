@@ -1,6 +1,6 @@
 {
   "id": "dnd-2024",
-  "version": "1.36.1",
+  "version": "1.37.1",
   "api": "1.48",
   "name": { "en": "D&D 5.5e (2024)", "de": "D&D 5.5e (2024)" },
   "languages": ["en", "de"],

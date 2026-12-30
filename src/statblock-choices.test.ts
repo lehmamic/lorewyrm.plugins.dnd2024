@@ -403,6 +403,19 @@ describe('readStatblock with picks', () => {
   });
 });
 
+describe('readStatblock with picks and a text after the separator', () => {
+  it.each([
+    ['en', 'commoner', { training: ['perception'] }, '**Senses** Passive Perception 40'],
+    ['de', 'noble', { languages: ['elvish'] }, 'Gemeinsprache und eine weitere Sprache'],
+    ['en', 'half-dragon', { 'draconic-origin': ['fire'] }, '### Actions\n\nIt breathes.'],
+  ] as [Locale, string, Picks, string][])('%s: %s ignores the text', async (locale, slug, picks, text) => {
+    const request = requestOf(slug, locale);
+    const description = `${request.description}\n\n---\n\n${text}`;
+
+    expect(await read({ ...request, description }, picks, locale)).toEqual(await read(request, picks, locale));
+  });
+});
+
 describe('the open decisions of the pack', () => {
   const signs = [
     { text: /GM’s choice|nach Wahl des SL/, isAnsweredBy: (id: string) => id !== 'size' && id !== 'languages' },
