@@ -3,9 +3,9 @@ import type { DerivedStats, Entry, LocalizedText } from '@lorewyrm/plugin-api';
 import { actionDamageRolls, actionId, damageKey, shownEntry } from './action-damage';
 import { type ActionGroupId, type ActionRule, generalActions, type OfferedAction, offeredActions } from './action-rules';
 import type { WornCondition } from './armor-rules';
-import { armorTexts, conditionText, withinLimit } from './armor-texts';
+import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
-import { availableRolls, type EntryRolls, entryRolls, slugOf } from './entry-rolls';
+import { availableRolls, type EntryRolls, entryRolls, initiativeDieId, slugOf } from './entry-rolls';
 import { type ExtraAttack, extraAttacks } from './extra-attacks';
 import { isInUse, isItem } from './inventory';
 import { baseWeaponId, isWeapon } from './item-kinds';
@@ -16,7 +16,7 @@ import { isShownElsewhere, type Resources, resourceSources } from './resources';
 import type { CharacterSheet } from './stats';
 import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
-import { unarmedRule, weaponRules } from './value-rules';
+import { initiativeDice, unarmedRule, weaponRules } from './value-rules';
 import { usedMastery } from './weapon-masteries';
 import { type WeaponAttackRoll, weaponAttacks } from './weapon-attacks';
 import { propertyNames } from './weapon-notes';
@@ -376,6 +376,25 @@ function generalList(sheet: CharacterSheet, resources: Resources): Listed[] {
   });
 }
 
+function initiativeActions(sheet: CharacterSheet): Listed[] {
+  return initiativeDice(sheet.valueRules).map(({ dice, source }) => {
+    const id = initiativeDieId(source);
+    return {
+      action: {
+        id,
+        label: inBoth((locale) => `${source.name[locale] ?? source.name.en} (Initiative)`),
+        rolls: [id],
+        entry: source.id,
+        description: {
+          en: `When you roll Initiative, also roll ${dice} and add it to the total.`,
+          de: `Wenn du für die Initiative würfelst, würfle auch ${diceText(dice, 'de')} und zähle das Ergebnis dazu.`,
+        },
+      },
+      rank: ranks.own,
+    };
+  });
+}
+
 function withUniqueIds(listed: readonly Listed[]): Listed[] {
   const taken = new Set<string>();
   return listed.map((found) => {
@@ -398,7 +417,7 @@ function withinActionLimit(listed: readonly Listed[]): Listed[] {
 }
 
 export function actionList(sheet: CharacterSheet, resources: Resources): Action[] {
-  const named = [...entryActions(sheet, resources), ...generalList(sheet, resources)];
+  const named = [...entryActions(sheet, resources), ...initiativeActions(sheet), ...generalList(sheet, resources)];
   const listed = [...named, ...unnamedResources(sheet, resources, named)].sort((left, right) => left.rank - right.rank);
   return withinActionLimit(withUniqueIds(listed)).map(({ action }) => action);
 }

@@ -46,7 +46,16 @@ import {
 import { groupsOf } from './feature-groups';
 import { hitDiceKinds, hitPointMaximum } from './hit-points';
 import { isItem } from './inventory';
-import { advantageEffects, applyItemScores, applySourced, type ItemEffect, type SourcedGrant } from './item-effects';
+import {
+  applyItemScores,
+  applySourced,
+  type ItemEffect,
+  lentEffects,
+  ruleEffects,
+  type SourcedGrant,
+  spellEffects,
+} from './item-effects';
+import { lentBy, withLent, withoutUnpairedGrants } from './item-proficiencies';
 import { withCommon } from './languages';
 import { baseItemOf } from './item-kinds';
 import { originKindOf, ownerWhere } from './origins';
@@ -75,7 +84,11 @@ import {
   checkPrefix,
   everyCheck,
   hasHalfProficiency,
+  isSpellTarget,
+  selectsSpell,
   speedGrants,
+  type SpellBonus,
+  spellBonusGrants,
   spellDamageBonus,
   spellDieSides,
   unhinderedBy,
@@ -104,9 +117,12 @@ export type CharacterSheet = {
   spellcastingAbility?: Ability;
   weaponProficiencies: string[];
   valueRules: ActiveValueRule[];
+  unpaired: ActiveValueRule[];
+  attuned: readonly Entry[];
   itemEffects: ItemEffect[];
   checkBonuses: Record<string, number>;
   spellBonuses: Record<string, number>;
+  bonusesOfSpells: SpellBonus[];
   spellDamageBonus?: number;
   spellDieSides?: number;
   conditions: ActiveCondition[];
@@ -197,7 +213,7 @@ export function prerequisiteValues(active: ActiveCharacter): Record<string, numb
   };
 }
 
-function weaponProficiencies(active: ActiveCharacter): string[] {
+function weaponProficiencies(active: Pick<ActiveCharacter, 'classByLevel' | 'entries'>): string[] {
   const ofClass = active.classByLevel[0]?.data as ClassData | undefined;
   const prefix = `${systemId}:proficiency:`;
   const granted = idsWithRole(active.entries, ['proficiency'])
@@ -296,15 +312,34 @@ export function sheetForEntry(sheet: CharacterSheet, { entry }: ActiveEntry): Ch
   return sheetWithAbility(sheet, [ownedAbility({ from: entry.id }, sheet.active)]) ?? sheet;
 }
 
+function withSpellBonuses(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet {
+  const { active, bonusesOfSpells, spellcastingAbility } = sheet;
+  if (bonusesOfSpells.length === 0) {
+    return sheet;
+  }
+  // Why: a spell of two classes has the ability of one of them, and the bonus for the other class does not count then.
+  const sources = spell.sources.filter((source) => castingAbilityOf(source, active) === spellcastingAbility);
+  const isSetByHand = (target: string) =>
+    overridesOf(active.character)[target] !== undefined && spellcastingAbility === sheetCastingAbility(active, sheet.entries);
+  const values = { ...sheet.values };
+  for (const { target, amount, spells, owner } of bonusesOfSpells) {
+    if (!isSetByHand(target) && selectsSpell(spells, { ...spell, sources }, owner, active)) {
+      values[target] = values[target]! + amount;
+    }
+  }
+  return { ...sheet, values };
+}
+
 export function sheetForSpell(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | undefined {
-  const own = sheetWithAbility(
+  const cast = sheetWithAbility(
     sheet,
     spell.sources.map((source) => castingAbilityOf(source, sheet.active)),
   );
-  const damageBonus = own ? spellDamageBonus(own, spell) : 0;
-  if (!own) {
+  if (!cast) {
     return undefined;
   }
+  const own = withSpellBonuses(cast, spell);
+  const damageBonus = spellDamageBonus(own, spell);
   const sides = spellDieSides(own, spell);
   return {
     ...own,
@@ -312,8 +347,6 @@ export function sheetForSpell(sheet: CharacterSheet, spell: ActiveEntry): Charac
     ...(sides ? { spellDieSides: sides } : {}),
   };
 }
-
-const spellTargets = ['spellAttack', 'spellSaveDc'];
 
 function rangeRank({ mode = 'add' }: ValueGrant) {
   return mode === 'add' ? 1 : mode === 'max' ? 2 : 0;
@@ -373,9 +406,11 @@ function addProgressionValues(values: Record<string, number>, entries: readonly 
 export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
   const active = activeCharacter(character, host);
   const { level } = active;
-  const { entries, inventory } = carryInventory(active);
-  const valueRules = activeValueRules(active, entries);
-  const itemEffects: ItemEffect[] = [];
+  const { entries: carried, inventory, attuned } = carryInventory(active);
+  const { valueRules, unpaired } = activeValueRules(active, carried, attuned);
+  const lent = lentBy(valueRules, carried, active);
+  const entries = withLent(withoutUnpairedGrants(carried, unpaired), lent, level);
+  const itemEffects: ItemEffect[] = lentEffects(lent);
   const scores = abilityScores(active);
   applyItemScores(scores, entries, valueRules, itemEffects);
   Object.assign(scores, overriddenScores(active));
@@ -429,13 +464,13 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   }
   const checkBonuses: Record<string, number> = {};
   const spellBonuses = Object.fromEntries(
-    spellTargets.map((key) => [key, sum(grants.filter(({ target }) => target === key).map(({ amount }) => amount))]),
+    ['spellAttack', 'spellSaveDc'].map((key) => [key, sum(grants.filter(({ target }) => target === key).map(({ amount }) => amount))]),
   );
   const direct = grants.filter(
     ({ target }) =>
       target !== hitPointTarget &&
       !target.startsWith(passivePrefix) &&
-      (!spellTargets.includes(target) || values[target] !== undefined),
+      (!isSpellTarget(target) || values[target] !== undefined),
   );
   for (const grant of inOrder(direct)) {
     if (grant.target.startsWith(checkPrefix)) {
@@ -480,7 +515,8 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   ]) {
     applySourced(values, grant, itemEffects);
   }
-  itemEffects.push(...advantageEffects(valueRules));
+  const bonusesOfSpells = spellBonusGrants(valueRules, values);
+  itemEffects.push(...ruleEffects(valueRules), ...spellEffects(bonusesOfSpells));
   for (const { sidesKey, sides } of hitDiceKinds(active)) {
     values[sidesKey] = sides;
   }
@@ -500,11 +536,14 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     worn,
     armorRules,
     spellcastingAbility,
-    weaponProficiencies: weaponProficiencies(active),
+    weaponProficiencies: weaponProficiencies({ ...active, entries }),
     valueRules,
+    unpaired,
+    attuned,
     itemEffects,
     checkBonuses: Object.fromEntries(abilityChecks.map((target) => [target, (checkBonuses[target] ?? 0) - reduction])),
     spellBonuses: { ...spellBonuses, spellAttack: spellBonuses.spellAttack! - reduction },
+    bonusesOfSpells,
     conditions,
   };
 }

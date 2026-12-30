@@ -1,14 +1,24 @@
 import type { Entry, HostApiV1, LocalizedText, ValueGrant } from '@lorewyrm/plugin-api';
 
 import { values as sheetLabels } from '../pack.json';
-import { armorTexts, withinLimit } from './armor-texts';
+import { armorTexts, diceText, withinLimit } from './armor-texts';
 import { type ActiveEntry, applyValue, overridesOf } from './character';
 import { isItem } from './inventory';
 import { optionTexts } from './option-texts';
 import { type SaveAdvantage, saveAdvantageText } from './save-advantages';
 import type { CharacterSheet } from './stats';
 import { camelCase, isAbility, skillId, skills, textsFor } from './tables';
-import { type ActiveValueRule, everyCheck, everySave, targetsIn } from './value-rules';
+import type { Lent } from './item-proficiencies';
+import {
+  type ActiveValueRule,
+  everyCheck,
+  everySave,
+  type InitiativeDie,
+  initiativeDice,
+  missingItems,
+  type SpellBonus,
+  targetsIn,
+} from './value-rules';
 import { inactiveFeatures, inactiveText } from './worn-armor';
 
 export type SourcedGrant = ValueGrant & { source: Entry; group?: string };
@@ -17,11 +27,16 @@ type Change =
   | { kind: 'bonus' | 'value'; amount: number }
   | { kind: 'save-advantage'; on: readonly SaveAdvantage[] }
   | { kind: 'advantage' }
+  | { kind: 'disadvantage' }
+  | { kind: 'die'; die: InitiativeDie }
+  | { kind: 'spell-bonus'; amount: number; spells: SpellBonus['spells'] }
+  | { kind: 'lent'; entry: Entry }
   | { kind: 'unhindered' };
 
 export type ItemEffect = { target: string; items: readonly Entry[] } & Change;
 
 const saveAdvantageTarget = 'saveAdvantage';
+const otherWeapons = 'otherWeapons';
 const flags = ['resistance.', 'immunity.', 'conditionImmunity.'];
 const distances = ['speed.', 'senses.'];
 
@@ -91,18 +106,35 @@ export function applyItemScores(
   }
 }
 
-export function advantageEffects(rules: readonly ActiveValueRule[]): ItemEffect[] {
-  return rules.flatMap(({ rule, source: { entry } }): ItemEffect[] => {
+export function lentEffects(lent: readonly Lent[]): ItemEffect[] {
+  return lent
+    .filter(({ source }) => isItem(source))
+    .map(({ kind, entry, source }) => ({ target: kind, items: [source], kind: 'lent', entry }));
+}
+
+export function spellEffects(bonuses: readonly SpellBonus[]): ItemEffect[] {
+  return bonuses
+    .filter(({ source }) => isItem(source))
+    .map(({ target, amount, spells, source }) => ({ target, items: [source], kind: 'spell-bonus', amount, spells }));
+}
+
+export function ruleEffects(rules: readonly ActiveValueRule[]): ItemEffect[] {
+  const dice = initiativeDice(rules).filter(({ source }) => isItem(source));
+  const others = rules.flatMap(({ rule, source: { entry } }): ItemEffect[] => {
     if (!isItem(entry)) {
       return [];
     }
     if (rule.kind === 'save-advantage') {
       return [{ target: saveAdvantageTarget, items: [entry], kind: 'save-advantage', on: rule.on }];
     }
+    if (rule.kind === 'other-weapons') {
+      return [{ target: otherWeapons, items: [entry], kind: 'disadvantage' }];
+    }
     return rule.kind === 'advantage'
       ? rule.targets.map((target) => ({ target, items: [entry], kind: 'advantage' }))
       : [];
   });
+  return [...others, ...dice.map((die): ItemEffect => ({ target: 'initiative', items: [die.source], kind: 'die', die }))];
 }
 
 const texts = {
@@ -111,6 +143,12 @@ const texts = {
     [everyCheck]: 'Ability Checks',
     saveAdvantage: 'Advantage on Saving Throws',
     unhindered: 'not reduced by armor',
+    proficiency: 'Proficiency',
+    language: 'Language',
+    otherWeapons: 'Attacks with Other Weapons',
+    ofClass: (name: string) => `for ${name} spells`,
+    ofSomeSpells: 'for certain spells',
+    unpaired: (names: string) => `only while also attuned to ${names}`,
     dormant: { open: 'not attuned', locked: 'attunement not possible', full: 'attuned to too many items' },
   },
   de: {
@@ -118,6 +156,12 @@ const texts = {
     [everyCheck]: 'Attributswürfe',
     saveAdvantage: 'Vorteil auf Rettungswürfe',
     unhindered: 'nicht durch Rüstung verringert',
+    proficiency: 'Übung',
+    language: 'Sprache',
+    otherWeapons: 'Angriffe mit anderen Waffen',
+    ofClass: (name: string) => `für Zauber der Klasse ${name}`,
+    ofSomeSpells: 'für bestimmte Zauber',
+    unpaired: (names: string) => `nur, solange du auch auf ${names} eingestimmt bist`,
     dormant: {
       open: 'nicht eingestimmt',
       locked: 'Einstimmung nicht möglich',
@@ -135,8 +179,8 @@ function labelOf(target: string, locale: Locale, host: HostApiV1): string {
   if (target === everySave || target === everyCheck) {
     return texts[locale][target];
   }
-  if (target === saveAdvantageTarget) {
-    return texts[locale].saveAdvantage;
+  if (target === saveAdvantageTarget || target === otherWeapons || target === 'proficiency' || target === 'language') {
+    return texts[locale][target];
   }
   if (kind === 'check' && isAbility(key)) {
     return `${texts[locale][everyCheck]} (${textsFor(locale).abilities[key].name})`;
@@ -162,6 +206,21 @@ function changeText(effect: ItemEffect, locale: Locale, host: HostApiV1): string
   if (effect.kind === 'unhindered') {
     return texts[locale].unhindered;
   }
+  if (effect.kind === 'disadvantage') {
+    return armorTexts(locale).marks.unfavorable.label;
+  }
+  if (effect.kind === 'lent') {
+    return host.localize(effect.entry.name, locale);
+  }
+  if (effect.kind === 'die') {
+    return `+${diceText(effect.die.dice, locale)}`;
+  }
+  if (effect.kind === 'spell-bonus') {
+    const { amount, spells } = effect;
+    const name = spells.by === 'class' ? host.entries.get<Entry>(spells.class)?.name : undefined;
+    const { ofClass, ofSomeSpells } = texts[locale];
+    return `${amount > 0 ? '+' : ''}${amount} ${name ? ofClass(host.localize(name, locale)) : ofSomeSpells}`;
+  }
   const { target, kind, amount } = effect;
   const sign = kind === 'bonus' && amount > 0 ? '+' : '';
   const isDistance = distances.some((start) => target.startsWith(start));
@@ -175,10 +234,19 @@ function inBoth(written: (locale: Locale) => string): LocalizedText {
 export function itemTexts(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
   const overrides = overridesOf(sheet.active.character);
   const isSetByHand = (target: string) => targetsIn(target).every((key) => overrides[key] !== undefined);
-  const shown = sheet.itemEffects.filter(({ target, kind }) => kind === 'advantage' || !isSetByHand(target));
+  const shown = sheet.itemEffects.filter(({ target, kind }) => kind === 'advantage' || kind === 'die' || !isSetByHand(target));
   const targets = [...new Set(shown.map(({ target }) => target))];
   const dormant = sheet.entries.flatMap((active) => (active.dormant ? [{ ...active, reason: active.dormant }] : []));
   const unmet = inactiveFeatures(sheet).filter(({ source }) => isItem(source.entry));
+  const unpaired = sheet.unpaired.filter(({ source }) => isItem(source.entry));
+  const unpairedText = ({ rule, source }: ActiveValueRule, locale: Locale) => {
+    const names = missingItems(rule, source, sheet.attuned).map((id) => {
+      const name = sheet.active.find(id)?.name;
+      return name ? host.localize(name, locale) : id.split(':').at(-1)!;
+    });
+    const listed = names.join(` ${armorTexts(locale).and} `);
+    return `${host.localize(source.entry.name, locale)} (${texts[locale].unpaired(listed)})`;
+  };
   const effectLine = (target: string, locale: Locale) => {
     const parts = shown
       .filter((effect) => effect.target === target)
@@ -193,11 +261,12 @@ export function itemTexts(sheet: CharacterSheet, host: HostApiV1): Record<string
   const inactive = (locale: Locale) => [
     ...dormant.map(({ entry, reason }) => `${host.localize(entry.name, locale)} (${texts[locale].dormant[reason]})`),
     ...unmet.map((found) => inactiveText(found, host, locale)),
+    ...new Set(unpaired.map((found) => unpairedText(found, locale))),
   ];
   return {
     ...(targets.length > 0
       ? { itemEffects: inBoth((locale) => targets.map((target) => effectLine(target, locale)).join('\n')) }
       : {}),
-    ...(dormant.length + unmet.length > 0 ? { inactiveItems: inBoth((locale) => inactive(locale).join('\n')) } : {}),
+    ...(dormant.length + unmet.length + unpaired.length > 0 ? { inactiveItems: inBoth((locale) => inactive(locale).join('\n')) } : {}),
   };
 }

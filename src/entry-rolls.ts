@@ -1,4 +1,4 @@
-import type { Roll } from '@lorewyrm/plugin-api';
+import type { Entry, Roll } from '@lorewyrm/plugin-api';
 
 import { type ActionRule, actionsOf, isOffered } from './action-rules';
 import type { ActiveEntry } from './character';
@@ -13,6 +13,10 @@ export type EntryRolls = {
 
 export function slugOf(entryId: string): string {
   return entryId.split(':').pop()!;
+}
+
+export function initiativeDieId({ id }: Entry): string {
+  return `initiative-die-${slugOf(id)}`;
 }
 
 export function availableRolls(active: ActiveEntry, sheet: CharacterSheet): EntryRolls['rolls'] {
