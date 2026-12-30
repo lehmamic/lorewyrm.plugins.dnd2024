@@ -85,11 +85,6 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/data/actions/0/withWeapon/proficiency',
   ],
   [
-    'an attack with a weapon and a plain number as its bonus',
-    glassAction({ withWeapon: { ...glassWeapon, attackBonus: 1 } }),
-    '/data/actions/0/withWeapon/attackBonus',
-  ],
-  [
     'dice that grow at slot levels without the levels',
     rollData({ scaling: { kind: 'slot-levels', dice: '1d6' } }),
     '/rolls/0/damage/0/data/scaling',
@@ -612,7 +607,7 @@ const valid: [name: string, entry: Entry][] = [
     glassAction({
       rolls: ['attack'],
       damage: { ...glassDie, bonus: { kind: 'value', value: 'wisModifier' }, scaling: { kind: 'slot-levels', dice: '1d6', levels: [5, 7] } },
-      withWeapon: { ...glassWeapon, ability: 'spellcasting', orOwnAbility: true, proficiency: 'given', attackBonus: { kind: 'fixed', amount: 1 }, damage: glassDie, orTypes: ['fire'] },
+      withWeapon: { ...glassWeapon, ability: 'spellcasting', orOwnAbility: true, proficiency: 'given', damage: glassDie, orTypes: ['fire'] },
     }),
   ],
   ['dice that grow at slot levels', rollData({ scaling: { kind: 'slot-levels', dice: '1d6', levels: [5, 7] } })],
@@ -843,7 +838,6 @@ const invented: Entry[] = [
             ability: 'spellcasting',
             orOwnAbility: true,
             proficiency: 'needed',
-            attackBonus: { kind: 'fixed', amount: 1 },
             damage: { ...glassDie, types: ['fire'] },
             orTypes: ['cold'],
           },

@@ -394,7 +394,6 @@ An attack with a weapon that the character holds is `withWeapon`. The action has
 | `ability` | The ability of the attack and damage rolls instead of the one of the weapon: `str` to `cha`, or `spellcasting` |
 | `orOwnAbility` | The ability of the weapon stays when its modifier is not lower. For a rule that says "can use" |
 | `proficiency` | `given`: the attack has the Proficiency Bonus with every weapon that fits. `needed`: only weapons with which the character is proficient fit |
-| `attackBonus` | A maximum as above that is added to the attack roll |
 | `damage` | The same as `damage` of an action, but it replaces the damage dice of the weapon and, with `types`, its type. The ability modifier and the bonuses of the weapon come on top |
 | `orTypes` | Damage types that the attack can have instead of its own, joined with "or" |
 
@@ -413,6 +412,7 @@ The sheet cannot show these, so they stay in the text of the entry.
 | A weapon bonus only for thrown attacks | The sheet has one roll for a weapon, thrown or not |
 | A multiple of the damage of the attack | The damage is only known after the roll |
 | One more die of the weapon that was used | The sheet does not know which weapon hit, or in which grip |
+| A bonus to the attacks with a weapon for some time, such as Sacred Weapon | It would repeat the row of every weapon, also on the printed sheet, which has no room for that |
 | A magic Ranged weapon as a pact weapon | The filters of `withWeapon` do not know whether a weapon is magic, so Pact of the Blade takes only Melee weapons |
 | Dice that reduce damage or give Temporary Hit Points | `damage` is damage or healing |
 | A higher spell slot that raises one of two damages by choice | A roll knows the level of the slot, but not the choice made at the casting |

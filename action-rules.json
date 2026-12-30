@@ -1354,27 +1354,7 @@
           "en": "As part of the Attack action, imbue a Melee weapon you are holding for 10 minutes. You add your Charisma modifier to its attack rolls (minimum of +1), and its hits deal Radiant or normal damage. It sheds Bright Light for 20 ft. and Dim Light for 20 ft. more.",
           "de": "Als Teil der Angriffsaktion versiehst du eine Nahkampfwaffe, die du hältst, zehn Minuten lang mit heiliger Energie. Du fügst ihren Angriffswürfen deinen Charismamodifikator hinzu (mindestens +1), und ihre Treffer bewirken gleißenden oder normalen Schaden. Sie spendet 20 Fuß weit helles Licht und weitere 20 Fuß dämmriges Licht."
         },
-        "resource": "channelDivinity",
-        "withWeapon": {
-          "weapons": [
-            {
-              "category": "simple",
-              "range": "melee"
-            },
-            {
-              "category": "martial",
-              "range": "melee"
-            }
-          ],
-          "attackBonus": {
-            "kind": "value",
-            "value": "chaModifier",
-            "min": 1
-          },
-          "orTypes": [
-            "radiant"
-          ]
-        }
+        "resource": "channelDivinity"
       }
     ]
   },

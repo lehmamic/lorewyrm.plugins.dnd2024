@@ -321,17 +321,6 @@ describe('an attack with the equipped weapon', () => {
     expect(at(5)).toEqual(['1d20+5, 1d12+2 slashing']);
   });
 
-  it.each([
-    [18, '1d20+9'],
-    [8, '1d20+6'],
-  ])('adds Charisma %i to the attack of Sacred Weapon, at least 1', (cha, attack) => {
-    const paladin = { classId: 'paladin', level: 3, abilities: { str: 16, cha }, weapons: ['longsword'] };
-
-    expect(sheetOf({ ...paladin, owned: ['subclass:oath-of-devotion'] }).shown('oath-of-devotion-sacred-weapon-sacred-weapon')).toEqual([
-      `${attack}, 1d8+3 slashing or radiant, 1d10+3 slashing or radiant`,
-    ]);
-  });
-
   it('shows the range of each pact weapon, and the properties of the only one', () => {
     const warlock = { classId: 'warlock', owned: ['feature:warlock-pact-of-the-blade'] };
     const rowWith = (weapons: string[]) => sheetOf({ ...warlock, weapons }).row('warlock-pact-of-the-blade-pact-weapon')!;

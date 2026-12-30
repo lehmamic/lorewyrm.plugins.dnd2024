@@ -1,7 +1,7 @@
 import type { AttackRoll, DamageRoll, Roll } from '@lorewyrm/plugin-api';
 
 import { actionId, damageKey, diceOf } from './action-damage';
-import { maximumAmount, type OfferedAction, offeredActions, type WeaponAttack } from './action-rules';
+import { type OfferedAction, offeredActions, type WeaponAttack } from './action-rules';
 import type { ActiveEntry } from './character';
 import { slugOf } from './entry-rolls';
 import { abilityModifier, attackAbility, isProficientAttack, parseDice, weaponOf } from './expressions';
@@ -55,13 +55,11 @@ function damageOf(first: DamageRoll, rule: WeaponAttack, sheet: CharacterSheet, 
 
 function attackWith(roll: WeaponAttackRoll['roll'], rule: WeaponAttack, sheet: CharacterSheet, spellBonus: number) {
   const stat = replacedAbility(roll, rule, sheet);
-  const attackBonus = (roll.bonus ?? 0) + (rule.attackBonus ? maximumAmount(rule.attackBonus, sheet, Number.NEGATIVE_INFINITY) : 0);
   const [first, ...further] = (roll.damage ?? []).map((damage) => withAbility(damage, stat));
   const damage = first && damageOf(first, rule, sheet, spellBonus);
   return {
     roll: {
       ...withAbility(roll, stat),
-      ...(attackBonus === 0 ? {} : { bonus: attackBonus }),
       ...(rule.proficiency === 'given' ? { proficient: true } : {}),
       ...(damage ? { damage: [damage.roll, ...further] } : {}),
     },
