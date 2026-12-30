@@ -80,7 +80,7 @@ value values.conditionImmunity.charmed 1
 see /## Defenses\nResistances: Resistance to Poison \[rule: Resistance\]\nCondition Immunities: Immunity to Charmed \[rule: Charmed\]\nAdvantage on Saving Throws: against Poisoned\n\n/
 ```
 
-- **Several senses, defenses and conditions.** A dwarf paladin of level 19. Aura of Courage adds the immunity to Frightened at 10, the Boon of Truesight gives Truesight 60 ft. at 19. Passive Insight is 10 + 1 for Wisdom 12 + 6 for proficiency = 17.
+- **Several senses, defenses and conditions.** A dwarf paladin of level 19. Aura of Courage adds the immunity to Frightened at 10, the Boon of Truesight gives Truesight 60 ft. at 19. Passive Insight is 10 + 1 for Wisdom 12 + 6 for proficiency = 17, and 12 while Poisoned gives disadvantage on ability checks.
 
 ```steps
 create 19
@@ -133,7 +133,7 @@ finish
 play prone poisoned
 value values.senses.darkvision 120
 value values.senses.truesight 60
-value values.passive.insight 17
+value values.passive.insight 12
 see "Darkvision 120 ft. [rule: Darkvision]" "Truesight 60 ft. [rule: Truesight]"
 see "Resistances: Resistance to Poison" "Immunity to Charmed [rule: Charmed]" "Immunity to Frightened [rule: Frightened]"
 gone "Damage Immunities"
