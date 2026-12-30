@@ -5,6 +5,7 @@ import { type CharacterDraft, type EntryFilter, layoutSectionIds, matchesFilter 
 import { describeStatblock } from './describe-statblock';
 import { hitPointMethodId, levelUpWorkflow, rollMethod } from './hit-points';
 import { isItem } from './inventory';
+import { optionTexts } from './option-texts';
 import { originKinds } from './origins';
 import { readStatblock } from './read-statblock';
 import { lineIds, sectionIds, sizes } from './statblock-texts';
@@ -397,8 +398,31 @@ describe('the workflows', () => {
   });
 });
 
+const damageDice = [1, 2, 3, 4].flatMap((count) => [4, 6, 8, 10, 12].map((sides) => `${count}d${sides}`));
+const srdWeaponDamage = [
+  ...['1d4', '1d6', '1d8', '2d6'].map((die) => `${die}-bludgeoning`),
+  ...['1', '1d4', '1d6', '1d8', '1d10', '1d12'].map((die) => `${die}-piercing`),
+  ...['1d4', '1d6', '1d8', '1d10', '1d12', '2d6'].map((die) => `${die}-slashing`),
+];
+const srdMagicDamage = [...srdWeaponDamage, '1d8-radiant', '1d6-force', '1d8-force'];
+
+const damageOnlyInContentPacks = (inSrd: readonly string[]) =>
+  Object.keys(optionTexts('en').damage)
+    .flatMap((type) => ['1', ...damageDice].map((die) => `${die}-${type}`))
+    .filter((key) => !inSrd.includes(key))
+    .map((key) => `display.damage.${key}`);
+const versatileOnlyInContentPacks = damageDice
+  .filter((die) => !['1d8', '1d10'].includes(die))
+  .map((die) => `display.versatileDice.${die}`);
+
 const onlyInContentPacks: Record<string, readonly string[]> = {
+  armor: ['unsoldPrice'],
+  item: ['unsoldPrice'],
+  tool: ['unsoldPrice'],
+  weapon: ['unsoldPrice', ...damageOnlyInContentPacks(srdWeaponDamage), ...versatileOnlyInContentPacks],
   'magic-item': [
+    ...damageOnlyInContentPacks(srdMagicDamage),
+    ...versatileOnlyInContentPacks,
     'display.rarities.common',
     'display.rarities.artifact',
     ...['barbarian', 'fighter', 'monk', 'ranger', 'rogue'].map((name) => `attunementBy.dnd-2024:class:${name}`),

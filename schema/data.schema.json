@@ -675,10 +675,94 @@
         }
       ]
     },
+    "AdvantageTarget": {
+      "enum": [
+        "initiative",
+        "save.str",
+        "save.dex",
+        "save.con",
+        "save.int",
+        "save.wis",
+        "save.cha",
+        "skill.acrobatics",
+        "skill.animalHandling",
+        "skill.arcana",
+        "skill.athletics",
+        "skill.deception",
+        "skill.history",
+        "skill.insight",
+        "skill.intimidation",
+        "skill.investigation",
+        "skill.medicine",
+        "skill.nature",
+        "skill.perception",
+        "skill.performance",
+        "skill.persuasion",
+        "skill.religion",
+        "skill.sleightOfHand",
+        "skill.stealth",
+        "skill.survival"
+      ]
+    },
+    "ConditionRule": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["includes", "d20-tests", "speed", "no-speed", "advantage", "disadvantage", "automatic-failure"] }
+      },
+      "required": ["kind"],
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "includes" } } },
+          "then": {
+            "properties": {
+              "conditions": {
+                "description": "Conditions that the character has together with this one, by id.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            },
+            "required": ["conditions"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "enum": ["d20-tests", "speed"] } } },
+          "then": {
+            "properties": {
+              "perLevel": {
+                "description": "How much every D20 Test (d20-tests) or every speed in feet (speed) is lower for each level of the condition.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": ["perLevel"]
+          }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": { "kind": { "enum": ["advantage", "disadvantage", "automatic-failure"] } }
+          },
+          "then": {
+            "properties": {
+              "targets": {
+                "description": "Rolls of the character. check.all is every ability check with skills and Initiative, save.all every saving throw, attack.all every attack roll.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "anyOf": [{ "$ref": "#/$defs/AdvantageTarget" }, { "enum": ["check.all", "save.all", "attack.all"] }]
+                }
+              }
+            },
+            "required": ["targets"]
+          }
+        }
+      ]
+    },
     "ValueRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "unarmed", "unhindered"] },
+        "kind": { "enum": ["bonus", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "second-weapon", "unarmed", "unhindered"] },
         "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
@@ -715,35 +799,7 @@
                 "description": "Rolls of the character that always have advantage: initiative, saving throws, and skill checks.",
                 "type": "array",
                 "minItems": 1,
-                "items": {
-                  "enum": [
-                    "initiative",
-                    "save.str",
-                    "save.dex",
-                    "save.con",
-                    "save.int",
-                    "save.wis",
-                    "save.cha",
-                    "skill.acrobatics",
-                    "skill.animalHandling",
-                    "skill.arcana",
-                    "skill.athletics",
-                    "skill.deception",
-                    "skill.history",
-                    "skill.insight",
-                    "skill.intimidation",
-                    "skill.investigation",
-                    "skill.medicine",
-                    "skill.nature",
-                    "skill.perception",
-                    "skill.performance",
-                    "skill.persuasion",
-                    "skill.religion",
-                    "skill.sleightOfHand",
-                    "skill.stealth",
-                    "skill.survival"
-                  ]
-                }
+                "items": { "$ref": "#/$defs/AdvantageTarget" }
               }
             },
             "required": ["targets"]
@@ -910,6 +966,23 @@
               }
             },
             "required": ["weapons"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "second-weapon" } } },
+          "then": {
+            "properties": {
+              "range": {
+                "description": "Only weapons with this tag. Without it, both.",
+                "enum": ["melee", "ranged"]
+              },
+              "without": {
+                "description": "Only weapons that have none of these properties.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
           }
         },
         {
@@ -1170,6 +1243,12 @@
           "type": "object",
           "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
         },
+        "unsoldPrice": {
+          "description": "A price that the app shows and for which the shop does not sell the entry. Never together with cost or bundles, for which the shop sells it.",
+          "type": "object",
+          "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } },
+          "required": ["amount", "currency"]
+        },
         "weight": {
           "description": "The weight of one piece in pounds, which the app shows and adds up in the inventory. Without it, the entry has no weight.",
           "type": "number",
@@ -1217,7 +1296,8 @@
             "abilities": { "$ref": "#/$defs/DisplayFlags" }
           }
         }
-      }
+      },
+      "not": { "required": ["unsoldPrice"], "anyOf": [{ "required": ["cost"] }, { "required": ["bundles"] }] }
     },
     "ClassData": {
       "type": "object",
@@ -1719,7 +1799,14 @@
     },
     "RuleData": {
       "type": "object",
-      "properties": { "category": { "description": "The family of the rule, such as condition.", "type": "string" } }
+      "properties": {
+        "category": { "description": "The family of the rule, such as condition.", "type": "string" },
+        "conditionRules": {
+          "description": "What the condition changes on the sheet and the rolls of the character while it is set. A rule with another kind or a missing field is ignored.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ConditionRule" }
+        }
+      }
     },
     "AbilityData": { "type": "object", "properties": { "ability": { "$ref": "#/$defs/Ability" } } },
     "Dice": { "type": "string", "pattern": "^\\d+d\\d+$" },
@@ -1750,6 +1837,7 @@
         "hp": { "type": "integer", "minimum": 1 },
         "damageThreshold": { "type": "integer", "minimum": 1 },
         "immunities": { "description": "Damage types.", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "vulnerabilities": { "description": "Damage types.", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
         "initiative": { "description": "The bonus on Initiative.", "type": "integer" },
         "speed": { "description": "In feet per turn.", "type": "number", "exclusiveMinimum": 0 }
       }
@@ -1941,7 +2029,7 @@
         "damageThreshold": { "type": "integer", "minimum": 1 },
         "immunities": { "description": "Damage types.", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
         "range": {
-          "description": "Not read by the plugin. The normal and the long range in feet. Attacks and damage are rolls of the entry.",
+          "description": "The normal and the long range in feet, which the app shows. Attacks and damage are rolls of the entry.",
           "type": "object",
           "properties": {
             "normal": { "type": "number", "exclusiveMinimum": 0 },
@@ -1975,7 +2063,7 @@
           "type": "string"
         },
         "squares": {
-          "description": "Not read by the plugin. The largest area in squares of 5 feet.",
+          "description": "The largest area in squares of 5 feet, which the app shows.",
           "type": "integer",
           "minimum": 1
         },
@@ -1984,9 +2072,9 @@
           "type": "integer",
           "minimum": 1
         },
-        "hirelings": { "description": "Not read by the plugin. The number of hirelings.", "type": "integer", "minimum": 0 },
+        "hirelings": { "description": "The number of hirelings, which the app shows.", "type": "integer", "minimum": 0 },
         "activities": {
-          "description": "Not read by the plugin. What can be ordered there, as slugs of the content pack.",
+          "description": "What can be ordered there, as slugs of the content pack, which the app shows. The pack names them in the facets of its manifest.",
           "type": "array",
           "items": { "type": "string" },
           "uniqueItems": true

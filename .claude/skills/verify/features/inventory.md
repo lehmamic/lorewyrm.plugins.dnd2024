@@ -318,6 +318,16 @@ answer "**Seltenheit:** Ungewöhnlich" "**Schaden:** 1W4 + 1 Stichschaden" "**Pr
 locale en
 ```
 
+- **A row of a content pack.** A row shows only the properties that the view of `pack.json` labels.
+
+```steps
+pack fixtures/content-packs/dnd-2024-equipment
+add "Tide Glaive"
+row "Tide Glaive"
+answer "Price: 300 GP" "Damage: 3d6 Cold" "Properties: Reach" "Versatile: 2d10" "Mastery: Sap"
+lacks "Tide-Bound"
+```
+
 ## Gotchas
 
 - `add` does not put an item on and does not attune. A second `add` of an item makes a row of its own. The app may raise the quantity instead.

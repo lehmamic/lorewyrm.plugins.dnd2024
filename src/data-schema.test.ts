@@ -154,6 +154,19 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ['magic ammunition without a bonus', entry('magic-item', { baseAmmunition: 'dnd-2024:item:glass' }), '/data'],
   ['properties of a magic item that are no list', entry('magic-item', { properties: 'light' }), '/data/properties'],
   ['a price that is a text', entry('item', { cost: '1 GP' }), '/data/cost'],
+  ['an unsold price that is a text', entry('item', { unsoldPrice: '1 GP' }), '/data/unsoldPrice'],
+  ['an unsold price without a currency', entry('weapon', { unsoldPrice: { amount: 1 } }), '/data/unsoldPrice'],
+  ['a price both sold and unsold', entry('item', { cost: glassPrice, unsoldPrice: glassPrice }), '/data'],
+  [
+    'an unsold price of an entry that is sold in bundles',
+    entry('item', { bundles: [{ count: 5, weight: 1, cost: glassPrice }], unsoldPrice: glassPrice }),
+    '/data',
+  ],
+  [
+    'a vulnerability of an object that is no list',
+    entry('hazard', { object: { vulnerabilities: 'fire' } }),
+    '/data/object/vulnerabilities',
+  ],
   ['an attunement that is a text', entry('magic-item', { attunement: 'yes' }), '/data/attunement'],
   ['a prerequisite of attunement that is a number', entry('magic-item', { attunementBy: 1 }), '/data/attunementBy'],
   [
@@ -173,6 +186,16 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ],
   ['a weight that varies as a text', entry('item', { varies: 'yes' }), '/data/varies'],
   ['a damage to show that is a list', entry('weapon', { display: { damage: ['1d4'] } }), '/data/display/damage'],
+  [
+    'a second weapon of an unknown range',
+    entry('species', { valueRules: [{ kind: 'second-weapon', range: 'near' }] }),
+    '/data/valueRules/0/range',
+  ],
+  [
+    'a second weapon without an empty list of properties',
+    entry('species', { valueRules: [{ kind: 'second-weapon', without: [] }] }),
+    '/data/valueRules/0/without',
+  ],
   [
     'a carrying size without steps',
     entry('species', { valueRules: [{ kind: 'carrying-size' }] }),
@@ -379,6 +402,32 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     armorRule({ kind: 'bonus', target: 'str', amount: 1, while: {} }),
     '/data/armorRules/0/target',
   ],
+  ['an unknown kind of condition rule', entry('rule', { conditionRules: [{ kind: 'aura' }] }), '/data/conditionRules/0/kind'],
+  [
+    'included conditions without any',
+    entry('rule', { conditionRules: [{ kind: 'includes', conditions: [] }] }),
+    '/data/conditionRules/0/conditions',
+  ],
+  [
+    'a penalty on D20 Tests without its amount',
+    entry('rule', { conditionRules: [{ kind: 'd20-tests' }] }),
+    '/data/conditionRules/0',
+  ],
+  [
+    'a slowing by nothing',
+    entry('rule', { conditionRules: [{ kind: 'speed', perLevel: 0 }] }),
+    '/data/conditionRules/0/perLevel',
+  ],
+  [
+    'a disadvantage on an ability',
+    entry('rule', { conditionRules: [{ kind: 'disadvantage', targets: ['str'] }] }),
+    '/data/conditionRules/0/targets/0',
+  ],
+  [
+    'an automatic failure without rolls',
+    entry('rule', { conditionRules: [{ kind: 'automatic-failure' }] }),
+    '/data/conditionRules/0',
+  ],
   ['an unknown kind of value rule', entry('feature', { valueRules: [{ kind: 'aura' }] }), '/data/valueRules/0/kind'],
   [
     'a value rule on an ability',
@@ -546,6 +595,12 @@ const valid: [name: string, entry: Entry][] = [
   ],
   ['a species with a spellcasting ability', entry('species', { spellcastingAbility: 'cha' })],
   [
+    'a second weapon of every kind and one of a range without properties',
+    entry('species', {
+      valueRules: [{ kind: 'second-weapon' }, { kind: 'second-weapon', range: 'melee', without: ['two-handed'] }],
+    }),
+  ],
+  [
     'every condition of an armor rule',
     armorRule({
       kind: 'feature',
@@ -682,8 +737,8 @@ describe('the schema of the data of entries', () => {
     expect(failuresOf(table.map(([id, data]) => ({ ...entry('feature', data), id })))).toEqual([]);
   });
 
-  it('accepts every entry of the sample content pack', () => {
-    const { entries } = read<ContentPack>('fixtures/content-packs/dnd-2024-classes/pack.json');
+  it.each(['classes', 'equipment'])('accepts every entry of the sample content pack of %s', (name) => {
+    const { entries } = read<ContentPack>(`fixtures/content-packs/dnd-2024-${name}/pack.json`);
 
     expect(failuresOf(entries)).toEqual([]);
   });

@@ -8,7 +8,7 @@ Die folgenden Talente sind nach den Kategorien Herkunft, Allgemein, Kampfstil od
 
 Die Beschreibung eines Talents enthält folgende Elemente, die nach dem Namen des Talents vorgestellt werden:
 
-***Kategorie:*** Ein Talent gehört zu einer Kategorie, die beim Talent vermerkt ist. Wenn du angewiesen wirst, ein Talent aus einer bestimmten Kategorie auszuwählen, beispielsweise aus der Kategorie Herkunft, muss diese Kategorie unter dem Namen des Talents erscheinen. Wenn du angewiesen wirst, ein Talent auszuwählen, und keine Kategorie angegeben ist, kannst du die Kategorie frei auswählen.
+{{text dnd-2024:rule:feat-category}}
 
 ***Voraussetzung:*** Um ein Talent zu erhalten, musst du alle Voraussetzungen erfüllen, die in seiner Beschreibung angegeben sind, sofern dir kein Merkmal erlaubt, das Talent ohne die Voraussetzung zu erhalten. Wenn zu einer Voraussetzung eine Klasse gehört, benötigst du mindestens eine Stufe in dieser Klasse, um das Talent zu erhalten.
 

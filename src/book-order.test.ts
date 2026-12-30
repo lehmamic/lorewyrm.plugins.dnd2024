@@ -183,10 +183,10 @@ describe('what the shop shows', () => {
   });
 
   it.each([
-    ['weapon', ['price', 'damage', 'versatileDice', 'properties', 'mastery', 'normalRange', 'longRange', 'weight']],
-    ['armor', ['price', 'baseArmorClass', 'armorClassBonus', 'strength', 'weight']],
-    ['tool', ['price', 'weight']],
-    ['item', ['price', 'weight']],
+    ['weapon', ['price', 'unsoldPrice', 'damage', 'versatileDice', 'properties', 'mastery', 'normalRange', 'longRange', 'weight']],
+    ['armor', ['price', 'unsoldPrice', 'baseArmorClass', 'armorClassBonus', 'strength', 'weight']],
+    ['tool', ['price', 'unsoldPrice', 'weight']],
+    ['item', ['price', 'unsoldPrice', 'weight']],
   ])('has every column of the view of the type %s', (type, facts) => {
     expect(entryViews![type]!.facts!.map(({ id }) => id).sort()).toEqual([...facts].sort());
   });
@@ -420,7 +420,8 @@ describe.each(locales)('the order of the SRD in %s', (locale) => {
   });
 
   it('groups the magic items by the categories of the table', () => {
-    const [table] = tablesOf('categories', between(chapter(locale, '11-magic-items'), '{#magic-item-categories}', 2));
+    const rule = packEntries.find(({ id }) => id === 'dnd-2024:rule:magic-item-category')!;
+    const [table] = tablesOf('categories', rule.description![locale]!);
     const categories = table!.body.map(([category]) => category!);
     const labels = listed('magic-item', entriesOf('magic-item'), locale).map(([label]) => label);
     const stem = (word: string) => word.normalize('NFD').replace(/\u0308/g, '').toLowerCase().slice(0, 3);

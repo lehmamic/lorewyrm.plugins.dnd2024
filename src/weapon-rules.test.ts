@@ -52,15 +52,17 @@ describe('a weapon rule that holds only for one weapon in one hand', () => {
   });
 
   it('does not hold with the same weapon twice', () => {
-    const row = { entry: id('weapon:handaxe'), quantity: 1, equipped: true };
-    const axes = (count: number): CharacterDraft => ({
+    const row = { entry: id('weapon:handaxe'), equipped: true };
+    const axes = (...quantities: number[]): CharacterDraft => ({
       ...armored(fighter({})),
-      play: { inventory: Object.fromEntries(Array.from({ length: count }, (_, index) => [`axe-${index}`, row])) },
+      play: {
+        inventory: Object.fromEntries(quantities.map((quantity, index) => [`axe-${index}`, { ...row, quantity }])),
+      },
     });
     const modifierOf = (character: CharacterDraft) =>
       describeRolls({ character }, testHost({ extra: [single] })).find(({ id }) => id === 'handaxe-attack')!.modifier;
 
-    expect([modifierOf(axes(1)), modifierOf(axes(2))]).toEqual([6, 5]);
+    expect([axes(1), axes(1, 1), axes(2)].map(modifierOf)).toEqual([6, 5, 5]);
   });
 
   it('does not hold for a weapon with the property two-handed', () => {

@@ -35,7 +35,7 @@ To check that the plugin offers every class and option of a content pack, and th
 npx lorewyrm pack check-options <pack> --plugin .
 ```
 
-The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`.
+The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-equipment` holds invented equipment, a bastion facility, a hazard and a monster, for `npm test` and the skill `verify`.
 
 ### The memory limit of the server
 
@@ -83,7 +83,7 @@ The schema does not check these things:
 
 - Fields that the plugin does not read have any value, so a misspelled field name passes. A property whose description starts with "Not read by the plugin" records a convention and is not checked.
 - The fields that the plugin API requires, and its id patterns. Use the schema of [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) for them.
-- References, such as whether `choice` in `choiceRules`, `linkedChoices`, `valueRules`, or `armorRules` names a choice of the entry, or whether a derived value in `armorRules` or `valueRules` exists. A reference to another entry can also name a missing entry or one of the wrong type.
+- References, such as whether `choice` in `choiceRules`, `linkedChoices`, `valueRules`, or `armorRules` names a choice of the entry, whether a derived value in `armorRules` or `valueRules` exists, or whether `includes` in `conditionRules` names a condition. A reference to another entry can also name a missing entry or one of the wrong type.
 - The `data` of characters and of stat blocks that users write.
 
 The plugin also knows some things by name:
@@ -98,6 +98,8 @@ The plugin also knows some things by name:
 | The skills `dnd-2024:skill:<name>` of the SRD | The skills of the sheet |
 | The language `dnd-2024:language:common` | Every character knows it, so no choice offers it |
 | The feat `dnd-2024:feat:alert` | It adds the proficiency bonus to initiative |
+| The feat `dnd-2024:feat:two-weapon-fighting` | It adds the ability modifier to the damage of the extra attack of the Light property |
+| The property `light` and the mastery `nick` of a weapon | The extra attack of the Light property, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property) |
 | The tags `artisan-tools`, `musical-instrument`, and `gaming-set` of a tool | The group of the tool, also in a feat choice that offers skills and tools. Every other tool is an other tool there |
 | `data.ability` of a skill | The group of the skill in a feat choice |
 | The tags `melee` and `ranged` of a weapon | The range that a weapon filter of an armor rule asks for, see [Armor rules](#armor-rules) |
@@ -122,6 +124,7 @@ The plugin also knows some things by name:
 | `ability-increase` | `ability`, `amount`, `max` | Adds the amount to the ability score, up to `max`. A score that is already higher stays. |
 | `raise-minimum` | `items`, `amount`, `max` | The score that one of these magic items sets, a grant with `mode: "min"` on an ability, is higher by the amount, up to `max`. |
 | `weapon` | `weapons`, `proficient`, `attack`, `damage`, `alone` | Attacks with these weapons count as proficient with `proficient: true`, add `attack` to the attack roll, and add `damage` to the damage. A weapon is an id, or a filter `{ "category", "range", "property" }` as in [Armor rules](#armor-rules). A magic weapon counts as its base. With `alone: true`, only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property `two-handed`. The two-handed damage of a Versatile weapon does not get it, and a shield does not matter |
+| `second-weapon` | `range`, `without` | The weapon of the extra attack of the Light property does not need to be Light, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property). `range` is `melee` or `ranged`, for only these weapons, and `without` lists properties that the weapon must not have, such as `["two-handed"]`. Both are optional. The first weapon still has to be Light |
 | `unarmed` | `attack`, `damage`, `dice`, `damageType` | The Unarmed Strike has these bonuses, dice, and damage type |
 | `unhindered` | | Armor does not reduce the Speed |
 
@@ -193,6 +196,56 @@ The sheet reads these from the values and entries of the character:
 
 The damage types are `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, and `thunder`. Give a resistance or an immunity only when it always applies. What applies only for a time stays text.
 
+### Conditions
+
+`data.conditionRules` of a `rule` entry holds what a condition changes while it is set on the character. The player sets it in the field of the conditions, which offers the entries of the type `rule` with the tag `condition`, so an entry of a content pack works the same way. When the condition goes, the values are back. The plugin does not know any of these rules by the id of a condition.
+
+| `kind` | What it does |
+|---|---|
+| `includes` | The character also has the `conditions`, by id. They bring their own included conditions too |
+| `d20-tests` | Every ability check with skills and Initiative, every saving throw, and every attack roll is lower by `perLevel` times the level of the condition |
+| `speed` | Every speed is lower by `perLevel` feet times the level, and not below 0 |
+| `no-speed` | Every speed is 0 |
+| `advantage`, `disadvantage` | The rolls in `targets` have it. The reason on the roll is the name of the condition |
+| `automatic-failure` | The rolls in `targets` fail without dice |
+
+A target is `initiative`, `save.<ability>`, `skill.<name>` as in the values, `check.all` for every ability check with skills and Initiative, `save.all`, or `attack.all`. A rule of another kind or with a missing field is ignored. A resistance or an immunity that a condition gives is a grant of the value on the entry, as in [Senses, defenses, and proficiencies](#senses-defenses-and-proficiencies). Use the rules above for rolls and speeds, not grants.
+
+```json
+"conditionRules": [
+  { "kind": "includes", "conditions": ["dnd-2024:rule:incapacitated"] },
+  { "kind": "no-speed" },
+  { "kind": "automatic-failure", "targets": ["save.str", "save.dex"] }
+]
+```
+
+- **Inclusion.** A condition that another one brings counts like a condition that the player set, with level 1. The reason names what brings it, such as "Prone (Unconscious)".
+- **Counting once.** A condition counts once, however often it is there. Of two conditions that lower D20 Tests or speeds, the larger amount counts, not the sum. Any advantage and any disadvantage on a roll cancel each other.
+- **Immunity.** With the value `conditionImmunity.<condition>`, the condition has no effect and brings nothing. An immunity to an included condition removes only that one. The value comes from a grant, also of another condition, or is set by hand.
+- **Values set by hand** win over the conditions. A speed that equals the Speed, such as the Climb Speed of a Ranger, follows a Speed set by hand.
+- **Passive values** are no rolls, so a lower D20 Test leaves them. Disadvantage on the check lowers them by 5.
+- Armor Class, ability modifiers, the Proficiency Bonus, save DCs, and damage stay.
+
+The SRD conditions:
+
+| Condition | Calculated | Stays text, and why |
+|---|---|---|
+| Blinded | Disadvantage on attack rolls | Checks that need sight fail: the sheet does not know whether a check needs it. Attack rolls against you: they are not rolls of the character |
+| Charmed | Nothing | Both effects depend on who charmed you |
+| Deafened | Nothing | Checks that need hearing fail: the sheet does not know whether a check needs it |
+| Exhaustion | D20 Tests 2 lower and speed 5 feet lower per level | Death at level 6: the sheet does not end a character |
+| Frightened | Nothing | Disadvantage and the move depend on where the source of fear is |
+| Grappled | Speed 0 | Disadvantage on attack rolls depends on the target. Being moved is not a value |
+| Incapacitated | Disadvantage on Initiative | No actions, speech, or Concentration: the sheet does not block them |
+| Invisible | Advantage on Initiative and attack rolls | The exception for creatures that see you, and attack rolls against you, depend on others |
+| Paralyzed | Incapacitated, speed 0, Strength and Dexterity saving throws fail | Attack rolls against you and critical hits: they are not rolls of the character |
+| Petrified | As Paralyzed, plus resistance to every damage type and immunity to Poisoned | Attack rolls against you, and weight and aging, which the sheet does not track |
+| Poisoned | Disadvantage on attack rolls and ability checks | |
+| Prone | Disadvantage on attack rolls | Attack rolls against you depend on the distance. Crawling and standing up are moves |
+| Restrained | Speed 0, Disadvantage on attack rolls and Dexterity saving throws | Attack rolls against you |
+| Stunned | Incapacitated, Strength and Dexterity saving throws fail | Attack rolls against you |
+| Unconscious | Incapacitated and Prone, speed 0, Strength and Dexterity saving throws fail | Attack rolls against you, critical hits, and dropping what you hold. When it ends, set Prone by hand |
+
 ### Choices in stat blocks
 
 Some stat blocks leave a decision to the game master, such as a skill or a language. The app offers these choices next to the stat block (API 1.46), and the plugin works out the result: `statblockChoices` lists them, and `readStatblock` applies the picks. Everything comes from the `data` of the monster, never from its id or name, so a monster of a content pack works the same way.
@@ -230,6 +283,36 @@ Some stat blocks leave a decision to the game master, such as a skill or a langu
 - The plugin ignores an item that it cannot read, and one without an option left.
 
 A choice that is made in play is not data and stays text, such as a target, the damage type of an attack at the moment it hits, or the place where a dead creature revives. `src/statblock-choices.test.ts` checks that every other open decision in the SRD stat blocks is offered, and that no open phrase is left once everything is picked.
+
+### The text about a monster
+
+The `description` of a monster can hold a text about the monster after its stat block. A paragraph that is only `---`, with a blank line before and after it, separates the two. The stat block stands before it, the text after it.
+
+```markdown
+Medium Construct, Neutral
+
+**Speed** 30 ft.
+
+### Actions
+
+***Lantern Swing.*** The keeper swings its lantern.
+
+---
+
+## The Lantern Keepers
+
+**Habitat** Ruins
+
+### Actions of the Keepers
+
+They light the way for lost travelers.
+```
+
+- `readStatblock` does not read the text. It can contain anything, also headings, tables, and labels like those of a stat block.
+- Only the first separator counts. The text can contain more of them, but a stat block cannot contain such a paragraph.
+- Each language of the `description` needs its own separator.
+- The phrases of `replaces` are only looked for before the separator.
+- Without a separator, the whole `description` is the stat block.
 
 ### The texts of species options and languages
 
@@ -293,6 +376,17 @@ The sheet cannot show these, so they stay in the text of the entry.
 | A weapon bonus only for thrown attacks | The sheet has one roll for a weapon, thrown or not |
 
 The range of a single spell needs no new rule: `spell-range` with `{ "by": "ids" }`.
+
+### The extra attack of the Light property
+
+A character with two suitable weapons equipped has a row for the extra attack with each weapon that can be the second one, with its attack roll and its damage. The damage has the ability modifier only when it is negative, or with the feat Two-Weapon Fighting. Every other bonus of the weapon counts. A Versatile weapon has only its one-handed damage there.
+
+- The second weapon has to be Light, or allowed by a value rule of the kind `second-weapon`. Another equipped weapon has to be Light. Two pieces of one weapon count as two weapons when the inventory holds them as equipped.
+- The row is a bonus action. With the chosen mastery Nick of this weapon, it is an action with the note "Once per turn".
+- The rows replace the general action "Extra Attack (Light)", which stays while only one Light weapon is equipped.
+- The row is a suggestion. The plugin does not check whether the character has taken the Attack action, or which weapon it was.
+
+The described rolls are named `<weapon>-extra-attack-<roll>`, so the printed sheet lists them among the attacks, with the note "Bonus Action" or "Once per turn".
 
 ### Groups of the features
 
@@ -462,10 +556,10 @@ These entries stand only in the compendium and the book. The plugin gives their 
 
 | Type only in content packs | Fields of `data` |
 |---|---|
-| `hazard` | The same as a trap, all optional |
-| `siege-equipment` | `size`, `ac`, `hp`, `damageThreshold`, `immunities`, `cost`, `range`. How to load, aim, and fire it can be `actions` |
+| `hazard` | The same as a trap, all optional. An `object` can have `vulnerabilities`, a list of damage types like `immunities` |
+| `siege-equipment` | `size`, `ac`, `hp`, `damageThreshold`, `immunities`, `cost`, `range`. The compendium shows the price, `ac`, `hp`, `damageThreshold` and the two distances of `range`. How to load, aim, and fire it can be `actions` |
 | `blessing`, `charm` | `duration`, `charges`, `spells`. Uses that come back after a rest are `uses` |
-| `bastion-facility` | `level`, `kind`, `cost`, `squares`, `buildDays`, `hirelings`, `activities` |
+| `bastion-facility` | `level`, `kind`, `cost`, `squares`, `buildDays`, `hirelings`, `activities`. The compendium shows `level`, `activities`, the price, `squares` and `hirelings`. The pack names its `activities`, see [Own properties and orders](#own-properties-and-orders) |
 
 A magical environment effect or a disease that a content pack brings uses `environmental-effect` or `contagion`, and the hazards of the rules glossary stay entries of the type `rule`.
 
@@ -505,6 +599,7 @@ The compendium shows on an entry what it belongs to, and what belongs to it (API
 | `spells` of a blessing, a charm | Spells | Blessings, Charms | none in the SRD |
 | `kind` of a vehicle | Kind | | maintained |
 | `level` of a bastion facility | Level | | none in the SRD |
+| `activities` of a bastion facility | Orders | | none in the SRD |
 | `attunementClasses` of a magic item | Attunement by | Magic items | derived: the classes in `attunementBy` |
 | `base` of a magic item | Variant of | Variants | generated, see [Magic variants](#magic-variants) |
 | `baseWeapon`, `baseArmor`, `baseAmmunition` of a magic item | Weapon, Armor, Ammunition | Magic variants | generated |
@@ -573,7 +668,9 @@ An entry without the tags of a group stands at the end of the list. A weapon of 
 In the step `equipment` of `create` and `change-choices`, the player spends the money of the character on weapons, armor, tools, and gear. The hook `options` returns the shop, and `deriveStats` builds the purse with the same function, there also with the `currency` grants of items that only the inventory brings.
 
 - The budget is every `currency` grant of the character, such as the coins of the packages of class and background.
-- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without a price is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer mounts, ships, food, and services: they are monsters, vehicles, or have no entry. It sells saddles, feed, and the vehicles that an animal draws. `src/shop.ts` names the sample poisons of the gameplay toolbox, which are not sold, because the SRD leaves it to the game master where a character gets them. A poison of a content pack is sold when it has a price.
+- An entry of one of these types is sold when it has `data.cost`, and every element of `data.bundles` is an offer of its own. Entries of the type `magic-item` are not sold. The *Potion of Healing* and the two *Spell Scrolls* of the gear table are, because they have entries of the type `item`. An entry without `cost` is not sold either: the Spellbook, which has none in the SRD, and an item with `varies`, such as the Holy Symbol, whose forms are entries of their own with a price. The shop does not offer mounts, ships, food, and services: they are monsters, vehicles, or have no entry. It sells saddles, feed, and the vehicles that an animal draws. `src/shop.ts` names the sample poisons of the gameplay toolbox, which are not sold, because the SRD leaves it to the game master where a character gets them. A poison of a content pack is sold when it has `cost`.
+- An entry of a content pack with a price that the shop must not sell has `data.unsoldPrice` in place of `cost`, with the same `amount` and `currency`. The app shows it as the price of a weapon, armor, a tool, or an item. In the inventory it stands among the notes, because the column for the price reads only `cost`. An entry with `unsoldPrice` cannot have `cost` or `bundles`.
+- A weapon mastery choice offers every weapon that fits its type and tags, with `cost`, with `unsoldPrice`, or without a price. Where a character gets such a weapon is up to the game master.
 - A purchase is stored as an entry of the character with the role `purchased`, without its price. It joins the starting inventory, and gives no proficiency.
 - The starting inventory holds until the app stores the inventory, which it does on the first change on the sheet. The plugin never changes a stored one. A purchase or a return in `change-choices` then changes only the money, so items have to be added or removed on the sheet. The description of that step says so.
 - In the starting inventory, bought armor and shields are worn instead of those of a package. Armor that a character has with the role `equipped` stays worn. Bought weapons are equipped.
@@ -606,13 +703,14 @@ The kind comes from the tags:
 
 | Field of `data` | Meaning |
 |---|---|
-| `cost` | The price as `{ "amount", "currency" }` with `cp`, `sp`, `ep`, `gp`, or `pp`. Without it, no price is shown |
+| `cost` | The price as `{ "amount", "currency" }` with `cp`, `sp`, `ep`, `gp`, or `pp`. The shop sells for it |
+| `unsoldPrice` | A price in the same form that the shop does not sell for, of a weapon, armor, a tool or an item. Without it and without `cost`, no price is shown |
 | `weight` | The weight of one piece in pounds, as a number. Without it, no weight is shown |
 | `baseArmorClass`, `armorClassBonus`, `strength`, `stealthDisadvantage` | The notes of armor |
 | `range` | The notes of a weapon: normal and long range |
-| `display.damage` | The damage of a weapon as a flag of dice and type, such as `{ "1d8-slashing": true }`. The view has labels for the damage of the SRD weapons, other damage can be given as a text |
-| `display.properties`, `display.mastery` | The same as `properties` and `mastery` of a weapon, as flags such as `{ "light": true }`. The app cannot show a list. A property or mastery without a label in the view can be given as a text, which is shown as it is |
-| `display.versatileDice` | `versatileDice` as a flag, so that German shows `1W10`. The view has labels for `1d8` and `1d10`, other dice can be given as a text |
+| `display.damage` | The damage of a weapon as a flag of dice and type, such as `{ "1d8-slashing": true }`. The view has labels for every damage type of the SRD with `1` or with one to four dice of d4, d6, d8, d10 or d12. Other damage can be given as a text |
+| `display.properties`, `display.mastery` | The same as `properties` and `mastery` of a weapon, as flags such as `{ "light": true }`. The app cannot show a list. A property or mastery without a label in the view can be given as a text, which is shown as it is. The text of a property appears only in the rows of the inventory and the shop. The page of the weapon reads `properties`, see [Own properties and orders](#own-properties-and-orders) |
+| `display.versatileDice` | `versatileDice` as a flag, so that German shows `1W10`. The view has labels for one to four dice of d4, d6, d8, d10 or d12. Other dice can be given as a text |
 | `display.rarities` | Only for an item with several rarities or with `rarity-varies`: all of them as flags |
 | `attunement` | `true` if the item requires attunement |
 | `attunementBy` | Who can attune, when not every creature can. As flags, the keys are ids of classes, species, or items, or `spellcaster`, and one that the character meets is enough. A text is shown as it is |
@@ -628,6 +726,18 @@ The plugin locks attunement while the character meets none of the keys:
 A text, or an object without a key set to `true`, gives no lock.
 
 The build derives `display` and the fields of the [relationships](#relationships) of the SRD pack from the entries in `srd/entries/`, so they do not hold them. A content pack writes them into its entries, derived from the other fields.
+
+#### Own properties and orders
+
+A content pack names a weapon property or a bastion order of its own in `facets` of its manifest, and lists the slug in `data.properties` or `data.activities`:
+
+```json
+{ "type": "weapon", "key": "properties", "label": { "en": "Properties", "de": "Eigenschaften" }, "values": { "tide-bound": { "en": "Tide-Bound", "de": "Gezeitengebunden" } } }
+```
+
+The plugin labels the SRD properties. A magic weapon needs the same facet with the type `magic-item`. An order has no label from the plugin.
+
+The page of an entry shows these names. A slug without a name is shown as it is. When the description of the entry begins with facts of its own, such as `**Properties:** Tide-Bound`, the page shows those in place of the properties and of all facts from `entryViews`. The relationships, and so the orders, stay. The app also takes a paragraph in bold for such a fact when it follows a short first paragraph, such as `**Tide-Bound.** It floats.` The cards of the choices and the tab "Actions" do not know the names of the pack and show the slug of an own property. A row of the inventory or the shop shows only the properties that the view labels, so an own property is missing there. A text in `display.properties` is shown in the row as it is, in one language.
 
 ### Magic items
 
@@ -889,6 +999,28 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 
 The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. Weights in sentences also need a known wording, see `WRITTEN` in `tools/srd/weights.py`. The check compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as how much Speed heavy armor costs. Compare these with the PDF yourself.
 
+### Word forms and short names
+
+A text on the sheet links the name of an entry. An entry gives further forms of its name in `wordForms`, and short names for lists in `listForms` (API 1.37). The package [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) describes how the app matches them.
+
+- `wordForms` hold inflections and compounds, such as `Rettungswürfe` and `Stärkemodifikator`. They link in every text, also in the articles of a campaign. So leave out a form that is an ordinary word there, such as `Feuerschaden`, `Blitzschaden`, and `Verbündete`.
+- `listForms` hold the terms that only count in a list, such as `Leicht` in the properties of a weapon, `G` in the components of a spell, and `Bannmagie` below the name of a spell. A list form wins over an entry with the same name, so the school Divination does not lead to the spell.
+- A form belongs to one entry only.
+
+One entry can explain a group of terms, such as `rule:damage-types`, `rule:schools-of-magic`, and `rule:magic-item-rarity`. `src/word-forms.test.ts` checks that the properties, masteries, components, rarities, schools, types of poison, severities of traps, and categories of feats lead to an entry.
+
+These terms of the lists and views have no short name, because an entry with another name already explains them or the SRD has no text for them:
+
+| Term | Why |
+|---|---|
+| The six abilities | `rule:ability-score-and-modifier` explains them, and their names are ordinary words |
+| Small, Medium | `rule:size` explains them |
+| Simple weapon, Martial weapon | `rule:weapon` explains them |
+| Creature types | `rule:creature-type` explains them |
+| The categories of magic items | `rule:magic-item-category` explains them. They stand only in headings, and Armor and Weapons are ordinary words of a list |
+| Fighting Style | The feature of the Fighter has this name |
+| Price, weight, the kinds of vehicles, "Rarity varies" | The SRD has no rule that explains them |
+
 ### Entries with another name in the books
 
 The SRD gives some spells and items another name than the books. The id of such an entry follows the name in the book, so the entry of a content pack takes its place and the item is not listed twice. The `name` and the texts stay those of the SRD, and nothing but the id shows the other name.
@@ -901,7 +1033,7 @@ Every chapter of the SRD was read for content that is worth an entry. This stays
 
 | Content of the SRD | Why it has no entry |
 |---|---|
-| Conditions, hazards, actions, and areas of effect of the rules glossary, weapon properties, and masteries | They are entries of the type `rule` |
+| Conditions, hazards, actions, and areas of effect of the rules glossary, weapon properties, masteries, and the terms that the lists and views show, such as the components and schools of spells | They are entries of the type `rule` |
 | Mounts | They are monsters, and the table of mounts links to them |
 | Barding | A rule for the price and the weight of any armor, not a thing of its own |
 | Stabling, lifestyle expenses, lodging, hirelings, and spellcasting services | Services with a price. Nobody carries them, and their table says everything about them |

@@ -23,11 +23,13 @@ import {
   damageExpression,
   formatModifier,
   type Grip,
+  type Hindrance,
   isDice,
   type RollContext,
   rollContext,
   weaponOf,
 } from './expressions';
+import { extraAttacks } from './extra-attacks';
 import { isItem } from './inventory';
 import { isWeapon } from './item-kinds';
 import { optionTexts, weaponProperties } from './option-texts';
@@ -48,23 +50,41 @@ function abbreviation(describer: Describer, ability: Ability | undefined) {
   return ability ? describer.texts.abilities[ability].abbreviation : undefined;
 }
 
+function sourceName({ entry, from = [] }: { entry: Entry; from?: readonly Entry[] }, host: HostApiV1): string {
+  const name = host.localize(entry.name);
+  return from.length > 0 ? `${name} (${from.map((source) => host.localize(source.name)).join(', ')})` : name;
+}
+
+function reasonOf(hindrance: Hindrance, host: HostApiV1): string {
+  switch (hindrance.kind) {
+    case 'condition':
+      return conditionText(hindrance.condition, host.locale);
+    case 'status':
+      return sourceName(hindrance.status, host);
+    default:
+      return armorTexts(host.locale).reasons[hindrance.kind](host.localize(hindrance.armor.entry.name));
+  }
+}
+
 function circumstanceOf(
   host: HostApiV1,
-  { tone, hindrances, benefits = [] }: Pick<D20State, 'tone' | 'hindrances'> & Partial<Pick<D20State, 'benefits'>>,
+  {
+    tone,
+    hindrances,
+    benefits = [],
+    failures,
+  }: Pick<D20State, 'tone' | 'hindrances'> & Partial<Pick<D20State, 'benefits' | 'failures'>>,
 ): RollCircumstance | undefined {
   if (!tone) {
     return undefined;
   }
   const texts = armorTexts(host.locale);
-  const reasons =
-    tone === 'favorable'
-      ? benefits.map(({ entry }) => host.localize(entry.name))
-      : hindrances.map((hindrance) =>
-          hindrance.kind === 'condition'
-            ? conditionText(hindrance.condition, host.locale)
-            : texts.reasons[hindrance.kind](host.localize(hindrance.armor.entry.name)),
-        );
-  return { tone, ...texts.marks[tone], reason: withinLimit([...new Set(reasons)].join('; ')) };
+  const sources = failures ?? (tone === 'favorable' ? benefits : undefined);
+  const reasons = sources
+    ? sources.map((source) => sourceName(source, host))
+    : hindrances.map((hindrance) => reasonOf(hindrance, host));
+  const mark = failures ? texts.automaticFailure : texts.marks[tone];
+  return { tone, ...mark, reason: withinLimit([...new Set(reasons)].join('; ')) };
 }
 
 function d20Roll(describer: Describer, expression: D20Expression) {
@@ -172,7 +192,7 @@ function ownRoll(describer: Describer, roll: OwnRoll): RollDescription {
     ...(skill ? { entry: skill } : {}),
     label,
     stat: abbreviation(describer, ability)!,
-    ...d20Roll(describer, { modifier, ability, skill, target }),
+    ...d20Roll(describer, { type, modifier, ability, skill, target }),
     ...(proficiency ? { proficiency } : {}),
   };
 }
@@ -268,7 +288,7 @@ function spellAttackRoll({ values, spellcastingAbility }: CharacterSheet, descri
       type: 'attack',
       label: describer.texts.spellAttack,
       ...(stat ? { stat } : {}),
-      ...d20Roll(describer, { modifier, isSpellAttack: true }),
+      ...d20Roll(describer, { type: 'attack', modifier, isSpellAttack: true }),
     },
   ];
 }
@@ -341,6 +361,18 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
         label: attacks > 1 ? `${label} (${texts.attacks(attacks)})` : label,
         ...(circumstance ? { circumstance } : {}),
         ...(notes && roll.type === 'attack' ? { notes } : {}),
+      });
+    }
+  }
+  for (const { active, rolls: own, label, notes, modifierSource } of extraAttacks(sheet)) {
+    const context = { ...describer.context, isWithoutAbilityDamage: !modifierSource };
+    for (const { id, roll } of own) {
+      rolls.push({
+        ...describeRoll(roll, { ...describer, context }),
+        id,
+        entry: active.entry.id,
+        label: host.localize(label),
+        notes: host.localize(notes),
       });
     }
   }

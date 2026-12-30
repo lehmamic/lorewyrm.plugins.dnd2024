@@ -739,14 +739,14 @@ describe('the locks of finished characters', () => {
     return { ...count, wrong };
   }
 
-  it('only lock what validateStep refuses, except the spells of a land and those that come after the choice', () => {
-    const characters = [
-      ...[...highest, ...highest.map(asTiefling)].flatMap((draft) =>
-        [1, 3, 5, 11, 20].map((level) => ({ ...draft, level })),
-      ),
-      ...snapshots.map((snapshot) => snapshot.character),
-    ];
+  const atLevels = (drafts: readonly CharacterDraft[]) =>
+    drafts.flatMap((draft) => [1, 3, 5, 11, 20].map((level) => ({ ...draft, level })));
 
+  it.each([
+    ['of every class', atLevels(highest)],
+    ['of every class as a Tiefling', atLevels(highest.map(asTiefling))],
+    ['of earlier versions', snapshots.map((snapshot) => snapshot.character)],
+  ])('%s only lock what validateStep refuses, except the spells of a land and those that come after the choice', (_, characters) => {
     const results = characters.map(checkedLocks);
 
     expect(results.flatMap(({ wrong }) => wrong)).toEqual([]);

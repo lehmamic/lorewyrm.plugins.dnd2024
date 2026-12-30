@@ -12,6 +12,7 @@ A player spends the money of the starting packages on weapons, armor, tools and 
 - `shop-later` takes only the money for a purchase once the inventory was changed on the sheet.
 - `shop-worn` wears bought armor and a bought shield, and equips bought weapons.
 - `shop-groups` lists the offers in the groups and order of the tables of the SRD.
+- `shop-unsold` sells no entry of a content pack whose price is in `unsoldPrice`.
 
 ## How to get to it (user POV)
 
@@ -109,6 +110,23 @@ finish
 value values.gold 77
 value values.silver 4
 see "Longsword ×1 (equipped)" "Lucky coin"
+```
+
+- **A price that is not sold.** The Shell Whistle of the fixture pack costs 2 GP, the Tide Glaive has a price that the shop does not sell it
+  for. 77.96 GP − 2 GP = 75.96 GP.
+
+```steps
+pack fixtures/content-packs/dnd-2024-equipment
+row "Tide Glaive"
+answer "Price: 300 GP" "Properties: Reach"
+lacks "Tide-Bound"
+change-choices
+goto equipment
+refuses-buy "Tide Glaive"
+refuses-buy "Glass Float"
+buy "Shell Whistle"
+finish
+value values.gold 75
 ```
 
 ## Gotchas

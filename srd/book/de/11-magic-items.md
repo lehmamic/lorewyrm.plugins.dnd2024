@@ -4,21 +4,7 @@ Magische Gegenstände sind in den Horten besiegter Monster oder in lange verscho
 
 ## Kategorien magischer Gegenstände {#magic-item-categories}
 
-Jeder magische Gegenstand gehört zu einer Kategorie. In der Tabelle „Kategorien magischer Gegenstände“ sind die insgesamt neun Kategorien aufgeführt und mit Beispielen versehen. Danach findest du Regeln für die Kategorien.
-
-**Kategorien magischer Gegenstände**
-
-| Kategorie | Beispiele |
-|---|---|
-| Ringe | *Ring der Unsichtbarkeit* |
-| Rüstung | *Lederrüstung +1*, *Schild +1* |
-| Schriftrollen | *Zauberschriftrolle* |
-| Stäbe | *Stab des Schlagens* |
-| Tränke | *Heiltrank* |
-| Waffen | *Geschoss +1*, *Langschwert +1* |
-| Wundersame Gegenstände | *Nimmervoller Beutel*, *Stiefel der Elfen* |
-| Zauberstäbe | *Zauberstab der Feuerbälle* |
-| Zepter | *Unbewegliches Zepter* |
+{{text dnd-2024:rule:magic-item-category}}
 
 ### Ringe
 
@@ -103,9 +89,7 @@ Ein Zepter kann als arkaner Fokus verwendet werden, sofern in der Beschreibung n
 
 ## Seltenheit magischer Gegenstände {#magic-item-rarity}
 
-Jeder magische Gegenstand hat eine Seltenheit, die als grobes Maß für seine Macht im Vergleich zu anderen magischen Gegenständen dient. Die Seltenheiten sind in der Tabelle „Seltenheit und Wert magischer Gegenstände“ angegeben.
-
-Gewöhnliche magische Gegenstände wie *Heiltränke* sind am zahlreichsten. Artefakte wie die *Kugel der Drachen* sind unbezahlbar, einmalig und schwierig zu beschaffen.
+{{text dnd-2024:rule:magic-item-rarity}}
 
 ### Wert magischer Gegenstände nach Seltenheit
 

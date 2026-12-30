@@ -58,6 +58,7 @@ export type ValueRule = { option?: ChosenOption; from?: number } & (
       alone?: boolean;
     }
   | { kind: 'save-advantage'; on: readonly SaveAdvantage[] }
+  | { kind: 'second-weapon'; range?: 'melee' | 'ranged'; without?: readonly string[] }
   | { kind: 'unarmed'; attack: number; damage: number; dice: string; damageType: string }
   | { kind: 'unhindered' }
 );
@@ -79,7 +80,7 @@ const isTarget = (value: unknown): value is string => isText(value) && !isAbilit
 const isWeaponSelection = (value: unknown): value is string | WeaponFilter => isText(value) || isWeaponFilter(value);
 const isMovement = (value: unknown): value is Movement => (movementIds as readonly unknown[]).includes(value);
 
-function isAdvantageTarget(value: unknown): value is AdvantageTarget {
+export function isAdvantageTarget(value: unknown): value is AdvantageTarget {
   if (value === 'initiative') {
     return true;
   }
@@ -232,6 +233,14 @@ function readRule(value: unknown): ValueRule[] {
       const on = listOf(value.on, isSaveAdvantage);
       return on ? [{ kind: 'save-advantage', on, ...chosen }] : [];
     }
+    case 'second-weapon': {
+      const { range } = value;
+      const without = value.without === undefined ? undefined : listOf(value.without, isText);
+      if ((range !== undefined && range !== 'melee' && range !== 'ranged') || (value.without !== undefined && !without)) {
+        return [];
+      }
+      return [{ kind: 'second-weapon', ...(range ? { range } : {}), ...(without ? { without } : {}), ...chosen }];
+    }
     case 'unarmed': {
       const { attack = 0, damage = 0, dice, damageType } = value;
       return isWhole(attack) && isWhole(damage) && isText(dice) && isText(damageType)
@@ -297,16 +306,15 @@ function strongestOfEachItem(grants: readonly SourcedGrant[]): SourcedGrant[] {
 type Armed = Pick<CharacterSheet, 'valueRules' | 'entries' | 'inventory' | 'active'>;
 
 function isHeldAlone({ entries, inventory }: Armed, weapon: Entry): boolean {
-  const held = Object.values(inventory).flatMap((item) =>
-    'entry' in item && item.equipped
-      ? entries.filter(({ entry }) => entry.id === item.entry && isWeapon(entry))
-      : [],
-  );
-  const [only, ...others] = held;
+  const held = Object.values(inventory).flatMap((item) => {
+    const owned = 'entry' in item && item.equipped ? entries.find(({ entry }) => entry.id === item.entry) : undefined;
+    return owned && isWeapon(owned.entry) ? [{ entry: owned.entry, quantity: item.quantity }] : [];
+  });
+  const [only] = held;
   const properties = (weapon.data as { properties?: string[] } | undefined)?.properties ?? [];
   return (
     only !== undefined &&
-    others.length === 0 &&
+    sum(held.map(({ quantity }) => quantity)) === 1 &&
     (baseWeaponId(only.entry) ?? only.entry.id) === weapon.id &&
     !properties.includes('two-handed')
   );
@@ -325,6 +333,16 @@ export function weaponRules(sheet: Armed, weaponId: string | undefined, { twoHan
     );
     return isCovered && (!rule.alone || (!twoHanded && weapon !== undefined && isHeldAlone(sheet, weapon)));
   });
+}
+
+export function allowsSecondWeapon(rules: readonly ActiveValueRule[], { tags = [], data }: Entry): boolean {
+  const { properties = [] } = (data ?? {}) as { properties?: string[] };
+  return rules.some(
+    ({ rule }) =>
+      rule.kind === 'second-weapon' &&
+      (rule.range === undefined || tags.includes(rule.range)) &&
+      !rule.without?.some((property) => properties.includes(property)),
+  );
 }
 
 export function unhinderedBy(rules: readonly ActiveValueRule[]): Entry | undefined {
