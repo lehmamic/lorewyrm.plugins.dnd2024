@@ -91,6 +91,7 @@ stats, actions, rolls, labels and descriptions. Open every picture that you rely
 The header of the sheet is on every picture. Without a tab, `shot` takes every tab that the character has.
 Abilities, senses and proficiencies stand beside every tab on wide pictures. On narrow and medium ones they are the tab `_start`, so name it with one
 of the others: `shot sage _start features`.
+The tab of a [bastion](features/bastions.md) is not in these pictures.
 
 **What to look for.** Cut or overlapping text, bad line breaks, missing text or English text in German, empty sections, unreadable colors, and the values
 that you expect. A very tall picture is scaled down when it is opened. Name fewer tabs, or cut the picture into parts in a temporary folder, until the text

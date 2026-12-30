@@ -1,6 +1,7 @@
 import { type CharacterDraft, definePlugin, type HostApiV1 } from '@lorewyrm/plugin-api';
 
 import { withAlignmentChoice } from './alignments';
+import { holding } from './bastion';
 import { activeCharacter } from './character';
 import { validateChoices, withInitialPicks, withKeptDoubles, withKeptPicks } from './choices';
 import { describeRolls } from './describe';
@@ -35,4 +36,5 @@ export default definePlugin({
   readStatblock,
   describeStatblock,
   describeOptions,
+  holding,
 });

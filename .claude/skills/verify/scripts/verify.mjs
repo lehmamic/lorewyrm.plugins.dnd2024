@@ -107,6 +107,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   roll "<entry>" [seed=1]               Rolls the dice of an entry
   rows "<table>"                        The die and the rows of a random table
   rolled "<table>" <total>              What a random table gives for this total, fails outside the die
+  bastion                               What the bastion of the character may have: limits, requirements, sizes, orders and events,
+                                        none when the character may not have one
   text "<entry>"                        The description of an entry, for answer
   statblock "<monster>" [<choice>=<option>,…]…
                                         Reads and describes a monster and lists its choices, with the picks of the game
@@ -1230,6 +1232,31 @@ function createDriver(plugin, folder, state, unpictured) {
     return `${total}: ${given.join(' + ')}`;
   }
 
+  function bastionLines({ turnDays, limits = [], facilities, events = [], note }) {
+    const price = ({ amount, currency }) => `${amount} ${text(pack.holding.currencies.find(({ key }) => key === currency).label)}`;
+    const work = ({ cost, days }) => `${price(cost)}, ${days} days`;
+    const given = (result) =>
+      result.text ? text(result.text)
+      : result.entry ? `${result.count ?? 1} × ${nameOf(result.entry)}`
+      : `${result.money}${result.times ? ` × ${result.times}` : ''} ${text(pack.holding.currencies.find(({ key }) => key === result.currency).label)}`;
+    const needs = (requirements = []) => requirements.map(({ text: what, met }) => ` [${met ? 'met' : 'missing'}: ${what}]`).join('');
+    return [
+      `${turnDays} days per turn`,
+      ...(note ? [note] : []),
+      ...limits.map(({ label, max }) => `${label}: at most ${max}`),
+      ...Object.entries(facilities).flatMap(([id, { limit, copies = 1, requirements, sizes, orders = [] }]) => [
+        `${nameOf(id)} (${limit ? limits.find((one) => one.id === limit).label : 'no limit'}, ${copies} at most)${needs(requirements)}`,
+        ...sizes.map((size) => `  ${text(size.name)}: ${work(size)}${size.enlarge ? `, enlarge for ${work(size.enlarge)}` : ''}`),
+        ...orders.map((order) => {
+          const only = order.sizes ? ` only ${order.sizes.map((one) => text(sizes.find((size) => size.id === one).name)).join(', ')}` : '';
+          const cost = order.cost ? `, costs ${price(order.cost)}` : '';
+          return `  > ${text(order.name)}: ${order.days} days${cost}, gives ${(order.yields ?? []).map(given).join(' + ') || 'nothing'}${only}${needs(order.requirements)}`;
+        }),
+      ]),
+      ...events.map((id) => `Event: ${nameOf(id)}`),
+    ];
+  }
+
   function factValue({ format, flags = [], currencies = [] }, value) {
     if (format === 'price') {
       return `${value.amount} ${text(currencies.find(({ key }) => key === value.currency).label)}`;
@@ -1753,6 +1780,16 @@ function createDriver(plugin, folder, state, unpictured) {
       return [dice, ...rows.map(rowLine)].join('\n');
     },
     rolled: ([name, total]) => rowLine(api.rowOf(rollTableOf(name), Number(total)) ?? fail(`${name} has no row for ${total}.`)),
+    bastion: () => {
+      const idsOf = (filter) => known().filter((entry) => api.matchesFilter(entry, filter)).map(({ id }) => id);
+      const { facilities, rules } = pack.holding;
+      const answer = run('holding', { character: state.character, facilities: idsOf(facilities), rules: idsOf(rules) });
+      const problems = api.holdingAnswerErrors(pack.holding, answer);
+      if (problems.length > 0) {
+        fail(`The app refuses the answer:\n${problems.join('\n')}`);
+      }
+      return answer.holding ? bastionLines(answer.holding).join('\n') : 'none';
+    },
     text: ([name]) => text(entryNamed(name).description),
     statblock: ([name, ...pairs]) => {
       const { name: names, description, data } = entryNamed(name, pack.statblock.entryTypes);

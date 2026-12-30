@@ -32,6 +32,13 @@ function readMonsters(monsters: readonly Entry[], host: HostApiV1) {
   }
 }
 
+function askForHolding(entries: readonly Entry[], host: HostApiV1) {
+  const facilities = ofType(entries, 'bastion-facility').map(({ id }) => id);
+  for (const { id } of ofType(entries, 'bastion-rules')) {
+    plugin.holding!({ character: fighter({ level: 20 }), facilities, rules: [id] }, host);
+  }
+}
+
 function deriveWithEverything(entries: readonly Entry[], host: HostApiV1) {
   const owned = entries.filter(({ type }) => ownedTypes.includes(type)).map(({ id }) => ({ id }));
   const weapons = ofType(entries, 'weapon');
@@ -117,6 +124,7 @@ export function runPlugin(entries: readonly Entry[], subclasses: readonly Entry[
   const host = hostFor(entries);
   plugin.describeOptions!({ entries: entries.map(({ id }) => id) }, host);
   readMonsters(ofType(entries, 'monster'), host);
+  askForHolding(entries, host);
   deriveWithEverything(entries, host);
   resolveEveryRoll(entries, host);
   playEverySubclass(entries, subclasses, host);

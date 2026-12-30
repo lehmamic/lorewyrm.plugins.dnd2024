@@ -4195,6 +4195,19 @@
     }
   },
   "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints", "roll": "initiative" },
+  "holding": {
+    "name": { "en": "Bastion", "de": "Bastion" },
+    "plural": { "en": "Bastions", "de": "Bastionen" },
+    "facilities": { "types": ["bastion-facility"] },
+    "rules": { "types": ["bastion-rules"] },
+    "currencies": [
+      { "key": "copper", "label": { "en": "CP", "de": "KM" }, "value": 1 },
+      { "key": "silver", "label": { "en": "SP", "de": "SM" }, "value": 10 },
+      { "key": "electrum", "label": { "en": "EP", "de": "EM" }, "value": 50 },
+      { "key": "gold", "label": { "en": "GP", "de": "GM" }, "value": 100 },
+      { "key": "platinum", "label": { "en": "PP", "de": "PM" }, "value": 1000 }
+    ]
+  },
   "entryTypes": [
     { "type": "skill", "name": { "en": "Skill", "de": "Fertigkeit" }, "plural": { "en": "Skills", "de": "Fertigkeiten" } },
     { "type": "proficiency", "name": { "en": "Proficiency", "de": "Übung" }, "plural": { "en": "Proficiencies", "de": "Übungen" } },
@@ -4270,6 +4283,12 @@
       "name": { "en": "Bastion Facility", "de": "Bastion-Einrichtung" },
       "plural": { "en": "Bastion Facilities", "de": "Bastion-Einrichtungen" },
       "icon": { "path": "M4 21V9h2V6h3v3h2V6h2v3h2V6h3v3h2v12ZM10 21v-5a2 2 0 0 1 4 0v5" }
+    },
+    {
+      "type": "bastion-rules",
+      "name": { "en": "Bastion Rules", "de": "Bastion-Regeln" },
+      "plural": { "en": "Bastion Rules", "de": "Bastion-Regeln" },
+      "icon": { "path": "M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM8.5 16v-5h1.5v1.5h1.25V11h1.5v1.5H14V11h1.5v5ZM9 7h6" }
     },
     {
       "type": "table",
