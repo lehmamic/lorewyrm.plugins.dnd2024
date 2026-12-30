@@ -78,8 +78,16 @@ function character(classId: string, level: number, choices: Record<string, Choic
   };
 }
 
-function reasonsAt(step: string, draft: CharacterDraft, key: string, locale: 'en' | 'de' = 'en'): Record<string, string> {
-  const { states } = options({ workflow: 'create', step, character: draft }, hosts[locale]);
+type Workflow = 'create' | 'level-up';
+
+function reasonsAt(
+  step: string,
+  draft: CharacterDraft,
+  key: string,
+  locale: 'en' | 'de' = 'en',
+  workflow: Workflow = 'create',
+): Record<string, string> {
+  const { states } = options({ workflow, step, character: draft }, hosts[locale]);
   const limits = (states?.[id(key)]?.limits ?? []).filter(({ max }) => max === 0);
   return Object.fromEntries(limits.flatMap(({ options: ids, reason }) => ids.map((locked) => [locked, reason ?? ''])));
 }
@@ -90,8 +98,8 @@ function isListed(step: string, draft: CharacterDraft, key: string, entry: Entry
   return choice?.type === 'pick' && matchesFilter(entry, choice.from);
 }
 
-const codes = (step: string, draft: CharacterDraft, key: string) =>
-  validateStep({ workflow: 'create', step, character: draft }, hosts.en).flatMap(({ choice, code }) =>
+const codes = (step: string, draft: CharacterDraft, key: string, workflow: Workflow = 'create') =>
+  validateStep({ workflow, step, character: draft }, hosts.en).flatMap(({ choice, code }) =>
     choice === id(key) ? [code] : [],
   );
 
@@ -130,6 +138,30 @@ describe('an option that needs a cantrip that deals damage', () => {
       expect(reasonsAt('class', withCantrips('mage-hand', 'eldritch-blast'), invocations)).not.toHaveProperty([entry.id]);
     },
   );
+
+  it('stays locked at the level-up when the only cantrip that deals damage comes from the feat of another class', () => {
+    const spear = 'feature:warlock-eldritch-spear';
+    const warlock = (...cantripsOfClass: string[]): CharacterDraft => {
+      const draft = character('warlock', 2, {
+        'species:elf#lineage': { options: ['wood-elf'] },
+        'feat:magic-initiate-wizard#cantrips': picks('spell:acid-splash', 'spell:light'),
+        [cantrips]: picks(...cantripsOfClass),
+      });
+      return { ...draft, entries: [...draft.entries, { id: id('background:sage') }, { id: id('species:elf') }] };
+    };
+    const elfSage = warlock('spell:mage-hand', 'spell:minor-illusion');
+    const withSpear = { ...elfSage, choices: { ...elfSage.choices, [id(invocations)]: picks(spear) } };
+    const withBlast = warlock('spell:mage-hand', 'spell:eldritch-blast');
+
+    expect(reasonsAt('features', elfSage, invocations, 'en', 'level-up')[id(spear)]).toBe(
+      'From level 2. Prerequisite: a Warlock Cantrip That Deals Damage. Choose it in the step “Spells” first, then come back to this choice.',
+    );
+    expect(reasonsAt('features', elfSage, invocations, 'de', 'level-up')[id(spear)]).toContain(
+      'ein Hexenmeisterzaubertrick, der Schaden bewirkt',
+    );
+    expect(codes('features', withSpear, invocations, 'level-up')).toContain('prerequisite-unmet');
+    expect(reasonsAt('features', withBlast, invocations, 'en', 'level-up')).not.toHaveProperty([id(spear)]);
+  });
 
   it('names every part of the prerequisite at a level that is too low', () => {
     const reason = reasonsAt('class', character('warlock', 1, {}), 'class:warlock#eldritch-invocations-1')[
