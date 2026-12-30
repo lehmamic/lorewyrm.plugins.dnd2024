@@ -24,7 +24,6 @@ const alphabetical = (names: readonly string[], locale: Locale) =>
   names.map(plain).sort((left, right) => left.localeCompare(right, locale));
 
 const spellsNamedOtherwiseInTheTables: Record<string, string> = {
-  Licht: 'light',
   Fliegen: 'fly',
   Springen: 'jump',
   Verwünschen: 'hex',

@@ -7,10 +7,10 @@
 #   pattern: a regular expression that matches the whole of such an id or name
 # A fixed option of an entry is '<id of the entry>#<choice>.<option>'.
 # `lang: en` or `lang: de` is given when the problem is one of one language.
-# The checks text, heading, pairing, data and book also need `extra` and `missing`, copied from the message of the check, so that
-# any other difference in the same entry still fails. `own` allows a description that is written for this plugin, because
-# the SRD has only a row of a table or no text of its own. `heading` allows a name that is not the heading in the PDF, and
-# the text below that heading is still compared. An exception that no problem needs is a problem itself.
+# The checks text, heading, pairing, data and book also need `extra` and `missing`, copied from the message of the check,
+# so that any other difference in the same entry still fails. `own` allows a description that is written for this plugin,
+# because the SRD has only a row of a table or no text of its own. `heading` allows a name that is not the heading in the
+# PDF, and the text below that heading is still compared. An exception that no problem needs is a problem itself.
 - check: list
   pattern: 'features/[^/]+/\d+/(.+ Subclass|Ability Score Improvement|Epic Boon)'
   reason: These rows of the class tables are choices of the class, not features.
