@@ -32,6 +32,7 @@ type StatblockTexts = {
   hitPoints: string;
   skills: string;
   challengeRating: string;
+  noChallengeRating: string;
   experience: string;
   proficiencyBonus: string;
   thousands: string;
@@ -73,6 +74,7 @@ const en: StatblockTexts = {
   hitPoints: 'HP',
   skills: 'Skills',
   challengeRating: 'CR',
+  noChallengeRating: 'None',
   experience: 'XP',
   proficiencyBonus: 'PB',
   thousands: ',',
@@ -112,6 +114,7 @@ const de: StatblockTexts = {
   hitPoints: 'TP',
   skills: 'Fertigkeiten',
   challengeRating: 'HG',
+  noChallengeRating: '−',
   experience: 'EP',
   proficiencyBonus: 'ÜB',
   thousands: '.',
@@ -135,7 +138,20 @@ export const lineByLabel = new Map<string, LineId>([
 
 export const sectionByHeading = aliases(sectionIds, (texts) => texts.sections);
 
-export const labelsReadFromData = new Set(['ac', 'rk', 'initiative', 'hp', 'tp', 'skills', 'fertigkeiten', 'cr', 'hg']);
+export const fieldByLabel = new Map([
+  ['ac', 'ac'],
+  ['rk', 'ac'],
+  ['initiative', 'initiative'],
+  ['hp', 'hp'],
+  ['tp', 'hp'],
+  ['skills', 'skills'],
+  ['fertigkeiten', 'skills'],
+  ['cr', 'cr'],
+  ['hg', 'cr'],
+]);
+
+export const withoutSizeLimit = (type: string) =>
+  type.replace(/^\w+ or smaller\s+|\s+von höchstens \S+ größe$/i, '');
 
 // Why: in a function, because the engine pays for the expression in every call, also where no statblock is read.
 export const withoutLeadingSize = (type: string) =>

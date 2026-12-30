@@ -69,6 +69,8 @@ export const xpBudgetByLevel: readonly (readonly [low: number, moderate: number,
 ];
 
 export const xpByChallengeRating: Record<string, number> = {
+  none: 0,
+  '0-without-xp': 0,
   '0': 10,
   '1/8': 25,
   '1/4': 50,

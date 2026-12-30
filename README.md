@@ -279,6 +279,23 @@ Some stat blocks leave a decision to the game master, such as a skill or a langu
 
 A choice that is made in play is not data and stays text, such as a target, the damage type of an attack at the moment it hits, or the place where a dead creature revives. `src/statblock-choices.test.ts` checks that every other open decision in the SRD stat blocks is offered, and that no open phrase is left once everything is picked.
 
+### Values in words
+
+Some creatures are not rated, such as one that a spell calls, and their numbers can depend on the spell. `description` says such a value in words, and `data` leaves the number out:
+
+| Value | `data` | What the stat block shows |
+|---|---|---|
+| Armor Class | without `ac` | What stands behind `**AC**` or `**RK**`, as "Armor class as text". This text goes before a number |
+| Hit Points | without `hp` and `hpDice` | What stands behind `**HP**` or `**TP**` |
+| No Challenge Rating | `"xp": 0`, without `cr` | "None (0 XP)". The creature adds nothing to the difficulty of an encounter |
+| A Proficiency Bonus that belongs to somebody else | | The sentence that starts with `**PB**` or `**ÜB**` stands above the traits |
+
+A creature with `"cr": 0` and `"xp": 0` keeps its 0 XP, and shows "0 (0 XP)" in place of "0 (10 XP)".
+
+An attack or a saving throw whose bonus, DC, or damage depends on the caster has no `rolls`, because a roll has only fixed numbers. The text says how to roll it.
+
+A rule with `byLevel` locks a creature without a Challenge Rating.
+
 ### The text about a monster
 
 The `description` of a monster can hold a text about the monster after its stat block. A paragraph that is only `---`, with a blank line before and after it, separates the two. The stat block stands before it, the text after it.
@@ -1019,6 +1036,17 @@ Every chapter of the SRD was read for content that is worth an entry. This stays
 | Travel terrain, and the samples for fear and mental stress | Rows of a table that the paragraph around it explains. The samples are situations, not effects with a name of their own |
 | How to build a curse, a poison, a trap, or an encounter, and the rules of magic items | Guidance for the game master. The book has it, and the entries link to nothing in it |
 | Gifts and charms of a god or a being, siege equipment, and bastions | The SRD does not have them. Their types are there for content packs |
+
+### Stat blocks in spells and items
+
+A stat block that the SRD prints in a spell or a magic item is also an entry of the type `monster`:
+
+- The id follows the English name above the stat block.
+- The spell or item keeps the whole text. The name in its prose leads to the monster with a link written by hand, such as `**[Lantern Spirit](entry:dnd-2024:monster:lantern-spirit)**`, because the build only links names in the book.
+- The `description` is the text below the name, word for word. `npm run check:srd` compares the text of the spell or item with the PDF, and finds the monster there, so the monster needs no name in the lists and no exception.
+- [Values in words](#values-in-words) says what `data` leaves out.
+
+`src/embedded-statblocks.test.ts` fails when a stat block in the text of another entry has no monster, has another text, or is not linked.
 
 ### Exceptions
 

@@ -27,6 +27,7 @@ const readFields = [
   'saves',
   'skills',
   'cr',
+  'xp',
   ...lineIds,
 ] as const;
 

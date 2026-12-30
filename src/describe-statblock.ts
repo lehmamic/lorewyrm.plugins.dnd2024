@@ -45,6 +45,7 @@ export function describeStatblock({ data }: StatblockDescribeRequest, host: Host
   const saves: unknown[] = Array.isArray(data.saves) ? data.saves : [];
   const cr = challengeRatingKey(data.cr);
   const xp = cr === undefined ? undefined : xpByChallengeRating[cr];
+  const rating = cr === 'none' ? texts.noChallengeRating : cr?.replace('-without-xp', '');
   const proficiencyBonus = challengeRatingBonus(xp === undefined ? undefined : cr);
   const modifierOf = (ability: string) => modifier(scores[ability]?.score ?? 10);
   const initiative = numberOf(data, 'initiative') ?? modifierOf('dex');
@@ -56,9 +57,10 @@ export function describeStatblock({ data }: StatblockDescribeRequest, host: Host
     const entry = host.entries.get<Entry>(skillId(id));
     return entry ? host.localize(entry.name) : id;
   };
+  const bonus = cr === 'none' ? '' : `; ${texts.proficiencyBonus} ${signed(proficiencyBonus)}`;
   const line = (id: (typeof lineIds)[number]): [string, string] => [texts.lines[id], textOf(data, id)];
   const facts: [label: string, value: string][] = [
-    [texts.armorClass, String(numberOf(data, 'ac') ?? '')],
+    [texts.armorClass, textOf(data, 'acText') || String(numberOf(data, 'ac') ?? '')],
     [texts.initiative, `${signed(initiative)} (${10 + initiative})`],
     [texts.hitPoints, hp === undefined ? hpDice : hpDice ? `${hp} (${hpDice})` : String(hp)],
     line('speed'),
@@ -69,10 +71,7 @@ export function describeStatblock({ data }: StatblockDescribeRequest, host: Host
         .join(', '),
     ],
     ...lineIds.filter((id) => id !== 'speed').map(line),
-    [
-      texts.challengeRating,
-      xp === undefined ? '' : `${cr} (${experience}; ${texts.proficiencyBonus} ${signed(proficiencyBonus)})`,
-    ],
+    [texts.challengeRating, xp === undefined ? '' : `${rating} (${experience}${bonus})`],
   ];
   const subtitle = texts.subtitle(
     texts.sizes[textOf(data, 'size') as Size] ?? '',
@@ -82,7 +81,7 @@ export function describeStatblock({ data }: StatblockDescribeRequest, host: Host
 
   return {
     ...(subtitle ? { subtitle } : {}),
-    summary: xp === undefined ? subtitle : `${texts.challengeRating} ${cr} · ${experience}`,
+    summary: xp === undefined ? subtitle : `${texts.challengeRating} ${rating} · ${experience}`,
     facts: facts.filter(([, value]) => value !== '').map(([label, value]) => ({ label, value })),
     scores: abilityKeys.flatMap((id) => {
       const score = scores[id]?.score;
