@@ -20,7 +20,7 @@ import { fitsFilter } from './entry-filter';
 import { optionTexts } from './option-texts';
 import { namedOrigin, originOf } from './origins';
 import { clamp, plainText } from './plain-text';
-import { castingAbilityChoice, isGrant, isRepeatable, pickOfChoice, timesOf } from './repeated-entries';
+import { castingAbilityChoice, isGrant, isRepeatable, pickOfChoice, sourcesOfChoice, timesOf } from './repeated-entries';
 import { paragraphText } from './species-options';
 import { abilityKeys, isAbility, textsFor } from './tables';
 
@@ -142,7 +142,8 @@ function textsOf({ locale }: HostApiV1) {
 function originSentence({ found, open }: FeatChoice, active: ActiveCharacter, host: HostApiV1): string {
   const texts = textsOf(host);
   const isForAll = open.choice.type === 'pick' && isRepeatable(found.entry);
-  const sources = isForAll ? found.sources : [pickOfChoice(found, open.key, active.repeated)];
+  const ofChoice = sourcesOfChoice(found, open.key);
+  const sources = isForAll ? ofChoice : [pickOfChoice(found, open.key, active.repeated)];
   const origins = new Set(
     sources.flatMap(
       (source) => (source.from === addedSource ? texts.gameMaster : namedOrigin(source, active, host)) ?? [],
@@ -150,7 +151,7 @@ function originSentence({ found, open }: FeatChoice, active: ActiveCharacter, ho
   );
   const feat = host.localize(found.entry.name);
   const sentence = origins.size > 0 ? texts.hasFrom(feat, [...origins].join(` ${texts.and} `)) : texts.has(feat);
-  const times = isForAll ? timesOf(found) : 1;
+  const times = isForAll ? timesOf({ sources: ofChoice }) : 1;
   return times > 1 ? `${sentence} ${texts.forAll(times)}` : sentence;
 }
 
@@ -331,8 +332,12 @@ function ownedEntries(
   const owned: NonNullable<ChoiceState['owned']> = [];
   // Why: loops without callbacks, because every choice of a step comes here and the engine pays for each call.
   for (const { entry, sources } of declared.types ? entriesOfTypes(active.entries, declared.types) : active.entries) {
+    if (!fitsFilter(entry, declared)) {
+      continue;
+    }
     let source: EntryOrigin | undefined;
-    for (const candidate of fitsFilter(entry, declared) ? sources : []) {
+    for (let index = 0; index < sources.length; index++) {
+      const candidate = sources[index]!;
       if ((!source || (!isGrant(source) && isGrant(candidate))) && isElsewhere(candidate, entry)) {
         source = candidate;
       }

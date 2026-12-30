@@ -25,7 +25,7 @@ import {
   withClassPicks,
   withoutRunningClass,
 } from './class-levels';
-import { type RepeatedPicks, traceCharacter } from './repeated-entries';
+import { type RepeatedPicks, splitPickKey, traceCharacter } from './repeated-entries';
 
 export type ActiveEntry = Leveled & {
   entry: Entry;
@@ -105,6 +105,12 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
   // Why: a trace is what costs the engine of the server most. It looks an entry up before it reads the choices of it,
   // so the links of an entry are set at this moment and one trace is enough.
   const lookedUp = new Map<string, Entry | null>();
+  const numbers = new Set([1]);
+  for (const key in choices) {
+    if (key.includes('@')) {
+      numbers.add(splitPickKey(key).pick);
+    }
+  }
   const findLinked = (id: string): Entry | null => {
     const known = lookedUp.get(id);
     if (known !== undefined) {
@@ -112,15 +118,19 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
     }
     const entry = find(id);
     lookedUp.set(id, entry);
-    for (const { choice, sameAs } of entry ? linkedChoices(entry) : noLinks) {
-      const key = choiceKey(entry!.id, choice);
-      if (!linkedKeys.has(key)) {
-        linkedKeys.add(key);
-        const selection = choices[choiceKey(entry!.id, sameAs)];
-        if (selection !== choices[key]) {
-          delete choices[key];
-          if (selection) {
-            choices[key] = selection;
+    const links = entry ? linkedChoices(entry) : noLinks;
+    for (let index = 0; index < links.length; index++) {
+      const { choice, sameAs } = links[index]!;
+      for (const number of numbers) {
+        const key = choiceKey(entry!.id, choice, number);
+        if (!linkedKeys.has(key)) {
+          linkedKeys.add(key);
+          const selection = choices[choiceKey(entry!.id, sameAs, number)];
+          if (selection !== choices[key]) {
+            delete choices[key];
+            if (selection) {
+              choices[key] = selection;
+            }
           }
         }
       }
@@ -128,6 +138,16 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
     return entry;
   };
   const { traced, repeated, classByLevel, unknownClasses, leveledOf } = traceCharacter(character, findLinked);
+
+  if (numbers.size > 1) {
+    for (const { choices: open } of traced) {
+      for (const { key } of open) {
+        if (linkedKeys.has(splitPickKey(key).base)) {
+          linkedKeys.add(key);
+        }
+      }
+    }
+  }
 
   const equipped = new Set(ownedEntries(draft.entries).flatMap(({ id, as }) => (as === 'equipped' ? id : [])));
   // Why: every entry passes here, and the engine pays for each callback and for each object that is taken apart.
@@ -230,9 +250,12 @@ type RoleHolder = { entry: Entry; froms: string[] };
 const holders = new WeakMap<readonly ActiveEntry[], Map<string, RoleHolder[]>>();
 const withRoles = new WeakMap<readonly ActiveEntry[], readonly ActiveEntry[]>();
 
+function isWithRole(source: EntryOrigin): boolean {
+  return source.role !== undefined;
+}
+
 function entriesWithRoles(entries: readonly ActiveEntry[]): readonly ActiveEntry[] {
-  const found =
-    withRoles.get(entries) ?? entries.filter((one) => one.sources.some((source) => source.role !== undefined));
+  const found = withRoles.get(entries) ?? entries.filter((one) => one.sources.some(isWithRole));
   withRoles.set(entries, found);
   return found;
 }
@@ -263,7 +286,8 @@ export function holdersOf(entries: readonly ActiveEntry[], roles: readonly strin
     // Why: every entry passes here for each role, and the engine pays for each callback and each object taken apart.
     for (const holder of entriesWithRoles(entries)) {
       let froms: string[] | undefined;
-      for (const source of holder.sources) {
+      for (let index = 0; index < holder.sources.length; index++) {
+        const source = holder.sources[index]!;
         if (
           source.role !== undefined &&
           roles.includes(source.role) &&
@@ -328,14 +352,17 @@ export function maxScoreOf(entry: Entry): number | undefined {
 }
 
 export function scoreAssignments({ character, entries }: ActiveCharacter) {
-  return entries.flatMap(({ entry, choices }) =>
-    choices.flatMap(({ key, choice }) => {
-      const values = character.choices[key]?.assign;
-      return choice.type === 'assign' && values
-        ? [{ values, mode: choice.mode ?? 'add', maxScore: maxScoreOf(entry) }]
-        : [];
-    }),
-  );
+  const assignments: { values: Record<string, number>; mode: 'add' | 'set'; maxScore: number | undefined }[] = [];
+  for (const found of entries) {
+    for (let index = 0; index < found.choices.length; index++) {
+      const open = found.choices[index]!;
+      const values = open.choice.type === 'assign' ? character.choices[open.key]?.assign : undefined;
+      if (open.choice.type === 'assign' && values) {
+        assignments.push({ values, mode: open.choice.mode ?? 'add', maxScore: maxScoreOf(found.entry) });
+      }
+    }
+  }
+  return assignments;
 }
 
 export function proficiencyFactor(entries: readonly ActiveEntry[], id: string): number {

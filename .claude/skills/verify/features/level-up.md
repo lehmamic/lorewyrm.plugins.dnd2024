@@ -11,6 +11,7 @@ A finished character gains a level: hit points by average or by die, the feature
 - `level-open-points` refuses to finish while a choice is missing.
 - `level-swaps` offers earlier picks that the rules let replace, in the number the level allows.
 - `level-repeats` offers what the rules call repeatable again, with the picks of all times in one choice.
+- `level-twice` takes the same invocation twice in one choice, with a cantrip or a feat of its own for each, and clears one of the two.
 - `level-lost-picks` asks again for a pick that needed a replaced one and says why, also in `Change choices`.
 - `level-locks` locks an option that a rule does not allow, and says why.
 
@@ -332,6 +333,127 @@ finish
 see "Athletics" "Nature" "Lute" "Flute" /Poison Spray: .*\+2/
 gone "Chill Touch"
 surface repeated features spells
+```
+
+- **The same invocation twice in one choice.** The two invocations of level 2 are both Agonizing Blast. The choices of the second pick end with `(2)`,
+  and the second cantrip has to be another one. The first pick is cleared, and the second one keeps its Chill Touch. Charisma 15 gives +2 on the damage.
+
+```steps
+create
+goto class
+select "Warlock"
+choose "class:warlock#skills" "Arcana" "Deception"
+choose "class:warlock#eldritch-invocations-1" "Eldritch Mind"
+goto background
+select "Criminal"
+goto species
+select "Dwarf"
+choose "Languages" "Elvish" "Dwarvish"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
+assign "Ability Scores" dex=1 con=2
+goto spells
+choose "class:warlock#cantrips-1" "Eldritch Blast" "Chill Touch"
+choose "class:warlock#prepared-spells-1" "Hex" "Charm Person"
+goto equipment
+choose "class:warlock#equipment" "Package A"
+choose "background:criminal#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+refuses "class:warlock#eldritch-invocations-2" "Devil’s Sight" "Devil’s Sight"
+choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Agonizing Blast"
+goto spells
+choose "class:warlock#prepared-spells-2" "Bane"
+choose "feature:warlock-agonizing-blast#cantrip" "Eldritch Blast"
+locked "Cantrip (2)" "Eldritch Blast" "You already have this."
+issue missing
+choose "Cantrip (2)" "Chill Touch"
+goto features
+unpick "class:warlock#eldritch-invocations-2" "Agonizing Blast"
+choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Lessons of the First Ones"
+goto features
+choose "feature:warlock-lessons-of-the-first-ones#feat" "Savage Attacker"
+see "Eldritch Blast: 1d20+4, 1d10 " "Chill Touch: 1d20+4, 1d10+2"
+choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Agonizing Blast"
+goto spells
+choose "Cantrip (2)" "Eldritch Blast"
+finish
+see "Eldritch Blast: 1d20+4, 1d10+2" "Chill Touch: 1d20+4, 1d10+2"
+value values.proficiencyBonus 2
+see "Proficiency Bonus +2"
+shot twice features
+surface twice features spells
+```
+
+- **The first of two is cleared at the next level.** The second Agonizing Blast moves up with its Eldritch Blast, and no other cantrip can take its place.
+
+```steps
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "Warlock Subclass" "Fiend Patron"
+unpick "class:warlock#eldritch-invocations-2" "Agonizing Blast"
+choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Devil’s Sight"
+goto spells
+answer "You no longer have this as often as before. Keep an earlier pick here."
+locked "feature:warlock-agonizing-blast#cantrip" "Poison Spray" "You don’t know this cantrip."
+choose "class:warlock#prepared-spells-3" "Invisibility"
+finish
+see "Eldritch Blast: 1d20+4, 1d10+2"
+gone "Chill Touch: 1d20+4, 1d10+2"
+surface cleared features spells
+```
+
+- **Lessons of the First Ones twice.** Each gives a feat of its own, and the spells of the second one have their own choices.
+
+```steps
+create
+goto class
+select "Warlock"
+choose "class:warlock#skills" "Arcana" "Deception"
+choose "class:warlock#eldritch-invocations-1" "Eldritch Mind"
+goto background
+select "Criminal"
+goto species
+select "Dwarf"
+choose "Languages" "Elvish" "Dwarvish"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
+assign "Ability Scores" dex=1 con=2
+goto spells
+choose "class:warlock#cantrips-1" "Eldritch Blast" "Chill Touch"
+choose "class:warlock#prepared-spells-1" "Hex" "Charm Person"
+goto equipment
+choose "class:warlock#equipment" "Package A"
+choose "background:criminal#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "class:warlock#eldritch-invocations-2" "Lessons of the First Ones" "Lessons of the First Ones"
+goto features
+choose "feature:warlock-lessons-of-the-first-ones#feat" "Savage Attacker"
+withholds "Feat (2)" "Savage Attacker"
+choose "Feat (2)" "Magic Initiate (Wizard)"
+goto spells
+choose "class:warlock#prepared-spells-2" "Bane"
+choose "feat:magic-initiate-wizard#cantrips@2" "Light" "Mending"
+choose "feat:magic-initiate-wizard#level-1-spell@2" "Shield"
+choose "feat:magic-initiate-wizard#spellcasting-ability@2" "Charisma"
+finish
+see "Light" "Mending" "Shield"
+surface lessons features spells
 ```
 
 ## Gotchas

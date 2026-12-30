@@ -8,6 +8,7 @@ A player sees at the top of every tab who the character is, its experience, the 
 - `header-zero` shows the death saving throws in place of the hit points at 0. A button switches between the two at any time.
 - `header-conditions` shows the conditions below the defenses.
 - `header-no-defenses` leaves the defenses out of a character without a resistance or immunity.
+- `header-overview` shows six cards: armor class, initiative, the proficiency bonus with its sign, speed, passive Perception, and Heroic Inspiration as a switch.
 - `header-armor` shows the armor hints with the values only when they apply.
 
 ## How to get to it (user POV)
@@ -17,7 +18,7 @@ A player sees at the top of every tab who the character is, its experience, the 
 
 ## Driving it with verify.mjs
 
-Preconditions: launched. Heroic Inspiration stands below the values.
+Preconditions: launched. Heroic Inspiration is the sixth card of the values. The pictures show it, the text of the sheet has only its value.
 
 - **With a resistance, at full.** The dwarf has Resistance to Poison. Hit points 13 are 10 + 2 for Constitution 15 + 1 for the dwarf. Armor class 17 is chain mail 16 + 1 for `Defense`.
 

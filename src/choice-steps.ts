@@ -30,7 +30,7 @@ export function isBackgroundBonus(choice: Choice, ownerType: string): boolean {
 }
 
 export function stepOfChoice(choice: Choice, ownerType: string, rootType: string | undefined): ChoiceStep {
-  if (/^equipment(-|$)/.test(choice.id)) {
+  if (choice.id === 'equipment' || choice.id.startsWith('equipment-')) {
     return 'equipment';
   }
   if (isBackgroundBonus(choice, ownerType)) {

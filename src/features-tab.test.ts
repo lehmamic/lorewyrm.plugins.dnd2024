@@ -457,6 +457,8 @@ describe('the choices of the SRD that can change at a rest', () => {
   });
 });
 
+// Why: its two spells have different levels, so the list only shares the number of changes after a rest.
+const masteryList = 'wizard-spell-mastery';
 const listClasses = ['barbarian', 'bard', 'druid', 'fighter', 'rogue', 'sorcerer', 'warlock', 'wizard'];
 
 function listsOf(draft: CharacterDraft) {
@@ -471,6 +473,7 @@ function listsOf(draft: CharacterDraft) {
       }
     }
   }
+  lists.delete(masteryList);
   return [...lists.values()].map((members) => members as ((typeof members)[number] & { choice: PickChoice })[]);
 }
 
@@ -572,6 +575,21 @@ describe('the choices of one list', () => {
         expect(issuesOf(doubled).map(({ code }) => code)).toContain('not-allowed');
       }
     }
+  });
+
+  it('share the one change of Spell Mastery after a Long Rest, each with the spells of its own level', () => {
+    const offers = offersOf(of('wizard')).flatMap(({ choice }) =>
+      choice.type === 'pick' && choice.list === masteryList ? [choice] : [],
+    );
+
+    expect(offers.map(({ from }) => from?.tags)).toEqual([
+      ['wizard', 'level-1'],
+      ['wizard', 'level-2'],
+    ]);
+    expect(offers.map((choice) => changesOf(choice))).toEqual([
+      [{ at: 'long-rest', count: 1 }],
+      [{ at: 'long-rest', count: 1 }],
+    ]);
   });
 
   it('leave out the picks of the others in level-up and list them as owned', () => {

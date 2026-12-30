@@ -44,7 +44,8 @@ function spellsElsewhere({ entries }: ActiveCharacter, shown: ReadonlySet<string
 function spellsPickedHere({ entries }: ActiveCharacter, shown: ReadonlySet<string>): KnownSpell[] {
   const picked: KnownSpell[] = [];
   for (const { entry, sources } of entriesOfTypes(entries, ['spell'])) {
-    for (const source of sources) {
+    for (let index = 0; index < sources.length; index++) {
+      const source = sources[index]!;
       if (source.role && shown.has(source.from)) {
         picked.push({ entry, source });
       }
@@ -178,7 +179,9 @@ function ownedByChoice(
     listed.set(place, listedHere);
     if (place === key || firstWithFilter(offer, () => key) === key) {
       const besideHere = heldBeside(offer, besideOf(classId), place, isFromFeat(key, active));
-      for (const spell of knownBy(classId, fromRoles).concat(besideHere)) {
+      const spells = knownBy(classId, fromRoles).concat(besideHere);
+      for (let index = 0; index < spells.length; index++) {
+        const spell = spells[index]!;
         if (!listedHere.has(spell.entry.id) && fitsFilter(spell.entry, wholeFilter)) {
           listedHere.add(spell.entry.id);
           own.push(spell);

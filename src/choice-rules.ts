@@ -348,7 +348,8 @@ export function isSourceRole(role: ChoiceRule['requiresRole']): boolean {
 
 export function locksOptions(rules: readonly ChoiceRule[]): boolean {
   for (const rule of rules) {
-    for (const key of lockRules) {
+    for (let index = 0; index < lockRules.length; index++) {
+      const key = lockRules[index]!;
       if (rule[key] !== undefined && !(key === 'requiresRole' && isSourceRole(rule[key]))) {
         return true;
       }
@@ -402,7 +403,8 @@ export function locksOf(rules: readonly ChoiceRule[], ids: readonly string[], co
   };
   for (const id of ids) {
     current = id;
-    for (const { rule, check } of found) {
+    for (let index = 0; index < found.length; index++) {
+      const { rule, check } = found[index]!;
       const reason = check(id, facts);
       if (reason) {
         const lock = locks.get(reason) ?? { rule, ids: [], reason };

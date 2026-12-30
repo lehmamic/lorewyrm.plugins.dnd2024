@@ -41,6 +41,12 @@ export function againDescription(count: number, drops: number): LocalizedText {
     en: `You take this once more, so add ${count === 1 ? 'one pick' : `${count} picks`}.`,
     de: `Du nimmst das ein weiteres Mal. Füge deshalb ${count === 1 ? 'eine Auswahl' : `${count} Auswahlen`} hinzu.`,
   };
+  if (count === 0 && drops === 0) {
+    return {
+      en: 'You no longer have this as often as before. Keep an earlier pick here.',
+      de: 'Du hast das nicht mehr so oft wie zuvor. Behalte hier eine frühere Auswahl.',
+    };
+  }
   if (drops === 0) {
     return more;
   }
@@ -49,7 +55,7 @@ export function againDescription(count: number, drops: number): LocalizedText {
 
 export function againLimitReason(count: number): LocalizedText {
   return count === 0
-    ? { en: 'At this level, you can only take a pick away here.', de: 'Auf dieser Stufe kannst du hier nur eine Auswahl wegnehmen.' }
+    ? { en: 'At this level, you can only keep earlier picks here.', de: 'Auf dieser Stufe kannst du hier nur frühere Auswahlen behalten.' }
     : {
         en: `At this level, you can add only ${count === 1 ? 'one pick' : `${count} picks`}, the earlier ones stay.`,
         de: `Auf dieser Stufe kannst du nur ${count === 1 ? 'eine Auswahl' : `${count} Auswahlen`} hinzufügen, die früheren bleiben.`,

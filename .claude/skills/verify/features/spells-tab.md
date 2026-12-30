@@ -313,10 +313,107 @@ spells
 answer "Spellcasting Modifier: +0 (CHA) | Spell Attack: 2, rolls CHA 1d20+2 | Spell Save DC: 10" "- Fire Bolt |" "- Thaumaturgy |"
 ```
 
+- **Spell Mastery of a wizard of level 18.** Detect Magic and Web are in the spellbook. After a Long Rest one of the two
+  spells changes, not both. The app shows both fields and counts them together.
+
+```steps
+create 18
+goto class
+select "Wizard"
+choose "class:wizard#skills" "Insight" "Investigation"
+choose "Wizard Subclass" "Evoker"
+goto background
+select "Sage"
+goto species
+select "Dwarf"
+choose "Languages" "Elvish" "Dwarvish"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=15 wis=12 cha=10
+assign "Ability Scores" int=2 con=1
+goto details
+choose "Alignment" "Neutral"
+goto equipment
+choose "class:wizard#equipment" "Package A"
+choose "background:sage#equipment" "50 GP"
+goto class
+choose "feature:wizard-scholar#scholar" "Arcana"
+choose "class:wizard#feat-4" "Alert"
+choose "class:wizard#feat-8" "Savage Attacker"
+choose "class:wizard#feat-12" "Magic Initiate (Cleric)"
+choose "class:wizard#feat-16" "Magic Initiate (Druid)"
+goto spells
+choose "class:wizard#spellbook-1" "Shield" "Magic Missile" "Misty Step" "Detect Magic" "Scorching Ray" "Mage Armor"
+choose "class:wizard#spellbook-2" "Web" "Burning Hands"
+choose "class:wizard#spellbook-3" "Alarm" "Alter Self"
+choose "class:wizard#spellbook-4" "Animate Dead" "Animate Objects"
+choose "class:wizard#spellbook-5" "Antimagic Field" "Antipathy/Sympathy"
+choose "class:wizard#spellbook-6" "Arcane Eye" "Arcane Lock"
+choose "class:wizard#spellbook-7" "Astral Projection" "Augury"
+choose "class:wizard#spellbook-8" "Banishment" "Befuddlement"
+choose "class:wizard#spellbook-9" "Bestow Curse" "Arcane Hand"
+choose "class:wizard#spellbook-10" "Blight" "Blindness/Deafness"
+choose "class:wizard#spellbook-11" "Blink" "Blur"
+choose "class:wizard#spellbook-12" "Chain Lightning" "Charm Monster"
+choose "class:wizard#spellbook-13" "Charm Person" "Chromatic Orb"
+choose "class:wizard#spellbook-14" "Circle of Death" "Clairvoyance"
+choose "class:wizard#spellbook-15" "Clone" "Cloudkill"
+choose "class:wizard#spellbook-16" "Color Spray" "Comprehend Languages"
+choose "class:wizard#spellbook-17" "Cone of Cold" "Confusion"
+choose "class:wizard#spellbook-18" "Conjure Elemental" "Conjure Minor Elementals"
+choose "feature:evoker-evocation-savant#savant-spells" "Continual Flame" "Darkness"
+choose "feature:evoker-evocation-savant#savant-spells-5" "Delayed Blast Fireball"
+choose "feature:evoker-evocation-savant#savant-spells-7" "Fire Shield"
+choose "feature:evoker-evocation-savant#savant-spells-9" "Fireball"
+choose "feature:evoker-evocation-savant#savant-spells-11" "Forcecage"
+choose "feature:evoker-evocation-savant#savant-spells-13" "Gust of Wind"
+choose "feature:evoker-evocation-savant#savant-spells-15" "Ice Storm"
+choose "feature:evoker-evocation-savant#savant-spells-17" "Tiny Hut"
+choose "feature:wizard-spell-mastery#level-1-spell" "Magic Missile"
+choose "feature:wizard-spell-mastery#level-2-spell" "Scorching Ray"
+choose "class:wizard#cantrips-1" "Acid Splash" "Chill Touch" "Dancing Lights"
+choose "class:wizard#prepared-spells-1" "Shield" "Misty Step" "Detect Magic" "Mage Armor"
+choose "class:wizard#prepared-spells-2" "Web"
+choose "class:wizard#prepared-spells-3" "Burning Hands"
+choose "class:wizard#cantrips-4" "Elementalism"
+choose "class:wizard#prepared-spells-4" "Alarm"
+choose "class:wizard#prepared-spells-5" "Alter Self" "Animate Dead"
+choose "class:wizard#prepared-spells-6" "Animate Objects"
+choose "class:wizard#prepared-spells-7" "Antimagic Field"
+choose "class:wizard#prepared-spells-8" "Antipathy/Sympathy"
+choose "class:wizard#prepared-spells-9" "Arcane Eye" "Arcane Lock"
+choose "class:wizard#cantrips-10" "Fire Bolt"
+choose "class:wizard#prepared-spells-10" "Astral Projection"
+choose "class:wizard#prepared-spells-11" "Augury"
+choose "class:wizard#prepared-spells-13" "Banishment"
+choose "class:wizard#prepared-spells-14" "Befuddlement"
+choose "class:wizard#prepared-spells-15" "Bestow Curse"
+choose "class:wizard#prepared-spells-16" "Arcane Hand" "Blight"
+choose "class:wizard#prepared-spells-17" "Blindness/Deafness"
+choose "class:wizard#prepared-spells-18" "Blink"
+choose "feat:magic-initiate-cleric#cantrips" "Guidance" "Light"
+choose "feat:magic-initiate-cleric#level-1-spell" "Bane"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Intelligence"
+choose "feat:magic-initiate-druid#cantrips" "Druidcraft" "Mending"
+choose "feat:magic-initiate-druid#level-1-spell" "Animal Friendship"
+choose "feat:magic-initiate-druid#spellcasting-ability" "Intelligence"
+choose "feat:magic-initiate-wizard#cantrips" "Mage Hand" "Message"
+choose "feat:magic-initiate-wizard#level-1-spell" "Disguise Self"
+choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
+finish
+pencils
+answer "Level 1 Spell (wizard-spell-mastery) under Spell Mastery: Magic Missile [long-rest 1 new]" "Level 2 Spell (wizard-spell-mastery) under Spell Mastery: Scorching Ray [long-rest 1 new]"
+refuses-change "feature:wizard-spell-mastery#level-1-spell" "Detect Magic" and "feature:wizard-spell-mastery#level-2-spell" "Web"
+answer "Only 1 can change at a long-rest, not Detect Magic, Web."
+change "feature:wizard-spell-mastery#level-2-spell" "Web"
+changeable
+answer "(dnd-2024:feature:wizard-spell-mastery#level-1-spell): Magic Missile" "(dnd-2024:feature:wizard-spell-mastery#level-2-spell): Web"
+```
+
 ## Gotchas
 
 - The class choices of one level each are one list. `pencils` shows them as one, `change` takes one of them by its key, with all its picks.
-- The server checks neither the rest nor the amount, so `change` does not either. A spell picked twice and a spell outside the spellbook are refused.
+- The server checks neither the rest nor the amount. `change` counts as the app does: the choices of a list share the amount. A spell picked twice and a spell outside the spellbook are refused.
 - `spells` shows the facts from the data of the entry. The app takes them from the description and builds the table itself, so look at the pictures.
 - Pictures show no pencils. `pencils` proves them.
-- Not driven: Bard, Cleric, Druid, Ranger and Sorcerer, Spell Mastery and Signature Spells, a content pack, and the printed sheet.
+- Not driven: Bard, Cleric, Druid, Ranger and Sorcerer, Signature Spells, a content pack, and the printed sheet.

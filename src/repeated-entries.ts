@@ -7,6 +7,10 @@ import {
   type EntryOrigin,
   type FindEntry,
   type OpenChoice,
+  numberedPicks,
+  pickKey,
+  pickWithin,
+  splitPickKey as splitNumbered,
   traceEntries,
   type TracedEntry,
 } from '@lorewyrm/plugin-api';
@@ -58,8 +62,38 @@ export function timesOf({ sources }: Sources): number {
   return occasionsOf(sources).length;
 }
 
+/** `splitPickKey` of the API. */
+export function splitPickKey(key: string): { base: string; pick: number } {
+  // Why: the engine pays for each match of an expression, and most keys have no number.
+  return key.includes('@') ? splitNumbered(key) : { base: key, pick: 1 };
+}
+
+const numberOf = ({ pick = 1 }: EntryOrigin) => pick;
+
+function isSamePick(one: EntryOrigin, other: EntryOrigin): boolean {
+  return one.from === other.from && numberOf(one) === numberOf(other);
+}
+
+/** The origins that share the choice with this key: the API numbers the choices of a further pick in one choice. */
+export function sourcesOfChoice({ sources }: Sources, key: string): EntryOrigin[] {
+  const { pick } = splitPickKey(key);
+  return sources.filter((source) => numberOf(source) === pick);
+}
+
+export function takesPick(
+  choices: CharacterDraft['choices'],
+  { from, pick }: Pick<EntryOrigin, 'from' | 'pick'>,
+  id: string,
+): boolean {
+  const around = splitPickKey(from).pick;
+  return numberedPicks(choices[from]?.entries ?? []).some(
+    (one) => one.id === id && pickWithin(around, one.pick) === (pick ?? 1),
+  );
+}
+
 function occasionsOf(sources: readonly EntryOrigin[]): EntryOrigin[] {
-  const isSame = (one: EntryOrigin, other: EntryOrigin) => one.from === other.from || (isGrant(one) && isGrant(other));
+  const isSame = (one: EntryOrigin, other: EntryOrigin) =>
+    isSamePick(one, other) || (isGrant(one) && isGrant(other) && numberOf(one) === numberOf(other));
   return sources.filter((source, index) => sources.findIndex((other) => isSame(other, source)) === index);
 }
 
@@ -69,11 +103,17 @@ function choiceOf(pick: string, byId: ById): Choice | undefined {
 }
 
 // Why: a choice that takes several entries can take two whose choices have the same id.
-function ownKey(entryId: string, pick: string, choiceId: string, byId: ById): string {
+function ownKey(entryId: string, from: string, choiceId: string, byId: ById): string {
+  const pick = splitPickKey(from).base;
   const owner = byId.get(pick.split('#')[0]!)?.entry;
   const ofPick = choiceOf(pick, byId);
   const isShared = (owner && isRepeatable(owner)) || (ofPick?.type === 'pick' && ofPick.count !== 1);
   return isShared ? `${pick}-${entryId.replaceAll(':', '-')}-${choiceId}` : `${pick}-${choiceId}`;
+}
+
+/** The keys that the choices of an entry can have below the choice that takes it, without the number of the pick. */
+export function keysBelowPick(entry: Entry, key: string, byId: ById): OpenChoice['key'][] {
+  return choicesPerPick(entry).map(({ id }) => ownKey(entry.id, key, id, byId));
 }
 
 type Arrival = { byId: ById; classByLevel: ClassTimeline; leveledOf: Trace['leveledOf'] };
@@ -118,18 +158,31 @@ function takeAgain(
   const { byId } = arrival;
   const times = occasions.length;
   const ofEntry = choicesPerPick(entry);
-  const keyOf = ({ from }: EntryOrigin, choice: Choice) => ownKey(id, from, choice.id, byId);
+  const keyOf = (source: EntryOrigin, choice: Choice) =>
+    pickKey(ownKey(id, source.from, choice.id, byId), numberOf(source));
 
   // Why: the choices under the key of the entry belong to one occasion, so stored characters keep their keys. It is the
   // earliest one without choices of its own, and a grant has no key to put them under.
-  const free = occasions.filter(
-    (source) => isGrant(source) || !ofEntry.some((choice) => character.choices[keyOf(source, choice)]),
-  );
-  const ranks = free.map((source) => (isGrant(source) ? 0 : arrivalOf(source, arrival)));
-  const sharing = free[ranks.indexOf(Math.min(...ranks))];
+  const earliestOf = (sources: readonly EntryOrigin[]) => {
+    const free = sources.filter(
+      (source) => isGrant(source) || !ofEntry.some((choice) => character.choices[keyOf(source, choice)]),
+    );
+    const ranks = free.map((source) => (isGrant(source) ? 0 : arrivalOf(source, arrival)));
+    return free[ranks.indexOf(Math.min(...ranks))];
+  };
+  const first = occasions.filter((source) => numberOf(source) === 1);
+  const sharingFirst = earliestOf(first);
+  const sharing = new Map([[1, sharingFirst]]);
+  for (const number of new Set(occasions.map(numberOf))) {
+    // Why: the app moves the answers of a later pick to the key of the one before it, so both have the same kind of key.
+    const mayShare = ({ from }: EntryOrigin) => from === sharingFirst?.from || !first.some((one) => one.from === from);
+    if (number > 1) {
+      sharing.set(number, earliestOf(occasions.filter((source) => numberOf(source) === number && mayShare(source))));
+    }
+  }
 
   const own = occasions
-    .filter((source) => source !== sharing)
+    .filter((source) => source !== sharing.get(numberOf(source)))
     .flatMap((source) =>
       ofEntry.map((choice) => ({
         source,
@@ -137,10 +190,12 @@ function takeAgain(
       })),
     );
   const shared = found.choices.flatMap(({ key, choice }): OpenChoice[] => {
+    const { pick } = splitPickKey(key);
     if (choice.type === 'pick') {
-      return [{ key, choice: times === 1 ? choice : { ...choice, count: timesCount(choice.count, times) } }];
+      const ofPick = times === 1 ? 1 : occasions.filter((source) => numberOf(source) === pick).length;
+      return [{ key, choice: ofPick === 1 ? choice : { ...choice, count: timesCount(choice.count, ofPick) } }];
     }
-    return sharing || !ofEntry.includes(choice) ? [{ key, choice }] : [];
+    return sharing.get(pick) || !ofEntry.includes(choice) ? [{ key, choice }] : [];
   });
   if (times > 1) {
     const again = grantsOfEntry(entry, character, found.level);
@@ -150,18 +205,37 @@ function takeAgain(
   return own.map(({ source, open }) => [open.key, source]);
 }
 
+// Why: the API builds lists for each entry that it finds, twice with several classes, and the engine pays for them. An
+// entry that gives nothing, such as a spell, has none, so the API traces it like an unknown one.
+function traceGiving(character: CharacterDraft, find: FindEntry): TracedEntry[] {
+  const findGiving = (id: string) => {
+    const entry = find(id);
+    // Why: a further class can give something in its data.
+    const mayGive = entry?.grants || entry?.choices || entry?.progression || entry?.type === 'class';
+    return mayGive || entry?.id !== id ? entry : null;
+  };
+  const traced = traceEntries(character, findGiving, levelsFor(character, find));
+  for (const found of traced) {
+    found.entry ??= find(found.id);
+  }
+  return traced;
+}
+
 /**
  * Traces a character in whom a repeatable entry counts once for each time it is taken. Its picks stay under the key of
  * the entry, with a count for all times, because the API finds what is picked only there.
  */
 export function traceCharacter(character: CharacterDraft, find: FindEntry): Trace {
   const level = character.level ?? 1;
-  const all = traceEntries(character, find, levelsFor(character, find));
+  const all = traceGiving(character, find);
   const { byLevel: classByLevel, unknownIds: unknownClasses } = classesOf(character, level, all, find);
   const leveledOf = levelsOfEntries(all, classByLevel, level);
-  const lacksLevel = (found: TracedEntry) =>
-    found.entry?.type === 'class' && !classByLevel.some(({ id }) => id === found.entry!.id);
-  const traced = all.some(lacksLevel) ? all.filter((found) => !lacksLevel(found)) : all;
+  const traced: TracedEntry[] = [];
+  for (const found of all) {
+    if (found.entry?.type !== 'class' || classByLevel.some(({ id }) => id === found.entry!.id)) {
+      traced.push(found);
+    }
+  }
   let arrival: Arrival | undefined;
   const repeated: [OpenChoice['key'], EntryOrigin][] = [];
   for (const found of traced) {
@@ -178,14 +252,14 @@ export function traceCharacter(character: CharacterDraft, find: FindEntry): Trac
   return { traced, repeated: new Map(repeated), classByLevel, unknownClasses, leveledOf };
 }
 
-export function pickOfChoice({ sources }: Sources, key: OpenChoice['key'], repeated: RepeatedPicks): EntryOrigin {
+export function pickOfChoice(found: Sources, key: OpenChoice['key'], repeated: RepeatedPicks): EntryOrigin {
   const own = repeated.get(key);
   if (own) {
     return own;
   }
-  const others = new Set([...repeated.values()].map(({ from }) => from));
-  const sharing = sources.filter(({ from }) => !others.has(from));
-  return sharing.find(({ from }) => from !== addedSource) ?? sharing[0] ?? sources[0]!;
+  const others = [...repeated.values()];
+  const sharing = sourcesOfChoice(found, key).filter((source) => !others.some((other) => isSamePick(other, source)));
+  return sharing.find(({ from }) => from !== addedSource) ?? sharing[0] ?? found.sources[0]!;
 }
 
 /** Moves what a version before 1.29.0 stored below a choice of several entries, without the id of the entry. */

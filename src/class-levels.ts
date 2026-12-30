@@ -182,7 +182,8 @@ function leveledBy(
     return { level: classLevel(byLevel, entry.id), classId: entry.id };
   }
   let highest: Leveled | undefined;
-  for (const source of sources) {
+  for (let index = 0; index < sources.length; index++) {
+    const source = sources[index]!;
     const end = source.from.indexOf('#');
     const owner = end < 0 ? source.from : source.from.slice(0, end);
     const leveled = owner.includes(':') ? known.get(owner) : ofCharacter;

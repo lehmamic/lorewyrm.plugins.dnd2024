@@ -1,7 +1,7 @@
 import type { Entry, EntryOrigin, HostApiV1 } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, type ActiveEntry, entriesById, levelReached } from './character';
-import { isGrant } from './repeated-entries';
+import { isGrant, splitPickKey } from './repeated-entries';
 
 const en = {
   kinds: { species: 'Species', class: 'Class', subclass: 'Subclass', feat: 'Feat', background: 'Background' },
@@ -69,7 +69,7 @@ function arrivalOf(source: EntryOrigin, levels: EntryLevels, active: ActiveChara
   const ownerId = ownerOf(source);
   let at = source.step?.at;
   if (at === undefined && !isGrant(source)) {
-    const choiceId = source.from.slice(ownerId.length + 1);
+    const choiceId = splitPickKey(source.from).base.slice(ownerId.length + 1);
     at = ownerEntryOf(source, active)?.choices?.find(({ id }) => id === choiceId)?.level;
   }
   const owner = entriesById(active.entries).get(ownerId);
@@ -89,7 +89,8 @@ function levelsOf(active: ActiveCharacter): EntryLevels {
     for (const found of active.entries) {
       const { entry, sources } = found;
       let level = Infinity;
-      for (const source of sources) {
+      for (let index = 0; index < sources.length; index++) {
+        const source = sources[index]!;
         level = Math.min(level, arrivalOf(source, levels, active));
       }
       if (entry.type === 'class') {

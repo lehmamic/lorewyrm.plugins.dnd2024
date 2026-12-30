@@ -22,6 +22,7 @@ import { withLocks } from './lock-states';
 import { arrivalLevel } from './origins';
 import { choiceStates } from './species-options';
 import { levelBefore, levelUpOffers, stepCharacter } from './step-character';
+import { withRepeats } from './repeat-states';
 import { withInitialSuggestions } from './suggestions';
 import { withSwaps } from './swaps';
 
@@ -164,7 +165,8 @@ export function levelUpOptions(request: StepRequest, host: HostApiV1): StepOptio
   };
   const spoken = withLanguages(listed, newLanguages(active, step, request, host));
   const withFeats = withFeatChoices(withProficiencies(spoken, active, offers, host), active, offers, host);
-  const locked = withLocks(withHeldPicks(withFeats, active, offers, host), active, offers, host, kept);
+  const repeated = withRepeats(withHeldPicks(withFeats, active, offers, host), active, offers, host, { isJoined: true });
+  const locked = withLocks(repeated, active, offers, host, kept);
   const cast = withCastingAbility(locked, active, offers, host);
   return withSwaps(withInitialSuggestions(cast, active, offers), active, offers, host);
 }

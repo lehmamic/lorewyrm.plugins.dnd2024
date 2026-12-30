@@ -56,8 +56,6 @@ const en = {
   thousands: ',',
   items:
     'The magic items are in your inventory at the start. Picked armor and shields count as worn before bought ones. An item that requires attunement works once you attune to it on the sheet.',
-  stored:
-    'You have changed the inventory on the sheet, so a change here no longer reaches it. Add or remove the items on the sheet.',
   off: 'Your game master has switched the starting magic items off.',
 };
 
@@ -70,8 +68,6 @@ const de: typeof en = {
   thousands: '.',
   items:
     'Die magischen Gegenstände hast du zu Beginn im Inventar. Gewählte Rüstungen und Schilde gelten vor gekauften als getragen. Ein Gegenstand, der Einstimmung erfordert, wirkt, sobald du dich auf dem Bogen auf ihn eingestimmt hast.',
-  stored:
-    'Du hast das Inventar auf dem Bogen geändert. Eine Änderung hier kommt deshalb nicht mehr hinein. Füge die Gegenstände auf dem Bogen hinzu oder entferne sie dort.',
   off: 'Dein Spielleiter hat die magischen Gegenstände zu Beginn ausgeschaltet.',
 };
 
@@ -192,9 +188,8 @@ export function higherStartOffers(active: ActiveCharacter, request: Request, hos
     return count === undefined ? [] : (pickOffer(active, rarity, count, request, host) ?? []);
   });
   const texts = textsOf(host);
-  const description = active.character.play?.inventory ? texts.stored : texts.items;
   const explained = picks.map((pick, index) =>
-    index === 0 ? { ...pick, state: { ...pick.state, description } } : pick,
+    index === 0 ? { ...pick, state: { ...pick.state, description: texts.items } } : pick,
   );
   return [...(row.gold ? [goldOffer(row.gold, host)] : []), ...explained];
 }

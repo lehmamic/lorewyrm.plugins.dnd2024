@@ -266,13 +266,13 @@ describe('the magic items of a higher start', () => {
     expect(issuesOf(none, { kept })).toEqual([[keyOf('uncommon'), 'count-mismatch']]);
   });
 
-  it('say that a changed inventory no longer takes them', () => {
+  it('say the same of a changed inventory, because the app brings the change there too', () => {
     const character = withPick('uncommon', item('bag-of-holding'));
     const changed = { ...character, play: { inventory: derived(character).inventory as Inventory } };
     const textOf = (draft: CharacterDraft) => offered(draft).states![keyOf('common')]!.description;
 
     expect(textOf(character)).toContain('in your inventory at the start');
-    expect(textOf(changed)).toContain('Add or remove the items on the sheet.');
+    expect(textOf(changed)).toBe(textOf(character));
   });
 
   it('are not asked for at a level-up', () => {

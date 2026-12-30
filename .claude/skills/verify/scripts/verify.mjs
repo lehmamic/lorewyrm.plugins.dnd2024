@@ -43,7 +43,10 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   hidden <step>                         The workflow has this step but does not show it
   select "<entry>"                      Takes a card of the step (class, background, species), replaces the one before
   only-card "<entry>" "<why>"           The step has no other card, for this reason. Opens the list of cards on the surface
-  choose "<choice>" "<option>"…         Picks options or entries, refuses what the app locks or has not asked about
+  choose "<choice>" "<option>"…         Picks options or entries, refuses what the app locks or has not asked about. An option that
+                                        the app offers several times is named once for each pick
+  unpick "<choice>" "<option>" [pick]   Clears one pick of an option that is picked several times, counted from 1. The answers of
+                                        the later picks move up, as in the app. The choices of the second pick end with (2)
   confirm "<choice>" "<option>"         Answers yes to the question of an option, for the choose that follows
   send "<choice>" "<option>"…           Stores picks past the locks of the app, to show the check of the server
   locked "<choice>" "<option>" ["<why>"] The app locks the option, with this reason
@@ -78,7 +81,9 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   spells                                The values and rows of the tab Spells by group, with slots, marks, facts and rolls
   pencils                               The spell lists of a finished character that can change, one per list as the app
                                         shows them, with their feature, their rests or level-up and amounts
-  change "<choice>" "<option>"…         Changes such a choice of a finished character, fails when a step of create reports a problem
+  change "<choice>" "<option>"… [and "<choice>" "<option>"…]
+                                        Changes such choices of a finished character in one dialog, fails when a step of create
+                                        reports a problem or more changes than the rest allows
   refuses-change "<choice>" "<option>"… This change is not possible, the character stays as it is
   add "<item>"                          Puts an item into the inventory, a second add of it makes a row of its own
   add-own "<name>"                      Puts an item of the player's own into the inventory
@@ -325,6 +330,8 @@ function createDriver(plugin, folder, state, unpictured) {
   const text = (localized, locale = state.locale) =>
     !localized ? '' : typeof localized === 'string' ? localized : (localized[locale] ?? localized.en);
   const nameOf = (id, locale) => text(find(id)?.name, locale) || id;
+  const numbered = (name, pick) => (pick > 1 ? `${name} (${pick})` : name);
+  const labelOf = ({ key, choice }) => numbered(text(choice.label), api.splitPickKey(key).pick);
   const run = (operation, input, locale = state.locale) => call(operation, input, { locale, findEntry: find });
   const stats = () => run('deriveStats', state.character);
   const workflow = () => pack.workflows.find(({ id }) => id === state.workflow) ?? fail('No workflow is open.', 'Use create or level-up.');
@@ -348,7 +355,20 @@ function createDriver(plugin, folder, state, unpictured) {
     }
     return listsOfPacks.get(place)(input);
   };
-  const optionsOf = (step) => run('options', withOffered(request(step)));
+  // Why: printing a step asks for the options of every step once per option, and a high level has thousands of them.
+  const knownOptions = new Map();
+  let characterOfOptions;
+  const optionsOf = (step) => {
+    const character = JSON.stringify([request(), state.packs, state.locale]);
+    if (characterOfOptions !== character) {
+      characterOfOptions = character;
+      knownOptions.clear();
+    }
+    if (!knownOptions.has(step)) {
+      knownOptions.set(step, run('options', withOffered(request(step))));
+    }
+    return knownOptions.get(step);
+  };
   const issuesOf = (step) => run('validateStep', withOffered(request(step)));
 
   const isHidden = ({ id, hideEmpty, when }) => {
@@ -379,13 +399,13 @@ function createDriver(plugin, folder, state, unpictured) {
   };
   const choiceNamed = (name) => {
     const choices = optionsOf(openStep().id).choices ?? [];
-    const found = choices.filter(({ key, choice }) => isName(text(choice.label), name) || key.endsWith(`:${name}`));
+    const found = choices.filter((open) => isName(labelOf(open), name) || open.key.endsWith(`:${name}`));
     // Why: the choice of everyone has no entry, so the app names it by its label alone and the others with "from".
     const own = found.length > 1 ? found.filter(({ key, choice }) => !key.includes(':') && !choice.feature) : [];
     if (own.length === 1) {
       return own[0];
     }
-    return only(found, `choices are called ${name}`, choices.map(({ key, choice }) => `${text(choice.label)} (${key})`));
+    return only(found, `choices are called ${name}`, choices.map((open) => `${labelOf(open)} (${open.key})`));
   };
   const offersOf = ({ choice }) => [
     ...(choice.options ?? choice.rows?.map(({ result }) => result) ?? []).map(({ id, label }) => ({ id, name: text(label), in: 'options' })),
@@ -436,7 +456,7 @@ function createDriver(plugin, folder, state, unpictured) {
     const field = fieldOf(open, choices);
     const headingOf = (members) => {
       const sameOwner = members.filter(({ key }) => ownerOf(key) === ownerOf(members[0].key));
-      return [...new Set(sameOwner.map(({ choice }) => text(choice.label)))].join(', ');
+      return [...new Set(sameOwner.map(labelOf))].join(', ');
     };
     const label = headingOf(field);
     const isUnique = joinedLists(choices).filter((members) => headingOf(members) === label).length <= 1;
@@ -444,11 +464,15 @@ function createDriver(plugin, folder, state, unpictured) {
     return isUnique || !isOfEntry ? flowText(label) : `${flowText(label)} from ${flowText(nameOf(originOf(field[0])))}`;
   }
 
-  function pickNamesOf(members, open, picked) {
+  function pickNamesOf(members, open, picked, times = Infinity) {
     const offers = offersOf(open);
-    return members
-      .flatMap(({ key }) => (key === open.key ? picked.map(({ id }) => id) : (state.picksBeforeSend?.[key] ?? picksOf(key))))
-      .map((id) => flowText(offers.find((offer) => offer.id === id)?.name ?? nameOf(id)));
+    const ids = members.flatMap(({ key }) =>
+      key === open.key ? picked.map(({ id }) => id) : (state.picksBeforeSend?.[key] ?? picksOf(key)),
+    );
+    return api
+      .numberedPicks(ids)
+      .filter(({ pick }) => pick <= times)
+      .map(({ id, pick }) => flowText(numbered(offers.find((offer) => offer.id === id)?.name ?? nameOf(id), pick)));
   }
 
   function resetValues(targets) {
@@ -481,8 +505,12 @@ function createDriver(plugin, folder, state, unpictured) {
   function inAppOrder(key, picked) {
     const before = state.picksBeforeSend?.[key] ?? picksOf(key);
     delete state.picksBeforeSend?.[key];
-    const kept = before.flatMap((id) => picked.find((candidate) => candidate.id === id) ?? []);
-    return [...kept, ...picked.filter(({ id }) => !before.includes(id))];
+    const left = [...picked];
+    const kept = before.flatMap((id) => {
+      const index = left.findIndex((candidate) => candidate.id === id);
+      return index < 0 ? [] : left.splice(index, 1);
+    });
+    return [...kept, ...left];
   }
 
   function notOffered({ key, choice }, numbers) {
@@ -509,10 +537,10 @@ function createDriver(plugin, folder, state, unpictured) {
   const finished = () => (state.character && !state.workflow ? state.character : fail('No finished character.', 'Use finish first.'));
   const rememberKept = () => (state.kept = structuredClone({ choices: state.character.choices, entries: topEntries() }));
 
-  function lockOf({ key, choice }, id) {
-    const others = choice.count !== undefined && api.countRange(choice.count).max === 1 ? [] : picksOf(key).filter((pick) => pick !== id);
+  function lockOf({ key, choice }, id, isFurther = false) {
+    const others = choice.count !== undefined && api.countRange(choice.count).max === 1 ? [] : picksOf(key);
     const kept = api.pickedIds(state.kept?.choices[key]);
-    return picksOf(key).includes(id)
+    return picksOf(key).includes(id) && !isFurther
       ? undefined
       : stateOf(key)?.limits?.find((limit) => limit.options.includes(id) && api.isLimitBroken(limit, [...others, id], kept))?.reason;
   }
@@ -535,10 +563,18 @@ function createDriver(plugin, folder, state, unpictured) {
     const { key } = open;
     const before = state.character.choices[key];
     const picked = inAppOrder(key, wanted);
-    const stored = picked.filter(({ id }) => picksOf(key).includes(id));
+    const held = picksOf(key);
+    const isHeld = ({ id }) => {
+      const index = held.indexOf(id);
+      return index >= 0 && held.splice(index, 1).length > 0;
+    };
+    const isStored = picked.map(isHeld);
+    const stored = picked.filter((_, index) => isStored[index]);
     store(key, stored);
-    for (const next of picked.filter((candidate) => !stored.includes(candidate))) {
-      const locked = lockOf(open, next.id);
+    for (const next of picked.filter((_, index) => !isStored[index])) {
+      const isFurther = picksOf(key).includes(next.id);
+      const isOnce = isFurther && !stateOf(key)?.options?.[next.id]?.repeatable;
+      const locked = isOnce ? 'the app offers it only once' : lockOf(open, next.id, isFurther);
       const question = questionOf(key, next.id);
       const isAgreed = state.agreed?.key === key && state.agreed.id === next.id;
       if (locked || (question && !isAgreed)) {
@@ -555,6 +591,56 @@ function createDriver(plugin, folder, state, unpictured) {
     return store(key, picked);
   }
 
+  function basesOfPick(key, id) {
+    const bases = new Set(stateOf(key)?.options?.[id]?.choices ?? []);
+    const found = traced();
+    const queue = [id];
+    for (const next of queue) {
+      for (const open of found.find((one) => one.id === next)?.choices ?? []) {
+        const { base } = api.splitPickKey(open.key);
+        if (!bases.has(base)) {
+          bases.add(base);
+          queue.push(...Object.keys(state.character.choices).flatMap((other) => (api.splitPickKey(other).base === base ? picksOf(other) : [])));
+        }
+      }
+    }
+    return bases;
+  }
+
+  function unpick([name, option, number = '1']) {
+    const open = choiceNamed(name);
+    const { key } = open;
+    const { id, name: optionName } = offered(open, option);
+    const held = picksOf(key);
+    const times = held.filter((other) => other === id).length;
+    const pick = Number(number);
+    if (!(pick >= 1 && pick <= times)) {
+      fail(`${optionName} is picked ${times} times, there is no pick ${number}.`);
+    }
+    const line = english(() => `click ${flowText(numbered(offered(open, option).name, pick))}`);
+    const before = openKeys();
+    const { choices } = state.character;
+    // Why: the answers of a pick that another choice takes too stay with that one.
+    const without = { ...state.character, choices: { ...choices, [key]: { entries: held.filter((other) => other !== id) } } };
+    const beside = new Set(tracedOf(without).flatMap((found) => found.choices.map((other) => other.key)));
+    for (const base of basesOfPick(key, id)) {
+      const answers = Array.from({ length: times - pick + 1 }, (_, index) => api.pickKey(base, pick + index)).filter((other) => !beside.has(other));
+      for (const [index, other] of answers.entries()) {
+        const next = choices[answers[index + 1]];
+        if (next) {
+          choices[other] = next;
+        } else {
+          delete choices[other];
+        }
+      }
+    }
+    const at = held.flatMap((other, index) => (other === id ? [index] : []))[pick - 1];
+    store(key, held.filter((_, index) => index !== at).map((other) => ({ id: other, in: 'entries' })));
+    dropOrphans(before);
+    record(line);
+    return `${key} = ${JSON.stringify(choices[key])}`;
+  }
+
   function viewGroupOf(id) {
     const entry = find(id);
     const view = entry && pack.entryViews?.[entry.type];
@@ -565,7 +651,7 @@ function createDriver(plugin, folder, state, unpictured) {
   function describeChoice(open) {
     const { key, choice } = open;
     const offers = offersOf(open);
-    const head = `${text(choice.label)} (${key}, ${choice.type}): ${offers.map(({ name }) => name).join(', ')}`;
+    const head = `${labelOf(open)} (${key}, ${choice.type}): ${offers.map(({ name }) => name).join(', ')}`;
     const shown = stateOf(key);
     const ids = offers.filter((offer) => offer.in === 'entries').map(({ id }) => id);
     const described = ids.length > 0 ? run('describeOptions', { entries: ids }) : {};
@@ -594,7 +680,8 @@ function createDriver(plugin, folder, state, unpictured) {
 
   const isAllowedAddition = (entry) => (pack.additionKinds ?? []).find(({ from }) => api.matchesFilter(entry, from));
 
-  const traced = () => api.traceEntries(state.character, find, api.entryLevelsOf(pack));
+  const tracedOf = (character) => api.traceEntries(character, find, api.entryLevelsOf(pack));
+  const traced = () => tracedOf(state.character);
   const openKeys = () => traced().flatMap(({ choices }) => choices.map(({ key }) => key));
 
   // Why: a level that goes to another class closes choices of the class before, which stays with the character.
@@ -741,14 +828,41 @@ function createDriver(plugin, folder, state, unpictured) {
     );
   }
 
-  function change([name, ...picks]) {
+  // Why: the choices of one list share the number of changes, also when they offer different spells.
+  function requireChangesLeft(open, choices, before) {
+    const [{ at, count }] = api.changesOf(open.choice);
+    const isSharer = ({ key, choice }) => key === open.key || (open.choice.list !== undefined && choice.list === open.choice.list);
+    const sharers = choices.filter(isSharer);
+    const former = sharers.flatMap(({ key }) => api.pickedIds(before.choices[key]));
+    const added = sharers.flatMap(({ key }) => picksOf(key)).filter((id) => {
+      const index = former.indexOf(id);
+      return index < 0 || former.splice(index, 1).length === 0;
+    });
+    if (count !== undefined && added.length > count) {
+      state.character = before;
+      fail(`Only ${count} can change at a ${at}, not ${added.map((id) => nameOf(id)).join(', ')}.`);
+    }
+  }
+
+  function change(args) {
     const choices = changeableChoices();
-    const found = choices.filter(({ key, choice }) => isName(text(choice.label), name) || key.endsWith(`:${name}`));
-    const open = only(found, `choices that can be changed are called ${name}`, choices.map(({ key, choice }) => `${text(choice.label)} (${key})`));
-    const picked = picks.map((pick) => offered(open, pick));
     const before = structuredClone(state.character);
-    const lines = english(() => changeLines(open, choices, picked));
-    store(open.key, inAppOrder(open.key, picked));
+    const ends = args.flatMap((arg, index) => (arg === 'and' ? [index] : []));
+    const parts = [...ends, args.length].map((end, index) => args.slice(index === 0 ? 0 : ends[index - 1] + 1, end));
+    const changed = parts.map(([name, ...picks]) => {
+      const found = choices.filter((open) => isName(labelOf(open), name) || open.key.endsWith(`:${name}`));
+      const open = only(found, `choices that can be changed are called ${name}`, choices.map((one) => `${labelOf(one)} (${one.key})`));
+      const picked = picks.map((pick) => offered(open, pick));
+      return { open, picked, lines: english(() => changeLines(open, choices, picked)) };
+    });
+    const [{ lines }] = changed;
+    if (new Set(changed.map((one) => one.lines.open.join())).size > 1) {
+      fail('These choices stand in different dialogs, change them one after the other.');
+    }
+    for (const one of changed) {
+      store(one.open.key, inAppOrder(one.open.key, one.picked));
+      requireChangesLeft(one.open, choices, before);
+    }
     dropOrphans();
     const issues = createSteps().flatMap((step) => run('validateStep', withOffered(createRequest(step))).map(({ message }) => `${step.id}: ${message}`));
     if (issues.length > 0) {
@@ -756,13 +870,13 @@ function createDriver(plugin, folder, state, unpictured) {
       fail(`The choice cannot be changed like this.\n${issues.join('\n')}`);
     }
     addRun('change', lines.open);
-    visit('change', lines.choose);
+    visit('change', ...changed.map((one) => one.lines.choose));
     endRun('click "Save"', 'click "Dismiss"');
     const { used = {}, conditions = {} } = state.character.play ?? {};
     if (state.trail && Object.keys({ ...used, ...conditions }).length > 0) {
       state.trail.blocked = 'the rest before a change restores what play has set, the driver only changes the choice';
     }
-    return `${open.key} = ${JSON.stringify(state.character.choices[open.key])}`;
+    return changed.map((one) => `${one.open.key} = ${JSON.stringify(state.character.choices[one.open.key])}`).join('\n');
   }
 
   function changeLines(open, choices, picked) {
@@ -777,7 +891,7 @@ function createDriver(plugin, folder, state, unpictured) {
     const names = pickNamesOf(members, open, picked);
     return {
       // Why: a rest that spends a resource asks how much before it happens.
-      open: [`click ${flowText(text(rest.label))}`, ...(rest.spend ? ['click "Rest"'] : []), 'click "Dismiss"', `click ${flowText(`Change ${title}`)}`],
+      open: [`click ${flowText(text(rest.label))}`, ...(rest.spends ? ['click "Rest"'] : []), 'click "Dismiss"', `click ${flowText(`Change ${title}`)}`],
       choose: `choose ${name} ${names.join(' ')}`,
     };
   }
@@ -878,6 +992,45 @@ function createDriver(plugin, folder, state, unpictured) {
   function storeInventory(inventory) {
     const stored = Object.entries(inventory).map(([id, { stateLocks: _, ...item }]) => [id, item]);
     state.character.play = { ...state.character.play, inventory: Object.fromEntries(stored) };
+  }
+
+  // Why: what a player changes in the choices reaches a stored inventory as the difference of the starting inventory.
+  function bringStartingItems(before) {
+    const inventory = state.character.play?.inventory;
+    if (!inventory) {
+      return [];
+    }
+    const quantitiesOf = (character) => {
+      const { inventory: _, ...play } = character.play;
+      const rows = Object.values(run('deriveStats', { ...character, play }).inventory ?? {}).filter((item) => 'entry' in item);
+      return Map.groupBy(rows, ({ entry }) => entry);
+    };
+    const sumOf = (rows = []) => rows.reduce((sum, { quantity }) => sum + quantity, 0);
+    const [former, next] = [quantitiesOf(before), quantitiesOf(state.character)];
+    const stored = structuredClone(inventory);
+    const lines = [...new Set([...former.keys(), ...next.keys()])].flatMap((entry) => {
+      const difference = sumOf(next.get(entry)) - sumOf(former.get(entry));
+      const rows = Object.entries(stored).filter(([, item]) => item.entry === entry && !item.note);
+      if (difference > 0 && rows.length > 0) {
+        rows[0][1].quantity += difference;
+      } else if (difference > 0) {
+        const { stateLocks: _, ...item } = next.get(entry)[0];
+        const base = entry.split(':').slice(1).join('-');
+        stored[stored[base] ? `${base}-${Object.keys(stored).length}` : base] = { ...item, quantity: difference };
+      }
+      let left = -Math.min(0, difference);
+      for (const [id, item] of rows.sort(([, a], [, b]) => Number(a.equipped ?? false) - Number(b.equipped ?? false))) {
+        const taken = Math.min(left, item.quantity);
+        left -= taken;
+        item.quantity -= taken;
+        if (item.quantity === 0) {
+          delete stored[id];
+        }
+      }
+      return difference === 0 ? [] : [`${nameOf(entry)} ${difference > 0 ? '+' : ''}${difference}`];
+    });
+    state.character.play.inventory = stored;
+    return lines;
   }
 
   function unpack([name, row]) {
@@ -1049,7 +1202,8 @@ function createDriver(plugin, folder, state, unpictured) {
     return rule ? ` [rule: ${text(rule.name, locale)}]` : '';
   };
 
-  function valueText(id, value, layout, locale) {
+  function valueText(id, number, layout, locale, isSigned = false) {
+    const value = isSigned && number >= 0 ? `+${number}` : number;
     const label = text(pack.values?.[id]?.label, locale) || id;
     const [, name, unit] = (layout === 'list' && /^(.+?)\s*\(([^()]+)\)$/.exec(label)) || [];
     return `${name ?? label} ${value}${unit ? ` ${unit}` : ''}${linkText(id, locale)}`;
@@ -1069,7 +1223,7 @@ function createDriver(plugin, folder, state, unpictured) {
           const names = shown.map(([id]) => `${text(pack.values?.[id]?.label, locale) || id}${linkText(id, locale)}`);
           return names.length > 0 ? [`${label}: ${names.join(', ')}`] : [];
         }
-        const lines = shown.map(([id, value]) => valueText(id, value, field.widget === 'value-list' ? layout : undefined, locale));
+        const lines = shown.map(([id, value]) => valueText(id, value, field.widget === 'value-list' ? layout : undefined, locale, field.signed));
         const fieldRolls = rolls.filter(({ id }) => id === field.roll || field.rolls?.includes(id)).map((roll) => `  ${rollText(roll)}`);
         return [...lines, ...fieldRolls];
       }
@@ -1350,6 +1504,7 @@ function createDriver(plugin, folder, state, unpictured) {
       state.workflow = 'create';
       state.step = undefined;
       delete state.kept;
+      delete state.beforeChange;
       delete state.agreed;
       startTrail({ kind: 'create', id: 'create', before: start === undefined ? ['create'] : [], steps: [], after: [] });
       // Why: the preview has no start level of its own, but it opens a draft that has one.
@@ -1443,9 +1598,16 @@ function createDriver(plugin, folder, state, unpictured) {
       dropGranted(ownerOf(open.key), removed);
       dropOrphans(openBefore);
       // Why: a line of the flow sets the whole field, so it names the picks of the other choices of the field too.
-      english(() => record(['choose', field, ...pickNamesOf(fieldOf(open), open, wanted)].join(' ')));
+      // The row of a further pick opens only once the pick before it is made, so each needs a line.
+      const times = Math.max(1, ...wanted.map(({ id }) => wanted.filter((other) => other.id === id).length));
+      english(() => {
+        for (let time = 1; time <= times; time++) {
+          record(['choose', field, ...pickNamesOf(fieldOf(open), open, wanted, time)].join(' '));
+        }
+      });
       return stored;
     },
+    unpick,
     refuses: ([name, ...picks]) => {
       const open = choiceNamed(name);
       const before = structuredClone({ choices: state.character.choices, agreed: state.agreed });
@@ -1604,9 +1766,14 @@ function createDriver(plugin, folder, state, unpictured) {
       }
       // Why: below the start level the last button is "Continue to level …", not Finish.
       endRun(...(isCreation && level < startLevel ? ['click "Review upcoming"', `click "Continue to level ${level + 1}"`] : ['finish']));
+      const items = state.beforeChange ? bringStartingItems(state.beforeChange) : [];
+      if (items.length > 0 && state.trail) {
+        state.trail.blocked = 'the app brings the items into the stored inventory, the preview has none';
+      }
       state.workflow = undefined;
       delete state.kept;
-      return `Level ${level} is finished`;
+      delete state.beforeChange;
+      return [`Level ${level} is finished`, ...(items.length > 0 ? [`inventory: ${items.join(', ')}`] : [])].join('\n');
     },
     'level-up': () => {
       finished();
@@ -1655,6 +1822,7 @@ function createDriver(plugin, folder, state, unpictured) {
     'change-choices': () => {
       finished();
       rememberKept();
+      state.beforeChange = structuredClone(state.character);
       state.workflow = 'create';
       state.step = undefined;
       addRun('change-choices', ['start change-choices']);
@@ -1709,6 +1877,7 @@ function createDriver(plugin, folder, state, unpictured) {
       state.workflow = undefined;
       state.step = undefined;
       delete state.kept;
+      delete state.beforeChange;
       delete state.agreed;
       const keys = new Set([...Object.keys(stored.choices), ...Object.keys(state.character.choices)]);
       const shown = (choices, key) => (choices[key] ? JSON.stringify(api.pickedIds(choices[key])) : 'nothing');
