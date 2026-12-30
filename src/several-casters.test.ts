@@ -225,6 +225,14 @@ describe('the values of each class', () => {
     expect(rollsOf(exhausted, 'fire-bolt')[0]!.modifier).toBe(4);
   });
 
+  it('all ignore an override of the Proficiency Bonus, as those of one class do', () => {
+    const changed = (blocks: Blocks) =>
+      values(leveled(blocks, { values: abilities, play: { overrides: { proficiencyBonus: 5 } } }));
+
+    expect(changed([['cleric', 1]])).toMatchObject({ spellSaveDc: 13 });
+    expect(changed([['cleric', 1], ['wizard', 1]])).toMatchObject({ spellSaveDc: 13, 'spellSaveDc.int': 14 });
+  });
+
   it('are none of their own for one class', () => {
     for (const { id: classId } of ofType(packEntries, 'class')) {
       const single = deriveStats(leveled([[classId, 20]]), host);
@@ -382,6 +390,30 @@ describe('a spell of a feat or species', () => {
 
     expect(rollsOf(character, 'fire-bolt')).toMatchObject([{ modifier: 3, label: 'Fire Bolt' }]);
   });
+
+  const cantrips = { 'class:druid#cantrips-1': ['poison-spray'], 'class:wizard#cantrips-1': ['poison-spray'] };
+  const linesOf = (extra: Partial<CharacterDraft>) =>
+    rollsOf(withSpells([['druid', 1], ['wizard', 1]], cantrips, { values: abilities, ...extra }), 'poison-spray')
+      .filter(({ type }) => type === 'attack')
+      .map(({ label, modifier }) => [label, modifier]);
+  const ofClasses = [['Poison Spray (Druid)', 5], ['Poison Spray (Wizard)', 6]];
+
+  it('has a line of its own when two classes have the same spell', () => {
+    const lines = linesOf({
+      entries: [{ id: id('class:druid') }, { id: id('species:tiefling') }],
+      choices: {
+        [id('species:tiefling#legacy')]: { options: ['abyssal'] },
+        [id('species:tiefling#spellcasting-ability')]: { options: ['cha'] },
+      },
+    });
+
+    expect(lines).toHaveLength(3);
+    expect(lines).toEqual(expect.arrayContaining([...ofClasses, ['Poison Spray (Tiefling)', 3]]));
+  });
+
+  it('counts for the first class when no entry gives it', () => {
+    expect(linesOf({ entries: [{ id: id('class:druid') }, { id: id('spell:poison-spray') }] })).toEqual(ofClasses);
+  });
 });
 
 describe('the spells that a class can choose', () => {
@@ -398,6 +430,16 @@ describe('the spells that a class can choose', () => {
       .filter(({ key }) => key.startsWith(id(prefix)))
       .reduce((total, { choice }) => total + (choice.type === 'pick' ? Number(choice.count) : 0), 0);
   }
+
+  it('do not name what an invocation of another class gives', () => {
+    const character = leveled([['wizard', 1], ['warlock', 1]], {
+      choices: { [id('class:warlock#eldritch-invocations-1')]: { entries: [id('feature:warlock-armor-of-shadows')] } },
+    });
+    const { states } = options({ workflow: 'create', step: 'spells', character }, host);
+
+    expect(deriveStats(character, host).entries!.map((entry) => entry.id)).toContain(id('spell:mage-armor'));
+    expect(JSON.stringify(states)).not.toMatch(/mage-armor/);
+  });
 
   it('are those of the SRD example, five of level 1 for the Ranger and six up to level 2 for the Sorcerer', () => {
     const character = leveled(blocks);

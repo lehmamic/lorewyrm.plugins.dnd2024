@@ -462,8 +462,7 @@ function takenElsewhere(
   };
   if (choice.grantAs === 'cantrip') {
     // Why: a class and a feat may teach the same cantrip. The SRD has too few cleric cantrips to forbid it.
-    const counts = (from: string) =>
-      isElsewhereInList(from) && isFromFeat(from, active) === isFromFeat(key, active);
+    const counts = (from: string) => isElsewhereInList(from) && isFromFeat(from, active) === isFromFeat(key, active);
     return holdersOf(active.entries, ['cantrip'], classId)
       .filter(({ froms }) => froms.some(counts))
       .filter(({ entry, froms }) => !picked.includes(entry.id) || !staysValid(entry.id, froms, counts))

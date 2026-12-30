@@ -340,7 +340,8 @@ export function spellCastings(sheet: CharacterSheet, spell: ActiveEntry): SpellC
   }
   const byCaster = new Map<Entry, EntryOrigin[]>();
   for (const source of sources) {
-    const caster = active.find(classOf(source, active) ?? '') ?? originEntryOf(source, active) ?? spell.entry;
+    const classId = classOf(source, active);
+    const caster = (classId && active.find(classId)) || (originEntryOf(source, active) ?? casters[0]!.entry);
     byCaster.set(caster, [...(byCaster.get(caster) ?? []), source]);
   }
   return [...byCaster].flatMap(([caster, own]) => {
@@ -472,6 +473,8 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   if (spellcastingAbility) {
     Object.assign(values, spellcastingValues(values, spellcastingAbility));
   }
+  const otherAbilities = new Set(casters.map(({ ability }) => ability).filter((found) => found !== spellcastingAbility));
+  const ofOtherAbilities = [...otherAbilities].map((ability) => ({ ability, own: spellcastingValues(values, ability) }));
 
   const withoutCasterLevels = addProgressionValues(values, entries);
   const shop = shopOf(entries);
@@ -552,13 +555,9 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     values['experience.next'] = experienceByLevel[level]!;
   }
   const checkedSpellBonuses = { ...spellBonuses, spellAttack: spellBonuses.spellAttack! - reduction };
-  for (const { ability } of casters) {
-    if (ability !== spellcastingAbility) {
-      for (const [key, value] of Object.entries(
-        withBonuses(spellcastingValues(values, ability), checkedSpellBonuses),
-      )) {
-        values[`${key}.${ability}`] = value;
-      }
+  for (const { ability, own } of ofOtherAbilities) {
+    for (const [key, value] of Object.entries(withBonuses(own, checkedSpellBonuses))) {
+      values[`${key}.${ability}`] = value;
     }
   }
   applyOverrides(values, character);

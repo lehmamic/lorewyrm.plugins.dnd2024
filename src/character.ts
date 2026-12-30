@@ -232,7 +232,7 @@ function entriesWithRoles(entries: readonly ActiveEntry[]): readonly ActiveEntry
   return found;
 }
 
-const spellRoles: readonly string[] = ['cantrip', 'prepared', 'always-prepared', 'spellbook', 'arcanum'];
+const spellRoles: readonly string[] = ['cantrip', 'prepared', 'always-prepared', 'spellbook', 'arcanum', 'at-will'];
 
 export function isSpellOfOtherClass(
   entries: readonly ActiveEntry[],

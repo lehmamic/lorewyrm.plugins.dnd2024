@@ -99,7 +99,7 @@ const spellTexts = {
   },
   de: {
     withoutCasterLevels: (names: string) =>
-      `Keine Zauberplätze: Das Inhaltspaket sagt nicht, wie die Stufen von ${names} mit denen einer anderen Klasse zusammenzählen. Aktualisiere das Inhaltspaket.`,
+      `Keine Zauberplätze: Das Inhaltspaket sagt nicht, wie die Stufen von ${names} mit denen einer anderen Klasse zusammengezählt werden. Aktualisiere das Inhaltspaket.`,
     sharedSlots: 'Du kannst die Zauber aller deiner Klassen mit Zauberplätzen und mit Plätzen der Paktmagie wirken.',
     casting: (name: string, difficulty: number, attack: string, ability: string) =>
       `${name}: Zauberrettungswurf-SG ${difficulty}, Zauberangriff ${attack} (${ability})`,
