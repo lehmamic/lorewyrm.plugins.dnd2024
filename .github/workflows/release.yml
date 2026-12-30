@@ -110,7 +110,7 @@ jobs:
       - name: Install
         run: npm ci --ignore-scripts
 
-      # Why: the unzip of the action calls Buffer() (UnzipStream in v8.0.2, https://github.com/actions/download-artifact/issues/484), DEP0005.
+      # Why: the unzip of the action calls Buffer() (unzip-stream 0.3.4 in v8.0.2, https://github.com/actions/download-artifact/issues/484), DEP0005.
       - name: Get the zip
         uses: actions/download-artifact@v8
         with:
