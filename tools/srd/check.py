@@ -83,6 +83,18 @@ def owner_of(entry, by_id, lang):
     return text_of(owner, 'name', lang) if owner else None
 
 
+def embedded_statblocks(entries):
+    """The ids of the monsters whose stat block the SRD prints, below its name, only in the text of a spell or an item. No name
+    list and no heading of a monster names them, and the text of the spell or item is compared with the PDF."""
+    owners = [e for e in entries if e['type'] in ('spell', 'magic-item')]
+
+    def is_part_of(monster, owner):
+        return all(f'**{monster["name"].get(lang)}**\n\n{text_of(monster, "description", lang)}'
+                   in (text_of(owner, 'description', lang) or '') for lang in LANGS)
+
+    return {e['id'] for e in entries if e['type'] == 'monster' and any(is_part_of(e, owner) for owner in owners)}
+
+
 def pdf_key(entry, lang, by_id):
     name = text_of(entry, 'name', lang)
     if name is None:
@@ -118,6 +130,7 @@ def heading_of(entry, lang, books):
 def check_lists(entries, names):
     problems = []
     by_id = {e['id']: e for e in entries}
+    embedded = embedded_statblocks(entries)
     listed, expected = {}, {}
     for section, rows in names.items():
         if section in ('source', 'license'):
@@ -139,7 +152,7 @@ def check_lists(entries, names):
     feature_names = {key[3] for key in expected if key[0] == 'feature'}
     for entry in entries:
         kind, name = book.srd_kind(entry), text_of(entry, 'name', 'en')
-        if kind in UNLISTED_TYPES or is_trait(entry):
+        if kind in UNLISTED_TYPES or is_trait(entry) or entry['id'] in embedded:
             continue
         if is_shared_feature(entry):
             if name is None or book.name_key(name) not in feature_names:
@@ -178,7 +191,7 @@ def check_headings(entries, books):
 def tokens(markdown):
     """(words and signs of the running text in order, those of all table cells as a bag), without Markdown."""
     prose, table = [], Counter()
-    for line in unicodedata.normalize('NFC', markdown).split('\n'):
+    for line in unicodedata.normalize('NFC', book_check.plain(markdown)).split('\n'):
         line = re.sub(r'\\?\*', '', line.strip())
         if line.startswith('|'):
             if not re.fullmatch(r'[|:\s-]+', line):
@@ -313,6 +326,7 @@ def roll_labels(value):
 def check_names(entries, books):
     problems = []
     by_id = {e['id']: e for e in entries}
+    embedded = embedded_statblocks(entries)
     headings = {lang: {} for lang in LANGS}
     for lang in LANGS:
         for (kind, *_, name) in books[lang].entries:
@@ -328,7 +342,7 @@ def check_names(entries, books):
             elif is_shared_feature(entry):
                 if book.name_key(name) not in headings[lang].get('feature', ()):
                     problems.append(Problem('name', entry['id'], lang, f'no class feature in the PDF is named {name!r}'))
-            elif kind not in book.SECTION_TYPES:
+            elif kind not in book.SECTION_TYPES or entry['id'] in embedded:
                 if kind not in UNLISTED_TYPES and not occurs(name, books[lang].text):
                     problems.append(Problem('name', entry['id'], lang, f'{name!r} does not occur in the PDF'))
             elif (found := pdf_entry(entry, lang, books, by_id)) is None:
@@ -403,11 +417,11 @@ def stats(markdown, lang):
         match = re.search(pattern, markdown)
         return match.group(1) if match else None
 
-    dice = find(rf'\*\*{points}\*\*\s+\d+\s*\(([^)]*)\)')
+    dice = find(rf'\*\*{points}\*\*\s+\d+\s*\((\d+[dW]\d[^)]*)\)')
     rating = find(rf'\*\*{challenge}\*\*\s+(\d+(?:/\d+)?)')
-    found = {'ac': number(find(rf'\*\*{armor}\*\*\s+(\d+)')),
+    found = {'ac': number(find(rf'(?m)\*\*{armor}\*\*\s+(\d+)\s*(?:\*\*|$)')),
              'initiative': number(find(r'\*\*Initiative\*\*\s+([+−–-]?\d+)')),
-             'hp': number(find(rf'\*\*{points}\*\*\s+(\d+)')),
+             'hp': number(find(rf'(?m)\*\*{points}\*\*\s+(\d+)\s*(?:\(\d+[dW]\d|\*\*|$)')),
              'hpDice': dice and re.sub(r'\s', '', dice).replace('W', 'd').replace('−', '-'),
              'cr': rating and (1 / int(rating[2:]) if rating.startswith('1/') else int(rating))}
     for label, ability in zip(ABILITIES[lang], ABILITY_KEYS):
@@ -418,6 +432,7 @@ def stats(markdown, lang):
 
 def check_data(entries):
     problems = []
+    embedded = embedded_statblocks(entries)
     for entry in entries:
         if entry['type'] != 'monster':
             continue
@@ -434,8 +449,11 @@ def check_data(entries):
                                         f'{field} {in_text}', f'{field} {in_data}'))
 
             for field in ('ac', 'initiative', 'hp', 'hpDice', 'cr'):
-                if found[field] is None or found[field] != data.get(field):
+                is_text = found[field] is None and entry['id'] in embedded
+                if found[field] != data.get(field) or found[field] is None and not is_text:
                     differs(field, found[field], data.get(field))
+            if found['cr'] is None and data.get('xp') != 0:
+                differs('xp', 0, data.get('xp'))
             for ability in ABILITY_KEYS:
                 have = data.get('abilities', {}).get(ability, {})
                 if found[ability] is None:

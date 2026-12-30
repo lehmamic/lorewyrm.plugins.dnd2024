@@ -264,6 +264,14 @@ describe('readStatblock with picks', () => {
     ['de', 'half-dragon', { 'draconic-origin': ['cold'] }, 'resistances', 'Kälte'],
     ['en', 'swarm-of-insects', { speed: ['fly'] }, 'speed', '20 ft., Fly 20 ft.'],
     ['de', 'swarm-of-insects', { speed: ['climb'] }, 'speed', '6 m, Klettern 6 m'],
+    ['en', 'otherworldly-steed', {}, 'type', 'Celestial, Fey, or Fiend (Your Choice)'],
+    ['en', 'otherworldly-steed', { 'creature-type': ['fey'] }, 'type', 'Fey'],
+    ['de', 'otherworldly-steed', { 'creature-type': ['celestial'] }, 'type', 'Celestisches Wesen'],
+    ['en', 'animated-object', {}, 'type', 'Huge or Smaller Construct'],
+    ['de', 'animated-object', {}, 'type', 'Konstrukt von höchstens riesiger Größe'],
+    ['en', 'animated-object', { size: ['large'] }, 'type', 'Construct'],
+    ['de', 'animated-object', { size: ['large'] }, 'type', 'Konstrukt'],
+    ['en', 'animated-object', { size: ['large'] }, 'size', 'large'],
   ] as [Locale, string, Picks, string, string][])('%s: %s with %j', async (locale, slug, picks, field, expected) => {
     const statblock = await read(requestOf(slug, locale), picks, locale);
 
@@ -306,6 +314,13 @@ describe('readStatblock with picks', () => {
     expect(english.traits).toContain('a type of dragon associated with Fire damage.');
     expect(String(german.actions).match(/\) Säureschaden\./g)).toHaveLength(2);
     expect(german.traits).toContain('die mit Säureschaden assoziiert ist.');
+  });
+
+  it('replaces the damage type of the breath of the draconic spirit', async () => {
+    const picks = { 'breath-weapon': ['cold'] };
+
+    expect((await read(requestOf('draconic-spirit', 'en'), picks)).actions).toContain('2d6 Cold damage.');
+    expect((await read(requestOf('draconic-spirit', 'de'), picks, 'de')).actions).toContain('2W6 Kälteschaden.');
   });
 
   it('keeps the skills of a monster and uses the proficiency bonus of its challenge rating', async () => {
@@ -418,7 +433,10 @@ describe('readStatblock with picks and a text after the separator', () => {
 
 describe('the open decisions of the pack', () => {
   const signs = [
-    { text: /GM’s choice|nach Wahl des SL/, isAnsweredBy: (id: string) => id !== 'size' && id !== 'languages' },
+    {
+      text: /GM’s choice|nach Wahl des SL|\(your choice|\(nach deiner Wahl/i,
+      isAnsweredBy: (id: string) => id !== 'size' && id !== 'languages',
+    },
     {
       text: /plus \w+ other languages?|weitere Sprachen?/,
       isAnsweredBy: (id: string) => id === 'languages',
@@ -445,7 +463,7 @@ describe('the open decisions of the pack', () => {
     const count = (kind: string) =>
       open.filter(({ data }) => choicesOf({ name: 'x', data }).some(({ id }) => id === kind)).length;
 
-    expect({ size: count('size'), languages: count('languages') }).toEqual({ size: 36, languages: 32 });
+    expect({ size: count('size'), languages: count('languages') }).toEqual({ size: 37, languages: 32 });
   });
 
   it.each(['en', 'de'] as const)('leave no open phrase once everything is picked (%s)', async (locale) => {

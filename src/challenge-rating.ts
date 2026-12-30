@@ -8,6 +8,6 @@ export function challengeRatingKey(cr: unknown) {
 }
 
 export function challengeRatingBonus(key: string | undefined) {
-  const rating = key === undefined || key.includes('/') ? 0 : Number(key);
+  const rating = Number(key) || 0;
   return 2 + Math.floor(Math.max(0, rating - 1) / 4);
 }

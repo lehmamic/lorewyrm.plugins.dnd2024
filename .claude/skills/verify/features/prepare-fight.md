@@ -6,6 +6,7 @@ A game master reads the stat block of a monster, rolls the dice of a weapon or s
 
 - `fight-statblock` shows armor class, hit points, scores and actions of a monster in both languages.
 - `fight-statblock-choices` offers what a stat block leaves to the game master, and works out the picks in both languages.
+- `fight-statblock-words` shows the creatures of spells and magic items, whose values can be words, and rates them as 0 XP.
 - `fight-statblock-text` leaves out the text about a monster that a content pack writes after the separator.
 - `fight-difficulty` rates a fight from the levels of the party and the XP of the monsters.
 - `fight-dice` rolls attack, save and damage of an entry.
@@ -80,6 +81,27 @@ refuses-statblock "Noble" languages=common
 answer "options of languages are called common"
 refuses-statblock "Commoner" training=perception,stealth
 answer "training takes 1, not 2"
+```
+
+- **Creatures of spells and magic items.** The Giant Insect of the spell has an armor class and hit points in words, no challenge rating and 0 XP, so it adds nothing to a fight: a dire wolf alone is 200 XP.
+
+```steps
+statblock "Giant Insect"
+answer "Large Beast" "AC: 11 + the spell’s level" "HP: 30 + 10 for each spell level above 4" "CR: None (0 XP)" "equals your Proficiency Bonus"
+statblock "Animated Object" size=huge
+answer "Animated Object: Huge Construct" "HP: 10 (Medium or smaller), 20 (Large), 40 (Huge)"
+lacks "or Smaller Construct"
+statblock "Otherworldly Steed" creature-type=fey
+answer "Large Fey"
+lacks "Your Choice"
+statblock "Giant Fly"
+answer "AC: 11" "HP: 19 (3d10+3)" "CR: 0 (0 XP; PB +2)"
+encounter 3,3,3,3 "Dire Wolf" "Giant Insect*3" "Draconic Spirit" "Avatar of Death"
+answer "low: 200 XP"
+locale de
+statblock "Rieseninsekt"
+answer /RK: 11\s\+\sZaubergrad/ "HG: − (0 EP)" "entspricht deinem Übungsbonus"
+locale en
 ```
 
 - **Text after the separator.** The Lantern Keeper of the fixture pack has a text after `---`, with a heading, labels and a phrase like those of a stat block. The stat block and its picks end before it.

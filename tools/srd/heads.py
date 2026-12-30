@@ -33,8 +33,8 @@ def head(kind, markdown, lang):
     of a monster, as the same German words for both languages. None if the text has no such head."""
     first = markdown.split('\n')[0].lower()
     if kind == 'monster':
-        ac = re.search(r'\*\*(?:AC|RK)\*\* (\d+)', markdown)
-        hp = re.search(r'\*\*(?:HP|TP)\*\* (\d+)', markdown)
+        ac = re.search(r'\*\*(?:AC|RK)\*\* (\d*)', markdown)
+        hp = re.search(r'\*\*(?:HP|TP)\*\* (\d*)', markdown)
         scores = re.findall(r'^\| \S+ \| (\d+) \|', markdown, re.M)
         return (ac.group(1), hp.group(1), tuple(scores)) if ac and hp and scores else None
     if kind == 'spell':
