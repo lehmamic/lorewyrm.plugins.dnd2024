@@ -24,7 +24,7 @@ When a character mixes two potions together, roll on the Potion Miscibility tabl
 
 **Potion Miscibility**
 
-| 1d100 | Result |
+| [1d100](entry:dnd-2024:table:potion-miscibility) | Result |
 |---|---|
 | 01 | Both potions lose their effects, and the mixture creates a magical explosion in a 5-foot-radius Sphere centered on itself. Each creature in that area takes 4d10 Force damage. |
 | 02–08 | Both potions lose their effects, and the mixture becomes an ingested poison of your choice (see “Poison” in “Gameplay Toolbox”). |
@@ -233,7 +233,7 @@ You can give a sentient item an objective it pursues, perhaps to the exclusion o
 
 **Sentient Item’s Alignment**
 
-| 1d100 | Alignment | 1d100 | Alignment |
+| [1d100](entry:dnd-2024:table:sentient-item-alignment) | Alignment | 1d100 | Alignment |
 |---|---|---|---|
 | 01–15 | Lawful Good | 74–85 | Chaotic Neutral |
 | 16–35 | Neutral Good | 86–89 | Lawful Evil |
@@ -243,7 +243,7 @@ You can give a sentient item an objective it pursues, perhaps to the exclusion o
 
 **Sentient Item’s Communication**
 
-| 1d10 | Communication |
+| [1d10](entry:dnd-2024:table:sentient-item-communication) | Communication |
 |---|---|
 | 1–6 | The item communicates by transmitting emotion to the creature carrying or wielding it. |
 | 7–9 | The item speaks one or more languages. |
@@ -251,7 +251,7 @@ You can give a sentient item an objective it pursues, perhaps to the exclusion o
 
 **Sentient Item’s Senses**
 
-| 1d4 | Senses |
+| [1d4](entry:dnd-2024:table:sentient-item-senses) | Senses |
 |---|---|
 | 1 | Hearing and standard vision out to 30 feet |
 | 2 | Hearing and standard vision out to 60 feet |
@@ -260,7 +260,7 @@ You can give a sentient item an objective it pursues, perhaps to the exclusion o
 
 **Sentient Item’s Special Purpose**
 
-| 1d10 | Special Purpose |
+| [1d10](entry:dnd-2024:table:sentient-item-special-purpose) | Special Purpose |
 |---|---|
 | 1 | **Aligned.** The item seeks to defeat or destroy those of a diametrically opposed alignment. Such an item is never Neutral. |
 | 2 | **Bane.** The item seeks to thwart or destroy creatures of a particular type, such as Constructs, Fiends, or Undead. |

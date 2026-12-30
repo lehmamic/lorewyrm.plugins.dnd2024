@@ -625,6 +625,7 @@ These entries stand only in the compendium and the book. The plugin gives their 
 | `curse` | Curses that are no item | `duration`, `conditions`, `endedBy` |
 | `environmental-effect` | Environmental effects | `temperature`, `depth`, `altitude`, `saveInterval`, `difficultyIncrease`, `weightTolerance`, `conditions` |
 | `vehicle` | Ships. A vehicle that an animal draws is an `item`, because a character can own it by weight and price | `kind` (`land`, `water`, or `air`), `cost`, `speedMph`, `crew`, `passengers`, `cargoTons`, `ac`, `hp`, `damageThreshold` |
+| `table` | The rolled tables, see [Random tables](#random-tables) | `category`, `magicItem`, `spell` |
 
 | Type only in content packs | Fields of `data` |
 |---|---|
@@ -641,6 +642,20 @@ A magical environment effect or a disease that a content pack brings uses `envir
 - The German SRD says that the effects of Cackle Fever and Sewer Plague last 1d4 days. The English SRD says that they start 1d4 days after the infection. `incubation` and the summaries follow the English text.
 - A time span is `{ "amount", "unit" }` or `{ "dice", "unit" }`. Lengths are in feet, weights in pounds, and temperatures in degrees Fahrenheit.
 - `conditions` are references to rules, and `endedBy` and `spells` to spells.
+
+### Random tables
+
+Every table of the SRD that is rolled is an entry of the type `table` in `srd/entries/table.json`, so the game master can roll it in the compendium, in the book, and for a fight (API 1.54). A table that is a choice of the character stays in that choice. In the SRD that is only Standard Languages.
+
+- `rollTable` holds `dice` and `rows`. A row has `when`, a total or a range, and `results`. A row says what the row of the SRD says, as plain text without Markdown. Where a row is an entry of the pack, such as a monster, a species, or a generated [magic variant](#magic-variants), the result is that `entry`, with a `count` for several of them, so it goes into the loot with one click. The rowboat of the Robe of Useful Items stays text, because the row gives its length.
+- The ranges are those of the English SRD. The German SRD sorts several tables by the German words, so its numbers differ, and the 13-card column of the Mysterious Deck has misprints. One `when` counts for both languages, and the German text of a row is matched by its meaning.
+- A roll that a row names, such as `Roll 1d4 to determine`, stays in the text of the row. It is a sentence, not a table. The same goes for the list of results in the trait Gibbering of the Gibbering Mouther: it stays in the text of the monster.
+- The book offers Roll only for a table whose entry its section links. So the die in the head of each table is a hand-written link, in both languages, in the chapter files and in the descriptions of the items and spells: `| [1d100](entry:dnd-2024:table:trinkets) | Trinket |`. A table printed in halves links only the first die. Teleportation Outcome links the familiarity of each rolled row.
+- `category` says what the table decides: `treasure`, `creature`, `event`, `effect`, `place`, or `property`. The SRD has no table of `event`. `magicItem` and `spell` name the entry whose text prints the table.
+
+A content pack writes its tables the same way, with the type `table`, a `rollTable`, and a `category`. It can use a category of its own and labels it in the facet `category` of the type `table` in its manifest.
+
+`src/random-tables.test.ts` compares the tables with the printed ones in both languages. For the tables that the German SRD prints with other numbers, it compares the German rows without their numbers.
 
 ### Relationships
 
@@ -672,6 +687,8 @@ The compendium shows on an entry what it belongs to, and what belongs to it (API
 | `kind` of a vehicle | Kind | | maintained |
 | `level` of a bastion facility | Level | | none in the SRD |
 | `activities` of a bastion facility | Orders | | none in the SRD |
+| `category` of a table | Category | | maintained |
+| `magicItem`, `spell` of a table | Magic Item, Spell | Random Tables | maintained |
 | `attunementClasses` of a magic item | Attunement by | Magic items | derived: the classes in `attunementBy` |
 | `base` of a magic item | Variant of | Variants | generated, see [Magic variants](#magic-variants) |
 | `baseWeapon`, `baseArmor`, `baseAmmunition` of a magic item | Weapon, Armor, Ammunition | Magic variants | generated |
@@ -1085,6 +1102,7 @@ Every entry has a `description` and a `summary` in English and German, and so ha
 | `description` of an entry with a section in the SRD | The SRD text, word for word. The book takes it from the entry with `{{entry <id>}}` or `{{text <id>}}`. The SRD pack leaves out the first line in italics of a spell and a feat and the name at the start of a curse, and adds a table to a class and a subclass, see [Relationships](#relationships) |
 | `description` of an entry that the SRD has only as a row of a table or a list, such as weapons, armor, ships, skills, and languages | Written for this plugin. A paragraph without a label says in own words what the table says. A paragraph with a label in bold, such as `**Finesse.**`, quotes the rule of the SRD |
 | `description` of an option | The part of the text of its entry that describes the option, or written for this plugin when the SRD has only one sentence or a table for all options |
+| `description` of a random table | Written for this plugin, because the SRD has the table only inside another text. It says what the table decides and when it is rolled |
 | `summary` | Written for this plugin. It is plain text in one line, with at most 300 characters |
 
 The descriptions that are written for this plugin, and all summaries, are not SRD text. They say only what the SRD says.
@@ -1140,7 +1158,7 @@ Every chapter of the SRD was read for content that is worth an entry. This stays
 | Barding | A rule for the price and the weight of any armor, not a thing of its own |
 | Stabling, lifestyle expenses, lodging, hirelings, and spellcasting services | Services with a price. Nobody carries them, and their table says everything about them |
 | Food and drink | The SRD gives them only a price, without a weight or a rule |
-| Trinkets, and the tables of character creation | Rows of a random table without rules |
+| The things in the Trinkets table, and the tables of character creation that are a choice of the character | The things are rows of a random table without rules, the table itself is an entry of the type `table`. Standard Languages is the choice of languages |
 | Travel terrain, and the samples for fear and mental stress | Rows of a table that the paragraph around it explains. The samples are situations, not effects with a name of their own |
 | How to build a curse, a poison, a trap, or an encounter, and the rules of magic items | Guidance for the game master. The book has it, and the entries link to nothing in it |
 | Gifts and charms of a god or a being, siege equipment, and bastions | The SRD does not have them. Their types are there for content packs |

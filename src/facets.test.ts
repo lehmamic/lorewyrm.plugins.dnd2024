@@ -76,6 +76,9 @@ describe('the facets of the compendium', () => {
       'charm.spells',
       'bastion-facility.level',
       'bastion-facility.activities',
+      'table.category',
+      'table.magicItem',
+      'table.spell',
     ]);
   });
 
@@ -94,6 +97,13 @@ describe('the facets of the compendium', () => {
 
   it('label the levels of every trap', () => {
     expect(Object.keys(labelsOf('trap', 'levels'))).toEqual(expect.arrayContaining(valuesOf('trap', 'levels')));
+  });
+
+  it('label every category of the random tables, also one that the SRD does not use', () => {
+    const labelled = Object.keys(labelsOf('table', 'category'));
+
+    expect(labelled).toEqual(['treasure', 'creature', 'event', 'effect', 'place', 'property']);
+    expect(labelled).toEqual(expect.arrayContaining(valuesOf('table', 'category')));
   });
 
   it('label the values of a hazard like those of a trap', () => {

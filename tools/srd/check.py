@@ -479,7 +479,7 @@ def check_source(entries):
     return problems
 
 
-def check_references(entries):
+def check_references(entries, pack_ids=frozenset()):
     problems = []
     ids = {e['id'] for e in entries}
     for entry in entries:
@@ -490,7 +490,9 @@ def check_references(entries):
             problems.append(Problem('reference', entry['id'], None, f'replaces {kept}, which is still an entry'))
         rest = {key: value for key, value in entry.items() if key != 'replaces'}
         found = {match for text in strings(rest) for match in REFERENCE.findall(text)}
-        for missing in sorted(found - ids):
+        rows = entry.get('rollTable', {}).get('rows', [])
+        rolled = {result['entry'] for row in rows for result in row['results'] if 'entry' in result}
+        for missing in sorted(found - ids - (rolled & pack_ids)):
             problems.append(Problem('reference', entry['id'], None, f'refers to {missing}, which does not exist'))
     return problems
 
@@ -508,6 +510,11 @@ def check_attribution(root):
     texts['pack.json'] = json.loads((root / 'pack.json').read_text(encoding='utf-8')).get('attribution', {}).get('en', '')
     return [Problem('attribution', path, None, 'does not carry the attribution of srd/sources/en/source.yaml')
             for path, text in texts.items() if wanted not in plain_attribution(text)]
+
+
+def ids_of_pack(root):
+    pack = json.loads((root / book_check.PACK).read_text(encoding='utf-8'))
+    return {entry['id'] for entry in pack['entries']}
 
 
 def sources(root):
@@ -541,7 +548,7 @@ def run(root):
     books = read_books(root)
     name_other_headings(entries, books, rules)
     problems = (check_found(entries) + check_checksums(root) + check_attribution(root) + check_source(entries)
-                + check_references(entries) + check_lists(entries, names) + check_headings(entries, books)
+                + check_references(entries, ids_of_pack(root)) + check_lists(entries, names) + check_headings(entries, books)
                 + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
                 + check_spells(entries) + check_traits(entries) + texts.check(entries, book_check.own_texts(root, entries))
                 + weights.check_book(root, entries)
