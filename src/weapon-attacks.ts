@@ -1,12 +1,12 @@
-import type { AttackRoll, DamageRoll, Roll } from '@lorewyrm/plugin-api';
+import type { AttackRoll, DamageRoll, Entry, Roll } from '@lorewyrm/plugin-api';
 
 import { actionId, damageKey, diceOf } from './action-damage';
 import { type OfferedAction, offeredActions, type WeaponAttack } from './action-rules';
 import type { ActiveEntry } from './character';
-import { slugOf } from './entry-rolls';
+import { castingsOf, idOfCaster, slugOf } from './entry-rolls';
 import { abilityModifier, attackAbility, isProficientAttack, parseDice, weaponOf } from './expressions';
 import { isWeapon } from './item-kinds';
-import { type CharacterSheet, sheetForEntry, sheetForSpell } from './stats';
+import type { CharacterSheet, SpellCasting } from './stats';
 import { isSelectedWeapon } from './value-rules';
 
 export type WeaponAttackRoll = {
@@ -15,6 +15,7 @@ export type WeaponAttackRoll = {
   weapon: ActiveEntry;
   action: OfferedAction;
   sheet: CharacterSheet;
+  caster?: Entry;
   hasOwnDice: boolean;
 };
 
@@ -74,12 +75,13 @@ function attackWith(
   };
 }
 
-function attacksOf(action: OfferedAction, rule: WeaponAttack, sheet: CharacterSheet): WeaponAttackRoll[] {
+function attacksOf(
+  action: OfferedAction,
+  rule: WeaponAttack,
+  sheet: CharacterSheet,
+  { sheet: own, caster }: SpellCasting,
+): WeaponAttackRoll[] {
   const { entry } = action.active;
-  const own = entry.type === 'spell' ? sheetForSpell(sheet, action.active) : sheetForEntry(sheet, action.active);
-  if (!own) {
-    return [];
-  }
   const isPartOfSpell =
     entry.type === 'spell' && (entry.data as { weaponAttack?: boolean } | undefined)?.weaponAttack === true;
   const spellBonus = isPartOfSpell ? (own.spellDamageBonus ?? 0) : 0;
@@ -91,8 +93,9 @@ function attacksOf(action: OfferedAction, rule: WeaponAttack, sheet: CharacterSh
         if (roll.type !== 'attack' || (rule.proficiency === 'needed' && !isProficientAttack(roll, sheet))) {
           return [];
         }
-        const id = `${actionId(entry.id, action.rule.id)}-${slugOf(weapon.entry.id)}-${roll.id}`;
-        return [{ ...attackWith({ ...roll, id }, rule, action.active, ofWeapon, spellBonus), weapon, action, sheet: ofWeapon }];
+        const id = idOfCaster(`${actionId(entry.id, action.rule.id)}-${slugOf(weapon.entry.id)}-${roll.id}`, caster);
+        const attack = attackWith({ ...roll, id }, rule, action.active, ofWeapon, spellBonus);
+        return [{ ...attack, weapon, action, sheet: ofWeapon, ...(caster ? { caster } : {}) }];
       }),
     );
 }
@@ -101,7 +104,11 @@ export function weaponAttacks(sheet: CharacterSheet): Map<string, WeaponAttackRo
   return new Map(
     offeredActions(sheet).flatMap((action) => {
       const { withWeapon } = action.rule;
-      return withWeapon ? [[damageKey(action), attacksOf(action, withWeapon, sheet)] as const] : [];
+      if (!withWeapon) {
+        return [];
+      }
+      const castings = castingsOf(sheet, action.active);
+      return [[damageKey(action), castings.flatMap((casting) => attacksOf(action, withWeapon, sheet, casting))] as const];
     }),
   );
 }

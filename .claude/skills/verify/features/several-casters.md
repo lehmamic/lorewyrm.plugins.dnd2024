@@ -1,0 +1,170 @@
+# Spells of several classes
+
+A character with several classes that cast spells has the slots of the table for several classes. Each class chooses and casts its own spells.
+
+## Sub-features
+
+- `several-casters-slots` adds up the levels of the classes with Spellcasting and takes the slots from the table. One such class keeps its own slots.
+- `several-casters-pact` keeps Pact Magic beside these slots, and says that both cast the spells of all classes.
+- `several-casters-choices` limits number, spell level, and spells that are already known to one class, and names it in the label.
+- `several-casters-values` shows save DC and spell attack for each spellcasting ability, with the names of the classes.
+- `several-casters-shared` gives a spell of two classes one line for each class in the tab `Spells`, and one row for each class in the tab `Actions`.
+
+## How to get to it (user POV)
+
+- No step offers the class of a level yet. The driver sets it as test data, with `level-up "<class>"`.
+- The steps `Spells` of a level-up, and the tabs `Spells` and `Actions` of the finished character.
+
+## Driving it with verify.mjs
+
+Preconditions: launched. The first block builds a level 1 ranger, the example of the SRD goes on from it.
+
+- **A ranger of level 1.** Two slots of its own table. Wisdom 15 + 2 = 17 gives +3: DC 8 + 2 + 3 = 13. No class is named.
+
+```steps
+create
+goto class
+select "Ranger"
+choose "Weapon Mastery" "Dagger" "Longbow"
+choose "Skills" "Athletics" "Nature" "Stealth"
+goto background
+select "Acolyte"
+goto species
+select "Dwarf"
+choose "Languages" "Elvish" "Giant"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=12 int=10 wis=15 cha=13
+assign "Ability Scores" wis=2 cha=1
+goto spells
+choose "class:ranger#prepared-spells-1" "Fog Cloud" "Cure Wounds"
+choose "feat:magic-initiate-cleric#cantrips" "Sacred Flame" "Light"
+choose "feat:magic-initiate-cleric#level-1-spell" "Bless"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Intelligence"
+goto equipment
+choose "class:ranger#equipment" "150 GP"
+choose "background:acolyte#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+value resources.spellSlots.level1.max 2
+value values.spellSaveDc 13
+spells
+answer "Spellcasting Modifier: +3 (WIS) | Spell Attack: 5, rolls WIS 1d20+5 | Spell Save DC: 13"
+lacks "Spellcasting: Charisma" "Several Classes"
+```
+
+- **Sorcerer up to level 3.** Fog Cloud is in both lists and can be picked again. Level 1 + half of 1, rounded up, is 2: three slots. At Ranger 1 and
+  Sorcerer 3 it is 4: slots 4 and 3. The sorcerer picks spells of level 2.
+
+```steps
+level-up "Sorcerer"
+goto hit-points
+choose "Hit Points" "Average (4)"
+goto spells
+offers "Prepared Spells (Sorcerer)" "Fog Cloud"
+choose "Cantrips (Sorcerer)" "Fire Bolt" "Mending" "Message" "Prestidigitation"
+choose "Prepared Spells (Sorcerer)" "Fog Cloud" "Burning Hands"
+finish
+value resources.spellSlots.level1.max 3
+level-up "Sorcerer"
+goto hit-points
+choose "Hit Points" "Average (4)"
+goto features
+choose "Metamagic" "Distant Spell" "Subtle Spell"
+goto spells
+withholds "class:sorcerer#prepared-spells-2" "Misty Step"
+choose "class:sorcerer#prepared-spells-2" "Shield" "Magic Missile"
+finish
+value resources.spellSlots.level1.max 4
+value resources.spellSlots.level2.max 2
+level-up "Sorcerer"
+goto hit-points
+choose "Hit Points" "Average (4)"
+goto features
+choose "Sorcerer Subclass" "Draconic Sorcery"
+goto spells
+choose "class:sorcerer#prepared-spells-3" "Scorching Ray" "Misty Step"
+finish
+value resources.spellSlots.level1.max 4
+value resources.spellSlots.level2.max 3
+```
+
+- **Ranger up to level 4, the example of the SRD.** Slots 4, 3 and 2 for level 3 + 2 = 5. The ranger still picks only spells of level 1, although the
+  character has slots of level 3. Wisdom 18 gives +4: attack 4 + 3 = 7, DC 15. Charisma 15 gives +2: attack 5, DC 13. The feat keeps Intelligence 10: DC 11.
+
+```steps
+level-up "Ranger"
+goto hit-points
+choose "Hit Points" "Average (6)"
+goto features
+choose "Expertise" "Stealth"
+choose "Fighting Style" "Fighting Style Feat"
+choose "feature:ranger-fighting-style#fighting-style-feat" "Archery"
+choose "feature:ranger-deft-explorer#languages" "Dwarvish" "Orc"
+goto spells
+withholds "class:ranger#prepared-spells-2" "Aid" "Shield"
+choose "class:ranger#prepared-spells-2" "Goodberry"
+finish
+level-up "Ranger"
+goto hit-points
+choose "Hit Points" "Average (6)"
+goto features
+choose "Ranger Subclass" "Hunter"
+choose "Hunter’s Prey" "Colossus Slayer"
+goto spells
+withholds "class:ranger#prepared-spells-3" "Aid" "Pass without Trace"
+choose "class:ranger#prepared-spells-3" "Longstrider"
+finish
+level-up "Ranger"
+goto hit-points
+choose "Hit Points" "Average (6)"
+goto features
+choose "Feat" "Ability Score Improvement"
+assign "Ability Scores" wis=1 cha=1
+goto spells
+withholds "class:ranger#prepared-spells-4" "Aid" "Pass without Trace"
+choose "class:ranger#prepared-spells-4" "Jump"
+finish
+see "Ranger 4 / Sorcerer 3" "Spellcasting: Charisma"
+value resources.spellSlots.level1.max 4
+value resources.spellSlots.level2.max 3
+value resources.spellSlots.level3.max 2
+value values.spellSaveDc 15
+value values.spellAttack 7
+value values.spellSaveDc.cha 13
+value values.spellAttack.cha 5
+spells
+answer /- Fog Cloud \|[^\n]*Ranger[^\n]*WIS[^\n]*Sorcerer[^\n]*CHA/
+answer /- Cure Wounds \|[^\n]*2d8\+4 healing/ /- Fire Bolt \|[^\n]*1d20\+5/ /- Sacred Flame \|[^\n]*DC 11/
+lacks "Pact Magic" "Several Classes"
+shot ranger-sorcerer spells actions
+```
+
+- **A Warlock joins.** One pact slot of level 1 that comes back after a Short Rest. The other slots do not change. Poison Spray is new for the warlock.
+
+```steps
+level-up "Warlock"
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "Eldritch Invocations" "Armor of Shadows"
+goto spells
+offers "Cantrips (Warlock)" "Prestidigitation"
+choose "Cantrips (Warlock)" "Eldritch Blast" "Poison Spray"
+choose "Prepared Spells (Warlock)" "Hex" "Charm Person"
+finish
+value resources.pactSlots.max 1
+value resources.spellSlots.level1.max 4
+value resources.spellSlots.level2.max 3
+value resources.spellSlots.level3.max 2
+see "You can cast the spells of all your classes"
+shot with-warlock spells
+```
+
+## Gotchas
+
+- The app has one row for each entry, so a spell of two classes is one row with a line for each class, not two rows.
+- `level-up "<class>"` writes a pick that no step offers, so `surface` cannot play it.
+- A class of a content pack without `data.casterLevels` gives no slots beside another one, and the tab names it. `src/several-casters.test.ts` proves it, together with
+  the subclasses that count for a third.

@@ -63,8 +63,8 @@ goto features
 gains "Divine Order"
 choose "Divine Order" "Protector"
 goto spells
-choose "Cantrips" "Guidance" "Light" "Sacred Flame"
-choose "Prepared Spells" "Bless" "Cure Wounds" "Guiding Bolt" "Shield of Faith"
+choose "Cantrips (Cleric)" "Guidance" "Light" "Sacred Flame"
+choose "Prepared Spells (Cleric)" "Bless" "Cure Wounds" "Guiding Bolt" "Shield of Faith"
 finish
 value resources.hitPoints.max 21
 value values.save.wis 1
@@ -102,7 +102,7 @@ choose "Hit Points" "Average (6)"
 goto features
 choose "Weapon Mastery" "Javelin" "Longsword"
 goto spells
-choose "Prepared Spells" "Heroism" "Searing Smite"
+choose "Prepared Spells (Paladin)" "Heroism" "Searing Smite"
 finish
 value resources.hitPoints.max 39
 value resources.hitDice.d10.max 3
@@ -114,6 +114,6 @@ shot three-classes features
 ## Gotchas
 
 - `level-up "<class>"` writes a pick that no step offers, so `surface` cannot play it.
-- Spell slots, save DC, and the lists of spells do not follow the rules for several classes yet.
+- Slots, save DC and spell lists of several classes are in [Spells of several classes](several-casters.md).
 - The level of a class is not stored. It is counted from the picks `level-up@<n>#class`, and a level without a pick belongs to the first class.
 - The unit tests in `src/class-levels.test.ts` cover more pairs, invocations, Armor Class, Extra Attack, and Channel Divinity of two classes.

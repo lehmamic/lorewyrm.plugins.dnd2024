@@ -14,6 +14,7 @@ const pluginPack = read<PluginPack>('dist/pack.json');
 const maintained = readdirSync(join(root, 'srd/entries'))
   .sort()
   .flatMap((file) => read<Entry[]>(`srd/entries/${file}`));
+const packEntries = srdPack.entries;
 const withoutSources = (entries: Entry[]) => entries.map(({ sources: _, ...entry }) => entry);
 
 describe('the SRD pack of the built plugin', () => {
@@ -66,6 +67,24 @@ describe('the SRD pack of the built plugin', () => {
     });
 
     expect(missing).toEqual([]);
+  });
+
+  it('says of every class with spell slots how its levels count, and of no other', () => {
+    const hasSlots = ({ progression }: Entry) =>
+      !!progression?.steps.some(({ values = {} }) => Object.keys(values).some((key) => key.startsWith('spellSlots.')));
+    const kindOf = ({ data }: Entry) => (data as { casterLevels?: string } | undefined)?.casterLevels;
+    const found = packEntries.filter((entry) => hasSlots(entry) || kindOf(entry) !== undefined);
+
+    expect(found.every(hasSlots)).toBe(true);
+    expect(Object.fromEntries(found.map((entry) => [entry.name.en, kindOf(entry)]))).toEqual({
+      Bard: 'full',
+      Cleric: 'full',
+      Druid: 'full',
+      Paladin: 'half',
+      Ranger: 'half',
+      Sorcerer: 'full',
+      Wizard: 'full',
+    });
   });
 
   it('leaves the category line of spells and feats to the book', () => {

@@ -36,6 +36,10 @@ export function ownerEntryOf(source: EntryOrigin, active: ActiveCharacter): Entr
   return id.includes(':') ? active.find(id) : null;
 }
 
+export function classOf(source: Pick<EntryOrigin, 'from'>, { entries }: ActiveCharacter): string | undefined {
+  return entriesById(entries).get(ownerOf(source))?.classId;
+}
+
 export function ownerWhere(
   source: Pick<EntryOrigin, 'from'>,
   active: ActiveCharacter,
@@ -109,17 +113,21 @@ export function levelOf(source: EntryOrigin, active: ActiveCharacter): number {
   return arrivalOf(source, levelsOf(active), active);
 }
 
+export function originEntryOf(source: EntryOrigin, active: ActiveCharacter): Entry | undefined {
+  return ownerWhere(source, active, ({ entry }) => isKind(entry.type))?.entry;
+}
+
 export function originKindOf(source: EntryOrigin, active: ActiveCharacter): OriginKind | undefined {
-  const type = ownerWhere(source, active, ({ entry }) => isKind(entry.type))?.entry.type;
+  const type = originEntryOf(source, active)?.type;
   return type !== undefined && isKind(type) ? type : undefined;
 }
 
 export function namedOrigin(source: EntryOrigin, active: ActiveCharacter, host: HostApiV1): string | undefined {
-  const owner = ownerWhere(source, active, ({ entry }) => isKind(entry.type));
+  const owner = originEntryOf(source, active);
   if (!owner) {
     return undefined;
   }
-  const { type, name } = owner.entry;
+  const { type, name } = owner;
   return isKind(type) ? `${textsOf(host).kinds[type]} ${host.localize(name)}` : undefined;
 }
 

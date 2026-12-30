@@ -1,4 +1,4 @@
-import type { HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
+import type { Entry, HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { alignmentText } from './alignments';
 import { armorTexts, withinLimit } from './armor-texts';
@@ -11,9 +11,10 @@ import { isItem } from './inventory';
 import { itemTexts } from './item-effects';
 import { openLanguageCount } from './languages';
 import { saveAdvantageText } from './save-advantages';
+import { isSpellSlot } from './spell-slots';
 import { statblockTexts } from './statblock-texts';
 import type { CharacterSheet } from './stats';
-import { textsFor } from './tables';
+import { type Ability, textsFor } from './tables';
 import { unhinderedBy } from './value-rules';
 import { masteryList } from './weapon-masteries';
 import { inactiveFeatures, inactiveText, speedPenalty, untrainedArmor } from './worn-armor';
@@ -88,6 +89,74 @@ function classTexts({ active: { classByLevel } }: CharacterSheet, host: HostApiV
   return { classes: text, ...(isLeveled ? { classLevels: text } : {}) };
 }
 
+const spellTexts = {
+  en: {
+    withoutCasterLevels: (names: string) =>
+      `No spell slots: the content pack does not say how the levels of ${names} count together with those of another class. Update the content pack.`,
+    sharedSlots: 'You can cast the spells of all your classes with your spell slots and your Pact Magic slots.',
+    casting: (name: string, difficulty: number, attack: string, ability: string) =>
+      `${name}: save DC ${difficulty}, spell attack ${attack} (${ability})`,
+  },
+  de: {
+    withoutCasterLevels: (names: string) =>
+      `Keine Zauberplätze: Das Inhaltspaket sagt nicht, wie die Stufen von ${names} mit denen einer anderen Klasse zusammenzählen. Aktualisiere das Inhaltspaket.`,
+    sharedSlots: 'Du kannst die Zauber aller deiner Klassen mit Zauberplätzen und mit Plätzen der Paktmagie wirken.',
+    casting: (name: string, difficulty: number, attack: string, ability: string) =>
+      `${name}: Zauberrettungswurf-SG ${difficulty}, Zauberangriff ${attack} (${ability})`,
+  },
+};
+
+function spellTextsFor(locale: string) {
+  return locale === 'de' ? spellTexts.de : spellTexts.en;
+}
+
+function spellcastingModifierText(modifier: number, ability: Ability): LocalizedText {
+  return inEveryLanguage(
+    (locale) => `${formatModifier(modifier) || '+0'} (${textsFor(locale).abilities[ability].abbreviation})`,
+  );
+}
+
+function castersTexts(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
+  const { casters, spellcastingAbility, values, withoutCasterLevels } = sheet;
+  const namesOf = (entries: readonly Entry[], locale: string) =>
+    entries.map(({ name }) => host.localize(name, locale)).join(', ');
+  const texts: Record<string, LocalizedText> = {};
+  if (withoutCasterLevels.length > 0) {
+    texts.withoutCasterLevels = inEveryLanguage((locale) =>
+      withinLimit(spellTextsFor(locale).withoutCasterLevels(namesOf(withoutCasterLevels, locale))),
+    );
+  }
+  if ((values.pactSlots ?? 0) > 0 && Object.entries(values).some(([key, max]) => isSpellSlot(key) && max > 0)) {
+    texts.sharedSpellSlots = inEveryLanguage((locale) => spellTextsFor(locale).sharedSlots);
+  }
+  if (casters.length < 2) {
+    return texts;
+  }
+  const suffixOf = (ability: Ability) => (ability === spellcastingAbility ? '' : `.${ability}`);
+  for (const ability of new Set(casters.map((caster) => caster.ability))) {
+    const suffix = suffixOf(ability);
+    const classes = casters.filter((caster) => caster.ability === ability).map(({ entry }) => entry);
+    texts[`spellcastingClasses${suffix}`] = inEveryLanguage((locale) => namesOf(classes, locale));
+    texts[`spellcastingModifier${suffix}`] = spellcastingModifierText(
+      values[`spellcastingModifier${suffix}`]!,
+      ability,
+    );
+  }
+  texts.spellcastingByClass = inEveryLanguage((locale) =>
+    casters
+      .map(({ entry, ability }) =>
+        spellTextsFor(locale).casting(
+          host.localize(entry.name, locale),
+          values[`spellSaveDc${suffixOf(ability)}`]!,
+          formatModifier(values[`spellAttack${suffixOf(ability)}`]!) || '+0',
+          textsFor(locale).abilities[ability].abbreviation,
+        ),
+      )
+      .join('\n'),
+  );
+  return texts;
+}
+
 export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
   const { spellcastingAbility, values } = sheet;
   const size = sizeOf(sheet);
@@ -110,11 +179,9 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
     ...(spellcastingAbility
       ? {
           spellcastingAbility: inEveryLanguage((locale) => textsFor(locale).abilities[spellcastingAbility].name),
-          spellcastingModifier: inEveryLanguage((locale) => {
-            const bonus = formatModifier(values.spellcastingModifier!) || '+0';
-            return `${bonus} (${textsFor(locale).abilities[spellcastingAbility].abbreviation})`;
-          }),
+          spellcastingModifier: spellcastingModifierText(values.spellcastingModifier!, spellcastingAbility),
         }
       : {}),
+    ...castersTexts(sheet, host),
   };
 }

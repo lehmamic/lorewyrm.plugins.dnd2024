@@ -1,21 +1,52 @@
-import type { Roll } from '@lorewyrm/plugin-api';
+import type { DamageRoll, Entry, Roll } from '@lorewyrm/plugin-api';
 
 import { type ActionRule, actionsOf, isOffered } from './action-rules';
 import type { ActiveEntry } from './character';
 import { isWeapon } from './item-kinds';
-import { type CharacterSheet, sheetForEntry, sheetForSpell } from './stats';
+import { type CharacterSheet, sheetForEntry, type SpellCasting, spellCastings } from './stats';
 
 export type EntryRolls = {
   active: ActiveEntry;
   sheet: CharacterSheet;
-  rolls: { id: string; roll: Roll; namedBy?: readonly ActionRule[] }[];
+  caster?: Entry;
+  rolls: AvailableRoll[];
+};
+
+type AvailableRoll = {
+  id: string;
+  roll: Roll;
+  namedBy?: readonly ActionRule[];
+  damage?: readonly DamageRoll[];
+  isAlternative?: boolean;
 };
 
 export function slugOf(entryId: string): string {
   return entryId.split(':').pop()!;
 }
 
-export function availableRolls(active: ActiveEntry, sheet: CharacterSheet): EntryRolls['rolls'] {
+export function idOfCaster(id: string, caster: Entry | undefined): string {
+  return caster ? `${id}-${slugOf(caster.id)}` : id;
+}
+
+// Why: the app adds up all damage of an entry and shows it at each save, but each class rolls only its own.
+function rollsOfCaster(rolls: readonly AvailableRoll[], caster: Entry, isLater: boolean): AvailableRoll[] {
+  const damage = rolls.flatMap(({ roll }) => (roll.type === 'damage' ? [roll] : []));
+  const save = rolls.findLast(({ roll }) => roll.type === 'save');
+  const shown = save ? rolls.filter(({ roll }) => roll.type !== 'damage') : rolls;
+  const firstDamage = shown.find(({ roll }) => roll.type === 'damage');
+  return shown.map((found) => ({
+    ...found,
+    id: idOfCaster(found.id, caster),
+    ...(found === save && damage.length > 0 ? { damage } : {}),
+    ...(found === firstDamage && isLater ? { isAlternative: true } : {}),
+  }));
+}
+
+export function castingsOf(sheet: CharacterSheet, active: ActiveEntry): SpellCasting[] {
+  return active.entry.type === 'spell' ? spellCastings(sheet, active) : [{ sheet: sheetForEntry(sheet, active) }];
+}
+
+export function availableRolls(active: ActiveEntry, sheet: CharacterSheet): AvailableRoll[] {
   const { entry } = active;
   const naming = actionsOf(entry).actions.filter(({ rolls }) => rolls);
   return (entry.rolls ?? []).flatMap((roll) => {
@@ -35,11 +66,14 @@ export function entryRolls(sheet: CharacterSheet): EntryRolls[] {
     if (!entry.rolls?.length || (isWeapon(entry) && !active.equipped)) {
       return [];
     }
-    const ownSheet = entry.type === 'spell' ? sheetForSpell(sheet, active) : sheetForEntry(sheet, active);
-    if (!ownSheet) {
+    const rolls = availableRolls(active, sheet);
+    if (rolls.length === 0) {
       return [];
     }
-    const rolls = availableRolls(active, sheet);
-    return rolls.length > 0 ? [{ active, sheet: ownSheet, rolls }] : [];
+    return castingsOf(sheet, active).map(({ sheet: own, caster }, index) =>
+      caster
+        ? { active, sheet: own, caster, rolls: rollsOfCaster(rolls, caster, index > 0) }
+        : { active, sheet: own, rolls },
+    );
   });
 }

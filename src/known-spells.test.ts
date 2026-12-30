@@ -17,7 +17,7 @@ import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testin
 
 import { activeCharacter } from './character';
 import { fighter, testHost } from './test/characters';
-import { buildSheet, sheetForSpell } from './stats';
+import { buildSheet, spellCastings } from './stats';
 import { options, validateStep } from './workflow';
 
 type PickChoice = Extract<Choice, { type: 'pick' }>;
@@ -775,7 +775,7 @@ describe('the casting ability at the spells of a class', () => {
     expect(stepOf(draft).states?.[key]?.description).toBe(
       `${abilities[ability]} is your spellcasting ability for these spells.`,
     );
-    expect(sheetForSpell(sheet, found)!.spellcastingAbility).toBe(ability);
+    expect(spellCastings(sheet, found)[0]!.sheet.spellcastingAbility).toBe(ability);
   });
 });
 

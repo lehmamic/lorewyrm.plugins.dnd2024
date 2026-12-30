@@ -597,6 +597,7 @@ invalid.push(
   ['a vehicle of an unknown kind', entry('vehicle', { kind: 'glass' }), '/data/kind'],
   ['siege equipment without a normal range', entry('siege-equipment', { range: { long: 5 } }), '/data/range'],
   ['a blessing with half a charge', entry('blessing', { charges: 0.5 }), '/data/charges'],
+  ['an unknown way to count levels', entry('subclass', { class: 'glass', casterLevels: 'quarter' }), '/data/casterLevels'],
   ['a charm with one spell instead of a list', entry('charm', { spells: glassSpell }), '/data/spells'],
   ['a bastion facility above level 20', entry('bastion-facility', { level: 21 }), '/data/level'],
 );
@@ -697,6 +698,8 @@ const valid: [name: string, entry: Entry][] = [
     }),
   ],
   ['a scaling of the attacks', rollData({ scaling: { kind: 'cantrip-attacks', levels: [5, 11, 17] } })],
+  ['levels of a class that count for spell slots', entry('class', { ...classData, casterLevels: 'half' })],
+  ['levels of a subclass that count for spell slots', entry('subclass', { class: 'glass', casterLevels: 'third' })],
   ['a spellcasting ability of a subclass', entry('subclass', { class: 'glass', spellcastingAbility: 'int' })],
   [
     'what a subclass and its feature belong to',

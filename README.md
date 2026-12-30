@@ -403,7 +403,25 @@ When two classes have a resource or a column of the class table with the same na
 
 One limit remains for content packs. When a class gives a feat, the app compares the `level` of the choices and progression steps of this feat with the level in the class. The plugin uses the level of the character for everything else in the feat.
 
-Spell slots, save DC, and spell lists do not follow the rules for several classes yet.
+#### Spells of several classes
+
+A class with columns `spellSlots.level<n>` in its progression has the feature Spellcasting, also when these columns come from its subclass. With one such class, the character has the slots of its columns. With two or more, the levels of these classes are added up, and the slots come from `multiclassSpellSlots` in `src/tables.ts`. `data.casterLevels` of the class or subclass with the columns says how its levels count:
+
+| `data.casterLevels` | Levels that count | In the SRD |
+|---|---|---|
+| `full` | all | Bard, Cleric, Druid, Sorcerer, Wizard |
+| `half` | half of the levels, rounded up | Paladin, Ranger |
+| `third` | a third of the levels, rounded down | |
+
+The levels of all classes with `half` are added before they are halved, and so are those with `third`. Every class or subclass with such columns needs the field. The schema does not ask for it, because older packs do not have it. Without it, a character with one spellcasting class is as before. With several, the character has no slots, and the tab Spells names the entry that lacks the field.
+
+Pact Magic stays the resource `pactSlots` and does not count here. Each spell level shows both kinds of slots, and either kind can be spent on any spell. The plugin does not check which slot pays for which spell.
+
+What a class can choose follows this class alone, as if the character had no other: its number of cantrips and prepared spells, its `maxSpellLevel`, and which spells it already has. Two classes can both choose the same spell. The label of such a choice names the class.
+
+A spell belongs to the class that gives it and has the ability of this class. A rule in `data.valueRules` of a class that selects spells by `tags` or by `choice` counts only for the spells of this class. One that selects them by `ids` or by `roll` counts for all classes. When two classes have the same spell, the app shows one row for it, because its table has one row per entry. The plugin gives this row a line per class, with the name of the class, and the tab Actions has a row per class. Spells of a species or feat keep the ability of the species or feat.
+
+`spellSaveDc` and `spellAttack` are those of the first class that casts spells. Each class with another ability has its own values, `spellSaveDc.<ability>` and `spellAttack.<ability>`. `pack.json` has a section for Intelligence, Wisdom, and Charisma. A class of a content pack with another ability casts with the right values, but the sheet has no section for it.
 
 #### Attack rolls of an action
 
@@ -473,7 +491,7 @@ The tab shows a table of the spells per level, from "Cantrips" to "Level 9", wit
 
 The app names the origin of a spell from the stored picks. A choice in `data.linkedChoices` stores none, so the plugin gives such a spell the role `from-species`, `from-subclass`, and so on, and `roleLabels` in `pack.json` has the word for it.
 
-The values above the tables are the spellcasting modifier, the spell attack, which can be rolled, and the save DC. A spell has the ability that was picked at the entry that gives it, or that this entry names. Without one it has that of the nearest entry on the way to the class that has a picked or a named ability, else that of the class. Of several sources the best counts.
+The values above the tables are the spellcasting modifier, the spell attack, which can be rolled, and the save DC. A spell has the ability that was picked at the entry that gives it, or that this entry names. Without one it has that of the nearest entry on the way to the class that has a picked or a named ability, else that of the class. Of several sources the best counts, but each class casts on its own, see [Spells of several classes](#spells-of-several-classes).
 
 An ability is picked in the choice `spellcasting-ability`. An entry with `data.spellcastingAbilityChoice`, such as a feat that raises an ability, names another choice of its own: a `pick` whose option is an ability, or an `assign`, where the raised ability counts. As long as nothing is picked, it is as without the field. The save DC of the own rolls of an entry, such as of a feat with a saving throw, uses this ability too.
 
@@ -929,6 +947,7 @@ One limit remains for content packs. The plugin cannot list the entries of a pac
 A content pack also follows these conventions:
 
 - A spell pick with the tag `leveled` is limited by the value `maxSpellLevel` of the progression.
+- A class or subclass with columns `spellSlots.level<n>` in its progression has `data.casterLevels`, see [Spells of several classes](#spells-of-several-classes).
 - A progression step of a column choice holds only the increase.
 - `level` in `progression`, `prerequisites`, and the rules in `data` is the level in the class in a class, a subclass, and every feature that comes through them, and the character level everywhere else, also in a feat that a class gives. See [Levels in several classes](#levels-in-several-classes).
 - An entry without `data.armorRules` takes the rules of `armor-rules.json` for its id.

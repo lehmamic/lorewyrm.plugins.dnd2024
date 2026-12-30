@@ -379,13 +379,15 @@ export function selectsSpell(
   spells: SpellSelection,
   spell: ActiveEntry,
   source: ActiveEntry,
-  active: ActiveCharacter,
+  { active, castingClass }: Pick<CharacterSheet, 'active' | 'castingClass'>,
 ): boolean {
+  const isOfClass =
+    castingClass === undefined || source.classId === undefined || source.classId === castingClass;
   switch (spells.by) {
     case 'tags':
-      return spells.tags.every((tag) => spell.entry.tags?.includes(tag));
+      return isOfClass && spells.tags.every((tag) => spell.entry.tags?.includes(tag));
     case 'choice':
-      return pickedIn(spells.choice, source, active).includes(spell.entry.id);
+      return isOfClass && pickedIn(spells.choice, source, active).includes(spell.entry.id);
     case 'ids':
       return spells.ids.includes(spell.entry.id);
     case 'roll':
@@ -398,24 +400,25 @@ export function selectsSpell(
 }
 
 export function spellDamageBonus(
-  { valueRules, active, values }: Pick<CharacterSheet, 'valueRules' | 'active' | 'values'>,
+  sheet: Pick<CharacterSheet, 'valueRules' | 'active' | 'values' | 'castingClass'>,
   spell: ActiveEntry,
 ): number {
+  const { valueRules, values } = sheet;
   return valueRules.reduce((total, { rule, source }) => {
     if (rule.kind !== 'spell-damage') {
       return total;
     }
-    const isSelected = selectsSpell(rule.spells, spell, source, active);
+    const isSelected = selectsSpell(rule.spells, spell, source, sheet);
     return isSelected ? total + (amountOf(rule.amount, source, values) ?? 0) : total;
   }, 0);
 }
 
 export function spellDieSides(
-  { valueRules, active }: Pick<CharacterSheet, 'valueRules' | 'active'>,
+  sheet: Pick<CharacterSheet, 'valueRules' | 'active' | 'castingClass'>,
   spell: ActiveEntry,
 ): number | undefined {
-  const sides = valueRules.flatMap(({ rule, source }) =>
-    rule.kind === 'spell-die' && selectsSpell(rule.spells, spell, source, active) ? [rule.sides] : [],
+  const sides = sheet.valueRules.flatMap(({ rule, source }) =>
+    rule.kind === 'spell-die' && selectsSpell(rule.spells, spell, source, sheet) ? [rule.sides] : [],
   );
   return sides.length > 0 ? Math.max(...sides) : undefined;
 }
