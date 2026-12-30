@@ -83,8 +83,16 @@
       "then": { "properties": { "data": { "$ref": "#/$defs/FeatData" } }, "required": ["data"] }
     },
     {
-      "if": { "required": ["type"], "properties": { "type": { "enum": ["skill", "tool", "proficiency"] } } },
+      "if": { "required": ["type"], "properties": { "type": { "enum": ["skill", "proficiency"] } } },
       "then": { "properties": { "data": { "$ref": "#/$defs/AbilityData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "tool" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/ToolData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "enum": ["weapon", "armor", "tool", "item", "magic-item"] } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/CraftedData" } } }
     },
     {
       "if": { "required": ["type"], "properties": { "type": { "const": "feature" } } },
@@ -1940,6 +1948,28 @@
           "description": "The whole id of the ammunition that this item is. While it is equipped, bonus counts for the weapons that shoot it.",
           "$ref": "#/$defs/EntryId"
         },
+        "baseItem": {
+          "description": "The whole id of the nonmagical item that a wondrous item is based on. Crafting adds its price and allows its tool.",
+          "$ref": "#/$defs/EntryId"
+        },
+        "category": { "description": "The category of the magic item, such as ring. It decides the tool that makes it.", "type": "string" },
+        "rarity": {
+          "description": "The rarity, which decides what crafting costs. A list or a rarity without a price, such as artifact, gives no recipe.",
+          "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+        },
+        "consumable": {
+          "description": "Whether the item is used up when it is activated. Its crafting takes half the time and the cost. A potion and a scroll always are.",
+          "type": "boolean"
+        },
+        "pieces": { "description": "How many pieces the cost of one item gives, such as ten arrows.", "type": "integer", "minimum": 1 },
+        "casts": {
+          "description": "Whole ids of the spells that the item lets its user cast. Whoever crafts it needs them prepared.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "minItems": 1,
+          "maxItems": 40,
+          "uniqueItems": true
+        },
         "baseCategory": {
           "description": "The category of the weapon or armor, because category is that of the magic item.",
           "enum": ["simple", "martial", "light", "medium", "heavy", "shield"]
@@ -1986,6 +2016,67 @@
           "description": "What the condition changes on the sheet and the rolls of the character while it is set. A rule with another kind or a missing field is ignored.",
           "type": "array",
           "items": { "$ref": "#/$defs/ConditionRule" }
+        }
+      }
+    },
+    "CraftedData": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "description": "The whole id of the collective entry that this is a form of. A tool that names it in the ids of crafts makes this too.",
+          "$ref": "#/$defs/EntryRef"
+        },
+        "crafting": {
+          "description": "The raw materials and the days of an item that has its own rule, such as a Potion of Healing. A magic item with it is crafted like a nonmagical item, by the tools that name it in crafts.",
+          "type": "object",
+          "properties": {
+            "cost": { "$ref": "#/$defs/BastionPrice" },
+            "days": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          "required": ["cost", "days"],
+          "additionalProperties": false
+        },
+        "scrollLevel": {
+          "description": "The level of the spell on a Spell Scroll, 0 for a cantrip. The scroll is then crafted by the rules for scribing.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        }
+      }
+    },
+    "CraftFilter": {
+      "description": "Selects entries. All given conditions must match. Of anyTags one is enough, exceptIds are left out.",
+      "type": "object",
+      "properties": {
+        "types": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "tags": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "anyTags": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "ids": {
+          "description": "Whole ids. An entry whose data.base is one of them matches too.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "minItems": 1
+        },
+        "exceptIds": { "type": "array", "items": { "$ref": "#/$defs/EntryId" }, "minItems": 1 }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "ToolData": {
+      "type": "object",
+      "properties": {
+        "ability": { "$ref": "#/$defs/Ability" },
+        "crafts": {
+          "description": "The nonmagical items that the tool makes, and the items with a rule of their own. One matching filter is enough.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/CraftFilter" },
+          "minItems": 1
+        },
+        "craftsMagic": {
+          "description": "The categories of magic items that the tool makes. For armor and a weapon the tool must also make the item that it is based on.",
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
         }
       }
     },

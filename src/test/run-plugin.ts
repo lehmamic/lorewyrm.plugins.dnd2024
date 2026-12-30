@@ -4,6 +4,7 @@ import { weaponOf } from '../expressions';
 import plugin from '../system';
 import { createAutoPlayer } from './auto-player';
 import { fighter, testHost, wizard } from './characters';
+import { pack } from './pack';
 import { classOf, ofType } from './play-every-subclass';
 
 const ownedTypes = ['feat', 'feature', 'spell', 'skill', 'tool', 'proficiency', 'item'];
@@ -37,6 +38,13 @@ function askForHolding(entries: readonly Entry[], host: HostApiV1) {
   for (const { id } of ofType(entries, 'bastion-rules')) {
     plugin.holding!({ character: fighter({ level: 20 }), facilities, rules: [id] }, host);
   }
+}
+
+function askForCrafting(entries: readonly Entry[], host: HostApiV1) {
+  const { types } = pack.crafting!.entries;
+  const made = entries.filter(({ type }) => types!.includes(type)).map(({ id }) => id);
+  const tools = Object.fromEntries(ofType(entries, 'tool').map(({ id }) => [id, { entry: id, quantity: 1 }]));
+  plugin.crafting!({ character: wizard({ play: { inventory: tools } }), entries: made }, host);
 }
 
 const hazardTypes = ['trap', 'hazard', 'environmental-effect', 'siege-equipment'];
@@ -137,6 +145,7 @@ export function runPlugin(entries: readonly Entry[], subclasses: readonly Entry[
   plugin.describeOptions!({ entries: entries.map(({ id }) => id) }, host);
   readMonsters(ofType(entries, 'monster'), host);
   askForHolding(entries, host);
+  askForCrafting(entries, host);
   faceHazards(entries, host);
   deriveWithEverything(entries, host);
   resolveEveryRoll(entries, host);

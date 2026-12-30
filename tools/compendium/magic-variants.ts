@@ -125,6 +125,7 @@ function variantOf(collective: Entry, base: Entry, bonus: number, byId: ById): E
   const rarities = collective.data!.rarity as string[];
   const rarity = rarities[bonus - 1]!;
   const { cost } = itemData(base);
+  const { consumable, pieces } = collective.data!;
   const variant: Entry = {
     id: `dnd-2024:magic-item:${slugOf(base)}-${bonus}`,
     type: 'magic-item',
@@ -146,6 +147,8 @@ function variantOf(collective: Entry, base: Entry, bonus: number, byId: ById): E
       attunement: collective.data!.attunement,
       base: collective.id,
       [referenceKeys[kind]]: base.id,
+      ...(consumable ? { consumable } : {}),
+      ...(pieces ? { pieces } : {}),
       ...(cost && kind !== 'ammunition'
         ? { cost: { amount: goldValue(cost, srdGoldValueByRarity[rarity]!), currency: 'gp' } }
         : {}),

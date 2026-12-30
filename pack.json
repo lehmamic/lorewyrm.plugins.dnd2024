@@ -4447,6 +4447,16 @@
     "entryTypes": ["trap", "hazard", "environmental-effect", "siege-equipment"],
     "hitPoints": "hp"
   },
+  "crafting": {
+    "entries": { "types": ["weapon", "armor", "tool", "item", "magic-item"] },
+    "currencies": [
+      { "key": "copper", "label": { "en": "CP", "de": "KM" }, "value": 1 },
+      { "key": "silver", "label": { "en": "SP", "de": "SM" }, "value": 10 },
+      { "key": "electrum", "label": { "en": "EP", "de": "EM" }, "value": 50 },
+      { "key": "gold", "label": { "en": "GP", "de": "GM" }, "value": 100 },
+      { "key": "platinum", "label": { "en": "PP", "de": "PM" }, "value": 1000 }
+    ]
+  },
   "holding": {
     "name": { "en": "Bastion", "de": "Bastion" },
     "plural": { "en": "Bastions", "de": "Bastionen" },

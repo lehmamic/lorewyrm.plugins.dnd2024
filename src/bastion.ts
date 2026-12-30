@@ -1,5 +1,4 @@
 import type {
-  CraftingPrice,
   CraftingRequirement,
   Entry,
   EntryId,
@@ -16,13 +15,8 @@ import { meetsPrerequisite } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, activeCharacter, characterLevel } from './character';
 import { ownedOf } from './choices';
+import { characterValue, type Coin, type Price, priceTerms } from './coins';
 import { flattened, prerequisiteNoteOf, requirementText } from './prerequisites';
-
-const characterValues = { cp: 'copper', sp: 'silver', ep: 'electrum', gp: 'gold', pp: 'platinum' } as const;
-
-type Coin = keyof typeof characterValues;
-
-type Price = { amount: number; currency: Coin };
 
 type YieldData =
   | Exclude<HoldingYield, { money: unknown }>
@@ -88,16 +82,12 @@ function firstOfEachId<T extends { id: string }>(items: readonly T[]): T[] {
   return items.filter((item, index) => items.findIndex(({ id }) => id === item.id) === index);
 }
 
-function priceTerms({ amount, currency }: Price): CraftingPrice {
-  return { amount, currency: characterValues[currency] };
-}
-
 function yieldTerms(given: YieldData): HoldingYield {
   if (!('money' in given)) {
     return given;
   }
   const { money, times, currency } = given;
-  return { money, ...(times === undefined ? {} : { times }), currency: characterValues[currency] };
+  return { money, ...(times === undefined ? {} : { times }), currency: characterValue(currency) };
 }
 
 function levelRequirement(min: number, { level, host }: Context): CraftingRequirement {

@@ -115,6 +115,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   rolled "<table>" <total>              What a random table gives for this total, fails outside the die
   bastion                               What the bastion of the character may have: limits, requirements, sizes, orders and events,
                                         none when the character may not have one
+  craft "<item>"…                       What it takes the character to craft these items: material, days, pieces, requirements,
+                                        helpers and note. Name an item by the end of its id when several have its name
   text "<entry>"                        The description of an entry, for answer
   statblock "<monster>" [<choice>=<option>,…]…
                                         Reads and describes a monster and lists its choices, with the picks of the game
@@ -1443,6 +1445,16 @@ function createDriver(plugin, folder, state, unpictured) {
     ];
   }
 
+  function recipeLines(id, { requirements = [], cost, days, helpers, quantity = 1, note }) {
+    const price = `${cost.amount} ${text(pack.crafting.currencies.find(({ key }) => key === cost.currency).label)}`;
+    return [
+      `${nameOf(id)}: ${price}, ${days} days, gives ${quantity}`,
+      ...requirements.map(({ text: what, met }) => `  [${met ? 'met' : 'missing'}: ${what}]`),
+      ...(helpers ? [`  Helpers: at most ${helpers.pace.length}, then ${api.daysLeft({ days, done: 0, helpers: helpers.pace.length, pace: helpers.pace })} days. ${helpers.note ?? ''}`] : []),
+      ...(note ? [`  ${note}`] : []),
+    ];
+  }
+
   function factValue({ format, flags = [], currencies = [] }, value) {
     if (format === 'price') {
       return `${value.amount} ${text(currencies.find(({ key }) => key === value.currency).label)}`;
@@ -2046,6 +2058,12 @@ function createDriver(plugin, folder, state, unpictured) {
         fail(`The app refuses the answer:\n${problems.join('\n')}`);
       }
       return answer.holding ? bastionLines(answer.holding).join('\n') : 'none';
+    },
+    craft: (names) => {
+      const { types } = pack.crafting.entries;
+      const ids = names.map((name) => entryNamed(name, types).id);
+      const answer = run('crafting', { character: state.character, entries: ids });
+      return ids.flatMap((id) => (answer[id] ? recipeLines(id, answer[id]) : [`${nameOf(id)}: nobody can craft it`])).join('\n');
     },
     text: ([name]) => text(entryNamed(name).description),
     statblock: ([name, ...pairs]) => {

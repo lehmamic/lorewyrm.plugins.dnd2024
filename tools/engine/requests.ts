@@ -104,19 +104,21 @@ const bastion = {
   rules: ofType(samplePack.entries, 'bastion-rules').map(({ id }) => id),
 };
 
+const spellsOf = ({ data }: Entry) => (data?.casts as string[] | undefined)?.length ?? 0;
+
+// Why: the app asks for one recipe at a time, and each spell of a magic item is an entry more to read.
+const crafted = packEntries.reduce((dearest, entry) => (spellsOf(entry) > spellsOf(dearest) ? entry : dearest)).id;
+
+function sheetRequest(name: string, operation: PluginOperation, input: unknown): EngineRequest {
+  return { character: name, group: operation, operation, input, expectsNoIssue: false };
+}
+
 function sheetRequests(name: string, character: CharacterDraft): EngineRequest[] {
-  const request = (operation: PluginOperation, input: unknown): EngineRequest => ({
-    character: name,
-    group: operation,
-    operation,
-    input,
-    expectsNoIssue: false,
-  });
   return [
-    request('deriveStats', character),
-    request('describeRolls', { character }),
-    request('validateChoices', character),
-    request('holding', { character, ...bastion }),
+    sheetRequest(name, 'deriveStats', character),
+    sheetRequest(name, 'describeRolls', { character }),
+    sheetRequest(name, 'validateChoices', character),
+    sheetRequest(name, 'holding', { character, ...bastion }),
   ];
 }
 
@@ -169,7 +171,11 @@ function withPurchases(character: CharacterDraft): CharacterDraft {
 function magicItemRequests(name: string, finished: CharacterDraft): EngineRequest[] {
   const character = withPurchases(withMagicItems(finished));
   const carrier = `${name}, magic items and purchases`;
-  return [...stepRequests(carrier, workflows.change, character, character), ...sheetRequests(carrier, character)];
+  return [
+    ...stepRequests(carrier, workflows.change, character, character),
+    ...sheetRequests(carrier, character),
+    sheetRequest(carrier, 'crafting', { character, entries: [crafted] }),
+  ];
 }
 
 const repeatedInvocations: Record<string, string> = {
