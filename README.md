@@ -43,7 +43,7 @@ The server runs the plugin in the JavaScript engine [Jint](https://github.com/se
 
 It has two parts:
 
-- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. Each request has the lists of SRD ids that the app offers, because they count towards the limit too. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. `holding` is measured for the finished characters with the rules and facilities of `fixtures/content-packs/dnd-2024-bastions`. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
+- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. Each request has the lists of SRD ids that the app offers, because they count towards the limit too. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. `holding` is measured for the finished characters with the rules and facilities of `fixtures/content-packs/dnd-2024-bastions`, and `hazard` for every trap of the SRD in each range of levels and in both languages. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
 - `tools/engine/engine-check.csproj` runs each request in a new engine, with the package in `dist/` and the host scripts of `@lorewyrm/plugin-api`. It counts the bytes that the call allocates, without the setup of the engine. It also measures the `options` and `validateStep` cases of `golden.json`.
 
 The check does not measure [entries of a content pack that the plugin reads for a lock](#the-table-of-the-srd-and-the-lists-of-the-app). Each needs about 25 KB. With 136 made up entries the most expensive call needed 19 MB, and with 408 it needed 26 MB.
@@ -655,7 +655,7 @@ Notes change no value and are not printed.
 
 ### Poisons, traps, and other types without a character
 
-These entries stand only in the compendium and the book. The plugin gives their types a name and a schema, so that the SRD and content packs write them the same way. A type in the second list has no entry in the SRD, but the plugin still sets its name and its fields for content packs.
+These entries belong to no character. They stand in the compendium and the book, and four of the types also in an [encounter](#hazards-in-an-encounter). The plugin gives their types a name and a schema, so that the SRD and content packs write them the same way. A type in the second list has no entry in the SRD, but the plugin still sets its name and its fields for content packs.
 
 | Type | Entries | Fields of `data` |
 |---|---|---|
@@ -669,7 +669,7 @@ These entries stand only in the compendium and the book. The plugin gives their 
 
 | Type only in content packs | Fields of `data` |
 |---|---|
-| `hazard` | The same as a trap, all optional. An `object` can have `vulnerabilities`, a list of damage types like `immunities` |
+| `hazard` | The same as a trap, all optional. An `object` can have `vulnerabilities`, a list of damage types like `immunities`. |
 | `siege-equipment` | `size`, `ac`, `hp`, `damageThreshold`, `immunities`, `cost`, `range`. The compendium shows the price, `ac`, `hp`, `damageThreshold` and the two distances of `range`. How to load, aim, and fire it can be `actions` |
 | `blessing`, `charm` | `duration`, `charges`, `spells`. Uses that come back after a rest are `uses` |
 | `bastion-facility` | `level`, `kind`, `cost`, `squares`, `buildDays`, `hirelings`, `activities`, `copies`, `sizes`, `orders`. The compendium shows `level`, `activities`, the price, `squares` and `hirelings`. The pack names its `activities`, see [Own properties and orders](#own-properties-and-orders). A character can build it in a [bastion](#bastions) |
@@ -677,12 +677,25 @@ These entries stand only in the compendium and the book. The plugin gives their 
 
 A magical environment effect or a disease that a content pack brings uses `environmental-effect` or `contagion`, and the hazards of the rules glossary stay entries of the type `rule`.
 
-- The saving throws, the damage, and the checks of an entry are its `rolls`, not fields of `data`. A roll has the values of the lowest levels. `higherLevels` has what replaces them, in steps of `minLevel` and `maxLevel`.
+- The saving throws, the damage, and the checks of an entry are its `rolls`, not fields of `data`. In the entry and in the compendium, a roll has the values of the lowest levels. `higherLevels` has what replaces them in an encounter, in steps of `minLevel` and `maxLevel`.
 - `threats` says for which levels a trap is a `nuisance` or `deadly`. The build derives `severity` and `levels` from it, by which the compendium filters. A content pack writes these two itself, such as `"severity": ["deadly"]` and `"levels": ["1-4"]`.
 - `trigger` and `duration` of a trap are texts in each language of the pack. The description also names them, because the app cannot read a text in several languages as a fact.
 - The German SRD says that the effects of Cackle Fever and Sewer Plague last 1d4 days. The English SRD says that they start 1d4 days after the infection. `incubation` and the summaries follow the English text.
 - A time span is `{ "amount", "unit" }` or `{ "dice", "unit" }`. Lengths are in feet, weights in pounds, and temperatures in degrees Fahrenheit.
 - `conditions` are references to rules, and `endedBy` and `spells` to spells.
+
+#### Hazards in an encounter
+
+A game master can add entries of the types `trap`, `hazard`, `environmental-effect`, and `siege-equipment` to an encounter (API 1.60), also those of content packs. `hazards` in `pack.json` names the types, and `src/hazards.ts` answers what an entry is for one party. They give no XP and do not count towards the difficulty.
+
+- **Ranges of levels.** They come from `threats`, or from `levels` when there are no `threats`, and from the rows of `higherLevels`. When the first of them is a row that starts above level 1, a range for the values of the entry comes before it. Ranges never overlap: each ends before the next one starts. An entry with fewer than two ranges offers no choice.
+- **The range that counts** is the last one that starts at or below the level of the party, or the first one for a party below all of them. The level of the party is the average of its characters, rounded, and level 1 without characters. A range that the game master chooses counts instead.
+- **Rolls.** `difficulty` of a row replaces the DC of every saving throw and of the check with the id `escape`. All other checks keep their DC. Each `damage` of a row replaces the dice of a damage roll with the same `damageType`, in their order, also in an attack. The whole dice are replaced, with a bonus in them, and a row cannot have one. Damage without such a roll becomes a roll of its own.
+- **Data.** `depth` and `area` come from the row, `severity` and `levels` from the range. The hit points for the fight are `object.hp`, and `hp` of siege equipment.
+- **Text.** The description shows the values of the range up to its heading "At Higher Levels" or "Auf höheren Stufen": the levels in the first line when there is one threat, `11 (2d10)`, `DC 13`, `10-foot-deep`, and `15-foot Cone`, and in German `11 (2W10)`, `SG-13`, `drei Meter tief`, and `Kegel von 4,5 Metern`. The average comes from the table under the heading if it names one, and is otherwise rounded down. A DC changes directly before a saving throw, and elsewhere when it is that of the check `escape`. A value that could belong to two rolls, of which only one changes, stays as it is.
+- **Facts.** The app shows the lines `**Label:** value` at the head of a description in place of the facts of `entryViews`. When a description has such lines, the plugin adds Armor Class, hit points, damage threshold, depth, and area of effect to them.
+
+Siege equipment and environmental effects are the same at every level.
 
 ### Bastions
 

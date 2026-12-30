@@ -25,6 +25,7 @@ export type EngineRequest = {
   group: string;
   operation: PluginOperation;
   input: unknown;
+  locale?: string;
   offered?: StepRequest['offered'];
   expectsNoIssue: boolean;
 };
@@ -299,6 +300,21 @@ function* higherStartRequests(plan: AutoPlay): Generator<EngineRequest> {
   yield* listRequests(name, draft);
 }
 
+function hazardRequests(): EngineRequest[] {
+  return ofType(packEntries, 'trap').flatMap(({ id, type, name, description, data, rolls }) =>
+    ['en', 'de'].flatMap((locale) =>
+      [1, 5, 11, 17].map((level) => ({
+        character: `${name.en}, level ${level}, ${locale}`,
+        group: 'hazard',
+        operation: 'hazard' as const,
+        input: { entry: id, type, name: name[locale], description: description?.[locale], data, rolls, party: [{ level }] },
+        locale,
+        expectsNoIssue: false,
+      })),
+    ),
+  );
+}
+
 export function* engineRequests(): Generator<EngineRequest> {
   for (const plan of ofType(packEntries, 'subclass').flatMap(plans)) {
     yield* requestsOf(plan);
@@ -307,4 +323,5 @@ export function* engineRequests(): Generator<EngineRequest> {
     yield* requestsOf({ ...plan, ...playedToLevel20[0]! });
   }
   yield* higherStartRequests(higherStart);
+  yield* hazardRequests();
 }

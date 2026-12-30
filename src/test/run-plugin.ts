@@ -39,6 +39,18 @@ function askForHolding(entries: readonly Entry[], host: HostApiV1) {
   }
 }
 
+const hazardTypes = ['trap', 'hazard', 'environmental-effect', 'siege-equipment'];
+
+const unrecordedBySpread = (data: Entry['data'] = {}): Entry['data'] =>
+  new Proxy({}, { get: (_, key) => Reflect.get(data, key) as unknown });
+
+function faceHazards(entries: readonly Entry[], host: HostApiV1) {
+  for (const { id, type, name, description, data, rolls } of hazardTypes.flatMap((type) => ofType(entries, type))) {
+    const entry = { entry: id, type, name: name.en!, description: description?.en, rolls };
+    plugin.hazard!({ ...entry, data: unrecordedBySpread(data), party: [{ level: 11 }] }, host);
+  }
+}
+
 function deriveWithEverything(entries: readonly Entry[], host: HostApiV1) {
   const owned = entries.filter(({ type }) => ownedTypes.includes(type)).map(({ id }) => ({ id }));
   const weapons = ofType(entries, 'weapon');
@@ -125,6 +137,7 @@ export function runPlugin(entries: readonly Entry[], subclasses: readonly Entry[
   plugin.describeOptions!({ entries: entries.map(({ id }) => id) }, host);
   readMonsters(ofType(entries, 'monster'), host);
   askForHolding(entries, host);
+  faceHazards(entries, host);
   deriveWithEverything(entries, host);
   resolveEveryRoll(entries, host);
   playEverySubclass(entries, subclasses, host);

@@ -630,6 +630,8 @@ invalid.push(
     entry('trap', { ...glassThreat, higherLevels: [{ minLevel: 5, maxLevel: 10, damage: [{ dice: 'x', damageType: 'cold' }] }] }),
     '/data/higherLevels/0/damage/0/dice',
   ],
+  ['a DC at higher levels that is a text', entry('hazard', { higherLevels: [{ minLevel: 5, maxLevel: 10, difficulty: 'DC 15' }] }), '/data/higherLevels/0/difficulty'],
+  ['hit points of a hazard that are dice', entry('hazard', { object: { hp: '4d8' } }), '/data/object/hp'],
   ['an environmental effect of a temperature without a limit', entry('environmental-effect', { temperature: {} }), '/data/temperature'],
   ['a contagion that no list of spells ends', entry('contagion', { endedBy: glassSpell }), '/data/endedBy'],
   ['a curse whose duration has an unknown unit', entry('curse', { duration: { amount: 1, unit: 'glass' } }), '/data/duration/unit'],
@@ -747,6 +749,17 @@ const valid: [name: string, entry: Entry][] = [
       area: { shape: 'cube', size: 5 },
       conditions: ['dnd-2024:rule:glass'],
       conditionDuration: { dice: '1d4', unit: 'round' },
+    }),
+  ],
+  [
+    'a hazard that changes with the level',
+    entry('hazard', {
+      threats: [{ severity: 'nuisance', minLevel: 1, maxLevel: 4 }],
+      depth: 10,
+      object: { ac: 11, hp: 5, damageThreshold: 2 },
+      higherLevels: [
+        { minLevel: 5, maxLevel: 20, difficulty: 15, damage: [{ dice: '2d6', damageType: 'cold' }], depth: 20, area: { shape: 'line', size: 30 } },
+      ],
     }),
   ],
   [
@@ -926,7 +939,7 @@ describe('the schema of the data of entries', () => {
   });
 });
 
-function packReads({ entryViews, facets, rarity }: PluginPack): RecordedRead[] {
+function packReads({ entryViews, facets, rarity, hazards }: PluginPack): RecordedRead[] {
   const at = (type: string, path: string): RecordedRead => ({ type, path: ['data', ...path.split('.')] });
   const views = Object.entries(entryViews ?? {}).flatMap(([type, { facts = [], badges = [], scores = [] }]) =>
     [
@@ -941,6 +954,7 @@ function packReads({ entryViews, facets, rarity }: PluginPack): RecordedRead[] {
     ...views,
     ...(facets ?? []).map(({ type, key }) => at(type, key)),
     ...(rarity ? [at('magic-item', rarity.key)] : []),
+    ...(hazards?.hitPoints ? [at('siege-equipment', hazards.hitPoints)] : []),
   ];
 }
 
@@ -1025,6 +1039,20 @@ const invented: Entry[] = [
       ],
     },
   ),
+  entry(
+    'hazard',
+    {
+      levels: ['1-4'],
+      area: { shape: 'cube', size: 5 },
+      object: { ac: 11, hp: 5, damageThreshold: 2 },
+      higherLevels: [{ minLevel: 5, maxLevel: 10, area: { shape: 'cube', size: 10 } }],
+    },
+    { id: 'dnd-2024:hazard:glass-rain' },
+  ),
+  entry('siege-equipment', { ac: 11, hp: 5, damageThreshold: 2 }, {
+    id: 'dnd-2024:siege-equipment:glass-ram',
+    description: { en: '**Crew:** Two' },
+  }),
   entry(
     'bastion-rules',
     {
@@ -1117,6 +1145,9 @@ describe('the reads of the plugin', () => {
         'feature data.valueRules[].entries',
         'feature data.valueRules[].minRangeFeet',
         'feature data.valueRules[].spells.class',
+        'hazard data.area.size',
+        'hazard data.levels',
+        'hazard data.object.damageThreshold',
         'magic-item data.category',
         'magic-item data.properties',
         'monster data.choices[].advantage',
@@ -1125,7 +1156,10 @@ describe('the reads of the plugin', () => {
         'monster data.choices[].replaces[].with.en',
         'monster data.saves.str',
         'monster data.speed.*',
+        'siege-equipment data.damageThreshold',
         'spell rolls[].damage[].data.scaling.baseLevel',
+        'trap data.higherLevels[].damage[].dice',
+        'trap data.threats[].severity',
         'weapon data.range.long',
       ]),
     );

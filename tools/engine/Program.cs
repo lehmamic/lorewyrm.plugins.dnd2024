@@ -8,7 +8,7 @@ using EngineCheck;
 const double limit = 16;
 const int shownFailures = 20;
 string[] stepOperations = ["validateStep", "options"];
-string[] limitedOperations = [.. stepOperations, "holding"];
+string[] limitedOperations = [.. stepOperations, "holding", "hazard"];
 
 var root = Path.GetFullPath(Path.Combine(SourceDirectory(), "../.."));
 var pluginDirectory = Path.GetFullPath(args.FirstOrDefault() ?? root);
@@ -105,6 +105,7 @@ Request ReadPlayed(string line)
         request.GetProperty("input").GetRawText(),
         IsLimited: limitedOperations.Contains(operation),
         ExpectsNoIssue: request.GetProperty("expectsNoIssue").GetBoolean(),
+        Locale: request.TryGetProperty("locale", out var locale) ? locale.GetString()! : "en",
         Offered: request.TryGetProperty("offered", out var lists)
             ? lists.EnumerateObject().ToDictionary(list => list.Name, list => list.Value.GetInt32())
             : null);

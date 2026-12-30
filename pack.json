@@ -4463,6 +4463,10 @@
     }
   },
   "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints", "roll": "initiative" },
+  "hazards": {
+    "entryTypes": ["trap", "hazard", "environmental-effect", "siege-equipment"],
+    "hitPoints": "hp"
+  },
   "holding": {
     "name": { "en": "Bastion", "de": "Bastion" },
     "plural": { "en": "Bastions", "de": "Bastionen" },
@@ -6169,6 +6173,17 @@
       ]
     },
     "trap": {
+      "facts": [
+        { "id": "ac", "label": { "en": "AC", "de": "RK" }, "path": "object.ac" },
+        { "id": "hp", "label": { "en": "HP", "de": "TP" }, "path": "object.hp" },
+        {
+          "id": "damageThreshold",
+          "label": { "en": "Damage Threshold", "de": "Schadensschwellenwert" },
+          "path": "object.damageThreshold"
+        },
+        { "id": "depth", "label": { "en": "Depth (ft.)", "de": "Tiefe (Fuß)" }, "path": "depth" },
+        { "id": "area", "label": { "en": "Area of Effect (ft.)", "de": "Wirkungsbereich (Fuß)" }, "path": "area.size" }
+      ],
       "relations": [
         { "facet": "severity" },
         { "facet": "levels" },
@@ -6176,6 +6191,17 @@
       ]
     },
     "hazard": {
+      "facts": [
+        { "id": "ac", "label": { "en": "AC", "de": "RK" }, "path": "object.ac" },
+        { "id": "hp", "label": { "en": "HP", "de": "TP" }, "path": "object.hp" },
+        {
+          "id": "damageThreshold",
+          "label": { "en": "Damage Threshold", "de": "Schadensschwellenwert" },
+          "path": "object.damageThreshold"
+        },
+        { "id": "depth", "label": { "en": "Depth (ft.)", "de": "Tiefe (Fuß)" }, "path": "depth" },
+        { "id": "area", "label": { "en": "Area of Effect (ft.)", "de": "Wirkungsbereich (Fuß)" }, "path": "area.size" }
+      ],
       "relations": [
         { "facet": "severity" },
         { "facet": "levels" },

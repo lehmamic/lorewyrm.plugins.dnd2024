@@ -116,6 +116,11 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
                                         master by id, such as training=perception languages=elvish,dwarvish
   refuses-statblock "<monster>" …       statblock with these picks fails, answer then checks the reason
   encounter 3,3,3,3 "<monster>*2"…      Rates a fight for a party of these levels
+  hazard "<entry>" [party=3,3,4] [level=<level>]
+                                        What a trap, a hazard, an environmental effect or siege equipment is in an encounter for a
+                                        party of these levels (one of level 1 without party), or for the level that the game master
+                                        chose: ranges with the current one marked, facts, hit points, rolls and text
+  refuses-hazard "<entry>" "<why>"      The app does not offer this entry for an encounter, with this reason
   contents                              Chapters and sections of the book
   read <chapter>/<section>              Opens a section, prints its main headings and writes its text to the evidence
   passage "<text>"…                     The open section contains this
@@ -1302,6 +1307,30 @@ function createDriver(plugin, folder, state, unpictured) {
     });
   }
 
+  // Why: the app shows the lines "**Label:** value" at the head of a description in place of the facts of the view.
+  function headFacts(description) {
+    const fact = /\*\*([^*\n]{1,40}?):?\*\*[ \t]*([^*\s][^*\n]*)/g;
+    const factsIn = (paragraph = '-') => {
+      const lines = paragraph.split('\n').map((line) => line.trim());
+      return lines.every((line) => line.replace(fact, '') === '')
+        ? lines.flatMap((line) => [...line.matchAll(fact)].map(([, label, value]) => `${label.trim()}: ${value.trim()}`))
+        : null;
+    };
+    const paragraphs = description.split(/\n[ \t]*\n/).map((one) => one.trim()).filter(Boolean);
+    const [first = ''] = paragraphs;
+    const hasSubtitle = !first.includes('\n') && first.length <= 160 && !/^(#|\*\*|[-|>])/.test(first) && factsIn(paragraphs[1]);
+    const facts = [];
+    for (let at = hasSubtitle ? 1 : 0, found = factsIn(paragraphs[at]); found; found = factsIn(paragraphs[++at])) {
+      facts.push(...found);
+    }
+    return facts;
+  }
+
+  function rollLine({ id, type, stat, bonus, difficulty, dice, damageType }) {
+    const parts = [type, stat, bonus && `+${bonus}`, difficulty && `DC ${difficulty}`, dice, damageType];
+    return `Roll ${id}: ${parts.filter(Boolean).join(' ')}`;
+  }
+
   const driver = {
     locale: ([locale]) => (state.locale = manifest.languages.includes(locale) ? locale : fail(`No language ${locale}.`)),
     create: (args) => {
@@ -1903,6 +1932,53 @@ function createDriver(plugin, folder, state, unpictured) {
       });
       const { rating, value, thresholds } = run('difficulty', { party, opponents });
       return `${rating}: ${value} XP, thresholds ${Object.entries(thresholds).map(([key, limit]) => `${key} ${limit}`).join(', ')}`;
+    },
+    hazard: ([name, ...pairs]) => {
+      const { id, type, name: names, description, data, rolls } = entryNamed(name);
+      const { entryTypes, hitPoints } = pack.hazards;
+      if (!entryTypes.includes(type)) {
+        fail(`The app offers no ${type} for an encounter, only ${entryTypes.join(', ')}.`);
+      }
+      const { party = '1', level } = pairsOf(pairs);
+      const answer = run('hazard', {
+        entry: id,
+        type,
+        name: text(names),
+        ...(description ? { description: text(description) } : {}),
+        ...(data ? { data } : {}),
+        ...(rolls ? { rolls } : {}),
+        party: String(party).split(',').map((one) => ({ level: Number(one) })),
+        ...(level === undefined ? {} : { level }),
+      });
+      const problems = api.hazardAnswerErrors(pack.hazards, answer);
+      if (problems.length > 0) {
+        fail(`The app refuses the answer:\n${problems.join('\n')}`);
+      }
+      const shown = { type, data: answer.data ?? data, rolls: answer.rolls ?? rolls ?? [], description: answer.description ?? text(description) };
+      const head = headFacts(shown.description);
+      const facts = head.length > 0 ? head : viewFacts(shown).map(({ label, value }) => `${label}: ${value}`);
+      const health = hitPoints.split('.').reduce((value, key) => value?.[key], shown.data);
+      const isCurrent = ({ min, max }) => min <= answer.level && answer.level <= max;
+      const ranges = (answer.levels ?? []).map((range) => (isCurrent(range) ? `[${range.min}–${range.max}]` : `${range.min}–${range.max}`));
+      return [
+        text(names),
+        `Levels: ${ranges.join(', ') || 'none'}`,
+        ...facts.map((fact) => `Fact ${fact}`),
+        `Hit points: ${health ?? 'none'}`,
+        ...shown.rolls.flatMap((roll) => [roll, ...(roll.damage ?? [])]).map(rollLine),
+        shown.description,
+      ].join('\n');
+    },
+    'refuses-hazard': ([name, why]) => {
+      try {
+        driver.hazard([name]);
+      } catch (error) {
+        if (error instanceof VerifyError) {
+          return contains(error.message, why) ? error.message : fail(`Another reason: ${error.message}`);
+        }
+        throw error;
+      }
+      return fail(`The app offers ${name} for an encounter.`);
     },
     contents: () =>
       chapters

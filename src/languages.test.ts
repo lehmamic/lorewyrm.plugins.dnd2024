@@ -853,17 +853,20 @@ describe('the migration of earlier characters', () => {
     expect(codesOf(draft, { workflow: 'change-choices' })).toEqual(codesOf(migrated, { workflow: 'change-choices' }));
   });
 
-  it('keeps the languages of every snapshot', () => {
+  it.each([...new Set(snapshots.map(({ version }) => version))])('keeps the languages of every snapshot of %s', (released) => {
     const languagesIn = (draft: CharacterDraft) =>
       deriveStats(draft, host)
         .entries!.map(({ id: entryId }) => entryId)
         .filter((entryId) => entryId.startsWith(id('language:')))
         .sort();
 
-    expect(snapshots.length).toBeGreaterThan(0);
-    for (const { version, name, character: old } of snapshots) {
+    for (const { version, name, character: old } of snapshots.filter((snapshot) => snapshot.version === released)) {
       expect(languagesIn(migrate(old)), `${version}/${name}`).toEqual(languagesIn(old));
     }
+  });
+
+  it('has snapshots of released versions', () => {
+    expect(snapshots.length).toBeGreaterThan(0);
   });
 
   it('leaves unknown and untagged languages where they are', () => {
