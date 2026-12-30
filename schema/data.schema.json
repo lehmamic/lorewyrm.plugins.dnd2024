@@ -2077,11 +2077,6 @@
           },
           "required": ["shape", "size"]
         },
-        "hp": {
-          "description": "The hit points in an encounter. Without them, those of object count.",
-          "type": "integer",
-          "minimum": 1
-        },
         "object": {
           "description": "The statistics of a part that can be attacked or that moves. In an encounter the entry has its ac, hp, and damageThreshold.",
           "$ref": "#/$defs/ObjectData"

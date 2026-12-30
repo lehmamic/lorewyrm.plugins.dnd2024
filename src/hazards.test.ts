@@ -206,10 +206,8 @@ describe('the traps of the SRD', () => {
     expect(ask(entryOf(`trap:${slug}`), { locale, level: 5 }).shown.description).toContain(text);
   });
 
-  it('have no XP and no challenge rating', () => {
-    const hazards = packEntries.filter(({ type }) => pack.hazards!.entryTypes.includes(type));
-
-    expect(hazards.filter(({ data }) => data?.xp !== undefined || data?.cr !== undefined)).toEqual([]);
+  it('are no opponents, whose XP count towards the difficulty', () => {
+    expect(pack.statblock!.entryTypes.filter((type) => pack.hazards!.entryTypes.includes(type))).toEqual([]);
   });
 });
 
@@ -354,6 +352,17 @@ describe('the rolls', () => {
     expect(ask(entry, { level: 5, locale: 'de' }).answer.description).toBe(description.de.replace('13-Gesch', '17-Gesch'));
   });
 
+  it('keep the DC of a check that only the text names, and find the save by either ability', () => {
+    const description = {
+      en: 'Make a DC 13 Strength or Dexterity saving throw. A DC 13 Wisdom (Perception) check finds it.',
+      de: 'Lege einen SG-13-Stärke- oder Geschicklichkeitsrettungswurf ab. Ein SG-13-Weisheitswurf (Wahrnehmung) findet es.',
+    };
+    const entry = invented('trap', row({ difficulty: 17 }), { description, rolls: [save] });
+
+    expect(ask(entry, { level: 5 }).answer.description).toBe(description.en.replace('13 Str', '17 Str'));
+    expect(ask(entry, { level: 5, locale: 'de' }).answer.description).toBe(description.de.replace('13-Stä', '17-Stä'));
+  });
+
   it('leave dice in the text that could be of two rolls', () => {
     const rolls: Roll[] = [
       { id: 'cold', type: 'damage', dice: '2d6', damageType: 'cold' },
@@ -410,9 +419,29 @@ describe('the entries of a content pack', () => {
     });
   });
 
-  it('keep the own hit points of a hazard', () => {
-    expect(ask(invented('hazard', { hp: 7, object: { hp: 5 } })).shown.data).toMatchObject({ hp: 7 });
-    expect(ask(invented('hazard', { object: { hp: 5 } })).shown.data).toMatchObject({ hp: 5 });
+  it('take the hit points of the object, in the fight as in the facts', () => {
+    const description = { en: '**Trigger:** Glass\n\nIt falls.' };
+    const { shown } = ask(invented('hazard', { hp: 7, object: { hp: 5 } }, { description }));
+
+    expect(shown.data).toMatchObject({ hp: 5 });
+    expect(shown.description).toBe('**Trigger:** Glass\n\n**HP:** 5\n\nIt falls.');
+  });
+
+  it.each([
+    ['a plain first line', 'Large object\n\n**Crew:** Two', '\n\nIt rams.'],
+    ['two facts in a line', '**Crew:** Two **Cargo:** One', '\n\nIt rams.'],
+    ['a label without a colon', '**Crew** Two', '\n\nIt rams.'],
+    ['a line of only spaces', '**Crew:** Two', '\n \nIt rams.'],
+  ])('add the facts behind a head with %s', (_name, head, body) => {
+    const ram = invented('siege-equipment', { ac: 14, hp: 60 }, { description: { en: `${head}${body}` } });
+
+    expect(ask(ram).answer.description).toBe(`${head}\n\n**AC:** 14\n\n**HP:** 60\n\nIt rams.`);
+  });
+
+  it('do not repeat a fact with its long name', () => {
+    const description = { en: '**Armor Class:** 14\n\n**Hit Points:** 60\n\nIt rams.' };
+
+    expect(ask(invented('siege-equipment', { ac: 14, hp: 60 }, { description })).answer).toEqual({});
   });
 });
 

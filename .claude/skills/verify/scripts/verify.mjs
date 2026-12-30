@@ -1309,11 +1309,21 @@ function createDriver(plugin, folder, state, unpictured) {
 
   // Why: the app shows the lines "**Label:** value" at the head of a description in place of the facts of the view.
   function headFacts(description) {
-    const paragraphs = description.split('\n\n').map((paragraph) => paragraph.split('\n'));
-    const start = /^\*[^*]+\*$/.test(paragraphs[0].join('\n')) ? 1 : 0;
-    const isHead = (lines) => lines.every((line) => /^\*\*[^*:]{1,40}:\*\* [^*]+$/.test(line));
-    const end = paragraphs.findIndex((lines, index) => index >= start && !isHead(lines));
-    return paragraphs.slice(start, end < 0 ? undefined : end).flat().map((line) => line.replaceAll('**', ''));
+    const fact = /\*\*([^*\n]{1,40}?):?\*\*[ \t]*([^*\s][^*\n]*)/g;
+    const factsIn = (paragraph = '-') => {
+      const lines = paragraph.split('\n').map((line) => line.trim());
+      return lines.every((line) => line.replace(fact, '') === '')
+        ? lines.flatMap((line) => [...line.matchAll(fact)].map(([, label, value]) => `${label.trim()}: ${value.trim()}`))
+        : null;
+    };
+    const paragraphs = description.split(/\n[ \t]*\n/).map((one) => one.trim()).filter(Boolean);
+    const [first = ''] = paragraphs;
+    const hasSubtitle = !first.includes('\n') && first.length <= 160 && !/^(#|\*\*|[-|>])/.test(first) && factsIn(paragraphs[1]);
+    const facts = [];
+    for (let at = hasSubtitle ? 1 : 0, found = factsIn(paragraphs[at]); found; found = factsIn(paragraphs[++at])) {
+      facts.push(...found);
+    }
+    return facts;
   }
 
   function rollLine({ id, type, stat, bonus, difficulty, dice, damageType }) {

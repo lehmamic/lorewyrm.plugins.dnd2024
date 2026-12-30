@@ -139,17 +139,20 @@ function scaledRolls(rolls: readonly Roll[], { difficulty, damage }: HigherLevel
 const damageRollsIn = (rolls: readonly Roll[]) =>
   rolls.flatMap((roll) => (roll.type === 'damage' ? [roll] : roll.type === 'attack' ? (roll.damage ?? []) : []));
 
-function rollChanges(before: readonly Roll[], after: readonly Roll[]): Pick<ValueChanges, 'dice' | 'difficulty'> {
+function rollChanges(before: readonly Roll[], after: readonly Roll[]): Pick<ValueChanges, 'dice' | 'saves' | 'checks'> {
   const scaledDamage = damageRollsIn(after);
   const difficultyOf = (roll: Roll | undefined) =>
     roll?.type === 'save' || roll?.type === 'check' ? roll.difficulty : undefined;
-  return {
-    dice: damageRollsIn(before).map(({ dice }, index) => ({ from: dice, to: scaledDamage[index]!.dice })),
-    difficulty: before.flatMap((roll, index) => {
+  const difficultiesOf = (type: Roll['type']) =>
+    before.flatMap((roll, index) => {
       const from = difficultyOf(roll);
       const to = difficultyOf(after[index]);
-      return from === undefined || to === undefined ? [] : [{ from, to }];
-    }),
+      return roll.type !== type || from === undefined || to === undefined ? [] : [{ from, to }];
+    });
+  return {
+    dice: damageRollsIn(before).map(({ dice }, index) => ({ from: dice, to: scaledDamage[index]!.dice })),
+    saves: difficultiesOf('save'),
+    checks: difficultiesOf('check'),
   };
 }
 
@@ -166,14 +169,16 @@ function factsOf(
   host: HostApiV1,
 ): HazardFact[] {
   const { feet } = optionTexts(host.locale);
-  const facts: [en: string, de: string, value: number | string | undefined][] = [
-    ['AC', 'RK', ac],
-    ['HP', 'TP', hp],
+  const facts: [en: string, de: string, value: number | string | undefined, otherLabels?: string[]][] = [
+    ['AC', 'RK', ac, ['Armor Class', 'Rüstungsklasse']],
+    ['HP', 'TP', hp, ['Hit Points', 'Trefferpunkte']],
     ['Damage Threshold', 'Schadensschwellenwert', damageThreshold],
     ['Depth', 'Tiefe', depth && feet(depth)],
     ['Area of Effect', 'Wirkungsbereich', area && `${host.localize(areaShapeName(area.shape))}, ${feet(area.size)}`],
   ];
-  return facts.flatMap(([en, de, value]) => (value === undefined ? [] : [{ label: { en, de }, value: String(value) }]));
+  return facts.flatMap(([en, de, value, otherLabels]) =>
+    value === undefined ? [] : [{ label: { en, de }, otherLabels, value: String(value) }],
+  );
 }
 
 type HazardAnswer = ReturnType<NonNullable<PluginV1['hazard']>>;
@@ -204,8 +209,8 @@ function scaledHazard({ data = {}, rolls = [], description, ...request }: Hazard
     ...(tier || statistics.hp
       ? {
           data: {
-            ...(statistics.hp ? { hp: statistics.hp } : {}),
             ...data,
+            ...(statistics.hp ? { hp: statistics.hp } : {}),
             ...(values?.depth ? { depth: values.depth } : {}),
             ...(values?.area ? { area: values.area } : {}),
             ...(tier ? { levels: [`${tier.min}-${tier.max}`] } : {}),

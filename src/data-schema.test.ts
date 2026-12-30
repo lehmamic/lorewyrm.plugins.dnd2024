@@ -631,7 +631,7 @@ invalid.push(
     '/data/higherLevels/0/damage/0/dice',
   ],
   ['a DC at higher levels that is a text', entry('hazard', { higherLevels: [{ minLevel: 5, maxLevel: 10, difficulty: 'DC 15' }] }), '/data/higherLevels/0/difficulty'],
-  ['hit points of a hazard that are dice', entry('hazard', { hp: '4d8' }), '/data/hp'],
+  ['hit points of a hazard that are dice', entry('hazard', { object: { hp: '4d8' } }), '/data/object/hp'],
   ['an environmental effect of a temperature without a limit', entry('environmental-effect', { temperature: {} }), '/data/temperature'],
   ['a contagion that no list of spells ends', entry('contagion', { endedBy: glassSpell }), '/data/endedBy'],
   ['a curse whose duration has an unknown unit', entry('curse', { duration: { amount: 1, unit: 'glass' } }), '/data/duration/unit'],
@@ -762,7 +762,6 @@ const valid: [name: string, entry: Entry][] = [
       ],
     }),
   ],
-  ['a hazard with its own hit points', entry('hazard', { hp: 5 })],
   [
     'siege equipment',
     entry('siege-equipment', {
@@ -955,7 +954,7 @@ function packReads({ entryViews, facets, rarity, hazards }: PluginPack): Recorde
     ...views,
     ...(facets ?? []).map(({ type, key }) => at(type, key)),
     ...(rarity ? [at('magic-item', rarity.key)] : []),
-    ...(hazards?.hitPoints ? ['trap', 'hazard', 'siege-equipment'].map((type) => at(type, hazards.hitPoints!)) : []),
+    ...(hazards?.hitPoints ? [at('siege-equipment', hazards.hitPoints)] : []),
   ];
 }
 
