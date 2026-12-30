@@ -4,8 +4,15 @@ import { type ActiveCharacter, type ClassData } from './character';
 import { levelUpWorkflow } from './class-levels';
 
 export const hitPointMethodId = 'hit-points';
-export const hitPointRollId = 'hit-points-roll';
 export const rollMethod = 'roll';
+
+const rollId = 'hit-points-roll';
+
+// Why: a roll counts only for the die that it was made with, so it does not stay when the open level-up goes to a class
+// with another die. The id without a die is the one that characters with one class have stored.
+export function hitPointRollId(hitDie: number, firstHitDie: number | undefined): string {
+  return hitDie === firstHitDie ? rollId : `${rollId}-d${hitDie}`;
+}
 
 export function averageHitPoints(hitDie: number): number {
   return hitDie / 2 + 1;
@@ -15,7 +22,12 @@ export function isHitDieRoll(roll: number | undefined, hitDie: number): roll is 
   return roll !== undefined && roll >= 1 && roll <= hitDie;
 }
 
-function rolledHitPoints(character: CharacterDraft, level: number, hitDie: number): number | undefined {
+function rolledHitPoints(
+  character: CharacterDraft,
+  level: number,
+  hitDie: number,
+  firstHitDie: number | undefined,
+): number | undefined {
   const current = level === (character.level ?? 1) ? [levelUpWorkflow] : [];
   const owner = [...current, `${levelUpWorkflow}@${level}`].find(
     (candidate) => character.choices[choiceKey(candidate, hitPointMethodId)],
@@ -23,7 +35,7 @@ function rolledHitPoints(character: CharacterDraft, level: number, hitDie: numbe
   if (!owner || !character.choices[choiceKey(owner, hitPointMethodId)]?.options?.includes(rollMethod)) {
     return undefined;
   }
-  const roll = character.choices[choiceKey(owner, hitPointRollId)]?.rolls?.[0];
+  const roll = character.choices[choiceKey(owner, hitPointRollId(hitDie, firstHitDie))]?.rolls?.[0];
   return isHitDieRoll(roll, hitDie) ? roll : undefined;
 }
 
@@ -45,10 +57,11 @@ export function hitDiceKinds(active: ActiveCharacter): HitDice[] {
 }
 
 export function hitPointMaximum(active: ActiveCharacter, conModifier: number): number {
+  const hitDice = hitDiceOf(active);
   return sum(
-    hitDiceOf(active).map((hitDie, index) => {
+    hitDice.map((hitDie, index) => {
       const gained =
-        index === 0 ? hitDie : (rolledHitPoints(active.character, index + 1, hitDie) ?? averageHitPoints(hitDie));
+        index === 0 ? hitDie : (rolledHitPoints(active.character, index + 1, hitDie, hitDice[0]) ?? averageHitPoints(hitDie));
       return Math.max(1, gained + conModifier);
     }),
   );

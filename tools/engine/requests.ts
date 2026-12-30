@@ -5,6 +5,7 @@ import type { CharacterDraft, ContentPack, Entry, PluginOperation, PluginPack, S
 
 import { type AutoPlay, createAutoPlayer, type PlayedLevel } from '../../src/test/auto-player';
 import { testHost } from '../../src/test/characters';
+import { keptOf, keptOfLevelUp } from '../../src/test/kept';
 import { pack, packEntries } from '../../src/test/pack';
 import { classOf, ofType, severalClasses } from '../../src/test/play-every-subclass';
 import { withEverySwap } from '../../src/test/swaps';
@@ -53,24 +54,26 @@ function nameOf(id: string): string {
   return entry.name.en!;
 }
 
-function keptOf({ choices, entries }: CharacterDraft): StepRequest['kept'] {
-  return { choices, entries: entries.map(({ id }) => id) };
-}
-
 function stepRequests(
   name: string,
   workflow: PluginWorkflow,
   character: CharacterDraft,
   before?: CharacterDraft,
 ): EngineRequest[] {
-  const kept = before ? { kept: keptOf(before) } : {};
-  return workflow.steps.map(({ id: step }) => ({
-    character: name,
-    group: `${workflow.id} ${step}`,
-    operation: 'validateStep',
-    input: { workflow: workflow.id, step, character, ruleOptions, ...kept } satisfies StepRequest,
-    expectsNoIssue: workflow === workflows.create,
-  }));
+  const kept = before ? { kept: workflow === workflows.levelUp ? keptOfLevelUp(before) : keptOf(before) } : {};
+  return workflow.steps.flatMap(({ id: step }) => {
+    const isLevelOfClass = workflow === workflows.levelUp && step === 'class';
+    const request: EngineRequest = {
+      character: name,
+      group: `${workflow.id} ${step}`,
+      operation: 'validateStep',
+      input: { workflow: workflow.id, step, character, ruleOptions, ...kept } satisfies StepRequest,
+      expectsNoIssue: workflow === workflows.create,
+    };
+    return isLevelOfClass
+      ? [request, { ...request, group: `${request.group} options`, operation: 'options' as const }]
+      : [request];
+  });
 }
 
 function finishedRequests(name: string, character: CharacterDraft): EngineRequest[] {

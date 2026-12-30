@@ -867,7 +867,7 @@ const valid: [name: string, entry: Entry][] = [
     }),
   ],
   ['a trait of a species', entry('feature', { species: 'glass', level: 5 })],
-  ['fields the plugin does not read', entry('class', { ...classData, glass: { any: 1 }, multiclass: { grants: 1 } })],
+  ['fields the plugin does not read', entry('class', { ...classData, glass: { any: 1 }, multiclass: { glass: 1 } })],
   ['an unknown role', entry('feature', undefined, { choices: [{ id: 'a', type: 'pick', grantAs: 'glass' }] })],
   ['an unknown type', entry('glass', { hitDie: 'none' })],
   ['a breath weapon of a species', entry('species', { breathWeapon: { choice: 'a' } })],
@@ -1144,18 +1144,20 @@ describe('the reads of the plugin', () => {
 
   it('report a field that the schema does not describe for the type', () => {
     const { entries, reads } = recordReads([
-      entry('class', { glass: 1, xp: 1, multiclass: { grants: [] }, speed: {} }),
+      entry('class', { glass: 1, xp: 1, speed: {} }),
+      entry('language', { tableOrder: 1 }),
     ]);
-    const data = entries[0]!.data as { glass?: number; xp?: number; multiclass: { grants?: unknown[] }; speed: object };
+    const data = entries[0]!.data as { glass?: number; xp?: number; speed: object };
+    const language = entries[1]!.data as { tableOrder?: number };
 
-    void [data.glass, data.xp, data.multiclass.grants, Object.keys(data.speed)];
+    void [data.glass, data.xp, Object.keys(data.speed), language.tableOrder];
 
     expect(undescribedReads(schema, reads())).toEqual([
       'class data.glass',
-      'class data.multiclass.grants',
       'class data.speed',
       'class data.speed.*',
       'class data.xp',
+      'language data.tableOrder',
     ]);
   });
 });

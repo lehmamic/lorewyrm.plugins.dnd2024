@@ -38,6 +38,26 @@ describe('every class of the SRD', () => {
     expect(deriveStats(draft, host).texts!.classLevels!.en).toMatch(/^\w+ 11 \/ \w+ \d \/ \w+ \d$/);
   });
 
+  it.each([
+    { slug: 'fighter', classSeed: 1 },
+    { slug: 'rogue', classSeed: 2 },
+    { slug: 'wizard', classSeed: 3, everyScore: 13 },
+    { slug: 'paladin', classSeed: 4, everyScore: 13 },
+  ])('reaches level 20 as $slug with a random allowed class at every level', ({ slug, ...plan }) => {
+    const host = testHost();
+    const subclass = ofType(packEntries, 'subclass').find((entry) => classOf(entry).endsWith(slug))!;
+    const { draft, issues } = createAutoPlayer(packEntries, host).playToLevel20({
+      ...plan,
+      classId: classOf(subclass),
+      subclassId: subclass.id,
+      backgroundId: 'dnd-2024:background:sage',
+      speciesId: 'dnd-2024:species:human',
+    });
+
+    expect(issues).toEqual([]);
+    expect(deriveStats(draft, host).texts!.classLevels!.en).toContain(' / ');
+  });
+
   it('has one subclass per class', () => {
     expect(ofType(packEntries, 'subclass').map(classOf).sort()).toEqual(
       ofType(packEntries, 'class')

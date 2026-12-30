@@ -30,16 +30,6 @@ describe('the class of a level', () => {
     expect(entryLevelsOf(pack)).toEqual(classLevels);
   });
 
-  it('is offered by no step yet', () => {
-    const { steps } = pack.workflows!.find((workflow) => workflow.id === 'level-up')!;
-    const character = leveled([['cleric', 4]]);
-    const offered = steps.flatMap(
-      ({ id: step }) => options({ workflow: 'level-up', step, character }, host).choices ?? [],
-    );
-
-    expect(offered.map(({ key }) => key)).not.toContain('level-up#class');
-  });
-
   it.each([
     ['blocks', clericPaladin],
     [
@@ -183,7 +173,7 @@ describe('a character with two classes', () => {
         {
           choices: {
             'level-up@2#hit-points': { options: ['roll'] },
-            'level-up@2#hit-points-roll': { rolls: [roll] },
+            'level-up@2#hit-points-roll-d6': { rolls: [roll] },
           },
         },
       );

@@ -20,7 +20,6 @@ import { weaponNotes } from './weapon-notes';
 
 type Describer = { host: HostApiV1; texts: ReturnType<typeof optionTexts> };
 type Fact = NonNullable<OptionDescription['facts']>[number];
-type ClassEntryData = ClassData & { multiclass?: { prerequisites?: object } };
 type ArmorData = Parameters<typeof armorClassText>[0] & { strength?: number; stealthDisadvantage?: boolean };
 type SpellData = { level?: number; school?: string; concentration?: boolean; ritual?: boolean };
 
@@ -75,7 +74,7 @@ function skillsToPick(choices: readonly Choice[] = [], describer: Describer) {
 
 function describeClass(entry: Entry, describer: Describer): OptionDescription {
   const { host, texts } = describer;
-  const data = (entry.data ?? {}) as ClassEntryData;
+  const data = (entry.data ?? {}) as ClassData;
   const start = firstStep(entry);
   const proficiencies = ofType(grantedIds(start?.grants, 'proficiency'), 'proficiency');
   const features = distinctFeatures(ofType(grantedIds(start?.grants), 'feature'), describer);

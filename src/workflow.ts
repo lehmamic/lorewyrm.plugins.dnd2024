@@ -12,6 +12,7 @@ import type { ActiveCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, isChoiceStep } from './choice-steps';
 import { choiceIssues, isHidden, type Kept, type OfferedChoice } from './choices';
+import { classIssues, firstClassIssues, firstClassOffer, lacksClassIssue, lacksClassOfLevel } from './class-choice';
 import { levelUpWorkflow } from './class-levels';
 import { withFeatChoices, withHeldPicks, withProficiencies } from './feat-choices';
 import { withoutLeftovers } from './kept-choices';
@@ -119,7 +120,7 @@ function languagesOf(
 export function options(request: StepRequest, host: HostApiV1): StepOptions {
   const { workflow, step, character } = request;
   if (workflow === levelUpWorkflow) {
-    return levelUpOptions(request, stepCharacter(character, host), host);
+    return levelUpOptions(request, host);
   }
   if (step === alignmentStep) {
     return { choices: [offeredAlignment] };
@@ -150,7 +151,10 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   const marked = withListPicks(held, active, offers, host, { kept, isJoined: !requiredTypes.includes(step) });
   const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, kept);
   const offered = withInitialSuggestions(withCastingAbility(locked, active, offers, host), active, offers);
-  return step === 'equipment' ? { ...offered, entries: [], shop: shopOf(active.entries) } : offered;
+  if (step === 'equipment') {
+    return { ...offered, entries: [], shop: shopOf(active.entries) };
+  }
+  return step === 'class' ? { ...offered, ...firstClassOffer(request, active, host) } : offered;
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {
@@ -173,11 +177,16 @@ function unavailableItems(active: ActiveCharacter, host: HostApiV1): StepIssue[]
     : [];
 }
 
-function levelUpIssues(
-  { step, kept: sent, ...rules }: StepRequest,
-  active: ActiveCharacter,
-  host: HostApiV1,
-): StepIssue[] {
+function levelUpIssues(request: StepRequest, host: HostApiV1): StepIssue[] {
+  const { step, character, kept: sent, ...rules } = request;
+  if (step === LevelUpStep.Class) {
+    return classIssues(request, host);
+  }
+  const active = stepCharacter(character, host);
+  if (lacksClassOfLevel(active)) {
+    // Why: the app hides the step of the spells while it offers nothing, and nobody sees a problem of a hidden step.
+    return step === LevelUpStep.Spells ? [] : [lacksClassIssue(host)];
+  }
   if (step === LevelUpStep.HitPoints) {
     const missing = requiredEntry('class', active, host);
     return missing.length > 0 ? missing : toStepIssues(hitPointIssues(active), hitPointChoices(active), host);
@@ -197,7 +206,7 @@ function levelUpIssues(
 export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[] {
   const { workflow, step, character } = request;
   if (workflow === levelUpWorkflow) {
-    return levelUpIssues(request, stepCharacter(character, host), host);
+    return levelUpIssues(request, host);
   }
   if (step === alignmentStep) {
     return toStepIssues(alignmentIssues(character, request.kept?.choices), [offeredAlignment], host);
@@ -212,6 +221,7 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
   return [
     ...ofMethod,
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
+    ...(step === 'class' ? firstClassIssues(request, active, host) : []),
     ...(step === 'equipment' ? unavailableItems(active, host) : []),
     ...toStepIssues(choiceIssues(active, offers, { kept, isStep: true }), offers, host),
   ];

@@ -9,6 +9,7 @@ import {
 
 import type { ActiveCharacter } from './character';
 import { isHidden } from './choices';
+import { classOptions, lacksClassOfLevel } from './class-choice';
 import { levelUpWorkflow } from './class-levels';
 import { withFeatChoices, withHeldPicks, withProficiencies } from './feat-choices';
 import { averageHitPoints, hitDiceOf, hitPointMethodId, hitPointRollId, isHitDieRoll, rollMethod } from './hit-points';
@@ -20,34 +21,35 @@ import { withListPicks } from './list-states';
 import { withLocks } from './lock-states';
 import { arrivalLevel } from './origins';
 import { choiceStates } from './species-options';
-import { levelBefore, levelUpOffers } from './step-character';
+import { levelBefore, levelUpOffers, stepCharacter } from './step-character';
 import { withInitialSuggestions } from './suggestions';
 import { withSwaps } from './swaps';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 
 const methodKey = choiceKey(levelUpWorkflow, hitPointMethodId);
-const rollKey = choiceKey(levelUpWorkflow, hitPointRollId);
 
 export const LevelUpStep = {
+  Class: 'class' as LevelUpStep,
   HitPoints: 'hit-points' as LevelUpStep,
   Features: 'features' as LevelUpStep,
   Spells: 'spells' as LevelUpStep,
 };
-export type LevelUpStep = 'hit-points' | 'features' | 'spells';
+export type LevelUpStep = 'class' | 'hit-points' | 'features' | 'spells';
 
 export function isLevelUpStep(step: string): step is LevelUpStep {
   return (Object.values(LevelUpStep) as string[]).includes(step);
 }
 
 export function hitPointChoices(active: ActiveCharacter): StepChoice[] {
-  const hitDie = hitDiceOf(active).at(-1);
+  const hitDice = hitDiceOf(active);
+  const hitDie = hitDice.at(-1);
   if (hitDie === undefined) {
     return [];
   }
   const average = averageHitPoints(hitDie);
   const roll: Choice = {
-    id: hitPointRollId,
+    id: hitPointRollId(hitDie, hitDice[0]),
     type: 'roll',
     label: { en: 'Hit die', de: 'Trefferwürfel' },
     dice: `1d${hitDie}`,
@@ -88,7 +90,7 @@ export function hitPointChoices(active: ActiveCharacter): StepChoice[] {
     ],
   };
   const isRolling = active.character.choices[methodKey]?.options?.includes(rollMethod);
-  return [{ key: methodKey, choice: method }, ...(isRolling ? [{ key: rollKey, choice: roll }] : [])];
+  return [{ key: methodKey, choice: method }, ...(isRolling ? [{ key: choiceKey(levelUpWorkflow, roll.id), choice: roll }] : [])];
 }
 
 export function hitPointIssues(active: ActiveCharacter): ChoiceIssue[] {
@@ -100,8 +102,11 @@ export function hitPointIssues(active: ActiveCharacter): ChoiceIssue[] {
   if (options[0] !== rollMethod) {
     return [];
   }
+  const hitDice = hitDiceOf(active);
+  const hitDie = hitDice.at(-1) ?? 0;
+  const rollKey = choiceKey(levelUpWorkflow, hitPointRollId(hitDie, hitDice[0]));
   const rolls = choices[rollKey]?.rolls ?? [];
-  return rolls.length === 1 && isHitDieRoll(rolls[0], hitDiceOf(active).at(-1) ?? 0)
+  return rolls.length === 1 && isHitDieRoll(rolls[0], hitDie)
     ? []
     : [{ choice: rollKey, code: 'missing' }];
 }
@@ -126,8 +131,15 @@ export function newLanguages(
   return step === LevelUpStep.Features ? levelUpLanguages(active, () => levelBefore(active), rules, host) : [];
 }
 
-export function levelUpOptions(request: StepRequest, active: ActiveCharacter, host: HostApiV1): StepOptions {
+export function levelUpOptions(request: StepRequest, host: HostApiV1): StepOptions {
   const { step } = request;
+  if (step === LevelUpStep.Class) {
+    return classOptions(request, host);
+  }
+  const active = stepCharacter(request.character, host);
+  if (lacksClassOfLevel(active)) {
+    return {};
+  }
   if (step === LevelUpStep.HitPoints) {
     return { choices: hitPointChoices(active) };
   }

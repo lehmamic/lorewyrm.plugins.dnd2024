@@ -393,7 +393,17 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 
 ### Levels in several classes
 
-`entryLevels` of the workflow `level-up` in `pack.json` says that each level of the character belongs to a class. The class is the pick `level-up#class`, or `level-up@<n>#class` of a finished level. No step offers this pick yet. A level without a pick belongs to the first class, so a character with one class needs none. The level of a class is counted from these picks and never stored. `src/class-levels.ts` does this, with the same declaration as the pack.
+`entryLevels` of the workflow `level-up` in `pack.json` says that each level of the character belongs to a class. The class is the pick `level-up#class`, or `level-up@<n>#class` of a finished level. The step Class of the level-up offers this pick. A level without a pick belongs to the first class, so a character with one class needs none. The level of a class is counted from these picks and never stored. `src/class-levels.ts` does this, with the same declaration as the pack.
+
+`src/class-choice.ts` makes the step:
+
+- With one class the pick is optional, and the class goes on without it. With several classes the pick is required, and the last class is suggested. Until it is made, the other steps offer nothing.
+- A new class needs `data.multiclass.prerequisites` of the new class and of every class that the character has, with the scores before the level-up. A class that the character has needs nothing. A class without `prerequisites` is always allowed.
+- The step locks a class with the reason. It knows the classes of the SRD from `src/candidates.json`, and the classes that the character has. A class of a content pack is locked once it is picked, and `validateStep` refuses it.
+- A roll for hit points counts only for its die: `level-up#hit-points-roll` for the die of the first class, and `level-up#hit-points-roll-d<n>` for another one.
+- In Change choices the first class is fixed as soon as a level names its class, also when it names the first one: the level would keep it as a second class. The class of a finished level cannot change.
+
+With several classes, the label of a choice that comes through a class names it, such as `Feat (Fighter)`. The free languages do not, because they are one choice.
 
 | What | Follows |
 |---|---|

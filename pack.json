@@ -3042,6 +3042,18 @@
       },
       "steps": [
         {
+          "id": "class",
+          "label": {
+            "en": "Class",
+            "de": "Klasse"
+          },
+          "kind": "choices",
+          "description": {
+            "en": "Choose which class gains the level. For a new class, you need a score of at least 13 in the primary ability of the new class and of each class you already have. Saving throws and starting equipment come only from your first class.",
+            "de": "Wähle, welche Klasse die Stufe bekommt. Für eine neue Klasse brauchst du mindestens 13 im Hauptattribut der neuen Klasse und jeder Klasse, die du schon hast. Rettungswürfe und Anfangsausrüstung kommen nur von deiner ersten Klasse."
+          }
+        },
+        {
           "id": "hit-points",
           "label": {
             "en": "Hit Points",

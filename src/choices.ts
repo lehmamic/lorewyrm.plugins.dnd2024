@@ -464,8 +464,8 @@ function takenElsewhere(
     // Why: a class and a feat may teach the same cantrip. The SRD has too few cleric cantrips to forbid it.
     const counts = (from: string) => isElsewhereInList(from) && isFromFeat(from, active) === isFromFeat(key, active);
     return holdersOf(active.entries, ['cantrip'], classId)
-      .filter(({ froms }) => froms.some(counts))
-      .filter(({ entry, froms }) => !picked.includes(entry.id) || !staysValid(entry.id, froms, counts))
+      .filter((holder) => holder.froms.some(counts))
+      .filter((holder) => !picked.includes(holder.entry.id) || !staysValid(holder.entry.id, holder.froms, counts))
       .map(({ entry }) => entry.id);
   }
   if (choice.grantAs === 'proficiency') {
@@ -810,8 +810,8 @@ function isMasteryPick(choice: Choice): choice is PickChoice {
 
 export function labelWithClass(active: ActiveCharacter, choice: Choice, { classId }: Leveled): LocalizedText {
   const label = choiceLabel(choice);
-  const className = classId !== undefined && isOfSpells(choice) ? active.find(classId)?.name : undefined;
-  return className
+  const className = classId !== undefined ? active.find(classId)?.name : undefined;
+  return className && !label.en?.includes(className.en)
     ? { en: `${label.en} (${className.en})`, de: `${label.de ?? label.en} (${className.de ?? className.en})` }
     : label;
 }
@@ -931,9 +931,9 @@ function withMetRules(active: ActiveCharacter): (OpenChoice & { found: ActiveEnt
     .filter((found) => found.choices.length > 0)
     .flatMap((found) =>
       found.choices
-        .filter(({ key }) => !active.linkedKeys.has(key))
-        .filter(({ choice }) =>
-          rulesOf(found.entry, choice.id).every(
+        .filter((open) => !active.linkedKeys.has(open.key))
+        .filter((open) =>
+          rulesOf(found.entry, open.choice.id).every(
             ({ onlyIf }) => !onlyIf || meetsPrerequisite(onlyIf, ownedOf(active, found.level)),
           ),
         )
