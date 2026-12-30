@@ -5982,6 +5982,20 @@
         "default": "0",
         "options": [
           {
+            "id": "none",
+            "label": {
+              "en": "None (0 XP)",
+              "de": "Keiner (0 EP)"
+            }
+          },
+          {
+            "id": "0-without-xp",
+            "label": {
+              "en": "0 (0 XP)",
+              "de": "0 (0 EP)"
+            }
+          },
+          {
             "id": "0",
             "label": {
               "en": "0 (10 XP)",
@@ -6231,6 +6245,18 @@
         "min": 0,
         "max": 50,
         "default": 10
+      },
+      {
+        "id": "acText",
+        "label": {
+          "en": "Armor class as text",
+          "de": "Rüstungsklasse als Text"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "11 + the spell’s level",
+          "de": "11 + Zaubergrad"
+        }
       },
       {
         "id": "initiative",

@@ -32,6 +32,12 @@ describe('difficulty', () => {
     expect(difficulty({ party, opponents: [{ data: { cr: 12, xp: 8000 } }] }, testHost()).value).toBe(8000);
   });
 
+  it('rates a creature without a challenge rating as 0 XP', () => {
+    const opponents = [{ data: { cr: '1' } }, { data: { cr: 'none' }, quantity: 3 }, { data: { xp: 0 } }, { data: { cr: '0-without-xp' } }];
+
+    expect(difficulty({ party, opponents }, testHost())).toMatchObject({ value: 200, details: { opponents: 6 } });
+  });
+
   it('names the position of an opponent without an entry that cannot be rated', () => {
     const opponents = [{ data: { cr: '1' } }, { data: { ac: 12 } }];
 

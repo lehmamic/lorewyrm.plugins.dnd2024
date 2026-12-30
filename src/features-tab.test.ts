@@ -602,6 +602,39 @@ describe('the choices of one list', () => {
     expect(picksOf(character, first!).filter((id) => offersForm(choice, id))).toEqual([]);
   });
 
+  it('lock a beast without a challenge rating, and leave a fly open that has one', () => {
+    const [first] = forms;
+    const { [first!]: _, ...choices } = of('druid').choices;
+    const character = { ...of('druid'), level: 8, choices };
+    const [insect, fly] = ['giant-insect', 'giant-fly'].map((id) => `dnd-2024:monster:${id}`);
+    const { choices: offered, states } = options({ workflow: 'change-choices', step: 'class', character }, host);
+    const { choice } = offered!.find(({ key }) => key === first)!;
+    const locks = (states?.[first!]?.limits ?? []).filter(({ max }) => max === 0);
+    const reasonFor = (id?: string) => locks.find((lock) => lock.options.includes(id!))?.reason;
+
+    expect([insect, fly].map((id) => offersForm(choice, id!))).toEqual([true, true]);
+    expect(reasonFor(insect)).toMatch(/Challenge Rating/);
+    expect(reasonFor(fly)).toBeUndefined();
+  });
+
+  it('leave the beast without a challenge rating open where no level limits the rating', () => {
+    const shape = byId('dnd-2024:feature:druid-wild-shape');
+    const unlimited = JSON.parse(
+      JSON.stringify(shape).replaceAll(/"maxChallengeRating":("[^"]*"|[\d.]+),?/g, ''),
+    ) as Entry;
+    const [first] = forms;
+    const { [first!]: _, ...choices } = of('druid').choices;
+    const { states } = options(
+      { workflow: 'change-choices', step: 'class', character: { ...of('druid'), level: 8, choices } },
+      testHost({ extra: [unlimited] }),
+    );
+
+    expect(JSON.stringify(unlimited)).not.toContain('maxChallengeRating');
+    expect(
+      (states?.[first!]?.limits ?? []).flatMap((limit) => (limit.max === 0 ? limit.options : [])),
+    ).not.toContain('dnd-2024:monster:giant-insect');
+  });
+
   it('offer the forms of one field equally in change-choices, and keep a noted double pick', () => {
     const draft = of('druid');
     const offered = (character: CharacterDraft, key: string) =>

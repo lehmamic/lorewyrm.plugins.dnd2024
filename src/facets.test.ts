@@ -107,8 +107,11 @@ describe('the facets of the compendium', () => {
     expect(labelled).toEqual(expect.arrayContaining(valuesOf(type, 'ability')));
   });
 
-  it('find a number as challenge rating in every monster and label exactly the fractions', () => {
-    const ratings = entries.filter(({ type }) => type === 'monster').map(({ data }) => String(data?.['cr']));
+  it('find a number as challenge rating in every monster that is worth XP and label exactly the fractions', () => {
+    const isRated = (data: Entry['data']) => data?.['cr'] !== undefined || data?.['xp'] !== 0;
+    const ratings = entries
+      .filter(({ type, data }) => type === 'monster' && isRated(data))
+      .map(({ data }) => String(data?.['cr']));
 
     expect(ratings.filter((rating) => !Number.isFinite(Number(rating)))).toEqual([]);
     expect([...new Set(ratings.filter((rating) => rating.includes('.')))].sort()).toEqual(

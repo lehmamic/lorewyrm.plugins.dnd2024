@@ -1613,7 +1613,7 @@
         },
         "cr": {
           "type": ["number", "string"],
-          "description": "The challenge rating, such as 3 or 1/8.",
+          "description": "The challenge rating, such as 3 or 1/8. A creature without one has xp 0 instead.",
           "pattern": "^\\s*(0|1/8|1/4|1/2|[1-9]|[12][0-9]|30)\\s*$",
           "if": { "type": "number" },
           "then": { "anyOf": [{ "enum": [0, 0.125, 0.25, 0.5] }, { "type": "integer", "minimum": 1, "maximum": 30 }] }
