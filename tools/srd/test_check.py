@@ -150,6 +150,36 @@ class Names(unittest.TestCase):
         self.assertEqual(len(check.check_names([wizard, casting], found)), 2)
 
 
+class Headings(unittest.TestCase):
+    pinned = "- {check: heading, entry: 'dnd-2024:rule:moss', lang: de, reason: r, extra: Mops (Gefahr), missing: Moos}"
+
+    def problems(self, entries, heading='Mops', pinned=pinned):
+        found = books(('rule', 'Moss [Hazard]', f'{heading} (Gefahr)', 'Roll 1d6.', 'Würfle 1W6.'))
+        rules, broken = exceptions.parse(pinned)
+        check.name_other_headings(entries, found, rules)
+        problems = check.check_headings(entries, found) + check.check_names(entries, found) + check.check_texts(entries, found)
+        return [p.check for p in broken + exceptions.apply(problems, rules)]
+
+    def test_another_heading_needs_the_exception(self):
+        self.assertEqual(self.problems([rule()]), [])
+        self.assertEqual(self.problems([rule()], pinned=''), ['list', 'name'])
+
+    def test_the_text_below_it_is_still_compared(self):
+        self.assertEqual(self.problems([rule(de_text='Würfle 1W8.')]), ['text'])
+
+    def test_the_exception_pins_the_heading_and_the_name(self):
+        self.assertEqual(self.problems([rule()], heading='Farn'), ['list', 'name', 'exception'])
+        self.assertEqual(self.problems([entry('rule', 'moss', 'Moss', 'Flechte', ('Roll 1d6.', 'Würfle 1W6.'))]),
+                         ['heading', 'exception'])
+
+    def test_an_exception_that_is_not_needed(self):
+        self.assertEqual(self.problems([rule()], heading='Moos'), ['exception'])
+
+    def test_the_heading_of_another_entry(self):
+        other = entry('rule', 'pug', 'Pug', 'Mops', ('Roll 1d6.', 'Würfle 1W6.'))
+        self.assertIn('name', self.problems([rule(), other]))
+
+
 class Traits(unittest.TestCase):
     species = entry('species', 'moth', 'Moth', 'Motte', (
         '**Size:** Small\n\n***Wings.*** You have wings.\n\nThey are grey.\n\n***Glow.*** You glow.',

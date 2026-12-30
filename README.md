@@ -1026,14 +1026,16 @@ Add an exception to `srd/exceptions.yaml` only when the difference has to stay, 
 
 | Field | Content |
 |---|---|
-| `check` | The check that reports the difference, such as `list`, `text`, `name`, or `own` |
+| `check` | The check that reports the difference, such as `list`, `text`, `name`, `heading`, or `own` |
 | `entry`, `name`, or `pattern` | Exactly one of them: the entry id, the name when there is no entry, or a regular expression for the whole id or name. A name is `<list>/<name>` for the name lists and `<type>/<heading>` for a PDF heading. A class feature has its class or subclass and level in between, such as `feature/<class>/<level>/<name>`. An option is `<id of the entry>#<choice>.<option>` |
 | `lang` | `en` or `de`, if the difference is in one language |
 | `reason` | Why the difference stays |
-| `extra` | For `text`, `pairing`, `data`, and `book`: copied from the message of the check. For `text`, what the PDF has and the entry does not |
-| `missing` | For `text`, `pairing`, `data`, and `book`: copied from the message of the check. For `text`, what the entry has and the PDF does not |
+| `extra` | For `text`, `heading`, `pairing`, `data`, and `book`: copied from the message of the check. For `text`, what the PDF has and the entry does not. For `heading`, the heading in the PDF |
+| `missing` | For `text`, `heading`, `pairing`, `data`, and `book`: copied from the message of the check. For `text`, what the entry has and the PDF does not. For `heading`, the name of the entry |
 
 The fields `extra` and `missing` pin the exact difference, so another change to the same entry still fails. An exception that is no longer needed also fails.
+
+An entry finds its text in the PDF by its name. When the PDF contradicts itself and the entry keeps a name that is not its heading, the check reports a `name` problem. Add a `heading` exception for it, not one for `name`: `extra` is the heading of the PDF, and the check then still compares the text below it with the entry. The book check needs two more exceptions for the section, one for the heading that is missing and one for the name in its place.
 
 ## Edit the SRD book
 
