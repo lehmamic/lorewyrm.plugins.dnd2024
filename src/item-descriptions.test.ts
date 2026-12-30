@@ -108,7 +108,7 @@ describe('the head of the texts of the SRD items', () => {
 
 describe('the magic weapons of the SRD', () => {
   const linksOf = ({ description }: Entry, locale: Locale) =>
-    [...description![locale]!.matchAll(/^\| \[[^\]]+\]\(entry:([^)]+)\)/gm)].map(([, id]) => id!).sort();
+    [...description![locale]!.matchAll(/^\| \[(?!1[dW])[^\]]+\]\(entry:([^)]+)\)/gm)].map(([, id]) => id!).sort();
   const weapons = packEntries.filter(({ type }) => type === 'weapon').map(({ id }) => id);
 
   it('list the weapons to choose from, except the one that stands for all', () => {

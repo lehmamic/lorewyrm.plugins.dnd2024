@@ -59,6 +59,8 @@ const rollData = (data: object) =>
 const glassAction = (more: object) => entry('feature', { actions: [{ id: 'use', text: { en: 'x' }, ...more }] });
 const glassDie = { count: { kind: 'fixed', amount: 1 }, die: { kind: 'fixed', amount: 6 } };
 const glassWeapon = { weapons: ['dnd-2024:weapon:club', { category: 'martial', range: 'melee' }] };
+const glassRolls = { rollTable: { dice: '1d4', rows: [{ when: { min: 1, max: 4 }, results: [{ text: { en: 'Glass' } }] }] } };
+const table = (data?: Entry['data']) => entry('table', data, glassRolls);
 
 const invalid: [name: string, entry: Entry, path: string][] = [
   ['a bonus on dice that is a number', glassAction({ damage: { ...glassDie, bonus: 3 } }), '/data/actions/0/damage/bonus'],
@@ -580,6 +582,12 @@ const glassThreat = {
 const glassSpell = 'dnd-2024:spell:glass';
 
 invalid.push(
+  ['a table without data', table(), ''],
+  ['a table without a category', table({ magicItem: 'glass' }), '/data'],
+  ['a category of a table that is no key', table({ category: 'Glass Things' }), '/data/category'],
+  ['a magic item of a table that is no reference', table({ category: 'effect', magicItem: 'The Glass' }), '/data/magicItem'],
+  ['a spell of a table that is no reference', table({ category: 'effect', spell: 'The Glass' }), '/data/spell'],
+  ['a table that cannot be rolled', entry('table', { category: 'effect' }), ''],
   ['an unknown type of a poison', entry('item', { poisonType: 'glass' }), '/data/poisonType'],
   ['a duration of a condition without a length', entry('item', { conditionDuration: { unit: 'hour' } }), '/data/conditionDuration'],
   ['a trap without data', entry('trap'), ''],
@@ -603,6 +611,8 @@ invalid.push(
 );
 
 const valid: [name: string, entry: Entry][] = [
+  ['a table of an item', table({ category: 'treasure', magicItem: 'dnd-2024:magic-item:glass' })],
+  ['a table of a spell with a category of its own', table({ category: 'glass-things', spell: 'glass' })],
   [
     'every kind of roll of an action',
     glassAction({

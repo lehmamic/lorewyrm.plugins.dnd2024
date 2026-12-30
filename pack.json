@@ -4515,6 +4515,12 @@
       "plural": { "en": "Bastion Facilities", "de": "Bastion-Einrichtungen" },
       "icon": { "path": "M4 21V9h2V6h3v3h2V6h2v3h2V6h3v3h2v12ZM10 21v-5a2 2 0 0 1 4 0v5" }
     },
+    {
+      "type": "table",
+      "name": { "en": "Random Table", "de": "Zufallstabelle" },
+      "plural": { "en": "Random Tables", "de": "Zufallstabellen" },
+      "icon": { "path": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" }
+    },
     { "type": "magic-item", "name": { "en": "Magic Item", "de": "Magischer Gegenstand" }, "plural": { "en": "Magic Items", "de": "Magische Gegenstände" } },
     { "type": "monster", "name": { "en": "Monster", "de": "Monster" }, "plural": { "en": "Monsters", "de": "Monster" } }
   ],
@@ -6161,6 +6167,13 @@
         { "facet": "spells", "reverse": { "label": { "en": "Charms", "de": "Zauberkräfte" } } }
       ]
     },
+    "table": {
+      "relations": [
+        { "facet": "category" },
+        { "facet": "magicItem", "reverse": { "label": { "en": "Random Tables", "de": "Zufallstabellen" } } },
+        { "facet": "spell", "reverse": { "label": { "en": "Random Tables", "de": "Zufallstabellen" } } }
+      ]
+    },
     "bastion-facility": {
       "facts": [
         {
@@ -7549,7 +7562,22 @@
     { "type": "blessing", "key": "spells", "label": { "en": "Spells", "de": "Zauber" }, "entryType": "spell" },
     { "type": "charm", "key": "spells", "label": { "en": "Spells", "de": "Zauber" }, "entryType": "spell" },
     { "type": "bastion-facility", "key": "level", "label": { "en": "Level", "de": "Stufe" } },
-    { "type": "bastion-facility", "key": "activities", "label": { "en": "Orders", "de": "Befehle" } }
+    { "type": "bastion-facility", "key": "activities", "label": { "en": "Orders", "de": "Befehle" } },
+    {
+      "type": "table",
+      "key": "category",
+      "label": { "en": "Category", "de": "Kategorie" },
+      "values": {
+        "treasure": { "en": "Treasure", "de": "Schatz" },
+        "creature": { "en": "Creature", "de": "Kreatur" },
+        "event": { "en": "Event", "de": "Ereignis" },
+        "effect": { "en": "Effect", "de": "Effekt" },
+        "place": { "en": "Place", "de": "Ort" },
+        "property": { "en": "Property", "de": "Eigenschaft" }
+      }
+    },
+    { "type": "table", "key": "magicItem", "label": { "en": "Magic Item", "de": "Magischer Gegenstand" }, "entryType": "magic-item" },
+    { "type": "table", "key": "spell", "label": { "en": "Spell", "de": "Zauber" }, "entryType": "spell" }
   ],
   "attribution": {
     "en": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at [dndbeyond.com/srd](https://www.dndbeyond.com/srd). The SRD 5.2.1 is licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode).",
