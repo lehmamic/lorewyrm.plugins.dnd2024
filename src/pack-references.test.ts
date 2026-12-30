@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { type CharacterDraft, type EntryFilter, layoutSectionIds, matchesFilter } from '@lorewyrm/plugin-api';
 
 import { describeStatblock } from './describe-statblock';
-import { hitPointMethodId, levelUpWorkflow, rollMethod } from './hit-points';
+import { levelUpWorkflow } from './class-levels';
+import { hitPointMethodId, rollMethod } from './hit-points';
 import { isItem } from './inventory';
 import { optionTexts } from './option-texts';
 import { originKinds } from './origins';
@@ -93,7 +94,7 @@ describe('the sheet', () => {
     },
   );
 
-  it('shows every type of entry a character has, except those that are part of a roll or a form', () => {
+  it('shows every type of entry a character has, except those that are part of a roll, a form, or a text', () => {
     const lists = shownFields.filter(({ widget }) => widget === 'entries');
     const hidden = knownEntries.filter(
       ({ id, roles = ['owned'] }) =>
@@ -105,7 +106,14 @@ describe('the sheet', () => {
         ),
     );
 
-    expect([...new Set(hidden.map(({ id }) => id.split(':')[1]))].sort()).toEqual(['monster', 'skill', 'weapon']);
+    expect([...new Set(hidden.map(({ id }) => id.split(':')[1]))].sort()).toEqual([
+      'class',
+      'monster',
+      'skill',
+      'weapon',
+    ]);
+    const classes = hidden.filter(({ id }) => id.split(':')[1] === 'class');
+    expect(classes.map(({ roles }) => roles)).toEqual(classes.map(() => ['leveled']));
   });
 
   it('names only rolls, roles, tags and slots that exist', () => {
@@ -278,6 +286,7 @@ describe('the header of the sheet', () => {
         'name',
         'entries:species',
         'entries:class',
+        'texts.classLevels',
         'entries:subclass',
         'values.level',
         'status',

@@ -15,8 +15,8 @@ import {
 import { createWorkflow } from '../ability-methods';
 import { activeCharacter } from '../character';
 import { choiceSteps, stepOfChoice } from '../choice-steps';
-import { asOwned, offeredChoices } from '../choices';
-import { levelUpWorkflow } from '../hit-points';
+import { offeredChoices, ownedOf } from '../choices';
+import { levelUpWorkflow } from '../class-levels';
 import { LevelUpStep } from '../level-up';
 import { options, validateStep } from '../workflow';
 
@@ -29,6 +29,8 @@ export type AutoPlay = {
   backgroundId: string;
   speciesId: string;
   turn?: number;
+  /** The class of a level of the character that is not of the first class. */
+  classAt?: Readonly<Record<number, string>>;
 };
 
 export type AutoPlayResult = { draft: CharacterDraft; issues: string[] };
@@ -59,7 +61,8 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
     preferred: string,
     turn: number,
   ): string[] {
-    const owned = asOwned(activeCharacter(draft, host));
+    const active = activeCharacter(draft, host);
+    const owned = ownedOf(active, active.level);
     const locked = limits.filter(({ max }) => max === 0).flatMap(({ options }) => options);
     const offered = entries.filter(
       (entry) =>
@@ -255,6 +258,10 @@ export function createAutoPlayer(entries: readonly Entry[], host: HostApiV1) {
 
     for (let level = 2; level <= highestLevel; level++) {
       draft = { ...draft, level };
+      const classId = plan.classAt?.[level];
+      if (classId) {
+        draft = select(draft, `${levelUpWorkflow}#class`, { entries: [classId] });
+      }
       draft = playSteps(draft, levelUpWorkflow, levelUpSteps, { ...plan, turn: turn + level });
       draft = replaceRefused(draft, levelUpWorkflow, levelUpSteps, plan);
       const finished = finishLevel(draft);

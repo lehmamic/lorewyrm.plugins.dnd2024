@@ -77,15 +77,18 @@ function strikeRolls(rules: readonly ActionRule[], owner?: Owner): string[] {
 type Joined<T> = { found: T; parts: readonly ActionRule[] };
 
 function withParts<T extends { rule: ActionRule }>(listed: readonly T[], ownerOf: (found: T) => Entry): Joined<T>[] {
-  const targetOf = (part: T) =>
-    listed.find(
-      (found) => ownerOf(found).id === ownerOf(part).id && found.rule.id === part.rule.partOf && !found.rule.partOf,
+  const partsOf = new Map<T, ActionRule[]>();
+  const joined = new Set<T>();
+  for (const part of listed.filter((found) => found.rule.partOf)) {
+    const target = listed.find(
+      (found) => found.rule.id === part.rule.partOf && !found.rule.partOf && ownerOf(found).id === ownerOf(part).id,
     );
-  return listed.flatMap((found) =>
-    targetOf(found)
-      ? []
-      : [{ found, parts: listed.filter((part) => targetOf(part) === found).map(({ rule }) => rule) }],
-  );
+    if (target) {
+      partsOf.set(target, [...(partsOf.get(target) ?? []), part.rule]);
+      joined.add(part);
+    }
+  }
+  return listed.filter((found) => !joined.has(found)).map((found) => ({ found, parts: partsOf.get(found) ?? [] }));
 }
 
 function marksOf(entry: Entry, parts: readonly ActionRule[]): NonNullable<Action['marks']> {

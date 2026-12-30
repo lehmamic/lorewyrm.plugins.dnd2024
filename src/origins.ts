@@ -1,6 +1,6 @@
 import type { Entry, EntryOrigin, HostApiV1 } from '@lorewyrm/plugin-api';
 
-import { type ActiveCharacter, type ActiveEntry, entriesById } from './character';
+import { type ActiveCharacter, type ActiveEntry, entriesById, levelReached } from './character';
 import { isGrant } from './repeated-entries';
 
 const en = {
@@ -68,7 +68,8 @@ function arrivalOf(source: EntryOrigin, levels: EntryLevels, active: ActiveChara
     const choiceId = source.from.slice(ownerId.length + 1);
     at = ownerEntryOf(source, active)?.choices?.find(({ id }) => id === choiceId)?.level;
   }
-  return Math.max(at ?? 1, levels.get(ownerId) ?? 1);
+  const owner = entriesById(active.entries).get(ownerId);
+  return Math.max(owner && at !== undefined ? levelReached(active, owner, at) : (at ?? 1), levels.get(ownerId) ?? 1);
 }
 
 function levelsOf(active: ActiveCharacter): EntryLevels {
@@ -81,10 +82,14 @@ function levelsOf(active: ActiveCharacter): EntryLevels {
   let isSettled = false;
   while (!isSettled) {
     isSettled = true;
-    for (const { entry, sources } of active.entries) {
+    for (const found of active.entries) {
+      const { entry, sources } = found;
       let level = Infinity;
       for (const source of sources) {
         level = Math.min(level, arrivalOf(source, levels, active));
+      }
+      if (entry.type === 'class') {
+        level = levelReached(active, found, 1);
       }
       if (level < levels.get(entry.id)!) {
         levels.set(entry.id, level);

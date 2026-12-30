@@ -13,7 +13,7 @@ const locales = ['en', 'de'] as const;
 const root = join(import.meta.dirname, '../..');
 const target = join(import.meta.dirname, 'obj');
 const pagesPerSheet = 2;
-const mayShorten = ['-in-plate-10', '-20'];
+const mayShorten = ['-in-plate-10', '-20', '-several-classes'];
 const programs = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
 const run = promisify(execFile);
 

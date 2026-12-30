@@ -38,6 +38,24 @@ const characters: CharacterDraft[] = [
     },
   },
   fighter({
+    level: 5,
+    entries: [{ id: 'dnd-2024:class:cleric' }],
+    choices: {
+      'level-up@2#class': { entries: ['dnd-2024:class:paladin'] },
+      'level-up@3#class': { entries: ['dnd-2024:class:paladin'] },
+      'level-up@4#class': { entries: ['dnd-2024:class:paladin'] },
+      'level-up@5#class': { entries: ['dnd-2024:class:wizard'] },
+    },
+  }),
+  fighter({
+    level: 5,
+    entries: [{ id: 'dnd-2024:class:paladin' }],
+    choices: {
+      'level-up@4#class': { entries: ['dnd-2024:class:cleric'] },
+      'level-up@5#class': { entries: ['dnd-2024:class:barbarian'] },
+    },
+  }),
+  fighter({
     entries: [{ id: 'dnd-2024:class:rogue' }],
     choices: { 'dnd-2024:feature:rogue-thieves-cant#language': { entries: ['dnd-2024:language:common'] } },
   }),

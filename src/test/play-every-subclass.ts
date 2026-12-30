@@ -4,12 +4,26 @@ import type { Entry } from '@lorewyrm/plugin-api';
 
 import { describeRolls } from '../describe';
 import { deriveStats } from '../stats';
-import { createAutoPlayer } from './auto-player';
+import { type AutoPlay, createAutoPlayer } from './auto-player';
 import { testHost } from './characters';
 import { packEntries } from './pack';
 
 export const ofType = (entries: readonly Entry[], type: string) => entries.filter((entry) => entry.type === type);
 export const classOf = (subclass: Entry) => (subclass.data as { class: string }).class;
+
+/** Characters that together have levels in every class, each in three classes with a different share of the levels. */
+export function severalClasses(entries: readonly Entry[]): Pick<AutoPlay, 'classId' | 'subclassId' | 'classAt'>[] {
+  const subclasses = ofType(entries, 'subclass');
+  const third = Math.floor(subclasses.length / 3);
+  return subclasses.slice(0, third).map((subclass, index) => {
+    const [second, last] = [subclasses[index + third]!, subclasses[index + 2 * third]!].map(classOf);
+    const levels = Array.from({ length: 19 }, (_, at) => at + 2);
+    const later = levels.flatMap((level) =>
+      level % 3 === 0 ? [[level, second]] : level % 4 === 1 ? [[level, last]] : [],
+    );
+    return { classId: classOf(subclass), subclassId: subclass.id, classAt: Object.fromEntries(later) };
+  });
+}
 
 function numbersOf(value: unknown): number[] {
   if (typeof value === 'number') {

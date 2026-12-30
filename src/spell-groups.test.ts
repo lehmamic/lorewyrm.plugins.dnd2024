@@ -51,8 +51,8 @@ describe('the groups of the spells', () => {
   });
 
   it('hold both kinds of slots of one level', () => {
-    const draft = character('wizard', 1);
-    draft.entries.push({ id: id('class:warlock') });
+    const draft = character('wizard', 2);
+    draft.choices['level-up#class'] = { entries: [id('class:warlock')] };
 
     expect(groupsOf(draft)).toContainEqual([1, ['spellSlots.level1', 'pactSlots']]);
   });

@@ -14,9 +14,18 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import type { Attunement } from './attunement';
+import {
+  characterLevelAt,
+  type ClassTimeline,
+  type Leveled,
+  runningClass,
+  withoutLaterClasses,
+  withoutRunningClass,
+} from './class-levels';
 import { type RepeatedPicks, traceCharacter } from './repeated-entries';
 
-export type ActiveEntry = {
+/** level is what the conditions and formulas of the entry mean, which is that of its class with several classes. */
+export type ActiveEntry = Leveled & {
   entry: Entry;
   sources: EntryOrigin[];
   grants: Grant[];
@@ -41,14 +50,13 @@ const noLinks: LinkedChoice[] = [];
 export type ActiveCharacter = {
   character: CharacterDraft;
   level: number;
+  classByLevel: ClassTimeline;
   entries: ActiveEntry[];
   linkedKeys: Set<string>;
   repeated: RepeatedPicks;
   unknownIds: string[];
   find: FindEntry;
 };
-
-const linkRounds = 3;
 
 export function characterLevel(character: CharacterDraft): number {
   return character.level ?? 1;
@@ -85,57 +93,60 @@ export function linkedChoices(entry: Entry): LinkedChoice[] {
 
 function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
   const linkedKeys = new Set<string>();
-  let character = draft;
+  const level = characterLevel(draft);
+  const character = withoutLaterClasses(draft, level);
 
-  const applyLinks = (entries: readonly (Entry | null)[]): 'unchanged' | 'changed' => {
-    const added: { key: string; selection: ChoiceSelection | undefined }[] = [];
-    for (const entry of entries) {
-      for (const { choice, sameAs } of entry ? linkedChoices(entry) : noLinks) {
-        const key = choiceKey(entry!.id, choice);
-        if (!linkedKeys.has(key)) {
-          added.push({ key, selection: character.choices[choiceKey(entry!.id, sameAs)] });
-          linkedKeys.add(key);
+  // Why: a trace is what costs the engine of the server most. It looks an entry up before it reads the choices of it,
+  // so the links of an entry are set at this moment and one trace is enough.
+  const lookedUp = new Map<string, Entry | null>();
+  const findLinked = (id: string): Entry | null => {
+    const known = lookedUp.get(id);
+    if (known !== undefined) {
+      return known;
+    }
+    const entry = find(id);
+    lookedUp.set(id, entry);
+    for (const { choice, sameAs } of entry ? linkedChoices(entry) : noLinks) {
+      const key = choiceKey(entry!.id, choice);
+      if (!linkedKeys.has(key)) {
+        linkedKeys.add(key);
+        const selection = character.choices[choiceKey(entry!.id, sameAs)];
+        if (selection !== character.choices[key]) {
+          const { [key]: _, ...others } = character.choices;
+          character.choices = selection ? { ...others, [key]: selection } : others;
         }
       }
     }
-    if (added.every(({ key, selection }) => character.choices[key] === selection)) {
-      return 'unchanged';
-    }
-    const choices = { ...character.choices };
-    for (const { key, selection } of added) {
-      delete choices[key];
-      if (selection) {
-        choices[key] = selection;
-      }
-    }
-    character = { ...character, choices };
-    return 'changed';
+    return entry;
   };
-
-  // Why: a trace is what costs the engine of the server most. The links of the own entries, such as a species, are known before it.
-  applyLinks(draft.entries.map(({ id }) => find(id)));
-  let { traced, repeated } = traceCharacter(character, find);
-  for (let round = 0; round < linkRounds; round++) {
-    if (applyLinks(traced.map(({ entry }) => entry)) === 'unchanged') {
-      break;
-    }
-    ({ traced, repeated } = traceCharacter(character, find));
-  }
+  const { traced, repeated, classByLevel, unknownClasses, leveledOf } = traceCharacter(character, findLinked);
 
   const equipped = new Set(ownedEntries(draft.entries).flatMap(({ id, as }) => (as === 'equipped' ? id : [])));
-  // Why: loops without callbacks, because every entry passes here and the engine pays for each call.
+  // Why: every entry passes here, and the engine pays for each callback and for each object that is taken apart.
   const active: ActiveEntry[] = [];
-  for (const { entry, sources, grants, choices } of traced) {
+  for (const found of traced) {
+    const { entry } = found;
     if (entry) {
-      active.push({ entry, sources, grants, choices, equipped: equipped.has(entry.id) });
+      const leveled = leveledOf(found.id);
+      active.push({
+        entry,
+        sources: found.sources,
+        grants: found.grants,
+        choices: found.choices,
+        equipped: equipped.has(entry.id),
+        level: leveled.level,
+        classId: leveled.classId,
+      });
     }
   }
   const unknownIds = traced
     .filter(({ entry, sources }) => !entry && sources.some(({ from }) => from === ownedSource))
-    .map(({ id }) => id);
+    .map(({ id }) => id)
+    .concat(unknownClasses);
   return {
     character,
-    level: characterLevel(character),
+    level,
+    classByLevel,
     entries: active,
     linkedKeys,
     repeated,
@@ -158,19 +169,31 @@ export function activeCharacter(
 
 /** The character with the choices that it had before the open workflow. */
 export function withChoices({ character, find }: ActiveCharacter, choices: CharacterDraft['choices']): ActiveCharacter {
-  return calculate({ ...character, choices }, find);
+  return calculate({ ...character, choices: { ...choices, ...runningClass(character.choices) } }, find);
 }
 
 export function atLevel({ character, find }: ActiveCharacter, level: number): ActiveCharacter {
-  return calculate({ ...character, level }, find);
+  return calculate({ ...withoutRunningClass(character), level }, find);
 }
 
-export function classData(entries: readonly ActiveEntry[]): ClassData {
-  const found = entries.find(({ entry }) => entry.type === 'class');
-  if (!found) {
+/** The data of the first class, which alone gives the saving throws and all the weapon proficiencies. */
+export function classData({ classByLevel }: ActiveCharacter): ClassData {
+  const [first] = classByLevel;
+  if (!first) {
     throw new Error('The character has no class.');
   }
-  return found.entry.data as ClassData;
+  return first.data as ClassData;
+}
+
+/** The entry at the start of the way of a source. A later class starts at the choice of a level-up that picked it. */
+export function rootEntry({ character, find }: ActiveCharacter, root: string): Entry | null {
+  const id = root.includes(':') ? root : character.choices[root]?.entries?.[0];
+  return id === undefined ? null : find(id);
+}
+
+/** The level of the character at which the entry reached this level of its own. */
+export function levelReached({ classByLevel }: ActiveCharacter, { classId }: Leveled, level: number): number {
+  return characterLevelAt(classByLevel, classId, level);
 }
 
 export function progressionValue(entry: Entry, level: number, key: string): number | undefined {
@@ -191,7 +214,7 @@ export function entriesOfTypes(entries: readonly ActiveEntry[], types: readonly 
   const known = typed.get(entries) ?? new Map<string, readonly ActiveEntry[]>();
   typed.set(entries, known);
   const key = types.join();
-  const found = known.get(key) ?? entries.filter(({ entry }) => types.includes(entry.type));
+  const found = known.get(key) ?? entries.filter((found) => types.includes(found.entry.type));
   known.set(key, found);
   return found;
 }
@@ -199,6 +222,14 @@ export function entriesOfTypes(entries: readonly ActiveEntry[], types: readonly 
 type RoleHolder = { entry: Entry; froms: string[] };
 
 const holders = new WeakMap<readonly ActiveEntry[], Map<string, RoleHolder[]>>();
+const withRoles = new WeakMap<readonly ActiveEntry[], readonly ActiveEntry[]>();
+
+function entriesWithRoles(entries: readonly ActiveEntry[]): readonly ActiveEntry[] {
+  const found =
+    withRoles.get(entries) ?? entries.filter((one) => one.sources.some((source) => source.role !== undefined));
+  withRoles.set(entries, found);
+  return found;
+}
 
 export function holdersOf(entries: readonly ActiveEntry[], roles: readonly string[]): RoleHolder[] {
   const known = holders.get(entries) ?? new Map<string, RoleHolder[]>();
@@ -207,16 +238,16 @@ export function holdersOf(entries: readonly ActiveEntry[], roles: readonly strin
   let found = known.get(key);
   if (!found) {
     found = [];
-    // Why: loops without callbacks, because every entry passes here for each role and the engine pays for each call.
-    for (const { entry, sources } of entries) {
+    // Why: every entry passes here for each role, and the engine pays for each callback and each object taken apart.
+    for (const holder of entriesWithRoles(entries)) {
       let froms: string[] | undefined;
-      for (const { from, role } of sources) {
-        if (role !== undefined && roles.includes(role)) {
-          (froms ??= []).push(from);
+      for (const source of holder.sources) {
+        if (source.role !== undefined && roles.includes(source.role)) {
+          (froms ??= []).push(source.from);
         }
       }
       if (froms) {
-        found.push({ entry, froms });
+        found.push({ entry: holder.entry, froms });
       }
     }
     known.set(key, found);
@@ -246,7 +277,9 @@ export function idsWithRole(entries: readonly ActiveEntry[], roles: readonly str
 }
 
 export function hasRole(entries: readonly ActiveEntry[], id: string, role: string): boolean {
-  return entries.some(({ entry, sources }) => entry.id === id && sources.some((source) => source.role === role));
+  return !!entriesById(entries)
+    .get(id)
+    ?.sources.some((source) => source.role === role);
 }
 
 export function valueGrants(entries: readonly ActiveEntry[]): ValueGrant[] {

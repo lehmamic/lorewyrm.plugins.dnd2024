@@ -21,6 +21,7 @@ function isKnown(bind: string): boolean {
 }
 
 const printedElsewhere = [
+  'texts.classLevels',
   'texts.backgroundScores',
   'texts.backgroundFeat',
   'texts.backgroundSkills',

@@ -1115,6 +1115,11 @@
           "description": "Part of a resource that comes back after a rest, on top of its recharge. It replaces what the plugin knows for the entry.",
           "type": "array",
           "items": { "$ref": "#/$defs/RecoverRule" }
+        },
+        "ownUses": {
+          "description": "Resources whose uses belong to one class, because the text says so, such as this class's Channel Divinity. A second class of the character with the same resource then has uses of its own, under the key <resource>.<class>. Without it the higher maximum counts. It replaces what the plugin knows for the entry.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$", "maxLength": 64 }
         }
       }
     },
@@ -1282,10 +1287,10 @@
               "description": "What a second class needs. Only any is looked at."
             },
             "grants": {
-              "description": "Not read by the plugin. The grants of the class as a second class. A grant names its role in `as`, see $defs/Role."
+              "description": "Not read by the plugin but by the app. What the class grants instead of its own proficiencies when it is not the first class of the character. A grant names its role in `as`, see $defs/Role."
             },
             "choices": {
-              "description": "Not read by the plugin. The choices of the class as a second class. A choice names its role in `grantAs`, see $defs/Role."
+              "description": "Not read by the plugin but by the app. What the class lets choose instead when it is not the first class of the character. A choice needs an id that the class does not use. A choice names its role in `grantAs`, see $defs/Role."
             }
           }
         }

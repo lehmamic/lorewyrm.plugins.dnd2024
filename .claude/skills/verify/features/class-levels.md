@@ -1,0 +1,119 @@
+# Levels in several classes
+
+A character can take each level in another class. What a class gives follows the level in this class, and the rest follows the level of the character.
+
+## Sub-features
+
+- `class-levels-features` gives the features, choices, and uses of each class only up to its own level.
+- `class-levels-swaps` lets a level replace earlier picks only of its own class.
+- `class-levels-hit-points` adds the die of the class of each level, and the full die only at level 1 of the character.
+- `class-levels-hit-dice` counts dice of the same kind together and lists the other kinds beside them.
+- `class-levels-proficiencies` gives saving throws only of the first class, and of a later one only what it lists for this case.
+- `class-levels-sheet` names each class with its level, in the head and at its group of features.
+
+## How to get to it (user POV)
+
+- No step offers the class of a level yet. The driver sets it as test data, with `level-up "<class>"`.
+- The sheet of a finished character, in the head and in the tab `Features & Traits`.
+
+## Driving it with verify.mjs
+
+Preconditions: launched. The first block builds a level 1 fighter with Constitution 15.
+
+- **A fighter of level 1.** Hit points 13 are 10 + 2 for Constitution + 1 for the dwarf.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Defense"
+goto background
+select "Soldier"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
+assign "Ability Scores" str=2 con=1
+goto class
+choose "Skills" "Perception" "Survival"
+goto background
+choose "Gaming Set" "Dice"
+goto species
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "Package A"
+choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+value resources.hitPoints.max 13
+value resources.hitDice.max 1
+```
+
+- **Level 2 as a Cleric.** 13 + 5 of a d8 + 2 + 1. The saving throws stay those of the fighter: Wisdom 12 gives only +1, Strength 17 gives 3 + 2.
+
+```steps
+level-up "Cleric"
+goto hit-points
+offers "Hit Points" "Average (5)" "Roll (1d8)"
+choose "Hit Points" "Average (5)"
+goto features
+gains "Divine Order"
+choose "Divine Order" "Protector"
+goto spells
+choose "Cantrips" "Guidance" "Light" "Sacred Flame"
+choose "Prepared Spells" "Bless" "Cure Wounds" "Guiding Bolt" "Shield of Faith"
+finish
+value resources.hitPoints.max 21
+value values.save.wis 1
+value values.save.str 5
+value resources.hitDice.d10.max 1
+value resources.hitDice.d8.max 1
+see "Fighter 1 / Cleric 1" "Hit Dice (d10) 1/1" "Hit Dice (d8) 1/1"
+gone "Action Surge" "Channel Divinity"
+features
+answer "### Class: Fighter (Level 1)" "### Class: Cleric (Level 1)"
+```
+
+- **Level 3 as a Fighter again.** 21 + 6 + 2 + 1. Action Surge is a feature of level 2 of the fighter, Channel Divinity one of the cleric.
+
+```steps
+level-up
+goto hit-points
+choose "Hit Points" "Average (6)"
+goto features
+gains "Action Surge"
+finish
+value resources.hitPoints.max 30
+value resources.hitDice.d10.max 2
+see "Fighter 2 / Cleric 1" "Action Surge"
+gone "Channel Divinity"
+shot several-classes features
+```
+
+- **Level 4 as a Paladin.** 30 + 6 + 2 + 1. Its d10 joins those of the fighter. A Paladin of level 1 has 5 points for Lay On Hands.
+
+```steps
+level-up "Paladin"
+goto hit-points
+choose "Hit Points" "Average (6)"
+goto features
+choose "Weapon Mastery" "Javelin" "Longsword"
+goto spells
+choose "Prepared Spells" "Heroism" "Searing Smite"
+finish
+value resources.hitPoints.max 39
+value resources.hitDice.d10.max 3
+value resources.layOnHands.max 5
+see "Fighter 2 / Cleric 1 / Paladin 1" "Hit Dice (d10) 3/3" "Hit Dice (d8) 1/1"
+shot three-classes features
+```
+
+## Gotchas
+
+- `level-up "<class>"` writes a pick that no step offers, so `surface` cannot play it.
+- Spell slots, save DC, and the lists of spells do not follow the rules for several classes yet.
+- The level of a class is not stored. It is counted from the picks `level-up@<n>#class`, and a level without a pick belongs to the first class.
+- The unit tests in `src/class-levels.test.ts` cover more pairs, invocations, Armor Class, Extra Attack, and Channel Divinity of two classes.

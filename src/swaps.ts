@@ -45,6 +45,7 @@ export type Earlier = { swap?: SwapGroup; isAgain?: boolean; swappedAway: Readon
 type Applicable = ReturnType<typeof applicableChoices>[number];
 
 const noIds: ReadonlySet<string> = new Set();
+const idsSwappedAway = new WeakMap<Kept, WeakMap<ActiveCharacter, ReadonlySet<string>>>();
 const charactersBefore = new WeakMap<Kept, WeakMap<ActiveCharacter, ActiveCharacter>>();
 
 function characterBefore(active: ActiveCharacter, kept: Kept): ActiveCharacter {
@@ -56,7 +57,14 @@ function characterBefore(active: ActiveCharacter, kept: Kept): ActiveCharacter {
 }
 
 // Why: loops without callbacks and copies, because this reads every earlier choice and the engine pays for each.
-function swappedAwayIds({ character }: ActiveCharacter, kept: Kept): ReadonlySet<string> {
+function swappedAwayIds(active: ActiveCharacter, kept: Kept): ReadonlySet<string> {
+  const known = idsSwappedAway.get(kept) ?? new WeakMap<ActiveCharacter, ReadonlySet<string>>();
+  idsSwappedAway.set(kept, known);
+  const found = known.get(active);
+  if (found) {
+    return found;
+  }
+  const { character } = active;
   const gone = new Set<string>();
   for (const key in kept) {
     const before = kept[key]!;
@@ -72,6 +80,7 @@ function swappedAwayIds({ character }: ActiveCharacter, kept: Kept): ReadonlySet
       }
     }
   }
+  known.set(active, gone);
   return gone;
 }
 
@@ -222,11 +231,13 @@ export function earlierOffers(
   const swappedAway = swappedAwayIds(active, kept);
   const groups = new Map<string, SwapGroup>();
 
+  const rising = active.classByLevel.at(-1)?.id;
+  const isOfOtherClass = ({ found: { classId } }: Applicable) => classId !== undefined && classId !== rising;
   const swapOf = (found: Applicable): SwapGroup | undefined => {
     const rule = levelRuleOf(rulesOf(found.found.entry, found.choice.id));
     const { id = found.key, scope } = scopeOf(found);
     const hasNewPicks = () => added.some((other) => (scopeOf(other).id ?? other.key) === id);
-    if (!rule || (rule.change === 'new-picks' && !hasNewPicks())) {
+    if (!rule || isOfOtherClass(found) || (rule.change === 'new-picks' && !hasNewPicks())) {
       return undefined;
     }
     const group = groups.get(id) ?? { keys: [], held: new Set(), count: rule.changeCount ?? 1, scope };

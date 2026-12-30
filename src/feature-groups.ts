@@ -21,10 +21,11 @@ function isKind(type: string): type is Kind {
   return (kinds as readonly string[]).includes(type);
 }
 
-function labelOf(kind: Kind, name: LocalizedText, host: HostApiV1): LocalizedText {
+function labelOf({ entry: { name }, level, classId }: ActiveEntry, kind: Kind, host: HostApiV1): LocalizedText {
+  const levels = classId ? { en: ` (Level ${level})`, de: ` (Stufe ${level})` } : { en: '', de: '' };
   return {
-    en: `${headings[kind].en}: ${host.localize(name, 'en')}`,
-    de: `${headings[kind].de}: ${host.localize(name, 'de')}`,
+    en: `${headings[kind].en}: ${host.localize(name, 'en')}${levels.en}`,
+    de: `${headings[kind].de}: ${host.localize(name, 'de')}${levels.de}`,
   };
 }
 
@@ -32,11 +33,10 @@ export function groupsOf(
   { active, entries }: CharacterSheet,
   host: HostApiV1,
 ): { groups: StatsGroup[]; placeOf: (found: ActiveEntry) => GroupedFeature | undefined } {
-  const owners: { kind: Kind; id: string; label: LocalizedText }[] = entries.flatMap(({ entry }) =>
-    isKind(entry.type)
-      ? [{ kind: entry.type, id: `${entry.type}-${slugOf(entry.id)}`, label: labelOf(entry.type, entry.name, host) }]
-      : [],
-  );
+  const owners: { kind: Kind; id: string; label: LocalizedText }[] = entries.flatMap((found) => {
+    const { id, type } = found.entry;
+    return isKind(type) ? [{ kind: type, id: `${type}-${slugOf(id)}`, label: labelOf(found, type, host) }] : [];
+  });
 
   function placeOf({ entry, sources }: ActiveEntry): GroupedFeature {
     for (const source of sources) {

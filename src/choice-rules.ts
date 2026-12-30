@@ -1,5 +1,6 @@
 import {
   type CharacterDraft,
+  type CharacterEntry,
   type Entry,
   type LocalizedText,
   meetsPrerequisite,
@@ -9,7 +10,8 @@ import {
 
 import { abilityIssues } from './ability-methods';
 import { candidateIds, type Facts, factsOfCandidate, factsOfEntry } from './candidates';
-import { type ActiveCharacter, entriesById, fromsById, idsWithRole } from './character';
+import { type ActiveCharacter, entriesById, entriesOfTypes, fromsById, idsWithRole } from './character';
+import type { Leveled } from './class-levels';
 import { isBackgroundBonus } from './choice-steps';
 import { fitsFilter } from './entry-filter';
 import { canBeMet, prerequisiteNoteOf, requirementText } from './prerequisites';
@@ -78,6 +80,10 @@ export type PickLack = 'no-spell' | 'nothing' | 'all-used';
 
 export type LockContext = {
   active: ActiveCharacter;
+  /** The level that the prerequisites of the options mean. */
+  required: Leveled;
+  /** The level of the entry that has the choice. */
+  owner: Leveled;
   type: string | undefined;
   isSourced: boolean;
   isOwn: (from: string) => boolean;
@@ -184,10 +190,10 @@ const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: L
         }
       : undefined;
   },
-  byLevel: (limits, { active }) => {
+  byLevel: (limits, { owner }) => {
     const reached = Object.keys(limits)
       .map(Number)
-      .filter((level) => level <= active.level);
+      .filter((level) => level <= owner.level);
     if (reached.length === 0) {
       return undefined;
     }
@@ -213,15 +219,18 @@ const requirements = new WeakMap<ActiveCharacter, Map<string, LocalizedText>>();
 function requirementOf(
   prerequisites: Prerequisite | undefined,
   note: LocalizedText | undefined,
-  active: ActiveCharacter,
+  { active, required: { classId } }: LockContext,
   isLackingSpell = false,
 ): LocalizedText {
   const known = requirements.get(active) ?? new Map<string, LocalizedText>();
   requirements.set(active, known);
-  const place = JSON.stringify([prerequisites, note, isLackingSpell]);
+  const place = JSON.stringify([prerequisites, note, isLackingSpell, classId]);
   let reason = known.get(place);
   if (!reason) {
-    reason = requirementText({ prerequisites, note }, (id) => active.find(id) ?? undefined);
+    reason = requirementText(
+      { prerequisites, note },
+      { find: (id) => active.find(id) ?? undefined, className: classId ? active.find(classId)?.name : undefined },
+    );
     if (isLackingSpell) {
       reason = joinedTexts(reason, lockReasons.spellFirst);
     }
@@ -230,13 +239,20 @@ function requirementOf(
   return reason;
 }
 
-function hasOpenScores({ character, entries }: ActiveCharacter): boolean {
-  return (
-    abilityIssues(character).length > 0 ||
-    entries.some(({ entry, choices }) =>
-      choices.some(({ key, choice }) => isBackgroundBonus(choice, entry.type) && !character.choices[key]?.assign),
-    )
-  );
+const openScores = new WeakMap<ActiveCharacter, boolean>();
+
+function hasOpenScores(active: ActiveCharacter): boolean {
+  let isOpen = openScores.get(active);
+  if (isOpen === undefined) {
+    const { character, entries } = active;
+    isOpen =
+      abilityIssues(character).length > 0 ||
+      entriesOfTypes(entries, ['background']).some(({ entry, choices }) =>
+        choices.some(({ key, choice }) => isBackgroundBonus(choice, entry.type) && !character.choices[key]?.assign),
+      );
+    openScores.set(active, isOpen);
+  }
+  return isOpen;
 }
 
 export function isRestrictable(types: readonly string[]): boolean {
@@ -247,7 +263,8 @@ function noteOf(id: string, facts: Facts | undefined, active: ActiveCharacter): 
   return facts?.hasNote ? prerequisiteNoteOf(active.find(id)) : undefined;
 }
 
-function pickCheck({ active, type, pickLack }: LockContext): Check | undefined {
+function pickCheck(context: LockContext): Check | undefined {
+  const { active, type, pickLack } = context;
   if (type === undefined || !isRestrictable([type])) {
     return undefined;
   }
@@ -259,14 +276,41 @@ function pickCheck({ active, type, pickLack }: LockContext): Check | undefined {
     }
     return lack === 'all-used'
       ? lockReasons.allUsed
-      : requirementOf(found?.prerequisites, noteOf(id, found, active), active, lack === 'no-spell');
+      : requirementOf(found?.prerequisites, noteOf(id, found, active), context, lack === 'no-spell');
   };
 }
 
 const metBy = new WeakMap<CharacterDraft, Map<string, boolean>>();
+const idsOf = new WeakMap<readonly CharacterEntry[], Set<string>>();
 
-// Why: many options ask for the same, such as a pact, and the engine pays for each search through the entries.
+function addIds(ids: Set<string>, entries: readonly CharacterEntry[]) {
+  for (const { id, children } of entries) {
+    ids.add(id);
+    if (children) {
+      addIds(ids, children);
+    }
+  }
+}
+
+function hasEntry(entries: readonly CharacterEntry[], id: string): boolean {
+  let ids = idsOf.get(entries);
+  if (!ids) {
+    ids = new Set();
+    addIds(ids, entries);
+    idsOf.set(entries, ids);
+  }
+  return ids.has(id);
+}
+
+// Why: many options ask for the same, such as a pact, and the API searches through all the entries for each of them,
+// which the engine pays for.
 export function meets(prerequisites: Prerequisite, character: CharacterDraft): boolean {
+  if ('has' in prerequisites) {
+    return [character.entries, character.additions ?? []].some((entries) => hasEntry(entries, prerequisites.has));
+  }
+  if ('all' in prerequisites) {
+    return prerequisites.all.every((part) => meets(part, character));
+  }
   const known = metBy.get(character) ?? new Map<string, boolean>();
   metBy.set(character, known);
   const place = JSON.stringify(prerequisites);
@@ -275,12 +319,12 @@ export function meets(prerequisites: Prerequisite, character: CharacterDraft): b
   return isMet;
 }
 
-function prerequisiteCheck({ active, type, owned }: LockContext): Check | undefined {
+function prerequisiteCheck(context: LockContext): Check | undefined {
+  const { active, type, owned } = context;
   if (type === undefined || !isRestrictable([type])) {
     return undefined;
   }
   let character: CharacterDraft | undefined;
-  let isOpen: boolean | undefined;
   return (id, facts) => {
     const found = facts();
     const prerequisites = found?.prerequisites;
@@ -288,9 +332,9 @@ function prerequisiteCheck({ active, type, owned }: LockContext): Check | undefi
       return undefined;
     }
     // Why: the class comes before the ability scores, and validateStep still reports a pick that they do not allow.
-    return (isOpen ??= hasOpenScores(active)) && canBeMet(prerequisites, character)
+    return hasOpenScores(active) && canBeMet(prerequisites, character)
       ? undefined
-      : requirementOf(prerequisites, noteOf(id, found, active), active);
+      : requirementOf(prerequisites, noteOf(id, found, active), context);
   };
 }
 
