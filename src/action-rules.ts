@@ -1,13 +1,15 @@
 import { type Entry, type LocalizedText, sum } from '@lorewyrm/plugin-api';
 
 import table from '../action-rules.json';
+import { isWeaponSelection, type WeaponFilter } from './armor-rules';
 import { withinLimit } from './armor-texts';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse } from './inventory';
 import { isWeapon } from './item-kinds';
+import { type DiceScaling, readScaling } from './scaling';
 import { isMoreThanListed } from './spell-groups';
 import type { CharacterSheet } from './stats';
-import { systemId } from './tables';
+import { type Ability, isAbility, systemId } from './tables';
 
 export const actionGroupIds = ['action', 'bonus-action', 'reaction'] as const;
 
@@ -21,7 +23,22 @@ export type Maximum =
 
 export type ChosenOption = { choice: string; option: string };
 
-export type ActionDamage = { count: Maximum; die?: Maximum; types?: readonly string[] };
+export type ActionDamage = {
+  count: Maximum;
+  die?: Maximum;
+  bonus?: Maximum;
+  types?: readonly string[];
+  scaling?: DiceScaling;
+};
+
+export type WeaponAttack = {
+  weapons: readonly (string | WeaponFilter)[];
+  ability?: Ability | 'spellcasting';
+  orOwnAbility?: boolean;
+  proficiency?: 'given' | 'needed';
+  damage?: ActionDamage;
+  orTypes?: readonly string[];
+};
 
 export type UsesRule = { resource: string; max: Maximum; recharge: 'short-rest' | 'long-rest'; option?: ChosenOption };
 
@@ -32,6 +49,8 @@ export type ActionRule = {
   text: LocalizedText;
   condition?: LocalizedText;
   damage?: ActionDamage;
+  rolls?: readonly string[];
+  withWeapon?: WeaponAttack;
   spell?: string;
   resource?: string;
   strike?: 'attack' | 'save';
@@ -88,18 +107,61 @@ export function readOption(value: unknown): ChosenOption | undefined {
     : undefined;
 }
 
+function readTexts(value: unknown): string[] | undefined {
+  return Array.isArray(value) && value.every(isText) ? value : undefined;
+}
+
 function readDamage(value: unknown): ActionDamage | undefined {
   if (!isObject(value)) {
     return undefined;
   }
-  const { types } = value;
   const count = readMaximum(value.count);
   const die = value.die === undefined ? undefined : readMaximum(value.die);
-  const areTypes = types === undefined || (Array.isArray(types) && types.every(isText));
-  if (!count || (value.die !== undefined && !die) || !areTypes) {
+  const bonus = value.bonus === undefined ? undefined : readMaximum(value.bonus);
+  const types = value.types === undefined ? undefined : readTexts(value.types);
+  const scaling = value.scaling === undefined ? undefined : readScaling(value.scaling);
+  const isRead =
+    (value.die === undefined || die !== undefined) &&
+    (value.bonus === undefined || bonus !== undefined) &&
+    (value.types === undefined || types !== undefined) &&
+    (value.scaling === undefined || scaling !== undefined);
+  if (!count || !isRead) {
     return undefined;
   }
-  return { count, ...(die ? { die } : {}), ...(types ? { types } : {}) };
+  return {
+    count,
+    ...(die ? { die } : {}),
+    ...(bonus ? { bonus } : {}),
+    ...(types ? { types } : {}),
+    ...(scaling ? { scaling } : {}),
+  };
+}
+
+function readWeaponAttack(value: unknown): WeaponAttack | undefined {
+  if (!isObject(value)) {
+    return undefined;
+  }
+  const { weapons, ability, orOwnAbility, proficiency } = value;
+  const damage = value.damage === undefined ? undefined : readDamage(value.damage);
+  const orTypes = value.orTypes === undefined ? undefined : readTexts(value.orTypes);
+  const areWeapons = Array.isArray(weapons) && weapons.length > 0 && weapons.every(isWeaponSelection);
+  const isRead =
+    (ability === undefined || ability === 'spellcasting' || (isText(ability) && isAbility(ability))) &&
+    (orOwnAbility === undefined || typeof orOwnAbility === 'boolean') &&
+    (proficiency === undefined || proficiency === 'given' || proficiency === 'needed') &&
+    (value.damage === undefined || damage !== undefined) &&
+    (value.orTypes === undefined || orTypes !== undefined);
+  if (!areWeapons || !isRead) {
+    return undefined;
+  }
+  return {
+    weapons,
+    ...(ability ? { ability } : {}),
+    ...(orOwnAbility ? { orOwnAbility } : {}),
+    ...(proficiency ? { proficiency } : {}),
+    ...(damage ? { damage } : {}),
+    ...(orTypes ? { orTypes } : {}),
+  };
 }
 
 function readAction(value: unknown): ActionRule[] {
@@ -112,10 +174,14 @@ function readAction(value: unknown): ActionRule[] {
   const option = value.option === undefined ? undefined : readOption(value.option);
   const condition = value.condition === undefined ? undefined : readText(value.condition, labelLimit);
   const damage = value.damage === undefined ? undefined : readDamage(value.damage);
+  const rolls = value.rolls === undefined ? undefined : readTexts(value.rolls);
+  const withWeapon = value.withWeapon === undefined ? undefined : readWeaponAttack(value.withWeapon);
   const isRead =
     isText(id) &&
     (value.condition === undefined || condition !== undefined) &&
     (value.damage === undefined || damage !== undefined) &&
+    (value.rolls === undefined || rolls !== undefined) &&
+    (value.withWeapon === undefined || withWeapon !== undefined) &&
     (spell === undefined || isText(spell)) &&
     text !== undefined &&
     (value.label === undefined || label !== undefined) &&
@@ -139,6 +205,8 @@ function readAction(value: unknown): ActionRule[] {
       ...(group ? { group } : {}),
       ...(condition ? { condition } : {}),
       ...(damage ? { damage } : {}),
+      ...(rolls ? { rolls } : {}),
+      ...(withWeapon ? { withWeapon } : {}),
       ...(spell ? { spell } : {}),
       ...(resource ? { resource } : {}),
       ...(strike ? { strike } : {}),
@@ -190,18 +258,22 @@ export function readMaximum(value: unknown): Maximum | undefined {
   }
 }
 
-export function maximumAmount(max: Maximum, { level, values }: Pick<CharacterSheet, 'level' | 'values'>): number {
+export function maximumAmount(
+  max: Maximum,
+  { level, values }: Pick<CharacterSheet, 'level' | 'values'>,
+  floor = 0,
+): number {
   switch (max.kind) {
     case 'fixed':
       return max.amount;
     case 'value': {
       const value = max.value === 'level' ? level : (values[max.value] ?? 0);
-      return Math.max(value * (max.times ?? 1) + (max.plus ?? 0), max.min ?? 0);
+      return Math.max(value * (max.times ?? 1) + (max.plus ?? 0), max.min ?? floor);
     }
     case 'steps':
       return max.steps.filter((step) => step.at <= level).at(-1)?.amount ?? 0;
     case 'sum':
-      return sum(max.of.map((part) => maximumAmount(part, { level, values })));
+      return sum(max.of.map((part) => maximumAmount(part, { level, values }, floor)));
     default: {
       const unknown: never = max;
       return unknown;
@@ -269,13 +341,17 @@ export function isChosen(
   return !option || pickedIn(option.choice, source, active).includes(option.option);
 }
 
+export function isOffered(rule: ActionRule, active: ActiveEntry, sheet: CharacterSheet): boolean {
+  return (rule.from ?? 1) <= sheet.level && isChosen(rule, active, sheet);
+}
+
 export function offeredActions(sheet: CharacterSheet): OfferedAction[] {
   return sheet.entries
     .filter((active) => isInUse(active) && !active.entry.id.startsWith(rulePrefix))
     .filter((active) => active.entry.type !== 'spell' || isMoreThanListed(active))
     .flatMap((active) =>
       actionsOf(active.entry)
-        .actions.filter((rule) => (rule.from ?? 1) <= sheet.level && isChosen(rule, active, sheet))
+        .actions.filter((rule) => isOffered(rule, active, sheet))
         .map((rule) => ({ active, rule })),
     );
 }

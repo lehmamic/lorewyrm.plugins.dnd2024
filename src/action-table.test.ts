@@ -469,7 +469,6 @@ const withoutDamageRow: Record<string, string[]> = {
     'feature:warlock-pact-of-the-blade',
     'spell:alter-self',
     'spell:shillelagh',
-    'spell:true-strike',
   ],
   'is cast with an action and only then raises the damage': [
     'spell:bestow-curse',

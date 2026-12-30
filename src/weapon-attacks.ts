@@ -1,0 +1,94 @@
+import type { AttackRoll, DamageRoll } from '@lorewyrm/plugin-api';
+
+import { actionId, damageKey, diceOf } from './action-damage';
+import { type OfferedAction, offeredActions, type WeaponAttack } from './action-rules';
+import type { ActiveEntry } from './character';
+import { slugOf } from './entry-rolls';
+import { abilityModifier, attackAbility, isProficientAttack, parseDice, weaponOf } from './expressions';
+import { isWeapon } from './item-kinds';
+import { type CharacterSheet, sheetForEntry, sheetForSpell } from './stats';
+import { isSelectedWeapon } from './value-rules';
+
+export type WeaponAttackRoll = {
+  roll: AttackRoll & { id: string };
+  types: readonly string[];
+  weapon: ActiveEntry;
+  action: OfferedAction;
+  sheet: CharacterSheet;
+};
+
+function replacedAbility(roll: AttackRoll, rule: WeaponAttack, sheet: CharacterSheet): string | undefined {
+  const ability = rule.ability === 'spellcasting' ? sheet.spellcastingAbility : rule.ability;
+  if (!ability || !rule.orOwnAbility) {
+    return ability;
+  }
+  const own = attackAbility(roll.stat, roll.data ?? {}, sheet, weaponOf(roll));
+  return abilityModifier(sheet, ability) > abilityModifier(sheet, own) ? ability : undefined;
+}
+
+function withAbility<T extends AttackRoll | DamageRoll>(roll: T, stat: string | undefined): T {
+  return stat && roll.stat ? { ...roll, stat } : roll;
+}
+
+function damageOf(first: DamageRoll, rule: WeaponAttack, sheet: CharacterSheet, spellBonus: number) {
+  const dice = rule.damage && diceOf(rule.damage, sheet);
+  const { damageType, ...untyped } = first;
+  const ownTypes = rule.damage?.types ?? (damageType ? [damageType] : []);
+  const types = [...new Set([...ownTypes, ...(rule.orTypes ?? [])])];
+  const bonus = (first.bonus ?? 0) + (dice ? parseDice(first.dice).bonus + (dice.bonus ?? 0) : 0) + spellBonus;
+  const scaling = rule.damage?.scaling;
+  const roll: DamageRoll = {
+    ...untyped,
+    ...(scaling ? { data: { ...first.data, scaling } } : {}),
+    ...(dice ? { dice: dice.dice } : {}),
+    ...(bonus === 0 ? {} : { bonus }),
+    ...(types.length === 1 ? { damageType: types[0]! } : {}),
+  };
+  return { roll, types };
+}
+
+function attackWith(roll: WeaponAttackRoll['roll'], rule: WeaponAttack, sheet: CharacterSheet, spellBonus: number) {
+  const stat = replacedAbility(roll, rule, sheet);
+  const [first, ...further] = (roll.damage ?? []).map((damage) => withAbility(damage, stat));
+  const damage = first && damageOf(first, rule, sheet, spellBonus);
+  return {
+    roll: {
+      ...withAbility(roll, stat),
+      ...(rule.proficiency === 'given' ? { proficient: true } : {}),
+      ...(damage ? { damage: [damage.roll, ...further] } : {}),
+    },
+    types: damage?.types ?? [],
+  };
+}
+
+function attacksOf(action: OfferedAction, rule: WeaponAttack, sheet: CharacterSheet): WeaponAttackRoll[] {
+  const { entry } = action.active;
+  const own = entry.type === 'spell' ? sheetForSpell(sheet, action.active) : sheetForEntry(sheet, action.active);
+  if (!own) {
+    return [];
+  }
+  const isPartOfSpell =
+    entry.type === 'spell' && (entry.data as { weaponAttack?: boolean } | undefined)?.weaponAttack === true;
+  const spellBonus = isPartOfSpell ? (own.spellDamageBonus ?? 0) : 0;
+  const ofWeapon = { ...own, spellDamageBonus: undefined, spellDieSides: undefined };
+  return sheet.entries
+    .filter((weapon) => weapon.equipped && isWeapon(weapon.entry) && isSelectedWeapon(sheet, weapon.entry, rule.weapons))
+    .flatMap((weapon) =>
+      (weapon.entry.rolls ?? []).flatMap((roll) => {
+        if (roll.type !== 'attack' || (rule.proficiency === 'needed' && !isProficientAttack(roll, sheet))) {
+          return [];
+        }
+        const id = `${actionId(entry.id, action.rule.id)}-${slugOf(weapon.entry.id)}-${roll.id}`;
+        return [{ ...attackWith({ ...roll, id }, rule, ofWeapon, spellBonus), weapon, action, sheet: ofWeapon }];
+      }),
+    );
+}
+
+export function weaponAttacks(sheet: CharacterSheet): Map<string, WeaponAttackRoll[]> {
+  return new Map(
+    offeredActions(sheet).flatMap((action) => {
+      const { withWeapon } = action.rule;
+      return withWeapon ? [[damageKey(action), attacksOf(action, withWeapon, sheet)] as const] : [];
+    }),
+  );
+}

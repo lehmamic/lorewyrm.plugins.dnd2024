@@ -24,16 +24,20 @@ export function shownEntry(entryId: string, { feature }: ActionRule, { entries }
   return feature && entries.some(({ entry }) => entry.id === feature) ? feature : entryId;
 }
 
-function diceOf({ count, die }: ActionDamage, sheet: CharacterSheet) {
+export function diceOf(
+  { count, die, bonus }: ActionDamage,
+  sheet: CharacterSheet,
+): { dice: string; bonus?: number } | undefined {
   const amount = maximumAmount(count, sheet);
   if (amount < 1) {
     return undefined;
   }
+  const added = bonus ? maximumAmount(bonus, sheet, Number.NEGATIVE_INFINITY) : 0;
   if (!die) {
-    return { dice: '1d1', bonus: amount - 1 };
+    return { dice: '1d1', bonus: amount - 1 + added };
   }
   const sides = maximumAmount(die, sheet);
-  return sides > 0 ? { dice: `${amount}d${sides}` } : undefined;
+  return sides > 0 ? { dice: `${amount}d${sides}`, ...(added === 0 ? {} : { bonus: added }) } : undefined;
 }
 
 export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDamageRoll> {
@@ -51,7 +55,7 @@ export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDama
       id = `${base}-${count}`;
     }
     taken.add(id);
-    const types = rule.damage!.types ?? [];
+    const { types = [], scaling } = rule.damage!;
     const [type, ...further] = types;
     found.set(damageKey(offered), {
       roll: {
@@ -59,6 +63,7 @@ export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDama
         type: 'damage',
         label: rule.label ?? active.entry.name,
         ...dice,
+        ...(scaling ? { data: { scaling } } : {}),
         ...(type && further.length === 0 ? { damageType: type } : {}),
       },
       types,

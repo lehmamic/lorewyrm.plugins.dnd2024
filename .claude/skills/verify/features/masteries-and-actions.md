@@ -10,6 +10,7 @@ A player finds everything the character can do in one list, reads what each chos
 - `actions-ranges` shows the range of spells, longer with Eldritch Spear and Potent Spellcasting.
 - `actions-uses` shows the limited actions of class and species with their uses.
 - `actions-damage` lists every feature and spell that adds damage to a hit, with the damage of the level as a roll and a short condition.
+- `actions-with-weapon` shows the attack of Shillelagh, True Strike and a pact weapon with the weapon that is held, next to the row of the weapon.
 - `actions-casting` shows the free cast of a class at the row of the spell, not as a row of its own.
 - `actions-extra-attack` shows the extra attack of the Light property at each weapon that can be the second one, as a bonus action or with Nick as an action.
 - `mastery-list` lists every chosen weapon among the features, also one that is not carried.
@@ -58,7 +59,7 @@ see "- Flail: 1d20+5, 1d8+3 bludgeoning | Range 5 ft. | Martial weapon | * Weapo
 see "- Unarmed Strike: 1d20+5, 4 bludgeoning; DC 13 STR or DEX | Range 5 ft. | * Grapple: " "| * Shove: "
 gone "- Grapple: " "- Shove: "
 see "- Dash (general): " "- Dodge (general): " "- Utilize (general): " /### Reaction\n- Opportunity Attack \(general\): /
-see /### Bonus Action[^#]*- Second Wind: Second Wind 2\/2 \|/ /### Bonus Action[^#]*- Stonecunning: Stonecunning 2\/2 \|/
+see /### Bonus Action[^#]*- Second Wind: 1d10\+1 healing \| Second Wind 2\/2 \|/ /### Bonus Action[^#]*- Stonecunning: Stonecunning 2\/2 \|/
 see "Weapon Masteries: Greatsword (Graze):" /Longbow \(Slow\): When you hit a creature/
 gone "bonus-action" "(Nick)"
 shot level-1 actions features
@@ -294,9 +295,69 @@ see /- Shortsword \(Extra Attack\): 1d20\+5, 1d6\+3 piercing/ /- Dagger \(Extra 
 shot two-weapon-fighting actions
 ```
 
+- **Attacks with the held weapon.** A druid of level 5 with Wisdom 17 (+3) and Strength 8 (-1): Shillelagh attacks with 3 + 3 = +6 and does 1d10 + 3, and the row of the Quarterstaff keeps 1d20 - 1 + 3 = +2 and 1d6 - 1. Flame Blade does 3d6 + 3. A warlock of level 5 with Charisma 15 (+2) is not proficient with a Longsword (-1), but with the pact weapon: 2 + 3 = +5, 1d8 + 2. True Strike needs proficiency, so it has only the extra damage until the weapon is a simple one: 2 + 3 = +5, 1d4 + 2 for a dagger. A second weapon that fits has its own roll.
+
+```steps
+create 5
+goto class
+select "Druid"
+goto background
+select "Sage"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=13 con=14 int=12 wis=15 cha=10
+assign "Ability Scores" wis=2 con=1
+goto spells
+choose "class:druid#cantrips-1" "Shillelagh" "Produce Flame"
+choose "class:druid#prepared-spells-3" "Flame Blade"
+gone "- Shillelagh: 1d20"
+add "Quarterstaff"
+equip "Quarterstaff"
+see "- Shillelagh: 1d20+6, 1d10+3 bludgeoning or force | Range Self | " "- Flame Blade: 1d20+6, 3d6+3 fire"
+see "- Quarterstaff: 1d20+2, 1d6-1 bludgeoning, or Two-Handed: 1d8-1 bludgeoning"
+shot shillelagh actions
+locale de
+see "- Shillelagh: 1d20+6, 1d10+3 Wucht oder Energie"
+locale en
+create 5
+goto class
+select "Warlock"
+goto background
+select "Sage"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=13 con=14 int=12 wis=10 cha=15
+goto spells
+choose "class:warlock#cantrips-1" "True Strike" "Eldritch Blast"
+goto class
+choose "class:warlock#eldritch-invocations-1" "Pact of the Blade"
+add "Longsword"
+equip "Longsword"
+see "- Longsword: 1d20-1, 1d8-1 slashing" "- True Strike: 1d6 radiant | "
+see "- Pact of the Blade: 1d20+5, 1d8+2 slashing, necrotic, psychic or radiant, or Two-Handed: 1d10+2 slashing, necrotic, psychic or radiant | Range 5 ft. | Versatile | "
+shot pact-weapon actions
+add "Dagger"
+equip "Dagger"
+see /- True Strike: [^\n]*1d20\+5, 1d4\+2 piercing or radiant/
+shot pact-weapons actions
+```
+
+- **Dice with a fixed amount.** Second Wind heals 1d10 plus the fighter level, 7 here.
+
+```steps
+create 7
+goto class
+select "Fighter"
+see /- Second Wind: 1d10\+7 healing \|/
+```
+
 ## Gotchas
 
 - `change` takes all weapons of the choice, not only the new one.
 - Only a choice that the app offers to change is accepted, and only on a finished character.
 - A new item of a weapon keeps the mastery of the weapon, but the action is there only while it is equipped.
-- Not driven: monk, extra damage of clerics, druids, warlocks, species options and feats, a mastery of a content pack, and the printed sheet.
+- Not driven: monk, extra damage of clerics, druids, warlocks, species options and feats, the damage of spells from a higher slot, a mastery of a content pack, and the printed sheet.

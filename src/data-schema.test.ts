@@ -56,7 +56,39 @@ const rollData = (data: object) =>
     rolls: [{ id: 'attack', type: 'attack', damage: [{ type: 'damage', dice: '1d6', data }] }],
   });
 
+const glassAction = (more: object) => entry('feature', { actions: [{ id: 'use', text: { en: 'x' }, ...more }] });
+const glassDie = { count: { kind: 'fixed', amount: 1 }, die: { kind: 'fixed', amount: 6 } };
+const glassWeapon = { weapons: ['dnd-2024:weapon:club', { category: 'martial', range: 'melee' }] };
+
 const invalid: [name: string, entry: Entry, path: string][] = [
+  ['a bonus on dice that is a number', glassAction({ damage: { ...glassDie, bonus: 3 } }), '/data/actions/0/damage/bonus'],
+  [
+    'damage of an action that grows at slot levels without the levels',
+    glassAction({ damage: { ...glassDie, scaling: { kind: 'slot-levels', dice: '1d6' } } }),
+    '/data/actions/0/damage/scaling',
+  ],
+  [
+    'more attacks as the scaling of damage of an action',
+    glassAction({ damage: { ...glassDie, scaling: { kind: 'cantrip-attacks', levels: [5] } } }),
+    '/data/actions/0/damage/scaling/kind',
+  ],
+  ['the rolls of an action as a text', glassAction({ rolls: 'attack' }), '/data/actions/0/rolls'],
+  ['an attack with no weapon', glassAction({ withWeapon: { weapons: [] } }), '/data/actions/0/withWeapon/weapons'],
+  [
+    'an attack with a weapon by an unknown ability',
+    glassAction({ withWeapon: { ...glassWeapon, ability: 'luck' } }),
+    '/data/actions/0/withWeapon/ability',
+  ],
+  [
+    'an attack with a weapon and an unknown proficiency',
+    glassAction({ withWeapon: { ...glassWeapon, proficiency: true } }),
+    '/data/actions/0/withWeapon/proficiency',
+  ],
+  [
+    'dice that grow at slot levels without the levels',
+    rollData({ scaling: { kind: 'slot-levels', dice: '1d6' } }),
+    '/rolls/0/damage/0/data/scaling',
+  ],
   [
     'advantage on a whole ability check',
     entry('feature', { valueRules: [{ kind: 'advantage', targets: ['check.str'] }] }),
@@ -571,6 +603,15 @@ invalid.push(
 
 const valid: [name: string, entry: Entry][] = [
   [
+    'every kind of roll of an action',
+    glassAction({
+      rolls: ['attack'],
+      damage: { ...glassDie, bonus: { kind: 'value', value: 'wisModifier' }, scaling: { kind: 'slot-levels', dice: '1d6', levels: [5, 7] } },
+      withWeapon: { ...glassWeapon, ability: 'spellcasting', orOwnAbility: true, proficiency: 'given', damage: glassDie, orTypes: ['fire'] },
+    }),
+  ],
+  ['dice that grow at slot levels', rollData({ scaling: { kind: 'slot-levels', dice: '1d6', levels: [5, 7] } })],
+  [
     'the rules for saves, weapons, sums, and abilities of spells',
     entry('feat', {
       category: 'general',
@@ -786,6 +827,28 @@ const invented: Entry[] = [
   entry(
     'feature',
     {
+      actions: [
+        {
+          id: 'use',
+          text: { en: 'x' },
+          rolls: ['edge'],
+          damage: { ...glassDie, bonus: { kind: 'fixed', amount: 1 }, scaling: { kind: 'slot-levels', dice: '1d6', levels: [5] } },
+          withWeapon: {
+            weapons: [{ category: 'martial', range: 'melee', property: 'light' }],
+            ability: 'spellcasting',
+            orOwnAbility: true,
+            proficiency: 'needed',
+            damage: { ...glassDie, types: ['fire'] },
+            orTypes: ['cold'],
+          },
+        },
+      ],
+    },
+    { id: 'dnd-2024:feature:glass-edge', rolls: [{ id: 'edge', type: 'attack', stat: 'spellcasting' }] },
+  ),
+  entry(
+    'feature',
+    {
       valueRules: [
         {
           kind: 'reach',
@@ -845,6 +908,11 @@ describe('the reads of the plugin', () => {
       expect.arrayContaining([
         'class data.multiclass.prerequisites.any',
         'feature data.choiceRules[].onlyIf.all[].any[].not.has',
+        'feature data.actions[].damage.bonus.amount',
+        'feature data.actions[].damage.scaling.levels',
+        'feature data.actions[].rolls',
+        'feature data.actions[].withWeapon.orTypes',
+        'feature data.actions[].withWeapon.weapons[].property',
         'feature data.armorRules[].weapons[].property',
         'feature data.valueRules[].attacks.properties',
         'feature data.valueRules[].during',

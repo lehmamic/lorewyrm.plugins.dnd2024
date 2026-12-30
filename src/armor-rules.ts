@@ -48,6 +48,9 @@ export function isWeaponFilter(value: unknown): value is WeaponFilter {
   );
 }
 
+export const isWeaponSelection = (value: unknown): value is string | WeaponFilter =>
+  (isText(value) && value !== '') || isWeaponFilter(value);
+
 function readWeapons(value: unknown): WeaponCondition | undefined {
   if (value === 'none' || value === 'any') {
     return value;

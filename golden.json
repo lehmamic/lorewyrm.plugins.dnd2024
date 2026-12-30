@@ -138,6 +138,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -495,6 +496,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -893,6 +895,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -3582,6 +3585,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -4457,6 +4461,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -4922,6 +4927,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -7221,6 +7227,16 @@
         "text": "SG 13 STÄ oder GES"
       },
       {
+        "id": "fighter-second-wind-second-wind-damage",
+        "type": "damage",
+        "label": "Durchschnaufen",
+        "dice": "1d10+1",
+        "modifier": 1,
+        "damageType": "Heilung",
+        "text": "1d10+1 Heilung",
+        "entry": "dnd-2024:feature:fighter-second-wind"
+      },
+      {
         "id": "longsword-attack",
         "stat": "STÄ",
         "type": "attack",
@@ -9241,6 +9257,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -9633,6 +9650,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -10029,6 +10047,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -10460,6 +10479,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -11852,6 +11872,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -12221,6 +12242,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -12837,6 +12859,16 @@
         "stat": "STÄ oder GES",
         "difficulty": 12,
         "text": "SG 12 STÄ oder GES"
+      },
+      {
+        "id": "fighter-second-wind-second-wind-damage",
+        "type": "damage",
+        "label": "Durchschnaufen",
+        "dice": "1d10+1",
+        "modifier": 1,
+        "damageType": "Heilung",
+        "text": "1d10+1 Heilung",
+        "entry": "dnd-2024:feature:fighter-second-wind"
       },
       {
         "id": "longbow-attack",
@@ -13652,6 +13684,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -16490,6 +16523,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -19426,6 +19460,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
@@ -21809,6 +21844,7 @@
             "en": "Regain Hit Points equal to 1d10 plus your Fighter level. A Short Rest restores one use.",
             "de": "Du erhältst Trefferpunkte in Höhe von 1W10 plus deiner Kämpferstufe zurück. Eine kurze Rast stellt eine Anwendung wieder her."
           },
+          "rolls": ["fighter-second-wind-second-wind-damage"],
           "resource": "secondWind",
           "entry": "dnd-2024:feature:fighter-second-wind"
         },
