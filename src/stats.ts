@@ -130,33 +130,55 @@ function applyOverrides(values: Record<string, number>, character: CharacterDraf
   }
 }
 
-export function assignedScores(active: ActiveCharacter, highestCap = Number.POSITIVE_INFINITY) {
-  const scores: Record<string, number> = {};
-  for (const key of abilityKeys) {
-    scores[key] = baseScore(active.character, key);
+function baseScores({ character }: ActiveCharacter): Record<string, number> {
+  return Object.fromEntries(abilityKeys.map((key) => [key, baseScore(character, key)]));
+}
+
+type Assignment = Pick<ReturnType<typeof scoreAssignments>[number], 'values' | 'mode'>;
+
+function applyAssignment(scores: Record<string, number>, { values, mode }: Assignment) {
+  for (const [target, amount] of Object.entries(values)) {
+    scores[target] = mode === 'set' ? amount : (scores[target] ?? 10) + amount;
   }
-  for (const { values, mode } of scoreAssignments(active).filter(({ maxScore = 0 }) => maxScore <= highestCap)) {
-    for (const [target, amount] of Object.entries(values)) {
-      scores[target] = mode === 'set' ? amount : (scores[target] ?? 10) + amount;
-    }
+}
+
+export function assignedScores(active: ActiveCharacter, highestCap = Number.POSITIVE_INFINITY) {
+  const scores = baseScores(active);
+  for (const raise of scoreAssignments(active).filter(({ maxScore = 0 }) => maxScore <= highestCap)) {
+    applyAssignment(scores, raise);
   }
   return scores;
 }
 
+type ScoreChange = { maximum: number; apply: (scores: Record<string, number>) => void };
+
 export function abilityScores(active: ActiveCharacter) {
-  const scores = assignedScores(active);
-  const ofCharacter = active.entries.filter(({ entry }) => !isItem(entry));
-  const grants = ofCharacter.flatMap((found) => {
-    const maxScore = maxScoreOf(found.entry) ?? Number.POSITIVE_INFINITY;
-    return valueGrants([found])
-      .filter((grant) => isAbility(grant.target))
-      .map((grant) => ({ grant, cap: (grant.mode ?? 'add') === 'add' ? maxScore : Number.POSITIVE_INFINITY }));
-  });
-  const uncapped = grants.filter(({ cap }) => cap === Number.POSITIVE_INFINITY);
-  const capped = grants.filter(({ cap }) => cap !== Number.POSITIVE_INFINITY).sort((left, right) => left.cap - right.cap);
-  for (const { grant, cap } of [...uncapped, ...capped]) {
-    const room = Math.max(0, cap - (scores[grant.target] ?? 10));
-    applyValue(scores, { ...grant, amount: Math.min(grant.amount, room) }, 10);
+  const raises = scoreAssignments(active).map(
+    (raise): ScoreChange => ({
+      maximum: raise.maxScore ?? 0,
+      apply: (scores) => applyAssignment(scores, raise),
+    }),
+  );
+  const grants = active.entries
+    .filter(({ entry }) => !isItem(entry))
+    .flatMap((found) => valueGrants([found]).map((grant) => ({ grant, cap: maxScoreOf(found.entry) ?? Infinity })))
+    .filter(({ grant }) => isAbility(grant.target))
+    .map(({ grant, cap }): ScoreChange => {
+      const isIncrease = (grant.mode ?? 'add') === 'add';
+      return {
+        maximum: isIncrease ? cap : 0,
+        apply: (scores) => {
+          const room = isIncrease ? Math.max(0, cap - (scores[grant.target] ?? 10)) : Infinity;
+          applyValue(scores, { ...grant, amount: Math.min(grant.amount, room) }, 10);
+        },
+      };
+    });
+  const scores = baseScores(active);
+  const lowestMaximumFirst = [...raises, ...grants].sort((left, right) =>
+    left.maximum === right.maximum ? 0 : left.maximum - right.maximum,
+  );
+  for (const { apply } of lowestMaximumFirst) {
+    apply(scores);
   }
   return scores;
 }
@@ -234,7 +256,9 @@ function ownedAbility(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter
   const abilityOf = (found: ActiveEntry) =>
     pickedSpellcastingAbility(active, found) ?? namedAbility(found.entry, typesNamingSpellAbility);
   const owner = ownerWhere(source, active, (found) => abilityOf(found) !== undefined);
-  return owner && abilityOf(owner);
+  const isOfFeatOfSpecies =
+    owner?.entry.type === 'species' && ownerWhere(source, active, ({ entry }) => entry.type === 'feat') !== undefined;
+  return owner && !isOfFeatOfSpecies ? abilityOf(owner) : undefined;
 }
 
 export function castingAbilityOf(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): Ability | undefined {

@@ -29,7 +29,24 @@ describe('a score that grants raise up to a maximum', () => {
   it('does not depend on the order of the entries', () => {
     const owned = ['feature:glass-peak', 'feature:glass-root'];
 
-    expect([strengthOf(22, ...owned), strengthOf(22, ...[...owned].reverse())]).toEqual([25, 25]);
+    expect([strengthOf(22, ...owned), strengthOf(22, ...[...owned].reverse())]).toEqual([27, 27]);
+  });
+
+  it('leaves a raise with a higher maximum its room', () => {
+    const training = invented('feat:glass-training', { category: 'general', maxScore: 20 }, [{ ...more, amount: 1 }]);
+    const boon: Entry = {
+      ...invented('feat:glass-boon', { category: 'epic-boon', maxScore: 30 }),
+      choices: [{ id: 'ability-score', type: 'assign', targets: ['str'], patterns: [[1]], mode: 'add' }],
+    };
+    const both = {
+      classId: 'fighter',
+      abilities: { str: 19 },
+      choices: { [id('feat:glass-boon#ability-score')]: { assign: { str: 1 } } },
+    };
+    const strength = (owned: string[]) => sheetOf({ ...both, owned }, [training, boon, free]).values.str;
+
+    expect(strength(['feat:glass-training', 'feat:glass-boon'])).toBe(21);
+    expect(strength(['feature:glass-root', 'feat:glass-training'])).toBe(22);
   });
 
   it('is the maximum of Primal Champion of the SRD', () => {

@@ -123,7 +123,7 @@ The plugin also knows some things by name:
 | `reach` | `attacks`, `feet`, `during` | Adds the feet to the reach. `attacks` is `{ "by": "unarmed" }` for the Unarmed Strike, or `{ "by": "weapons", "properties" }` for the melee weapons with any of these properties, without `properties` for every melee weapon. With `during: "own-turn"`, the action shows both distances |
 | `ability-increase` | `ability`, `amount`, `max` | Adds the amount to the ability score, up to `max`. A score that is already higher stays. |
 | `raise-minimum` | `items`, `amount`, `max` | The score that one of these magic items sets, a grant with `mode: "min"` on an ability, is higher by the amount, up to `max`. |
-| `weapon` | `weapons`, `proficient`, `attack`, `damage`, `alone` | Attacks with these weapons count as proficient with `proficient: true`, add `attack` to the attack roll, and add `damage` to the damage. A weapon is an id, or a filter `{ "category", "range", "property" }` as in [Armor rules](#armor-rules). A magic weapon counts as its base. With `alone: true`, only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property `two-handed`. The two-handed damage of a Versatile weapon does not get it, and a shield does not matter |
+| `weapon` | `weapons`, `proficient`, `attack`, `damage`, `alone` | Attacks with these weapons count as proficient with `proficient: true`, add `attack` to the attack roll, and add `damage` to the damage. A weapon is an id, or a filter `{ "category", "range", "property" }` as in [Armor rules](#armor-rules). A magic weapon counts as its base. With `alone: true`, only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property `two-handed`. A row with a quantity above 1 counts as that many weapons, as for the extra attack. The two-handed damage of a Versatile weapon does not get it, and a shield does not matter |
 | `second-weapon` | `range`, `without` | The weapon of the extra attack of the Light property does not need to be Light, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property). `range` is `melee` or `ranged`, for only these weapons, and `without` lists properties that the weapon must not have, such as `["two-handed"]`. Both are optional. The first weapon still has to be Light |
 | `unarmed` | `attack`, `damage`, `dice`, `damageType` | The Unarmed Strike has these bonuses, dice, and damage type |
 | `unhindered` | | Armor does not reduce the Speed |
@@ -132,7 +132,7 @@ The plugin also knows some things by name:
 
 `amount` of a `bonus` is a whole number, or as in `spell-damage` `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. The plugin ignores a rule that it cannot read.
 
-An entry with `data.maxScore` raises an ability score only up to it, with its `assign` choices and with its grants of mode `add`, such as `{ "type": "value", "target": "str", "amount": 4 }`. A score that is already higher stays. This does not apply to items.
+An entry with `data.maxScore` raises an ability score only up to it, with its `assign` choices and with its grants of mode `add`, such as `{ "type": "value", "target": "str", "amount": 4 }`. A score that is already higher stays. The increases count from the lowest maximum to the highest, those of grants without a maximum last, so the order of the entries does not change the score. This does not apply to items.
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
@@ -411,7 +411,7 @@ The values above the tables are the spellcasting modifier, the spell attack, whi
 
 An ability is picked in the choice `spellcasting-ability`. An entry with `data.spellcastingAbilityChoice`, such as a feat that raises an ability, names another choice of its own: a `pick` whose option is an ability, or an `assign`, where the raised ability counts. As long as nothing is picked, it is as without the field. The save DC of the own rolls of an entry, such as of a feat with a saving throw, uses this ability too.
 
-An entry names an ability in `data.spellcastingAbility`: a class, a subclass, a feature, or a species. That of a species counts only for the spells that the species and its traits give. The values above the tables take the class, else such a subclass or feature, else a picked ability.
+An entry names an ability in `data.spellcastingAbility`: a class, a subclass, a feature, or a species. That of a species counts only for the spells that the species and its traits give, not for those of a feat that is picked at the species. The values above the tables take the class, else such a subclass or feature, else a picked ability.
 
 ### Choices that change after a rest
 
@@ -634,7 +634,7 @@ The schema requires `level`, `school` and `classes` of a spell, `class` of a sub
 
 `sheet.print` in `pack.json` has two pages, arranged like the character sheet of 2024. The second page holds the spells next to equipment and languages, so a spellcaster needs no third page. The app never prints more pages than the layout has.
 
-Class features, species traits, and feats print their `summary` after the name. A species trait is printed only when it is an entry with the role `species-trait`, see [Species traits](#species-traits), so a species of a content pack without such entries has an empty block. The explanations of the chosen weapon masteries stand below the attacks.
+Class features, species traits, and feats print their `summary` after the name. A species trait is printed only when it is an entry with the role `species-trait`, see [Species traits](#species-traits), so a species of a content pack without such entries has an empty block. The explanations of the chosen weapon masteries stand below the attacks. The advantages on saving throws have a labelled line below the languages on the second page. The traits, feats, and items that give them stand on the first page.
 
 When a list does not fit its block, the app uses empty space of the blocks above and below, then a smaller text, and only then shortens the short texts. So the blocks have the heights that a character of level 10 needs. At level 20, some classes with many features or feats get shortened texts, more often in German. So does a character of level 10 whose armor prints hints below the class features, such as a missing training. A part with a `height` in `pack.json` never gets more than that, so give it the room that its longest text needs.
 

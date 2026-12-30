@@ -961,7 +961,7 @@
               "attack": { "description": "Added to the attack rolls of the weapons.", "type": "integer" },
               "damage": { "description": "Added to the damage rolls of the weapons.", "type": "integer" },
               "alone": {
-                "description": "The rule holds only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property two-handed. The two-handed damage of a Versatile weapon does not get it. A shield does not matter.",
+                "description": "The rule holds only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property two-handed. A row with a quantity above 1 counts as that many weapons, as for the extra attack. The two-handed damage of a Versatile weapon does not get it. A shield does not matter.",
                 "type": "boolean"
               }
             },
@@ -1640,7 +1640,7 @@
           "required": ["choice"]
         },
         "spellcastingAbility": {
-          "description": "The spellcasting ability for the spells that the species or its traits give. Never that of the values of the sheet.",
+          "description": "The spellcasting ability for the spells that the species or its traits give, not for those of a feat that is picked at the species. Never that of the values of the sheet.",
           "$ref": "#/$defs/Ability"
         }
       }

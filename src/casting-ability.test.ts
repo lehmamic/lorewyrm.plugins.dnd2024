@@ -185,6 +185,22 @@ describe('the spellcasting ability of a species', () => {
     expect(fighter.values.spellSaveDc).toBeUndefined();
   });
 
+  it('does not count for a feat that is picked at the species', () => {
+    const feats = [{ id: 'gift', type: 'pick' as const, count: 1, from: { types: ['feat'] } }];
+    const wizard = play({
+      classId: 'wizard',
+      owned: ['species:glass-folk'],
+      choices: { [id('species:glass-folk#gift')]: { entries: [id('feat:glass-adept')] } },
+      extra: [
+        { ...folk(feats), grants: [], data: { spellcastingAbility: 'wis' } },
+        adept({ category: 'general' }),
+      ],
+    });
+
+    expect(wizard.attackAndDc('glass-ray')).toEqual({ attack: 5, dc: 13 });
+    expect(wizard.roll('glass-adept-burst')?.difficulty).toBe(13);
+  });
+
   it('gives way to the ability that was picked at the species', () => {
     const pick = [{ id: 'spellcasting-ability', type: 'pick' as const, count: 1, options: [{ id: 'wis' }] }];
     const fighter = play({
