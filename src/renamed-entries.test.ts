@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Entry, EntryId } from '@lorewyrm/plugin-api';
-import { verifyPluginMigrations } from '@lorewyrm/plugin-api/testing';
 
 import { loadPlugin } from '../tools/release/plugin-checks.ts';
 
-const { bundle, compendium, snapshots, migrationOptions } = loadPlugin(`${import.meta.dirname}/..`);
+const { compendium, snapshots, checkMigrations } = loadPlugin(`${import.meta.dirname}/..`);
 
 const renamed: Required<Pick<Entry, 'id' | 'replaces'>>[] = [
   { id: 'dnd-2024:item:carrion-crawler-mucus', replaces: ['dnd-2024:item:crawler-mucus'] },
@@ -29,11 +28,7 @@ describe('renamed entries', () => {
     const former = withItems(renamed.flatMap(({ replaces }) => replaces));
     const current = withItems(renamed.flatMap(({ id, replaces }) => replaces.map(() => id)));
 
-    const { failures, migrated } = verifyPluginMigrations(
-      bundle,
-      [{ ...stored, character: former }],
-      migrationOptions,
-    );
+    const { failures, migrated } = checkMigrations([{ ...stored, character: former }]);
 
     expect(failures).toEqual([]);
     expect(migrated[0]!.migrated.entries).toEqual(current.entries);

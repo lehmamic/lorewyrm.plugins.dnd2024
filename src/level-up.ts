@@ -137,7 +137,7 @@ export function levelUpOptions(request: StepRequest, host: HostApiV1): StepOptio
   if (step === LevelUpStep.Class) {
     return classOptions(request, host);
   }
-  const active = stepCharacter(request.character, host);
+  const active = stepCharacter(request, host);
   if (lacksClassOfLevel(active)) {
     return {};
   }

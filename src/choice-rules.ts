@@ -420,16 +420,18 @@ export function candidatesOf(
   rules: readonly ChoiceRule[],
   filter: Parameters<typeof candidateIds>[0],
   classId: string | undefined,
+  added: readonly string[],
 ): readonly string[] {
   const table = candidateIds(filter);
   const role = rules.find(({ requiresRole }) => requiresRole !== undefined)?.requiresRole;
   if (role === undefined || filter.ids) {
-    return table;
+    return added.length > 0 ? table.concat(added) : table;
   }
   const known = new Set(table);
   const held = idsWithRole(active.entries, [role], classId).filter((id) => {
     const entry = known.has(id) ? undefined : entriesById(active.entries).get(id)?.entry;
     return entry && fitsFilter(entry, filter);
   });
-  return held.length > 0 ? table.concat(held) : table;
+  const others = added.length > 0 ? held.concat(added.filter((id) => !held.includes(id))) : held;
+  return others.length > 0 ? table.concat(others) : table;
 }

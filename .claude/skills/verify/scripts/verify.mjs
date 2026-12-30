@@ -160,6 +160,7 @@ async function loadPlugin() {
   const testing = await import('@lorewyrm/plugin-api/testing');
   const { createFakeHost, readPluginDirectory } = testing;
   const api = await import('@lorewyrm/plugin-api');
+  const { offeredLists } = await import(join(root, 'tools/release/offered-lists.ts'));
   const directory = join(runFolder, 'plugin');
   const { bundle, compendium } = readPluginDirectory(directory);
   if (compendium.length === 0) {
@@ -170,6 +171,7 @@ async function loadPlugin() {
   const byId = new Map(compendium.map((entry) => [entry.id, entry]));
   return {
     api,
+    offeredLists,
     testing,
     pack: bundle.pack,
     entries: compendium,
@@ -303,7 +305,7 @@ function pairsOf(args) {
 }
 
 function createDriver(plugin, folder, state, unpictured) {
-  const { api, testing, bundle, pack, books, manifest, call } = plugin;
+  const { api, testing, bundle, pack, books, manifest, call, offeredLists } = plugin;
   const packs = new Map();
   const packOf = (folder) => {
     if (!packs.has(folder)) {
@@ -330,8 +332,19 @@ function createDriver(plugin, folder, state, unpictured) {
     ...(pack.ruleOptions ? { ruleOptions: ruleOptions() } : {}),
     ...(state.kept ? { kept: state.kept } : {}),
   });
-  const optionsOf = (step) => run('options', request(step));
-  const issuesOf = (step) => run('validateStep', request(step));
+  const listsOfPacks = new Map();
+  const withOffered = (input) => {
+    if (!manifest.offeredEntries) {
+      return input;
+    }
+    const place = JSON.stringify(state.packs ?? []);
+    if (!listsOfPacks.has(place)) {
+      listsOfPacks.set(place, offeredLists({ pack, entries: known(), options: (request) => run('options', request) }));
+    }
+    return listsOfPacks.get(place)(input);
+  };
+  const optionsOf = (step) => run('options', withOffered(request(step)));
+  const issuesOf = (step) => run('validateStep', withOffered(request(step)));
 
   const isHidden = ({ id, hideEmpty, when }) => {
     const { gains, choices } = optionsOf(id);
@@ -732,7 +745,7 @@ function createDriver(plugin, folder, state, unpictured) {
     const lines = english(() => changeLines(open, choices, picked));
     store(open.key, inAppOrder(open.key, picked));
     dropOrphans();
-    const issues = createSteps().flatMap((step) => run('validateStep', createRequest(step)).map(({ message }) => `${step.id}: ${message}`));
+    const issues = createSteps().flatMap((step) => run('validateStep', withOffered(createRequest(step))).map(({ message }) => `${step.id}: ${message}`));
     if (issues.length > 0) {
       state.character = before;
       fail(`The choice cannot be changed like this.\n${issues.join('\n')}`);

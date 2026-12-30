@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { Ajv2020 } from 'ajv/dist/2020.js';
 
+import type { PluginOperation, StepOptions, StepRequest } from '@lorewyrm/plugin-api';
 import schema from '@lorewyrm/plugin-api/schema/v1.json' with { type: 'json' };
 import {
   createFakeHost,
@@ -14,6 +15,7 @@ import {
 } from '@lorewyrm/plugin-api/testing';
 
 import { Refusal } from './command.ts';
+import { offeredLists } from './offered-lists.ts';
 
 export function loadPlugin(directory: string) {
   const plugin = readPluginDirectory(directory);
@@ -30,9 +32,16 @@ export function loadPlugin(directory: string) {
   });
   ajv.addSchema(schema);
 
+  const call = (operation: PluginOperation, input: unknown) => host.call(bundle.manifest.id, operation, input);
+  const withOffered = offeredLists({
+    pack: bundle.pack,
+    entries: compendium,
+    options: (request) => call('options', request) as StepOptions,
+  });
+  const withoutLists = { ...bundle, manifest: { ...bundle.manifest, offeredEntries: false } };
   const migrationOptions: Parameters<typeof verifyPluginMigrations>[2] = {
     compendium,
-    call: (operation, input) => host.call(bundle.manifest.id, operation, input),
+    call: (operation, input) => call(operation, operation === 'validateStep' ? withOffered(input as StepRequest) : input),
     schemaErrors: (definition, data) => {
       const validate = ajv.getSchema(`${schema.$id}#/$defs/${definition}`)!;
       return validate(data)
@@ -41,12 +50,15 @@ export function loadPlugin(directory: string) {
     },
   };
 
+  const checkMigrations = (stored: CharacterSnapshot[]) =>
+    verifyPluginMigrations(withoutLists, stored, migrationOptions);
+
   const goldenFailures = () =>
     verifyPluginContract(bundle, golden, (_, { operation, input, seed, locale }) =>
       host.call(bundle.manifest.id, operation, input, { seed, locale }),
     );
 
-  return { ...plugin, migrationOptions, goldenFailures };
+  return { ...plugin, checkMigrations, goldenFailures };
 }
 
 export function writeSnapshots({

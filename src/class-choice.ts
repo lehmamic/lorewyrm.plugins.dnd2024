@@ -13,7 +13,7 @@ import {
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
-import { candidateIds } from './candidates';
+import { addedIds, candidateIds } from './candidates';
 import type { ActiveCharacter, ClassData } from './character';
 import { choiceLabel } from './choice-labels';
 import { ownedOf } from './choices';
@@ -111,9 +111,8 @@ function classChoice(held: readonly Entry[]): Choice {
   };
 }
 
-// Why: no table has the classes of a content pack, so they are known only once the character has or picks them.
-function knownClasses(picked: readonly string[], held: readonly Entry[], find: ActiveCharacter['find']): Entry[] {
-  const known = [...candidateIds(classLevels.entries), ...picked].flatMap((id) => find(id) ?? []);
+function knownClasses(added: readonly string[], held: readonly Entry[], find: ActiveCharacter['find']): Entry[] {
+  const known = [...candidateIds(classLevels.entries), ...added].flatMap((id) => find(id) ?? []);
   return [...new Map([...known, ...held].filter(({ type }) => type === 'class').map((entry) => [entry.id, entry])).values()];
 }
 
@@ -123,7 +122,8 @@ export function classOptions(request: StepRequest, host: HostApiV1): StepOptions
   const held = distinctClasses(classByLevel);
   const current = classByLevel.at(-1);
   const picked = pickedIds(request.character);
-  const classes = knownClasses(picked, held, find);
+  const offered = addedIds(classLevels.entries, request.offered?.[classKey]);
+  const classes = knownClasses([...offered, ...picked], held, find);
   const limits = classes.flatMap(({ id }): OptionLimit[] => {
     const reason = refusalOf(id, before);
     return reason ? [{ options: [id], max: 0, reason: host.localize(reason) }] : [];

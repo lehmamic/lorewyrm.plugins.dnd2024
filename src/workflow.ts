@@ -129,7 +129,7 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   if (!isChoiceStep(step)) {
     return {};
   }
-  const active = stepCharacter(character, host);
+  const active = stepCharacter(request, host);
   const scope = scopeOf(workflow, step);
   const kept = request.kept?.choices;
   const offers = withLostPicks(active, stepOffers(active, scope), kept).filter((offer) => !isHidden(offer, active, kept));
@@ -196,11 +196,11 @@ function unavailableItems(active: ActiveCharacter, host: HostApiV1): StepIssue[]
 }
 
 function levelUpIssues(request: StepRequest, host: HostApiV1): StepIssue[] {
-  const { step, character, kept: sent, ...rules } = request;
+  const { step, kept: sent, ...rules } = request;
   if (step === LevelUpStep.Class) {
     return classIssues(request, host);
   }
-  const active = stepCharacter(character, host);
+  const active = stepCharacter(request, host);
   if (lacksClassOfLevel(active)) {
     // Why: the app hides the step of the spells while it offers nothing, and nobody sees a problem of a hidden step.
     return step === LevelUpStep.Spells ? [] : [lacksClassIssue(host)];
@@ -232,7 +232,7 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
   if (!isChoiceStep(step)) {
     return [];
   }
-  const active = stepCharacter(character, host);
+  const active = stepCharacter(request, host);
   const kept = request.kept?.choices;
   const offers = offersOf(scopeOf(workflow, step), active, languagesOf(step, active, request, host), kept);
   const ofMethod = step === 'abilities' ? toStepIssues(abilityIssues(character), abilityChoices(character), host) : [];

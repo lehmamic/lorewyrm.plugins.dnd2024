@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
-import { createTestHostApi, verifyPluginMigrations } from '@lorewyrm/plugin-api/testing';
+import { createTestHostApi } from '@lorewyrm/plugin-api/testing';
 
 import { loadPlugin } from '../tools/release/plugin-checks.ts';
 
 import plugin from './system';
 import { packEntries } from './test/pack';
 
-const { bundle, snapshots, migrationOptions, goldenFailures } = loadPlugin(`${import.meta.dirname}/..`);
+const { bundle, snapshots, checkMigrations, goldenFailures } = loadPlugin(`${import.meta.dirname}/..`);
 
 const fighter: CharacterDraft = {
   systemId: 'dnd-2024',
@@ -24,14 +24,14 @@ describe('dnd-2024', () => {
   });
 
   it('migrates the characters of every release', () => {
-    expect(verifyPluginMigrations(bundle, snapshots, migrationOptions).failures).toEqual([]);
+    expect(checkMigrations(snapshots).failures).toEqual([]);
   }, 30_000);
 
   it('rejects a character that does not match the schema', () => {
     const [first] = snapshots;
     const broken = { ...first!, character: { ...first!.character, unknown: true } };
 
-    expect(verifyPluginMigrations(bundle, [broken], migrationOptions).failures).toEqual([
+    expect(checkMigrations([broken]).failures).toEqual([
       expect.stringContaining('does not match the schema CharacterDraft'),
     ]);
   });

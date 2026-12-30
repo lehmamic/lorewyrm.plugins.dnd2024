@@ -32,7 +32,7 @@ import {
   rootEntry,
 } from './character';
 import { distinctClasses, type Leveled } from './class-levels';
-import { factsOfEntry } from './candidates';
+import { addedIds, factsOfEntry } from './candidates';
 import { changesFor, isChangedAtRest, levelChangesFor, levelRuleOf, type ListChange } from './choice-changes';
 import { choiceLabel } from './choice-labels';
 import {
@@ -307,16 +307,19 @@ type AllowedChange = { by: Entry['id']; change: ListChange };
 
 const changingOf: Known<boolean> = new WeakMap();
 const listChangesOfActive = new WeakMap<ActiveCharacter, AllowedChange[]>();
+const noChanges: readonly ListChange[] = [];
 
 function listChanges(active: ActiveCharacter): AllowedChange[] {
   let found = listChangesOfActive.get(active);
   if (!found) {
-    found = active.entries.flatMap(({ entry }) =>
-      ((entry.data as { listChanges?: ListChange[] } | undefined)?.listChanges ?? []).map((change) => ({
-        by: entry.id,
-        change,
-      })),
-    );
+    found = [];
+    // Why: a loop without a callback, because every entry passes here and the engine pays for each.
+    for (const holder of active.entries) {
+      const data = holder.entry.data as { listChanges?: ListChange[] } | undefined;
+      for (const change of data?.listChanges ?? noChanges) {
+        found.push({ by: holder.entry.id, change });
+      }
+    }
     listChangesOfActive.set(active, found);
   }
   return found;
@@ -540,6 +543,13 @@ function spellLevelTags(active: ActiveCharacter, owner: Entry, { level, classId 
   });
 }
 
+// Why: the choice of an entry that is not picked yet has no list, so an entry of a content pack that fits can be missing.
+// Only what the character has to hold is known without one.
+function mayFitUnlisted(active: ActiveCharacter, entry: Entry, key: string, { id, from }: PickChoice): boolean {
+  const hasToHold = rulesOf(entry, id).some(({ requiresRole }) => requiresRole !== undefined);
+  return !!from && !from.ids && !active.offered?.[key] && !hasToHold;
+}
+
 // Why: an entry such as an invocation that improves a cantrip is of no use while its own choice has nothing to pick.
 function pickLack(active: ActiveCharacter, id: string, giver: Leveled, pickKey?: string): PickLack | undefined {
   const entry = active.find(id);
@@ -554,7 +564,11 @@ function pickLack(active: ActiveCharacter, id: string, giver: Leveled, pickKey?:
     if (choice.type !== 'pick' || choice.optional) {
       continue;
     }
-    const { isBlocked, countFree } = narrowedFilter(active, entry, choiceKey(entry.id, choice.id), choice, leveled);
+    const key = choiceKey(entry.id, choice.id);
+    if (mayFitUnlisted(active, entry, key, choice)) {
+      continue;
+    }
+    const { isBlocked, countFree } = narrowedFilter(active, entry, key, choice, leveled);
     const free = isBlocked ? 0 : countFree();
     if (free === 0) {
       return choice.from?.types?.includes('spell') ? 'no-spell' : 'nothing';
@@ -669,13 +683,17 @@ function locked(
     return lockedOptions(active, key, choice.options, rules, lacked, leveled);
   }
   const { exceptIds: _, ...whole } = filter;
+  const added = addedIds(whole, active.offered?.[key]);
   const place = JSON.stringify(
-    locksOptions(rules) ? [owner.id, listOf(choice) ?? key, whole, lockValues(rules)] : [whole, prerequisiteLevel.classId],
+    (locksOptions(rules)
+      ? [owner.id, listOf(choice) ?? key, whole, lockValues(rules)]
+      : [whole, prerequisiteLevel.classId]
+    ).concat(added),
   );
-  const candidates = candidatesOf(active, rules, whole, leveled.classId);
+  const candidates = candidatesOf(active, rules, whole, leveled.classId, added);
   const ofCandidates = remembered(locksOfActive, active, place, () => locksOf(rules, candidates, context));
   const picked = picksIn(active, key, undefined);
-  // Why: no table has the entries of a content pack, so what the character has of one is looked up.
+  // Why: the list follows the answered filter, which leaves out what is taken, and a stored character has no lists.
   const named = lacked.size > 0 ? picked.concat([...lacked].filter((id) => !picked.includes(id))) : picked;
   const known = named.length > 0 ? new Set(candidates) : undefined;
   const extras = named.filter((id) => {
@@ -686,17 +704,17 @@ function locked(
   const locks = withLackOfPicked(active, key, ofAll, context);
   const isLeftNoneBy = (some: readonly Lock[]) => {
     const unavailable = new Set(some.flatMap(({ ids }) => ids).concat(hidden));
-    return candidates.every((id) => unavailable.has(id));
+    return candidates.every((id) => unavailable.has(id)) && extras.every((id) => unavailable.has(id));
   };
-  // Why: the table of candidates has no entry of a content pack, so prerequisites alone never block a choice.
-  const ofRules = ofCandidates.filter(({ rule }) => rule !== 'prerequisites' && rule !== 'pickLack');
+  // Why: a later step can still meet a prerequisite, such as a cantrip, so prerequisites alone never block a choice.
+  const ofRules = ofAll.filter(({ rule }) => rule !== 'prerequisites' && rule !== 'pickLack');
   const isAllLocked = ofRules.length > 0 && isLeftNoneBy(ofRules);
-  const always = isAllLocked ? ofCandidates.filter(({ rule }) => rulesOfEveryCharacter.includes(rule)) : [];
+  const always = isAllLocked ? ofAll.filter(({ rule }) => rulesOfEveryCharacter.includes(rule)) : [];
   return {
     locks,
     isAllLocked,
     isBlockedOnlyInStep: isAllLocked && !(always.length > 0 && isLeftNoneBy(always)),
-    // Why: no table has the entries of a content pack, so only what the character has to hold can be counted.
+    // Why: the app sends no list for a choice of an unpicked entry, so only what has to be held can be counted.
     countFree: () => {
       if (!rules.some(({ requiresRole }) => requiresRole !== undefined)) {
         return Infinity;
@@ -714,7 +732,7 @@ function namedIds(
   from: EntryFilter,
   { classId }: Leveled,
 ): string[] {
-  const ids = [...candidatesOf(active, rules, from, classId)];
+  const ids = [...candidatesOf(active, rules, from, classId, addedIds(from, active.offered?.[key]))];
   for (const id of picksIn(active, key, undefined)) {
     const entry = ids.includes(id) ? null : active.find(id);
     if (entry && fitsFilter(entry, from)) {
@@ -756,8 +774,10 @@ function narrowedFilter(
   const required = isWeapon ? undefined : requiredIds(active, rules, fromRoles, leveled.classId);
   const ids = idsInBoth(from.ids, required);
   const isLockedByRole = rules.some(({ requiresRole }) => requiresRole !== undefined && !isSourceRole(requiresRole));
-  // Why: the ids name what the table has, which gets a lock, and what the character has. No other entry of a content pack fits.
-  const namesIds = isLockedByRole && !from.ids && !isWeapon;
+  // Why: the first request of the app has no list for a choice of a picked entry. It asks again with the lists of the filters
+  // that this answer gives, so ids without those of a content pack would hide its entries for good.
+  const isListPending = active.offered !== undefined && active.offered[key] === undefined;
+  const namesIds = isLockedByRole && !from.ids && !isWeapon && !isListPending;
   const offeredIds = namesIds ? namedIds(active, key, rules, from, leveled) : isLockedByRole ? from.ids : ids;
   const mayBeLanguage = types.length === 0 || types.includes('language');
   const isUnpickable = (id: string) => {

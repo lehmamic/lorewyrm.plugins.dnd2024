@@ -116,19 +116,40 @@ function grantsText(grants: readonly Grant[], host: HostApiV1): string | undefin
   return found.length > 0 ? found.join(', ').replace(/\.?$/, '.') : undefined;
 }
 
+type Trait = { heading: string; body: string; index: number };
+type Description = { paragraphs: string[]; traits: Trait[] };
+
+const descriptions = new WeakMap<LocalizedText, Map<string, Description>>();
+
+function singleSpaced(text: string): string {
+  return text.replace(/\s+/g, ' ');
+}
+
+// Why: a feat explains each of its choices with a paragraph, and the engine pays for each time that its text is split.
+function paragraphsOf(text: LocalizedText, host: HostApiV1): Description {
+  const known = descriptions.get(text) ?? new Map<string, Description>();
+  descriptions.set(text, known);
+  let found = known.get(host.locale);
+  if (!found) {
+    const paragraphs = host.localize(text).split(/\n{2,}/).map((paragraph) => paragraph.trim());
+    const traits = paragraphs.flatMap((paragraph, index): Trait[] => {
+      const [, heading, body] = traitHeading.exec(paragraph) ?? [];
+      return heading && body ? [{ heading: singleSpaced(heading), body, index }] : [];
+    });
+    found = { paragraphs, traits };
+    known.set(host.locale, found);
+  }
+  return found;
+}
+
 export function paragraphText(entry: Entry, label: LocalizedText, host: HostApiV1): string | undefined {
-  const singleSpaced = (text: string) => text.replace(/\s+/g, ' ');
+  if (!entry.description) {
+    return undefined;
+  }
   const headings = Object.values(label).map(singleSpaced);
-  const description = entry.description ? host.localize(entry.description) : '';
-  const paragraphs = description.split(/\n{2,}/).map((paragraph) => paragraph.trim());
-  for (const [index, paragraph] of paragraphs.entries()) {
-    const [, raw, body] = traitHeading.exec(paragraph) ?? [];
-    const heading = raw && singleSpaced(raw);
-    if (
-      heading &&
-      body &&
-      (headings.includes(heading) || headings.includes(heading.replace(/\s*\([^)]*\)$/, '')))
-    ) {
+  const { paragraphs, traits } = paragraphsOf(entry.description, host);
+  for (const { heading, body, index } of traits) {
+    if (headings.includes(heading) || headings.includes(heading.replace(/\s*\([^)]*\)$/, ''))) {
       const following = paragraphs.slice(index + 1);
       const end = following.findIndex((next) => traitEnd.test(next));
       return plainText([body, ...following.slice(0, end < 0 ? undefined : end)].join('\n'));

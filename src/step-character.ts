@@ -37,9 +37,18 @@ function remembered<K, V>(
 
 // Why: the server calls validateStep and options with the same draft object and limits the memory of both together.
 // A draft must not be changed in place between two calls.
-export function stepCharacter(draft: CharacterDraft, host: HostApiV1): ActiveCharacter {
+export function stepCharacter(
+  { character, offered }: Pick<StepRequest, 'character' | 'offered'>,
+  host: HostApiV1,
+): ActiveCharacter {
   const ofHost = remembered(characters, host, () => new WeakMap<CharacterDraft, ActiveCharacter>());
-  return remembered(ofHost, draft, () => activeCharacter(draft, host, { isTolerant: true }));
+  const found = ofHost.get(character);
+  if (found && found.offered === offered) {
+    return found;
+  }
+  const active = { ...(found ?? activeCharacter(character, host, { isTolerant: true })), offered };
+  ofHost.set(character, active);
+  return active;
 }
 
 /** The character before the open level-up. */
