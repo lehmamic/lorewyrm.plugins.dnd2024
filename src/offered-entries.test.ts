@@ -9,6 +9,7 @@ import {
   type HostApiV1,
   isLimitBroken,
   type LocalizedText,
+  matchesFilter,
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
@@ -202,6 +203,58 @@ describe('a choice whose rule locks every entry of the SRD', () => {
     const request = create('spells', draft({ [own]: picks('spell:glass-beam') }));
 
     expect(validateStep(request, host).filter(({ choice }) => choice === id(own))).toEqual([]);
+  });
+});
+
+describe('a choice of a picked entry', () => {
+  const invocations = 'class:warlock#eldritch-invocations-1';
+  const cantrips = 'class:warlock#cantrips-1';
+  const own = 'feature:warlock-agonizing-blast#cantrip';
+  const dart = invent('spell:glass-dart', {
+    tags: ['warlock', 'cantrip'],
+    data: { level: 0, castingTime: '9 days' },
+    rolls: [{ id: 'damage', type: 'damage', dice: '1d6' }],
+  });
+  const { at } = appWith([dart]);
+  const isShown = ({ choices }: Answer, entry: Entry) => {
+    const { choice } = choices!.find(({ key }) => key === id(own))!;
+    return choice.type === 'pick' && matchesFilter(entry, choice.from);
+  };
+
+  it.each([
+    ['locked while the character does not know it', ['spell:eldritch-blast'], 'You don’t know this cantrip.'],
+    ['free once the character knows it', ['spell:eldritch-blast', 'spell:glass-dart'], undefined],
+  ])('shows a cantrip of a content pack %s', (_, known, reason) => {
+    const answer = at(
+      create(
+        'spells',
+        character('warlock', 2, {
+          [invocations]: picks('feature:warlock-agonizing-blast'),
+          [cantrips]: picks(...known),
+        }),
+      ),
+    );
+
+    expect(isShown(answer, dart)).toBe(true);
+    expect(lockOf(answer, own, 'spell:glass-dart')).toBe(reason);
+  });
+
+  it('does not lock its entry while only a content pack has what fits', () => {
+    const chime = invent('feature:glass-chime', {
+      tags: ['eldritch-invocation'],
+      data: {
+        class: 'warlock',
+        prerequisiteNote: { en: 'a slow cantrip' },
+        choiceRules: [{ choice: 'slow', castingTime: '9 days' }],
+      },
+      choices: [{ id: 'slow', type: 'pick', count: 1, from: { types: ['spell'], tags: ['cantrip', 'warlock'] } }],
+    });
+    const app = appWith([dart, chime]);
+    const open = app.at(create('class', character('warlock', 1)));
+    const picked = app.at(create('class', character('warlock', 1, { [invocations]: picks('feature:glass-chime') })));
+
+    expect(lockOf(open, invocations, 'feature:glass-chime')).toBe(undefined);
+    expect(codesAt(picked, invocations)).toEqual([]);
   });
 });
 

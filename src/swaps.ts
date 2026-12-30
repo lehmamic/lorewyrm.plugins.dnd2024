@@ -323,7 +323,7 @@ function newOptionIds(active: ActiveCharacter) {
     known.set(swap, ofGroup);
     const listed = ofGroup.get(candidates) ?? candidates.filter((id) => !swap.held.has(id));
     ofGroup.set(candidates, listed);
-    // Why: a pick that no list has is named too, so that it is counted.
+    // Why: a pick that is in no list still counts, so it is named too.
     const added = addedIds(choice.from, active.offered?.[key]);
     const picked = selectedIds(active.character.choices[key]).filter((id) => !added.includes(id));
     const extras = [...added, ...picked].filter((id) => !swap.held.has(id) && !listed.includes(id));

@@ -102,7 +102,6 @@ export function candidateIds({ types, tags = [], anyTags, ids }: EntryFilter): r
 const noneAdded: readonly string[] = [];
 const knownOf = new WeakMap<readonly string[], ReadonlySet<string>>();
 
-/** The offered ids that are not in the table, such as those of a content pack. A type without a table has none. */
 export function addedIds(filter: EntryFilter, offered: readonly string[] | undefined): readonly string[] {
   if (!offered || filter.ids) {
     return noneAdded;

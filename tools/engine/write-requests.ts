@@ -21,7 +21,7 @@ try {
   mkdirSync(dirname(target), { recursive: true });
   const file = openSync(target, 'w');
   const listFile = openSync(listTarget, 'w');
-  // Why: thousands of requests share a few long lists, so each request names the line of its lists.
+  // Why: thousands of requests share a few long lists, so each list is written once.
   const lines = new Map<readonly string[], number>();
   const lineOf = (ids: readonly string[]) => {
     const line = lines.get(ids) ?? lines.size;

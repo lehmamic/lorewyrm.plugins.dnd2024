@@ -59,7 +59,6 @@ export type ActiveCharacter = {
   repeated: RepeatedPicks;
   unknownIds: string[];
   find: FindEntry;
-  /** The ids that the app offers in the open step, by the key of the choice. */
   offered?: StepRequest['offered'];
 };
 

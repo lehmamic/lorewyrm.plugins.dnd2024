@@ -10,10 +10,8 @@ import {
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
-/**
- * Adds the ids that the app offers to a request, as the server and the app do for a plugin with offeredEntries.
- * verifyPluginMigrations can do the same, but it goes through all entries again for each choice, which takes minutes.
- */
+// Why: verifyPluginMigrations can add the lists too, but it goes through all entries again for each choice, which takes
+// minutes.
 export function offeredLists({
   pack,
   entries,
