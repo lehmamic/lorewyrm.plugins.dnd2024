@@ -62,6 +62,47 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     entry('feature', { valueRules: [{ kind: 'advantage', targets: ['check.str'] }] }),
     '/data/valueRules/0/targets/0',
   ],
+  [
+    'advantage on saves against something unknown',
+    entry('feature', { valueRules: [{ kind: 'save-advantage', on: ['sleepy'] }] }),
+    '/data/valueRules/0/on/0',
+  ],
+  [
+    'advantage on saves against nothing',
+    entry('feature', { valueRules: [{ kind: 'save-advantage', on: [] }] }),
+    '/data/valueRules/0/on',
+  ],
+  [
+    'a weapon filter without a range',
+    entry('feature', { valueRules: [{ kind: 'weapon', weapons: [{ category: 'simple' }] }] }),
+    '/data/valueRules/0/weapons/0',
+  ],
+  [
+    'a weapon rule that is alone as a text',
+    entry('feature', { valueRules: [{ kind: 'weapon', weapons: ['dnd-2024:weapon:glass'], alone: 'yes' }] }),
+    '/data/valueRules/0/alone',
+  ],
+  [
+    'an attack bonus of a weapon that is a text',
+    entry('feature', { valueRules: [{ kind: 'weapon', weapons: ['dnd-2024:weapon:glass'], attack: '2' }] }),
+    '/data/valueRules/0/attack',
+  ],
+  [
+    'a sum of no uses',
+    entry('feature', { uses: [{ resource: 'glass', max: { kind: 'sum', of: [] }, recharge: 'long-rest' }] }),
+    '/data/uses/0/max/of',
+  ],
+  [
+    'a sum with a part without its amount',
+    entry('feature', { uses: [{ resource: 'glass', max: { kind: 'sum', of: [{ kind: 'fixed' }] }, recharge: 'long-rest' }] }),
+    '/data/uses/0/max/of/0',
+  ],
+  [
+    'a spellcasting ability choice that is no id',
+    entry('feat', { category: 'general', spellcastingAbilityChoice: '' }),
+    '/data/spellcastingAbilityChoice',
+  ],
+  ['a species with an unknown spellcasting ability', entry('species', { spellcastingAbility: 'luck' }), '/data/spellcastingAbility'],
   ['advantage without targets', entry('feature', { valueRules: [{ kind: 'advantage' }] }), '/data/valueRules/0'],
   ['a class without a hit die', entry('class', { savingThrows: ['str'] }), '/data'],
   ['a class without data', entry('class'), ''],
@@ -529,6 +570,30 @@ invalid.push(
 );
 
 const valid: [name: string, entry: Entry][] = [
+  [
+    'the rules for saves, weapons, sums, and abilities of spells',
+    entry('feat', {
+      category: 'general',
+      spellcastingAbilityChoice: 'ability-score',
+      valueRules: [
+        { kind: 'save-advantage', on: ['death', 'concentration', 'spells', 'magic', 'poisoned'] },
+        {
+          kind: 'weapon',
+          weapons: ['dnd-2024:weapon:glass', { category: 'simple', range: 'ranged', property: 'light' }],
+          attack: 2,
+          alone: true,
+        },
+      ],
+      uses: [
+        {
+          resource: 'glass',
+          max: { kind: 'sum', of: [{ kind: 'fixed', amount: 1 }, { kind: 'value', value: 'level' }] },
+          recharge: 'long-rest',
+        },
+      ],
+    }),
+  ],
+  ['a species with a spellcasting ability', entry('species', { spellcastingAbility: 'cha' })],
   [
     'a second weapon of every kind and one of a range without properties',
     entry('species', {

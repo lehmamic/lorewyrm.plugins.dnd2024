@@ -15,12 +15,14 @@ import { type ActiveEntry, proficiencyFactor } from './character';
 import { entryRolls } from './entry-rolls';
 import {
   attackCount,
+  checkBonus,
   type D20Expression,
   d20Expression,
   type D20State,
   d20State,
   damageExpression,
   formatModifier,
+  type Grip,
   type Hindrance,
   isDice,
   type RollContext,
@@ -92,8 +94,8 @@ function d20Roll(describer: Describer, expression: D20Expression) {
   return { dice, modifier: expression.modifier, text: dice, ...(circumstance ? { circumstance } : {}) };
 }
 
-function describeDamage(roll: DamageRoll, describer: Describer, weapon?: string): RollDescription {
-  const expression = damageExpression(roll, describer.context, weapon);
+function describeDamage(roll: DamageRoll, describer: Describer, grip?: Grip): RollDescription {
+  const expression = damageExpression(roll, describer.context, grip);
   const isFlat = expression.sides === 1;
   const dice = `${expression.count}d${expression.sides}${formatModifier(expression.modifier)}`;
   const amount = isFlat ? `${Math.max(0, expression.count + expression.modifier)}` : dice;
@@ -141,7 +143,9 @@ function describeRoll(roll: Roll, describer: Describer): RollDescription {
       ...base,
       type: 'attack',
       ...d20Roll(describer, expression),
-      ...(roll.damage ? { damage: roll.damage.map((damage) => describeDamage(damage, describer, weapon)) } : {}),
+      ...(roll.damage
+        ? { damage: roll.damage.map((damage) => describeDamage(damage, describer, { attackWeapon: weapon })) }
+        : {}),
     };
   }
 
@@ -255,7 +259,8 @@ function withTwoHandedDamage(
   if (!isDice(dice) || !first || !oneHanded) {
     return described;
   }
-  const twoHanded = describeDamage({ ...first, dice }, describer, weaponOf(roll));
+  const grip = { attackWeapon: weaponOf(roll), twoHanded: true };
+  const twoHanded = describeDamage({ ...first, dice }, describer, grip);
   return {
     ...described,
     damage: [
@@ -303,7 +308,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   ];
   for (const ability of abilityKeys) {
     const label = texts.abilities[ability].name;
-    const modifier = values[`${ability}Modifier`]! + sheet.checkBonus;
+    const modifier = values[`${ability}Modifier`]! + checkBonus(sheet, ability);
     rolls.push(ownRoll(describer, { id: `check-${ability}`, type: 'check', label, ability, modifier }));
   }
   for (const ability of abilityKeys) {
