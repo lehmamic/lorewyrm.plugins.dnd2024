@@ -48,6 +48,22 @@ def monster(**data):
         'abilities': {key: dict(stats) for key in check.ABILITY_KEYS}, **data})
 
 
+def spirit(armor=('13 + 2', '13 + 2'), xp=0):
+    ratings = ('**CR** None (XP 0)', '**HG** Keiner (EP 0)')
+    texts = [block(lang).replace('** 13 **', f'** {ac} **').rsplit('\n\n', 1)[0] + f'\n\n{rating}'
+             for lang, ac, rating in zip(check.LANGS, armor, ratings)]
+    out = monster(xp=xp)
+    del out['data']['ac'], out['data']['cr']
+    return {**out, 'id': 'dnd-2024:monster:moss-spirit', 'name': {'en': 'Moss Spirit', 'de': 'Moosgeist'},
+            'description': dict(zip(check.LANGS, texts))}
+
+
+def summoning(creature):
+    texts = [f'{intro}\n\n**{creature["name"][lang]}**\n\n{creature["description"][lang]}'
+             for lang, intro in zip(check.LANGS, ('Call it.', 'Rufe ihn.'))]
+    return entry('spell', 'call-moss', 'Call Moss', 'Moos rufen', texts)
+
+
 def subjects(problems):
     return [p.subject for p in problems]
 
@@ -294,6 +310,39 @@ class Data(unittest.TestCase):
         short = monster()
         short['description']['de'] = block('de').replace('| Wei |', '| Wie |')
         self.assertEqual([(p.lang, p.missing) for p in check.check_data([short])], [('de', 'wis row')])
+
+
+class EmbeddedStatblocks(unittest.TestCase):
+    owner = summoning(spirit())
+    found = books(('spell', 'Call Moss', 'Moos rufen', owner['description']['en'], owner['description']['de']),
+                  text=('Moss Spirit', 'Moosgeist'))
+
+    def test_the_text_of_the_spell_is_enough(self):
+        entries = [spirit(), self.owner]
+        self.assertEqual(check.check_lists(entries, {'spells': ['Call Moss']}), [])
+        self.assertEqual(check.check_names(entries, self.found), [])
+        self.assertEqual(check.check_data(entries), [])
+
+    def test_a_monster_that_no_spell_prints_needs_a_name_and_numbers(self):
+        lone = [spirit()]
+        self.assertEqual(subjects(check.check_lists(lone, {})), [lone[0]['id']])
+        self.assertIn(lone[0]['id'], subjects(check.check_names(lone, self.found)))
+        self.assertEqual({p.message.split()[0] for p in check.check_data(lone)}, {'ac', 'cr'})
+
+    def test_another_text_in_one_language(self):
+        changed = spirit(armor=('13 + 2', '13 + 3'))
+        self.assertEqual(subjects(check.check_lists([changed, self.owner], {'spells': ['Call Moss']})), [changed['id']])
+
+    def test_a_number_that_the_text_does_not_have(self):
+        wrong = spirit(xp=50)
+        wrong['data']['ac'] = 13
+        self.assertEqual([(p.extra, p.missing) for p in check.check_data([wrong, self.owner]) if p.lang == 'en'],
+                         [('ac None', 'ac 13'), ('xp 0', 'xp 50')])
+
+    def test_a_link_is_no_word(self):
+        text = self.owner['description']['en'].replace('Call it.', 'Call **[it](entry:dnd-2024:monster:moss-spirit)**.')
+        linked = {**self.owner, 'description': {**self.owner['description'], 'en': text}}
+        self.assertEqual(check.check_texts([linked], self.found), [])
 
 
 class Sources(unittest.TestCase):

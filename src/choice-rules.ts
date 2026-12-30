@@ -200,7 +200,7 @@ const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: L
     const tooStrong = challengeRatingReason(maxChallengeRating ?? '');
     return (_, facts) => {
       const found = facts();
-      if (found?.cr !== undefined && found.cr > highest) {
+      if (found && maxChallengeRating !== undefined && (found.cr === undefined || found.cr > highest)) {
         return tooStrong;
       }
       return flySpeed === false && found?.fly ? lockReasons.noFlySpeed : undefined;

@@ -2,7 +2,15 @@ import type { HostApiV1, StatblockData, StatblockReadRequest } from '@lorewyrm/p
 
 import { challengeRatingKey } from './challenge-rating';
 import { type StatblockValues, withPicks } from './statblock-choices';
-import { labelsReadFromData, lineByLabel, lineIds, sectionByHeading, sizes, withoutLeadingSize } from './statblock-texts';
+import {
+  fieldByLabel,
+  lineByLabel,
+  lineIds,
+  sectionByHeading,
+  sizes,
+  withoutLeadingSize,
+  withoutSizeLimit,
+} from './statblock-texts';
 import { modifier } from './stats';
 import { abilityKeys, skills, xpByChallengeRating } from './tables';
 
@@ -22,6 +30,12 @@ function integer(value: unknown) {
 
 function text(value: unknown) {
   return typeof value === 'string' ? value.trim() : '';
+}
+
+const ratingWithoutXp: Record<string, string> = { '': 'none', '0': '0-without-xp' };
+
+function inWords(value: string | undefined) {
+  return value && /\p{L}{2}/u.test(value) ? value : undefined;
 }
 
 function readLabels(block: string): [string, string][] | undefined {
@@ -110,6 +124,9 @@ function readAbilities(data: StatblockValues) {
 
 function readSize(size: unknown) {
   const candidates = (Array.isArray(size) ? size : [size]).map((value) => text(value).toLowerCase());
+  if (candidates.length > 2) {
+    return undefined;
+  }
   const id =
     candidates.length === 2 && candidates.includes('small') && candidates.includes('medium')
       ? 'small-or-medium'
@@ -122,8 +139,11 @@ function readTypeLine(subtitle: string, data: StatblockValues) {
   const end = comma > subtitle.lastIndexOf(')') ? comma : subtitle.length;
   const subtypes = Array.isArray(data.subtypes) ? data.subtypes.map(text).filter(Boolean).join(', ') : '';
   const type = text(data.creatureType);
+  const line = subtitle.slice(0, end);
+  const isSizeOpen = Array.isArray(data.size) && readSize(data.size) === undefined;
+  const named = isSizeOpen ? line : withoutLeadingSize(withoutSizeLimit(line));
   return {
-    type: withoutLeadingSize(subtitle.slice(0, end)).trim() || (type && subtypes ? `${type} (${subtypes})` : type),
+    type: named.trim() || (type && subtypes ? `${type} (${subtypes})` : type),
     alignment: subtitle.slice(end + 1).trim() || text(data.alignment),
   };
 }
@@ -152,16 +172,27 @@ export function readStatblock(request: StatblockReadRequest, host: HostApiV1): S
   const { abilities, saves } = readAbilities(data);
   const dexterity = abilities?.dex?.score;
   const initiative = integer(data.initiative);
-  const cr = challengeRatingKey(data.cr);
+  const ac = integer(data.ac);
+  const hp = integer(data.hp);
+  const rating = challengeRatingKey(data.cr);
+  const cr = data.xp === 0 ? (ratingWithoutXp[rating ?? ''] ?? rating) : rating;
+  const facts = new Map<string, string>();
   const lines = new Map<string, string>();
   const unread: string[] = [];
   for (const [label, value] of description.labels) {
     const line = lineByLabel.get(label.toLowerCase());
+    const fact = fieldByLabel.get(label.toLowerCase());
     if (line) {
       lines.set(line, value);
-    } else if (!labelsReadFromData.has(label.toLowerCase())) {
+    } else if (fact) {
+      facts.set(fact, value);
+    } else {
       unread.push(`**${label}** ${value}`);
     }
+  }
+  const [, bonusLabel, bonus] = /(PB|ÜB) ([^\d+].*)\)$/.exec(facts.get('cr') ?? '') ?? [];
+  if (bonusLabel) {
+    unread.push(`**${bonusLabel}** ${bonus}`);
   }
   const traits = [...unread, description.sections.traits].filter(Boolean).join('\n\n');
   const skillBonuses = isValues(data.skills) ? data.skills : {};
@@ -169,10 +200,11 @@ export function readStatblock(request: StatblockReadRequest, host: HostApiV1): S
   const values: Record<string, StatblockData[string] | undefined> = {
     size: readSize(data.size),
     ...readTypeLine(description.subtitle, data),
-    ac: integer(data.ac),
+    ac,
+    acText: ac === undefined ? inWords(facts.get('ac')) : undefined,
     initiative: initiative !== undefined && initiative !== modifier(dexterity ?? 10) ? initiative : undefined,
-    hp: integer(data.hp),
-    hpDice: text(data.hpDice),
+    hp,
+    hpDice: text(data.hpDice) || (hp === undefined ? inWords(facts.get('hp')) : undefined),
     abilities,
     saves,
     skills: Object.keys(skills).flatMap((id) => {
