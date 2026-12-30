@@ -1262,6 +1262,12 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 
 The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. Weights in sentences also need a known wording, see `WRITTEN` in `tools/srd/weights.py`. The check compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as how much Speed heavy armor costs. Compare these with the PDF yourself.
 
+### The rule of a value
+
+Each value in `values` of `pack.json` names in `entry` the entry that explains it, so the app can link the name of the value on the sheet. The uses of a feature lead to the feature or feat. A value names one entry, and a word leads to the same entry as a value with that label.
+
+A value that no entry explains, such as a coin, has no `entry`. Its reason goes into `reasonsWithoutEntry` in `src/value-entries.test.ts`, which fails for a value with neither or with both.
+
 ### Word forms and short names
 
 A text on the sheet links the name of an entry. An entry gives further forms of its name in `wordForms`, and short names for lists in `listForms` (API 1.37). The package [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) describes how the app matches them.

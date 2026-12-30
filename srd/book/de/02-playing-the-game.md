@@ -221,18 +221,7 @@ Andere Regeln könnten es deinem Charakter gestatten, unabhängig von der Entsch
 
 ## Übung {#proficiency}
 
-Charaktere und Monster sind in unterschiedlichen Bereichen versiert. Manche können mit vielen Waffen umgehen, andere nur wenige verwenden. Einige verstehen sich darauf, die Motive von Kreaturen zu begreifen, andere sind gut darin, die Geheimnisse des Multiversums zu verstehen. Alle Kreaturen haben infolge der Ausbildung in ihren Fähigkeiten einen Übungsbonus. Der Übungsbonus eines Charakters erhöht sich bei Stufenaufstiegen (unter „Charaktererstellung“ beschrieben). Der Übungsbonus eines Monsters basiert auf dessen Herausforderungsgrad (siehe „Regelglossar“). Die Tabelle „Übungsbonus“ zeigt, wie der Bonus bestimmt wird.
-
-Dieser Bonus wird auf eine W20-Prüfung angewendet, wenn die Kreatur Übung in Fertigkeiten, Rettungswürfen oder im Umgang mit Gegenständen hat, die sie für die W20-Prüfung verwendet. Er wird außerdem bei Zauberangriffen und zum Berechnen des SG bei Rettungswürfen gegen Zauber verwendet.
-
-**Übungsbonus**
-
-| Stufe oder HG | Bonus | Stufe oder HG | Bonus |
-|---|---|---|---|
-| Bis zu 4 | +2 | 17–20 | +6 |
-| 5–8 | +3 | 21–24 | +7 |
-| 9–12 | +4 | 25–28 | +8 |
-| 13–16 | +5 | 29–30 | +9 |
+{{text dnd-2024:rule:proficiency-bonus}}
 
 ### Der Bonus ist nicht stapelbar
 
