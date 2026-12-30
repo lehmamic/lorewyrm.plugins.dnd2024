@@ -116,6 +116,7 @@ function gains(active: ActiveCharacter): string[] {
     .filter(
       ({ entry, sources }) =>
         !isItem(entry) &&
+        !(entry.type === 'feature' && entry.data?.prerequisiteOnly) &&
         arrivalLevel(entry.id, active) >= active.level &&
         sources.some(({ from }) => !from.includes('#')),
     )

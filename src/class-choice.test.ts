@@ -301,6 +301,16 @@ describe('another class in the open level-up', () => {
     ]);
     expect(keysOf('spells', 'ranger')).toEqual([`${classId('ranger')}#prepared-spells-1`]);
   });
+
+  it('names a feature of that class once, not also the entry that prerequisites ask for', () => {
+    const before = leveled([['fighter', 1]], { values: allFrom(13) });
+    const character = { ...before, level: 2, choices: { ...before.choices, [key]: picks('warlock') } };
+    const request = { workflow: 'level-up', step: 'features', character, kept: keptOfLevelUp(before) };
+
+    const { gains = [] } = options(request, testHost());
+
+    expect(gains.filter((gain) => gain.includes('pact-magic'))).toEqual([id('feature:warlock-pact-magic')]);
+  });
 });
 
 describe('Change choices', () => {
@@ -357,5 +367,34 @@ describe('Change choices', () => {
       ]),
     );
     expect(new Set(labels).size).toBe(labels.length);
+  });
+});
+
+describe('a choice of a further class', () => {
+  const noStudies = leveled([['fighter', 1], ['wizard', 1]], { values: allFrom(13) });
+
+  it('gives nothing without any option, instead of blocking the level', () => {
+    const host = testHost();
+    const character = { ...noStudies, level: 3, choices: { ...noStudies.choices, [key]: picks('wizard') } };
+    const request = { workflow: 'level-up', step: 'features', character, kept: keptOfLevelUp(noStudies) };
+    const scholar = options(request, host).choices!.find(({ key }) => key.endsWith('#scholar'))!;
+    const limits = options(request, host).states![scholar.key]!.limits!;
+
+    expect(scholar.choice).toMatchObject({ optional: true });
+    expect(limits.flatMap((limit) => limit.options)).toContain(id('skill:arcana'));
+    expect(validateStep(request, host).filter(({ choice }) => choice === scholar.key)).toEqual([]);
+  });
+
+  it('names the class once in the label of its subclass, also when the label is only in German', () => {
+    const character = leveled([['fighter', 1], ['wizard', 3]], { values: allFrom(13) });
+    const wizard = packEntries.find((entry) => entry.id === classId('wizard'))!;
+    const inGerman: Entry = JSON.parse(JSON.stringify(wizard).replaceAll('"Wizard Subclass"', '"Magier-Unterklasse"'));
+    const labelsWith = (extra: Entry[]) =>
+      options({ workflow: 'create', step: 'class', character, kept: keptOf(character) }, testHost({ extra }))
+        .choices!.filter(({ key }) => key === `${classId('wizard')}#subclass`)
+        .map(({ choice }) => choice.label);
+
+    expect(labelsWith([])).toEqual([{ en: 'Wizard Subclass', de: 'Magier-Unterklasse' }]);
+    expect(labelsWith([inGerman])).toEqual([{ en: 'Magier-Unterklasse', de: 'Magier-Unterklasse' }]);
   });
 });

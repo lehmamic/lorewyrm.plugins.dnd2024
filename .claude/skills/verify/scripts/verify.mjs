@@ -576,12 +576,20 @@ function createDriver(plugin, folder, state, unpictured) {
 
   const isAllowedAddition = (entry) => (pack.additionKinds ?? []).find(({ from }) => api.matchesFilter(entry, from));
 
-  function dropOrphans() {
-    const ids = new Set(api.traceEntries(state.character, find).map(({ id }) => id));
-    const orphans = Object.keys(state.character.choices).filter((key) => ownerOf(key).includes(':') && !ids.has(ownerOf(key)));
+  const traced = () => api.traceEntries(state.character, find, api.entryLevelsOf(pack));
+  const openKeys = () => traced().flatMap(({ choices }) => choices.map(({ key }) => key));
+
+  // Why: a level that goes to another class closes choices of the class before, which stays with the character.
+  function dropOrphans(openBefore = []) {
+    const ids = new Set(traced().map(({ id }) => id));
+    const open = new Set(openKeys());
+    const closed = new Set(openBefore.filter((key) => !open.has(key)));
+    const orphans = Object.keys(state.character.choices).filter(
+      (key) => closed.has(key) || (ownerOf(key).includes(':') && !ids.has(ownerOf(key))),
+    );
     orphans.forEach((key) => dropChoice(key));
     if (orphans.length > 0) {
-      dropOrphans();
+      dropOrphans(openBefore);
     }
   }
 
@@ -1388,9 +1396,10 @@ function createDriver(plugin, folder, state, unpictured) {
       const wanted = picks.map((pickName) => offered(open, pickName));
       const field = english(() => lineNameOf(open));
       const removed = (open.choice.options ?? []).filter(({ id }) => picksOf(open.key).includes(id) && !wanted.some((other) => other.id === id));
+      const openBefore = openKeys();
       const stored = pick(open, wanted);
       dropGranted(ownerOf(open.key), removed);
-      dropOrphans();
+      dropOrphans(openBefore);
       // Why: a line of the flow sets the whole field, so it names the picks of the other choices of the field too.
       english(() => record(['choose', field, ...pickNamesOf(fieldOf(open), open, wanted)].join(' ')));
       return stored;

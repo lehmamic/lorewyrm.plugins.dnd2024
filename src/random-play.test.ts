@@ -67,7 +67,8 @@ function play({ classSlug, speciesSlug, backgroundSlug, seed, takesClasses }: Pl
   function select(draft: CharacterDraft, key: string, selection: ChoiceSelection): CharacterDraft {
     const next = withoutOrphans({ ...draft, choices: { ...draft.choices, [key]: selection } });
     const lost = Object.keys(draft.choices).filter((other) => !next.choices[other]);
-    const isReplaced = idsIn(draft.choices[key]).some((pick) => !idsIn(selection).includes(pick));
+    const isFirstAnswer = key === `${levelUpWorkflow}#class` && !draft.choices[key];
+    const isReplaced = isFirstAnswer || idsIn(draft.choices[key]).some((pick) => !idsIn(selection).includes(pick));
     counts.dropped += lost.length;
     if (!next.choices[key]) {
       problems.push(`${workflow} ${draft.level}: the app drops the pick of ${key}`);
@@ -214,10 +215,7 @@ function play({ classSlug, speciesSlug, backgroundSlug, seed, takesClasses }: Pl
         isClean = false;
         const tries = (failed.get(open.key) ?? 0) + 1;
         failed.set(open.key, tries);
-        const isBlocked = issues.some(({ choice, code }) => choice === open.key && code === 'blocked');
-        if (takesClasses && workflow === levelUpWorkflow && isBlocked && tries % 6 === 0) {
-          draft = pickClass(draft);
-        } else if (tries % 6 === 0) {
+        if (tries % 6 === 0) {
           draft = goBack(draft, open.key);
         } else {
           draft = answer(draft, step, open, shown, tries % 3 === 0);

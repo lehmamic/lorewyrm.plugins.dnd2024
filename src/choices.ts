@@ -31,7 +31,7 @@ import {
   progressionValue,
   rootEntry,
 } from './character';
-import type { Leveled } from './class-levels';
+import { distinctClasses, type Leveled } from './class-levels';
 import { factsOfEntry } from './candidates';
 import { changesFor, isChangedAtRest, levelChangesFor, levelRuleOf, type ListChange } from './choice-changes';
 import { choiceLabel } from './choice-labels';
@@ -811,7 +811,10 @@ function isMasteryPick(choice: Choice): choice is PickChoice {
 export function labelWithClass(active: ActiveCharacter, choice: Choice, { classId }: Leveled): LocalizedText {
   const label = choiceLabel(choice);
   const className = classId !== undefined ? active.find(classId)?.name : undefined;
-  return className && !label.en?.includes(className.en)
+  const names = className ? [className.en, className.de] : [];
+  // Why: the label of an app that already translated it can be in another language than the first name.
+  const isNamed = names.some((name) => name && (label.en.includes(name) || label.de?.includes(name)));
+  return className && !isNamed
     ? { en: `${label.en} (${className.en})`, de: `${label.de ?? label.en} (${className.de ?? className.en})` }
     : label;
 }
@@ -912,6 +915,10 @@ export function offerOf(
   const { from, wholeFilter, fromRoles, isBlocked, isBlockedOnlyInStep, isTaken, locks } = narrowed;
   // Why: changed in place, because the engine pays for a second copy of every choice.
   labelled.from = from;
+  // Why: a further class can come without the proficiencies that its features build on. They then give nothing.
+  if (isBlocked && distinctClasses(active.classByLevel).length > 1) {
+    labelled.optional = true;
+  }
   return { ...place, choice: labelled, wholeFilter, fromRoles, isBlocked, isBlockedOnlyInStep, isTaken, locks };
 }
 
@@ -1171,7 +1178,7 @@ export function choiceIssues(
       return [];
     }
     if (isStuck(offer, active, context)) {
-      return [{ choice: key, code: 'blocked' }];
+      return isOptional && selectedIds(selection).length === 0 ? [] : [{ choice: key, code: 'blocked' }];
     }
     if (!selection) {
       return [{ choice: key, code: 'missing' }];

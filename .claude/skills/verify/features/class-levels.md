@@ -161,6 +161,79 @@ shot three-classes features
 surface three-classes class
 ```
 
+- **Another class after picks of the only one.** The class step has no pick yet, so the picks are of the Sorcerer. They are gone after the switch.
+
+```steps
+create
+goto class
+select "Sorcerer"
+goto background
+select "Soldier"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=12 con=14 int=13 wis=10 cha=15
+assign "Ability Scores" con=2 dex=1
+goto class
+choose "Skills" "Deception" "Insight"
+goto background
+choose "Gaming Set" "Dice"
+goto species
+choose "Languages" "Elvish" "Giant"
+goto spells
+choose "Cantrips" "Fire Bolt" "Mending" "Message" "Mage Hand"
+choose "Prepared Spells" "Shield" "Sleep"
+goto equipment
+choose "class:sorcerer#equipment" "50 GP"
+choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (4)"
+goto features
+choose "Metamagic" "Distant Spell" "Subtle Spell"
+goto spells
+choose "class:sorcerer#prepared-spells-2" "Jump" "Fog Cloud"
+goto class
+choose "Class" "Wizard"
+goto hit-points
+choose "Hit Points" "Average (4)"
+goto features
+goto spells
+choose "Cantrips (Wizard)" "Light" "Ray of Frost" "Shocking Grasp"
+choose "Spellbook (Wizard)" "Alarm" "Identify" "Magic Missile" "Mage Armor" "Grease" "Find Familiar"
+goto spells
+choose "class:wizard#prepared-spells-1" "Alarm" "Identify" "Magic Missile" "Mage Armor"
+finish
+gone "Metamagic" "Jump" "Fog Cloud"
+value resources.hitPoints.max 18
+```
+
+- **A feature that finds nothing to improve.** Scholar needs a proficiency in one of six skills, and a further class does not give one. The level goes on
+  without it.
+
+```steps
+level-up
+goto class
+choose "Class" "Wizard"
+goto hit-points
+choose "Hit Points" "Average (4)"
+goto features
+locked "Scholar (Wizard)" "Arcana"
+clean
+goto spells
+choose "class:wizard#spellbook-2" "Thunderwave" "Feather Fall"
+choose "class:wizard#prepared-spells-2" "Grease"
+finish
+value resources.hitPoints.max 26
+value resources.spellSlots.level2.max 2
+see "Sorcerer 1 / Wizard 2"
+surface nothing-to-improve class features
+```
+
 ## Gotchas
 
 - Slots, save DC and spell lists of several classes are in [Spells of several classes](several-casters.md).

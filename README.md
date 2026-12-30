@@ -404,6 +404,8 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 - A roll for hit points counts only for its die: `level-up#hit-points-roll` for the die of the first class, and `level-up#hit-points-roll-d<n>` for another one.
 - In Change choices the first class is fixed as soon as a level names its class, also when it names the first one: the level would keep it as a second class. The class of a finished level cannot change.
 
+With several classes, a choice without any option left is optional. A further class gives fewer proficiencies, so a Wizard of level 2 may have no skill that Scholar could improve.
+
 With several classes, the label of a choice that comes through a class names it, such as `Feat (Fighter)`. The free languages do not, because they are one choice.
 
 | What | Follows |
