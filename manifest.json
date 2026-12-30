@@ -1,7 +1,8 @@
 {
   "id": "dnd-2024",
-  "version": "1.45.0",
-  "api": "1.56",
+  "version": "1.46.0",
+  "api": "1.57",
+  "maxStartLevel": 20,
   "name": { "en": "D&D 5.5e (2024)", "de": "D&D 5.5e (2024)" },
   "languages": ["en", "de"],
   "license": "MIT AND CC-BY-4.0"

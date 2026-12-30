@@ -14,6 +14,7 @@ import { type ChoiceStep, isChoiceStep } from './choice-steps';
 import { choiceIssues, isHidden, type Kept, type OfferedChoice } from './choices';
 import { levelUpWorkflow } from './class-levels';
 import { withFeatChoices, withHeldPicks, withProficiencies } from './feat-choices';
+import { higherStartIssues, higherStartOffers } from './higher-start';
 import { withoutLeftovers } from './kept-choices';
 import { teachesSpells, withCastingAbility, withKnownSpells } from './known-spells';
 import {
@@ -150,7 +151,24 @@ export function options(request: StepRequest, host: HostApiV1): StepOptions {
   const marked = withListPicks(held, active, offers, host, { kept, isJoined: !requiredTypes.includes(step) });
   const locked = withLocks(withMasteryTexts(marked, active, offers, host), active, offers, host, kept);
   const offered = withInitialSuggestions(withCastingAbility(locked, active, offers, host), active, offers);
-  return step === 'equipment' ? { ...offered, entries: [], shop: shopOf(active.entries) } : offered;
+  return step === 'equipment' ? equipmentOptions(offered, active, request, host) : offered;
+}
+
+function equipmentOptions(
+  offered: StepOptions,
+  active: ActiveCharacter,
+  request: StepRequest,
+  host: HostApiV1,
+): StepOptions {
+  const equipment = { ...offered, entries: [], shop: shopOf(active) };
+  const higher = higherStartOffers(active, request, host);
+  return higher.length === 0
+    ? equipment
+    : {
+        ...equipment,
+        choices: [...(offered.choices ?? []), ...higher.map(({ key, choice }) => ({ key, choice }))],
+        states: { ...offered.states, ...Object.fromEntries(higher.map(({ key, state }) => [key, state])) },
+      };
 }
 
 function toStepIssues(issues: ChoiceIssue[], choices: readonly StepChoice[], host: HostApiV1): StepIssue[] {
@@ -209,10 +227,12 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
   const kept = request.kept?.choices;
   const offers = offersOf(scopeOf(workflow, step), active, languagesOf(step, active, request, host), kept);
   const ofMethod = step === 'abilities' ? toStepIssues(abilityIssues(character), abilityChoices(character), host) : [];
+  const higher = step === 'equipment' ? higherStartOffers(active, request, host) : [];
   return [
     ...ofMethod,
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
     ...(step === 'equipment' ? unavailableItems(active, host) : []),
     ...toStepIssues(choiceIssues(active, offers, { kept, isStep: true }), offers, host),
+    ...toStepIssues(higherStartIssues(active, higher, kept), higher, host),
   ];
 }
