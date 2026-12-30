@@ -681,7 +681,7 @@ A facility names its `kind`. The app does not offer a facility without a `kind`,
 
 A facility with `prerequisites` costs the server about 0.25 MB at level 20 and one without them 0.15 MB, on top of 10 MB for the first one with `prerequisites`. So 60 facilities that all have some need 25 of the 32 MB, see [The memory limit of the server](#the-memory-limit-of-the-server).
 
-Money in this data has a whole `amount` and one of the currencies `cp`, `sp`, `ep`, `gp`, and `pp`. The schema describes the fields. It cannot check whether a `kind`, a size, or an order exists in the rules: the plugin leaves out what refers to nothing. `fixtures/content-packs/dnd-2024-bastions` holds an invented pack with all of it.
+Money in this data has a whole `amount` and one of the currencies `cp`, `sp`, `ep`, `gp`, and `pp`. The schema describes the fields. Check the pack against it: `lorewyrm pack validate` does not, and one wrong value, such as an unknown currency, makes the app refuse the whole bastion. The schema cannot check whether a `kind`, a size, or an order exists in the rules: the plugin leaves out what refers to nothing. `fixtures/content-packs/dnd-2024-bastions` holds an invented pack with all of it.
 
 ### Random tables
 
