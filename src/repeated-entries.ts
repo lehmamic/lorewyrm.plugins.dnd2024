@@ -21,7 +21,6 @@ type Sources = Pick<TracedEntry, 'sources'>;
 
 export const castingAbilityChoice = 'spellcasting-ability';
 
-/** The id of the choice whose answer is the spellcasting ability for the spells of the entry. */
 export function abilityChoiceOf(entry: Entry): string {
   const named = (entry.data as { spellcastingAbilityChoice?: unknown } | undefined)?.spellcastingAbilityChoice;
   return typeof named === 'string' && named !== '' ? named : castingAbilityChoice;

@@ -20,7 +20,6 @@ const conditions = [
   'unconscious',
 ] as const;
 
-/** In the order in which the sheet names them. */
 export const saveAdvantages = [...conditions, 'spells', 'magic', 'concentration', 'death'] as const;
 
 export type SaveAdvantage = (typeof saveAdvantages)[number];

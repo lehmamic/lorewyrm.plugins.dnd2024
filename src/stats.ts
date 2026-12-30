@@ -152,12 +152,9 @@ export function abilityScores(active: ActiveCharacter) {
       .filter((grant) => isAbility(grant.target))
       .map((grant) => ({ grant, cap: (grant.mode ?? 'add') === 'add' ? maxScore : Number.POSITIVE_INFINITY }));
   });
-  // Why: a capped increase comes after all others, so that the order of the entries does not change the score.
-  const isCapped = ({ cap }: (typeof grants)[number]) => cap !== Number.POSITIVE_INFINITY;
-  for (const { grant } of grants.filter((found) => !isCapped(found))) {
-    applyValue(scores, grant, 10);
-  }
-  for (const { grant, cap } of grants.filter(isCapped).sort((left, right) => left.cap - right.cap)) {
+  const uncapped = grants.filter(({ cap }) => cap === Number.POSITIVE_INFINITY);
+  const capped = grants.filter(({ cap }) => cap !== Number.POSITIVE_INFINITY).sort((left, right) => left.cap - right.cap);
+  for (const { grant, cap } of [...uncapped, ...capped]) {
     const room = Math.max(0, cap - (scores[grant.target] ?? 10));
     applyValue(scores, { ...grant, amount: Math.min(grant.amount, room) }, 10);
   }
@@ -213,9 +210,8 @@ function spellcastingValues(values: Record<string, number>, ability: Ability) {
   return { spellcastingModifier, spellSaveDc: 8 + attack, spellAttack: attack };
 }
 
-const sheetNamers = ['class', 'subclass', 'feature'];
-// Why: a species names the ability of its own spells, never that of the sheet.
-const spellNamers = [...sheetNamers, 'species'];
+const typesNamingSheetAbility = ['class', 'subclass', 'feature'];
+const typesNamingSpellAbility = [...typesNamingSheetAbility, 'species'];
 
 function namedAbility(entry: Entry, namers: readonly string[]): Ability | undefined {
   if (!namers.includes(entry.type)) {
@@ -236,7 +232,7 @@ export function skillBonus(factor: number, bonus: number, isHalf: boolean) {
 
 function ownedAbility(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): Ability | undefined {
   const abilityOf = (found: ActiveEntry) =>
-    pickedSpellcastingAbility(active, found) ?? namedAbility(found.entry, spellNamers);
+    pickedSpellcastingAbility(active, found) ?? namedAbility(found.entry, typesNamingSpellAbility);
   const owner = ownerWhere(source, active, (found) => abilityOf(found) !== undefined);
   return owner && abilityOf(owner);
 }
@@ -246,7 +242,7 @@ export function castingAbilityOf(source: Pick<EntryOrigin, 'from'>, active: Acti
 }
 
 export function sheetCastingAbility(active: ActiveCharacter, entries = active.entries): Ability | undefined {
-  const ofPart = entries.map(({ entry }) => namedAbility(entry, sheetNamers)).find((found) => found !== undefined);
+  const ofPart = entries.map(({ entry }) => namedAbility(entry, typesNamingSheetAbility)).find((found) => found !== undefined);
   const picked = () => active.entries.map((found) => pickedSpellcastingAbility(active, found)).find(Boolean);
   return abilityOfClass(entries) ?? ofPart ?? picked();
 }
