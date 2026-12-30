@@ -23,7 +23,8 @@ type EntryData = {
   prerequisiteNote?: object;
 };
 
-// Why: the host finds an entry only by its id, so the plugin carries the ids that a lock can name.
+// Why: the app offers the ids of a choice, but reading each entry is too expensive for the engine of the server. So the
+// plugin carries the facts of the SRD, and only an entry of a content pack is read.
 const tableOfType: Record<string, string> = table;
 const systemPrefix = 'dnd-2024:';
 
@@ -96,4 +97,25 @@ export function candidateIds({ types, tags = [], anyTags, ids }: EntryFilter): r
     matching.set(key, found);
   }
   return found;
+}
+
+const noneAdded: readonly string[] = [];
+const knownOf = new WeakMap<readonly string[], ReadonlySet<string>>();
+
+/** The offered ids that are not in the table, such as those of a content pack. A type without a table has none. */
+export function addedIds(filter: EntryFilter, offered: readonly string[] | undefined): readonly string[] {
+  if (!offered || filter.ids) {
+    return noneAdded;
+  }
+  const candidates = candidateIds(filter);
+  const known = knownOf.get(candidates) ?? new Set(candidates);
+  knownOf.set(candidates, known);
+  const added: string[] = [];
+  // Why: a loop without a callback, because the engine pays for each call and a list of spells has hundreds of ids.
+  for (const id of offered) {
+    if (!known.has(id) && tableOfType[id.split(':')[1]!] !== undefined) {
+      added.push(id);
+    }
+  }
+  return added.length > 0 ? added : noneAdded;
 }

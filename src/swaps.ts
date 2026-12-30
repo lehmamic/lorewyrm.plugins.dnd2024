@@ -8,7 +8,7 @@ import {
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
-import { candidateIds } from './candidates';
+import { addedIds, candidateIds } from './candidates';
 import { type ActiveCharacter, type ActiveEntry, idsWithRole, withChoices } from './character';
 import { levelRuleOf } from './choice-changes';
 import { choiceLabel } from './choice-labels';
@@ -323,9 +323,10 @@ function newOptionIds(active: ActiveCharacter) {
     known.set(swap, ofGroup);
     const listed = ofGroup.get(candidates) ?? candidates.filter((id) => !swap.held.has(id));
     ofGroup.set(candidates, listed);
-    // Why: an entry of a content pack is in no table, so a pick of one is named to be counted.
-    const picked = selectedIds(active.character.choices[key]);
-    const extras = picked.filter((id) => !swap.held.has(id) && !listed.includes(id));
+    // Why: a pick that no list has is named too, so that it is counted.
+    const added = addedIds(choice.from, active.offered?.[key]);
+    const picked = selectedIds(active.character.choices[key]).filter((id) => !added.includes(id));
+    const extras = [...added, ...picked].filter((id) => !swap.held.has(id) && !listed.includes(id));
     return extras.length > 0 ? listed.concat(extras) : listed;
   };
 }

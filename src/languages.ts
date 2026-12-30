@@ -211,7 +211,8 @@ function fits(picks: readonly string[], kinds: readonly Kind[]): boolean {
 
 function candidatesOf(active: ActiveCharacter, slots: readonly FreeSlot[], picks: readonly string[]): Entry[] {
   const named = slots.flatMap(({ from }) => from.ids ?? []);
-  return [...new Set([...srdLanguages, ...named, ...picks])].flatMap((id) => {
+  const offered = [createKey, ...slots.map(({ key }) => key)].flatMap((key) => active.offered?.[key] ?? []);
+  return [...new Set([...srdLanguages, ...named, ...picks, ...offered])].flatMap((id) => {
     const entry = id === commonId ? null : active.find(id);
     return entry && fitsFilter(entry, pickableLanguages) ? [entry] : [];
   });

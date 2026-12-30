@@ -35,7 +35,7 @@ To check that the plugin offers every class and option of a content pack, and th
 npx lorewyrm pack check-options <pack> --plugin .
 ```
 
-The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-equipment` holds invented equipment, a bastion facility, a hazard and a monster, for `npm test` and the skill `verify`. `fixtures/content-packs/dnd-2024-bastions` holds invented rules and facilities of a [bastion](#bastions), also for both.
+The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-equipment` holds invented equipment, a bastion facility, a hazard and a monster, for `npm test` and the skill `verify`. `fixtures/content-packs/dnd-2024-bastions` holds invented rules and facilities of a [bastion](#bastions), also for both. `fixtures/content-packs/dnd-2024-locks` holds invented entries that a rule locks before the pick, also for both.
 
 ### The memory limit of the server
 
@@ -43,7 +43,7 @@ The server runs the plugin in the JavaScript engine [Jint](https://github.com/se
 
 It has two parts:
 
-- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. `holding` is measured for the finished characters with the rules and facilities of `fixtures/content-packs/dnd-2024-bastions`. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
+- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. Each request has the lists of ids that the app offers, because they count towards the limit too. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. `holding` is measured for the finished characters with the rules and facilities of `fixtures/content-packs/dnd-2024-bastions`. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
 - `tools/engine/engine-check.csproj` runs each request in a new engine, with the package in `dist/` and the host scripts of `@lorewyrm/plugin-api`. It counts the bytes that the call allocates, without the setup of the engine. It also measures the `options` and `validateStep` cases of `golden.json`.
 
 It prints the most expensive call of each step. `deriveStats`, `describeRolls`, and `validateChoices` are in the table without a limit. The time in the table depends on the machine and is not checked.
@@ -400,7 +400,7 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 
 - With one class the pick is optional, and the class goes on without it. With several classes the pick is required, and the last class is suggested. Until it is made, the other steps offer nothing.
 - A new class needs `data.multiclass.prerequisites` of the new class and of every class that the character has, with the scores before the level-up. A class that the character has needs nothing. A class without `prerequisites` is always allowed.
-- The step locks a class with the reason. It knows the classes of the SRD from `src/candidates.json`, and the classes that the character has. A class of a content pack is locked once it is picked, and `validateStep` refuses it.
+- The step locks a class with the reason. It knows the classes of the SRD from `src/candidates.json`, those of a content pack from [the lists of the app](#the-table-of-the-srd-and-the-lists-of-the-app), and the classes that the character has.
 - A roll for hit points counts only for its die: `level-up#hit-points-roll` for the die of the first class, and `level-up#hit-points-roll-d<n>` for another one.
 - In Change choices the first class is fixed as soon as a level names its class, also when it names the first one: the level would keep it as a second class. The class of a finished level cannot change.
 
@@ -567,7 +567,14 @@ The same entry cannot be picked twice in one choice, such as in the two invocati
 
 A locked option is shown with the reason. `migrate` notes the picks of a stored character that a rule refuses in `data.keptPicks`, and they stay valid. When the request has `kept`, only the picks in `kept` do, so a pick that the player replaced does not come back. A kept pick is refused when the player took away what it needed, such as the cantrip of an invocation or the skill of an Expertise. The build fails on a rule that `schema/data.schema.json` does not name.
 
-The host can only get an entry by its id, so the SRD ids that a rule can lock are in the generated `src/candidates.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/candidates -u`. An entry of a content pack is in no table: `validateStep` refuses one that does not fit, but `options` shows it as locked only once it is picked. An entry of a content pack that replaces an SRD entry keeps the facts of the SRD in `options` until it is picked, because the plugin cannot know which entries a pack replaces without reading each one. Once it is picked, `options` and `validateStep` both use the entry of the pack.
+### The table of the SRD and the lists of the app
+
+A lock names the ids that a rule does not allow. The plugin gets them from two places:
+
+- The SRD ids that a rule can lock, with the facts that the rules compare, are in the generated `src/candidates.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/candidates -u`.
+- `manifest.json` sets `offeredEntries`, so the app sends the ids that it offers at each choice in `request.offered` (API 1.55). The plugin reads only the entries of these ids that the table lacks, which are those of content packs. Reading all of them needs more memory than [the server allows](#the-memory-limit-of-the-server).
+
+So an entry of a content pack is locked, counted at a level-up, and keeps a choice open in the same way as an SRD entry. One limit remains: an entry of a content pack that replaces an SRD entry keeps the facts of the SRD in `options` until it is picked. Once it is picked, `options` and `validateStep` both use the entry of the pack.
 
 ### Lists
 
@@ -1060,7 +1067,7 @@ The game master can also give a language to a finished character, or take it awa
 
 Earlier versions stored all picks under `create#languages`. `migrate` hands the picks above 2 out to the choices that take them, rare ones first, and to the choices that need a pick before the ones that can stay open. A pick that no field can offer, such as Common, stays where it is.
 
-One limit remains for content packs. The plugin cannot list the entries of a pack, so it does not know a rare language of a pack before the character picks it, unless a free choice names it in `ids`. Such a language is not shown as locked and asks no question. After the pick it counts, and the server refuses too many rare languages.
+A rare language of a content pack is locked and asks its question like one of the SRD, because the app sends the ids that it offers.
 
 A content pack also follows these conventions:
 
@@ -1103,7 +1110,7 @@ The plugin explains each of these choices: the feat and where it comes from, wha
 
 A text without closing punctuation gets a full stop. The text is cut at 2000 characters, and how much to choose is kept.
 
-A choice that offers skills shows them in groups by ability, and tools that it offers next to them by kind. The plugin cannot list the entries of a pack, so a skill or tool of a pack has a group only when the choice names it in `ids` or after the character picks it. Without a group it stands at the end. A choice of only tools has the [groups of the list of tools](#order-of-entries), which hold the tools of a pack too.
+A choice that offers skills shows them in groups by ability, and tools that it offers next to them by kind. The groups are made of the skills and tools of the SRD, so a skill or tool of a pack has a group only when the choice names it in `ids` or after the character picks it. Without a group it stands at the end. A choice of only tools has the [groups of the list of tools](#order-of-entries), which hold the tools of a pack too.
 
 A choice with `grantAs: "proficiency"` lists what the character already has of the entries that its `from` describes, with the origin. With `ids`, these are only the named entries. A choice with only fixed `options` lists nothing.
 

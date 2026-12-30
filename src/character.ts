@@ -12,6 +12,7 @@ import {
   type OpenChoice,
   ownedSource,
   type Prerequisite,
+  type StepRequest,
   type ValueGrant,
 } from '@lorewyrm/plugin-api';
 
@@ -58,6 +59,8 @@ export type ActiveCharacter = {
   repeated: RepeatedPicks;
   unknownIds: string[];
   find: FindEntry;
+  /** The ids that the app offers in the open step, by the key of the choice. */
+  offered?: StepRequest['offered'];
 };
 
 export function characterLevel(character: CharacterDraft): number {
@@ -282,7 +285,14 @@ export function holdersOf(entries: readonly ActiveEntry[], roles: readonly strin
 const activeById = new WeakMap<readonly ActiveEntry[], ReadonlyMap<string, ActiveEntry>>();
 
 export function entriesById(entries: readonly ActiveEntry[]): ReadonlyMap<string, ActiveEntry> {
-  const byId = activeById.get(entries) ?? new Map(entries.map((found) => [found.entry.id, found]));
+  const known = activeById.get(entries);
+  if (known) {
+    return known;
+  }
+  const byId = new Map<string, ActiveEntry>();
+  for (const found of entries) {
+    byId.set(found.entry.id, found);
+  }
   activeById.set(entries, byId);
   return byId;
 }

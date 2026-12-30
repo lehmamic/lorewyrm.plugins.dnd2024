@@ -28,7 +28,7 @@ function shownAt({ kept, ...request }: Place): StepOptions {
 
 function unexplained(place: Place): string[] {
   const { choices = [], states = {} } = shownAt(place);
-  const active = stepCharacter(place.character, host);
+  const active = stepCharacter(place, host);
   const declared = new Map(applicableChoices(active).map(({ key, choice }) => [key, choice]));
   return choices.flatMap(({ key, choice }) => {
     const whole = declared.get(key);

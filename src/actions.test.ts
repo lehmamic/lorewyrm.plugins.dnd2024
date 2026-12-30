@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft, Entry } from '@lorewyrm/plugin-api';
-import { verifyPluginMigrations } from '@lorewyrm/plugin-api/testing';
 
 import { loadPlugin } from '../tools/release/plugin-checks.ts';
 
@@ -475,8 +474,8 @@ const groups = new Set((pack.sheet as { actionGroups?: { id: string }[] }).actio
 const entryIds = new Set(packEntries.map(({ id }) => id));
 const slugsOf = (type: string) => packEntries.filter((entry) => entry.type === type).map(({ id }) => id);
 
-const { bundle, snapshots, migrationOptions } = loadPlugin(`${import.meta.dirname}/..`);
-const released = verifyPluginMigrations(bundle, snapshots, migrationOptions).migrated.map(
+const { snapshots, checkMigrations } = loadPlugin(`${import.meta.dirname}/..`);
+const released = checkMigrations(snapshots).migrated.map(
   ({ migrated }) => migrated as CharacterDraft,
 );
 const characters: CharacterDraft[] = [

@@ -18,12 +18,14 @@ import { pack, packEntries } from '../../src/test/pack';
 import { classOf, ofType, severalClasses } from '../../src/test/play-every-subclass';
 import { withEverySwap } from '../../src/test/swaps';
 import { options } from '../../src/workflow';
+import { offeredLists } from '../release/offered-lists.ts';
 
 export type EngineRequest = {
   character: string;
   group: string;
   operation: PluginOperation;
   input: unknown;
+  offered?: StepRequest['offered'];
   expectsNoIssue: boolean;
 };
 
@@ -44,6 +46,7 @@ const samplePack = JSON.parse(
 
 const host = testHost();
 const { playLevels, playToLevel, playToLevel20 } = createAutoPlayer(packEntries, host);
+const withOffered = offeredLists({ pack, entries: packEntries, options: (request) => options(request, host) });
 
 function workflowOf(kind: PluginWorkflow['kind']): PluginWorkflow {
   const workflow = pack.workflows?.find((candidate) => candidate.kind === kind);
@@ -72,11 +75,13 @@ function stepRequests(
   const kept = before ? { kept: workflow === workflows.levelUp ? keptOfLevelUp(before) : keptOf(before) } : {};
   return workflow.steps.flatMap(({ id: step }) => {
     const isLevelOfClass = workflow === workflows.levelUp && step === 'class';
+    const { offered, ...input } = withOffered({ workflow: workflow.id, step, character, ruleOptions, ...kept });
     const request: EngineRequest = {
       character: name,
       group: `${workflow.id} ${step}`,
       operation: 'validateStep',
-      input: { workflow: workflow.id, step, character, ruleOptions, ...kept } satisfies StepRequest,
+      input,
+      offered,
       expectsNoIssue: workflow === workflows.create,
     };
     return isLevelOfClass

@@ -1,7 +1,8 @@
 {
   "id": "dnd-2024",
-  "version": "1.47.0",
+  "version": "1.48.0",
   "api": "1.57",
+  "offeredEntries": true,
   "maxStartLevel": 20,
   "name": { "en": "D&D 5.5e (2024)", "de": "D&D 5.5e (2024)" },
   "languages": ["en", "de"],

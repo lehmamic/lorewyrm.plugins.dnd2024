@@ -17,6 +17,7 @@ var plugin = new PluginEngine(
     Path.Combine(root, "node_modules/@lorewyrm/plugin-api/host"),
     Path.Combine(root, "fixtures/content-packs/dnd-2024-bastions"));
 
+var offered = File.ReadLines(Path.Combine(root, "tools/engine/obj/offered.ndjson")).ToList();
 var played = File.ReadLines(Path.Combine(root, "tools/engine/obj/requests.ndjson")).Select(ReadPlayed).ToList();
 var golden = ReadGolden(Path.Combine(pluginDirectory, "dist/golden.json"));
 var unmeasured = ReadSteps(Path.Combine(pluginDirectory, "dist/pack.json"))
@@ -72,7 +73,7 @@ Outcome Measure(Request request)
 {
     try
     {
-        var (result, bytes, duration) = plugin.Call(request.Operation, request.Input, request.Seed, request.Locale);
+        var (result, bytes, duration) = plugin.Call(request.Operation, InputOf(request), request.Seed, request.Locale);
         var megabytes = bytes / (1024.0 * 1024.0);
         return new Outcome(request, megabytes, duration.TotalMilliseconds, ProblemOf(request, megabytes, result));
     }
@@ -87,6 +88,11 @@ string? ProblemOf(Request request, double megabytes, string result) =>
         ? string.Create(CultureInfo.InvariantCulture, $"{megabytes:F1} MB, the limit is {limit} MB")
         : request.ExpectsNoIssue && result != "[]" ? $"unexpected issues {result}" : null;
 
+string InputOf(Request request) =>
+    request.Offered is null
+        ? request.Input
+        : $"{request.Input[..^1]},\"offered\":{{{string.Join(",", request.Offered.Select(list => $"{JsonSerializer.Serialize(list.Key)}:{offered[list.Value]}"))}}}}}";
+
 Request ReadPlayed(string line)
 {
     using var document = JsonDocument.Parse(line);
@@ -98,7 +104,10 @@ Request ReadPlayed(string line)
         operation,
         request.GetProperty("input").GetRawText(),
         IsLimited: limitedOperations.Contains(operation),
-        ExpectsNoIssue: request.GetProperty("expectsNoIssue").GetBoolean());
+        ExpectsNoIssue: request.GetProperty("expectsNoIssue").GetBoolean(),
+        Offered: request.TryGetProperty("offered", out var lists)
+            ? lists.EnumerateObject().ToDictionary(list => list.Name, list => list.Value.GetInt32())
+            : null);
 }
 
 List<string> ReadSteps(string path)
@@ -137,6 +146,7 @@ internal sealed record Request(
     bool IsLimited,
     bool ExpectsNoIssue,
     int Seed = 0,
-    string Locale = "en");
+    string Locale = "en",
+    IReadOnlyDictionary<string, int>? Offered = null);
 
 internal sealed record Outcome(Request Request, double Megabytes, double Milliseconds, string? Problem);

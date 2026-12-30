@@ -899,7 +899,7 @@ describe('the schema of the data of entries', () => {
     expect(failuresOf(table.map(([id, data]) => ({ ...entry('feature', data), id })))).toEqual([]);
   });
 
-  it.each(['classes', 'equipment', 'bastions'])('accepts every entry of the sample content pack of %s', (name) => {
+  it.each(['classes', 'equipment', 'bastions', 'locks'])('accepts every entry of the sample content pack of %s', (name) => {
     const { entries } = read<ContentPack>(`fixtures/content-packs/dnd-2024-${name}/pack.json`);
 
     expect(failuresOf(entries)).toEqual([]);
