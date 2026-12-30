@@ -104,16 +104,10 @@ const bastion = {
   rules: ofType(samplePack.entries, 'bastion-rules').map(({ id }) => id),
 };
 
-// Why: the app asks for at most 100 recipes at once, and magic items with spells need the most.
-const crafted = packEntries
-  .filter((entry) => matchesFilter(entry, pack.crafting!.entries))
-  .sort((one, other) => costOfRecipe(other) - costOfRecipe(one))
-  .slice(0, 100)
-  .map(({ id }) => id);
+const spellsOf = ({ data }: Entry) => (data?.casts as string[] | undefined)?.length ?? 0;
 
-function costOfRecipe({ type, data }: Entry): number {
-  return (type === 'magic-item' ? 1 : 0) + ((data?.casts as string[] | undefined)?.length ?? 0);
-}
+// Why: the app asks for one recipe at a time, and each spell of a magic item is an entry more to read.
+const crafted = packEntries.reduce((dearest, entry) => (spellsOf(entry) > spellsOf(dearest) ? entry : dearest)).id;
 
 function sheetRequest(name: string, operation: PluginOperation, input: unknown): EngineRequest {
   return { character: name, group: operation, operation, input, expectsNoIssue: false };
@@ -180,7 +174,7 @@ function magicItemRequests(name: string, finished: CharacterDraft): EngineReques
   return [
     ...stepRequests(carrier, workflows.change, character, character),
     ...sheetRequests(carrier, character),
-    sheetRequest(carrier, 'crafting', { character, entries: crafted }),
+    sheetRequest(carrier, 'crafting', { character, entries: [crafted] }),
   ];
 }
 

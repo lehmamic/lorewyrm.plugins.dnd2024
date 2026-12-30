@@ -103,6 +103,32 @@ describe('the crafting of nonmagical items', () => {
     expect(recipes([id('item:spellbook'), id('item:arcane-focus'), id('item:unknown')])).toEqual({});
   });
 
+  const invented = (local: string, data: object): Entry => ({
+    id: id(local),
+    type: 'item',
+    name: { en: 'Invented Item' },
+    data: { ...data },
+  });
+
+  it('has no recipe for a price in an unknown currency, and still answers for the others', () => {
+    const extra = [invented('item:shells', { cost: { amount: 3, currency: 'shells' } }), invented('item:empty', { cost: {} })];
+
+    expect(Object.keys(recipes([id('item:shells'), id('item:empty'), id('armor:plate')], { extra }))).toEqual([id('armor:plate')]);
+  });
+
+  it('takes half of a price with a fraction', () => {
+    expect(recipe('item:cheap', { extra: [invented('item:cheap', { cost: { amount: 0.5, currency: 'gp' } })] }).cost).toEqual(cp(25));
+  });
+
+  it('names bundles without a use, and none next to a rule of its own', () => {
+    const cost = { amount: 2, currency: 'gp' };
+    const bundles = [{ count: 10, weight: 1, cost }, { count: 20, weight: 1, cost }];
+    const extra = [invented('item:pins', { bundles }), invented('item:needles', { bundles, crafting: { cost, days: 1 } })];
+
+    expect(recipe('item:pins', { extra }).note).toContain('This is for 10 pieces. 20 pieces cost 1 GP and take 1 day.');
+    expect(recipe('item:needles', { extra })).toMatchObject({ cost: gp(2), days: 1, note: expect.not.stringContaining('pieces') });
+  });
+
   it('reads the price of an entry that the shop does not sell', () => {
     const extra: Entry = {
       id: 'dnd-2024:weapon:invented-hook',
@@ -161,6 +187,20 @@ describe('the tool', () => {
     },
   );
 
+  it('counts a proficiency from an item only while the item is equipped', () => {
+    const gloves: Entry = {
+      id: id('magic-item:invented-gloves'),
+      type: 'magic-item',
+      name: { en: 'Invented Gloves' },
+      data: { valueRules: [{ kind: 'proficiency', entries: [id('tool:smiths-tools')] }] },
+    };
+    const wearing = (equipped: boolean) =>
+      fighter({ play: { inventory: { gloves: { entry: gloves.id, quantity: 1, equipped } } } });
+
+    expect(requirements('armor:plate', { character: wearing(true), extra: [gloves] })[0]).toMatch(/^met/);
+    expect(requirements('armor:plate', { character: wearing(false), extra: [gloves] })[0]).toMatch(/^missing/);
+  });
+
   it('can come from a content pack when the character has it', () => {
     const tool: Entry = {
       id: 'dnd-2024:tool:invented-loom',
@@ -216,7 +256,6 @@ describe('the data of the tools', () => {
     });
 
   it('name the same items as their text', () => {
-    const everyTool = crafter({ proficient: tools.map(({ id: tool }) => tool.replace('dnd-2024:', '')) });
     const makersOf = new Map<string, string[]>();
     for (const tool of tools) {
       for (const entry of new Set(namedIn(textOf(tool) ?? ''))) {
@@ -237,7 +276,7 @@ describe('the data of the tools', () => {
             : 'Proficiency with a tool that the GM determines. The sheet does not check it.',
       ];
     });
-    const found = recipes(plain.map((entry) => entry.id), { character: everyTool });
+    const found = recipes(plain.map((entry) => entry.id));
 
     expect(makersOf.size).toBeGreaterThan(100);
     expect(plain.map((entry) => [entry.id, found[entry.id]!.requirements![0]!.text])).toEqual(expected);
@@ -299,6 +338,16 @@ describe('a Spell Scroll', () => {
     expect(requirements(scroll, { character: crafter({ proficient: ['tool:calligraphers-supplies'] }) })[0]).toMatch(/^met/);
   });
 
+  it.each([
+    ['cantrip', 'fire-bolt', 'magic-item:spell-scroll-cantrip', 'met: A cantrip: Fire Bolt'],
+    ['always-prepared', 'fireball', scroll, 'met: A prepared level 3 spell: Fireball'],
+  ])('counts a spell with the role %s', (as, spell, local, expected) => {
+    const character = wizard();
+    const entries = [...character.entries, { id: id(`spell:${spell}`), as }];
+
+    expect(requirements(local, { character: { ...character, entries } })[1]).toBe(expected);
+  });
+
   it('does not count a spell that is only in the spellbook', () => {
     const character = wizard();
     const inBook = { ...character, entries: [...character.entries, { id: id('spell:fireball'), as: 'spellbook' }] };
@@ -344,6 +393,7 @@ describe('the crafting of magic items', () => {
     ['magic-item:robe-of-stars', gp(20001)],
     ['magic-item:lantern-of-revealing', gp(205)],
     ['magic-item:tome-of-understanding', gp(20025)],
+    ['magic-item:manual-of-golems', gp(10025)],
   ])('adds the whole price of the item that %s is based on', (local, cost) => {
     expect(recipe(local).cost).toEqual(cost);
   });
@@ -389,10 +439,12 @@ describe('the crafting of magic items', () => {
     );
   });
 
-  it('names the tools of an item whose base is open, without a check', () => {
+  it('needs one of the tools of the category for an item whose base is open', () => {
     expect(requirements('magic-item:flame-tongue')[1]).toBe(
-      'met: Proficiency with Leatherworker’s Tools, Smith’s Tools, or Woodcarver’s Tools, depending on the kind of item. The sheet does not check it.',
+      'missing: Proficiency with Leatherworker’s Tools, Smith’s Tools, or Woodcarver’s Tools, depending on the kind of item. The sheet does not check which one fits.',
     );
+    const character = crafter({ proficient: ['tool:smiths-tools'] });
+    expect(requirements('magic-item:flame-tongue', { character })[1]).toMatch(/^met: /);
     expect(recipe('magic-item:flame-tongue').note).toContain('that price is added');
   });
 

@@ -11,7 +11,7 @@ import type {
 
 import { withinLimit } from './armor-texts';
 import { type ActiveCharacter, activeCharacter, entriesOfTypes, idsWithRole, proficiencyFactor } from './character';
-import { copperOf, type Price, priceOfCopper, priceTerms, priceText } from './coins';
+import { copperOf, isPrice, type Price, priceOfCopper, priceTerms, priceText } from './coins';
 import { type CraftingTexts, craftingTexts, oneOf } from './crafting-texts';
 import { fitsFilter } from './entry-filter';
 import { equippedCharacter } from './stats';
@@ -20,8 +20,8 @@ import { skillId, systemId } from './tables';
 type Bundle = { count: number; cost: Price; for?: LocalizedText };
 
 type ItemData = {
-  cost?: Price;
-  unsoldPrice?: Price;
+  cost?: Partial<Price>;
+  unsoldPrice?: Partial<Price>;
   bundles?: Bundle[];
   base?: EntryId;
   crafting?: { cost: Price; days: number };
@@ -161,7 +161,7 @@ function toolRequirements(needed: NeededTool, context: Context): CraftingRequire
   }
   const { kind, tools } = needed;
   if (kind === 'by-kind') {
-    return [{ text: texts.toolByKind(namesOf(tools, context)), met: true }];
+    return [{ text: texts.toolByKind(namesOf(tools, context)), met: tools.some(({ id }) => isProficient(id)) }];
   }
   const known = tools.filter(({ id }) => isProficient(id));
   const usable = known.length > 0 ? known : tools;
@@ -181,9 +181,9 @@ function makingOf({ cost }: Pick<Bundle, 'cost'>) {
 }
 
 function bundlesOf(entry: Entry): Bundle[] {
-  const { cost, unsoldPrice, bundles } = itemDataOf(entry);
+  const { cost, unsoldPrice, bundles = [] } = itemDataOf(entry);
   const price = cost ?? unsoldPrice;
-  return price ? [{ count: 1, cost: price }] : (bundles ?? []);
+  return price ? (isPrice(price) ? [{ count: 1, cost: price }] : []) : bundles.filter((bundle) => isPrice(bundle.cost));
 }
 
 function bundleNotes([first, ...others]: readonly Bundle[], { host, language, texts }: Context): string[] {
@@ -201,14 +201,14 @@ function bundleNotes([first, ...others]: readonly Bundle[], { host, language, te
 
 function plainRecipe(entry: Entry, context: Context): CraftingRecipe | undefined {
   const { tools, texts } = context;
-  const bundles = bundlesOf(entry);
-  const [bundle] = bundles;
   const fixed = itemDataOf(entry).crafting;
+  const bundles = fixed ? [] : bundlesOf(entry);
+  const [bundle] = bundles;
   if (!fixed && !bundle) {
     return undefined;
   }
   const { cost, days } = fixed ?? makingOf(bundle!);
-  const quantity = fixed ? 1 : bundle!.count;
+  const quantity = bundle?.count ?? 1;
   return {
     requirements: toolRequirements(neededTool('one-of', tools.filter((tool) => crafts(tool, entry))), context),
     cost: priceTerms(cost),

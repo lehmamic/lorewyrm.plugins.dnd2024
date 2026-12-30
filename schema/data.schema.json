@@ -91,10 +91,6 @@
       "then": { "properties": { "data": { "$ref": "#/$defs/ToolData" } } }
     },
     {
-      "if": { "required": ["type"], "properties": { "type": { "enum": ["weapon", "armor", "tool", "item"] } } },
-      "then": { "properties": { "data": { "$ref": "#/$defs/PricedData" } } }
-    },
-    {
       "if": { "required": ["type"], "properties": { "type": { "enum": ["weapon", "armor", "tool", "item", "magic-item"] } } },
       "then": { "properties": { "data": { "$ref": "#/$defs/CraftedData" } } }
     },
@@ -2023,36 +2019,6 @@
         }
       }
     },
-    "Price": {
-      "description": "Coins of one currency.",
-      "type": "object",
-      "properties": {
-        "amount": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
-        "currency": { "enum": ["cp", "sp", "ep", "gp", "pp"] }
-      },
-      "required": ["amount", "currency"]
-    },
-    "PricedData": {
-      "description": "What the raw materials and the days of crafting follow from.",
-      "type": "object",
-      "properties": {
-        "cost": { "description": "The purchase cost.", "$ref": "#/$defs/Price" },
-        "unsoldPrice": { "description": "The price of an entry that the shop does not sell.", "$ref": "#/$defs/Price" },
-        "bundles": {
-          "description": "How ammunition is sold. Crafting makes the first bundle and names the others.",
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "count": { "description": "The pieces of the bundle.", "type": "integer", "minimum": 1 },
-              "cost": { "$ref": "#/$defs/Price" },
-              "for": { "description": "What the pieces are for, if there are several bundles.", "$ref": "#/$defs/LocalizedText" }
-            },
-            "required": ["count", "cost"]
-          }
-        }
-      }
-    },
     "CraftedData": {
       "type": "object",
       "properties": {
@@ -2064,7 +2030,7 @@
           "description": "The raw materials and the days of an item that has its own rule, such as a Potion of Healing. A magic item with it is crafted like a nonmagical item, by the tools that name it in crafts.",
           "type": "object",
           "properties": {
-            "cost": { "$ref": "#/$defs/Price" },
+            "cost": { "$ref": "#/$defs/BastionPrice" },
             "days": { "type": "integer", "minimum": 1, "maximum": 100000 }
           },
           "required": ["cost", "days"],

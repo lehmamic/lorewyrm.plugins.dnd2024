@@ -21,8 +21,12 @@ export function priceTerms({ amount, currency }: Price): CraftingPrice {
   return { amount, currency: characterValue(currency) };
 }
 
+export function isPrice(price: Partial<Price> | undefined): price is Price {
+  return typeof price?.amount === 'number' && coins.some(({ key }) => key === price.currency);
+}
+
 export function copperOf({ amount, currency }: Price): number {
-  return amount * coinOf(currency).value;
+  return Math.round(amount * coinOf(currency).value);
 }
 
 export function priceOfCopper(copper: number): Price {

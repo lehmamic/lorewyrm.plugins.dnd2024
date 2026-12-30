@@ -1,10 +1,12 @@
+const inBrackets = (what: string) => (what ? ` (${what})` : '');
+
 const en = {
   or: 'or',
   proficiency: (tools: string) => `Proficiency with ${tools}`,
   atHand: (tools: string) => `${tools} in the inventory`,
   gameMasterTool: 'Proficiency with a tool that the GM determines. The sheet does not check it.',
   toolByKind: (tools: string) =>
-    `Proficiency with ${tools}, depending on the kind of item. The sheet does not check it.`,
+    `Proficiency with ${tools}, depending on the kind of item. The sheet does not check which one fits.`,
   arcana: 'Proficiency in Arcana',
   arcanaOr: (tools: string) => `Proficiency in Arcana or with ${tools}`,
   prepared: (spell: string) => `${spell} prepared`,
@@ -22,9 +24,9 @@ const en = {
   everyDay: 'You need the spells prepared on every day of the work.',
   components:
     'You need the spell prepared on every day of the work, and its Material components at hand. Components that the spell consumes are used up when the scroll is complete.',
-  bundle: (count: number, what: string) => `This is for ${count} pieces (${what}).`,
+  bundle: (count: number, what: string) => `This is for ${count} pieces${inBrackets(what)}.`,
   otherBundle: (count: number, what: string, cost: string, days: number) =>
-    `${count} pieces (${what}) cost ${cost} and take ${days === 1 ? '1 day' : `${days} days`}.`,
+    `${count} pieces${inBrackets(what)} cost ${cost} and take ${days === 1 ? '1 day' : `${days} days`}.`,
 };
 
 export type CraftingTexts = typeof en;
@@ -34,7 +36,7 @@ const de: CraftingTexts = {
   proficiency: (tools) => `Übung im Umgang mit ${tools}`,
   atHand: (tools) => `${tools} im Inventar`,
   gameMasterTool: 'Übung im Umgang mit einem Werkzeug, das der SL bestimmt. Der Bogen prüft sie nicht.',
-  toolByKind: (tools) => `Übung im Umgang mit ${tools}, je nach Art des Gegenstands. Der Bogen prüft sie nicht.`,
+  toolByKind: (tools) => `Übung im Umgang mit ${tools}, je nach Art des Gegenstands. Der Bogen prüft nicht, welches passt.`,
   arcana: 'Übung in Arkane Kunde',
   arcanaOr: (tools) => `Übung in Arkane Kunde oder im Umgang mit ${tools}`,
   prepared: (spell) => `${spell} vorbereitet`,
@@ -53,9 +55,9 @@ const de: CraftingTexts = {
   everyDay: 'Du musst die Zauber an jedem Tag der Arbeit vorbereitet haben.',
   components:
     'Du musst den Zauber an jedem Tag der Arbeit vorbereitet und seine Materialkomponenten zur Hand haben. Komponenten, die der Zauber verbraucht, sind erst mit der fertigen Schriftrolle verbraucht.',
-  bundle: (count, what) => `Das gilt für ${count} Stück (${what}).`,
+  bundle: (count, what) => `Das gilt für ${count} Stück${inBrackets(what)}.`,
   otherBundle: (count, what, cost, days) =>
-    `${count} Stück (${what}) kosten ${cost} und dauern ${days === 1 ? 'einen Tag' : `${days} Tage`}.`,
+    `${count} Stück${inBrackets(what)} kosten ${cost} und dauern ${days === 1 ? 'einen Tag' : `${days} Tage`}.`,
 };
 
 export function craftingTexts(language: 'en' | 'de'): CraftingTexts {
