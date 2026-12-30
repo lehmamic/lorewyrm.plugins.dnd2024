@@ -105,6 +105,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   facts "<entry>"                       The facts that the page of an entry shows below its relationships
   row "<entry>"                         The facts that a row of the inventory or the shop shows
   roll "<entry>" [seed=1]               Rolls the dice of an entry
+  rows "<table>"                        The die and the rows of a random table
+  rolled "<table>" <total>              What a random table gives for this total, fails outside the die
   text "<entry>"                        The description of an entry, for answer
   statblock "<monster>" [<choice>=<option>,…]…
                                         Reads and describes a monster and lists its choices, with the picks of the game
@@ -1213,6 +1215,21 @@ function createDriver(plugin, folder, state, unpictured) {
 
   const relationLines = (entry) => relationsOf(entry.type).flatMap((relation) => facetLine(entry, relation));
 
+  const rollTableOf = (name) => {
+    const entry = entryNamed(name);
+    return entry.rollTable ?? fail(`${entry.id} is no random table.`);
+  };
+
+  function rowLine({ when, results }) {
+    const total = typeof when === 'number' ? when : `${when.min}–${when.max}`;
+    const given = results.map((result) => {
+      if (!result.entry) return text(result.text);
+      const target = find(result.entry) ?? fail(`A row gives ${result.entry}, which does not exist.`);
+      return `${result.count ? `${result.count} × ` : ''}${text(target.name)} [${target.id}]`;
+    });
+    return `${total}: ${given.join(' + ')}`;
+  }
+
   function factValue({ format, flags = [], currencies = [] }, value) {
     if (format === 'price') {
       return `${value.amount} ${text(currencies.find(({ key }) => key === value.currency).label)}`;
@@ -1731,6 +1748,11 @@ function createDriver(plugin, folder, state, unpictured) {
         .map((roll) => `${roll.id}: ${JSON.stringify(call('resolveRoll', { roll }, { locale: state.locale, seed: pairsOf([seed]).seed }))}`)
         .join('\n');
     },
+    rows: ([name]) => {
+      const { dice, rows } = rollTableOf(name);
+      return [dice, ...rows.map(rowLine)].join('\n');
+    },
+    rolled: ([name, total]) => rowLine(api.rowOf(rollTableOf(name), Number(total)) ?? fail(`${name} has no row for ${total}.`)),
     text: ([name]) => text(entryNamed(name).description),
     statblock: ([name, ...pairs]) => {
       const { name: names, description, data } = entryNamed(name, pack.statblock.entryTypes);

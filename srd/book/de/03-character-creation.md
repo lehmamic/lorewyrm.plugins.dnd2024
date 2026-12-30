@@ -489,7 +489,7 @@ Wenn du deinen Charakter erstellst, darfst du einmal anhand der Tabelle „Requi
 
 **Requisiten**
 
-| 1W100 | Requisite |
+| [1W100](entry:dnd-2024:table:trinkets) | Requisite |
 |---|---|
 | 1 | Mumifizierte Hand eines Goblins |
 | 2 | Kristall, der im Mondlicht schwach leuchtet |

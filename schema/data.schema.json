@@ -125,6 +125,10 @@
     {
       "if": { "required": ["type"], "properties": { "type": { "const": "bastion-facility" } } },
       "then": { "properties": { "data": { "$ref": "#/$defs/BastionFacilityData" } } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "table" } } },
+      "then": { "properties": { "data": { "$ref": "#/$defs/TableData" } }, "required": ["data", "rollTable"] }
     }
   ],
   "$defs": {
@@ -2065,6 +2069,25 @@
           "$ref": "#/$defs/EntryRefs"
         }
       }
+    },
+    "TableData": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "description": "What the table decides: treasure, creature, event, effect, place, property, or a category of the pack. The compendium filters by it.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "magicItem": {
+          "description": "The magic item whose text prints the table.",
+          "$ref": "#/$defs/EntryRef"
+        },
+        "spell": {
+          "description": "The spell whose text prints the table.",
+          "$ref": "#/$defs/EntryRef"
+        }
+      },
+      "required": ["category"]
     },
     "VehicleData": {
       "type": "object",
