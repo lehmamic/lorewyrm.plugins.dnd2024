@@ -1,7 +1,7 @@
 import type { HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { alignmentText } from './alignments';
-import { armorTexts } from './armor-texts';
+import { armorTexts, withinLimit } from './armor-texts';
 import { backgroundTexts } from './background-texts';
 import { sizeOf } from './carrying-capacity';
 import { classLevel, distinctClasses } from './class-levels';
@@ -10,6 +10,7 @@ import { hitDiceKinds } from './hit-points';
 import { isItem } from './inventory';
 import { itemTexts } from './item-effects';
 import { openLanguageCount } from './languages';
+import { saveAdvantageText } from './save-advantages';
 import { statblockTexts } from './statblock-texts';
 import type { CharacterSheet } from './stats';
 import { textsFor } from './tables';
@@ -28,6 +29,13 @@ const openLanguages = {
 
 function inEveryLanguage(text: (locale: string) => string): LocalizedText {
   return { en: text('en'), de: text('de') };
+}
+
+function saveAdvantageHint({ valueRules }: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
+  const on = valueRules.flatMap(({ rule }) => (rule.kind === 'save-advantage' ? rule.on : []));
+  return on.length > 0
+    ? { saveAdvantages: inEveryLanguage((locale) => withinLimit(saveAdvantageText(on, locale, host))) }
+    : {};
 }
 
 function armorHints(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
@@ -89,6 +97,7 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
   const alignment = alignmentText(sheet.active.character);
   return {
     ...armorHints(sheet, host),
+    ...saveAdvantageHint(sheet, host),
     ...itemTexts(sheet, host),
     ...backgroundTexts(sheet, host),
     ...(alignment ? { alignment } : {}),

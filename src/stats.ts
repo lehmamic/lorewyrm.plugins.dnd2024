@@ -13,6 +13,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { baseScore } from './ability-methods';
+import { pickedIn } from './action-rules';
 import { actionList } from './actions';
 import { carryInventory } from './carried-items';
 import { carryingCapacity } from './carrying-capacity';
@@ -32,9 +33,9 @@ import {
   applyValue,
   type ClassData,
   classData,
-  entriesById,
   hasRole,
   idsWithRole,
+  maxScoreOf,
   overridesOf,
   proficiencyBonus,
   proficiencyFactor,
@@ -48,8 +49,8 @@ import { isItem } from './inventory';
 import { advantageEffects, applyItemScores, applySourced, type ItemEffect, type SourcedGrant } from './item-effects';
 import { withCommon } from './languages';
 import { baseItemOf } from './item-kinds';
-import { originKindOf, ownerOf, ownerWhere } from './origins';
-import { castingAbilityChoice } from './repeated-entries';
+import { originKindOf, ownerWhere } from './origins';
+import { abilityChoiceOf } from './repeated-entries';
 import { resourcesOf } from './resources';
 import { shopOf } from './shop';
 import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
@@ -66,10 +67,12 @@ import {
   systemId,
 } from './tables';
 import {
+  abilityChecks,
   type ActiveValueRule,
   activeValueRules,
   advantageSources,
   bonusGrants,
+  checkPrefix,
   everyCheck,
   hasHalfProficiency,
   speedGrants,
@@ -102,7 +105,7 @@ export type CharacterSheet = {
   weaponProficiencies: string[];
   valueRules: ActiveValueRule[];
   itemEffects: ItemEffect[];
-  checkBonus: number;
+  checkBonuses: Record<string, number>;
   spellBonuses: Record<string, number>;
   spellDamageBonus?: number;
   spellDieSides?: number;
@@ -127,24 +130,55 @@ function applyOverrides(values: Record<string, number>, character: CharacterDraf
   }
 }
 
-export function assignedScores(active: ActiveCharacter, highestCap = Number.POSITIVE_INFINITY) {
-  const scores: Record<string, number> = {};
-  for (const key of abilityKeys) {
-    scores[key] = baseScore(active.character, key);
+function baseScores({ character }: ActiveCharacter): Record<string, number> {
+  return Object.fromEntries(abilityKeys.map((key) => [key, baseScore(character, key)]));
+}
+
+type Assignment = Pick<ReturnType<typeof scoreAssignments>[number], 'values' | 'mode'>;
+
+function applyAssignment(scores: Record<string, number>, { values, mode }: Assignment) {
+  for (const [target, amount] of Object.entries(values)) {
+    scores[target] = mode === 'set' ? amount : (scores[target] ?? 10) + amount;
   }
-  for (const { values, mode } of scoreAssignments(active).filter(({ maxScore = 0 }) => maxScore <= highestCap)) {
-    for (const [target, amount] of Object.entries(values)) {
-      scores[target] = mode === 'set' ? amount : (scores[target] ?? 10) + amount;
-    }
+}
+
+export function assignedScores(active: ActiveCharacter, highestCap = Number.POSITIVE_INFINITY) {
+  const scores = baseScores(active);
+  for (const raise of scoreAssignments(active).filter(({ maxScore = 0 }) => maxScore <= highestCap)) {
+    applyAssignment(scores, raise);
   }
   return scores;
 }
 
+type ScoreChange = { maximum: number; apply: (scores: Record<string, number>) => void };
+
 export function abilityScores(active: ActiveCharacter) {
-  const scores = assignedScores(active);
-  const ofCharacter = active.entries.filter((found) => !isItem(found.entry));
-  for (const grant of valueGrants(ofCharacter).filter((value) => isAbility(value.target))) {
-    applyValue(scores, grant, 10);
+  const raises = scoreAssignments(active).map(
+    (raise): ScoreChange => ({
+      maximum: raise.maxScore ?? 0,
+      apply: (scores) => applyAssignment(scores, raise),
+    }),
+  );
+  const grants = active.entries
+    .filter((found) => !isItem(found.entry))
+    .flatMap((found) => valueGrants([found]).map((grant) => ({ grant, cap: maxScoreOf(found.entry) ?? Infinity })))
+    .filter(({ grant }) => isAbility(grant.target))
+    .map(({ grant, cap }): ScoreChange => {
+      const isIncrease = (grant.mode ?? 'add') === 'add';
+      return {
+        maximum: isIncrease ? cap : 0,
+        apply: (scores) => {
+          const room = isIncrease ? Math.max(0, cap - (scores[grant.target] ?? 10)) : Infinity;
+          applyValue(scores, { ...grant, amount: Math.min(grant.amount, room) }, 10);
+        },
+      };
+    });
+  const scores = baseScores(active);
+  const lowestMaximumFirst = [...raises, ...grants].sort((left, right) =>
+    left.maximum === right.maximum ? 0 : left.maximum - right.maximum,
+  );
+  for (const { apply } of lowestMaximumFirst) {
+    apply(scores);
   }
   return scores;
 }
@@ -188,13 +222,8 @@ export function isSaveProficient(active: ActiveCharacter, entries: readonly Acti
   );
 }
 
-function pickedSpellcastingAbility(active: ActiveCharacter, source?: Pick<EntryOrigin, 'from'>): Ability | undefined {
-  const { character, entries } = active;
-  const owner = source && entriesById(entries).get(ownerOf(source));
-  return (source ? (owner ? [owner] : []) : entries)
-    .flatMap(({ choices }) => choices.filter(({ choice }) => choice.id === castingAbilityChoice))
-    .flatMap(({ key }) => character.choices[key]?.options ?? [])
-    .find(isAbility);
+function pickedSpellcastingAbility(active: ActiveCharacter, owner: ActiveEntry): Ability | undefined {
+  return pickedIn(abilityChoiceOf(owner.entry), owner, active).find(isAbility);
 }
 
 function spellcastingValues(values: Record<string, number>, ability: Ability) {
@@ -203,10 +232,11 @@ function spellcastingValues(values: Record<string, number>, ability: Ability) {
   return { spellcastingModifier, spellSaveDc: 8 + attack, spellAttack: attack };
 }
 
-const abilityNamers = ['class', 'subclass', 'feature'];
+const typesNamingSheetAbility = ['class', 'subclass', 'feature'];
+const typesNamingSpellAbility = [...typesNamingSheetAbility, 'species'];
 
-function namedAbility(entry: Entry): Ability | undefined {
-  if (!abilityNamers.includes(entry.type)) {
+function namedAbility(entry: Entry, namers: readonly string[]): Ability | undefined {
+  if (!namers.includes(entry.type)) {
     return undefined;
   }
   const named = (entry.data as { spellcastingAbility?: string } | undefined)?.spellcastingAbility;
@@ -222,24 +252,31 @@ export function skillBonus(factor: number, bonus: number, isHalf: boolean) {
   return factor === 0 && isHalf ? Math.floor(bonus / 2) : bonus * factor;
 }
 
+function ownedAbility(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): Ability | undefined {
+  const abilityOf = (found: ActiveEntry) =>
+    pickedSpellcastingAbility(active, found) ?? namedAbility(found.entry, typesNamingSpellAbility);
+  const owner = ownerWhere(source, active, (found) => abilityOf(found) !== undefined);
+  const isOfFeatOfSpecies =
+    owner?.entry.type === 'species' && ownerWhere(source, active, ({ entry }) => entry.type === 'feat') !== undefined;
+  return owner && !isOfFeatOfSpecies ? abilityOf(owner) : undefined;
+}
+
 export function castingAbilityOf(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): Ability | undefined {
-  const picked = pickedSpellcastingAbility(active, source);
-  const owner = picked ? undefined : ownerWhere(source, active, ({ entry }) => namedAbility(entry) !== undefined);
-  return picked ?? (owner ? namedAbility(owner.entry) : abilityOfClass(active));
+  return ownedAbility(source, active) ?? abilityOfClass(active);
 }
 
 export function sheetCastingAbility(active: ActiveCharacter, entries = active.entries): Ability | undefined {
-  const ofPart = entries.map(({ entry }) => namedAbility(entry)).find((found) => found !== undefined);
-  return abilityOfClass(active) ?? ofPart ?? pickedSpellcastingAbility(active);
+  const ofPart = entries.map(({ entry }) => namedAbility(entry, typesNamingSheetAbility)).find((found) => found !== undefined);
+  const picked = () => active.entries.map((found) => pickedSpellcastingAbility(active, found)).find(Boolean);
+  return abilityOfClass(active) ?? ofPart ?? picked();
 }
 
 function withBonuses(values: Record<string, number>, bonuses: Record<string, number>) {
   return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value + (bonuses[key] ?? 0)]));
 }
 
-function sheetWithAbility(sheet: CharacterSheet, { sources }: ActiveEntry): CharacterSheet | undefined {
-  const ability = sources
-    .map((source) => castingAbilityOf(source, sheet.active))
+function sheetWithAbility(sheet: CharacterSheet, abilities: readonly (Ability | undefined)[]): CharacterSheet | undefined {
+  const ability = abilities
     .filter((found) => found !== undefined)
     .reduce<Ability | undefined>((best, found) => {
       const isBetter = !best || sheet.values[`${found}Modifier`]! > sheet.values[`${best}Modifier`]!;
@@ -255,8 +292,15 @@ function sheetWithAbility(sheet: CharacterSheet, { sources }: ActiveEntry): Char
   return sheet.spellcastingAbility ? sheet : undefined;
 }
 
+export function sheetForEntry(sheet: CharacterSheet, { entry }: ActiveEntry): CharacterSheet {
+  return sheetWithAbility(sheet, [ownedAbility({ from: entry.id }, sheet.active)]) ?? sheet;
+}
+
 export function sheetForSpell(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | undefined {
-  const own = sheetWithAbility(sheet, spell);
+  const own = sheetWithAbility(
+    sheet,
+    spell.sources.map((source) => castingAbilityOf(source, sheet.active)),
+  );
   const damageBonus = own ? spellDamageBonus(own, spell) : 0;
   if (!own) {
     return undefined;
@@ -380,7 +424,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   for (const grant of grants.filter(({ target }) => target === hitPointTarget)) {
     applySourced(total, grant, itemEffects);
   }
-  let checkBonus = 0;
+  const checkBonuses: Record<string, number> = {};
   const spellBonuses = Object.fromEntries(
     spellTargets.map((key) => [key, sum(grants.filter(({ target }) => target === key).map(({ amount }) => amount))]),
   );
@@ -391,8 +435,11 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
       (!spellTargets.includes(target) || values[target] !== undefined),
   );
   for (const grant of inOrder(direct)) {
-    if (grant.target === everyCheck) {
-      checkBonus += grant.amount;
+    if (grant.target.startsWith(checkPrefix)) {
+      const { group = grant.target } = grant;
+      for (const target of grant.target === everyCheck ? abilityChecks : [grant.target]) {
+        applySourced(checkBonuses, { ...grant, target, group }, itemEffects);
+      }
     } else {
       applySourced(values, grant, itemEffects);
     }
@@ -453,7 +500,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     weaponProficiencies: weaponProficiencies(active),
     valueRules,
     itemEffects,
-    checkBonus: checkBonus - reduction,
+    checkBonuses: Object.fromEntries(abilityChecks.map((target) => [target, (checkBonuses[target] ?? 0) - reduction])),
     spellBonuses: { ...spellBonuses, spellAttack: spellBonuses.spellAttack! - reduction },
     conditions,
   };

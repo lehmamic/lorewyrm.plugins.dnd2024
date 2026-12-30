@@ -97,6 +97,19 @@ def pdf_entry(entry, lang, books, by_id):
     return books[lang].entries.get(pdf_key(entry, lang, by_id))
 
 
+def name_other_headings(entries, books, rules):
+    """Moves the text below the heading that a `heading` exception names to the name of its entry, so that every check
+    still compares it."""
+    by_id = {e['id']: e for e in entries}
+    for rule in rules:
+        if rule.check != 'heading' or rule.lang is None or rule.subject not in by_id:
+            continue
+        found, ours = books[rule.lang].entries, pdf_key(by_id[rule.subject], rule.lang, by_id)
+        theirs = ours and (*ours[:-1], book.name_key(rule.extra))
+        if theirs in found and ours not in found:
+            found[ours] = found.pop(theirs)
+
+
 def heading_of(entry, lang, books):
     found = pdf_entry(entry, lang, books, {})
     return found and found.name
@@ -318,12 +331,16 @@ def check_names(entries, books):
             elif kind not in book.SECTION_TYPES:
                 if kind not in UNLISTED_TYPES and not occurs(name, books[lang].text):
                     problems.append(Problem('name', entry['id'], lang, f'{name!r} does not occur in the PDF'))
-            elif pdf_entry(entry, lang, books, by_id) is None:
+            elif (found := pdf_entry(entry, lang, books, by_id)) is None:
                 close = difflib.get_close_matches(book.name_key(name), headings[lang].get(kind, ()), 3)
                 owner = owner_of(entry, by_id, lang) if kind == 'feature' else None
                 where = f' of {owner} at level {entry["data"].get("level", 0)}' if owner else ''
                 problems.append(Problem('name', entry['id'], lang,
                                         f'the PDF has no {kind} heading {name!r}{where}; closest: {close}'))
+            elif book.name_key(found.name) != pdf_key(entry, lang, by_id)[-1]:
+                problems.append(Problem('heading', entry['id'], lang,
+                                        f'the name differs from the heading on page {found.page} of the PDF',
+                                        found.name, name))
             elif split := split_feat(entry):
                 cls = by_id.get(f'dnd-2024:class:{split[1]}')
                 suffix = f' ({text_of(cls, "name", lang)})' if cls else None
@@ -502,7 +519,9 @@ def run(root):
     """(entries, problems that no exception allows, number of exceptions)."""
     entries = load_entries(root)
     names = yaml.safe_load((root / 'srd/sources/srd-5.2.1-names.yaml').read_text(encoding='utf-8'))
+    rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     books = read_books(root)
+    name_other_headings(entries, books, rules)
     problems = (check_found(entries) + check_checksums(root) + check_attribution(root) + check_source(entries)
                 + check_references(entries) + check_lists(entries, names) + check_headings(entries, books)
                 + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
@@ -510,7 +529,6 @@ def run(root):
                 + weights.check_book(root, entries)
                 + toolbox.check(entries, weights.chapters_of(root), lambda entry, lang: heading_of(entry, lang, books))
                 + book_check.check(root, entries, {lang: path for lang, (path, _) in sources(root).items()}, tokens))
-    rules, broken = exceptions.parse((root / 'srd/exceptions.yaml').read_text(encoding='utf-8'))
     return entries, broken + exceptions.apply(problems, rules), len(rules)
 
 

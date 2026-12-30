@@ -56,6 +56,7 @@ export function sheetOf(character: Armored, extra: Entry[] = []) {
   return {
     values: stats.values,
     texts: stats.texts!,
+    resources: stats.resources!,
     armorClass: stats.values.armorClass,
     speed: stats.values['speed.walk'],
     hitPoints: stats.resources!.hitPoints!.max,

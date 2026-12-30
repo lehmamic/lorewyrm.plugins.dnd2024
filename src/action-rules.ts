@@ -1,4 +1,4 @@
-import type { Entry, LocalizedText } from '@lorewyrm/plugin-api';
+import { type Entry, type LocalizedText, sum } from '@lorewyrm/plugin-api';
 
 import table from '../action-rules.json';
 import { withinLimit } from './armor-texts';
@@ -17,7 +17,8 @@ export type ActionGroupId = (typeof actionGroupIds)[number];
 export type Maximum =
   | { kind: 'fixed'; amount: number }
   | { kind: 'value'; value: string; times?: number; plus?: number; min?: number }
-  | { kind: 'steps'; steps: readonly { at: number; amount: number }[] };
+  | { kind: 'steps'; steps: readonly { at: number; amount: number }[] }
+  | { kind: 'sum'; of: readonly Maximum[] };
 
 export type ChosenOption = { choice: string; option: string };
 
@@ -182,6 +183,10 @@ export function readMaximum(value: unknown): Maximum | undefined {
     }
     case 'steps':
       return Array.isArray(value.steps) ? { kind: 'steps', steps: value.steps.flatMap(readStep) } : undefined;
+    case 'sum': {
+      const parts = Array.isArray(value.of) ? value.of.map(readMaximum) : [];
+      return parts.length > 0 && parts.every((part) => part !== undefined) ? { kind: 'sum', of: parts } : undefined;
+    }
     default:
       return undefined;
   }
@@ -189,18 +194,21 @@ export function readMaximum(value: unknown): Maximum | undefined {
 
 export function maximumAmount(
   max: Maximum,
-  { level }: ActiveEntry,
-  { values }: Pick<CharacterSheet, 'values'>,
+  source: ActiveEntry,
+  sheet: Pick<CharacterSheet, 'values'>,
 ): number {
+  const { level } = source;
   switch (max.kind) {
     case 'fixed':
       return max.amount;
     case 'value': {
-      const value = max.value === 'level' ? level : (values[max.value] ?? 0);
+      const value = max.value === 'level' ? level : (sheet.values[max.value] ?? 0);
       return Math.max(value * (max.times ?? 1) + (max.plus ?? 0), max.min ?? 0);
     }
     case 'steps':
       return max.steps.filter((step) => step.at <= level).at(-1)?.amount ?? 0;
+    case 'sum':
+      return sum(max.of.map((part) => maximumAmount(part, source, sheet)));
     default: {
       const unknown: never = max;
       return unknown;

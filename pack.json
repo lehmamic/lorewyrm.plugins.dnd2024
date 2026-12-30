@@ -701,6 +701,16 @@
             },
             "flags": true,
             "hideEmpty": true
+          },
+          {
+            "id": "save-advantages",
+            "widget": "text",
+            "bind": "texts.saveAdvantages",
+            "label": {
+              "en": "Advantage on Saving Throws",
+              "de": "Vorteil auf Rettungswürfe"
+            },
+            "hideEmpty": true
           }
         ]
       },
@@ -2346,6 +2356,20 @@
                       "bind": "texts.openLanguages"
                     }
                   ]
+                },
+                {
+                  "kind": "text",
+                  "label": {
+                    "en": "Advantage on Saving Throws",
+                    "de": "Vorteil auf Rettungswürfe"
+                  },
+                  "height": 30,
+                  "fields": [
+                    {
+                      "id": "save-advantages",
+                      "bind": "texts.saveAdvantages"
+                    }
+                  ]
                 }
               ]
             },
@@ -3578,6 +3602,13 @@
       "label": {
         "en": "Resistance to Slashing",
         "de": "Resistenz gegen Hieb"
+      },
+      "entry": "dnd-2024:rule:resistance"
+    },
+    "resistance.spells": {
+      "label": {
+        "en": "Resistance to Damage from Spells",
+        "de": "Resistenz gegen Schaden durch Zauber"
       },
       "entry": "dnd-2024:rule:resistance"
     },
