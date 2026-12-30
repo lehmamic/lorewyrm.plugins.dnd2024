@@ -476,10 +476,7 @@ const withoutDamageRow: Record<string, string[]> = {
     'spell:enlarge-reduce',
   ],
   'lowers damage': ['spell:ray-of-enfeeblement'],
-  'names a damage type or a Breath Weapon, which no hit adds to': [
-    'feature:dragonborn-damage-resistance',
-    'species:dragonborn',
-  ],
+  'names a damage type, which no hit adds to': ['feature:dragonborn-damage-resistance'],
 };
 
 describe('the entries of the SRD whose hits deal extra damage', () => {

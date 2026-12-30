@@ -355,6 +355,21 @@ select "Fighter"
 see /- Second Wind: 1d10\+7 healing \|/
 ```
 
+- **Dice of a saving throw.** The Breath Weapon of a dragonborn of level 5 is 2d10, without a type because the ancestry decides it. Storm's Thunder of a goliath is 1d8.
+
+```steps
+create 5
+goto class
+select "Fighter"
+goto species
+select "Dragonborn"
+see /- Breath Weapon: 2d10 \|/
+goto species
+select "Goliath"
+choose "species:goliath#giant-ancestry" "Storm’s Thunder"
+see /- Storm’s Thunder: 1d8 thunder \|/
+```
+
 ## Gotchas
 
 - `change` takes all weapons of the choice, not only the new one.

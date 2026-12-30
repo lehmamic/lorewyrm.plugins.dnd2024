@@ -367,25 +367,23 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
       });
     }
   }
-  for (const { roll, types, weapon, action, sheet: ownSheet } of [...weaponAttacks(sheet).values()].flat()) {
+  for (const { roll, types, weapon, action, sheet: ownSheet, hasOwnDice } of [...weaponAttacks(sheet).values()].flat()) {
     const { active, rule } = action;
     const { entry } = active;
     const weaponDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet } };
     const plain = describeRoll(roll, weaponDescriber);
-    const described = rule.withWeapon?.damage ? plain : withTwoHandedDamage(plain, roll, weapon, weaponDescriber);
+    const described = hasOwnDice ? withTwoHandedDamage(plain, roll, weapon, weaponDescriber) : plain;
     const first = described.damage?.[0]?.id;
     const damage = described.damage?.map((part) =>
       part.id === first || part.alternative ? withDamageTypes(part, types, describer) : part,
     );
     const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host, [rule]);
-    const notes = attackNotes(sheet, weapon, host);
     rolls.push({
       ...described,
       ...(damage ? { damage } : {}),
       entry: shownEntry(entry.id, rule, sheet),
       label: `${host.localize(weapon.entry.name)} (${host.localize(rule.label ?? entry.name)})`,
       ...(circumstance ? { circumstance } : {}),
-      ...(notes ? { notes } : {}),
     });
   }
   for (const { active, rolls: own, label, notes, modifierSource } of extraAttacks(sheet)) {

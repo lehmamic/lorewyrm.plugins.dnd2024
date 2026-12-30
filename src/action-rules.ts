@@ -36,6 +36,7 @@ export type WeaponAttack = {
   ability?: Ability | 'spellcasting';
   orOwnAbility?: boolean;
   proficiency?: 'given' | 'needed';
+  attackBonus?: Maximum;
   damage?: ActionDamage;
   orTypes?: readonly string[];
 };
@@ -143,6 +144,7 @@ function readWeaponAttack(value: unknown): WeaponAttack | undefined {
   }
   const { weapons, ability, orOwnAbility, proficiency } = value;
   const damage = value.damage === undefined ? undefined : readDamage(value.damage);
+  const attackBonus = value.attackBonus === undefined ? undefined : readMaximum(value.attackBonus);
   const orTypes = value.orTypes === undefined ? undefined : readTexts(value.orTypes);
   const areWeapons = Array.isArray(weapons) && weapons.length > 0 && weapons.every(isWeaponSelection);
   const isRead =
@@ -150,6 +152,7 @@ function readWeaponAttack(value: unknown): WeaponAttack | undefined {
     (orOwnAbility === undefined || typeof orOwnAbility === 'boolean') &&
     (proficiency === undefined || proficiency === 'given' || proficiency === 'needed') &&
     (value.damage === undefined || damage !== undefined) &&
+    (value.attackBonus === undefined || attackBonus !== undefined) &&
     (value.orTypes === undefined || orTypes !== undefined);
   if (!areWeapons || !isRead) {
     return undefined;
@@ -159,6 +162,7 @@ function readWeaponAttack(value: unknown): WeaponAttack | undefined {
     ...(ability ? { ability } : {}),
     ...(orOwnAbility ? { orOwnAbility } : {}),
     ...(proficiency ? { proficiency } : {}),
+    ...(attackBonus ? { attackBonus } : {}),
     ...(damage ? { damage } : {}),
     ...(orTypes ? { orTypes } : {}),
   };

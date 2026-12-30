@@ -15,7 +15,7 @@ export function slugOf(entryId: string): string {
   return entryId.split(':').pop()!;
 }
 
-function availableRolls(active: ActiveEntry, sheet: CharacterSheet): EntryRolls['rolls'] {
+export function availableRolls(active: ActiveEntry, sheet: CharacterSheet): EntryRolls['rolls'] {
   const { entry } = active;
   const naming = actionsOf(entry).actions.filter(({ rolls }) => rolls);
   return (entry.rolls ?? []).flatMap((roll) => {

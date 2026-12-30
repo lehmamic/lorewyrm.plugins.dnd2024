@@ -5,7 +5,7 @@ import { type ActionGroupId, type ActionRule, generalActions, type OfferedAction
 import type { WornCondition } from './armor-rules';
 import { armorTexts, conditionText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
-import { type EntryRolls, entryRolls, slugOf } from './entry-rolls';
+import { availableRolls, type EntryRolls, entryRolls, slugOf } from './entry-rolls';
 import { type ExtraAttack, extraAttacks } from './extra-attacks';
 import { isInUse, isItem } from './inventory';
 import { baseWeaponId, isWeapon } from './item-kinds';
@@ -167,7 +167,7 @@ function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Lis
 
 function extraAttackAction(sheet: CharacterSheet, extra: ExtraAttack): Listed {
   const { id, active, rolls, group, label, condition, description, modifierSource } = extra;
-  const others = (active.entry.rolls ?? []).filter(({ type }) => type !== 'attack');
+  const others = availableRolls(active, sheet).filter(({ roll, namedBy }) => roll.type !== 'attack' && !namedBy);
   const ofWeapon = weaponAction(sheet, { active, sheet, rolls: [] }).action;
   const marks = [
     ...(modifierSource ? [{ label: modifierSource.name, entry: modifierSource.id }] : []),
@@ -181,7 +181,7 @@ function extraAttackAction(sheet: CharacterSheet, extra: ExtraAttack): Listed {
     properties: condition,
     ...(marks.length > 0 ? { marks } : {}),
     description,
-    rolls: [...rolls.map((roll) => roll.id), ...others.map((roll) => `${slugOf(active.entry.id)}-${roll.id}`)].slice(
+    rolls: [...rolls.map((roll) => roll.id), ...others.map((roll) => roll.id)].slice(
       0,
       rollLimit,
     ),
@@ -217,9 +217,15 @@ type OwnAction = {
   unmarked: readonly string[];
 };
 
-function onlyWeapon(attacks: readonly WeaponAttackRoll[]): ActiveEntry | undefined {
-  const [first, ...others] = attacks.map(({ weapon }) => weapon);
-  return others.length === 0 ? first : undefined;
+function weaponRanges(sheet: CharacterSheet, attacks: readonly WeaponAttackRoll[]): LocalizedText | undefined {
+  const ranges = attacks.map(({ weapon }) => weaponRange(sheet, weapon.entry)).filter((range) => range !== undefined);
+  if (ranges.length === 0) {
+    return undefined;
+  }
+  return inBoth((locale) => {
+    const or = ` ${optionTexts(locale).or} `;
+    return [...new Set(ranges.flatMap((range) => (range[locale] ?? range.en).split(or)))].join(or);
+  });
 }
 
 function ownAction({ sheet, resources, joined, ofEntry, damage, attacks, unmarked }: OwnAction): Listed {
@@ -237,9 +243,9 @@ function ownAction({ sheet, resources, joined, ofEntry, damage, attacks, unmarke
   const carried = ofStrike.includes(unarmedRollIds.bonusAttack) ? blocking : unmetConditions(sheet, active);
   const unmet = isMarkedOnRoll ? blocking.filter((condition) => !carried.includes(condition)) : blocking;
   const isSpell = entry.type === 'spell';
-  const weapon = isSpell ? undefined : onlyWeapon(withWeapons);
+  const weapon = withWeapons.length === 1 ? withWeapons[0]!.weapon : undefined;
   const spellLevel = isSpell ? (spellData(active).level ?? 0) : undefined;
-  const range = isSpell ? spellRange(sheet, active) : weapon && weaponRange(sheet, weapon.entry);
+  const range = isSpell ? spellRange(sheet, active) : weaponRanges(sheet, withWeapons);
   const rolls = [...marked, ...ofDamage];
   const action = ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellLevel });
   return {

@@ -327,7 +327,34 @@
           "en": "Expend a use of Wild Shape. Creatures of your choice in a 10 ft. radius Sphere around a point within 60 ft. make a Constitution saving throw against your spell save DC and take 2d6 Necrotic damage, half on a success; one creature there regains 2d6 Hit Points. Both are 3d6 at level 10 and 4d6 at 14.",
           "de": "Verbrauche eine Anwendung von Tiergestalt. Kreaturen deiner Wahl in einer Kugel mit einem Radius von 10 Fuß um einen Punkt im Abstand von bis zu 60 Fuß führen einen Konstitutionsrettungswurf gegen deinen Zauberrettungswurf-SG aus und erleiden 2W6 nekrotischen Schaden, bei einem Erfolg die Hälfte; eine Kreatur dort erhält 2W6 Trefferpunkte zurück. Beides beträgt 3W6 ab der 10. und 4W6 ab der 14. Stufe."
         },
-        "resource": "wildShape"
+        "resource": "wildShape",
+        "damage": {
+          "count": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 1,
+                "amount": 2
+              },
+              {
+                "at": 10,
+                "amount": 3
+              },
+              {
+                "at": 14,
+                "amount": 4
+              }
+            ]
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 6
+          },
+          "types": [
+            "healing",
+            "necrotic"
+          ]
+        }
       }
     ]
   },
@@ -1286,7 +1313,25 @@
           "en": "For 10 minutes, your Aura of Protection is filled with sunlight, you have Advantage on saving throws forced by Fiends and Undead, and enemies that start their turn in it take Radiant damage equal to your Charisma modifier plus your Proficiency Bonus. A level 5 spell slot restores your use.",
           "de": "Zehn Minuten lang ist deine Aura des Schutzes von Sonnenlicht erfüllt, du bist bei Rettungswürfen im Vorteil, zu denen dich Unholde oder Untote zwingen, und Gegner, die ihren Zug darin beginnen, erleiden gleißenden Schaden in Höhe deines Charismamodifikators plus deines Übungsbonus. Ein Zauberplatz des 5. Grades stellt die Anwendung wieder her."
         },
-        "resource": "holyNimbus"
+        "resource": "holyNimbus",
+        "damage": {
+          "count": {
+            "kind": "sum",
+            "of": [
+              {
+                "kind": "value",
+                "value": "chaModifier"
+              },
+              {
+                "kind": "value",
+                "value": "proficiencyBonus"
+              }
+            ]
+          },
+          "types": [
+            "radiant"
+          ]
+        }
       }
     ],
     "uses": [
@@ -1309,7 +1354,27 @@
           "en": "As part of the Attack action, imbue a Melee weapon you are holding for 10 minutes. You add your Charisma modifier to its attack rolls (minimum of +1), and its hits deal Radiant or normal damage. It sheds Bright Light for 20 ft. and Dim Light for 20 ft. more.",
           "de": "Als Teil der Angriffsaktion versiehst du eine Nahkampfwaffe, die du hältst, zehn Minuten lang mit heiliger Energie. Du fügst ihren Angriffswürfen deinen Charismamodifikator hinzu (mindestens +1), und ihre Treffer bewirken gleißenden oder normalen Schaden. Sie spendet 20 Fuß weit helles Licht und weitere 20 Fuß dämmriges Licht."
         },
-        "resource": "channelDivinity"
+        "resource": "channelDivinity",
+        "withWeapon": {
+          "weapons": [
+            {
+              "category": "simple",
+              "range": "melee"
+            },
+            {
+              "category": "martial",
+              "range": "melee"
+            }
+          ],
+          "attackBonus": {
+            "kind": "value",
+            "value": "chaModifier",
+            "min": 1
+          },
+          "orTypes": [
+            "radiant"
+          ]
+        }
       }
     ]
   },
@@ -2269,6 +2334,19 @@
         "text": {
           "en": "End the vibrations, also in place of one attack of your Attack action, while you and the target are on the same plane. The target makes a Constitution saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus) and takes 10d12 Force damage, half on a success.",
           "de": "Beende die Vibrationen, auch anstelle eines Angriffs deiner Angriffsaktion, wenn du und das Ziel auf derselben Existenzebene seid. Das Ziel führt einen Konstitutionsrettungswurf (SG 8 plus dein Weisheitsmodifikator plus dein Übungsbonus) aus und erleidet 10W12 Energieschaden, bei einem Erfolg die Hälfte."
+        },
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 10
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 12
+          },
+          "types": [
+            "force"
+          ]
         }
       }
     ]
@@ -2590,7 +2668,34 @@
           "de": "Ersetze einen Angriff deiner Angriffsaktion durch einen Kegel von 15 Fuß oder eine 30 Fuß lange und 5 Fuß breite Linie. Kreaturen darin führen einen Geschicklichkeitsrettungswurf (SG 8 plus dein Konstitutionsmodifikator plus dein Übungsbonus) aus und erleiden 1W10 Schaden der Art deiner Abstammung, bei einem Erfolg die Hälfte; 2W10 ab der 5. Stufe, 3W10 ab der 11., 4W10 ab der 17."
         },
         "resource": "breathWeapon",
-        "feature": "dnd-2024:feature:dragonborn-breath-weapon"
+        "feature": "dnd-2024:feature:dragonborn-breath-weapon",
+        "damage": {
+          "count": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 1,
+                "amount": 1
+              },
+              {
+                "at": 5,
+                "amount": 2
+              },
+              {
+                "at": 11,
+                "amount": 3
+              },
+              {
+                "at": 17,
+                "amount": 4
+              }
+            ]
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 10
+          }
+        }
       },
       {
         "id": "draconic-flight",
@@ -3015,7 +3120,20 @@
           "choice": "giant-ancestry",
           "option": "storms-thunder"
         },
-        "feature": "dnd-2024:feature:goliath-giant-ancestry"
+        "feature": "dnd-2024:feature:goliath-giant-ancestry",
+        "damage": {
+          "count": {
+            "kind": "fixed",
+            "amount": 1
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 8
+          },
+          "types": [
+            "thunder"
+          ]
+        }
       },
       {
         "id": "large-form",

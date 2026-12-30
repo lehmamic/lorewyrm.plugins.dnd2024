@@ -75,6 +75,24 @@ describe('dice with a bonus', () => {
       'cleric-channel-divinity-divine-spark',
       '2d8+2 healing, necrotic or radiant',
     ],
+    [
+      'feature:circle-of-the-land-lands-aid',
+      { classId: 'druid', level: 10, owned: ['subclass:circle-of-the-land'] },
+      'circle-of-the-land-lands-aid-lands-aid',
+      '3d6 healing or necrotic',
+    ],
+    [
+      'feature:warrior-of-the-open-hand-quivering-palm',
+      { classId: 'monk', level: 17, owned: ['subclass:warrior-of-the-open-hand'] },
+      'warrior-of-the-open-hand-quivering-palm-end-vibrations',
+      '10d12 force',
+    ],
+    [
+      'feature:oath-of-devotion-holy-nimbus',
+      { classId: 'paladin', level: 20, abilities: { cha: 18 }, owned: ['subclass:oath-of-devotion'] },
+      'oath-of-devotion-holy-nimbus-holy-nimbus',
+      '10 radiant',
+    ],
   ])('rolls the dice of %s', (_, hero, id, expected) => {
     expect(sheetOf(hero).shown(id)).toEqual([expected]);
   });
@@ -205,6 +223,28 @@ describe('an attack with the equipped weapon', () => {
     expect(shown('glass-arts-act-1')).toEqual(['1d20+6, 1d4+4 bludgeoning']);
   });
 
+  it('leaves out of the extra attack of a Light weapon what the action of a later level names', () => {
+    const odd: Entry = {
+      id: 'dnd-2024:weapon:odd-blade',
+      type: 'weapon',
+      name: text('Odd Blade'),
+      data: {
+        category: 'simple-melee',
+        properties: ['light'],
+        actions: [{ id: 'flare', from: 10, rolls: ['fire'], text: text('Glass.') }],
+      },
+      rolls: [
+        { id: 'attack', type: 'attack', stat: 'str', damage: [{ id: 'damage', type: 'damage', dice: '1d6' }] },
+        { id: 'fire', type: 'damage', dice: '1d8', damageType: 'fire' },
+      ],
+    };
+    const character = armored({ classId: 'fighter', weapons: ['dagger'] });
+    const entries = [...character.entries, { id: odd.id, as: 'equipped' }];
+    const { actions = [] } = deriveStats({ ...character, entries }, testHost({ extra: [odd] }));
+
+    expect(actions.find(({ id }) => id === 'odd-blade-extra-attack')?.rolls).toEqual(['odd-blade-extra-attack-attack']);
+  });
+
   it('has no roll while no weapon fits', () => {
     expect(fighterWith(['greataxe']).row('glass-arts-act-1')).not.toHaveProperty('rolls');
   });
@@ -258,12 +298,46 @@ describe('an attack with the equipped weapon', () => {
     expect(shown('greatsword')).toEqual(['1d20+2, 2d6+2 slashing']);
   });
 
-  it('shows range and properties of the only pact weapon, and leaves them to the rolls of several', () => {
+  it.each([
+    ['str', { str: 14, dex: 16 }, '1d20+4, 1d8+2 piercing'],
+    ['dex', { str: 18, dex: 16 }, '1d20+5, 1d8+3 piercing'],
+  ])('replaces the better ability of a Finesse weapon with %s', (ability, abilities, expected) => {
+    const entry = feature([{ withWeapon: { weapons: ['dnd-2024:weapon:rapier'], ability } }]);
+
+    expect(sheetOf({ classId: 'fighter', abilities, weapons: ['rapier'] }, [entry]).shown('glass-arts-act-1')).toEqual([
+      expected,
+    ]);
+  });
+
+  it('keeps the two-handed damage until the action has dice of its own', () => {
+    const damage = { count: { kind: 'steps', steps: [{ at: 5, amount: 1 }] }, die: fixed(12) };
+    const entry = feature([{ withWeapon: { weapons: ['dnd-2024:weapon:longsword'], damage } }]);
+    const at = (level: number) =>
+      sheetOf({ classId: 'fighter', level, abilities: { str: 14 }, weapons: ['longsword'] }, [entry]).shown(
+        'glass-arts-act-1',
+      );
+
+    expect(at(4)).toEqual(['1d20+4, 1d8+2 slashing, 1d10+2 slashing']);
+    expect(at(5)).toEqual(['1d20+5, 1d12+2 slashing']);
+  });
+
+  it.each([
+    [18, '1d20+9'],
+    [8, '1d20+6'],
+  ])('adds Charisma %i to the attack of Sacred Weapon, at least 1', (cha, attack) => {
+    const paladin = { classId: 'paladin', level: 3, abilities: { str: 16, cha }, weapons: ['longsword'] };
+
+    expect(sheetOf({ ...paladin, owned: ['subclass:oath-of-devotion'] }).shown('oath-of-devotion-sacred-weapon-sacred-weapon')).toEqual([
+      `${attack}, 1d8+3 slashing or radiant, 1d10+3 slashing or radiant`,
+    ]);
+  });
+
+  it('shows the range of each pact weapon, and the properties of the only one', () => {
     const warlock = { classId: 'warlock', owned: ['feature:warlock-pact-of-the-blade'] };
     const rowWith = (weapons: string[]) => sheetOf({ ...warlock, weapons }).row('warlock-pact-of-the-blade-pact-weapon')!;
 
     expect(rowWith(['longsword'])).toMatchObject({ range: { en: '5 ft.' }, properties: { en: 'Versatile' } });
-    expect(rowWith(['longsword', 'glaive'])).not.toHaveProperty('range');
+    expect(rowWith(['longsword', 'glaive'])).toMatchObject({ range: { en: '5 ft. or 10 ft.', de: '5 Fuß oder 10 Fuß' } });
     expect(rowWith(['longsword', 'glaive'])).not.toHaveProperty('properties');
   });
 
@@ -345,5 +419,21 @@ describe('an action with a field that cannot be read', () => {
     { withWeapon: { weapons, orTypes: 'fire' } },
   ])('is left out: %j', (broken) => {
     expect(sheetOf({ classId: 'fighter' }, [feature([broken])]).row('glass-arts-act-1')).toBeUndefined();
+  });
+});
+
+describe('attacks of magic items', () => {
+  it.each([
+    ['ring-of-the-ram', '1d20+7, 2d10 force'],
+    ['quaals-feather-token', '1d20+9, 1d6+5 force'],
+    ['shield-of-the-cavalier', '1d20+5, 2d6+5 force'],
+    ['iron-bands-of-bilarro', '1d20+3'],
+  ])('shows the attack of %s', (slug, expected) => {
+    const character = armored({ classId: 'fighter', abilities: { str: 16, dex: 12 }, equipped: [`magic-item:${slug}`] });
+    const row = { entry: `dnd-2024:magic-item:${slug}`, quantity: 1, equipped: true, states: { attuned: true } };
+    const rolls = describeRolls({ character: { ...character, play: { inventory: { row } } } }, testHost());
+    const attack = rolls.find(({ id }) => id.startsWith(slug))!;
+
+    expect([attack.text, ...(attack.damage ?? []).map((damage) => damage.text)].join(', ')).toBe(expected);
   });
 });

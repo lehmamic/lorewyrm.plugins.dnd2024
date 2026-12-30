@@ -1111,6 +1111,10 @@
           "description": "given: the attack has the Proficiency Bonus with every weapon. needed: only weapons with which the character is proficient fit.",
           "enum": ["given", "needed"]
         },
+        "attackBonus": {
+          "description": "Added to the attack roll, on top of the bonuses of the weapon.",
+          "$ref": "#/$defs/Maximum"
+        },
         "damage": {
           "description": "Replaces the damage dice of the weapon, and with types its damage type. The ability modifier and the bonuses of the weapon stay.",
           "$ref": "#/$defs/ActionDamage"

@@ -351,7 +351,7 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `label` | Without it, the name of the entry |
 | `group` | `action`, `bonus-action`, or `reaction`. Without it, the action is under "Other" |
 | `condition` | A short text on when the action applies, shown beside it. For a spell of level 1 or higher, the plugin puts the level in front. An armor rule that is not met is shown instead |
-| `damage` | `{ "count", "die", "bonus", "types", "scaling" }`: damage that the action adds, rolled at the row. `count`, `die` and `bonus` are maxima as below: `count` dice with `die` sides plus `bonus`, or without `die` the flat number `count`. A negative modifier in `bonus` counts, unless it has a `min`. Half a level is a list of `steps`. One type is the type of the roll, several are joined with "or", and without `types` the damage has the type of the weapon. The type `healing` restores Hit Points. `scaling` is the one of `rolls[].data`, see [The tab Spells](#the-tab-spells) |
+| `damage` | `{ "count", "die", "bonus", "types", "scaling" }`: damage that the action adds, rolled at the row. `count`, `die` and `bonus` are maxima as below: `count` dice with `die` sides plus `bonus`, or without `die` the flat number `count`. A negative modifier in `bonus` counts, unless it has a `min`. Half a level is a list of `steps`. One type is the type of the roll, several are joined with "or", and without `types` the damage has the type of the weapon, or the one that the text names. It can also be the damage of a failed saving throw. The type `healing` restores Hit Points. `scaling` is the one of `rolls[].data`, see [The tab Spells](#the-tab-spells) |
 | `rolls` | The ids of `rolls` of the entry that belong to this action, see below |
 | `withWeapon` | The action is an attack with an equipped weapon by rules of its own, see below |
 | `spell` | The id of a spell that the action casts without a spell slot. When the spell has a row of its own, that row gets the `resource` and the `text`, and this action is not listed. The uses are then ticked at the spell under "Actions", not at the feature under "Features & Traits" |
@@ -367,9 +367,9 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 
 #### Attack rolls of an action
 
-An attack that does not depend on the equipment, such as a spell attack of a feature or a weapon that the feature creates, is a roll in `rolls` of the entry. It has the fields of any other roll: `stat` with `spellAttack`, an ability, or `spellcasting` for the spellcasting ability of the entry, `proficient`, `data.finesse`, and in its `damage` also `data.addModifier` and `data.scaling`. `data.actions[].rolls` says which action shows it. An entry can so have several actions with an attack each. A roll that only actions name is there while the character has one of these actions, so a roll of an option that is not picked is not on the sheet. The rolls that no action names stand at the first action.
+An attack that does not depend on the equipment, such as a spell attack of a feature or a weapon that the feature creates, is a roll in `rolls` of the entry. It has the fields of any other roll: `stat` with `spellAttack`, an ability, or `spellcasting` for the spellcasting ability of the entry, `proficient`, `data.finesse`, and in its `damage` also `data.addModifier` and `data.scaling`. `data.actions[].rolls` says which action shows it. An entry can so have several actions with an attack each. A roll that only actions name is there while the character has one of these actions, so a roll of an option that is not picked is not on the sheet. The rolls that no action names stand at the first action, so a roll that is there by mistake points to a wrong id in `rolls`: nothing else reports it.
 
-An attack with a weapon that the character holds is `withWeapon`. The action has the attack roll of each equipped weapon that fits, named after the weapon and the action. With one such weapon, the action of a feature shows its range and its properties, with several each roll shows its own. Everything else of the weapon stays, such as its magic bonus. The row of the weapon itself does not change.
+An attack with a weapon that the character holds is `withWeapon`. The action has the attack roll of each equipped weapon that fits, named after the weapon and the action. The row shows the ranges of these weapons, or the range of the spell, and with only one weapon also its properties. Everything else of the weapon stays, such as its magic bonus. The row of the weapon itself does not change.
 
 | Field | Meaning |
 |---|---|
@@ -377,6 +377,7 @@ An attack with a weapon that the character holds is `withWeapon`. The action has
 | `ability` | The ability of the attack and damage rolls instead of the one of the weapon: `str` to `cha`, or `spellcasting` |
 | `orOwnAbility` | The ability of the weapon stays when its modifier is not lower. For a rule that says "can use" |
 | `proficiency` | `given`: the attack has the Proficiency Bonus with every weapon that fits. `needed`: only weapons with which the character is proficient fit |
+| `attackBonus` | A maximum as above that is added to the attack roll |
 | `damage` | The same as `damage` of an action, but it replaces the damage dice of the weapon and, with `types`, its type. The ability modifier and the bonuses of the weapon come on top |
 | `orTypes` | Damage types that the attack can have instead of its own, joined with "or" |
 
@@ -395,7 +396,7 @@ The sheet cannot show these, so they stay in the text of the entry.
 | A weapon bonus only for thrown attacks | The sheet has one roll for a weapon, thrown or not |
 | A multiple of the damage of the attack | The damage is only known after the roll |
 | One more die of the weapon that was used | The sheet does not know which weapon hit, or in which grip |
-| Damage of a feature after a saving throw, without a hit | It is not added to an attack. The healing of the same dice can be a roll |
+| A magic Ranged weapon as a pact weapon | The filters of `withWeapon` do not know whether a weapon is magic, so Pact of the Blade takes only Melee weapons |
 | Dice that reduce damage or give Temporary Hit Points | `damage` is damage or healing |
 | A higher spell slot that raises one of two damages by choice | A roll knows the level of the slot, but not the choice made at the casting |
 
