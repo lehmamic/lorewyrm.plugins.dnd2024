@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { readManifest, Refusal, root, runCommand } from './command.ts';
+import { readGoldenCaseNames, readManifest, Refusal, root, runCommand } from './command.ts';
 import { reportUpload, requireReleaseVersion } from './decisions.ts';
 
 const cli = join(root, 'node_modules/@lorewyrm/cli/lib/main.js');
@@ -29,7 +29,12 @@ await runCommand(() => {
   if (error) {
     throw new Refusal('The CLI could not be run to its end.');
   }
-  const report = reportUpload({ output: `${stdout}\n${stderr}`, manifest, isDryRun });
+  const report = reportUpload({
+    output: `${stdout}\n${stderr}`,
+    manifest,
+    goldenCases: readGoldenCaseNames(),
+    isDryRun,
+  });
   for (const line of report.lines) {
     console.log(line);
   }

@@ -943,7 +943,7 @@ The upload needs the repository secret `LOREWYRM_PUBLISHER_SECRET`.
 
 ### When the run is red
 
-The log is public, so it shows only ids, versions, statuses, and counts. It counts the other lines of the CLI as hidden. To see them, sign in with your own account and run a dry run:
+The log is public, so it shows only ids, versions, statuses, and counts. For a failed golden case, it also shows the file and the name of the case, but not the expected and actual values. It counts the other lines of the CLI as hidden. To see them, sign in with your own account and run a dry run:
 
 ```sh
 npm run build

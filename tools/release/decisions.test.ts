@@ -92,8 +92,9 @@ describe('reportUpload', () => {
     `  Stat blocks: 2 ok, ${failedStatblocks} failed`,
   ];
   const done = 'Dry run: nothing was written.';
+  const goldenCases = ['invented roll', 'invented roll: with a bonus (+2)', 'invented refusal'];
   const report = (lines: string[], isDryRun = true) =>
-    reportUpload({ output: `${lines.join('\n')}\n`, manifest, isDryRun });
+    reportUpload({ output: `${lines.join('\n')}\n`, manifest, goldenCases, isDryRun });
 
   it('shows a complete dry run without the address', () => {
     expect(report([checking, plugin, pack, ...trial(), done])).toEqual({
@@ -145,6 +146,40 @@ describe('reportUpload', () => {
     ]);
 
     expect(result).toEqual({ lines: ['Checking 1.2 MB', 'The upload failed (422).'], hidden: 2, isComplete: false });
+  });
+
+  it('names a failed golden case without its values, and fails', () => {
+    const result = report([
+      'The upload failed (422). Secret detail.',
+      '- golden.json: invented roll: expected {"total":"Secret',
+      'Secret continuation"}, got {"total":"Secret"}',
+      '- golden.json: invented roll: with a bonus (+2): expected {"total":3}, got the error Secret',
+      '- golden.json: invented refusal: expected the error Secret, got {"total":4}',
+    ]);
+
+    expect(result).toEqual({
+      lines: [
+        'The upload failed (422).',
+        '- golden.json: invented roll',
+        '- golden.json: invented roll: with a bonus (+2)',
+        '- golden.json: invented refusal',
+      ],
+      hidden: 1,
+      isComplete: false,
+    });
+  });
+
+  it('hides golden lines of an unknown case, and other problems of the files', () => {
+    const result = report([
+      '- golden.json: Secret case: expected 1, got 2',
+      '- golden.json: invented roll Secret: expected 1, got 2',
+      '- golden.json: invented roll: Secret',
+      '- golden.json: /0/seed must be integer (Secret)',
+      '- system.js: Secret reason',
+      '  - golden.json: invented roll: expected 1, got 2',
+    ]);
+
+    expect(result).toEqual({ lines: [], hidden: 6, isComplete: false });
   });
 
   it.each([
