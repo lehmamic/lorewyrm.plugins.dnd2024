@@ -6,6 +6,7 @@ import { classLevels } from './class-levels';
 import { describeRolls } from './describe';
 import { deriveStats } from './stats';
 import { testHost } from './test/characters';
+import { leveled } from './test/leveled';
 import { pack, packEntries } from './test/pack';
 import { ofType } from './test/play-every-subclass';
 import { options, validateStep } from './workflow';
@@ -14,24 +15,6 @@ const host = testHost();
 const id = (local: string) => `dnd-2024:${local}`;
 const classId = (slug: string) => id(`class:${slug}`);
 const picks = (...locals: string[]) => ({ entries: locals.map(id) });
-
-function leveled(
-  blocks: readonly (readonly [string, number])[],
-  { choices, ...rest }: Partial<CharacterDraft> = {},
-): CharacterDraft {
-  const classes = blocks.flatMap(([slug, count]) => Array.from({ length: count }, () => slug));
-  const later = classes.flatMap((slug, index) =>
-    slug === classes[0] ? [] : [[`level-up@${index + 1}#class`, picks(`class:${slug}`)]],
-  );
-  return {
-    systemId: 'dnd-2024',
-    level: classes.length,
-    values: { str: 14, dex: 14, con: 14, int: 13, wis: 16, cha: 16 },
-    entries: [{ id: classId(classes[0]!) }],
-    choices: { ...Object.fromEntries(later), ...choices },
-    ...rest,
-  };
-}
 
 const sheet = (character: CharacterDraft) => deriveStats(character, host);
 const idsOf = (character: CharacterDraft) => sheet(character).entries!.map((entry) => entry.id);

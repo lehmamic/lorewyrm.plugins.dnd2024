@@ -1,5 +1,6 @@
 import type { Entry } from '@lorewyrm/plugin-api';
 
+import { entriesById } from './character';
 import { ammunitionBonus, ammunitionOf } from './item-kinds';
 import type { CharacterSheet } from './stats';
 
@@ -10,7 +11,7 @@ export function weaponWith(
   if (id === undefined) {
     return undefined;
   }
-  return entries.find(({ entry }) => entry.id === id)?.entry ?? active.find(id) ?? undefined;
+  return entriesById(entries).get(id)?.entry ?? active.find(id) ?? undefined;
 }
 
 export function magicAmmunition(

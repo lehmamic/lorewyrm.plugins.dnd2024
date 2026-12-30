@@ -93,7 +93,9 @@ export function linkedChoices(entry: Entry): LinkedChoice[] {
 function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
   const linkedKeys = new Set<string>();
   const level = characterLevel(draft);
-  const character = withoutLaterClasses(draft, level);
+  const kept = withoutLaterClasses(draft, level);
+  const choices = { ...kept.choices };
+  const character = { ...kept, choices };
 
   // Why: a trace is what costs the engine of the server most. It looks an entry up before it reads the choices of it,
   // so the links of an entry are set at this moment and one trace is enough.
@@ -109,10 +111,12 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
       const key = choiceKey(entry!.id, choice);
       if (!linkedKeys.has(key)) {
         linkedKeys.add(key);
-        const selection = character.choices[choiceKey(entry!.id, sameAs)];
-        if (selection !== character.choices[key]) {
-          const { [key]: _, ...others } = character.choices;
-          character.choices = selection ? { ...others, [key]: selection } : others;
+        const selection = choices[choiceKey(entry!.id, sameAs)];
+        if (selection !== choices[key]) {
+          delete choices[key];
+          if (selection) {
+            choices[key] = selection;
+          }
         }
       }
     }
@@ -228,10 +232,25 @@ function entriesWithRoles(entries: readonly ActiveEntry[]): readonly ActiveEntry
   return found;
 }
 
-export function holdersOf(entries: readonly ActiveEntry[], roles: readonly string[]): RoleHolder[] {
+const spellRoles: readonly string[] = ['cantrip', 'prepared', 'always-prepared', 'spellbook', 'arcanum', 'at-will'];
+
+export function isSpellOfOtherClass(
+  entries: readonly ActiveEntry[],
+  { from, role }: Pick<EntryOrigin, 'from' | 'role'>,
+  classId: string | undefined,
+): boolean {
+  if (classId === undefined || role === undefined || !spellRoles.includes(role)) {
+    return false;
+  }
+  const end = from.indexOf('#');
+  const owner = entriesById(entries).get(end < 0 ? from : from.slice(0, end));
+  return owner?.classId !== undefined && owner.classId !== classId;
+}
+
+export function holdersOf(entries: readonly ActiveEntry[], roles: readonly string[], classId?: string): RoleHolder[] {
   const known = holders.get(entries) ?? new Map<string, RoleHolder[]>();
   holders.set(entries, known);
-  const key = roles.join();
+  const key = classId === undefined ? roles.join() : `${roles.join()} ${classId}`;
   let found = known.get(key);
   if (!found) {
     found = [];
@@ -239,7 +258,11 @@ export function holdersOf(entries: readonly ActiveEntry[], roles: readonly strin
     for (const holder of entriesWithRoles(entries)) {
       let froms: string[] | undefined;
       for (const source of holder.sources) {
-        if (source.role !== undefined && roles.includes(source.role)) {
+        if (
+          source.role !== undefined &&
+          roles.includes(source.role) &&
+          !isSpellOfOtherClass(entries, source, classId)
+        ) {
           (froms ??= []).push(source.from);
         }
       }
@@ -262,15 +285,19 @@ export function entriesById(entries: readonly ActiveEntry[]): ReadonlyMap<string
 
 const fromsOfHolders = new WeakMap<readonly RoleHolder[], Map<string, string[]>>();
 
-export function fromsById(entries: readonly ActiveEntry[], roles: readonly string[]): ReadonlyMap<string, string[]> {
-  const found = holdersOf(entries, roles);
+export function fromsById(
+  entries: readonly ActiveEntry[],
+  roles: readonly string[],
+  classId?: string,
+): ReadonlyMap<string, string[]> {
+  const found = holdersOf(entries, roles, classId);
   const froms = fromsOfHolders.get(found) ?? new Map(found.map(({ entry, froms }) => [entry.id, froms]));
   fromsOfHolders.set(found, froms);
   return froms;
 }
 
-export function idsWithRole(entries: readonly ActiveEntry[], roles: readonly string[]): string[] {
-  return holdersOf(entries, roles).map(({ entry }) => entry.id);
+export function idsWithRole(entries: readonly ActiveEntry[], roles: readonly string[], classId?: string): string[] {
+  return holdersOf(entries, roles, classId).map(({ entry }) => entry.id);
 }
 
 export function hasRole(entries: readonly ActiveEntry[], id: string, role: string): boolean {

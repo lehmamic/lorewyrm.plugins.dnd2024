@@ -22,6 +22,11 @@ function isKnown(bind: string): boolean {
 
 const printedElsewhere = [
   'texts.classLevels',
+  'texts.spellcastingClasses',
+  ...['int', 'wis', 'cha'].flatMap((ability) => [
+    `texts.spellcastingClasses.${ability}`,
+    `texts.spellcastingModifier.${ability}`,
+  ]),
   'texts.backgroundScores',
   'texts.backgroundFeat',
   'texts.backgroundSkills',

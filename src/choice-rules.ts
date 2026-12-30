@@ -112,9 +112,14 @@ export function takenReason(role: string): LocalizedText {
   return reasons[role] ?? lockReasons.taken;
 }
 
-export function lackedIds(active: ActiveCharacter, role: string, isOwn: (from: string) => boolean): string[] {
+export function lackedIds(
+  active: ActiveCharacter,
+  role: string,
+  isOwn: (from: string) => boolean,
+  classId: string | undefined,
+): string[] {
   const roles = exclusiveRoles[role] ?? [role];
-  return [...fromsById(active.entries, roles)]
+  return [...fromsById(active.entries, roles, classId)]
     .filter(([, froms]) => froms.some((from) => !isOwn(from)))
     .map(([id]) => id);
 }
@@ -144,7 +149,7 @@ function ratingOf(text: string): number {
 type ValueRule = Exclude<LockRule, 'prerequisites' | 'pickLack'>;
 
 const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: LockContext) => Check | undefined } = {
-  requiresRole: (role, { active, type }) => {
+  requiresRole: (role, { active, type, ownerLevel }) => {
     if (isSourceRole(role)) {
       return undefined;
     }
@@ -153,11 +158,11 @@ const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: L
       const proficient = weaponTags(active);
       return (_, facts) => (facts()?.tags.some((tag) => proficient.includes(tag)) ? undefined : reason);
     }
-    const held = new Set(idsWithRole(active.entries, [role]));
+    const held = new Set(idsWithRole(active.entries, [role], ownerLevel.classId));
     return (id) => (held.has(id) ? undefined : reason);
   },
-  lacksRole: (role, { active, isOwn }) => {
-    const lacked = new Set(lackedIds(active, role, isOwn));
+  lacksRole: (role, { active, isOwn, ownerLevel }) => {
+    const lacked = new Set(lackedIds(active, role, isOwn, ownerLevel.classId));
     const reason = takenReason(role);
     return (id) => (lacked.has(id) ? reason : undefined);
   },
@@ -414,6 +419,7 @@ export function candidatesOf(
   active: ActiveCharacter,
   rules: readonly ChoiceRule[],
   filter: Parameters<typeof candidateIds>[0],
+  classId: string | undefined,
 ): readonly string[] {
   const table = candidateIds(filter);
   const role = rules.find(({ requiresRole }) => requiresRole !== undefined)?.requiresRole;
@@ -421,7 +427,7 @@ export function candidatesOf(
     return table;
   }
   const known = new Set(table);
-  const held = idsWithRole(active.entries, [role]).filter((id) => {
+  const held = idsWithRole(active.entries, [role], classId).filter((id) => {
     const entry = known.has(id) ? undefined : entriesById(active.entries).get(id)?.entry;
     return entry && fitsFilter(entry, filter);
   });

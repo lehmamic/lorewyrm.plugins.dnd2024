@@ -13,6 +13,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { baseScore } from './ability-methods';
+import { distinctClasses } from './class-levels';
 import { pickedIn } from './action-rules';
 import { actionList } from './actions';
 import { carryInventory } from './carried-items';
@@ -32,6 +33,7 @@ import {
   type ActiveEntry,
   applyValue,
   type ClassData,
+  entriesById,
   firstClassData,
   hasRole,
   idsWithRole,
@@ -58,11 +60,12 @@ import {
 import { lentBy, withLent, withoutUnpairedGrants } from './item-proficiencies';
 import { withCommon } from './languages';
 import { baseItemOf } from './item-kinds';
-import { originKindOf, ownerWhere } from './origins';
+import { classOf, originEntryOf, originKindOf, ownerWhere } from './origins';
 import { abilityChoiceOf } from './repeated-entries';
 import { resourcesOf } from './resources';
 import { shopOf } from './shop';
 import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
+import { isSpellSlot, slotsOfSeveralClasses } from './spell-slots';
 import { derivedTexts } from './stat-texts';
 import {
   type Ability,
@@ -105,6 +108,10 @@ import {
   wornArmor,
 } from './worn-armor';
 
+export type ClassCaster = { entry: Entry; ability: Ability };
+
+export type SpellCasting = { sheet: CharacterSheet; caster?: Entry };
+
 export type CharacterSheet = {
   level: number;
   values: Record<string, number>;
@@ -115,6 +122,10 @@ export type CharacterSheet = {
   worn: WornArmor;
   armorRules: ActiveArmorRule[];
   spellcastingAbility?: Ability;
+  casters: ClassCaster[];
+  withoutCasterLevels: Entry[];
+  /** The id of the class, species, or feat through which a spell is cast. */
+  castingThrough?: string;
   weaponProficiencies: string[];
   valueRules: ActiveValueRule[];
   unpaired: ActiveValueRule[];
@@ -277,8 +288,27 @@ function ownedAbility(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter
   return owner && !isOfFeatOfSpecies ? abilityOf(owner) : undefined;
 }
 
+function abilityOfClassId(active: ActiveCharacter, classId: string): Ability | undefined {
+  const named = ({ entry, classId: found }: ActiveEntry) =>
+    found === classId ? namedAbility(entry, typesNamingSheetAbility) : undefined;
+  const ofClass = entriesById(active.entries).get(classId);
+  return (ofClass && named(ofClass)) ?? active.entries.map(named).find((found) => found !== undefined);
+}
+
 export function castingAbilityOf(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): Ability | undefined {
-  return ownedAbility(source, active) ?? abilityOfClass(active);
+  const classId = classOf(source, active);
+  const ofOwnClass = () => (classId === undefined ? undefined : abilityOfClassId(active, classId));
+  return ownedAbility(source, active) ?? ofOwnClass() ?? abilityOfClass(active);
+}
+
+function classCasters(active: ActiveCharacter): ClassCaster[] {
+  const classes = distinctClasses(active.classByLevel);
+  return classes.length < 2
+    ? []
+    : classes.flatMap((entry) => {
+        const ability = abilityOfClassId(active, entry.id);
+        return ability ? [{ entry, ability }] : [];
+      });
 }
 
 export function sheetCastingAbility(active: ActiveCharacter, entries = active.entries): Ability | undefined {
@@ -299,11 +329,10 @@ function sheetWithAbility(sheet: CharacterSheet, abilities: readonly (Ability | 
       return isBetter ? found : best;
     }, undefined);
   if (ability && sheet.spellcastingAbility !== ability) {
-    return {
-      ...sheet,
-      spellcastingAbility: ability,
-      values: { ...sheet.values, ...withBonuses(spellcastingValues(sheet.values, ability), sheet.spellBonuses) },
-    };
+    const { values, spellBonuses } = sheet;
+    const calculated = withBonuses(spellcastingValues(values, ability), spellBonuses);
+    const own = Object.entries(calculated).map(([key, value]) => [key, values[`${key}.${ability}`] ?? value]);
+    return { ...sheet, spellcastingAbility: ability, values: { ...values, ...Object.fromEntries(own) } };
   }
   return sheet.spellcastingAbility ? sheet : undefined;
 }
@@ -312,21 +341,47 @@ export function sheetForEntry(sheet: CharacterSheet, { entry }: ActiveEntry): Ch
   return sheetWithAbility(sheet, [ownedAbility({ from: entry.id }, sheet.active)]) ?? sheet;
 }
 
+function isOnlyImproved({ from, role }: EntryOrigin, active: ActiveCharacter): boolean {
+  return role === undefined && classOf({ from }, active) !== undefined;
+}
+
+export function spellCastings(sheet: CharacterSheet, spell: ActiveEntry): SpellCasting[] {
+  const { active, casters } = sheet;
+  const given = casters.length > 0 ? spell.sources.filter((source) => !isOnlyImproved(source, active)) : [];
+  const sources = castSources(given.length > 0 ? { sources: given } : spell);
+  const classes = new Set(casters.length > 0 ? sources.flatMap((source) => classOf(source, active) ?? []) : []);
+  if (classes.size < 2) {
+    const [castingThrough] = classes;
+    const own = sheetForSpell({ ...sheet, castingThrough }, spell, sources);
+    return own ? [{ sheet: own }] : [];
+  }
+  const byCaster = new Map<Entry, EntryOrigin[]>();
+  for (const source of sources) {
+    const classId = classOf(source, active);
+    const caster = (classId && active.find(classId)) || (originEntryOf(source, active) ?? casters[0]!.entry);
+    byCaster.set(caster, [...(byCaster.get(caster) ?? []), source]);
+  }
+  return [...byCaster].flatMap(([caster, own]) => {
+    const found = sheetForSpell({ ...sheet, castingThrough: caster.id }, { ...spell, sources: own }, own);
+    return found ? [{ sheet: found, caster }] : [];
+  });
+}
+
 export function countsForSpell(
-  { active, entries }: Pick<CharacterSheet, 'active' | 'entries'>,
+  sheet: Pick<CharacterSheet, 'active' | 'spellcastingAbility' | 'castingThrough'>,
   { target, spells, owner }: SpellBonus,
   spell: ActiveEntry,
   source: EntryOrigin,
 ): boolean {
-  const ofSheet = sheetCastingAbility(active, entries);
-  const isSetByHand =
-    overridesOf(active.character)[target] !== undefined && (castingAbilityOf(source, active) ?? ofSheet) === ofSheet;
-  return !isSetByHand && selectsSpell(spells, { ...spell, sources: [source] }, owner, active);
+  const { active, spellcastingAbility } = sheet;
+  const ability = castingAbilityOf(source, active) ?? spellcastingAbility;
+  const key = ability === spellcastingAbility ? target : `${target}.${ability}`;
+  const isSetByHand = overridesOf(active.character)[key] !== undefined;
+  return !isSetByHand && selectsSpell(spells, { ...spell, sources: [source] }, owner, sheet);
 }
 
 const rollOfTarget: Record<string, string> = { spellSaveDc: 'save', spellAttack: 'attack' };
 
-// Why: a character casts a spell of two classes as a spell of one of them, with its ability and only its bonuses.
 function castAs(sheet: CharacterSheet, spell: ActiveEntry, source: EntryOrigin) {
   const cast = sheetWithAbility(sheet, [castingAbilityOf(source, sheet.active)]);
   if (!cast) {
@@ -344,14 +399,17 @@ function castAs(sheet: CharacterSheet, spell: ActiveEntry, source: EntryOrigin) 
   return [{ total, modifier, sheet: { ...cast, values } }];
 }
 
-export function castSources({ sources }: ActiveEntry): readonly EntryOrigin[] {
+export function castSources({ sources }: Pick<ActiveEntry, 'sources'>): readonly EntryOrigin[] {
   // Why: a spell is cast as it is prepared, and the page in a spellbook only counts when nothing else gives the spell.
   const prepared = sources.filter(({ role }) => role !== 'spellbook');
   return prepared.length > 0 ? prepared : sources;
 }
 
-function castSheet(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | undefined {
-  const sources = castSources(spell);
+function castSheet(
+  sheet: CharacterSheet,
+  spell: ActiveEntry,
+  sources: readonly EntryOrigin[],
+): CharacterSheet | undefined {
   if (sheet.bonusesOfSpells.length === 0) {
     return sheetWithAbility(
       sheet,
@@ -364,8 +422,12 @@ function castSheet(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | 
   return best?.sheet;
 }
 
-export function sheetForSpell(sheet: CharacterSheet, spell: ActiveEntry): CharacterSheet | undefined {
-  const own = castSheet(sheet, spell);
+function sheetForSpell(
+  sheet: CharacterSheet,
+  spell: ActiveEntry,
+  sources: readonly EntryOrigin[],
+): CharacterSheet | undefined {
+  const own = castSheet(sheet, spell, sources);
   if (!own) {
     return undefined;
   }
@@ -419,18 +481,22 @@ function armorEffects(
 }
 
 // Why: two classes can have the same column in their tables, and the columns do not add up.
-function addProgressionValues(values: Record<string, number>, entries: readonly ActiveEntry[]) {
+function addProgressionValues(values: Record<string, number>, entries: readonly ActiveEntry[]): Entry[] {
   const columnsByClass = new Map<string | undefined, Record<string, number>>();
   for (const { entry, level, classId } of entries) {
     columnsByClass.set(classId, { ...columnsByClass.get(classId), ...progressionValues(entry, level) });
   }
+  const slots = columnsByClass.size > 1 ? slotsOfSeveralClasses(entries) : undefined;
   const highest: Record<string, number> = {};
   for (const columns of columnsByClass.values()) {
     for (const [key, value] of Object.entries(columns)) {
-      highest[key] = Math.max(highest[key] ?? value, value);
+      if (!slots || !isSpellSlot(key)) {
+        highest[key] = Math.max(highest[key] ?? value, value);
+      }
     }
   }
-  Object.assign(values, highest);
+  Object.assign(values, highest, slots?.values);
+  return slots?.withoutCasterLevels ?? [];
 }
 
 export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
@@ -470,12 +536,15 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     const factor = proficiencyFactor(entries, skillId(slug));
     values[`skill.${camelCase(slug)}`] = values[`${ability}Modifier`]! + skillBonus(factor, bonus, isHalfProficient);
   }
-  const spellcastingAbility = sheetCastingAbility(active, entries);
+  const casters = classCasters(active);
+  const spellcastingAbility = casters[0]?.ability ?? sheetCastingAbility(active, entries);
   if (spellcastingAbility) {
     Object.assign(values, spellcastingValues(values, spellcastingAbility));
   }
+  const otherAbilities = new Set(casters.map(({ ability }) => ability).filter((found) => found !== spellcastingAbility));
+  const ofOtherAbilities = [...otherAbilities].map((ability) => ({ ability, own: spellcastingValues(values, ability) }));
 
-  addProgressionValues(values, entries);
+  const withoutCasterLevels = addProgressionValues(values, entries);
   const shop = shopOf(entries);
   if (shop.budget.length > 0) {
     const purse = coinsFor(shop, shopAccount(shop, active.character, active.find).left);
@@ -554,6 +623,12 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   if (level < experienceByLevel.length) {
     values['experience.next'] = experienceByLevel[level]!;
   }
+  const checkedSpellBonuses = { ...spellBonuses, spellAttack: spellBonuses.spellAttack! - reduction };
+  for (const { ability, own } of ofOtherAbilities) {
+    for (const [key, value] of Object.entries(withBonuses(own, checkedSpellBonuses))) {
+      values[`${key}.${ability}`] = value;
+    }
+  }
   applyOverrides(values, character);
 
   return {
@@ -566,13 +641,15 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     worn,
     armorRules,
     spellcastingAbility,
+    casters,
+    withoutCasterLevels,
     weaponProficiencies: weaponProficiencies({ ...active, entries }),
     valueRules,
     unpaired,
     attuned,
     itemEffects,
     checkBonuses: Object.fromEntries(abilityChecks.map((target) => [target, (checkBonuses[target] ?? 0) - reduction])),
-    spellBonuses: { ...spellBonuses, spellAttack: spellBonuses.spellAttack! - reduction },
+    spellBonuses: checkedSpellBonuses,
     bonusesOfSpells,
     conditions,
   };

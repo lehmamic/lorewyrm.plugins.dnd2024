@@ -86,7 +86,7 @@ export function spellRange(sheet: CharacterSheet, spell: ActiveEntry): Localized
     const applies =
       rule.kind === 'spell-range' &&
       rangeFeet >= (rule.minRangeFeet ?? 0) &&
-      selectsSpell(rule.spells, spell, source, sheet.active);
+      selectsSpell(rule.spells, spell, source, sheet);
     return applies ? total + maximumAmount(rule.feet, source, sheet) : total;
   }, 0);
   const miles = bonus === 0 ? /^(\d+) miles?$/.exec(range)?.[1] : undefined;

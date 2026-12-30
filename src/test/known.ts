@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import type { CharacterDraft } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Entry } from '@lorewyrm/plugin-api';
 
 import { describeRolls } from '../describe';
 import { deriveStats } from '../stats';
@@ -8,7 +8,14 @@ import { armored } from './armored';
 import { fighter, testHost } from './characters';
 import { pack, packEntries } from './pack';
 
-const host = testHost();
+const glassWeaver: Entry = {
+  id: 'demo:class:glass-weaver',
+  type: 'class',
+  name: { en: 'Glass Weaver' },
+  data: { hitDie: 8, savingThrows: ['int', 'wis'], spellcastingAbility: 'int' },
+  progression: { track: 'level', max: 20, steps: [{ at: 1, values: { 'spellSlots.level1': 2 } }] },
+};
+const host = testHost({ extra: [glassWeaver] });
 const worn = (item: string) => ({ entry: `dnd-2024:magic-item:${item}`, quantity: 1, equipped: true });
 const highest = JSON.parse(
   readFileSync(`${import.meta.dirname}/level-20-characters.snap.json`, 'utf8'),
@@ -54,6 +61,19 @@ const characters: CharacterDraft[] = [
       'level-up@4#class': { entries: ['dnd-2024:class:cleric'] },
       'level-up@5#class': { entries: ['dnd-2024:class:barbarian'] },
     },
+  }),
+  fighter({
+    level: 3,
+    entries: [{ id: 'dnd-2024:class:wizard' }],
+    choices: {
+      'level-up@2#class': { entries: ['dnd-2024:class:warlock'] },
+      'level-up@3#class': { entries: [glassWeaver.id] },
+    },
+  }),
+  fighter({
+    level: 2,
+    entries: [{ id: 'dnd-2024:class:wizard' }],
+    choices: { 'level-up@2#class': { entries: ['dnd-2024:class:warlock'] } },
   }),
   fighter({
     entries: [{ id: 'dnd-2024:class:rogue' }],

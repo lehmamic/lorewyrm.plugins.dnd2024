@@ -312,8 +312,16 @@ function readRecovery(value: unknown): RecoverRule[] {
 
 const listOf = <T>(value: unknown, read: (item: unknown) => T[]) => (Array.isArray(value) ? value.flatMap(read) : []);
 
-// Why: a book layer replaces an entry with its data, and would lose what only the entry of the SRD says.
+const readActions = new WeakMap<Entry, EntryActions>();
+
 export function actionsOf(entry: Entry): EntryActions {
+  const known = readActions.get(entry) ?? readEntryActions(entry);
+  readActions.set(entry, known);
+  return known;
+}
+
+// Why: a book layer replaces an entry with its data, and would lose what only the entry of the SRD says.
+function readEntryActions(entry: Entry): EntryActions {
   if (entry.type === 'monster') {
     return { actions: [], uses: [], recovers: [], ownUses: [] };
   }
@@ -382,7 +390,15 @@ function withOwnResource(rule: ActionRule, source: ActiveEntry, { active }: Char
   return resource === rule.resource ? rule : { ...rule, resource };
 }
 
-export function offeredActions(sheet: CharacterSheet): OfferedAction[] {
+const offeredBySheet = new WeakMap<CharacterSheet, readonly OfferedAction[]>();
+
+export function offeredActions(sheet: CharacterSheet): readonly OfferedAction[] {
+  const offered = offeredBySheet.get(sheet) ?? findOfferedActions(sheet);
+  offeredBySheet.set(sheet, offered);
+  return offered;
+}
+
+function findOfferedActions(sheet: CharacterSheet): OfferedAction[] {
   return sheet.entries
     .filter((active) => isInUse(active) && !active.entry.id.startsWith(rulePrefix))
     .filter((active) => active.entry.type !== 'spell' || isMoreThanListed(active))
