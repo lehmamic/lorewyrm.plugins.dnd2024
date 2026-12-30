@@ -13,6 +13,7 @@ A player reads below the abilities how far the special senses reach, and in the 
 - `proficiencies-groups` lists armor, weapons, tools and languages, without the saving throws and without an empty group.
 - `common-once` lists Common first and once, also for a character that picked it in an earlier version.
 - `advantage-permanent` rolls two dice and names the feature that gives them.
+- `advantage-saves` names the saving throws with advantage that no roll shows, in the section `Defenses`.
 
 ## How to get to it (user POV)
 
@@ -65,7 +66,7 @@ value values.passive.insight 14
 value values.passive.investigation 9
 value values.passive.perception 11
 see /## Senses\nDarkvision 120 ft\. \[rule: Darkvision\]\n\n/
-see /## Defenses\nResistances: Resistance to Poison \[rule: Resistance\]\n\n/
+see /## Defenses\nResistances: Resistance to Poison \[rule: Resistance\]\nAdvantage on Saving Throws: against Poisoned\n\n/
 gone "Immunity to Charmed" "Passive Investigation" "Passive Insight" "## Other Speeds"
 see /## Proficiencies\nArmor: [^\n]+\nWeapons: [^\n]+\nTools: Dice\nLanguages: Common, Dwarvish, Giant\n\n/
 gone /(Armor|Weapons|Tools): [^\n]*Sav/
@@ -76,7 +77,7 @@ goto hit-points
 choose "Hit Points" "Average (6)"
 finish
 value values.conditionImmunity.charmed 1
-see /## Defenses\nResistances: Resistance to Poison \[rule: Resistance\]\nCondition Immunities: Immunity to Charmed \[rule: Charmed\]\n\n/
+see /## Defenses\nResistances: Resistance to Poison \[rule: Resistance\]\nCondition Immunities: Immunity to Charmed \[rule: Charmed\]\nAdvantage on Saving Throws: against Poisoned\n\n/
 ```
 
 - **Several senses, defenses and conditions.** A dwarf paladin of level 19. Aura of Courage adds the immunity to Frightened at 10, the Boon of Truesight gives Truesight 60 ft. at 19. Passive Insight is 10 + 1 for Wisdom 12 + 6 for proficiency = 17.
@@ -142,7 +143,7 @@ see "Dunkelsicht 120 Fuß" "Wahrer Blick 60 Fuß" "Resistenzen: Resistenz gegen 
 locale en
 ```
 
-- **Nothing special, then Danger Sense.** A halfling barbarian has no special sense, no resistance and no immunity, and Rage gives none, because it only lasts for a time. Dexterity 15 gives +2 to the save, without proficiency. Passive Insight is 10 + 2 for Wisdom 14 = 12, Passive Investigation 10 - 1 for Intelligence 8 = 9. Danger Sense rolls two dice from level 2. Plate armor without training gives disadvantage at the same time, so it is one die again.
+- **Nothing special, then Danger Sense.** A halfling barbarian has no special sense, no resistance and no immunity, but advantage on saves against Frightened, and Rage gives none, because it only lasts for a time. Dexterity 15 gives +2 to the save, without proficiency. Passive Insight is 10 + 2 for Wisdom 14 = 12, Passive Investigation 10 - 1 for Intelligence 8 = 9. Danger Sense rolls two dice from level 2. Plate armor without training gives disadvantage at the same time, so it is one die again.
 
 ```steps
 create
@@ -170,14 +171,15 @@ goto details
 choose "Alignment" "Neutral"
 finish
 see /Dexterity Save: 1d20\+2\n/ /Initiative 2 \[rule: Initiative\]\n  Initiative: 1d20\+2\n/ /Dexterity 15\n  Dexterity: 1d20\+2\n/
-gone "Darkvision" "## Senses" "Passive Insight" "## Defenses" "## Other Speeds"
+gone "Darkvision" "## Senses" "Passive Insight" "Resistances" "## Other Speeds"
+see "Advantage on Saving Throws: against Frightened"
 shot nothing-special _start features
 level-up
 goto hit-points
 choose "Hit Points" "Average (7)"
 finish
 see /Dexterity Save: 2d20kh1\+2, Advantage: Danger Sense\n/
-gone "## Defenses"
+gone "Resistances"
 shot danger-sense _start features
 add "Plate Armor"
 equip "Plate Armor"
@@ -224,8 +226,57 @@ select "Elf"
 value values.senses.darkvision 60
 choose "Lineage" "Drow"
 value values.senses.darkvision 120
-see "Darkvision 120 ft. [rule: Darkvision]"
-gone "## Defenses"
+see "Darkvision 120 ft. [rule: Darkvision]" "Advantage on Saving Throws: against Charmed"
+gone "Resistances"
+```
+
+- **A dwarf champion at level 18.** Dwarven Resilience gives advantage against Poisoned, Survivor on Death Saving Throws.
+Strength is 15 + 2 of the Soldier + 2 of the Ability Score Improvement + 1 of Grappler = 20.
+
+```steps
+create 18
+goto class
+select "Fighter"
+goto background
+select "Soldier"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=14 con=13 int=8 wis=12 cha=10
+assign "Ability Scores" str=2 con=1
+goto class
+choose "class:fighter#skills" "Perception" "Survival"
+choose "class:fighter#weapon-mastery-1" "Longbow" "Longsword" "Greatsword"
+choose "class:fighter#weapon-mastery-4" "Flail"
+choose "class:fighter#weapon-mastery-10" "Javelin"
+choose "class:fighter#weapon-mastery-16" "Maul"
+choose "Fighter Subclass" "Champion"
+choose "feature:fighter-fighting-style#fighting-style" "Archery"
+choose "class:fighter#feat-4" "Ability Score Improvement"
+assign "feat:ability-score-improvement#abilities" str=2
+goto background
+choose "Gaming Set" "Dice"
+goto species
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "Package A"
+choose "background:soldier#equipment" "50 GP"
+goto class
+choose "feature:champion-additional-fighting-style#fighting-style" "Defense"
+choose "class:fighter#feat-6" "Alert"
+choose "class:fighter#feat-8" "Great Weapon Fighting"
+choose "class:fighter#feat-12" "Two-Weapon Fighting"
+choose "class:fighter#feat-14" "Skilled"
+choose "class:fighter#feat-16" "Grappler"
+choose "Skills or Tools" "Acrobatics" "History" "Insight"
+assign "Ability Score Increase" str=1
+goto details
+choose "Alignment" "Neutral"
+finish
+value values.str 20
+see "Advantage on Saving Throws: against Poisoned; Death Saving Throws"
+shot champion _start features
 ```
 
 ## Gotchas

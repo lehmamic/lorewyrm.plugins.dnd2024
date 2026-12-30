@@ -7,6 +7,7 @@ A player sees bonuses that depend on another value of the character already coun
 - `bonus-skills` adds the Wisdom modifier of a Magician to Arcana and Nature.
 - `bonus-cantrip` adds the Wisdom modifier of Potent Spellcasting to the damage of a Druid cantrip.
 - `bonus-agonizing` offers Agonizing Blast to a Warlock with a cantrip that deals damage and adds the Charisma modifier to it.
+- `bonus-archery` adds the +2 of Archery to the attack of a ranged weapon, not of a melee weapon.
 - `bonus-speeds` shows climb and swim speeds that follow the Speed, from a feature or from a magic item that is put on and attuned.
 
 ## How to get to it (user POV)
@@ -206,6 +207,42 @@ value values.speed.swim 20
 locale de
 see "Kletterbewegungsrate" "Schwimmbewegungsrate"
 locale en
+```
+
+- **A halfling fighter with Archery.** Longbow: Dexterity 15 gives +2, proficiency 2, Archery 2, so +6 and 1d8 + 2.
+Flail: Strength 14 gives +2 and proficiency 2, so +4. Javelin is thrown, but a melee weapon, so it also has +4.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Archery"
+goto background
+select "Soldier"
+goto species
+select "Halfling"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=12 dex=15 con=13 int=8 wis=14 cha=10
+assign "Ability Scores" str=2 con=1
+goto class
+choose "Skills" "Perception" "Survival"
+goto background
+choose "Gaming Set" "Dice"
+goto species
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "Package A"
+choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+add "Longbow"
+equip "Longbow"
+equip "Flail"
+see /Longbow: 1d20\+6, 1d8\+2 piercing/ /Flail: 1d20\+4, 1d8\+2 bludgeoning/
+shot archery actions
 ```
 
 ## Gotchas
