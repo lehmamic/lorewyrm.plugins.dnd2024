@@ -23476,5 +23476,651 @@
         }
       }
     }
+  },
+  {
+    "name": "a spiked pit for a mixed party of the average level 5",
+    "operation": "hazard",
+    "seed": 0,
+    "input": {
+      "entry": "dnd-2024:trap:spiked-pit",
+      "name": "Spiked Pit",
+      "type": "trap",
+      "description": "*Deadly Trap (Levels 1–4)*\n\n**Trigger:** A creature moves onto the pit’s lid\n\n**Duration:** Instantaneous\n\nA 10-foot-deep pit has a hinged lid constructed from material identical to the surrounding floor. When a creature moves onto the lid, it swings open like a trapdoor, causing the creature to fall into the pit, which has sharpened wooden or metal spikes at the bottom. The lid remains open thereafter.\n\nA creature that falls into the pit lands at the bottom and takes 3 (1d6) Bludgeoning damage from the fall plus 9 (2d8) Piercing damage from the spikes.\n\n***Detect and Disarm.*** As a Study action, a creature can examine the section of floor that forms the pit’s lid and make a DC 15 Intelligence (Investigation) check, detecting the pit on a successful check. Once the hidden pit is detected, an Iron Spike or a similar object can be wedged between the pit’s lid and the surrounding floor to prevent the lid from opening, thereby making it safe to cross. The cover can also be held shut using an *Arcane Lock* spell or similar magic.\n\n***Escape.*** A creature needs a Climb Speed, climbing gear, or magic such as a *Spider Climb* spell to scale the pit’s smooth walls. You can make the pit easier to escape by adding cracks in the walls big enough to serve as handholds and footholds.\n\n***At Higher Levels.*** You can scale the trap for higher levels by increasing the pit’s depth and damage, as shown in the following table.\n\n| Levels | Pit Depth | Damage |\n|---|---|---|\n| 5–10 | 30 feet | 10 (3d6) Bludgeoning plus 13 (3d8) Piercing |\n| 11–16 | 60 feet | 21 (6d6) Bludgeoning plus 36 (8d8) Piercing |\n| 17–20 | 120 feet | 42 (12d6) Bludgeoning plus 57 (13d8) Piercing |",
+      "data": {
+        "threats": [
+          {
+            "severity": "deadly",
+            "minLevel": 1,
+            "maxLevel": 4
+          }
+        ],
+        "trigger": {
+          "en": "A creature moves onto the pit’s lid",
+          "de": "Eine Kreatur betritt die Abdeckung der Fallgrube"
+        },
+        "duration": {
+          "en": "Instantaneous",
+          "de": "Unmittelbar"
+        },
+        "depth": 10,
+        "higherLevels": [
+          {
+            "minLevel": 5,
+            "maxLevel": 10,
+            "depth": 30,
+            "damage": [
+              {
+                "dice": "3d6",
+                "damageType": "bludgeoning"
+              },
+              {
+                "dice": "3d8",
+                "damageType": "piercing"
+              }
+            ]
+          },
+          {
+            "minLevel": 11,
+            "maxLevel": 16,
+            "depth": 60,
+            "damage": [
+              {
+                "dice": "6d6",
+                "damageType": "bludgeoning"
+              },
+              {
+                "dice": "8d8",
+                "damageType": "piercing"
+              }
+            ]
+          },
+          {
+            "minLevel": 17,
+            "maxLevel": 20,
+            "depth": 120,
+            "damage": [
+              {
+                "dice": "12d6",
+                "damageType": "bludgeoning"
+              },
+              {
+                "dice": "13d8",
+                "damageType": "piercing"
+              }
+            ]
+          }
+        ],
+        "severity": [
+          "deadly"
+        ],
+        "levels": [
+          "1-4"
+        ]
+      },
+      "rolls": [
+        {
+          "id": "bludgeoning",
+          "type": "damage",
+          "dice": "1d6",
+          "damageType": "bludgeoning"
+        },
+        {
+          "id": "piercing",
+          "type": "damage",
+          "dice": "2d8",
+          "damageType": "piercing"
+        },
+        {
+          "id": "detect",
+          "type": "check",
+          "label": {
+            "en": "Detect",
+            "de": "Entdecken"
+          },
+          "stat": "int",
+          "skill": "dnd-2024:skill:investigation",
+          "difficulty": 15
+        }
+      ],
+      "party": [
+        {
+          "level": 3
+        },
+        {
+          "level": 3
+        },
+        {
+          "level": 4
+        },
+        {
+          "level": 8
+        }
+      ]
+    },
+    "expected": {
+      "level": 5,
+      "levels": [
+        {
+          "min": 1,
+          "max": 4
+        },
+        {
+          "min": 5,
+          "max": 10
+        },
+        {
+          "min": 11,
+          "max": 16
+        },
+        {
+          "min": 17,
+          "max": 20
+        }
+      ],
+      "data": {
+        "threats": [
+          {
+            "severity": "deadly",
+            "minLevel": 1,
+            "maxLevel": 4
+          }
+        ],
+        "trigger": {
+          "en": "A creature moves onto the pit’s lid",
+          "de": "Eine Kreatur betritt die Abdeckung der Fallgrube"
+        },
+        "duration": {
+          "en": "Instantaneous",
+          "de": "Unmittelbar"
+        },
+        "depth": 30,
+        "higherLevels": [
+          {
+            "minLevel": 5,
+            "maxLevel": 10,
+            "depth": 30,
+            "damage": [
+              {
+                "dice": "3d6",
+                "damageType": "bludgeoning"
+              },
+              {
+                "dice": "3d8",
+                "damageType": "piercing"
+              }
+            ]
+          },
+          {
+            "minLevel": 11,
+            "maxLevel": 16,
+            "depth": 60,
+            "damage": [
+              {
+                "dice": "6d6",
+                "damageType": "bludgeoning"
+              },
+              {
+                "dice": "8d8",
+                "damageType": "piercing"
+              }
+            ]
+          },
+          {
+            "minLevel": 17,
+            "maxLevel": 20,
+            "depth": 120,
+            "damage": [
+              {
+                "dice": "12d6",
+                "damageType": "bludgeoning"
+              },
+              {
+                "dice": "13d8",
+                "damageType": "piercing"
+              }
+            ]
+          }
+        ],
+        "severity": [
+          "deadly"
+        ],
+        "levels": [
+          "5-10"
+        ]
+      },
+      "rolls": [
+        {
+          "id": "bludgeoning",
+          "type": "damage",
+          "dice": "3d6",
+          "damageType": "bludgeoning"
+        },
+        {
+          "id": "piercing",
+          "type": "damage",
+          "dice": "3d8",
+          "damageType": "piercing"
+        },
+        {
+          "id": "detect",
+          "type": "check",
+          "label": {
+            "en": "Detect",
+            "de": "Entdecken"
+          },
+          "stat": "int",
+          "skill": "dnd-2024:skill:investigation",
+          "difficulty": 15
+        }
+      ],
+      "description": "*Deadly Trap (Levels 5–10)*\n\n**Trigger:** A creature moves onto the pit’s lid\n\n**Duration:** Instantaneous\n\n**Depth:** 30 ft.\n\nA 30-foot-deep pit has a hinged lid constructed from material identical to the surrounding floor. When a creature moves onto the lid, it swings open like a trapdoor, causing the creature to fall into the pit, which has sharpened wooden or metal spikes at the bottom. The lid remains open thereafter.\n\nA creature that falls into the pit lands at the bottom and takes 10 (3d6) Bludgeoning damage from the fall plus 13 (3d8) Piercing damage from the spikes.\n\n***Detect and Disarm.*** As a Study action, a creature can examine the section of floor that forms the pit’s lid and make a DC 15 Intelligence (Investigation) check, detecting the pit on a successful check. Once the hidden pit is detected, an Iron Spike or a similar object can be wedged between the pit’s lid and the surrounding floor to prevent the lid from opening, thereby making it safe to cross. The cover can also be held shut using an *Arcane Lock* spell or similar magic.\n\n***Escape.*** A creature needs a Climb Speed, climbing gear, or magic such as a *Spider Climb* spell to scale the pit’s smooth walls. You can make the pit easier to escape by adding cracks in the walls big enough to serve as handholds and footholds.\n\n***At Higher Levels.*** You can scale the trap for higher levels by increasing the pit’s depth and damage, as shown in the following table.\n\n| Levels | Pit Depth | Damage |\n|---|---|---|\n| 5–10 | 30 feet | 10 (3d6) Bludgeoning plus 13 (3d8) Piercing |\n| 11–16 | 60 feet | 21 (6d6) Bludgeoning plus 36 (8d8) Piercing |\n| 17–20 | 120 feet | 42 (12d6) Bludgeoning plus 57 (13d8) Piercing |"
+    }
+  },
+  {
+    "name": "a falling net in German at the level that the game master chose",
+    "operation": "hazard",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "entry": "dnd-2024:trap:falling-net",
+      "name": "Fallendes Netz",
+      "type": "trap",
+      "description": "*Lästige Falle (Stufen 1–4)*\n\n**Auslöser:** Eine Kreatur löst einen Stolperdraht aus\n\n**Wirkungsdauer:** Unmittelbar\n\nEin fallendes Netz funktioniert mit einem Stolperdraht. Ein an der Decke befestigtes, mit Gewichten versehenes, neun Quadratmeter großes Netz fällt herab. Der Stolperdraht verläuft 7,5 Zentimeter über dem Boden und verbindet zwei Säulen oder Bäume.\n\nDie erste Kreatur, die in den Stolperdraht läuft, lässt das Netz herabfallen. Das Ziel muss einen SG-10-Geschicklichkeitsrettungswurf bestehen, oder es ist festgesetzt, bis es entkommt. Der Rettungswurf gelingt automatisch, wenn das Ziel von mindestens riesiger Größe ist. Eine Kreatur kann ihre Aktion verwenden, um einen SG-10-Stärkewurf (Athletik) auszuführen. Bei einem Erfolg befreit sie sich selbst oder eine andere Kreatur in Reichweite aus dem Netz.\n\n***Entdecken und entschärfen:*** Eine Kreatur kann mit der Suchen-Aktion den Bereich der Falle untersuchen und einen SG-11-Weisheitswurf (Wahrnehmung) ausführen. Bei einem Erfolg entdeckt sie den Stolperdraht und das aufgehängte Netz. Ein entdeckter Stolperdraht kann problemlos zerschnitten oder umgangen werden (kein Attributswurf erforderlich).\n\n***Das Netz zerstören:*** Werden die Trefferpunkte des Netzes auf 0 verringert, so wird jede darin gefangene Kreatur befreit (Spielwerte des Netzes siehe „Abenteurerausrüstung“).\n\n***Die Falle legen:*** Eine Kreatur mit Diebeswerkzeug und allen Komponenten der Falle (einschließlich Netz) kann versuchen, diese Falle zu legen, indem sie einen SG-13-Geschicklichkeitswurf (Fingerfertigkeit) besteht. Jeder Versuch, diese Falle zu legen, dauert zehn Minuten.\n\n***Auf höheren Stufen:*** Du kannst die Falle für höhere Stufen hochskalieren, indem du das Gewicht des Netzes erhöhst. Dadurch erhöhen sich Rettungswurf-SG und SG des Stärkewurfs (Athletik) wie folgt: SG 12 auf den Stufen 5–10, SG 14 auf den Stufen 11–16, SG 16 auf den Stufen 17–20.",
+      "data": {
+        "threats": [
+          {
+            "severity": "nuisance",
+            "minLevel": 1,
+            "maxLevel": 4
+          }
+        ],
+        "trigger": {
+          "en": "A creature crosses a trip wire",
+          "de": "Eine Kreatur löst einen Stolperdraht aus"
+        },
+        "duration": {
+          "en": "Instantaneous",
+          "de": "Unmittelbar"
+        },
+        "conditions": [
+          "dnd-2024:rule:restrained"
+        ],
+        "higherLevels": [
+          {
+            "minLevel": 5,
+            "maxLevel": 10,
+            "difficulty": 12
+          },
+          {
+            "minLevel": 11,
+            "maxLevel": 16,
+            "difficulty": 14
+          },
+          {
+            "minLevel": 17,
+            "maxLevel": 20,
+            "difficulty": 16
+          }
+        ],
+        "severity": [
+          "nuisance"
+        ],
+        "levels": [
+          "1-4"
+        ]
+      },
+      "rolls": [
+        {
+          "id": "save",
+          "type": "save",
+          "stat": "dex",
+          "difficulty": 10,
+          "onSuccess": "none"
+        },
+        {
+          "id": "escape",
+          "type": "check",
+          "label": {
+            "en": "Escape",
+            "de": "Entkommen"
+          },
+          "stat": "str",
+          "skill": "dnd-2024:skill:athletics",
+          "difficulty": 10
+        },
+        {
+          "id": "detect",
+          "type": "check",
+          "label": {
+            "en": "Detect",
+            "de": "Entdecken"
+          },
+          "stat": "wis",
+          "skill": "dnd-2024:skill:perception",
+          "difficulty": 11
+        },
+        {
+          "id": "set",
+          "type": "check",
+          "label": {
+            "en": "Set the Trap",
+            "de": "Die Falle legen"
+          },
+          "stat": "dex",
+          "skill": "dnd-2024:skill:sleight-of-hand",
+          "difficulty": 13
+        }
+      ],
+      "party": [
+        {
+          "level": 2
+        },
+        {
+          "level": 2
+        }
+      ],
+      "level": 11
+    },
+    "expected": {
+      "level": 11,
+      "levels": [
+        {
+          "min": 1,
+          "max": 4
+        },
+        {
+          "min": 5,
+          "max": 10
+        },
+        {
+          "min": 11,
+          "max": 16
+        },
+        {
+          "min": 17,
+          "max": 20
+        }
+      ],
+      "data": {
+        "threats": [
+          {
+            "severity": "nuisance",
+            "minLevel": 1,
+            "maxLevel": 4
+          }
+        ],
+        "trigger": {
+          "en": "A creature crosses a trip wire",
+          "de": "Eine Kreatur löst einen Stolperdraht aus"
+        },
+        "duration": {
+          "en": "Instantaneous",
+          "de": "Unmittelbar"
+        },
+        "conditions": [
+          "dnd-2024:rule:restrained"
+        ],
+        "higherLevels": [
+          {
+            "minLevel": 5,
+            "maxLevel": 10,
+            "difficulty": 12
+          },
+          {
+            "minLevel": 11,
+            "maxLevel": 16,
+            "difficulty": 14
+          },
+          {
+            "minLevel": 17,
+            "maxLevel": 20,
+            "difficulty": 16
+          }
+        ],
+        "severity": [
+          "nuisance"
+        ],
+        "levels": [
+          "11-16"
+        ]
+      },
+      "rolls": [
+        {
+          "id": "save",
+          "type": "save",
+          "stat": "dex",
+          "difficulty": 14,
+          "onSuccess": "none"
+        },
+        {
+          "id": "escape",
+          "type": "check",
+          "label": {
+            "en": "Escape",
+            "de": "Entkommen"
+          },
+          "stat": "str",
+          "skill": "dnd-2024:skill:athletics",
+          "difficulty": 14
+        },
+        {
+          "id": "detect",
+          "type": "check",
+          "label": {
+            "en": "Detect",
+            "de": "Entdecken"
+          },
+          "stat": "wis",
+          "skill": "dnd-2024:skill:perception",
+          "difficulty": 11
+        },
+        {
+          "id": "set",
+          "type": "check",
+          "label": {
+            "en": "Set the Trap",
+            "de": "Die Falle legen"
+          },
+          "stat": "dex",
+          "skill": "dnd-2024:skill:sleight-of-hand",
+          "difficulty": 13
+        }
+      ],
+      "description": "*Lästige Falle (Stufen 11–16)*\n\n**Auslöser:** Eine Kreatur löst einen Stolperdraht aus\n\n**Wirkungsdauer:** Unmittelbar\n\nEin fallendes Netz funktioniert mit einem Stolperdraht. Ein an der Decke befestigtes, mit Gewichten versehenes, neun Quadratmeter großes Netz fällt herab. Der Stolperdraht verläuft 7,5 Zentimeter über dem Boden und verbindet zwei Säulen oder Bäume.\n\nDie erste Kreatur, die in den Stolperdraht läuft, lässt das Netz herabfallen. Das Ziel muss einen SG-14-Geschicklichkeitsrettungswurf bestehen, oder es ist festgesetzt, bis es entkommt. Der Rettungswurf gelingt automatisch, wenn das Ziel von mindestens riesiger Größe ist. Eine Kreatur kann ihre Aktion verwenden, um einen SG-14-Stärkewurf (Athletik) auszuführen. Bei einem Erfolg befreit sie sich selbst oder eine andere Kreatur in Reichweite aus dem Netz.\n\n***Entdecken und entschärfen:*** Eine Kreatur kann mit der Suchen-Aktion den Bereich der Falle untersuchen und einen SG-11-Weisheitswurf (Wahrnehmung) ausführen. Bei einem Erfolg entdeckt sie den Stolperdraht und das aufgehängte Netz. Ein entdeckter Stolperdraht kann problemlos zerschnitten oder umgangen werden (kein Attributswurf erforderlich).\n\n***Das Netz zerstören:*** Werden die Trefferpunkte des Netzes auf 0 verringert, so wird jede darin gefangene Kreatur befreit (Spielwerte des Netzes siehe „Abenteurerausrüstung“).\n\n***Die Falle legen:*** Eine Kreatur mit Diebeswerkzeug und allen Komponenten der Falle (einschließlich Netz) kann versuchen, diese Falle zu legen, indem sie einen SG-13-Geschicklichkeitswurf (Fingerfertigkeit) besteht. Jeder Versuch, diese Falle zu legen, dauert zehn Minuten.\n\n***Auf höheren Stufen:*** Du kannst die Falle für höhere Stufen hochskalieren, indem du das Gewicht des Netzes erhöhst. Dadurch erhöhen sich Rettungswurf-SG und SG des Stärkewurfs (Athletik) wie folgt: SG 12 auf den Stufen 5–10, SG 14 auf den Stufen 11–16, SG 16 auf den Stufen 17–20."
+    }
+  },
+  {
+    "name": "a rolling stone has armor class, hit points and a damage threshold",
+    "operation": "hazard",
+    "seed": 0,
+    "input": {
+      "entry": "dnd-2024:trap:rolling-stone",
+      "name": "Rolling Stone",
+      "type": "trap",
+      "description": "*Deadly Trap (Levels 11–16) or Nuisance Trap (Levels 17–20)*\n\n**Trigger:** A creature moves onto a pressure plate\n\n**Duration:** Until the stone stops rolling\n\nWhen a creature moves onto a hidden pressure plate, a 5-foot-radius orb of solid stone is released from a secret compartment and begins to roll. The stone and all creatures nearby roll Initiative; the stone gets a +8 bonus on its Initiative roll.\n\nOn its turn, the stone moves 60 feet in one direction, changing course if redirected by an obstacle. The stone can move through creatures’ spaces, and creatures can move through the stone’s space, treating it as Difficult Terrain. Whenever the stone enters a creature’s space for the first time on a turn or a creature enters the stone’s space while the stone is rolling, that creature must succeed on a DC 15 Dexterity saving throw or take 55 (10d10) Bludgeoning damage and have the Prone condition.\n\nThe stone stops when it hits a wall or similar barrier. It can’t go around corners, but creative dungeon builders incorporate curving turns into nearby passages that allow the stone to keep moving.\n\n***Detect and Disarm.*** As a Study action, a creature can examine the section of floor that forms the pressure plate and make a DC 15 Intelligence (Investigation) check, deducing the pressure plate’s function on a successful check. Wedging an Iron Spike or a similar object under the pressure plate prevents the trap from triggering.\n\n***Destroy the Stone.*** The stone is a Large object that has AC 17, HP 100, a Damage Threshold of 10, and Immunity to Poison and Psychic damage.\n\n***Slow the Stone.*** As an action, a creature can try to slow down the stone with a DC 20 Strength (Athletics) check. If the check is successful, the distance the stone moves on its turn is reduced by 15 feet. If that distance drops to 0, it stops moving and is no longer a threat.",
+      "data": {
+        "threats": [
+          {
+            "severity": "deadly",
+            "minLevel": 11,
+            "maxLevel": 16
+          },
+          {
+            "severity": "nuisance",
+            "minLevel": 17,
+            "maxLevel": 20
+          }
+        ],
+        "trigger": {
+          "en": "A creature moves onto a pressure plate",
+          "de": "Eine Kreatur betritt eine Druckplatte"
+        },
+        "duration": {
+          "en": "Until the stone stops rolling",
+          "de": "Bis der Stein nicht mehr rollt"
+        },
+        "conditions": [
+          "dnd-2024:rule:prone"
+        ],
+        "object": {
+          "size": "large",
+          "ac": 17,
+          "hp": 100,
+          "damageThreshold": 10,
+          "immunities": [
+            "poison",
+            "psychic"
+          ],
+          "initiative": 8,
+          "speed": 60
+        },
+        "severity": [
+          "deadly",
+          "nuisance"
+        ],
+        "levels": [
+          "11-16",
+          "17-20"
+        ]
+      },
+      "rolls": [
+        {
+          "id": "save",
+          "type": "save",
+          "stat": "dex",
+          "difficulty": 15,
+          "onSuccess": "none"
+        },
+        {
+          "id": "bludgeoning",
+          "type": "damage",
+          "dice": "10d10",
+          "damageType": "bludgeoning"
+        },
+        {
+          "id": "detect",
+          "type": "check",
+          "label": {
+            "en": "Detect",
+            "de": "Entdecken"
+          },
+          "stat": "int",
+          "skill": "dnd-2024:skill:investigation",
+          "difficulty": 15
+        },
+        {
+          "id": "slow",
+          "type": "check",
+          "label": {
+            "en": "Slow the Stone",
+            "de": "Den Stein verlangsamen"
+          },
+          "stat": "str",
+          "skill": "dnd-2024:skill:athletics",
+          "difficulty": 20
+        }
+      ],
+      "party": [
+        {
+          "level": 12
+        }
+      ]
+    },
+    "expected": {
+      "level": 11,
+      "levels": [
+        {
+          "min": 11,
+          "max": 16
+        },
+        {
+          "min": 17,
+          "max": 20
+        }
+      ],
+      "data": {
+        "hp": 100,
+        "threats": [
+          {
+            "severity": "deadly",
+            "minLevel": 11,
+            "maxLevel": 16
+          },
+          {
+            "severity": "nuisance",
+            "minLevel": 17,
+            "maxLevel": 20
+          }
+        ],
+        "trigger": {
+          "en": "A creature moves onto a pressure plate",
+          "de": "Eine Kreatur betritt eine Druckplatte"
+        },
+        "duration": {
+          "en": "Until the stone stops rolling",
+          "de": "Bis der Stein nicht mehr rollt"
+        },
+        "conditions": [
+          "dnd-2024:rule:prone"
+        ],
+        "object": {
+          "size": "large",
+          "ac": 17,
+          "hp": 100,
+          "damageThreshold": 10,
+          "immunities": [
+            "poison",
+            "psychic"
+          ],
+          "initiative": 8,
+          "speed": 60
+        },
+        "severity": [
+          "deadly"
+        ],
+        "levels": [
+          "11-16"
+        ]
+      },
+      "description": "*Deadly Trap (Levels 11–16) or Nuisance Trap (Levels 17–20)*\n\n**Trigger:** A creature moves onto a pressure plate\n\n**Duration:** Until the stone stops rolling\n\n**AC:** 17\n\n**HP:** 100\n\n**Damage Threshold:** 10\n\nWhen a creature moves onto a hidden pressure plate, a 5-foot-radius orb of solid stone is released from a secret compartment and begins to roll. The stone and all creatures nearby roll Initiative; the stone gets a +8 bonus on its Initiative roll.\n\nOn its turn, the stone moves 60 feet in one direction, changing course if redirected by an obstacle. The stone can move through creatures’ spaces, and creatures can move through the stone’s space, treating it as Difficult Terrain. Whenever the stone enters a creature’s space for the first time on a turn or a creature enters the stone’s space while the stone is rolling, that creature must succeed on a DC 15 Dexterity saving throw or take 55 (10d10) Bludgeoning damage and have the Prone condition.\n\nThe stone stops when it hits a wall or similar barrier. It can’t go around corners, but creative dungeon builders incorporate curving turns into nearby passages that allow the stone to keep moving.\n\n***Detect and Disarm.*** As a Study action, a creature can examine the section of floor that forms the pressure plate and make a DC 15 Intelligence (Investigation) check, deducing the pressure plate’s function on a successful check. Wedging an Iron Spike or a similar object under the pressure plate prevents the trap from triggering.\n\n***Destroy the Stone.*** The stone is a Large object that has AC 17, HP 100, a Damage Threshold of 10, and Immunity to Poison and Psychic damage.\n\n***Slow the Stone.*** As an action, a creature can try to slow down the stone with a DC 20 Strength (Athletics) check. If the check is successful, the distance the stone moves on its turn is reduced by 15 feet. If that distance drops to 0, it stops moving and is no longer a threat."
+    }
+  },
+  {
+    "name": "an environmental effect stays as it is",
+    "operation": "hazard",
+    "seed": 0,
+    "input": {
+      "entry": "dnd-2024:environmental-effect:extreme-cold",
+      "name": "Extreme Cold",
+      "type": "environmental-effect",
+      "description": "When the temperature is 0 degrees Fahrenheit or lower, a creature exposed to the extreme cold must succeed on a DC 10 Constitution saving throw at the end of each hour or gain 1 Exhaustion level. Creatures that have Resistance or Immunity to Cold damage automatically succeed on the save.",
+      "data": {
+        "temperature": {
+          "max": 0
+        },
+        "saveInterval": {
+          "amount": 1,
+          "unit": "hour"
+        },
+        "conditions": [
+          "dnd-2024:rule:exhaustion"
+        ]
+      },
+      "rolls": [
+        {
+          "id": "save",
+          "type": "save",
+          "stat": "con",
+          "difficulty": 10,
+          "onSuccess": "none"
+        }
+      ],
+      "party": [
+        {
+          "level": 17
+        }
+      ]
+    },
+    "expected": {}
   }
 ]

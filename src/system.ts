@@ -8,6 +8,7 @@ import { describeRolls } from './describe';
 import { describeOptions } from './describe-options';
 import { describeStatblock } from './describe-statblock';
 import { difficulty } from './difficulty';
+import { hazard } from './hazards';
 import { withOwnKeysOfPicks } from './repeated-entries';
 import { splitLanguagePicks } from './languages';
 import { readStatblock } from './read-statblock';
@@ -37,4 +38,5 @@ export default definePlugin({
   describeStatblock,
   describeOptions,
   holding,
+  hazard,
 });

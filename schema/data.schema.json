@@ -2027,7 +2027,7 @@
       "type": "object",
       "properties": {
         "threats": {
-          "description": "For which levels the entry is dangerous, and how much. The SRD pack derives severity and levels from it.",
+          "description": "For which levels the entry is dangerous, and how much. An encounter offers these levels and those of higherLevels. The SRD pack derives severity and levels from it.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -2047,7 +2047,7 @@
           "uniqueItems": true
         },
         "levels": {
-          "description": "The levels in threats as <first>-<last>, for the filter of the compendium.",
+          "description": "The levels in threats as <first>-<last>, for the filter of the compendium. Without threats, an encounter offers these levels.",
           "type": "array",
           "items": { "type": "string", "pattern": "^\\d+-\\d+$" },
           "uniqueItems": true
@@ -2060,7 +2060,7 @@
         "conditions": { "$ref": "#/$defs/Conditions" },
         "conditionDuration": { "$ref": "#/$defs/ConditionDuration" },
         "depth": {
-          "description": "Not read by the plugin. The depth of a pit in feet.",
+          "description": "The depth of a pit in feet.",
           "type": "number",
           "exclusiveMinimum": 0
         },
@@ -2069,7 +2069,7 @@
           "$ref": "#/$defs/Dice"
         },
         "area": {
-          "description": "Not read by the plugin. The area of effect.",
+          "description": "The area of effect.",
           "type": "object",
           "properties": {
             "shape": { "enum": ["cone", "cube", "cylinder", "emanation", "line", "sphere"] },
@@ -2077,12 +2077,17 @@
           },
           "required": ["shape", "size"]
         },
+        "hp": {
+          "description": "The hit points in an encounter. Without them, those of object count.",
+          "type": "integer",
+          "minimum": 1
+        },
         "object": {
-          "description": "Not read by the plugin. The statistics of a part that can be attacked or that moves.",
+          "description": "The statistics of a part that can be attacked or that moves. In an encounter the entry has its ac, hp, and damageThreshold.",
           "$ref": "#/$defs/ObjectData"
         },
         "higherLevels": {
-          "description": "Not read by the plugin. What replaces the values of the entry at higher levels.",
+          "description": "What replaces the values of the entry at higher levels in an encounter. The values of a row count until the next row starts.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -2091,11 +2096,12 @@
               "minLevel": { "type": "integer", "minimum": 1, "maximum": 20 },
               "maxLevel": { "type": "integer", "minimum": 1, "maximum": 20 },
               "difficulty": {
-                "description": "The DC of the saving throw. A check to escape has the same DC.",
+                "description": "The DC of the saving throws in rolls. The check with the id escape has the same DC.",
                 "type": "integer",
                 "minimum": 1
               },
               "damage": {
+                "description": "The dice of the damage rolls of the same type, in their order. Damage without such a roll is added.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
