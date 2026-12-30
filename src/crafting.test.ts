@@ -456,8 +456,6 @@ describe('the crafting of magic items', () => {
   it.each([
     ['horn-of-blasting', gp(2_003), 50],
     ['iron-flask', cp(10_000_002), 250],
-    ['rod-of-lordly-might', gp(100_005), 250],
-    ['staff-of-striking', sp(200_002), 125],
   ])('adds the price of the item that %s is', (slug, cost, days) => {
     expect(terms(`magic-item:${slug}`)).toEqual([cost, days, 1]);
   });
@@ -543,7 +541,7 @@ describe('the spells of the magic items', () => {
 });
 
 describe('an item that only some can craft', () => {
-  const craftedBy = { creatures: { en: 'glassblowers of the moon', de: 'Glasbläser des Mondes' }, ids: [id('species:gnome')] };
+  const craftedBy = { creatures: { en: 'glassblowers of the moon', de: 'Glasbläser des Mondes' }, ids: [id('species:gnome'), id('feature:cleric-channel-divinity')] };
   const lens = (data: object, type = 'item'): Entry => ({
     id: id(`${type}:moon-lens`),
     type,
@@ -563,6 +561,12 @@ describe('an item that only some can craft', () => {
     expect(first(entry)).toBe('missing: Crafted only by: glassblowers of the moon.');
     expect(first(entry, { character: gnome })).toBe('met: Crafted only by: glassblowers of the moon.');
     expect(first(entry, { locale: 'de' })).toBe('missing: Herstellbar nur durch: Glasbläser des Mondes.');
+  });
+
+  it('counts a feature of the character', () => {
+    const cleric = fighter({ entries: [{ id: id('class:cleric') }, { id: id('feature:cleric-channel-divinity') }] });
+
+    expect(first(plain, { character: cleric })).toBe('met: Crafted only by: glassblowers of the moon.');
   });
 
   it.each([

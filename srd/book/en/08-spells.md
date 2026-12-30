@@ -131,9 +131,7 @@ If the spell normally has no effect on a target that succeeds on a saving throw,
 
 #### Saving Throws
 
-Many spells specify that a target makes a saving throw to avoid some or all of a spell’s effects. The spell specifies the ability that the target uses for the save and what happens on a success or failure. Here’s how to calculate the DC for your spells:
-
-**Spell save DC** = 8 + your spellcasting ability modifier + your Proficiency Bonus
+{{text dnd-2024:rule:spell-save-dc}}
 
 #### Attack Rolls
 

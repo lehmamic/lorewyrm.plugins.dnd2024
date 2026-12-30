@@ -3408,7 +3408,7 @@
         "en": "DC",
         "de": "SG"
       },
-      "entry": "dnd-2024:rule:saving-throw"
+      "entry": "dnd-2024:rule:spell-save-dc"
     },
     "spellAttack": {
       "label": {
@@ -3426,7 +3426,7 @@
         "en": "DC",
         "de": "SG"
       },
-      "entry": "dnd-2024:rule:saving-throw"
+      "entry": "dnd-2024:rule:spell-save-dc"
     },
     "spellSaveDc.wis": {
       "label": {
@@ -3437,7 +3437,7 @@
         "en": "DC",
         "de": "SG"
       },
-      "entry": "dnd-2024:rule:saving-throw"
+      "entry": "dnd-2024:rule:spell-save-dc"
     },
     "spellSaveDc.cha": {
       "label": {
@@ -3448,7 +3448,7 @@
         "en": "DC",
         "de": "SG"
       },
-      "entry": "dnd-2024:rule:saving-throw"
+      "entry": "dnd-2024:rule:spell-save-dc"
     },
     "spellAttack.int": {
       "label": {
