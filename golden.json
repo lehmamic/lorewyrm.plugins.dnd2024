@@ -13926,6 +13926,7 @@
         "experience.next": 300
       },
       "texts": {
+        "saveAdvantages": { "en": "against Frightened", "de": "gegen Verängstigt" },
         "size": { "en": "Small", "de": "Klein" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
         "hitDice": { "en": "1d8", "de": "1W8" },
@@ -20488,6 +20489,7 @@
         "experience.next": 100000
       },
       "texts": {
+        "saveAdvantages": { "en": "against Poisoned; for Concentration", "de": "gegen Vergiftet; für Konzentration" },
         "backgroundScores": { "en": "Wisdom +1, Charisma +2", "de": "Weisheit +1, Charisma +2" },
         "backgroundFeat": { "en": "Magic Initiate (Cleric)", "de": "Eingeweihter der Magie (Kleriker)" },
         "backgroundSkills": { "en": "Insight, Religion", "de": "Motiv erkennen, Religion" },
@@ -21147,6 +21149,7 @@
         "experience.next": 14000
       },
       "texts": {
+        "saveAdvantages": { "en": "against Charmed", "de": "gegen Bezaubert" },
         "backgroundScores": { "en": "Intelligence +2, Wisdom +1", "de": "Intelligenz +2, Weisheit +1" },
         "backgroundFeat": { "en": "Magic Initiate (Cleric)", "de": "Eingeweihter der Magie (Kleriker)" },
         "backgroundSkills": { "en": "Insight, Religion", "de": "Motiv erkennen, Religion" },
