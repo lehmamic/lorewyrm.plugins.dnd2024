@@ -439,6 +439,29 @@ describe('the crafting of magic items', () => {
     );
   });
 
+  it('needs half for a Candle of Invocation, the candle itself, a tool that makes candles, and Gate', () => {
+    const found = recipe('magic-item:candle-of-invocation');
+    const character = crafter({ proficient: ['tool:herbalism-kit'], held: ['tool:herbalism-kit'], prepared: ['gate'] });
+
+    expect([found.cost, found.days]).toEqual([cp(1_000_001), 62]);
+    expect(found.note).toContain('The cost includes 1 CP for Candle.');
+    expect(requirements('magic-item:candle-of-invocation', { character })).toEqual([
+      'missing: Proficiency in Arcana',
+      'met: Proficiency with Herbalism Kit',
+      'met: Herbalism Kit in the inventory',
+      'met: Gate prepared',
+    ]);
+  });
+
+  it.each([
+    ['horn-of-blasting', gp(2_003), 50],
+    ['iron-flask', cp(10_000_002), 250],
+    ['rod-of-lordly-might', gp(100_005), 250],
+    ['staff-of-striking', sp(200_002), 125],
+  ])('adds the price of the item that %s is', (slug, cost, days) => {
+    expect(terms(`magic-item:${slug}`)).toEqual([cost, days, 1]);
+  });
+
   it('needs one of the tools of the category for an item whose base is open', () => {
     expect(requirements('magic-item:flame-tongue')[1]).toBe(
       'missing: Proficiency with Leatherworker’s Tools, Smith’s Tools, or Woodcarver’s Tools, depending on the kind of item. The sheet does not check which one fits.',

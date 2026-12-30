@@ -1949,7 +1949,7 @@
           "$ref": "#/$defs/EntryId"
         },
         "baseItem": {
-          "description": "The whole id of the nonmagical item that a wondrous item is based on. Crafting adds its price and allows its tool.",
+          "description": "The whole id of the nonmagical item that the item incorporates. Crafting adds its price, and for a wondrous item allows its tool.",
           "$ref": "#/$defs/EntryId"
         },
         "category": { "description": "The category of the magic item, such as ring. It decides the tool that makes it.", "type": "string" },

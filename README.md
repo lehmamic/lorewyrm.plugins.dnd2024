@@ -907,7 +907,9 @@ A player asks the app what it takes to craft an item. The hook `crafting` in `sr
 | `consumable` | `magic-item` | `true` halves cost and time. Potions and scrolls do not need it |
 | `pieces` | `magic-item` | How many pieces one recipe makes, 1 without it |
 | `casts` | `magic-item` | The ids of the spells that the item lets its user cast |
-| `baseItem` | `magic-item` | The id of the nonmagical item that a wondrous item is based on. Weapons, armor, and ammunition have `baseWeapon`, `baseArmor`, and `baseAmmunition` |
+| `baseItem` | `magic-item` | The id of the nonmagical item that the item incorporates. Weapons, armor, and ammunition have `baseWeapon`, `baseArmor`, and `baseAmmunition` |
+
+An SRD item has a `baseItem` only when its text calls it by the name of the equipment in both languages and neither material nor size contradict, such as a Staff of Striking, which is a Quarterstaff.
 
 The host finds entries only by id, so `src/crafting.ts` lists the tools of the SRD. A tool of a content pack counts once the character is proficient with it or carries it. A tool or item of a content pack that replaces one of the SRD keeps the fields that it does not bring. To drop one, name it in `omits`, such as `"omits": ["data.crafts"]`. `src/crafting.test.ts` compares the data of the tools with their text and the terms with the tables of the book.
 
