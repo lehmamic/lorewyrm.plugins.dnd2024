@@ -37,6 +37,10 @@ function entry(type: string, data?: Entry['data'], rest: object = {}): Entry {
 }
 
 const glassPrice = { amount: 1, currency: 'gp' };
+const glassSize = { id: 'pane', name: { en: 'Pane' } };
+const glassKind = { id: 'glass', name: { en: 'Glass' }, sizes: [glassSize] };
+const bastionRules = (data: object) => entry('bastion-rules', { level: 2, turnDays: 3, kinds: [glassKind], ...data });
+const glassYield = (one: object) => bastionRules({ orders: [{ id: 'blow', name: { en: 'Blow' }, yields: [one] }] });
 const classData = { hitDie: 8, savingThrows: ['str', 'dex'] };
 const spellData = { level: 1, school: 'glass', classes: [] as string[] };
 const backgroundData = { feat: 'glass', skills: ['dnd-2024:skill:glass'] };
@@ -634,6 +638,29 @@ invalid.push(
   ['a blessing with half a charge', entry('blessing', { charges: 0.5 }), '/data/charges'],
   ['an unknown way to count levels', entry('subclass', { class: 'glass', casterLevels: 'quarter' }), '/data/casterLevels'],
   ['a charm with one spell instead of a list', entry('charm', { spells: glassSpell }), '/data/spells'],
+  ['bastion rules without data', entry('bastion-rules'), ''],
+  ['bastion rules without kinds', entry('bastion-rules', { level: 2, turnDays: 3 }), '/data'],
+  ['a turn of no days', bastionRules({ turnDays: 0 }), '/data/turnDays'],
+  ['a kind without sizes', bastionRules({ kinds: [{ ...glassKind, sizes: [] }] }), '/data/kinds/0/sizes'],
+  [
+    'a count without its most',
+    bastionRules({ kinds: [{ ...glassKind, counts: [{ level: 2 }] }] }),
+    '/data/kinds/0/counts/0',
+  ],
+  ['a note of a bastion that is too long for the app', bastionRules({ note: { en: 'x'.repeat(1001) } }), '/data/note/en'],
+  ['an empty name of an order', bastionRules({ orders: [{ id: 'blow', name: { en: '' } }] }), '/data/orders/0/name/en'],
+  ['a yield that is no entry id', glassYield({ entry: 'dnd-2024:item:-glass' }), '/data/orders/0/yields/0/entry'],
+  ['an order without a name', bastionRules({ orders: [{ id: 'blow' }] }), '/data/orders/0'],
+  ['a yield of nothing', glassYield({}), '/data/orders/0/yields/0'],
+  ['money without a coin', glassYield({ money: '1d4' }), '/data/orders/0/yields/0'],
+  ['money that is a sum of dice', glassYield({ money: '1d4+1d6', currency: 'gp' }), '/data/orders/0/yields/0/money'],
+  [
+    'a price in another coin',
+    entry('bastion-facility', { cost: { amount: 1, currency: 'glass' } }),
+    '/data/cost/currency',
+  ],
+  ['a size of a facility without an id', entry('bastion-facility', { sizes: [{ days: 1 }] }), '/data/sizes/0'],
+  ['an order of a facility without an id', entry('bastion-facility', { orders: [{ days: 1 }] }), '/data/orders/0'],
   ['a bastion facility above level 20', entry('bastion-facility', { level: 21 }), '/data/level'],
 );
 
@@ -748,6 +775,46 @@ const valid: [name: string, entry: Entry][] = [
       activities: ['glazing'],
     }),
   ],
+  [
+    'bastion rules with everything',
+    bastionRules({
+      note: { en: 'x' },
+      kinds: [
+        {
+          ...glassKind,
+          counts: [{ level: 2, max: 0 }],
+          copies: 2,
+          sizes: [{ ...glassSize, squares: 2, cost: glassPrice, days: 0, enlarge: { cost: glassPrice, days: 1 } }],
+        },
+      ],
+      orders: [
+        {
+          id: 'blow',
+          name: { en: 'Blow' },
+          description: { en: 'x' },
+          level: 2,
+          days: 1,
+          cost: glassPrice,
+          yields: [
+            { text: { en: 'x' } },
+            { entry: 'dnd-2024:item:glass', count: '2d4' },
+            { money: 3, times: 2, currency: 'sp' },
+          ],
+        },
+      ],
+      events: ['dnd-2024:table:glass'],
+    }),
+  ],
+  [
+    'a bastion facility with its own terms',
+    entry('bastion-facility', {
+      kind: 'glass',
+      copies: 2,
+      sizes: [{ id: 'pane', cost: glassPrice, days: 1, enlarge: {} }],
+      orders: [{ id: 'etch', activity: 'blow', sizes: ['pane'] }],
+      prerequisiteNote: { en: 'x' },
+    }),
+  ],
   ['a scaling of the attacks', rollData({ scaling: { kind: 'cantrip-attacks', levels: [5, 11, 17] } })],
   ['levels of a class that count for spell slots', entry('class', { ...classData, casterLevels: 'half' })],
   ['levels of a subclass that count for spell slots', entry('subclass', { class: 'glass', casterLevels: 'third' })],
@@ -832,7 +899,7 @@ describe('the schema of the data of entries', () => {
     expect(failuresOf(table.map(([id, data]) => ({ ...entry('feature', data), id })))).toEqual([]);
   });
 
-  it.each(['classes', 'equipment'])('accepts every entry of the sample content pack of %s', (name) => {
+  it.each(['classes', 'equipment', 'bastions'])('accepts every entry of the sample content pack of %s', (name) => {
     const { entries } = read<ContentPack>(`fixtures/content-packs/dnd-2024-${name}/pack.json`);
 
     expect(failuresOf(entries)).toEqual([]);
@@ -958,6 +1025,59 @@ const invented: Entry[] = [
       ],
     },
   ),
+  entry(
+    'bastion-rules',
+    {
+      level: 1,
+      turnDays: 3,
+      note: { en: 'x' },
+      kinds: [
+        {
+          id: 'glass',
+          name: { en: 'Glass' },
+          counts: [{ level: 1, max: 2 }],
+          copies: 2,
+          sizes: [
+            { ...glassSize, squares: 1, cost: glassPrice, days: 1 },
+            { id: 'sheet', name: { en: 'Sheet' }, squares: 2, cost: glassPrice, days: 1, enlarge: { cost: glassPrice, days: 1 } },
+          ],
+        },
+      ],
+      orders: [
+        {
+          id: 'blow',
+          name: { en: 'Blow' },
+          description: { en: 'x' },
+          level: 2,
+          days: 1,
+          cost: glassPrice,
+          yields: [{ text: { en: 'x' } }],
+        },
+      ],
+      events: ['dnd-2024:table:glass'],
+    },
+    { id: 'dnd-2024:bastion-rules:glass' },
+  ),
+  entry(
+    'bastion-facility',
+    {
+      level: 1,
+      kind: 'glass',
+      squares: 2,
+      cost: glassPrice,
+      buildDays: 1,
+      copies: 1,
+      activities: ['blow', 'etch'],
+      orders: [{ id: 'etch-fine', activity: 'etch', name: { en: 'Etch' } }, { id: 'sweep', sizes: ['pane'] }],
+      prerequisiteNote: { en: 'x' },
+    },
+    { id: 'dnd-2024:bastion-facility:glass-works' },
+  ),
+  entry(
+    'bastion-facility',
+    { kind: 'glass', sizes: [{ id: 'pane' }, { id: 'sheet', cost: glassPrice, days: 1, enlarge: {} }] },
+    { id: 'dnd-2024:bastion-facility:glass-loft' },
+  ),
 ];
 
 describe('the reads of the plugin', () => {
@@ -972,6 +1092,16 @@ describe('the reads of the plugin', () => {
   it('are recorded also in the branches that only some entries reach', () => {
     expect(reads.map(readName)).toEqual(
       expect.arrayContaining([
+        'bastion-facility data.activities',
+        'bastion-facility data.buildDays',
+        'bastion-facility data.orders[].activity',
+        'bastion-facility data.orders[].sizes',
+        'bastion-facility data.prerequisiteNote.en',
+        'bastion-facility data.sizes[].enlarge.days',
+        'bastion-rules data.events',
+        'bastion-rules data.kinds[].counts[].max',
+        'bastion-rules data.kinds[].sizes[].enlarge.cost',
+        'bastion-rules data.orders[].yields',
         'class data.multiclass.prerequisites.any',
         'feature data.choiceRules[].onlyIf.all[].any[].not.has',
         'feature data.actions[].damage.bonus.amount',

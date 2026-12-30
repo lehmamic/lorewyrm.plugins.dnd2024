@@ -22,7 +22,7 @@ internal sealed class PluginEngine
     private readonly string _pluginId;
     private readonly Dictionary<string, JsonElement> _entries;
 
-    public PluginEngine(string pluginDirectory, string hostScriptDirectory)
+    public PluginEngine(string pluginDirectory, string hostScriptDirectory, string samplePack)
     {
         var dist = Path.Combine(pluginDirectory, "dist");
         var manifest = File.ReadAllText(Path.Combine(dist, "manifest.json"));
@@ -30,6 +30,7 @@ internal sealed class PluginEngine
 
         _pluginId = ReadJson(manifest).GetProperty("id").GetString()!;
         _entries = Directory.EnumerateDirectories(Path.Combine(dist, "compendium"))
+            .Append(samplePack)
             .SelectMany(pack => ReadJson(File.ReadAllText(Path.Combine(pack, "pack.json"))).GetProperty("entries").EnumerateArray())
             .ToDictionary(entry => entry.GetProperty("id").GetString()!);
         _scripts =

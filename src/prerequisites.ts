@@ -41,7 +41,7 @@ type Language = keyof typeof languages;
 
 type ScoreNames = { names: string[]; min: number };
 
-function flattened(parts: readonly Prerequisite[]): Prerequisite[] {
+export function flattened(parts: readonly Prerequisite[]): Prerequisite[] {
   return parts.flatMap((part) => ('all' in part ? flattened(part.all) : [part]));
 }
 

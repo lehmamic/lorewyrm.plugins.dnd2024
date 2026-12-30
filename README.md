@@ -35,7 +35,7 @@ To check that the plugin offers every class and option of a content pack, and th
 npx lorewyrm pack check-options <pack> --plugin .
 ```
 
-The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-equipment` holds invented equipment, a bastion facility, a hazard and a monster, for `npm test` and the skill `verify`.
+The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-equipment` holds invented equipment, a bastion facility, a hazard and a monster, for `npm test` and the skill `verify`. `fixtures/content-packs/dnd-2024-bastions` holds invented rules and facilities of a [bastion](#bastions), also for both.
 
 ### The memory limit of the server
 
@@ -43,7 +43,7 @@ The server runs the plugin in the JavaScript engine [Jint](https://github.com/se
 
 It has two parts:
 
-- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
+- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. `holding` is measured for the finished characters with the rules and facilities of `fixtures/content-packs/dnd-2024-bastions`. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
 - `tools/engine/engine-check.csproj` runs each request in a new engine, with the package in `dist/` and the host scripts of `@lorewyrm/plugin-api`. It counts the bytes that the call allocates, without the setup of the engine. It also measures the `options` and `validateStep` cases of `golden.json`.
 
 It prints the most expensive call of each step. `deriveStats`, `describeRolls`, and `validateChoices` are in the table without a limit. The time in the table depends on the machine and is not checked.
@@ -650,7 +650,8 @@ These entries stand only in the compendium and the book. The plugin gives their 
 | `hazard` | The same as a trap, all optional. An `object` can have `vulnerabilities`, a list of damage types like `immunities` |
 | `siege-equipment` | `size`, `ac`, `hp`, `damageThreshold`, `immunities`, `cost`, `range`. The compendium shows the price, `ac`, `hp`, `damageThreshold` and the two distances of `range`. How to load, aim, and fire it can be `actions` |
 | `blessing`, `charm` | `duration`, `charges`, `spells`. Uses that come back after a rest are `uses` |
-| `bastion-facility` | `level`, `kind`, `cost`, `squares`, `buildDays`, `hirelings`, `activities`. The compendium shows `level`, `activities`, the price, `squares` and `hirelings`. The pack names its `activities`, see [Own properties and orders](#own-properties-and-orders) |
+| `bastion-facility` | `level`, `kind`, `cost`, `squares`, `buildDays`, `hirelings`, `activities`, `copies`, `sizes`, `orders`. The compendium shows `level`, `activities`, the price, `squares` and `hirelings`. The pack names its `activities`, see [Own properties and orders](#own-properties-and-orders). A character can build it in a [bastion](#bastions) |
+| `bastion-rules` | The rules of a [bastion](#bastions): `level`, `turnDays`, `note`, `kinds`, `orders`, `events` |
 
 A magical environment effect or a disease that a content pack brings uses `environmental-effect` or `contagion`, and the hazards of the rules glossary stay entries of the type `rule`.
 
@@ -660,6 +661,45 @@ A magical environment effect or a disease that a content pack brings uses `envir
 - The German SRD says that the effects of Cackle Fever and Sewer Plague last 1d4 days. The English SRD says that they start 1d4 days after the infection. `incubation` and the summaries follow the English text.
 - A time span is `{ "amount", "unit" }` or `{ "dice", "unit" }`. Lengths are in feet, weights in pounds, and temperatures in degrees Fahrenheit.
 - `conditions` are references to rules, and `endedBy` and `spells` to spells.
+
+### Bastions
+
+A character owns a bastion through the holding of the app (API 1.56). The SRD has no bastions, so this repository has no rule and no number for them: without a content pack that brings the rules, no character has a bastion. The app keeps the bastion and its turns, `src/bastion.ts` only answers what is possible.
+
+The rules are one entry of the type `bastion-rules`. The facilities do not refer to it. Both only use the same slugs, so the facilities of another pack fit too. If a character may use several such entries, the first one counts.
+
+```json
+{ "type": "bastion-rules", "data": {
+  "level": 3, "turnDays": 10,
+  "kinds": [{ "id": "tidal", "name": { "en": "Tidal Facilities" }, "counts": [{ "level": 3, "max": 1 }, { "level": 8, "max": 2 }],
+    "sizes": [
+      { "id": "nook", "name": { "en": "Nook" }, "squares": 6, "cost": { "amount": 40, "currency": "gp" }, "days": 10 },
+      { "id": "hall", "name": { "en": "Hall" }, "squares": 20, "cost": { "amount": 90, "currency": "gp" }, "days": 25,
+        "enlarge": { "cost": { "amount": 60, "currency": "gp" }, "days": 20 } }] }],
+  "orders": [{ "id": "polish-glass", "name": { "en": "Polish Glass" }, "yields": [{ "money": "2d4", "times": 10, "currency": "gp" }] }],
+  "events": ["dnd-2024:table:tide-news"]
+} }
+```
+
+| Field of the rules | Meaning |
+|---|---|
+| `level` | The character level from which there is a bastion. With several classes it is the sum of their levels |
+| `turnDays` | The days of one turn |
+| `note` | A text that the app shows when the player adds a facility |
+| `kinds` | The families of facilities. `counts` says how many the bastion may have from which level: the entry with the highest `level` that the character has reached counts, and below the first one it is 0. Without `counts` there is no limit. `copies` is how often it may have the same facility, 1 without it |
+| `sizes` of a kind | From the smallest to the largest. `cost` and `days` are for a new facility, without them it is free or there at once. `enlarge` is for the step from the size before, and without it there is no such step |
+| `orders` | What a facility does. Without `days` an order takes one turn. `level` is the character level that it needs. `yields` are an `entry` with a `count`, `money` with `times` and a `currency`, or a `text` |
+| `events` | The [random tables](#random-tables) of the events of a turn, as whole ids |
+
+A facility names its `kind`. The app does not offer a facility without a `kind`, or with one that the rules do not have.
+
+- **Sizes.** `sizes` lists the sizes of the kind that it can have, each with its own `cost`, `days`, and `enlarge` if they differ from the rules. Without `sizes` it can have every size whose `squares` are not above its own `squares`. A facility that comes in only one size needs `sizes` with that one, such as `"sizes": [{ "id": "hall" }]`: with `squares` alone the smaller ones are offered too. `cost` and `buildDays` of the facility are the price and the time of its smallest size. A facility that leaves out a size in between needs its own `enlarge`, because the one of the rules starts at the size left out.
+- **Orders.** Each slug of `activities` is an order of the rules. The facility changes one with an entry of the same `id` in `orders`, or offers several variants of it with other ids and the slug in `activity`. A variant takes from the order of the rules what it does not say itself. `sizes` limits it to these sizes. An order needs a name from the rules or the facility, because the plugin cannot read the names in `facets`. Without one it is left out.
+- **Requirements.** The facility is locked, with the reason, below its `level` and while the character does not meet the `prerequisites` of the entry. `data.prerequisiteNote` is for what no field can express. The bastion shows it with the hint that nobody checks it, and it locks nothing.
+
+A facility with `prerequisites` costs the server about 0.25 MB at level 20 and one without them 0.15 MB, on top of 10 MB for the first one with `prerequisites`. So 60 facilities that all have some need 25 of the 32 MB, see [The memory limit of the server](#the-memory-limit-of-the-server).
+
+Money in this data has a whole `amount` and one of the currencies `cp`, `sp`, `ep`, `gp`, and `pp`. The schema describes the fields. Check the pack against it: `lorewyrm pack validate` does not, and one wrong value, such as an unknown currency, makes the app refuse the whole bastion. The schema cannot check whether a `kind`, a size, or an order exists in the rules: the plugin leaves out what refers to nothing. `fixtures/content-packs/dnd-2024-bastions` holds an invented pack with all of it.
 
 ### Random tables
 
@@ -842,7 +882,7 @@ A content pack names a weapon property or a bastion order of its own in `facets`
 { "type": "weapon", "key": "properties", "label": { "en": "Properties", "de": "Eigenschaften" }, "values": { "tide-bound": { "en": "Tide-Bound", "de": "Gezeitengebunden" } } }
 ```
 
-The plugin labels the SRD properties. A magic weapon needs the same facet with the type `magic-item`. An order has no label from the plugin.
+The plugin labels the SRD properties. A magic weapon needs the same facet with the type `magic-item`. An order has no label from the plugin. A [bastion](#bastions) needs the name of an order also in `bastion-rules` or in the facility.
 
 The page of an entry shows these names. A slug without a name is shown as it is. When the description of the entry begins with facts of its own, such as `**Properties:** Tide-Bound`, the page shows those in place of the properties and of all facts from `entryViews`. The relationships, and so the orders, stay. The app also takes a paragraph in bold for such a fact when it follows a short first paragraph, such as `**Tide-Bound.** It floats.` The cards of the choices and the tab "Actions" do not know the names of the pack and show the slug of an own property. A row of the inventory or the shop shows only the properties that the view labels, so an own property is missing there. A text in `display.properties` is shown in the row as it is, in one language.
 
@@ -1180,7 +1220,7 @@ Every chapter of the SRD was read for content that is worth an entry. This stays
 | The things in the Trinkets table, and the tables of character creation that are a choice of the character | The things are rows of a random table without rules, the table itself is an entry of the type `table`. Standard Languages is the choice of languages |
 | Travel terrain, and the samples for fear and mental stress | Rows of a table that the paragraph around it explains. The samples are situations, not effects with a name of their own |
 | How to build a curse, a poison, a trap, or an encounter, and the rules of magic items | Guidance for the game master. The book has it, and the entries link to nothing in it |
-| Gifts and charms of a god or a being, siege equipment, and bastions | The SRD does not have them. Their types are there for content packs |
+| Gifts and charms of a god or a being, siege equipment, and [bastions](#bastions) | The SRD does not have them. Their types are there for content packs |
 
 ### Stat blocks in spells and items
 

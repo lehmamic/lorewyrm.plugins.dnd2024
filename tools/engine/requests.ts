@@ -1,4 +1,7 @@
-import type { CharacterDraft, Entry, PluginOperation, PluginPack, StepRequest } from '@lorewyrm/plugin-api';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import type { CharacterDraft, ContentPack, Entry, PluginOperation, PluginPack, StepRequest } from '@lorewyrm/plugin-api';
 
 import { type AutoPlay, createAutoPlayer, type PlayedLevel } from '../../src/test/auto-player';
 import { testHost } from '../../src/test/characters';
@@ -24,6 +27,10 @@ const playedToLevel20: readonly Origin[] = [
 ];
 
 const ruleOptions = Object.fromEntries((pack.ruleOptions ?? []).map((option) => [option.id, option.default]));
+
+const samplePack = JSON.parse(
+  readFileSync(join(import.meta.dirname, '../../fixtures/content-packs/dnd-2024-bastions/pack.json'), 'utf8'),
+) as ContentPack;
 
 const host = testHost();
 const { playLevels, playToLevel20 } = createAutoPlayer(packEntries, host);
@@ -74,6 +81,11 @@ function finishedRequests(name: string, character: CharacterDraft): EngineReques
   ];
 }
 
+const bastion = {
+  facilities: ofType(samplePack.entries, 'bastion-facility').map(({ id }) => id),
+  rules: ofType(samplePack.entries, 'bastion-rules').map(({ id }) => id),
+};
+
 function sheetRequests(name: string, character: CharacterDraft): EngineRequest[] {
   const request = (operation: PluginOperation, input: unknown): EngineRequest => ({
     character: name,
@@ -86,6 +98,7 @@ function sheetRequests(name: string, character: CharacterDraft): EngineRequest[]
     request('deriveStats', character),
     request('describeRolls', { character }),
     request('validateChoices', character),
+    request('holding', { character, ...bastion }),
   ];
 }
 

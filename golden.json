@@ -22809,5 +22809,26 @@
         ]
       }
     }
+  },
+  {
+    "name": "no bastion without rules",
+    "operation": "holding",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "dnd-2024",
+        "level": 5,
+        "values": {},
+        "choices": {},
+        "entries": [
+          {
+            "id": "dnd-2024:class:fighter"
+          }
+        ]
+      },
+      "facilities": [],
+      "rules": []
+    },
+    "expected": {}
   }
 ]

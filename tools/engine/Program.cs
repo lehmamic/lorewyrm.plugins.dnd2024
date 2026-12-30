@@ -8,10 +8,14 @@ using EngineCheck;
 const double limit = 16;
 const int shownFailures = 20;
 string[] stepOperations = ["validateStep", "options"];
+string[] limitedOperations = [.. stepOperations, "holding"];
 
 var root = Path.GetFullPath(Path.Combine(SourceDirectory(), "../.."));
 var pluginDirectory = Path.GetFullPath(args.FirstOrDefault() ?? root);
-var plugin = new PluginEngine(pluginDirectory, Path.Combine(root, "node_modules/@lorewyrm/plugin-api/host"));
+var plugin = new PluginEngine(
+    pluginDirectory,
+    Path.Combine(root, "node_modules/@lorewyrm/plugin-api/host"),
+    Path.Combine(root, "fixtures/content-packs/dnd-2024-bastions"));
 
 var played = File.ReadLines(Path.Combine(root, "tools/engine/obj/requests.ndjson")).Select(ReadPlayed).ToList();
 var golden = ReadGolden(Path.Combine(pluginDirectory, "dist/golden.json"));
@@ -93,7 +97,7 @@ Request ReadPlayed(string line)
         request.GetProperty("group").GetString()!,
         operation,
         request.GetProperty("input").GetRawText(),
-        IsLimited: stepOperations.Contains(operation),
+        IsLimited: limitedOperations.Contains(operation),
         ExpectsNoIssue: request.GetProperty("expectsNoIssue").GetBoolean());
 }
 
