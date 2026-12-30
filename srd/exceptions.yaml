@@ -199,3 +199,17 @@
 - check: own
   entry: dnd-2024:species:elf#lineage.high-elf
   reason: The SRD has the lineages only as rows of a table.
+- check: list
+  pattern: 'dnd-2024:table:.+'
+  reason: The entries of the random tables are named for their table or for what the table decides. No name list has these names.
+- check: name
+  pattern: 'dnd-2024:table:.+'
+  lang: en
+  reason: Most tables of the SRD have no caption, so their entries are named for the item or spell and the column. The text check compares the chapters.
+- check: name
+  pattern: 'dnd-2024:table:.+'
+  lang: de
+  reason: Most tables of the SRD have no caption, so their entries are named for the item or spell and the column. The text check compares the chapters.
+- check: own
+  pattern: 'dnd-2024:table:.+'
+  reason: The SRD has a table only inside another text. The description says in own words what the table decides.

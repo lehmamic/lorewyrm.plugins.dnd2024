@@ -357,6 +357,14 @@ class Sources(unittest.TestCase):
         moss['grants'].append({'entry': 'dnd-2024:rule:fern'})
         self.assertIn('dnd-2024:rule:fern', check.check_references([moss])[0].message)
 
+    def test_random_table_gives_a_variant_of_the_pack(self):
+        rows = [{'when': 1, 'results': [{'entry': 'dnd-2024:rule:moss-wet'}]}]
+        moss = entry('table', 'moss', 'Moss', rollTable={'dice': '1d1', 'rows': rows})
+        self.assertEqual(check.check_references([moss], {'dnd-2024:rule:moss-wet'}), [])
+        self.assertEqual(len(check.check_references([moss])), 1)
+        other = entry('rule', 'fern', 'Fern', grants=[{'entry': 'dnd-2024:rule:moss-wet'}])
+        self.assertEqual(len(check.check_references([other], {'dnd-2024:rule:moss-wet'})), 1)
+
     def test_former_ids(self):
         moss = entry('rule', 'moss', 'Moss', replaces=['dnd-2024:rule:fern'])
         self.assertEqual(check.check_references([moss]), [])

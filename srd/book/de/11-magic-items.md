@@ -42,7 +42,7 @@ Wenn ein Charakter zwei Tränke mischt, würfle anhand der Tabelle „Mischbarke
 
 **Mischbarkeit von Tränken**
 
-| 1W100 | Ergebnis |
+| [1W100](entry:dnd-2024:table:potion-miscibility) | Ergebnis |
 |---|---|
 | 1 | Beide Tränke verlieren ihre Effekte, und die Mischung erzeugt eine magische Explosion in einer Kugel mit einem Radius von 1,5 Metern um sich. Jede Kreatur in diesem Bereich erleidet 4W10 Energieschaden. |
 | 2–8 | Beide Tränke verlieren ihre Effekte, und die Mischung wird zu einem Einnahmegift deiner Wahl (siehe „Gift“ in „Werkzeugkasten fürs Spiel“). |
@@ -233,7 +233,7 @@ Du kannst einem intelligenten Gegenstand ein Ziel geben, das er verfolgt – ge
 
 **Gesinnung intelligenter magischer Gegenstände**
 
-| 1W100 | Gesinnung | 1W100 | Gesinnung |
+| [1W100](entry:dnd-2024:table:sentient-item-alignment) | Gesinnung | 1W100 | Gesinnung |
 |---|---|---|---|
 | 1–15 | Rechtschaffen gut | 74–85 | Chaotisch neutral |
 | 16–35 | Neutral gut | 86–89 | Rechtschaffen böse |
@@ -243,7 +243,7 @@ Du kannst einem intelligenten Gegenstand ein Ziel geben, das er verfolgt – ge
 
 **Kommunikation intelligenter magischer Gegenstände**
 
-| 1W10 | Kommunikation |
+| [1W10](entry:dnd-2024:table:sentient-item-communication) | Kommunikation |
 |---|---|
 | 1–6 | Der Gegenstand kommuniziert, indem er der Kreatur, die ihn trägt oder führt, seine Emotionen übermittelt. |
 | 7–9 | Der Gegenstand spricht mindestens eine Sprache. |
@@ -251,7 +251,7 @@ Du kannst einem intelligenten Gegenstand ein Ziel geben, das er verfolgt – ge
 
 **Sinne intelligenter magischer Gegenstände**
 
-| 1W4 | Sinne |
+| [1W4](entry:dnd-2024:table:sentient-item-senses) | Sinne |
 |---|---|
 | 1 | Gehör und Standardsicht auf bis zu 9 Meter |
 | 2 | Gehör und Standardsicht auf bis zu 18 Meter |
@@ -260,7 +260,7 @@ Du kannst einem intelligenten Gegenstand ein Ziel geben, das er verfolgt – ge
 
 **Besondere Ziele intelligenter magischer Gegenstände**
 
-| 1W10 | Besonderes Ziel |
+| [1W10](entry:dnd-2024:table:sentient-item-special-purpose) | Besonderes Ziel |
 |---|---|
 | 1 | **Gesinnung:** Der Gegenstand will alle mit entgegengesetzter Gesinnung besiegen oder zerstören. Ein solcher Gegenstand ist niemals neutral. |
 | 2 | **Verderben:** Der Gegenstand will Kreaturen eines bestimmten Typs schaden oder sie zerstören, beispielsweise Konstrukte, Unholde oder Untote. |

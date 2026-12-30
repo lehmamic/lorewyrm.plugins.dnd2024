@@ -33,10 +33,12 @@ const isAbilityHead = (head: Row) => /^\|\|MOD\|(SAVE|RW)$/.test(head.join('|'))
 const isDieRange = (cell: string) => /^(\d+(–\d+)?|[—−])$/.test(cell);
 const hasValue = (row: Row) => /[\d—−]/.test(row.join());
 
+const unlinked = (cells: Row) => cells.join('|').replace(link, '$1');
+
 const halvesOf = (table: Table): { head: Row; body: readonly Row[] }[] => {
   const half = table.head.length / 2;
   const isPrintedInHalves =
-    half >= 1 && !isBlank(table.head) && table.head.slice(0, half).join('|') === table.head.slice(half).join('|');
+    half >= 1 && !isBlank(table.head) && unlinked(table.head.slice(0, half)) === unlinked(table.head.slice(half));
   if (!isPrintedInHalves) return [table];
   return [0, half].map((start) => ({
     head: table.head.slice(start, start + half),
@@ -56,7 +58,7 @@ const tearsOf = (table: Table): string[] => {
     tears.push('the head goes on in the first row');
   for (const half of halvesOf(table)) {
     if (half.body.some((row) => row.includes('') && !isGroupRow(row))) tears.push('a row with an empty cell');
-    if (/^1[dW]\d+/.test(half.head[0]) && !half.body.every(([first]) => isDieRange(first)))
+    if (/^\[?1[dW]\d+/.test(half.head[0]) && !half.body.every(([first]) => isDieRange(first)))
       tears.push('a row without a die result');
   }
   return [...new Set(tears)].map((tear) => `${table.place}: ${tear} below | ${head.join(' | ')} |`);
@@ -198,6 +200,7 @@ describe('the book of the built SRD pack', () => {
       species: 9,
       spell: 339,
       subclass: 12,
+      table: 36,
       tool: 37,
       trap: 8,
       vehicle: 7,
@@ -205,7 +208,7 @@ describe('the book of the built SRD pack', () => {
     });
   });
 
-  const kindsWithoutSection = ['armor', 'item', 'language', 'proficiency', 'skill', 'tool', 'vehicle', 'weapon'];
+  const kindsWithoutSection = ['armor', 'item', 'language', 'proficiency', 'skill', 'table', 'tool', 'vehicle', 'weapon'];
   const withSection = described.filter(
     ({ type, data }) => (!kindsWithoutSection.includes(type) || data?.poisonType) && !data?.prerequisiteOnly,
   );
@@ -267,6 +270,8 @@ describe('the book of the built SRD pack', () => {
     ['a wrapped word', '| Moss | Cost |\n|---|---|\n| Green-| 1 GP |', ['a word cut at a hyphen']],
     ['a merged head cell', '| Moss Cost | |\n|---|---|\n| Green | 1 GP |', ['an empty head cell']],
     ['a wrapped cell', '| Moss | Cost |\n|---|---|\n| Green | 1 GP |\n| and wet | |', ['a row with an empty cell']],
+    ['a table printed in halves whose first die is linked', '| [1d4](entry:moss) | Moss | 1d4 | Moss |\n|---|---|---|---|\n| 1 | Green | 3 | Grey |\n| 2 | Red | | |', []],
+    ['a wrapped range behind a linked die', '| [1d4](entry:moss) | Moss |\n|---|---|\n| and | wet |', ['a row without a die result']],
     ['a wrapped range', '| 1d4 | Moss |\n|---|---|\n| 1–4 | Green |\n| and | wet |', ['a row without a die result']],
     ['a repeated head', '| Moss | Cost |\n|---|---|\n| Green | 1 GP |\n| Moss | Cost |', ['the head again as a row']],
     ['a wrapped head', '| Moss | Known |\n|---|---|\n| Level | Forms |\n| 1 | 2 |\n| 2 | 3 |', ['the head goes on in the first row']],

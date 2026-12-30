@@ -488,7 +488,7 @@ When you make your character, you can roll once on the Trinkets table to gain a 
 
 **Trinkets**
 
-| 1d100 | Trinket |
+| [1d100](entry:dnd-2024:table:trinkets) | Trinket |
 |---|---|
 | 01 | A mummified goblin hand |
 | 02 | A crystal that faintly glows in moonlight |
