@@ -80,7 +80,6 @@
   },
   "de": {
     "names": {
-      "Licht": "dnd-2024:spell:light",
       "Erschöpft": "dnd-2024:rule:exhaustion",
       "Dolche": "dnd-2024:weapon:dagger",
       "Wurfspeere": "dnd-2024:weapon:javelin",
