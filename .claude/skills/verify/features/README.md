@@ -72,6 +72,7 @@ An H1, a paragraph about what the user gets, then exactly four sections: `Sub-fe
 Not mapped, and what covers it instead:
 
 - Characters of earlier versions: `npm test` migrates `migrations/fixtures/`, and the languages journey loads some.
+- The entry that explains each value of the sheet: `src/value-entries.test.ts`. The app links the names, the driver does not show it.
 - Every class and subclass up to level 20: `src/every-class.test.ts`.
 - The memory that a step needs on the server: `npm run check:engine`.
 - Options of a content pack: `npx lorewyrm pack check-options <pack> --plugin .`
