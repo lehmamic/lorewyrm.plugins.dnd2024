@@ -59,6 +59,7 @@ const wording = new RegExp(
     /\b(expend|regain|restore|spend)/,
     /each of your turns|without (expending )?a spell slot|roll initiative/,
     /\bextra\b[^.]{0,60}\bdamage/,
+    /\broll a number of d\d+s\b/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),
@@ -469,7 +470,6 @@ const withoutDamageRow: Record<string, string[]> = {
     'feature:warlock-pact-of-the-blade',
     'spell:alter-self',
     'spell:shillelagh',
-    'spell:true-strike',
   ],
   'is cast with an action and only then raises the damage': [
     'spell:bestow-curse',
@@ -477,10 +477,7 @@ const withoutDamageRow: Record<string, string[]> = {
     'spell:enlarge-reduce',
   ],
   'lowers damage': ['spell:ray-of-enfeeblement'],
-  'names a damage type or a Breath Weapon, which no hit adds to': [
-    'feature:dragonborn-damage-resistance',
-    'species:dragonborn',
-  ],
+  'names a damage type, which no hit adds to': ['feature:dragonborn-damage-resistance'],
 };
 
 describe('the entries of the SRD whose hits deal extra damage', () => {

@@ -283,7 +283,7 @@ describe('every form of an SRD magic item with its own rarity or values', () => 
 
   it.each([
     { item: 'figurine-of-wondrous-power', only: 'ivory-goats', roll: 'save' },
-    { item: 'quaals-feather-token', only: 'whip', roll: 'force' },
+    { item: 'quaals-feather-token', only: 'whip', roll: 'attack' },
   ])('of $item has the roll $roll only for $only', ({ item, only, roll }) => {
     const rolled = variantsOfKind(item).filter(({ rolls }) => rolls !== undefined);
 

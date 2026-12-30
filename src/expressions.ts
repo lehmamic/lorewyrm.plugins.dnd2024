@@ -14,6 +14,7 @@ import type { HindranceKind } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
 import { type ActiveCondition, conditionsFor, d20Reduction, type RollType } from './conditions';
 import { magicAmmunition, weaponWith } from './magic-ammunition';
+import { readScaling } from './scaling';
 import { buildSheet, type CharacterSheet, skillBonus } from './stats';
 import { type Ability, camelCase, isAbility, skillId, skills, systemId } from './tables';
 import { type AdvantageTarget, advantageSources, checkPrefix, hasHalfProficiency, weaponRules } from './value-rules';
@@ -49,14 +50,10 @@ export type Hindrance =
 
 export type DiceExpression = { count: number; sides: number; modifier: number };
 
-type ScalingData =
-  | { kind: 'cantrip' | 'slot'; dice: string; levels?: number[]; baseLevel?: number }
-  | { kind: 'cantrip-attacks'; levels: number[] };
-
 type RollData = {
   finesse?: boolean;
   addModifier?: string;
-  scaling?: ScalingData;
+  scaling?: { kind?: string; levels?: readonly number[] };
   weapon?: string;
   category?: string;
   unarmed?: boolean;
@@ -100,6 +97,9 @@ export function abilityModifier(sheet: CharacterSheet, ability: string) {
 }
 
 export function abilityFor(stat: string, data: RollData, sheet: CharacterSheet | undefined): string {
+  if (stat === 'spellcasting') {
+    return sheet?.spellcastingAbility ?? stat;
+  }
   if (data.finesse && sheet && (stat === 'str' || stat === 'dex')) {
     return abilityModifier(sheet, 'dex') > abilityModifier(sheet, 'str') ? 'dex' : 'str';
   }
@@ -117,6 +117,10 @@ function isProficient(roll: AttackRoll, data: RollData, sheet: CharacterSheet) {
     return false;
   }
   return [data.weapon, ...(data.proficientWith ?? [])].some((id) => isProficientWith(id, sheet));
+}
+
+export function isProficientAttack(roll: AttackRoll, sheet: CharacterSheet): boolean {
+  return isProficient(roll, dataOf(roll), sheet);
 }
 
 function isProficientWith(id: string, sheet: CharacterSheet): boolean {
@@ -321,11 +325,12 @@ function cantripSteps(levels: readonly number[], context: RollContext) {
 
 export function attackCount(roll: { data?: object }, context: RollContext): number {
   const { scaling } = dataOf(roll);
-  return scaling?.kind === 'cantrip-attacks' ? 1 + cantripSteps(scaling.levels, context) : 1;
+  return scaling?.kind === 'cantrip-attacks' ? 1 + cantripSteps(scaling.levels ?? [], context) : 1;
 }
 
-function scalingDice(scaling: ScalingData | undefined, sides: number, context: RollContext) {
-  if (!scaling || scaling.kind === 'cantrip-attacks') {
+function scalingDice(data: RollData, sides: number, context: RollContext) {
+  const scaling = readScaling(data.scaling);
+  if (!scaling) {
     return 0;
   }
   const extra = parseDice(scaling.dice);
@@ -333,10 +338,14 @@ function scalingDice(scaling: ScalingData | undefined, sides: number, context: R
     return 0;
   }
   if (scaling.kind === 'cantrip') {
-    return cantripSteps(scaling.levels ?? [], context) * extra.count;
+    return cantripSteps(scaling.levels, context) * extra.count;
   }
-  const slotLevel = Number(context.options.slotLevel ?? scaling.baseLevel ?? 0);
-  return Math.max(0, slotLevel - (scaling.baseLevel ?? slotLevel)) * extra.count;
+  if (scaling.kind === 'slot-levels') {
+    const slotLevel = Number(context.options.slotLevel ?? 0);
+    return scaling.levels.filter((level) => slotLevel >= level).length * extra.count;
+  }
+  const slotLevel = Number(context.options.slotLevel ?? scaling.baseLevel);
+  return Math.max(0, slotLevel - scaling.baseLevel) * extra.count;
 }
 
 export type Grip = { attackWeapon?: string; twoHanded?: boolean };
@@ -365,7 +374,7 @@ export function damageExpression(
     modifier += sheet?.spellDamageBonus ?? 0;
   }
   const die = own?.die ?? base;
-  let count = die.count + scalingDice(data.scaling, die.sides, context);
+  let count = die.count + scalingDice(data, die.sides, context);
   if (context.options.critical === true && die.sides > 1) {
     count *= 2;
   }
