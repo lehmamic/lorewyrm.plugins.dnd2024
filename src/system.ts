@@ -4,6 +4,7 @@ import { withAlignmentChoice } from './alignments';
 import { holding } from './bastion';
 import { activeCharacter } from './character';
 import { validateChoices, withInitialPicks, withKeptDoubles, withKeptPicks } from './choices';
+import { crafting } from './crafting';
 import { describeRolls } from './describe';
 import { describeOptions } from './describe-options';
 import { describeStatblock } from './describe-statblock';
@@ -37,6 +38,7 @@ export default definePlugin({
   readStatblock,
   describeStatblock,
   describeOptions,
+  crafting,
   holding,
   hazard,
 });

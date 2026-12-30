@@ -104,19 +104,27 @@ const bastion = {
   rules: ofType(samplePack.entries, 'bastion-rules').map(({ id }) => id),
 };
 
+// Why: the app asks for at most 100 recipes at once, and magic items with spells need the most.
+const crafted = packEntries
+  .filter((entry) => matchesFilter(entry, pack.crafting!.entries))
+  .sort((one, other) => costOfRecipe(other) - costOfRecipe(one))
+  .slice(0, 100)
+  .map(({ id }) => id);
+
+function costOfRecipe({ type, data }: Entry): number {
+  return (type === 'magic-item' ? 1 : 0) + ((data?.casts as string[] | undefined)?.length ?? 0);
+}
+
+function sheetRequest(name: string, operation: PluginOperation, input: unknown): EngineRequest {
+  return { character: name, group: operation, operation, input, expectsNoIssue: false };
+}
+
 function sheetRequests(name: string, character: CharacterDraft): EngineRequest[] {
-  const request = (operation: PluginOperation, input: unknown): EngineRequest => ({
-    character: name,
-    group: operation,
-    operation,
-    input,
-    expectsNoIssue: false,
-  });
   return [
-    request('deriveStats', character),
-    request('describeRolls', { character }),
-    request('validateChoices', character),
-    request('holding', { character, ...bastion }),
+    sheetRequest(name, 'deriveStats', character),
+    sheetRequest(name, 'describeRolls', { character }),
+    sheetRequest(name, 'validateChoices', character),
+    sheetRequest(name, 'holding', { character, ...bastion }),
   ];
 }
 
@@ -169,7 +177,11 @@ function withPurchases(character: CharacterDraft): CharacterDraft {
 function magicItemRequests(name: string, finished: CharacterDraft): EngineRequest[] {
   const character = withPurchases(withMagicItems(finished));
   const carrier = `${name}, magic items and purchases`;
-  return [...stepRequests(carrier, workflows.change, character, character), ...sheetRequests(carrier, character)];
+  return [
+    ...stepRequests(carrier, workflows.change, character, character),
+    ...sheetRequests(carrier, character),
+    sheetRequest(carrier, 'crafting', { character, entries: crafted }),
+  ];
 }
 
 const repeatedInvocations: Record<string, string> = {

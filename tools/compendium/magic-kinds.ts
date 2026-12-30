@@ -16,6 +16,7 @@ type Kind = {
   rolls?: Roll[];
   grants?: Grant[];
   valueRules?: object[];
+  data?: Record<string, unknown>;
 };
 
 type Magic = {
@@ -186,7 +187,7 @@ function nameOfKind(collective: Entry, stem: Entry, { label, name }: Kind): Both
 }
 
 function variantOfKind(collective: Entry, stem: Entry, kind: Kind, kinds: readonly Kind[]): Entry {
-  const { slug, rarity, summary, grants, valueRules } = kind;
+  const { slug, rarity, summary, grants, valueRules, data } = kind;
   const rarities = Object.keys(rarityNames.en);
   const variant: Entry = {
     ...stem,
@@ -203,6 +204,7 @@ function variantOfKind(collective: Entry, stem: Entry, kind: Kind, kinds: readon
       rarity,
       base: collective.id,
       ...(valueRules ? { valueRules } : {}),
+      ...data,
     },
   };
   const { rolls, ...withoutRolls } = variant;

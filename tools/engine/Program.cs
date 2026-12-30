@@ -8,7 +8,7 @@ using EngineCheck;
 const double limit = 16;
 const int shownFailures = 20;
 string[] stepOperations = ["validateStep", "options"];
-string[] limitedOperations = [.. stepOperations, "holding", "hazard"];
+string[] limitedOperations = [.. stepOperations, "holding", "crafting", "hazard"];
 
 var root = Path.GetFullPath(Path.Combine(SourceDirectory(), "../.."));
 var pluginDirectory = Path.GetFullPath(args.FirstOrDefault() ?? root);

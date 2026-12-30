@@ -43,7 +43,7 @@ The server runs the plugin in the JavaScript engine [Jint](https://github.com/se
 
 It has two parts:
 
-- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. Each request has the lists of SRD ids that the app offers, because they count towards the limit too. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. `holding` is measured for the finished characters with the rules and facilities of `fixtures/content-packs/dnd-2024-bastions`, and `hazard` for every trap of the SRD in each range of levels and in both languages. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
+- `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. Each request has the lists of SRD ids that the app offers, because they count towards the limit too. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. `holding` is measured for the finished characters with the rules and facilities of `fixtures/content-packs/dnd-2024-bastions`, `crafting` for the characters with magic variants and the 100 entries that need the most, and `hazard` for every trap of the SRD in each range of levels and in both languages. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
 - `tools/engine/engine-check.csproj` runs each request in a new engine, with the package in `dist/` and the host scripts of `@lorewyrm/plugin-api`. It counts the bytes that the call allocates, without the setup of the engine. It also measures the `options` and `validateStep` cases of `golden.json`.
 
 The check does not measure [entries of a content pack that the plugin reads for a lock](#the-table-of-the-srd-and-the-lists-of-the-app). Each needs about 25 KB. With 136 made up entries the most expensive call needed 19 MB, and with 408 it needed 26 MB.
@@ -105,6 +105,7 @@ The plugin also knows some things by name:
 | The feat `dnd-2024:feat:two-weapon-fighting` | It adds the ability modifier to the damage of the extra attack of the Light property |
 | The property `light` and the mastery `nick` of a weapon | The extra attack of the Light property, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property) |
 | The tags `artisan-tools`, `musical-instrument`, and `gaming-set` of a tool | The group of the tool, also in a feat choice that offers skills and tools. Every other tool is an other tool there |
+| The tools in `src/crafting.ts` and the skill `dnd-2024:skill:arcana` | What a character needs to craft an item, see [Crafting](#crafting) |
 | `data.ability` of a skill | The group of the skill in a feat choice |
 | The tags `melee` and `ranged` of a weapon | The range that a weapon filter of an armor rule asks for, see [Armor rules](#armor-rules) |
 | The tags `common`, `uncommon`, `rare`, and `very-rare` of a magic item | The rarity that a [higher start level](#a-higher-start-level) offers the item for. A collective entry of a content pack must not have such a tag, because it would be offered |
@@ -882,6 +883,30 @@ In the step `equipment` of `create` and `change-choices`, the player spends the 
 
 The step gives no equipment for free next to the shop: `options` offers no entries for it. Its `entries` filter only keeps armor and weapons that a character of an earlier version equipped there, so that they can be seen and removed.
 
+### Crafting
+
+A player asks the app what it takes to craft an item. The hook `crafting` in `src/crafting.ts` answers with the material, the days, the helpers, and each requirement with whether the character meets it. The app takes the money and counts the days. An entry without a recipe cannot be crafted.
+
+- **Nonmagical items.** Half of `cost`, or of `unsoldPrice`, rounded down to a CP, and one day per 10 GP of the whole price, rounded up. For `bundles`, one recipe makes the first bundle, and the note names the others. An item without a price, such as the Spellbook, has no recipe.
+- **Tools.** The character needs proficiency with a tool whose `data.crafts` fits the item, and that tool in the inventory. When several fit, the ones with proficiency count. An item that no tool names is possible: the requirement says that the game master determines the tool, and nothing checks it.
+- **Spell Scrolls.** `data.scrollLevel` chooses the row of the table. A cantrip, a prepared spell, or one that is always prepared counts. A spell that is only in the spellbook does not. The recipe has no helpers, because the SRD names none.
+- **Magic items.** `data.rarity` chooses the row of the table. The character needs Arcana, a tool of the category, and every spell in `data.casts`. A magic weapon or armor needs a tool that also makes its base. If none of the category does, such as for a shield, the game master determines the tool. The whole price of the base is part of the cost, and the note names the lower cost for a character who crafts the base. An Artifact and a collective entry with several rarities have no recipe.
+- **Consumables.** A potion, a scroll that is no Spell Scroll, and an item with `consumable` need half the cost and half the days, rounded down.
+- **Helpers.** One other character can help when the work takes more than a day. The note says that the game master can allow more.
+
+| Field of `data` | Entry | Meaning |
+|---|---|---|
+| `crafts` | `tool` | Filters for the nonmagical items that the tool makes, in the form of the [plugin API](https://www.npmjs.com/package/@lorewyrm/plugin-api) with `types`, `tags`, `anyTags`, `ids`, and `exceptIds`. An item that names one of the `ids` as its `base` fits too |
+| `craftsMagic` | `tool` | The categories of magic items that it makes, such as `ring` |
+| `crafting` | every type that can be crafted | A fixed `cost` and `days` in place of the general rule, such as for the Potion of Healing |
+| `scrollLevel` | every type that can be crafted | The level of the spell on a Spell Scroll, 0 for a cantrip |
+| `consumable` | `magic-item` | `true` halves cost and time. Potions and scrolls do not need it |
+| `pieces` | `magic-item` | How many pieces one recipe makes, 1 without it |
+| `casts` | `magic-item` | The ids of the spells that the item lets its user cast |
+| `baseItem` | `magic-item` | The id of the nonmagical item that a wondrous item is based on. Weapons, armor, and ammunition have `baseWeapon`, `baseArmor`, and `baseAmmunition` |
+
+The host finds entries only by id, so `src/crafting.ts` lists the tools of the SRD. A tool of a content pack counts once the character is proficient with it or carries it. A replaced SRD tool or item does not inherit these fields, so it has to bring them. `src/crafting.test.ts` compares the data of the tools with their text and the terms with the tables of the book.
+
 ### The inventory
 
 The tab "Inventory" shows the kind, the weight, the price, and short notes of an item. The app reads them from the entry, through `entryViews` in `pack.json`, so an entry of a content pack has to bring them itself. A replaced SRD entry does not inherit them.
@@ -1034,6 +1059,7 @@ A variant holds all its data itself and names its base only for what the charact
 | `baseCategory` | The `category` of the base, because `category` of a magic item is that of the magic item |
 | `bonus` | The bonus to attack and damage of a weapon or ammunition. The Armor Class of armor and shields already holds it |
 | `properties`, `mastery`, `range`, `versatileDice`, `ammunition`, `baseArmorClass`, `armorClassBonus`, `strength`, `stealthDisadvantage`, `weight` | As for the base |
+| `consumable`, `pieces` | As in the collective entry, see [Crafting](#crafting) |
 | `cost` | The value of the rarity in the SRD plus the price of the base, in GP. Ammunition has none: the text names the price of ten, half the value of the rarity |
 
 The rolls of a magic weapon have the bonus, and `data.weapon` in them is the id of the base. So proficiency and Martial Arts count as for the base, and so does a weapon mastery that was chosen for the base.
@@ -1050,7 +1076,7 @@ The other magic items in `srd/entries/` hold their effects as described in [Magi
 | `without` | Fields of the base that the item does not have, such as `stealthDisadvantage`. Without `ammunition`, magic ammunition adds nothing |
 | `proficientWith` | Ids of other weapons. Proficiency with one of them is enough |
 | `base` | The id of the base, when the `subtype` does not name it |
-| `kinds` | The forms of an item with their own rarity or values, such as those of the Belt of Giant Strength, each with `slug`, `label`, `rarity`, `summary`, its own `grants` or `valueRules`, and optionally `name` and `rolls`. `rolls` replaces the rolls of the item, `[]` for none; without it the kind has them |
+| `kinds` | The forms of an item with their own rarity or values, such as those of the Belt of Giant Strength, each with `slug`, `label`, `rarity`, `summary`, its own `grants` or `valueRules`, and optionally `name`, `rolls`, and `data`. `data` holds other fields of the kind, such as the spells that it `casts`. `rolls` replaces the rolls of the item, `[]` for none; without it the kind has them |
 
 An item with one possible base stays one entry and gets the data of the base. For an item with several, such as "Weapon (Glaive, Greatsword, Longsword, or Scimitar)", the build writes a variant for each base, such as `dnd-2024:magic-item:vorpal-sword-longsword`.
 

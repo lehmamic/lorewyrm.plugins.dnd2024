@@ -505,13 +505,18 @@ function addProgressionValues(values: Record<string, number>, entries: readonly 
   return slots?.withoutCasterLevels ?? [];
 }
 
-export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
-  const active = activeCharacter(character, host);
-  const { level } = active;
+export function equippedCharacter(active: ActiveCharacter) {
   const { entries: carried, inventory, attuned } = carryInventory(active);
   const { valueRules, unpaired } = activeValueRules(active, carried, attuned);
   const lent = lentBy(valueRules, { ...active, entries: carried });
-  const entries = withLent(withoutUnpairedGrants(carried, unpaired), lent, level);
+  const entries = withLent(withoutUnpairedGrants(carried, unpaired), lent, active.level);
+  return { entries, inventory, attuned, valueRules, unpaired, lent };
+}
+
+export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
+  const active = activeCharacter(character, host);
+  const { level } = active;
+  const { entries, inventory, attuned, valueRules, unpaired, lent } = equippedCharacter(active);
   const itemEffects: ItemEffect[] = lentEffects(lent);
   const scores = abilityScores(active);
   applyItemScores(scores, entries, valueRules, itemEffects);

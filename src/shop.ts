@@ -1,15 +1,10 @@
 import type { EntryId, Shop } from '@lorewyrm/plugin-api';
 
 import type { ActiveCharacter } from './character';
+import { coins } from './coins';
 import { startingMoney } from './higher-start';
 
-const currencies: Shop['currencies'] = [
-  { key: 'cp', label: { en: 'CP', de: 'KM' }, value: 1 },
-  { key: 'sp', label: { en: 'SP', de: 'SM' }, value: 10 },
-  { key: 'ep', label: { en: 'EP', de: 'EM' }, value: 50 },
-  { key: 'gp', label: { en: 'GP', de: 'GM' }, value: 100 },
-  { key: 'pp', label: { en: 'PP', de: 'PM' }, value: 1000 },
-];
+const currencies: Shop['currencies'] = coins.map(({ key, label, value }) => ({ key, label, value }));
 
 const poisonsOfTheGameMaster = [
   'assassins-blood',
