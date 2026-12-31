@@ -6,6 +6,8 @@ import {
   type ActionRule,
   type Charges,
   generalActions,
+  type Maximum,
+  maximumAmount,
   type OfferedAction,
   offeredActions,
 } from './action-rules';
@@ -30,6 +32,7 @@ import { optionTexts } from './option-texts';
 import { spellRange, unarmedRange, weaponRange } from './ranges';
 import { isShownElsewhere, type Resources, type ResourceSource, resourceSources } from './resources';
 import { isMoreThanListed } from './spell-groups';
+import { statblockTexts } from './statblock-texts';
 import { type CharacterSheet, type SpellCasting, spellCastings } from './stats';
 import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
@@ -131,6 +134,26 @@ function conditionOf({ condition }: ActionRule, spellLevel = 0): LocalizedText |
   return inBoth((locale) => `${optionTexts(locale).spellLevel(spellLevel)}: ${condition[locale] ?? condition.en}`);
 }
 
+function companionNumbers(
+  sheet: CharacterSheet,
+  source: ActiveEntry,
+  { companion }: ActionRule,
+): LocalizedText | undefined {
+  if (!companion) {
+    return undefined;
+  }
+  const { armorClass, hitPoints, proficiencyBonus } = companion;
+  const amountOf = (max: Maximum) => maximumAmount(max, source, sheet, Number.NEGATIVE_INFINITY);
+  const numbers = [
+    ...(armorClass ? [{ name: 'armorClass' as const, amount: `${amountOf(armorClass)}` }] : []),
+    ...(hitPoints ? [{ name: 'hitPoints' as const, amount: `${amountOf(hitPoints)}` }] : []),
+    ...(proficiencyBonus ? [{ name: 'proficiencyBonus' as const, amount: `+${sheet.values.proficiencyBonus}` }] : []),
+  ];
+  return numbers.length > 0
+    ? inBoth((locale) => numbers.map(({ name, amount }) => `${statblockTexts(locale)[name]} ${amount}`).join(', '))
+    : undefined;
+}
+
 function numbered(label: LocalizedText, copy: number | undefined): LocalizedText {
   return copy === undefined ? label : inBoth((locale) => `${label[locale] ?? label.en} (${copy})`);
 }
@@ -159,6 +182,7 @@ type RuleAction = {
   rolls: readonly string[];
   unmet: readonly WornCondition[];
   spellLevel?: number;
+  numbers?: LocalizedText;
   weaponProperties?: LocalizedText;
   copy?: number;
 };
@@ -171,7 +195,7 @@ function spending({ resource, charges }: ActionRule, counters: Counters) {
 }
 
 function ruleAction(given: RuleAction): Action {
-  const { sheet, entry, rule, parts, counters, rolls, unmet, spellLevel, weaponProperties, copy } = given;
+  const { sheet, entry, rule, parts, counters, rolls, unmet, spellLevel, weaponProperties, numbers, copy } = given;
   const { group, text } = rule;
   const { resource, charges, regains } = spending(rule, counters);
   const shown = [...new Set(rolls)].slice(0, rollLimit);
@@ -180,10 +204,10 @@ function ruleAction(given: RuleAction): Action {
   const marks = [...marksOf(entry, parts), ...(strike ? [{ label: strike.name, entry: strike.id }] : [])].slice(
     -markLimit,
   );
-  const properties =
-    unmet.length > 0
-      ? unavailable(unmet)
-      : joinedProperties(charges, conditionOf(rule, spellLevel) ?? weaponProperties);
+  const properties = joinedProperties(
+    numbers,
+    ...(unmet.length > 0 ? [unavailable(unmet)] : [charges, conditionOf(rule, spellLevel) ?? weaponProperties]),
+  );
   return {
     id: actionId(entry.id, rule.id),
     label: numbered(rule.label ?? entry.name, copy),
@@ -340,6 +364,7 @@ function ownAction(given: OwnAction): Listed {
     unmet,
     spellLevel,
     weaponProperties,
+    numbers: companionNumbers(sheet, active, rule),
     copy,
   });
   const listed: Listed = {

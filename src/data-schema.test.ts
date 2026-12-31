@@ -77,6 +77,17 @@ const glassSpells = {
 const itemRule = (rule: object) => entry('magic-item', { valueRules: [rule] });
 
 const invalid: [name: string, entry: Entry, path: string][] = [
+  ['a companion without a stat block', glassAction({ companion: { proficiencyBonus: true } }), '/data/actions/0/companion'],
+  [
+    'a companion with a number that is no maximum',
+    glassAction({ companion: { statblock: 'dnd-2024:monster:glass', armorClass: 12 } }),
+    '/data/actions/0/companion/armorClass',
+  ],
+  [
+    'a companion without the Proficiency Bonus said as false',
+    glassAction({ companion: { statblock: 'dnd-2024:monster:glass', proficiencyBonus: false } }),
+    '/data/actions/0/companion/proficiencyBonus',
+  ],
   ['creators without a text', entry('item', { craftedBy: { ids: ['dnd-2024:species:glass'] } }), '/data/craftedBy'],
   [
     'a creator that is no id',
@@ -713,6 +724,17 @@ invalid.push(
 );
 
 const valid: [name: string, entry: Entry][] = [
+  [
+    'a companion with numbers that follow from the character',
+    glassAction({
+      companion: {
+        statblock: 'dnd-2024:monster:glass',
+        armorClass: { kind: 'value', value: 'intModifier', plus: 12 },
+        hitPoints: { kind: 'value', value: 'level', times: 4, plus: 6 },
+        proficiencyBonus: true,
+      },
+    }),
+  ],
   ['creators that no character is', entry('item', { craftedBy: { creatures: { en: 'glass' }, ids: [] } })],
   ['creators by their species', entry('magic-item', { craftedBy: { creatures: { en: 'glass' }, ids: ['dnd-2024:species:glass'] } })],
   ['magic ammunition without a bonus', entry('magic-item', { baseAmmunition: 'dnd-2024:item:glass' })],
@@ -971,7 +993,7 @@ describe('the schema of the data of entries', () => {
     expect(failuresOf(table.map(([id, data]) => ({ ...entry('feature', data), id })))).toEqual([]);
   });
 
-  it.each(['classes', 'equipment', 'bastions', 'locks'])('accepts every entry of the sample content pack of %s', (name) => {
+  it.each(['classes', 'equipment', 'bastions', 'locks', 'companions'])('accepts every entry of the sample content pack of %s', (name) => {
     const { entries } = read<ContentPack>(`fixtures/content-packs/dnd-2024-${name}/pack.json`);
 
     expect(failuresOf(entries)).toEqual([]);

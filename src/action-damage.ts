@@ -28,8 +28,9 @@ export function damageKey({ active, rule }: Pick<OfferedAction, 'active' | 'rule
   return `${active.entry.id}#${rule.id}`;
 }
 
-export function shownEntry(entryId: string, { feature }: ActionRule, { entries }: CharacterSheet): string {
-  return feature && entries.some(({ entry }) => entry.id === feature) ? feature : entryId;
+export function shownEntry(entryId: string, { feature, companion }: ActionRule, { entries }: CharacterSheet): string {
+  const has = (wanted: string | undefined): wanted is string => entries.some(({ entry }) => entry.id === wanted);
+  return [companion?.statblock, feature].find(has) ?? entryId;
 }
 
 const resistancePrefix = 'resistance.';
