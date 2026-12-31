@@ -107,6 +107,7 @@ The plugin also knows some things by name:
 | The feat `dnd-2024:feat:alert` | It adds the proficiency bonus to initiative |
 | The feat `dnd-2024:feat:two-weapon-fighting` | It adds the ability modifier to the damage of the extra attack of the Light property |
 | The property `light` and the mastery `nick` of a weapon | The extra attack of the Light property, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property) |
+| The property `heavy` of a weapon | Disadvantage on attack rolls with it while the Strength score, or with the tag `ranged` the Dexterity score, is below 13. A magic weapon counts as its base |
 | The tags `artisan-tools`, `musical-instrument`, and `gaming-set` of a tool | The group of the tool, also in a feat choice that offers skills and tools. Every other tool is an other tool there |
 | The tools in `src/crafting.ts` and the skill `dnd-2024:skill:arcana` | What a character needs to craft an item, see [Crafting](#crafting) |
 | `data.ability` of a skill | The group of the skill in a feat choice |

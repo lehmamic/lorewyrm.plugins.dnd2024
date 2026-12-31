@@ -13,6 +13,7 @@ import { type ArmorRule, isMet, matchesWeapon, type WornCondition } from './armo
 import type { HindranceKind } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
 import { type ActiveCondition, conditionsFor, d20Reduction, type RollType } from './conditions';
+import { baseItemOf } from './item-kinds';
 import { magicAmmunition, weaponWith } from './magic-ammunition';
 import { readScaling, slotSteps } from './scaling';
 import { buildSheet, type CharacterSheet, skillBonus } from './stats';
@@ -47,7 +48,10 @@ export type D20Expression = {
   target?: AdvantageTarget;
   cursedBy?: readonly Entry[];
   isWeaponAttack?: boolean;
+  heavy?: HeavyWeapon;
 };
+
+export type HeavyWeapon = { weapon: Entry; ability: 'str' | 'dex' };
 
 export type D20State = {
   dice: string;
@@ -63,6 +67,7 @@ export type D20State = {
 export type Hindrance =
   | { kind: Exclude<HindranceKind, 'other-weapon'>; armor: Worn }
   | { kind: 'other-weapon'; item: Entry }
+  | ({ kind: 'heavy' } & HeavyWeapon)
   | { kind: 'condition'; condition: WornCondition }
   | { kind: 'status'; status: ActiveCondition };
 
@@ -175,6 +180,18 @@ function cursesOn(roll: AttackRoll, { valueRules }: CharacterSheet, weapon: stri
   return valueRules.flatMap(({ rule, source: { entry } }) =>
     rule.kind === 'other-weapons' && !isAttackWith(entry, roll, weapon) ? [entry] : [],
   );
+}
+
+const heavyScore = 13;
+
+function heavyWeapon(sheet: CharacterSheet, weaponId: string | undefined): HeavyWeapon | undefined {
+  const weapon = weaponWith(sheet, weaponId);
+  const base = weapon && (baseItemOf(weapon, sheet.active.find) ?? weapon);
+  if (!base || !(base.data as WeaponData | undefined)?.properties?.includes('heavy')) {
+    return undefined;
+  }
+  const ability = base.tags?.includes('ranged') ? 'dex' : 'str';
+  return sheet.values[ability]! < heavyScore ? { weapon, ability } : undefined;
 }
 
 function metArmorRules(sheet: CharacterSheet): ArmorRule[] {
@@ -319,8 +336,10 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
 
   if (roll.type === 'attack') {
     const { type } = roll;
-    const isWeaponAttack = dataOf(roll).unarmed === true || (context.weapon ?? weaponOf(roll)) !== undefined;
-    const ofWeapon = stat !== 'spellAttack' && isWeaponAttack ? { isWeaponAttack } : {};
+    const weaponId = context.weapon ?? weaponOf(roll);
+    const isWeaponAttack = stat !== 'spellAttack' && (dataOf(roll).unarmed === true || weaponId !== undefined);
+    const heavy = isWeaponAttack ? heavyWeapon(sheet, weaponId) : undefined;
+    const ofWeapon = { ...(isWeaponAttack ? { isWeaponAttack } : {}), ...(heavy ? { heavy } : {}) };
     if (stat === 'attack') {
       return { type, modifier: bonus - d20Reduction(sheet.conditions), ...ofWeapon };
     }
@@ -463,6 +482,9 @@ export function d20State(d20: D20Expression, sheet: CharacterSheet | undefined, 
   }
   for (const item of d20.cursedBy ?? []) {
     hindrances.push({ kind: 'other-weapon', item });
+  }
+  if (d20.heavy) {
+    hindrances.push({ kind: 'heavy', ...d20.heavy });
   }
   const isHindered = hindrances.some(({ kind }) => kind !== 'condition');
   const hasDisadvantage = options.advantage === 'disadvantage' || (!isBlockedSpell && isHindered);

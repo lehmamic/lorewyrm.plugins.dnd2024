@@ -83,6 +83,8 @@ function reasonOf(hindrance: Hindrance, host: HostApiV1): string {
       return sourceName(hindrance.status, host);
     case 'other-weapon':
       return armorTexts(host.locale).reasons[hindrance.kind](host.localize(hindrance.item.name));
+    case 'heavy':
+      return armorTexts(host.locale).heavyWeapon(host.localize(hindrance.weapon.name), hindrance.ability);
     default:
       return armorTexts(host.locale).reasons[hindrance.kind](host.localize(hindrance.armor.entry.name));
   }

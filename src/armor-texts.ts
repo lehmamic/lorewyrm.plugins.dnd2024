@@ -13,6 +13,7 @@ type ArmorTexts = {
   criticalFrom: (range: string) => string;
   minimum: (minimum: number) => string;
   reasons: Record<HindranceKind, (item: string) => string>;
+  heavyWeapon: (weapon: string, ability: 'str' | 'dex') => string;
   armorTraining: (armor: string) => string;
   shieldTraining: (shield: string) => string;
   armorStrength: (armor: string, strength: number) => string;
@@ -54,6 +55,8 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
       stealth: (armor) => `Wearing ${armor}`,
       'other-weapon': (weapon) => `Attack with a weapon other than ${weapon}`,
     },
+    heavyWeapon: (weapon, ability) =>
+      `${weapon} is Heavy: ${ability === 'str' ? 'Strength' : 'Dexterity'} below 13`,
     armorTraining: (armor) =>
       `No training with ${armor}: Disadvantage on D20 Tests with Strength or Dexterity, and no spells can be cast.`,
     shieldTraining: (shield) => `No training with ${shield}: no Armor Class bonus.`,
@@ -97,6 +100,8 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
       stealth: (armor) => `${armor} angelegt`,
       'other-weapon': (weapon) => `Angriff mit einer anderen Waffe als ${weapon}`,
     },
+    heavyWeapon: (weapon, ability) =>
+      `${weapon} ist schwer: ${ability === 'str' ? 'Stärke' : 'Geschicklichkeit'} unter 13`,
     armorTraining: (armor) =>
       `Keine Vertrautheit mit ${armor}: Nachteil bei W20-Prüfungen mit Stärke oder Geschicklichkeit, und du kannst keine Zauber wirken.`,
     shieldTraining: (shield) => `Keine Vertrautheit mit ${shield}: kein Bonus auf die Rüstungsklasse.`,
