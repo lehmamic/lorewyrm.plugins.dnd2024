@@ -21,6 +21,7 @@ import { magicAmmunition } from './magic-ammunition';
 import { optionTexts } from './option-texts';
 import { spellRange, unarmedRange, weaponRange } from './ranges';
 import { isShownElsewhere, type Resources, resourceSources } from './resources';
+import { isMoreThanListed } from './spell-groups';
 import { type CharacterSheet, type SpellCasting, spellCastings } from './stats';
 import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
@@ -377,7 +378,7 @@ function entryActions(sheet: CharacterSheet, resources: Resources): Listed[] {
       return [];
     }
     if (type === 'spell') {
-      return isAttackSpell(found.active) ? [spellAction(found)] : [];
+      return isAttackSpell(found.active) && isMoreThanListed(found.active) ? [spellAction(found)] : [];
     }
     return [{ action: entryAction(found.active, found.rolls), rank: ranks.own }];
   });
