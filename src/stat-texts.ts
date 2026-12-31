@@ -1,9 +1,10 @@
-import type { Entry, HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
+import { type Entry, type HostApiV1, type LocalizedText, sum } from '@lorewyrm/plugin-api';
 
 import { alignmentText } from './alignments';
 import { armorTexts, withinLimit } from './armor-texts';
 import { backgroundTexts } from './background-texts';
 import { sizeOf } from './carrying-capacity';
+import { overridesOf } from './character';
 import { classLevel, distinctClasses } from './class-levels';
 import { formatModifier } from './expressions';
 import { hitDiceKinds } from './hit-points';
@@ -14,9 +15,9 @@ import { saveAdvantageText } from './save-advantages';
 import { isSpellSlot } from './spell-slots';
 import { spellcastingFocusText } from './spellcasting-focus';
 import { statblockTexts } from './statblock-texts';
-import type { CharacterSheet } from './stats';
+import type { CharacterSheet, ClassCaster } from './stats';
 import { type Ability, textsFor } from './tables';
-import { unhinderedBy } from './value-rules';
+import { type SpellTarget, unhinderedBy } from './value-rules';
 import { masteryList } from './weapon-masteries';
 import { inactiveFeatures, inactiveText, speedPenalty, untrainedArmor } from './worn-armor';
 
@@ -117,6 +118,23 @@ function spellcastingModifierText(modifier: number, ability: Ability): Localized
   );
 }
 
+export function classSpellValue(
+  { values, spellcastingAbility, bonusesOfSpells, active }: CharacterSheet,
+  { entry, ability }: ClassCaster,
+  target: SpellTarget,
+): number | undefined {
+  const key = ability === spellcastingAbility ? target : `${target}.${ability}`;
+  const value = values[key];
+  if (value === undefined || overridesOf(active.character)[key] !== undefined) {
+    return value;
+  }
+  const ofClass = bonusesOfSpells.filter(
+    ({ target: other, spells }) =>
+      other === target && spells.by === 'class' && spells.class === entry.id && spells.tags === undefined,
+  );
+  return value + sum(ofClass.map(({ amount }) => amount));
+}
+
 function castersTexts(sheet: CharacterSheet, host: HostApiV1): Record<string, LocalizedText> {
   const { casters, spellcastingAbility, values, withoutCasterLevels } = sheet;
   const namesOf = (entries: readonly Entry[], locale: string) =>
@@ -145,12 +163,12 @@ function castersTexts(sheet: CharacterSheet, host: HostApiV1): Record<string, Lo
   }
   texts.spellcastingByClass = inEveryLanguage((locale) =>
     casters
-      .map(({ entry, ability }) =>
+      .map((caster) =>
         spellTextsFor(locale).casting(
-          host.localize(entry.name, locale),
-          values[`spellSaveDc${suffixOf(ability)}`]!,
-          formatModifier(values[`spellAttack${suffixOf(ability)}`]!) || '+0',
-          textsFor(locale).abilities[ability].abbreviation,
+          host.localize(caster.entry.name, locale),
+          classSpellValue(sheet, caster, 'spellSaveDc')!,
+          formatModifier(classSpellValue(sheet, caster, 'spellAttack')!) || '+0',
+          textsFor(locale).abilities[caster.ability].abbreviation,
         ),
       )
       .join('\n'),

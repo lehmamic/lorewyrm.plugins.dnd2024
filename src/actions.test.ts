@@ -293,6 +293,28 @@ describe('weapons and spells', () => {
     });
   });
 
+  it('leaves out a spell with rolls that is only in the spellbook, but keeps its rolls', () => {
+    const spells = (...slugs: string[]) => ({ entries: slugs.map((slug) => `dnd-2024:spell:${slug}`) });
+    const { action, rolls } = derived(
+      armored({
+        classId: 'wizard',
+        level: 9,
+        choices: {
+          'dnd-2024:class:wizard#spellbook-1': spells('chromatic-orb', 'burning-hands', 'magic-missile'),
+          'dnd-2024:class:wizard#spellbook-9': spells('contact-other-plane', 'cone-of-cold'),
+          'dnd-2024:class:wizard#prepared-spells-1': spells('burning-hands', 'cone-of-cold'),
+        },
+      }),
+    );
+    const rowed = ['chromatic-orb', 'burning-hands', 'contact-other-plane', 'cone-of-cold'].filter(action);
+
+    expect(rowed).toEqual(['burning-hands', 'cone-of-cold']);
+    expect(rolls.filter(({ entry }) => entry === 'dnd-2024:spell:contact-other-plane').map(({ type }) => type)).toEqual([
+      'save',
+      'damage',
+    ]);
+  });
+
   it('puts an entry with rolls and no action rule under Other', () => {
     const entry = invented('glass-spark', undefined, {
       rolls: [{ id: 'attack', type: 'attack', stat: 'str' }],

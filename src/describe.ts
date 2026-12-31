@@ -34,7 +34,7 @@ import { extraAttacks } from './extra-attacks';
 import { isItem } from './inventory';
 import { isWeapon } from './item-kinds';
 import { optionTexts, weaponProperties } from './option-texts';
-import { type CharacterSheet, isSaveProficient, spellCastings } from './stats';
+import { type CharacterSheet, isSaveProficient, shownValues, spellCastings } from './stats';
 import { type Ability, abilityKeys, camelCase, damageTypeText, ruleEntryIds, skillId, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
 import { hasHalfProficiency } from './value-rules';
@@ -339,10 +339,9 @@ function withTwoHandedDamage(
   };
 }
 
-function spellAttackRolls(
-  { values, spellcastingAbility, casters }: CharacterSheet,
-  describer: Describer,
-): RollDescription[] {
+function spellAttackRolls(sheet: CharacterSheet, describer: Describer): RollDescription[] {
+  const { spellcastingAbility, casters } = sheet;
+  const values = shownValues(sheet);
   const { host, texts } = describer;
   const isOneAbility = casters.every(({ ability }) => ability === spellcastingAbility);
   const labelOf = (of: Ability | undefined) => {

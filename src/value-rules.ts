@@ -33,7 +33,7 @@ type SpellSelection =
   | { by: 'choice'; choice: string }
   | { by: 'ids'; ids: readonly string[] }
   | { by: 'roll'; roll: 'attack' }
-  | { by: 'class'; class: string };
+  | { by: 'class'; class: string; tags?: readonly string[] };
 
 export type SpellTarget = 'spellAttack' | 'spellSaveDc';
 
@@ -143,8 +143,16 @@ function readSpells(value: unknown): SpellSelection | undefined {
     }
     case 'roll':
       return value.roll === 'attack' ? { by: 'roll', roll: 'attack' } : undefined;
-    case 'class':
-      return isText(value.class) ? { by: 'class', class: value.class } : undefined;
+    case 'class': {
+      if (!isText(value.class)) {
+        return undefined;
+      }
+      if (value.tags === undefined) {
+        return { by: 'class', class: value.class };
+      }
+      const tags = listOf(value.tags, isText);
+      return tags ? { by: 'class', class: value.class, tags } : undefined;
+    }
     default:
       return undefined;
   }
@@ -526,7 +534,11 @@ export function selectsSpell(
     case 'roll':
       return spell.entry.rolls?.some(({ type }) => type === spells.roll) ?? false;
     case 'class':
-      return (castingThrough ?? spells.class) === spells.class && isSpellOfClass(spell, spells.class, active);
+      return (
+        (castingThrough ?? spells.class) === spells.class &&
+        isSpellOfClass(spell, spells.class, active) &&
+        (spells.tags?.every((tag) => spell.entry.tags?.includes(tag)) ?? true)
+      );
     default: {
       const unknown: never = spells;
       return unknown;

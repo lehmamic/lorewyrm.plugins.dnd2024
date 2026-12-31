@@ -103,9 +103,12 @@ describe('the range of a spell', () => {
     { level: 14, fury: 'potent-spellcasting', wisp: '60 ft.' },
     { level: 15, fury: 'primal-strike', wisp: '60 ft.' },
   ])('of a Druid cantrip is $wisp at level $level with $fury', ({ level, fury, wisp }) => {
-    const draft = character('druid', ['spell:starry-wisp', 'spell:produce-flame'], {
+    const draft = character('druid', [], {
       level,
-      choices: { [`${id('feature:druid-elemental-fury')}#elemental-fury`]: { options: [fury] } },
+      choices: {
+        [`${id('feature:druid-elemental-fury')}#elemental-fury`]: { options: [fury] },
+        [`${id('class:druid')}#cantrips-1`]: { entries: [id('spell:starry-wisp'), id('spell:produce-flame')] },
+      },
     });
 
     expect(rangesOf(draft)).toMatchObject({ 'starry-wisp': wisp, 'produce-flame': 'Self' });

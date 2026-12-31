@@ -330,7 +330,7 @@
           "enum": ["attack", "save", "check", "damage", "duality", "roll-under", "pool"]
         },
         "ifAlready": {
-          "description": "A skill the character is already proficient in can be picked again.",
+          "description": "A skill the character is already proficient in can be picked again. With expertise, such a pick gives Expertise in the skill.",
           "type": ["string", "boolean"],
           "minLength": 1,
           "not": { "const": false }
@@ -655,6 +655,12 @@
               "class": {
                 "description": "The spells that the character has from this class or its subclass, not from a feat.",
                 "$ref": "#/$defs/EntryId"
+              },
+              "tags": {
+                "description": "Of these spells, only those that have all of these tags.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
               }
             },
             "required": ["class"]
@@ -809,7 +815,7 @@
           "then": {
             "properties": {
               "targets": {
-                "description": "What gets the bonus, for each of the spells on its own. The values of the sheet stay.",
+                "description": "What gets the bonus, for each of the spells on its own. For the spells of a class without tags, the values of the sheet show it while every class that casts with the same ability gets it.",
                 "type": "array",
                 "minItems": 1,
                 "items": { "enum": ["spellAttack", "spellSaveDc"] }

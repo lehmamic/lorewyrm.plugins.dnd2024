@@ -62,6 +62,14 @@ const invented: Entry[] = [
   focus('fog-focus-3', 3, 'fog-focus-any'),
   focus('fog-focus-many', 1, 'fog-focus-any', ['wizard', 'cleric', 'sorcerer', 'bard']),
   focus('fog-chalice', 2, undefined, ['cleric']),
+  charm('fog-rod', 'Fog Rod', [
+    {
+      kind: 'spell-bonus',
+      targets: ['spellSaveDc', 'spellAttack'],
+      spells: { by: 'class', class: id('class:warlock') },
+      amount: 2,
+    },
+  ]),
   charm('fog-bells', 'Fog Bells', [
     { kind: 'initiative-die', dice: '1d4' },
     { kind: 'initiative-die', dice: '1d6' },
@@ -117,6 +125,7 @@ function wearing({ items = {}, overrides, ...rest }: Wearer, locale = 'en') {
   const rolls = describeRolls({ character }, host);
   return {
     values: stats.values,
+    texts: stats.texts!,
     effects: stats.texts!.itemEffects,
     inactive: stats.texts!.inactiveItems,
     actions: stats.actions!,
@@ -221,7 +230,7 @@ describe('a bonus to the spells of a class', () => {
 
     expect(roll('burning-hands-save').difficulty).toBe(8 + 2 + 3 + 2);
     expect(roll('sacred-flame-save').difficulty).toBe(8 + 2 + 3);
-    expect(values.spellSaveDc).toBe(8 + 2 + 3);
+    expect(values.spellSaveDc).toBe(8 + 2 + 3 + 2);
     expect(effects).toEqual({
       en: 'Spell Save DC: +2 for Wizard spells (Fog Focus 2)',
       de: 'Zauberrettungswurf-SG: +2 für Zauber der Klasse Magier (Fog Focus 2 (de))',
@@ -332,6 +341,47 @@ describe('a bonus to the spells of a class', () => {
 
   it('is not named for a character without spells', () => {
     expect(wearing({ items: { 'fog-focus': 'attuned' } }).effects).toBeUndefined();
+  });
+});
+
+describe('a bonus to the spells of a class on the sheet', () => {
+  const warlock = (level: number, choices: CharacterDraft['choices'] = {}, overrides?: Record<string, number>) =>
+    wearing({
+      classId: 'warlock',
+      level,
+      abilities: { cha: 16 },
+      choices: {
+        [`${id('class:warlock')}#cantrips-1`]: { entries: [id('spell:eldritch-blast'), id('spell:prestidigitation')] },
+        [`${id('class:warlock')}#prepared-spells-1`]: { entries: [id('spell:hellish-rebuke'), id('spell:charm-person')] },
+        ...choices,
+      },
+      items: { 'fog-rod': 'attuned' },
+      overrides,
+    });
+
+  it('raises the save DC and the attack of a character whose spells all get it, and each spell once', () => {
+    const { values, roll } = warlock(7);
+
+    expect(values.spellSaveDc).toBe(8 + 3 + 3 + 2);
+    expect(values.spellAttack).toBe(3 + 3 + 2);
+    expect(roll('hellish-rebuke-save').difficulty).toBe(8 + 3 + 3 + 2);
+  });
+
+  it('rolls the spell attack of the headline with the bonus', () => {
+    expect(warlock(7).roll('spell-attack')).toMatchObject({ modifier: 3 + 3 + 2, dice: '1d20+8' });
+  });
+
+  it('keeps a save DC that the player set', () => {
+    expect(warlock(7, {}, { spellSaveDc: 11 }).values.spellSaveDc).toBe(11);
+  });
+
+  it('raises only the line of that class when another class casts with the same ability', () => {
+    const { values, texts } = warlock(3, { 'level-up@3#class': { entries: [id('class:bard')] } });
+
+    expect(values.spellSaveDc).toBe(8 + 2 + 3);
+    expect(texts.spellcastingByClass!.en).toBe(
+      'Warlock: save DC 15, spell attack +7 (CHA)\nBard: save DC 13, spell attack +5 (CHA)',
+    );
   });
 });
 

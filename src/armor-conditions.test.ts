@@ -9,7 +9,6 @@ import { resolveRoll } from './rolls';
 import { deriveStats } from './stats';
 import { type Armored, armored, sheetOf } from './test/armored';
 import { testHost } from './test/characters';
-import { packEntries } from './test/pack';
 
 function glass(slug: string, armorRules: object[], rest: Partial<Entry> = {}): Entry {
   const name = { en: `Glass ${slug}`, de: `Glas-${slug}` };
@@ -254,20 +253,34 @@ describe('a condition on the held weapons', () => {
     expect(speedWith({ ...lost, data: { ...lost.data, baseCategory: 'martial' } })).toBe(30);
   });
 
-  it('can narrow Martial Arts to Monk weapons', () => {
-    const martialArts = packEntries.find(({ id }) => id === 'dnd-2024:feature:monk-martial-arts')!;
-    const [style] = (martialArts.data as { armorRules: { weapons: object[]; while: object }[] }).armorRules;
-    const narrowed: Entry = {
-      ...martialArts,
-      data: { ...martialArts.data, armorRules: [{ ...style, while: { ...style!.while, weapons: { only: style!.weapons } } }] },
-    };
-    const monk = (weapon: string) => sheetOf({ classId: 'monk', weapons: [weapon] }, [narrowed]);
+  it('names Martial Arts inactive with a weapon that is no Monk weapon', () => {
+    const monk = (weapon: string) => sheetOf({ classId: 'monk', weapons: [weapon] });
 
     expect(monk('club').roll('unarmed-strike').damage![0]!.text).toBe('1d6+3 bludgeoning');
     expect(monk('longsword').roll('unarmed-strike').damage![0]!.text).toBe('3 bludgeoning');
     expect(monk('longsword').texts.inactiveFeatures?.de).toContain(
       'nur ohne Rüstung und Schild und ohne andere Waffen als einfache Nahkampfwaffen oder Nahkampf-Kriegswaffen (Leicht)',
     );
+  });
+
+  it.each([
+    { weapons: [], attack: '1d20+6', damage: '1d8+3 bludgeoning', difficulty: 14, tone: undefined },
+    { weapons: ['quarterstaff'], attack: '1d20+6', damage: '1d8+3 bludgeoning', difficulty: 14, tone: undefined },
+    { weapons: ['dagger', 'shortsword'], attack: '1d20+6', damage: '1d8+3 bludgeoning', difficulty: 14, tone: undefined },
+    { weapons: ['longsword'], attack: '1d20+3', damage: '1 bludgeoning', difficulty: 11, tone: 'impossible' },
+    { weapons: ['rapier'], attack: '1d20+3', damage: '1 bludgeoning', difficulty: 11, tone: 'impossible' },
+    { weapons: ['whip'], attack: '1d20+3', damage: '1 bludgeoning', difficulty: 11, tone: 'impossible' },
+    { weapons: ['shortbow'], attack: '1d20+3', damage: '1 bludgeoning', difficulty: 11, tone: 'impossible' },
+    { weapons: ['quarterstaff', 'longsword'], attack: '1d20+3', damage: '1 bludgeoning', difficulty: 11, tone: 'impossible' },
+  ])('gives Martial Arts only with Monk weapons, holding $weapons', ({ weapons, attack, damage, difficulty, tone }) => {
+    const monk = sheetOf({ classId: 'monk', level: 5, abilities: { str: 10, dex: 16 }, weapons });
+
+    expect({
+      attack: monk.roll('unarmed-strike').dice,
+      damage: monk.roll('unarmed-strike').damage![0]!.text,
+      difficulty: monk.roll('unarmed-strike-save').difficulty,
+      tone: monk.roll('bonus-unarmed-strike').circumstance?.tone,
+    }).toEqual({ attack, damage, difficulty, tone });
   });
 });
 

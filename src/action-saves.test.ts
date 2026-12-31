@@ -217,6 +217,20 @@ describe('the DC against spells with several classes', () => {
     expect(sheetOf(character).saves('circle-of-the-land-lands-aid-lands-aid')).toEqual(['Land’s Aid: DC 13 CON']);
   });
 
+  it('has the bonus for the spells of the class, like the DC on the sheet', () => {
+    const bonus = {
+      kind: 'spell-bonus',
+      targets: ['spellSaveDc'],
+      spells: { by: 'class', class: id('class:cleric') },
+      amount: 2,
+    };
+    const glass = { ...glassArts([]), data: { valueRules: [bonus] } };
+    const sheet = sheetOf(withEntries({ classId: 'cleric', level: 2, abilities: { wis: 16 } }, [glass]), [glass]);
+
+    expect(sheet.values.spellSaveDc).toBe(15);
+    expect(sheet.saves(turnUndead)).toEqual(['Turn Undead: DC 15 WIS']);
+  });
+
   it('follows a value set by hand', () => {
     const character = armored({ classId: 'cleric', level: 2, overrides: { spellSaveDc: 19 } });
 
