@@ -47,8 +47,8 @@ export function baseItemOf(entry: Entry, find: FindEntry): Entry | undefined {
   if (!isOnBase(entry)) {
     return undefined;
   }
-  const { baseWeapon, baseArmor } = dataOf(entry);
-  const id = baseWeapon ?? baseArmor;
+  const data = dataOf(entry);
+  const id = data.baseWeapon ?? data.baseArmor;
   return id === undefined ? undefined : (find(id) ?? undefined);
 }
 
