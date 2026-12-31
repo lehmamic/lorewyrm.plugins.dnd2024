@@ -9,6 +9,7 @@ A player finds everything the character can do in one list, reads what each chos
 - `actions-general` lists the actions of the rules under their group, marked as general.
 - `actions-ranges` shows the range of spells, longer with Eldritch Spear and Potent Spellcasting.
 - `actions-uses` shows the limited actions of class and species with their uses.
+- `actions-chosen` names what the player chose in the actions that speak of it, such as the spell of Magic Initiate, with a mark that links to it.
 - `actions-damage` lists every feature and spell that adds damage to a hit, with the damage of the level as a roll and a short condition.
 - `actions-with-weapon` shows the attack of Shillelagh, True Strike and a pact weapon with the weapon that is held, next to the row of the weapon.
 - `actions-saves` shows the ability and the DC of every saving throw that a feature forces, and the effects of Cunning Strike and Open Hand Technique.
@@ -446,6 +447,26 @@ goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
 see /- Intimidating Presence: DC 15 WIS \|/
+```
+
+- **The chosen spell of Magic Initiate.** The sage brings Magic Initiate (Wizard). Before the level 1 spell is picked, the action says that nothing is chosen. After it, the action names Shield and marks it, with one use per Long Rest.
+
+```steps
+create
+goto class
+select "Fighter"
+goto background
+select "Sage"
+see /- Magic Initiate \(Wizard\): Magic Initiate \(Wizard\) 1\/1 [^\n]*without expending a spell slot\. Nothing chosen yet\./
+gone "* Shield"
+goto spells
+choose "Level 1 Spell" "Shield"
+see "- Magic Initiate (Wizard): Magic Initiate (Wizard) 1/1 | * Shield: " "without expending a spell slot. Chosen: Shield."
+gone "Nothing chosen yet."
+shot magic-initiate actions
+locale de
+see "Gewählt: Schild."
+locale en
 ```
 
 ## Gotchas

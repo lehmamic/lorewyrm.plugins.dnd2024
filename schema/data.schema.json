@@ -456,6 +456,14 @@
       "properties": { "choice": { "type": "string", "minLength": 1 }, "option": { "type": "string", "minLength": 1 } },
       "required": ["choice", "option"]
     },
+    "ChosenReference": {
+      "type": "object",
+      "properties": {
+        "choice": { "type": "string", "minLength": 1 },
+        "entry": { "type": "string", "minLength": 1 }
+      },
+      "required": ["choice"]
+    },
     "WeaponFilter": {
       "type": "object",
       "properties": {
@@ -1150,6 +1158,11 @@
           "items": { "type": "string", "minLength": 1 }
         },
         "withWeapon": { "$ref": "#/$defs/WeaponAttack" },
+        "chosen": {
+          "description": "The choices of the player that the text speaks of. The description of the action ends with the names of what was chosen, with a link to each chosen entry. choice is the id of a choice, and every open choice with that id counts. entry is the id of another entry of the character that holds the choice, else it is the entry of the action. [] says that the choice is made in play, or that the choices of the entry have nothing to do with the action.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ChosenReference" }
+        },
         "spell": {
           "description": "The id of a spell that the action casts without a spell slot. When the spell has a row of its own, that row gets the resource and the text, and the action is not listed.",
           "type": "string"
