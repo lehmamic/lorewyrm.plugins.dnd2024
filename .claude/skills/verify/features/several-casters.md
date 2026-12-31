@@ -8,6 +8,7 @@ A character with several classes that cast spells has the slots of the table for
 - `several-casters-pact` keeps Pact Magic beside these slots, and says that both cast the spells of all classes.
 - `several-casters-choices` limits number, spell level, and spells that are already known to one class, and names it in the label.
 - `several-casters-values` shows save DC and spell attack for each spellcasting ability, with the names of the classes.
+- `several-casters-levels` names the level of each roll when there are pact slots beside other slots.
 - `several-casters-shared` gives a spell of two classes one line for each class in the tab `Spells`, and one row for each class in the tab `Actions`.
 
 ## How to get to it (user POV)
@@ -177,7 +178,41 @@ value resources.spellSlots.level2.max 3
 value resources.spellSlots.level3.max 2
 see "You can cast the spells of all your classes" "Class: Sorcerer, Warlock"
 see "Poison Spray (Sorcerer)" "Poison Spray (Warlock)"
-shot with-warlock spells
+spells
+answer /Burning Hands \|[^\n]*Level 1: 3d6 fire/
+```
+
+- **Warlock up to level 3.** The two pact slots have level 2, and the character has slots of level 1 to 3. Hellish Rebuke has a line for the lowest slot
+  with 2d10 and one for a pact slot with 3d10. The Fiend Patron gives Burning Hands too, so it has both lines for each class. Cure Wounds of the ranger can take
+  either slot: 2d8 + 4 and 4d8 + 4.
+
+```steps
+level-up
+goto class
+choose "Class" "Warlock"
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "class:warlock#eldritch-invocations-2" "Devil’s Sight" "Fiendish Vigor"
+goto spells
+choose "class:warlock#prepared-spells-2" "Hellish Rebuke"
+finish
+level-up
+goto class
+choose "Class" "Warlock"
+goto hit-points
+choose "Hit Points" "Average (5)"
+goto features
+choose "Warlock Subclass" "Fiend Patron"
+goto spells
+choose "class:warlock#prepared-spells-3" "Invisibility"
+finish
+value values.pactSlotLevel 2
+spells
+answer /Hellish Rebuke \(Level 1\): DC \d+ DEX, 2d10 fire; Hellish Rebuke \(Level 2\): DC \d+ DEX, 3d10 fire/
+answer /Burning Hands \(Sorcerer, Level 1\): DC \d+ DEX, 3d6 fire; Burning Hands \(Sorcerer, Level 2\): DC \d+ DEX, 4d6 fire/
+answer /Burning Hands \(Warlock, Level 1\)/ /Burning Hands \(Warlock, Level 2\)/ "Level 1: 2d8+4 healing; Level 2: 4d8+4 healing"
+shot with-warlock spells actions
 ```
 
 ## Gotchas

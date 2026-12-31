@@ -16,7 +16,7 @@ import { isArmor, isEquippable, itemCategory } from './item-kinds';
 type CompendiumItem = Extract<InventoryItem, { entry: string }>;
 type StartingRow = { entry: string; quantity: number; equipped: boolean };
 
-const itemTypes = ['armor', 'weapon', 'item', 'tool', 'magic-item'];
+export const itemTypes = ['armor', 'weapon', 'item', 'tool', 'magic-item'];
 const equippedRole = 'equipped';
 
 export function isItem({ type }: Pick<Entry, 'type'>): boolean {

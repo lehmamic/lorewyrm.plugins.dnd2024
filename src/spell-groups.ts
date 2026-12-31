@@ -12,7 +12,7 @@ export function isMoreThanListed({ sources }: ActiveEntry): boolean {
   return sources.some(({ role }) => role !== 'spellbook');
 }
 
-function spellLevelOf(entry: Entry): number | undefined {
+export function spellLevelOf(entry: Entry): number | undefined {
   const level = entry.type === 'spell' ? (entry.data as { level?: number } | undefined)?.level : undefined;
   return level !== undefined && spellLevels.includes(level) ? level : undefined;
 }

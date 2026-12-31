@@ -342,7 +342,7 @@ function ownAction(given: OwnAction): Listed {
   const marked = [...ofStrike, ...withWeapons.map(({ roll }) => roll.id), ...ofEntry, ...strikeRolls(parts, owner)];
   const keys = [rule, ...parts].map((part) => damageKey({ active, rule: part }));
   const ofSaves = keys.flatMap((key) => saves.get(key)?.id ?? []);
-  const ofDamage = keys.flatMap((key) => damage.get(key)?.roll.id ?? []);
+  const ofDamage = keys.flatMap((key) => (damage.get(key) ?? []).map(({ roll }) => roll.id));
   const isMarkedOnRoll = marked.length > 0 && !marked.some((id) => unmarked.includes(id));
   const blocking = isItem(entry) || rule.anyArmor ? [] : unmetConditions(sheet, active, rule.option);
   // Why: the own rolls of an entry carry only its rules without an option.
@@ -445,8 +445,21 @@ function copiesOf({ found, parts }: Joined<OfferedAction>): { joined: Joined<Off
     : [{ joined: { found, parts } }];
 }
 
+function joinedLevels(rolled: readonly EntryRolls[]): EntryRolls[] {
+  const joined: EntryRolls[] = [];
+  for (const found of rolled) {
+    const before = joined.at(-1);
+    if (before?.active === found.active && before.caster === found.caster) {
+      joined[joined.length - 1] = { ...before, rolls: [...before.rolls, ...found.rolls] };
+    } else {
+      joined.push(found);
+    }
+  }
+  return joined;
+}
+
 function entryActions(sheet: CharacterSheet, counters: Counters): Listed[] {
-  const rolled = entryRolls(sheet);
+  const rolled = joinedLevels(entryRolls(sheet));
   const rolledBy = new Map(rolled.map((found) => [`${found.active.entry.id} ${found.caster?.id}`, found]));
   const offered = offeredActions(sheet);
   const damage = actionDamageRolls(sheet);

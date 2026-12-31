@@ -22,3 +22,14 @@ export function readScaling(value: unknown): DiceScaling | undefined {
       return undefined;
   }
 }
+
+export function slotSteps(scaling: DiceScaling, slotLevel: number | undefined): number {
+  switch (scaling.kind) {
+    case 'cantrip':
+      return 0;
+    case 'slot-levels':
+      return scaling.levels.filter((level) => (slotLevel ?? 0) >= level).length;
+    case 'slot':
+      return Math.max(0, (slotLevel ?? scaling.baseLevel) - scaling.baseLevel);
+  }
+}

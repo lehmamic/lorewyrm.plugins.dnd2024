@@ -172,9 +172,9 @@
         },
         {
           "const": "at-will",
-          "description": "A spell that can be cast without a spell slot. The plugin passes the role on."
+          "description": "A spell that can be cast without a spell slot, and only so. Its rolls keep the level of the spell when the character has pact slots."
         },
-        { "const": "arcanum", "description": "A spell of the Mystic Arcanum. The plugin passes the role on." },
+        { "const": "arcanum", "description": "A spell of the Mystic Arcanum. Its rolls keep the level of the spell." },
         {
           "const": "species-trait",
           "description": "A trait of a species. The printed sheet keeps it out of the class features."

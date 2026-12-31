@@ -8,6 +8,7 @@ rules allow.
 - `spells-values` shows the spellcasting modifier with its ability, the spell attack that can be rolled, and the save DC, or none of them. A class without spells has them too when its species or a feat brings spells.
 - `spells-groups` puts every spell under its level, with the slots of that level and the pact slots of the Warlock.
 - `spells-row` gives each spell its facts, marks, origin words and rolls, with the own ability of a species or feat.
+- `spells-pact-level` gives the spells of a Warlock the dice of the pact slots, and names the level.
 - `spells-book` keeps the spellbook as a list of its own, by level.
 - `spells-pencils` offers one pencil per list at a rest, with its amounts, and refuses a wrong change. A list that changes only at a level-up says so.
 
@@ -90,7 +91,8 @@ locale en
 ```
 
 - **A warlock of level 11.** Charisma 15 + 2 + 2 = 19 gives +4: attack +4 + 4 = 8, DC 16. Three pact slots of level 5, back after either rest. Eldritch
-  Blast has three beams of 1d10. Magic Initiate casts with Wisdom 11. Only the Book of Shadows changes after a
+  Blast has three beams of 1d10. Magic Initiate casts with Wisdom 11. Slots of level 5 are four levels above Burning Hands: 3d6 + 4d6 = 7d6. Fireball has
+  8d6 + 2d6 = 10d6. Cure Wounds of the feat is cast once without a slot with 2d8, and with a slot with 2d8 + 4 × 2d8 = 10d8. Circle of Death keeps 8d8. Only the Book of Shadows changes after a
   rest, the other lists change by one spell at a level-up.
 
 ```steps
@@ -111,7 +113,7 @@ goto background
 select "Acolyte"
 goto spells
 choose "feat:magic-initiate-cleric#cantrips" "Sacred Flame" "Spare the Dying"
-choose "feat:magic-initiate-cleric#level-1-spell" "Sanctuary"
+choose "feat:magic-initiate-cleric#level-1-spell" "Cure Wounds"
 choose "feat:magic-initiate-cleric#spellcasting-ability" "Wisdom"
 goto species
 select "Dwarf"
@@ -154,6 +156,7 @@ spells
 answer "Spellcasting Modifier: +4 (CHA) | Spell Attack: 8, rolls CHA 1d20+8 | Spell Save DC: 16"
 answer "### Level 5 | Pact Magic Slots 3/3 (short-rest)" /### Level 6\n- Circle of Death \|[^\n]*always prepared/
 answer /Eldritch Blast \(3 attacks\): 1d20\+8, 1d10 force/ /Sacred Flame: DC 12 DEX[^\n]*3d8 radiant/ /- Detect Magic \|[^\n]*Ritual/
+answer /Burning Hands \|[^\n]*Level 5: 7d6 fire/ /Fireball \|[^\n]*Level 5: 10d6 fire/ "Level 1: 2d8 healing; Level 5: 10d8 healing" /Circle of Death \|[^\n]*: 8d8 necrotic/
 pencils
 answer /Cantrips [^\n]*under Pact of the Tome: Guidance, Light, Message \[short-rest, long-rest\]/ /Detect Magic, Identify \[short-rest, long-rest\]/
 answer "(warlock-cantrips) under Pact Magic: Eldritch Blast, Prestidigitation, Chill Touch, Mage Hand [level-up 1 new]"

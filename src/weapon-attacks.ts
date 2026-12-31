@@ -2,11 +2,12 @@ import type { AttackRoll, DamageRoll, Entry, Roll } from '@lorewyrm/plugin-api';
 
 import { actionId, damageKey, damageTypesOf, diceOf } from './action-damage';
 import { type OfferedAction, offeredActions, type WeaponAttack } from './action-rules';
+import type { CastLevel } from './cast-levels';
 import type { ActiveEntry } from './character';
-import { castingsOf, idOfCaster, slugOf } from './entry-rolls';
+import { type Casting, castingsOf, idAtLevel, idOfCaster, slugOf } from './entry-rolls';
 import { abilityModifier, attackAbility, isProficientAttack, parseDice, weaponOf } from './expressions';
 import { isWeapon } from './item-kinds';
-import type { CharacterSheet, SpellCasting } from './stats';
+import type { CharacterSheet } from './stats';
 import { isSelectedWeapon } from './value-rules';
 
 export type WeaponAttackRoll = {
@@ -16,6 +17,7 @@ export type WeaponAttackRoll = {
   action: OfferedAction;
   sheet: CharacterSheet;
   caster?: Entry;
+  castLevel?: CastLevel;
   hasOwnDice: boolean;
 };
 
@@ -79,7 +81,7 @@ function attacksOf(
   action: OfferedAction,
   rule: WeaponAttack,
   sheet: CharacterSheet,
-  { sheet: own, caster }: SpellCasting,
+  { sheet: own, caster, castLevel }: Casting,
 ): WeaponAttackRoll[] {
   const { entry } = action.active;
   const isPartOfSpell =
@@ -93,9 +95,10 @@ function attacksOf(
         if (roll.type !== 'attack' || (rule.proficiency === 'needed' && !isProficientAttack(roll, sheet))) {
           return [];
         }
-        const id = idOfCaster(`${actionId(entry.id, action.rule.id)}-${slugOf(weapon.entry.id)}-${roll.id}`, caster);
+        const ofWeaponRoll = `${actionId(entry.id, action.rule.id)}-${slugOf(weapon.entry.id)}-${roll.id}`;
+        const id = idAtLevel(idOfCaster(ofWeaponRoll, caster), castLevel);
         const attack = attackWith({ ...roll, id }, rule, action.active, ofWeapon, spellBonus);
-        return [{ ...attack, weapon, action, sheet: ofWeapon, ...(caster ? { caster } : {}) }];
+        return [{ ...attack, weapon, action, sheet: ofWeapon, ...(caster ? { caster } : {}), castLevel }];
       }),
     );
 }

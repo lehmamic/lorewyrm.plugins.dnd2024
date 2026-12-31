@@ -14,7 +14,7 @@ import type { HindranceKind } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
 import { type ActiveCondition, conditionsFor, d20Reduction, type RollType } from './conditions';
 import { magicAmmunition, weaponWith } from './magic-ammunition';
-import { readScaling } from './scaling';
+import { readScaling, slotSteps } from './scaling';
 import { buildSheet, type CharacterSheet, skillBonus } from './stats';
 import { type Ability, camelCase, isAbility, skillId, skills, systemId } from './tables';
 import {
@@ -375,12 +375,8 @@ function scalingDice(data: RollData, sides: number, context: RollContext) {
   if (scaling.kind === 'cantrip') {
     return cantripSteps(scaling.levels, context) * extra.count;
   }
-  if (scaling.kind === 'slot-levels') {
-    const slotLevel = Number(context.options.slotLevel ?? 0);
-    return scaling.levels.filter((level) => slotLevel >= level).length * extra.count;
-  }
-  const slotLevel = Number(context.options.slotLevel ?? scaling.baseLevel);
-  return Math.max(0, slotLevel - scaling.baseLevel) * extra.count;
+  const slotLevel = context.options.slotLevel ?? context.sheet?.castLevel;
+  return slotSteps(scaling, slotLevel === undefined ? undefined : Number(slotLevel)) * extra.count;
 }
 
 export type Grip = { attackWeapon?: string; twoHanded?: boolean };
