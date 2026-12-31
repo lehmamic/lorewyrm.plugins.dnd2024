@@ -40,7 +40,7 @@ function categoryOf(entry: Entry): ArmorCategory | undefined {
 }
 
 function heldWeapon(entry: Entry, find: FindEntry): Entry {
-  if (entry.type !== 'magic-item') {
+  if (entry.type === 'weapon') {
     return entry;
   }
   const properties = (entry.data as { properties?: string[] } | undefined)?.properties;

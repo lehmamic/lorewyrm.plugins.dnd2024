@@ -1,5 +1,6 @@
 import type { Entry } from '@lorewyrm/plugin-api';
 
+import { isWeapon } from '../../src/item-kinds.ts';
 import { armorClassText, itemTexts } from '../../src/item-texts.ts';
 import { textsFor } from '../../src/tables.ts';
 import { baseItemsOf, isCollective, weaponTable } from './base-items.ts';
@@ -254,7 +255,10 @@ export function withItemFacts(entries: readonly Entry[]): Entry[] {
       case 'tool':
         return headed(entry, (locale) => toolFacts(entry, locale));
       case 'item':
-        return entry.data?.poisonType ? poison(entry) : headed(entry, (locale) => weightAndPrice(entry, locale));
+        if (entry.data?.poisonType) return poison(entry);
+        return headed(entry, (locale) =>
+          isWeapon(entry) ? itemFactsOf(entry, locale, byId) : weightAndPrice(entry, locale),
+        );
       case 'magic-item':
         return magicItem(entry, entries, byId);
       default:

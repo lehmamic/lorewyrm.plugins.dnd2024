@@ -12,6 +12,7 @@ import { itemTexts } from './item-effects';
 import { openLanguageCount } from './languages';
 import { saveAdvantageText } from './save-advantages';
 import { isSpellSlot } from './spell-slots';
+import { spellcastingFocusText } from './spellcasting-focus';
 import { statblockTexts } from './statblock-texts';
 import type { CharacterSheet } from './stats';
 import { type Ability, textsFor } from './tables';
@@ -162,6 +163,7 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
   const size = sizeOf(sheet);
   const speed = values['speed.walk'];
   const masteries = masteryList(sheet, host);
+  const focuses = spellcastingFocusText(sheet.focuses, host);
   const open = openLanguageCount(sheet.active);
   const alignment = alignmentText(sheet.active.character);
   return {
@@ -171,6 +173,7 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
     ...backgroundTexts(sheet, host),
     ...(alignment ? { alignment } : {}),
     ...(masteries ? { weaponMasteries: masteries } : {}),
+    ...(focuses ? { spellcastingFocus: focuses } : {}),
     ...(open > 0 ? { openLanguages: { en: openLanguages.en(open), de: openLanguages.de(open) } } : {}),
     ...(size ? { size: inEveryLanguage((locale) => statblockTexts(locale).sizes[size]) } : {}),
     ...(speed === undefined ? {} : { speed: { en: `${speed} ft.`, de: `${speed} Fuß` } }),

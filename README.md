@@ -615,6 +615,7 @@ A content pack that replaces an SRD entry loses nothing without the following. T
 - `feature` and `list` on its choices. The spell choices of a class or subclass need `list` to get a pencil. Name the lists of the SRD, such as `wizard-prepared-spells`, so that the SRD features count for them.
 - `change` and `changeCount` in `data.choiceRules`.
 - `data.standardArray` and `data.primaryAbilities` on a class. A class of a pack replaces the whole SRD class, and the plugin does not fall back to the SRD table. Without `data.standardArray`, neither the scores nor the raise of the background are suggested, and the primary abilities are still marked. Without `data.primaryAbilities`, nothing is marked.
+- `data.spellcastingFocuses` on a class, and `data.spellcastingFocus` on its focus items, see [Spellcasting Focus](#spellcasting-focus).
 - `data.listChanges` on a feature that lets the character change more.
 - The entries of the species traits, and their grants with `as: "species-trait"`.
 - `feature` on its `data.actions`, and `data.recovers`, when it has its own.
@@ -909,7 +910,7 @@ A player asks the app what it takes to craft an item. The hook `crafting` in `sr
 | `casts` | `magic-item` | The ids of the spells that the item lets its user cast |
 | `baseItem` | `magic-item` | The id of the nonmagical item that the item incorporates. Weapons, armor, and ammunition have `baseWeapon`, `baseArmor`, and `baseAmmunition` |
 
-An SRD item has a `baseItem` only when its text calls it by the name of the equipment in both languages and neither material nor size contradict, such as a Horn of Blasting, which is a Horn. A staff that is a Quarterstaff has a `baseWeapon`, which the build adds.
+An SRD item has a `baseItem` only when its text calls it by the name of the equipment in both languages and neither material nor size contradict, such as a Horn of Blasting, which is a Horn. A staff that is a Quarterstaff has a `baseWeapon`, which the build adds, see [Spellcasting Focus](#spellcasting-focus).
 
 The host finds entries only by id, so `src/crafting.ts` lists the tools of the SRD. A tool of a content pack counts once the character is proficient with it or carries it. A tool or item of a content pack that replaces one of the SRD keeps the fields that it does not bring. To drop one, name it in `omits`, such as `"omits": ["data.crafts"]`. `src/crafting.test.ts` compares the data of the tools with their text and the terms with the tables of the book.
 
@@ -946,6 +947,7 @@ The kind comes from the tags:
 | `display.properties`, `display.mastery` | The same as `properties` and `mastery` of a weapon, as flags such as `{ "light": true }`. The app cannot show a list. A property or mastery without a label in the view can be given as a text, which is shown as it is. The text of a property appears only in the rows of the inventory and the shop. The page of the weapon reads `properties`, see [Own properties and orders](#own-properties-and-orders) |
 | `display.versatileDice` | `versatileDice` as a flag, so that German shows `1W10`. The view has labels for one to four dice of d4, d6, d8, d10 or d12. Other dice can be given as a text |
 | `display.rarities` | Only for an item with several rarities or with `rarity-varies`: all of them as flags |
+| `display.spellcastingFocus` | `spellcastingFocus` as flags, see [Spellcasting Focus](#spellcasting-focus) |
 | `attunement` | `true` if the item requires attunement |
 | `attunementBy` | Who can attune, when not every creature can. As flags, the keys are ids of classes, species, or items, or `spellcaster`, and one that the character meets is enough. A text is shown as it is |
 
@@ -994,7 +996,7 @@ A magic item changes values only while it works: it is equipped and, with `attun
 
 An effect that needs an activation, a charge, or a certain situation stays text. When the game master chooses the kind of an item, such as the damage type of a Ring of Resistance, the effect is in the variant of each kind, and the collective entry has only the text.
 
-An item that is equipped but not attuned keeps what it has from `baseWeapon` or `baseArmor`, so it is still a weapon or armor. The plugin leaves out everything else.
+An item that is equipped but not attuned keeps what it has from `baseWeapon` or `baseArmor`, so it is still a weapon or armor. A magic item with the category `rod`, `staff`, or `wand` also keeps its `spellcastingFocus`. The plugin leaves out everything else.
 
 A character can attune to three items. A grant of the resource `attunement` with a higher `max` on an entry that is not an item raises this number, such as Use Magic Device of the Thief. An attuned item takes a place even when it is not equipped. Two copies of an item count once. When more items are attuned than there are places, the first ones in the inventory work. A number that the player set by hand for `attunement.max` counts instead.
 
@@ -1025,6 +1027,26 @@ These rules of an invented Fog Drum need attunement to the drum. The resistance 
 - **Spells of a class.** A spell that the character has from two classes has a line for each of them, with its ability and only its bonuses. A page in the spellbook does not count when another class prepared the spell. When only one class and a feat or a species give the same spell, the sheet shows the way with the higher save DC or attack bonus.
 - **Proficiency.** What the character is proficient with anyway, or a language that they know, is not named as an effect of the item.
 
+### Spellcasting Focus
+
+An item says what it is a Spellcasting Focus for, and a class says which kinds it can use:
+
+| Field of `data` | On | Meaning |
+|---|---|---|
+| `spellcastingFocus` | `item`, `tool`, `weapon`, `armor`, `magic-item` | A list. Each value is a kind or the whole id of a class whose spells the item serves. The kinds of the SRD are `arcane`, `druidic`, `holy`, and `instrument`. The Spellbook and the Hat of Many Spells name `dnd-2024:class:wizard` |
+| `spellcastingFocuses` | `class`, `subclass`, `feature` | The kinds that the class can use: `instrument` for the Bard, `holy` for the Cleric and the Paladin, `druidic` for the Druid and the Ranger, `arcane` for the Sorcerer, the Warlock, and the Wizard |
+| `baseWeapon` | `item`, `magic-item` | The whole id of the weapon that the item also is, such as `dnd-2024:weapon:quarterstaff` |
+
+A kind of a content pack works as soon as an item and a class name it. A subclass or feature counts for its class.
+
+A character has an item as a focus while it is in the inventory, also when it is not equipped. An item that requires attunement counts only while attuned, except a magic item with the category `rod`, `staff`, or `wand`, which is also a nonmagical focus. The section "Spellcasting Focus" in the tab "Inventory", from `texts.spellcastingFocus`, names each such item with the classes that it serves. It links to `dnd-2024:rule:spellcasting-focus`, which the plugin adds to `entries` of the sheet with the role `spellcasting-focus`. The attack of an equipped focus has a mark with the same rule. The plugin does not check whether a spell can be cast without a focus or its Material components.
+
+An `item` with `baseWeapon` counts as that weapon: it can be equipped, attacks with it, and has the proficiency, the mastery, and the rules of it. In `srd/entries/` only the two focus staves name it, and the build adds the data, tags, and rolls of the weapon. The price, weight, and name stay those of the item. A content pack writes them into its entry, as for a [magic variant](#magic-variants): `baseWeapon`, `baseCategory`, `properties`, `mastery`, `versatileDice`, the rolls, and the tags. An entry of a book with the id of an SRD entry gets what it lacks of them from the SRD pack, so `baseWeapon` is enough there.
+
+The build gives each magic item with the category `rod`, `staff`, or `wand` the `spellcastingFocus` `["arcane"]`, and a staff without a `data.magic.base` of its own the Quarterstaff as its base without a bonus. A content pack writes both into its items.
+
+The row of the inventory shows the kind of focus from `display.spellcastingFocus`, the same list as flags. The views of `item`, `tool`, and `magic-item` in `pack.json` label the kinds of the SRD, and a content pack can give a text instead. The view of `item` labels the damage, property, mastery, and Versatile die of the Quarterstaff. For another weapon a content pack gives a text.
+
 ### The facts in the text of an item
 
 The page of an item shows the facts at the head of its `description`, and the popover the first four of them with the summary. The app does not read `entryViews` for the popover. So the build puts a paragraph of facts before the description of every item in the SRD pack, one `**Label:** value` per line. The entries in `srd/entries/` and the book do not have it.
@@ -1033,7 +1055,7 @@ The page of an item shows the facts at the head of its `description`, and the po
 |---|---|
 | `weapon` | Category, damage, properties with range, ammunition, and Versatile die, mastery, weight, price |
 | `armor` | Category, Armor Class, Strength, Stealth, weight, price |
-| `item` | Weight, price. A poison also has its type, which replaces the line in italics |
+| `item` | Weight, price. A poison also has its type, which replaces the line in italics. An item with `baseWeapon` has the facts of a magic weapon without a bonus |
 | `tool` | Ability, weight, price. They replace the first line of the SRD text |
 | `magic-item` | Type, rarity, attunement, and the weight if it is known. A [magic variant](#magic-variants) then has the facts of its base with the bonus, and the price. They replace the line in italics. The build stops when it cannot read that line, or when the line and `data.attunement` differ |
 

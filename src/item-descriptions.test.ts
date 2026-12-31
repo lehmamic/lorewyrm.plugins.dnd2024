@@ -56,6 +56,12 @@ function magicItemLabels({ data }: Entry, locale: Locale): string[] {
   return data!.weight ? [...labels, expected.item![locale][0]!] : labels;
 }
 
+function itemLabels({ data }: Entry, locale: Locale): string[] {
+  if (data!.poisonType) return poisonLabels[locale];
+  if (!data!.baseWeapon) return expected.item![locale];
+  return variantLabels.weapon[locale].filter((label) => label !== variantLabels.weapon[locale][1]);
+}
+
 const poisonLabels: Record<Locale, string[]> = {
   en: ['Type', ...expected.item!.en],
   de: ['Art', ...expected.item!.de],
@@ -72,8 +78,8 @@ describe('the head of the texts of the SRD items', () => {
       const wanted =
         type === 'magic-item'
           ? magicItemLabels(entry, locale)
-          : entry.data!.poisonType
-            ? poisonLabels[locale]
+          : type === 'item'
+            ? itemLabels(entry, locale)
             : expected[type]![locale];
       return JSON.stringify(labels) !== JSON.stringify(wanted);
     });

@@ -67,6 +67,7 @@ import { resourcesOf } from './resources';
 import { shopOf } from './shop';
 import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
 import { isSpellSlot, slotsOfSeveralClasses } from './spell-slots';
+import { type ServedFocus, servedFocuses } from './spellcasting-focus';
 import { derivedTexts } from './stat-texts';
 import {
   type Ability,
@@ -131,6 +132,7 @@ export type CharacterSheet = {
   valueRules: ActiveValueRule[];
   unpaired: ActiveValueRule[];
   attuned: readonly Entry[];
+  focuses: readonly ServedFocus[];
   itemEffects: ItemEffect[];
   checkBonuses: Record<string, number>;
   spellBonuses: Record<string, number>;
@@ -662,6 +664,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     valueRules,
     unpaired,
     attuned,
+    focuses: servedFocuses({ entries, inventory, attuned }),
     itemEffects,
     checkBonuses: Object.fromEntries(abilityChecks.map((target) => [target, (checkBonuses[target] ?? 0) - reduction])),
     spellBonuses: checkedSpellBonuses,
@@ -673,6 +676,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
 const ownedRole = 'owned';
 // Why: the text `classLevels` names several classes with their levels, so their entries need no line of their own.
 const leveledRole = 'leveled';
+const focusRole = 'spellcasting-focus';
 
 export type ListedEntry = NonNullable<DerivedStats['entries']>[number];
 
@@ -733,6 +737,11 @@ function listedEntries(
   return listed.sort((left, right) => left.order - right.order).map(({ found }) => found);
 }
 
+function withFocusRule(listed: ListedEntry[], sheet: CharacterSheet): ListedEntry[] {
+  const id = ruleEntryIds.spellcastingFocus;
+  return sheet.focuses.length > 0 ? [...listed, { id, roles: [focusRole] }] : listed;
+}
+
 export function deriveStats(character: CharacterDraft, host: HostApiV1): DerivedStats {
   const sheet = buildSheet(character, host);
   const resources = resourcesOf(sheet);
@@ -743,7 +752,7 @@ export function deriveStats(character: CharacterDraft, host: HostApiV1): Derived
     texts: derivedTexts(sheet, host),
     resources,
     actions: actionList(sheet, resources),
-    entries: withCommon(listedEntries(sheet, placeOf), sheet.active),
+    entries: withFocusRule(withCommon(listedEntries(sheet, placeOf), sheet.active), sheet),
     ...(groups.length > 0 ? { groups } : {}),
     inventory: sheet.inventory,
   };

@@ -3,21 +3,37 @@ import type { Entry, FindEntry, Inventory } from '@lorewyrm/plugin-api';
 import { attunedState, attunementsOf, withAttunement } from './attunement';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse, isItem, isPlain, placedInventory } from './inventory';
-import { baseItemOf, itemCategory } from './item-kinds';
+import { baseItemOf, isFocusUnattuned, itemCategory } from './item-kinds';
 
 const inventorySource = 'inventory';
 const weaponData = ['properties', 'mastery', 'range', 'versatileDice', 'ammunition'];
 const armorData = ['baseArmorClass', 'armorClassBonus', 'strength', 'stealthDisadvantage'];
-const magicData = ['valueRules', 'armorRules', 'actions', 'uses', 'recovers', 'baseWeapon', 'baseArmor', 'baseAmmunition'];
+const magicData = [
+  'valueRules',
+  'armorRules',
+  'actions',
+  'uses',
+  'recovers',
+  'baseWeapon',
+  'baseArmor',
+  'baseAmmunition',
+];
 
-function hasMagic({ grants = [], rolls = [], data = {} }: Entry): boolean {
-  return grants.length > 0 || rolls.length > 0 || magicData.some((key) => data[key] !== undefined);
+function hasMagic(entry: Entry): boolean {
+  const { grants = [], rolls = [], data = {} } = entry;
+  const hasMagicalFocus = data.spellcastingFocus !== undefined && !isFocusUnattuned(entry);
+  return grants.length > 0 || rolls.length > 0 || hasMagicalFocus || magicData.some((key) => data[key] !== undefined);
+}
+
+function nonmagicalFocus(entry: Entry): Record<string, unknown> {
+  const spellcastingFocus = entry.data?.spellcastingFocus;
+  return spellcastingFocus && isFocusUnattuned(entry) ? { spellcastingFocus } : {};
 }
 
 function withoutMagic(entry: Entry, find: FindEntry): Entry {
   const base = baseItemOf(entry, find);
   if (!base) {
-    return { ...entry, grants: [], rolls: [], data: {} };
+    return { ...entry, grants: [], rolls: [], data: nonmagicalFocus(entry) };
   }
   const { baseWeapon, baseArmor } = entry.data!;
   const ofBase = (baseWeapon === undefined ? armorData : weaponData).flatMap((key) => {
@@ -33,6 +49,7 @@ function withoutMagic(entry: Entry, find: FindEntry): Entry {
       ...(baseWeapon === undefined ? {} : { baseWeapon }),
       ...(baseArmor === undefined ? {} : { baseArmor }),
       baseCategory: itemCategory(base),
+      ...nonmagicalFocus(entry),
     },
   };
 }

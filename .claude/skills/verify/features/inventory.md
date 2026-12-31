@@ -12,6 +12,7 @@ A player carries items, puts them on, attunes to magic items, and reads kind, pr
 - `inventory-weight` shows the weight of each item, what the character carries, and the carrying capacity by Strength and size.
 - `inventory-magic` equips the +1, +2, and +3 variants of weapons, armor, shields, and ammunition. What other magic items change is in [Magic items](magic-items.md).
 - `inventory-coins` shows the coins of the starting equipment and background, without what [the shop](shop.md) took.
+- `inventory-focus` shows which staves and other items serve the character as a Spellcasting Focus, and uses a focus staff as a Quarterstaff.
 - `item-facts` puts the facts of an item at the head of its text, and the matching weapons at the end of a magic weapon.
 
 ## How to get to it (user POV)
@@ -326,6 +327,50 @@ add "Tide Glaive"
 row "Tide Glaive"
 answer "Price: 300 GP" "Damage: 3d6 Cold" "Properties: Reach" "Versatile: 2d10" "Mastery: Sap"
 lacks "Tide-Bound"
+```
+
+- **A staff that is a weapon and a focus.** A Druid of level 1 starts with the Druidic Focus as a staff in hand: Strength 8 gives -1, proficiency +2, so it
+  hits with 1d20 + 1 and does 1d6 - 1, or 1d8 - 1 with two hands. An arcane staff serves a Druid as a Quarterstaff but not as a focus.
+
+```steps
+create
+goto class
+select "Druid"
+choose "Primal Order" "Warden"
+goto background
+select "Sage"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=12 con=15 int=13 wis=14 cha=10
+assign "Ability Scores" con=1 int=1 wis=1
+goto class
+choose "Skills" "Animal Handling" "Survival"
+goto species
+choose "Languages" "Dwarvish" "Elvish"
+goto equipment
+choose "class:druid#equipment" "Package A"
+choose "background:sage#equipment" "50 GP"
+goto spells
+choose "class:druid#cantrips-1" "Druidcraft" "Produce Flame"
+choose "Prepared Spells" "Cure Wounds" "Entangle" "Faerie Fire" "Thunderwave"
+goto background
+goto spells
+choose "feat:magic-initiate-wizard#cantrips" "Light" "Mage Hand"
+choose "feat:magic-initiate-wizard#level-1-spell" "Magic Missile"
+choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
+goto details
+choose "Alignment" "Neutral"
+finish
+see /Druidic Focus \(Quarterstaff\): 1d20\+1, 1d6-1 bludgeoning/ "Druidic Focus (Quarterstaff): Spellcasting Focus for Druid"
+add "Arcane Focus (Quarterstaff)"
+gone "Arcane Focus (Quarterstaff): Spellcasting Focus"
+add "Staff of Fire"
+equip "Staff of Fire"
+see "Staff of Fire (not attuned)"
+gone "Staff of Fire: Spellcasting Focus"
+shot druid inventory actions
 ```
 
 ## Gotchas

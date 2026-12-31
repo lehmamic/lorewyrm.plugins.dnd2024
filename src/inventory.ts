@@ -11,13 +11,12 @@ import {
 
 import { type ActiveCharacter, type ActiveEntry, ownedEntries } from './character';
 import { isStartingPick } from './higher-start';
-import { isArmor, itemCategory } from './item-kinds';
+import { isArmor, isEquippable, itemCategory } from './item-kinds';
 
 type CompendiumItem = Extract<InventoryItem, { entry: string }>;
 type StartingRow = { entry: string; quantity: number; equipped: boolean };
 
 const itemTypes = ['armor', 'weapon', 'item', 'tool', 'magic-item'];
-const equippableTypes = ['armor', 'weapon', 'magic-item'];
 const equippedRole = 'equipped';
 
 export function isItem({ type }: Pick<Entry, 'type'>): boolean {
@@ -25,7 +24,7 @@ export function isItem({ type }: Pick<Entry, 'type'>): boolean {
 }
 
 export function isInUse({ entry, equipped }: Pick<ActiveEntry, 'entry' | 'equipped'>): boolean {
-  return equipped || !equippableTypes.includes(entry.type);
+  return equipped || !isEquippable(entry);
 }
 
 export function isPlain(role: string | undefined): boolean {
@@ -128,7 +127,7 @@ function withSlots(inventory: Inventory, { find }: ActiveCharacter): Inventory {
   const resolve = (item: CompendiumItem): CompendiumItem => {
     const { equipped, slot: _, ...rest } = item;
     const entry = find(item.entry);
-    if (!entry || !equippableTypes.includes(entry.type)) {
+    if (!entry || !isEquippable(entry)) {
       return rest;
     }
     const slot = slotOf(entry);
