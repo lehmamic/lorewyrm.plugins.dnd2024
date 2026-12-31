@@ -744,7 +744,7 @@ function withFocusRule(listed: ListedEntry[], sheet: CharacterSheet): ListedEntr
   return sheet.focuses.length > 0 ? [...listed, { id, roles: [focusRole] }] : listed;
 }
 
-function shownValues(sheet: CharacterSheet): Record<string, number> {
+export function shownValues(sheet: CharacterSheet): Record<string, number> {
   const { spellcastingAbility, values } = sheet;
   const casters = sheet.casters.length > 0 ? sheet.casters : everyClassCaster(sheet.active);
   const shown = { ...values };
