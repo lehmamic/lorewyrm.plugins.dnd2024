@@ -60,6 +60,7 @@ const wording = new RegExp(
     /each of your turns|without (expending )?a spell slot|roll initiative/,
     /\bextra\b[^.]{0,60}\bdamage/,
     /\broll a number of d\d+s\b/,
+    /you can impose one of/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),
@@ -88,8 +89,6 @@ const exceptions: Record<string, string[]> = {
     'feature:druid-improved-elemental-fury',
   ],
   'is an option of Sneak Attack, paid with its dice': [
-    'feature:rogue-cunning-strike',
-    'feature:rogue-devious-strikes',
     'feature:thief-supreme-sneak',
   ],
   'adds movement to another action': [

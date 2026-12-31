@@ -1,8 +1,15 @@
 import type { DamageRoll } from '@lorewyrm/plugin-api';
 
-import { type ActionDamage, type ActionRule, maximumAmount, type OfferedAction, offeredActions } from './action-rules';
+import {
+  type ActionDamage,
+  type ActionRule,
+  maximumAmount,
+  type OfferedAction,
+  offeredActions,
+  pickedIn,
+} from './action-rules';
 import type { ActiveEntry } from './character';
-import { entryRolls, slugOf } from './entry-rolls';
+import { entryRolls, slugOf, uniqueId } from './entry-rolls';
 import type { CharacterSheet } from './stats';
 
 export type ActionDamageRoll = {
@@ -23,6 +30,29 @@ export function damageKey({ active, rule }: OfferedAction): string {
 
 export function shownEntry(entryId: string, { feature }: ActionRule, { entries }: CharacterSheet): string {
   return feature && entries.some(({ entry }) => entry.id === feature) ? feature : entryId;
+}
+
+const resistancePrefix = 'resistance.';
+
+export function damageTypesOf(
+  { types, typeOfChoice }: ActionDamage,
+  source: ActiveEntry,
+  { active }: CharacterSheet,
+): readonly string[] | undefined {
+  if (typeOfChoice === undefined) {
+    return types;
+  }
+  const picked = pickedIn(typeOfChoice, source, active);
+  const granted = source.choices
+    .flatMap(({ choice }) => (choice.id === typeOfChoice && choice.type === 'pick' ? (choice.options ?? []) : []))
+    .filter(({ id }) => picked.includes(id))
+    .flatMap(({ grants = [] }) => grants)
+    .flatMap((grant) =>
+      grant.type === 'value' && grant.target.startsWith(resistancePrefix)
+        ? [grant.target.slice(resistancePrefix.length)]
+        : [],
+    );
+  return [...new Set(granted)];
 }
 
 export function diceOf(
@@ -51,13 +81,9 @@ export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDama
     if (!dice) {
       continue;
     }
-    const base = `${actionId(active.entry.id, rule.id)}-damage`;
-    let id = base;
-    for (let count = 2; taken.has(id); count++) {
-      id = `${base}-${count}`;
-    }
-    taken.add(id);
-    const { types = [], scaling } = rule.damage!;
+    const id = uniqueId(`${actionId(active.entry.id, rule.id)}-damage`, taken);
+    const { scaling } = rule.damage!;
+    const types = damageTypesOf(rule.damage!, active, sheet) ?? [];
     const [type, ...further] = types;
     found.set(damageKey(offered), {
       roll: {

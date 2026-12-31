@@ -345,6 +345,10 @@ function sheetWithAbility(sheet: CharacterSheet, abilities: readonly (Ability | 
   return sheet.spellcastingAbility ? sheet : undefined;
 }
 
+export function spellSaveDcOf(sheet: CharacterSheet, entryId: string): number | undefined {
+  return sheetWithAbility(sheet, [castingAbilityOf({ from: entryId }, sheet.active)])?.values.spellSaveDc;
+}
+
 export function sheetForEntry(sheet: CharacterSheet, { entry }: ActiveEntry): CharacterSheet {
   return sheetWithAbility(sheet, [ownedAbility({ from: entry.id }, sheet.active)]) ?? sheet;
 }

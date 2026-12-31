@@ -191,6 +191,7 @@
       ]
     },
     "Ability": { "enum": ["str", "dex", "con", "int", "wis", "cha"] },
+    "Abilities": { "type": "array", "items": { "$ref": "#/$defs/Ability" }, "minItems": 1 },
     "CasterLevels": {
       "description": "How the levels count for the spell slots of a character that has the feature Spellcasting from several classes: full, half (the half levels of all these classes together, rounded up) or third (rounded down). It belongs on every class or subclass whose table has the columns spellSlots, else such a character gets no spell slots and the sheet names the entry. Not for Pact Magic.",
       "enum": ["full", "half", "third"]
@@ -1099,6 +1100,7 @@
           "$ref": "#/$defs/LocalizedText"
         },
         "damage": { "$ref": "#/$defs/ActionDamage" },
+        "save": { "$ref": "#/$defs/ActionSave" },
         "rolls": {
           "description": "The ids of rolls of the entry that belong to this action. A roll that only actions name is there while the character has one of them. Rolls that no action names are at the first action of the entry.",
           "type": "array",
@@ -1160,12 +1162,33 @@
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
         },
+        "typeOfChoice": {
+          "description": "The id of a choice of the entry. The damage has the type that the picked option gives Resistance to, with a value grant resistance.<type>. It replaces types. Without a pick, the damage has no type.",
+          "type": "string",
+          "minLength": 1
+        },
         "scaling": {
           "description": "More dice with the character level or the spell slot. Without die, the dice have one side, such as 1d1.",
           "$ref": "#/$defs/DiceScaling"
         }
       },
       "required": ["count"]
+    },
+    "ActionSave": {
+      "description": "The saving throw that the action forces, shown as a roll with its DC.",
+      "type": "object",
+      "properties": {
+        "abilities": {
+          "description": "What the target rolls. With several, the target chooses, and they are joined with or.",
+          "$ref": "#/$defs/Abilities"
+        },
+        "dc": {
+          "description": "spellcasting: the spell save DC of the class, species, or feat that gives the entry. A list of abilities: 8 plus the highest of these modifiers of the character plus the Proficiency Bonus.",
+          "anyOf": [{ "const": "spellcasting" }, { "$ref": "#/$defs/Abilities" }]
+        },
+        "onSuccess": { "description": "What a successful save gives against the damage.", "const": "half" }
+      },
+      "required": ["abilities", "dc"]
     },
     "Scaling": {
       "type": "object",
