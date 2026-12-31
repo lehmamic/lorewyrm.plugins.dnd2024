@@ -194,6 +194,35 @@ describe('the rows of spells that add to a hit', () => {
   });
 });
 
+describe('Potent Spellcasting of the Druid', () => {
+  const druid = (level: number) =>
+    derive({
+      classId: 'druid',
+      level,
+      subclass: 'circle-of-the-land',
+      abilities: { wis: 16 },
+      choices: {
+        ...pick('feature:druid-elemental-fury', 'elemental-fury', 'potent-spellcasting'),
+        ...pick('feature:circle-of-the-land-circle-of-the-land-spells', 'land', 'polar-land'),
+        'dnd-2024:class:druid#cantrips-1': { entries: ['dnd-2024:spell:poison-spray'] },
+      },
+    });
+  const row = (level: number, spell: string) => {
+    const { action, rolls } = druid(level);
+    const { rolls: [attack] = [], range } = action(spell)!;
+    return { damage: rolls.get(attack!)!.damage!.map(({ text }) => text), range: range?.en };
+  };
+
+  it.each([
+    { spell: 'poison-spray', level: 14, damage: '3d12+3 poison', range: '30 ft.' },
+    { spell: 'poison-spray', level: 15, damage: '3d12+3 poison', range: '330 ft.' },
+    { spell: 'ray-of-frost', level: 14, damage: '3d8+3 cold', range: '60 ft.' },
+    { spell: 'ray-of-frost', level: 15, damage: '3d8+3 cold', range: '360 ft.' },
+  ])('counts for the cantrip $spell at Druid level $level', ({ spell, level, damage, range }) => {
+    expect(row(level, spell)).toEqual({ damage: [damage], range });
+  });
+});
+
 describe('the extra damage of a content pack', () => {
   const feature = (name: string, data: Entry['data']): Entry => ({
     id: `dnd-2024:feature:${name}`,
