@@ -94,6 +94,7 @@ import {
   speedGrants,
   type SpellBonus,
   spellBonusGrants,
+  type SpellTarget,
   spellDamageBonus,
   spellDieSides,
   unhinderedBy,
@@ -347,7 +348,7 @@ function sheetWithAbility(sheet: CharacterSheet, abilities: readonly (Ability | 
   return sheet.spellcastingAbility ? sheet : undefined;
 }
 
-export function spellSaveDcOf(sheet: CharacterSheet, entryId: string): number | undefined {
+export function spellValueOf(sheet: CharacterSheet, entryId: string, target: SpellTarget): number | undefined {
   const { active } = sheet;
   const source = { from: entryId };
   const owner = ownerWhere(source, active, ({ entry }) => ['class', 'feat'].includes(entry.type));
@@ -356,11 +357,11 @@ export function spellSaveDcOf(sheet: CharacterSheet, entryId: string): number | 
     ({ entry, ability }) => entry.id === owner?.entry.id && (own === undefined || own === ability),
   );
   return caster
-    ? classSpellValue(sheet, caster, 'spellSaveDc')
-    : sheetWithAbility(sheet, [castingAbilityOf(source, active)])?.values.spellSaveDc;
+    ? classSpellValue(sheet, caster, target)
+    : sheetWithAbility(sheet, [castingAbilityOf(source, active)])?.values[target];
 }
 
-export function sheetWithoutHindrances(sheet: CharacterSheet): CharacterSheet {
+function sheetWithoutHindrances(sheet: CharacterSheet): CharacterSheet {
   const overrides = overridesOf(sheet.active.character);
   const reduction = d20Reduction(sheet.conditions);
   const isReduced = (key: string) =>
@@ -377,6 +378,13 @@ export function sheetWithoutHindrances(sheet: CharacterSheet): CharacterSheet {
 
 export function sheetForEntry(sheet: CharacterSheet, { entry }: ActiveEntry): CharacterSheet {
   return sheetWithAbility(sheet, [ownedAbility({ from: entry.id }, sheet.active)]) ?? sheet;
+}
+
+export function sheetForCompanion(sheet: CharacterSheet, source: ActiveEntry): CharacterSheet {
+  const free = sheetWithoutHindrances(sheet);
+  const own = sheetForEntry(free, source);
+  const spellAttack = spellValueOf(free, source.entry.id, 'spellAttack');
+  return spellAttack === undefined ? own : { ...own, values: { ...own.values, spellAttack } };
 }
 
 function isOnlyImproved({ from, role }: EntryOrigin, active: ActiveCharacter): boolean {

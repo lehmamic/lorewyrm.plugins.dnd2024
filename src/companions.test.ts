@@ -60,10 +60,17 @@ function sheetOf({ level = 3, int = 16, helper = 'brass-newt', wear, conditions,
   return { helpers, row, rowRolls, attack, roll, values };
 }
 
+type FeatureData = { actions: object[] };
+
+const withData = (change: (data: FeatureData) => object) =>
+  entries.map((found) =>
+    found.id === feature ? { ...found, data: { ...found.data, ...change(found.data as unknown as FeatureData) } } : found,
+  );
+
 describe('a companion', () => {
   it.each([
-    [3, 'AC 15, HP 18, PB +2', '1d20+5'],
-    [5, 'AC 15, HP 26, PB +3', '1d20+6'],
+    [3, 'AC 12, HP 32, PB +2', '1d20+5'],
+    [5, 'AC 12, HP 46, PB +3', '1d20+6'],
   ])('shows the numbers and rolls the attack at level %i', (level, numbers, attack) => {
     const { row, attack: rolled } = sheetOf({ level });
 
@@ -74,28 +81,23 @@ describe('a companion', () => {
   it('counts a negative modifier', () => {
     const { row, attack } = sheetOf({ int: 8 });
 
-    expect(row.properties?.en).toBe('AC 11, HP 18, PB +2');
+    expect(row.properties?.en).toBe('AC 8, HP 32, PB +2');
     expect(attack.text).toBe('1d20+1');
-    expect(attack.damage?.map((damage) => damage.text)).toEqual(['1d8+1 acid, cold or fire']);
+    expect(attack.damage?.map((damage) => damage.text)).toEqual(['2d10 acid, poison or thunder']);
   });
 
   it('names the numbers in German', () => {
     const { row, attack } = sheetOf({ locale: 'de' });
 
-    expect(row.properties?.de).toBe('RK 15, TP 18, ÜB +2');
-    expect(attack.damage?.map((damage) => damage.text)).toEqual(['1d8+5 Säure, Kälte oder Feuer']);
+    expect(row.properties?.de).toBe('RK 12, TP 32, ÜB +2');
+    expect(attack.damage?.map((damage) => damage.text)).toEqual(['2d10+4 Säure, Gift oder Schall']);
   });
 
   it('puts the condition of the action behind the numbers', () => {
-    const packed = entries.map((found) => {
-      const { actions = [] } = (found.data ?? {}) as { actions?: object[] };
-      const condition = { en: 'While the lamp burns', de: 'Solange die Lampe brennt' };
-      return found.id === feature
-        ? { ...found, data: { ...found.data, actions: actions.map((action) => ({ ...action, condition })) } }
-        : found;
-    });
+    const condition = { en: 'While the lamp burns', de: 'Solange die Lampe brennt' };
+    const packed = withData(({ actions }) => ({ actions: actions.map((action) => ({ ...action, condition })) }));
 
-    expect(sheetOf({ packed }).row.properties?.en).toBe('AC 15, HP 18, PB +2; While the lamp burns');
+    expect(sheetOf({ packed }).row.properties?.en).toBe('AC 12, HP 32, PB +2; While the lamp burns');
   });
 
   it.each(['brass-newt', 'lamp-moth'])('lists only the picked %s and opens its stat block', (helper) => {
@@ -107,8 +109,8 @@ describe('a companion', () => {
   it('gives each companion its own numbers', () => {
     const { row, attack } = sheetOf({ helper: 'lamp-moth' });
 
-    expect(row.properties?.en).toBe('AC 16, HP 13, PB +2');
-    expect(attack.damage?.map((damage) => damage.text)).toEqual(['1d4+6 radiant']);
+    expect(row.properties?.en).toBe('AC 13, HP 15, PB +2');
+    expect(attack.damage?.map((damage) => damage.text)).toEqual(['3d4+10 radiant']);
   });
 
   it('forces a saving throw against the spell save DC', () => {
@@ -120,7 +122,7 @@ describe('a companion', () => {
   it('takes the level of the class and the ability of the class that gives it, not of the first class', () => {
     const { row, attack, rowRolls } = sheetOf({ firstClass: 'fighter', helper: 'glass-snail' });
 
-    expect(row.properties?.en).toBe('AC 18, HP 23, PB +2');
+    expect(row.properties?.en).toBe('AC 19, HP 35, PB +2');
     expect(attack.text).toBe('1d20+5');
     expect(rowRolls.at(-1)?.text).toBe('DC 13 STR');
   });
@@ -135,7 +137,7 @@ describe('a companion', () => {
 
     expect(attack.text).toBe('1d20+5');
     expect(attack.circumstance).toBeUndefined();
-    expect(attack.damage?.map((damage) => damage.text)).toEqual(['1d8+5 acid, cold or fire']);
+    expect(attack.damage?.map((damage) => damage.text)).toEqual(['2d10+4 acid, poison or thunder']);
   });
 
   it('leaves the spell attack of the character hindered', () => {
@@ -161,5 +163,32 @@ describe('a companion', () => {
     const { attack } = sheetOf({ ...hindered, firstClass: 'cleric', overrides: { 'spellAttack.int': 9 } });
 
     expect(attack.text).toBe('1d20+9');
+  });
+
+  it('attacks with a bonus for the spells of its class, as its save DC has it', () => {
+    const bonus = {
+      kind: 'spell-bonus',
+      targets: ['spellAttack', 'spellSaveDc'],
+      spells: { by: 'class', class: 'dnd-2024:class:wizard' },
+      amount: 2,
+    };
+    const { rowRolls, roll } = sheetOf({ helper: 'glass-snail', packed: withData(() => ({ valueRules: [bonus] })) });
+
+    expect(rowRolls.map(({ text }) => text)).toEqual(['1d20+7', 'DC 15 STR']);
+    expect(roll('spell-attack').text).toBe('1d20+7');
+  });
+
+  it('is not hindered with an ability that only its feature names', () => {
+    const { attack } = sheetOf({ ...hindered, packed: withData(() => ({ spellcastingAbility: 'wis' })) });
+
+    expect(attack.text).toBe('1d20+4');
+  });
+
+  it('opens the stat block also when the action names another entry', () => {
+    const packed = withData(({ actions }) => ({
+      actions: actions.map((action) => ({ ...action, feature: 'dnd-2024:subclass:brass-lamplighter' })),
+    }));
+
+    expect(sheetOf({ packed }).row.entry).toBe(monster('brass-newt'));
   });
 });

@@ -539,7 +539,7 @@ A feature can give a creature that fights beside the character, with numbers tha
       "stat": "spellAttack",
       "label": { "en": "Ember Bite", "de": "Glutbiss" },
       "damage": [
-        { "id": "brass-newt-attack-damage", "type": "damage", "dice": "1d8+2", "stat": "int", "data": { "types": ["acid", "cold", "fire"] } }
+        { "id": "brass-newt-attack-damage", "type": "damage", "dice": "2d10+1", "stat": "int", "data": { "types": ["acid", "poison", "thunder"] } }
       ]
     },
     {
@@ -547,7 +547,7 @@ A feature can give a creature that fights beside the character, with numbers tha
       "type": "attack",
       "stat": "spellAttack",
       "label": { "en": "Shell Ram", "de": "Schalenstoß" },
-      "damage": [{ "id": "glass-snail-attack-damage", "type": "damage", "dice": "1d6+1", "stat": "int", "damageType": "bludgeoning" }]
+      "damage": [{ "id": "glass-snail-attack-damage", "type": "damage", "dice": "1d12+4", "stat": "int", "damageType": "bludgeoning" }]
     }
   ],
   "data": {
@@ -562,8 +562,8 @@ A feature can give a creature that fights beside the character, with numbers tha
         "rolls": ["brass-newt-attack"],
         "companion": {
           "statblock": "dnd-2024:monster:brass-newt",
-          "armorClass": { "kind": "value", "value": "intModifier", "plus": 12 },
-          "hitPoints": { "kind": "value", "value": "level", "times": 4, "plus": 6 },
+          "armorClass": { "kind": "value", "value": "intModifier", "plus": 9 },
+          "hitPoints": { "kind": "value", "value": "level", "times": 7, "plus": 11 },
           "proficiencyBonus": true
         }
       },
@@ -577,8 +577,8 @@ A feature can give a creature that fights beside the character, with numbers tha
         "save": { "abilities": ["str"], "dc": "spellcasting" },
         "companion": {
           "statblock": "dnd-2024:monster:glass-snail",
-          "armorClass": { "kind": "value", "value": "intModifier", "plus": 15 },
-          "hitPoints": { "kind": "value", "value": "level", "times": 5, "plus": 8 },
+          "armorClass": { "kind": "value", "value": "intModifier", "plus": 16 },
+          "hitPoints": { "kind": "value", "value": "level", "times": 6, "plus": 17 },
           "proficiencyBonus": true
         }
       }
@@ -587,7 +587,7 @@ A feature can give a creature that fights beside the character, with numbers tha
 }
 ```
 
-The row of the action shows the numbers, such as "AC 15, HP 18, PB +2", and opens the stat block while the character has the monster.
+The row of the action shows the numbers, such as "AC 12, HP 32, PB +2", and opens the stat block while the character has the monster.
 
 | Number | Where it comes from |
 |---|---|
@@ -600,6 +600,7 @@ The row of the action shows the numbers, such as "AC 15, HP 18, PB +2", and open
 - The attack belongs here and not in `rolls` of the stat block, because a roll of a stat block has only fixed numbers.
 - The companion is another creature. Conditions, Exhaustion, and untrained armor of the character do not change the attack that the sheet shows. A spell attack set by hand counts. An armor rule of the entry that is not met still blocks it.
 - A damage type that is chosen at the summoning is named with all types in `data.types`. It is not stored.
+- An action with `spell` or `partOf` has no row of its own, so it does not show the numbers. An entry of the type `spell` cannot give a companion.
 - Current Hit Points of the companion are not tracked.
 
 #### What stays text

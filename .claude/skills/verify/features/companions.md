@@ -77,16 +77,16 @@ choose "Prepared Spells" "Blur"
 finish
 ```
 
-- **The Brass Newt.** Armor Class 12 + 3 = 15, Hit Points 6 + 4 × 3 = 18, Proficiency Bonus 2. The attack is 2 + 3 = +5 and the damage 1d8 + 2 + 3.
+- **The Brass Newt.** Armor Class 9 + 3 = 12, Hit Points 11 + 7 × 3 = 32, Proficiency Bonus 2. The attack is 2 + 3 = +5 and the damage 2d10 + 1 + 3.
 
 ```steps
 value values.spellAttack 5
-see "- Brass Newt: 1d20+5, 1d8+5 acid, cold or fire | AC 15, HP 18, PB +2 |"
+see "- Brass Newt: 1d20+5, 2d10+4 acid, poison or thunder | AC 12, HP 32, PB +2 |"
 features
 answer "Kindled Helper: Brass Newt [long-rest]"
 gone "Lamp Moth" "Glass Snail"
 locale de
-see "- Messingmolch: 1d20+5, 1d8+5 Säure, Kälte oder Feuer | RK 15, TP 18, ÜB +2 |"
+see "- Messingmolch: 1d20+5, 2d10+4 Säure, Gift oder Schall | RK 12, TP 32, ÜB +2 |"
 locale en
 shot newt actions features
 ```
@@ -95,20 +95,20 @@ shot newt actions features
 
 ```steps
 play poisoned exhaustion=2
-see "- Brass Newt: 1d20+5, 1d8+5 acid, cold or fire |" /- Fire Bolt: [^\n]*\+1/
+see "- Brass Newt: 1d20+5, 2d10+4 acid, poison or thunder |" /- Fire Bolt: [^\n]*\+1/
 add "Breastplate"
 equip "Breastplate"
-see "- Brass Newt: 1d20+5, 1d8+5 acid, cold or fire |" "- Fire Bolt: —, Not possible: No training with Breastplate"
+see "- Brass Newt: 1d20+5, 2d10+4 acid, poison or thunder |" "- Fire Bolt: —, Not possible: No training with Breastplate"
 shot newt-hindered actions
 play
 unequip "Breastplate"
 ```
 
-- **Another companion after a rest.** The Glass Snail has Armor Class 15 + 3 = 18, Hit Points 8 + 5 × 3 = 23, damage 1d6 + 1 + 3 and a save DC of 8 + 2 + 3 = 13.
+- **Another companion after a rest.** The Glass Snail has Armor Class 16 + 3 = 19, Hit Points 17 + 6 × 3 = 35, damage 1d12 + 4 + 3 and a save DC of 8 + 2 + 3 = 13.
 
 ```steps
 change "Kindled Helper" "Glass Snail"
-see "- Glass Snail: 1d20+5, 1d6+4 bludgeoning; DC 13 STR | AC 18, HP 23, PB +2 |"
+see "- Glass Snail: 1d20+5, 1d12+7 bludgeoning; DC 13 STR | AC 19, HP 35, PB +2 |"
 gone "Brass Newt"
 shot snail actions
 ```
@@ -117,5 +117,5 @@ shot snail actions
 
 - The row opens the stat block. The rendered sheet does not show where a row leads, so `src/companions.test.ts` proves it.
 - The stat block says its numbers in words. Its attack is at the action of the sheet, not in the stat block.
-- Not driven: the roll of the attack. `resolveRoll` gets no entry, so it does not know that a roll belongs to a companion.
+- The app rolls the dice that the row shows. A request of `resolveRoll` names no entry, so there the character’s conditions still count.
 - Not driven: a companion of a character with levels in several classes, and a spell attack set by hand. `src/companions.test.ts` covers them.

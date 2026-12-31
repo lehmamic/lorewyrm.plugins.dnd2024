@@ -1177,7 +1177,7 @@
       "required": ["id", "text"]
     },
     "CompanionRule": {
-      "description": "The companion of an action. The action shows its numbers, its row opens the stat block, and what hinders the character does not change the attack rolls of the action.",
+      "description": "The companion of an action. The action shows its numbers, its row opens the stat block, and what hinders the character does not change the rolls that the action names in rolls. Not for entries of the type spell, and not together with spell or partOf, which put the action into another row.",
       "type": "object",
       "properties": {
         "statblock": {
