@@ -187,10 +187,14 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
 
 function withExpertiseIfAlready(active: ActiveEntry[]) {
   const keys = new Set<string>();
-  for (const { entry, choices } of active) {
-    for (const { key, choice } of choices) {
-      if (rulesOf(entry, choice.id).some(({ ifAlready }) => ifAlready === 'expertise')) {
-        keys.add(key);
+  for (const found of active) {
+    for (let index = 0; index < found.choices.length; index++) {
+      const open = found.choices[index]!;
+      const rules = rulesOf(found.entry, open.choice.id);
+      for (let place = 0; place < rules.length; place++) {
+        if (rules[place]!.ifAlready === 'expertise') {
+          keys.add(open.key);
+        }
       }
     }
   }
