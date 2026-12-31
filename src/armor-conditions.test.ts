@@ -9,7 +9,6 @@ import { resolveRoll } from './rolls';
 import { deriveStats } from './stats';
 import { type Armored, armored, sheetOf } from './test/armored';
 import { testHost } from './test/characters';
-import { packEntries } from './test/pack';
 
 function glass(slug: string, armorRules: object[], rest: Partial<Entry> = {}): Entry {
   const name = { en: `Glass ${slug}`, de: `Glas-${slug}` };
@@ -254,14 +253,8 @@ describe('a condition on the held weapons', () => {
     expect(speedWith({ ...lost, data: { ...lost.data, baseCategory: 'martial' } })).toBe(30);
   });
 
-  it('can narrow Martial Arts to Monk weapons', () => {
-    const martialArts = packEntries.find(({ id }) => id === 'dnd-2024:feature:monk-martial-arts')!;
-    const [style] = (martialArts.data as { armorRules: { weapons: object[]; while: object }[] }).armorRules;
-    const narrowed: Entry = {
-      ...martialArts,
-      data: { ...martialArts.data, armorRules: [{ ...style, while: { ...style!.while, weapons: { only: style!.weapons } } }] },
-    };
-    const monk = (weapon: string) => sheetOf({ classId: 'monk', weapons: [weapon] }, [narrowed]);
+  it('names Martial Arts inactive with a weapon that is no Monk weapon', () => {
+    const monk = (weapon: string) => sheetOf({ classId: 'monk', weapons: [weapon] });
 
     expect(monk('club').roll('unarmed-strike').damage![0]!.text).toBe('1d6+3 bludgeoning');
     expect(monk('longsword').roll('unarmed-strike').damage![0]!.text).toBe('3 bludgeoning');
