@@ -350,9 +350,8 @@ function sheetWithAbility(sheet: CharacterSheet, abilities: readonly (Ability | 
 export function spellSaveDcOf(sheet: CharacterSheet, entryId: string): number | undefined {
   const { active } = sheet;
   const source = { from: entryId };
-  const isOfFeat = ownerWhere(source, active, ({ entry }) => entry.type === 'feat') !== undefined;
-  const classId = isOfFeat ? undefined : classOf(source, active);
-  const caster = everyClassCaster(active).find(({ entry }) => entry.id === classId);
+  const owner = ownerWhere(source, active, ({ entry }) => ['class', 'feat'].includes(entry.type));
+  const caster = everyClassCaster(active).find(({ entry }) => entry.id === owner?.entry.id);
   return caster
     ? classSpellValue(sheet, caster, 'spellSaveDc')
     : sheetWithAbility(sheet, [castingAbilityOf(source, active)])?.values.spellSaveDc;

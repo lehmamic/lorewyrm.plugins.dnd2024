@@ -217,7 +217,10 @@ describe('the DC against spells with several classes', () => {
     expect(sheetOf(character).saves('circle-of-the-land-lands-aid-lands-aid')).toEqual(['Land’s Aid: DC 13 CON']);
   });
 
-  it('has the bonus for the spells of the class, like the DC on the sheet', () => {
+  it.each<{ name: string; character: CharacterDraft }>([
+    { name: 'one class', character: armored({ classId: 'cleric', level: 2, abilities: { wis: 16 } }) },
+    { name: 'a second class', character: leveled([['wizard', 1], ['cleric', 2]]) },
+  ])('has the bonus for the spells of the Cleric with $name', ({ character }) => {
     const bonus = {
       kind: 'spell-bonus',
       targets: ['spellSaveDc'],
@@ -225,10 +228,11 @@ describe('the DC against spells with several classes', () => {
       amount: 2,
     };
     const glass = { ...glassArts([]), data: { valueRules: [bonus] } };
-    const sheet = sheetOf(withEntries({ classId: 'cleric', level: 2, abilities: { wis: 16 } }, [glass]), [glass]);
+    const wearer = { ...character, entries: [...character.entries, { id: glass.id }] };
+    const savesOf = (draft: CharacterDraft, extra: Entry[]) => sheetOf(draft, extra).saves(turnUndead);
 
-    expect(sheet.values.spellSaveDc).toBe(15);
-    expect(sheet.saves(turnUndead)).toEqual(['Turn Undead: DC 15 WIS']);
+    expect(savesOf(character, [])).toEqual(['Turn Undead: DC 13 WIS']);
+    expect(savesOf(wearer, [glass])).toEqual(['Turn Undead: DC 15 WIS']);
   });
 
   it('follows a value set by hand', () => {
