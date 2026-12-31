@@ -21,7 +21,7 @@ import { classKey } from '../class-choice';
 import { levelUpWorkflow } from '../class-levels';
 import { LevelUpStep } from '../level-up';
 import { abilityKeys } from '../tables';
-import { options, validateStep } from '../workflow';
+import { checkedPlugin } from './checked-plugin';
 import { keptOfLevelUp } from './kept';
 import { randomOf } from './random';
 
@@ -49,6 +49,8 @@ const creationSteps = ['class', 'background', 'species', 'abilities', 'equipment
 const levelUpSteps = Object.values(LevelUpStep);
 const levelUpStepsAfterClass = levelUpSteps.filter((step) => step !== LevelUpStep.Class);
 const highestLevel = 20;
+const options = checkedPlugin.options!;
+const validateStep = checkedPlugin.validateStep!;
 const maxPicksPerStep = 60;
 
 function rotated<T>(items: readonly T[], turn: number): T[] {
