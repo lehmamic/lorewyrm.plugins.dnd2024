@@ -1179,7 +1179,7 @@
       "required": ["count"]
     },
     "ActionSave": {
-      "description": "The saving throw that the action forces, shown as a roll with its DC.",
+      "description": "The saving throw that the action forces, shown as a roll with its DC and the damage of the same action. A spell keeps its save in rolls, where each class that casts it has its own DC.",
       "type": "object",
       "properties": {
         "abilities": {

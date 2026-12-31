@@ -49,6 +49,14 @@ const dragonborn = (level: number, ancestry?: string): CharacterDraft => {
 
 const breath = 'dragonborn-breath-weapon';
 
+const glassArts = (actions: object[], rest: object = {}): Entry => ({
+  id: 'demo:feature:glass-arts',
+  type: 'feature',
+  name: text('Glass Arts'),
+  data: { actions: actions.map((action, index) => ({ id: `act-${index + 1}`, text: text('Glass.'), ...action })) },
+  ...rest,
+});
+
 describe('the saving throws of the SRD features', () => {
   const berserker = { classId: 'barbarian', owned: ['subclass:path-of-the-berserker'] };
   const openHand = { classId: 'monk', owned: ['subclass:warrior-of-the-open-hand'] };
@@ -161,6 +169,35 @@ describe('the saving throws of the SRD features', () => {
   });
 });
 
+describe('the damage at a saving throw', () => {
+  const damageAt = ({ rollsAt }: ReturnType<typeof sheetOf>, row: string) =>
+    rollsAt(row)
+      .filter((roll) => roll.type === 'save')
+      .map((roll) => roll.damage?.map(({ text }) => text));
+
+  it('is the one of Divine Spark only at Divine Spark, not at Turn Undead', () => {
+    const cleric = sheetOf(armored({ classId: 'cleric', level: 2, abilities: { wis: 16 } }));
+
+    expect(damageAt(cleric, 'cleric-channel-divinity-divine-spark')).toEqual([['1d8+3 healing, necrotic or radiant']]);
+    expect(damageAt(cleric, 'cleric-channel-divinity-turn-undead')).toEqual([[]]);
+  });
+
+  it('is the one of the same part, when several parts have a save', () => {
+    const part = (die: number) => ({
+      partOf: 'act-1',
+      label: text(`Shard ${die}`),
+      save: { abilities: ['dex'], dc: ['str'] },
+      damage: { count: { kind: 'fixed', amount: 1 }, die: { kind: 'fixed', amount: die } },
+    });
+    const entry = glassArts([{}, part(6), part(8)]);
+
+    expect(damageAt(sheetOf(withEntries({ classId: 'fighter' }, [entry]), [entry]), 'glass-arts-act-1')).toEqual([
+      ['1d6'],
+      ['1d8'],
+    ]);
+  });
+});
+
 describe('the DC against spells with several classes', () => {
   const turnUndead = 'cleric-channel-divinity-turn-undead';
 
@@ -194,18 +231,11 @@ describe('the DC against spells with several classes', () => {
 });
 
 describe('the saving throw of a feature of a content pack', () => {
-  const feature = (actions: object[], rest: object = {}): Entry => ({
-    id: 'demo:feature:glass-arts',
-    type: 'feature',
-    name: text('Glass Arts'),
-    data: { actions: actions.map((action, index) => ({ id: `act-${index + 1}`, text: text('Glass.'), ...action })) },
-    ...rest,
-  });
   const fighter = (extra: Entry[], hero: Partial<Armored> = {}) =>
     sheetOf(withEntries({ classId: 'fighter', level: 5, ...hero }, extra), extra);
 
   it('counts the highest of several modifiers, and lets the target choose', () => {
-    const entry = feature([{ save: { abilities: ['str', 'dex'], dc: ['int', 'cha'] } }]);
+    const entry = glassArts([{ save: { abilities: ['str', 'dex'], dc: ['int', 'cha'] } }]);
 
     expect(fighter([entry], { abilities: { int: 16, cha: 18 } }).saves('glass-arts-act-1')).toEqual([
       'Glass Arts: DC 15 STR or DEX',
@@ -213,7 +243,7 @@ describe('the saving throw of a feature of a content pack', () => {
   });
 
   it('shows the ability alone against spells without spellcasting', () => {
-    const entry = feature([{ save: { abilities: ['con'], dc: 'spellcasting' } }]);
+    const entry = glassArts([{ save: { abilities: ['con'], dc: 'spellcasting' } }]);
     const sheet = fighter([entry]);
 
     expect(sheet.saves('glass-arts-act-1')).toEqual(['Glass Arts: CON save']);
@@ -245,7 +275,7 @@ describe('the saving throw of a feature of a content pack', () => {
   });
 
   it('is at the row of the action that it is a part of', () => {
-    const entry = feature([
+    const entry = glassArts([
       {},
       { partOf: 'act-1', label: text('Shard'), save: { abilities: ['dex'], dc: ['str'] } },
     ]);
@@ -256,7 +286,7 @@ describe('the saving throw of a feature of a content pack', () => {
   });
 
   it('has an id of its own beside a roll of the entry with the same id', () => {
-    const entry = feature([{ save: { abilities: ['dex'], dc: ['str'] } }], {
+    const entry = glassArts([{ save: { abilities: ['dex'], dc: ['str'] } }], {
       rolls: [{ id: 'act-1-save', type: 'check', stat: 'str' }] as Roll[],
     });
     const { row, rolls } = fighter([entry]);
@@ -271,7 +301,7 @@ describe('the saving throw of a feature of a content pack', () => {
     ['an unknown ability', { abilities: ['dex'], dc: ['luck'] }],
     ['an unknown success', { abilities: ['dex'], dc: ['str'], onSuccess: 'none' }],
   ])('drops an action with a save of %s', (_, save) => {
-    expect(fighter([feature([{ save }])]).row('glass-arts-act-1')).toBeUndefined();
+    expect(fighter([glassArts([{ save }])]).row('glass-arts-act-1')).toBeUndefined();
   });
 
   const glass: Entry = {

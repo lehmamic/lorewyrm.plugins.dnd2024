@@ -73,19 +73,19 @@ describe('dice with a bonus', () => {
       'feature:cleric-channel-divinity',
       { classId: 'cleric', level: 7 },
       'cleric-channel-divinity-divine-spark',
-      ['DC 13 CON', '2d8+2 healing, necrotic or radiant'],
+      ['DC 13 CON, 2d8+2 healing, necrotic or radiant', '2d8+2 healing, necrotic or radiant'],
     ],
     [
       'feature:circle-of-the-land-lands-aid',
       { classId: 'druid', level: 10, owned: ['subclass:circle-of-the-land'] },
       'circle-of-the-land-lands-aid-lands-aid',
-      ['DC 14 CON', '3d6 necrotic', '3d6 healing'],
+      ['DC 14 CON, 3d6 necrotic', '3d6 necrotic', '3d6 healing'],
     ],
     [
       'feature:warrior-of-the-open-hand-quivering-palm',
       { classId: 'monk', level: 17, owned: ['subclass:warrior-of-the-open-hand'] },
       'warrior-of-the-open-hand-quivering-palm-end-vibrations',
-      ['DC 16 CON', '10d12 force'],
+      ['DC 16 CON, 10d12 force', '10d12 force'],
     ],
     [
       'feature:oath-of-devotion-holy-nimbus',
@@ -97,7 +97,7 @@ describe('dice with a bonus', () => {
       'feature:monk-deflect-attacks',
       { classId: 'monk', level: 11 },
       'monk-deflect-attacks-redirect',
-      ['DC 14 DEX', '2d10+3'],
+      ['DC 14 DEX, 2d10+3', '2d10+3'],
     ],
     [
       'feature:cleric-sear-undead',

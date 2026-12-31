@@ -448,13 +448,19 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   rolls.push(...unarmedStrikeRolls(sheet, describer));
   rolls.push(...spellAttackRolls(sheet, describer), ...castersOfSpells(sheet, describer));
   const ofSpells = spellCircumstance(sheet, host);
-  for (const { roll, types, entry, isSpell } of actionDamageRolls(sheet).values()) {
-    const described = withDamageTypes(describeDamage(roll, describer), types, describer);
-    rolls.push({ ...described, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
-  }
-  for (const { entry, isSpell, label, ...save } of actionSaves(sheet).values()) {
+  const damageOfActions = new Map(
+    [...actionDamageRolls(sheet)].map(([key, { roll, types, entry, isSpell }]) => {
+      const described = withDamageTypes(describeDamage(roll, describer), types, describer);
+      return [key, { ...described, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) }] as const;
+    }),
+  );
+  rolls.push(...damageOfActions.values());
+  for (const [key, { entry, isSpell, label, ...save }] of actionSaves(sheet)) {
     const described = saveDescription(describer, { ...save, label: host.localize(label) });
-    rolls.push({ ...described, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
+    const damage = damageOfActions.get(key);
+    // Why: at a save without damage of its own, the app shows the damage of every other action of the entry.
+    const own = { damage: damage ? [damage] : [] };
+    rolls.push({ ...described, ...own, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
   }
   for (const { active, sheet: ownSheet, caster, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;

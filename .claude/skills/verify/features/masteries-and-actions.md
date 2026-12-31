@@ -374,10 +374,10 @@ select "Dragonborn"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=14 con=13 int=8 wis=12 cha=10
-see /- Breath Weapon: DC 12 DEX; 2d10 \|/
+see /- Breath Weapon: DC 12 DEX, 2d10 \|/
 goto species
 choose "species:dragonborn#draconic-ancestry" "Red"
-see /- Breath Weapon: DC 12 DEX; 2d10 fire \|/
+see /- Breath Weapon: DC 12 DEX, 2d10 fire \|/
 goto species
 select "Goliath"
 choose "species:goliath#giant-ancestry" "Storm’s Thunder"
@@ -388,7 +388,7 @@ select "Monk"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=12 dex=15 con=13 int=10 wis=14 cha=8
-see /- Deflect Attacks \(1 Focus Point\): DC 13 DEX; 2d8\+2 \|/
+see /- Deflect Attacks \(1 Focus Point\): DC 13 DEX, 2d8\+2 \|/
 create 5
 goto class
 select "Cleric"
@@ -428,7 +428,7 @@ select "Cleric"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=12 dex=10 con=13 int=8 wis=15 cha=14
-see /- Divine Spark: DC 13 CON; 1d8\+2 healing, necrotic or radiant \|/ /- Turn Undead: DC 13 WIS \|/
+see /- Divine Spark: DC 13 CON, 1d8\+2 healing, necrotic or radiant \|/ /- Turn Undead: DC 13 WIS \|/
 create 5
 goto class
 select "Druid"
@@ -436,7 +436,7 @@ choose "Druid Subclass" "Circle of the Land"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=12 dex=10 con=13 int=8 wis=15 cha=14
-see /- Land’s Aid: DC 13 CON; 2d6 necrotic; 2d6 healing \|[^\n]*\* Healing: /
+see /- Land’s Aid: DC 13 CON, 2d6 necrotic; 2d6 healing \|[^\n]*\* Healing: /
 shot saves-druid actions
 create 14
 goto class

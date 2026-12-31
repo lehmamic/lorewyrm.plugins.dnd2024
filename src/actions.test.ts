@@ -668,7 +668,9 @@ describe('what the app relies on for every class at level 20', () => {
       };
       const { actions, rolls } = derived(armed);
       const attacks = new Set(
-        rolls.filter(({ type, damage }) => type === 'attack' || (type === 'save' && damage)).map(({ id }) => id),
+        rolls
+          .filter(({ type, damage, entry }) => type === 'attack' || (type === 'save' && damage && entry?.includes(':spell:')))
+          .map(({ id }) => id),
       );
       const isWeapon = (entry?: string) => entry !== undefined && weapons.includes(entry);
       return actions.flatMap((action) => {

@@ -1174,7 +1174,9 @@ function createDriver(plugin, folder, state, unpictured) {
   }
 
   function actionLine(action, { derived, rolls, locale }) {
-    const own = (action.rolls ?? []).map((id) => rolls.find((roll) => roll.id === id) ?? fail(`${action.id} names the roll ${id}, which does not exist.`));
+    const named = (action.rolls ?? []).map((id) => rolls.find((roll) => roll.id === id) ?? fail(`${action.id} names the roll ${id}, which does not exist.`));
+    const atSaves = new Set(named.flatMap(({ type, damage = [] }) => (type === 'save' ? damage.map(({ id }) => id) : [])));
+    const own = named.filter(({ id }) => !atSaves.has(id));
     const max = derived.resources?.[action.resource]?.max;
     const uses = action.resource
       ? [`${text(pack.values?.[action.resource]?.label, locale) || action.resource} ${max - (state.character.play?.used?.[action.resource] ?? 0)}/${max}`]
@@ -1255,7 +1257,7 @@ function createDriver(plugin, folder, state, unpictured) {
       case 'actions':
         return actionLines({ derived, rolls, locale });
       case 'rolls':
-        return rolls.filter(({ entry, type, damage }) => entry && (type === 'attack' || (type === 'save' && damage))).map(rollText);
+        return rolls.filter(({ entry, type, damage }) => entry && (type === 'attack' || (type === 'save' && damage?.length > 0))).map(rollText);
       case 'inventory': {
         const rows = Object.values(derived.inventory ?? {}).map((item) => {
           const { quantity, equipped, states, stateLocks } = item;
