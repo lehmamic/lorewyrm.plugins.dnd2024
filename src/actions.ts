@@ -360,16 +360,15 @@ function ownAction(given: OwnAction): Listed {
   return withCaster(listed, caster);
 }
 
-// Why: the second text stays whole, because it can be the only place of a rule.
-function joinedText(first: LocalizedText | undefined, second: LocalizedText): LocalizedText {
-  if (!first) {
-    return second;
+function joinedText(shortened: LocalizedText | undefined, whole: LocalizedText): LocalizedText {
+  if (!shortened) {
+    return whole;
   }
-  const locales = Object.keys({ ...first, ...second });
+  const locales = Object.keys({ ...shortened, ...whole });
   return Object.fromEntries(
     locales.map((locale) => {
-      const end = second[locale] ?? second.en;
-      const start = withinLimit(first[locale] ?? first.en, Math.max(0, descriptionLimit - end.length - 1));
+      const end = whole[locale] ?? whole.en;
+      const start = withinLimit(shortened[locale] ?? shortened.en, Math.max(0, descriptionLimit - end.length - 1));
       return [locale, withinLimit(`${start} ${end}`, descriptionLimit)];
     }),
   ) as LocalizedText;

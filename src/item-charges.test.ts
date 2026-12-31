@@ -9,6 +9,7 @@ import { describeRolls } from './describe';
 import { deriveStats } from './stats';
 import { armored } from './test/armored';
 import { testHost } from './test/characters';
+import { packEntries } from './test/pack';
 
 const id = (local: string) => `dnd-2024:${local}`;
 const text = (en: string) => ({ en, de: `${en} (de)` });
@@ -115,6 +116,13 @@ describe('the charges of an item', () => {
       en: `${en} · At night`,
       de: `${de} · At night (de)`,
     });
+  });
+
+  it('do not count for an SRD item without the attunement that it needs', () => {
+    const wandOfBinding = packEntries.find((entry) => entry.id === id('magic-item:wand-of-binding'))!;
+
+    expect(carrying([on(wandOfBinding)]).charges).toEqual({ 'charges.wandOfBinding': { max: 7 } });
+    expect(carrying([{ of: wandOfBinding, is: 'equipped' }])).toMatchObject({ charges: {}, actions: [] });
   });
 
   it('are not shown at an action without a counter', () => {

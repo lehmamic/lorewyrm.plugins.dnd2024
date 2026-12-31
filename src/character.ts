@@ -35,7 +35,6 @@ export type ActiveEntry = Leveled & {
   choices: OpenChoice[];
   equipped: boolean;
   dormant?: Exclude<Attunement, 'works'>;
-  /** Per resource of an item, the numbers of its copies that work. */
   copies?: ReadonlyMap<string, readonly number[]>;
 };
 

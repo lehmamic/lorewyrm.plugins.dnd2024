@@ -20,7 +20,6 @@ const isShownByForms = ({ id }: Entry) => {
 };
 const withCounter = charged.filter((entry) => countersOf(entry).length > 0);
 
-/** The highest number of charges in the text, such as 9 for "1d8 + 1 charges". */
 function mostCharges({ description }: Entry): number {
   const named = description!.en!.matchAll(/(\d+)(?:d(\d+)(?:\s*\+\s*(\d+))?)?\s+charges?\b/gi);
   return Math.max(...[...named].map(([, count, sides = '1', plus = '0']) => Number(count) * Number(sides) + Number(plus)));
