@@ -190,7 +190,7 @@ function withChosenMarks(
 ): NonNullable<Action['marks']> {
   const entries = new Map(chosen.flatMap((found) => found?.entries ?? []).map((entry) => [entry.id, entry]));
   const linked = [...entries.values()].map(({ id, name }) => ({ label: name, entry: id }));
-  return marks.length + linked.length > markLimit ? marks : [...marks, ...linked];
+  return [...marks, ...linked].slice(0, markLimit);
 }
 
 type RuleAction = {

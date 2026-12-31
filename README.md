@@ -442,12 +442,12 @@ An action whose text speaks of a choice names what was chosen:
 - The description then ends with "Chosen: …." with the names of all picks. Without a pick it ends with "Nothing chosen yet."
 - Every open choice with that id counts, also one that a picked option grants. A choice that is not open does not count.
 - `entry` is the id of another entry of the character that holds the choice. Without it, it is the entry of the action.
-- A chosen entry is also a mark of the action that points to it. When the marks do not all fit beside the others, there is none, and the text names everything.
+- A chosen entry is also a mark of the action that points to it. An action has at most five marks, so with more picks only the first ones are marks. The text names all of them, and the app links names in a text. When `spell` puts the action into the row of a spell, that row gets only the text.
 - An option that grants Resistance has the damage type behind its name. A part of another action has the sentence in its mark.
 - `[]` says that the choice is made in play, or that the choices of the entry have nothing to do with the action. Nothing is added.
 - The name beside the boxes of a use comes from `values` in `pack.json`. The plugin API cannot put the choice there.
 
-An action has to state `chosen` when its entry has a choice and the action has no `option`, or when its `text` or `condition` has "chose", "chosen" or "gewählt". `LOREWYRM_CONTENT_PACK=<pack> npm run check-options` checks this for a content pack, and that every choice that `chosen` names exists.
+An action has to state `chosen` when its entry has a choice and the action has no `option`, when its `option` brings a further choice, or when its `text` or `condition` has "chose", "chosen", "picked", "selected", or "gewählt". `LOREWYRM_CONTENT_PACK=<pack> npm run check-options` checks this for a content pack, and that every choice that `chosen` names exists and is of the type `pick`, `assign`, or `table`. It cannot see that a text depends on the choice of another entry, or that an action with `option` speaks of the option without naming it.
 
 An action with a saving throw, here with effects to choose from:
 

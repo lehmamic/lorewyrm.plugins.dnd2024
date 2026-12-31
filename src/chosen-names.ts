@@ -50,13 +50,16 @@ function targetPick(target: string): Pick {
   };
 }
 
-function pickOf(id: string, choices: readonly Choice[], { active }: CharacterSheet): Pick {
+function pickOf(id: string, choices: readonly Choice[], { active }: CharacterSheet): Pick | undefined {
   const option = choices.flatMap(optionsOf).find((found) => found.id === id);
   if (option) {
     return optionPick(option);
   }
-  const entry = id.includes(':') ? active.find(id) : undefined;
-  return entry ? { name: (locale) => named(entry.name, locale), entry } : targetPick(id);
+  if (!id.includes(':')) {
+    return targetPick(id);
+  }
+  const entry = active.find(id);
+  return entry ? { name: (locale) => named(entry.name, locale), entry } : undefined;
 }
 
 function picksOf(rule: ActionRule, source: ActiveEntry, sheet: CharacterSheet): Pick[] {
@@ -68,7 +71,10 @@ function picksOf(rule: ActionRule, source: ActiveEntry, sheet: CharacterSheet): 
     }
     const choices = holder.choices.map((open) => open.choice).filter(({ id }) => id === choice);
     for (const id of pickedIn(choice, holder, sheet.active)) {
-      picks.set(id, pickOf(id, choices, sheet));
+      const pick = pickOf(id, choices, sheet);
+      if (pick) {
+        picks.set(pick.entry ? id : `${holder.entry.id}#${choice}/${id}`, pick);
+      }
     }
   }
   return [...picks.values()];

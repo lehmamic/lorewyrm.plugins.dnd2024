@@ -33,6 +33,23 @@ describe('the check of the choices that actions name', () => {
     ]);
   });
 
+  it('fails when the option of an action brings a further choice', () => {
+    const options = [{ id: 'one', grants: [{ type: 'choice' as const, choice: pick('inner') }] }, { id: 'two' }];
+    const actions = options.map(({ id }) => ({ id, text: text('Use.'), option: { choice: 'glass', option: id } }));
+    const entry = invented('glass', actions, { choices: [{ ...pick('glass'), options }] });
+
+    expect(chosenProblems([entry])).toEqual(['dnd-2024:feature:glass#one: states no chosen']);
+  });
+
+  it('fails for a choice whose picks have no name', () => {
+    const roll = { id: 'glass', type: 'roll' as const, dice: '1d4', targets: ['str'] };
+    const entry = invented('glass', [{ id: 'use', text: text('Use.'), chosen: [{ choice: 'glass' }] }], {
+      choices: [roll],
+    });
+
+    expect(chosenProblems([entry])).toEqual(['dnd-2024:feature:glass#use: dnd-2024:feature:glass has no choice glass']);
+  });
+
   it('fails for a reference that leads nowhere', () => {
     const entry = invented('glass', [
       { id: 'id', text: text('Use.'), chosen: [{ choice: 'sand' }] },

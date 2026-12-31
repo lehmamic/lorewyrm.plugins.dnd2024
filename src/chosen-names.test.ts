@@ -94,7 +94,7 @@ describe('actions of the SRD that name what was chosen', () => {
     ends(action({}).description, ...nothing);
   });
 
-  it('names the known forms of Wild Shape, and marks them while they fit', () => {
+  it('names the known forms of Wild Shape, and marks as many as fit', () => {
     const feature = id('feature:druid-wild-shape');
     const forms = (...slugs: string[]) => ({ entries: slugs.map((slug) => id(`monster:${slug}`)) });
     const few = sheet({
@@ -121,7 +121,9 @@ describe('actions of the SRD that name what was chosen', () => {
       'Chosen: Wolf, Rat, Spider, Frog, Cat, Riding Horse.',
       'Gewählt: Wolf, Ratte, Spinne, Frosch, Katze, Reitpferd.',
     );
-    expect(many.action('druid-wild-shape-wild-shape').marks).toBeUndefined();
+    expect(many.action('druid-wild-shape-wild-shape').marks!.map((found) => 'entry' in found && found.entry)).toEqual(
+      ['wolf', 'rat', 'spider', 'frog', 'cat'].map((slug) => id(`monster:${slug}`)),
+    );
     expect(many.action('druid-wild-shape-leave-form').description!.en).toBe('Leave your Beast form early.');
     ends(sheet({ classId: 'druid', level: 2 }).action('druid-wild-shape-wild-shape').description, ...nothing);
   });
@@ -339,7 +341,7 @@ describe('actions of an invented entry that names what was chosen', () => {
     ]);
   });
 
-  it('names all picks, and marks none when they do not fit', () => {
+  it('names all picks, and marks as many as fit', () => {
     const entry = invented(
       'glass-many',
       { actions: [{ id: 'many', text: text('Many.'), chosen: [{ choice: 'spells' }] }] },
@@ -355,7 +357,34 @@ describe('actions of an invented entry that names what was chosen', () => {
       `Chosen: ${picks.join(', ')}.`,
       `Gewählt: ${picks.map((slug) => `${slug} (de)`).join(', ')}.`,
     );
-    expect(action.marks).toBeUndefined();
+    expect(action.marks).toEqual(picks.slice(0, 5).map((slug) => mark(slug, `${slug} (de)`, `spell:${slug}`)));
+  });
+
+  it('names equal option ids of two choices, and no entry that is gone', () => {
+    const colors = (choiceId: string, en: string) => ({
+      id: choiceId,
+      type: 'pick' as const,
+      count: 1,
+      options: [{ id: 'one', label: text(en) }],
+    });
+    const entry = invented(
+      'glass-pair',
+      {
+        actions: [
+          { id: 'left', text: text('Use.'), chosen: [{ choice: 'left' }, { choice: 'right' }] },
+          { id: 'spell', text: text('Use.'), chosen: [{ choice: 'spell' }] },
+        ],
+      },
+      { choices: [colors('left', 'Red'), colors('right', 'Blue'), spellPick('spell')] },
+    );
+    const { action } = chooser([entry], {
+      [`${entry.id}#left`]: { options: ['one'] },
+      [`${entry.id}#right`]: { options: ['one'] },
+      [`${entry.id}#spell`]: { entries: [id('spell:glass-lost')] },
+    });
+
+    ends(action('glass-pair-left').description, 'Chosen: Red, Blue.', 'Gewählt: Red (de), Blue (de).');
+    ends(action('glass-pair-spell').description, ...nothing);
   });
 
   it('keeps the sentence at the end of a long text', () => {
