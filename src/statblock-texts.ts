@@ -34,6 +34,7 @@ type StatblockTexts = {
   challengeRating: string;
   noChallengeRating: string;
   experience: string;
+  inLair: (experience: string, more: string) => string;
   proficiencyBonus: string;
   thousands: string;
   dice: string;
@@ -76,6 +77,7 @@ const en: StatblockTexts = {
   challengeRating: 'CR',
   noChallengeRating: 'None',
   experience: 'XP',
+  inLair: (experience, more) => `${experience}, or ${more} in lair`,
   proficiencyBonus: 'PB',
   thousands: ',',
   dice: 'd',
@@ -116,6 +118,7 @@ const de: StatblockTexts = {
   challengeRating: 'HG',
   noChallengeRating: '−',
   experience: 'EP',
+  inLair: (experience, more) => `${experience} oder ${more} im Hort`,
   proficiencyBonus: 'ÜB',
   thousands: '.',
   dice: 'W',

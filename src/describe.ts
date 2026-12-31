@@ -1,4 +1,5 @@
 import type {
+  AttackRoll,
   DamageRoll,
   Entry,
   HostApiV1,
@@ -9,7 +10,7 @@ import type {
 } from '@lorewyrm/plugin-api';
 
 import { actionDamageRolls, shownEntry } from './action-damage';
-import { type ActionRule, offeredActions } from './action-rules';
+import { type ActionRule, isText, offeredActions, readText } from './action-rules';
 import { actionSaves } from './action-saves';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
@@ -136,13 +137,28 @@ function d20Roll(describer: Describer, expression: D20Expression) {
   return { dice, modifier: expression.modifier, text, ...(circumstance ? { circumstance } : {}) };
 }
 
+function conditionalAdvantage(roll: AttackRoll, host: HostApiV1): RollCircumstance | undefined {
+  const condition = readText(roll.data?.conditionalAdvantage);
+  return (
+    condition && {
+      tone: 'favorable',
+      ...armorTexts(host.locale).conditionalAdvantage,
+      reason: withinLimit(host.localize(condition)),
+    }
+  );
+}
+
+function chosenTypes({ damageType, data }: DamageRoll): readonly string[] {
+  return damageType === undefined && Array.isArray(data?.types) ? data.types.filter(isText) : [];
+}
+
 function describeDamage(roll: DamageRoll, describer: Describer, grip?: Grip): RollDescription {
   const expression = damageExpression(roll, describer.context, grip);
   const isFlat = expression.sides === 1;
   const dice = `${expression.count}d${expression.sides}${formatModifier(expression.modifier)}`;
   const amount = isFlat ? `${Math.max(0, expression.count + expression.modifier)}` : dice;
   const damageType = roll.damageType ? damageTypeText(describer.texts, roll.damageType) : undefined;
-  return {
+  const described: RollDescription = {
     id: roll.id ?? roll.type,
     type: 'damage',
     ...labelOf(roll, describer.host),
@@ -151,6 +167,7 @@ function describeDamage(roll: DamageRoll, describer: Describer, grip?: Grip): Ro
     ...(damageType ? { damageType } : {}),
     text: damageType ? `${amount} ${damageType}` : amount,
   };
+  return withDamageTypes(described, chosenTypes(roll), describer);
 }
 
 function withDamageTypes(
@@ -181,9 +198,11 @@ function describeRoll(roll: Roll, describer: Describer): RollDescription {
 
   if (roll.type === 'attack') {
     const weapon = weaponOf(roll);
+    const circumstance = conditionalAdvantage(roll, describer.host);
     return {
       ...base,
       type: 'attack',
+      ...(circumstance ? { circumstance } : {}),
       ...d20Roll(describer, expression),
       ...(roll.damage
         ? { damage: roll.damage.map((damage) => describeDamage(damage, describer, { attackWeapon: weapon })) }

@@ -6869,6 +6869,16 @@
         ]
       },
       {
+        "id": "xpInLair",
+        "label": {
+          "en": "XP in its lair",
+          "de": "EP im Hort"
+        },
+        "widget": "number",
+        "min": 0,
+        "max": 999999
+      },
+      {
         "id": "ac",
         "label": {
           "en": "Armor class",
