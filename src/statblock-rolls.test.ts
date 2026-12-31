@@ -46,6 +46,12 @@ describe('damage of a type that is chosen later', () => {
     expect(damageOfBreath).toMatchObject({ type: 'damage', text: `8d6 ${types}` });
     expect(rest).toEqual([]);
   });
+
+  it('stands at the breath of the draconic spirit, whose DC is that of the caster', () => {
+    expect(rollsOf('draconic-spirit', 'de')).toMatchObject([
+      { type: 'damage', label: 'Odemwaffe', text: '2d6 Säure, Kälte, Feuer, Blitz oder Gift' },
+    ]);
+  });
 });
 
 describe('Advantage under a condition', () => {

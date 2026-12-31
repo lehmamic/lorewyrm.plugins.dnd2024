@@ -296,7 +296,7 @@ Some stat blocks leave a decision to the game master, such as a skill or a langu
 - Without a description, the plugin applies the picks to the lines in `data`, such as `languages` and `resistances`.
 - The plugin ignores an item that it cannot read, and one without an option left.
 
-A choice that is made in play is not data and stays text, such as a target, the damage type of an attack at the moment it hits, or the place where a dead creature revives. The dice of such damage are a roll all the same, see [Rolls of monsters](#rolls-of-monsters). `src/statblock-choices.test.ts` checks that every other open decision in the SRD stat blocks is offered, and that no open phrase is left once everything is picked.
+A choice that is made in play is not data and stays text, such as a target, the damage type of an attack at the moment it hits, or the place where a dead creature revives. The fixed dice of such damage are a roll all the same, see [Rolls of monsters](#rolls-of-monsters). `src/statblock-choices.test.ts` checks that every other open decision in the SRD stat blocks is offered, and that no open phrase is left once everything is picked.
 
 ### Rolls of monsters
 
@@ -338,7 +338,7 @@ Some creatures are not rated, such as one that a spell calls, and their numbers 
 
 A creature with `"cr": 0` and `"xp": 0` keeps its 0 XP, and shows "0 (0 XP)" in place of "0 (10 XP)".
 
-An attack or a saving throw whose bonus, DC, or damage depends on the caster has no `rolls`, because a roll has only fixed numbers. The text says how to roll it.
+An attack or a saving throw whose bonus, DC, or damage depends on the caster has no `rolls`, because a roll has only fixed numbers. The text says how to roll it. Damage with fixed dice can still be a damage roll with a `label`.
 
 A rule with `byLevel` locks a creature without a Challenge Rating.
 
@@ -514,7 +514,7 @@ The sheet cannot show these, so they stay in the text of the entry.
 | A magic Ranged weapon as a pact weapon | The filters of `withWeapon` do not know whether a weapon is magic, so Pact of the Blade takes only Melee weapons |
 | Dice that reduce damage or give Temporary Hit Points | `damage` is damage or healing |
 | Damage or healing that follows the slot of another spell, such as Overchannel and Blessed Healer | A roll knows only the slot of its own spell |
-| The damage type that is chosen when an attack hits | A damage roll has one type. It shows the dice and names every type, see [Rolls of monsters](#rolls-of-monsters) |
+| The damage type that is chosen when an attack hits | A damage roll has one type. A monster names the types in `data.types` of the roll, see [Rolls of monsters](#rolls-of-monsters) |
 | Advantage on an attack while a condition holds | The plugin does not know the target of an attack. The roll shows the condition and keeps its dice, see [Rolls of monsters](#rolls-of-monsters) |
 | A higher spell slot that raises one of two damages by choice | A roll knows the level of the slot, but not the choice made at the casting |
 
@@ -1324,7 +1324,7 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 | `summary` | A summary is too long, has Markdown or a line break, has a number that the description and the `data` in that language do not have, or names other dice than in the other language |
 | `own` | A description is not a text of the book, or that of an option is not a part of the text of its entry. A text that is written for this plugin needs an exception with the reason, so a `{{text <id>}}` that is lost does not go unnoticed |
 | `save` | The saving throws in the `rolls` of a spell differ from its text in a language. For each ability it compares whether the text asks for a saving throw and whether a success leaves half the damage. A saving throw that somebody has Advantage on does not count, and neither does one of a stat block. Several saving throws of one ability are compared as one, with half damage if one of them has it; `src/spell-saves.test.ts` lists the single saving throws of the spells with several. A `data.save` that is not the id of a saving throw of the spell is reported too |
-| `statblock` | The German text of a monster has other numbers than the English one: dice with their average, bonuses, DCs, distances, Armor Class, Passive Perception, challenge rating, XP, or a row of the ability table. Ten feet count as three metres. A misprint of one PDF shows here |
+| `statblock` | The German text of a monster has other numbers than the English one: dice with their average, bonuses, DCs, distances, Armor Class, Passive Perception, Initiative, challenge rating, XP, damage without dice, Recharge, uses per day, Legendary Action uses, spell levels, or a row of the ability table. Ten feet count as three metres. A misprint of one PDF shows here. It counts the numbers of the whole stat block, so two that are swapped are not found, and neither are numbers without such a mark, such as a duration |
 | `book` | A sentence in a labelled paragraph of such a description is not in the book, or the label is not written like `**Label.**` or `**Label:**` |
 | `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. The first price of the material of a spell differs from `components.materialCostGp`. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives. The `weight`, `bundles`, or `varies` of an item differs from a place that names its weight: a table with a weight, also in the description of another entry, the line of a tool, or a sentence of its own description. Both languages are compared, one kilogram as two pounds. An item without such a place must have no weight. The `data` and the `rolls` of a poison, a trap, a contagion, a curse, and an environmental effect differ from the description, or those of a ship from its row in the table or its description: saving throws, checks, damage, conditions, and every other field, in both languages. The price of a poison is compared with its heading in the PDF. A new field that is not compared is reported |
 

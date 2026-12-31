@@ -15,9 +15,17 @@ UNITS = {'en': (('ft', r'(?:feet|foot|ft)', 1), ('ft', r'inch(?:es)?', Fraction(
                 ('mi', r'Kilometern?', Fraction(5, 8)))}
 AMOUNT = {'en': r'\d[\d,]*', 'de': r'\d[\d.]*(?:,\d+)?'}
 MARKS = {'en': {'AC': r'\*\*AC\*\* (\d+)', 'DC': r'\bDC (\d+)', 'CR': r'\*\*CR\*\* ([\d/]+)',
-                'XP': r'\bXP ([\d,]*\d)|\(([\d,]*\d) XP\b|\bor ([\d,]*\d) in lair\b', 'Passive Perception': r'Passive Perception (\d+)'},
+                'XP': r'\bXP ([\d,]*\d)|\(([\d,]*\d) XP\b|\bor ([\d,]*\d) in lair\b',
+                'Initiative score': r'\*\*Initiative\*\* \S+ \((\d+)\)', 'Passive Perception': r'Passive Perception (\d+)',
+                'flat damage': r'\*Hit:\* (\d+) (?!\()', 'Recharge': r'\(Recharge ([\d-]+)\)', 'uses': r'(\d+)/Day\b',
+                'Legendary Action uses': r'Legendary Action Uses: (\d+)', 'in lair': r'\((\d+) in Lair\)',
+                'spell level': r'\blevel (\d) version'},
          'de': {'AC': r'\*\*RK\*\* (\d+)', 'DC': r'\bSG[ -](\d+)', 'CR': r'\*\*HG\*\* ([\d/]+)',
-                'XP': r'\bEP ([\d.]*\d)|\(([\d.]*\d) EP\b|\boder ([\d.]*\d) im Hort\b', 'Passive Perception': r'Passive Wahrnehmung (\d+)'}}
+                'XP': r'\bEP ([\d.]*\d)|\(([\d.]*\d) EP\b|\boder ([\d.]*\d) im Hort\b',
+                'Initiative score': r'\*\*Initiative\*\* \S+ \((\d+)\)', 'Passive Perception': r'Passive Wahrnehmung (\d+)',
+                'flat damage': r'\*Treffer:\* (\d+) (?!\()', 'Recharge': r'\(Aufladung ([\d-]+)\)', 'uses': r'(\d+)-mal täglich\b',
+                'Legendary Action uses': r'Anwendungen legendärer Aktionen: (\d+)', 'in lair': r'\((\d+) im Hort\)',
+                'spell level': r'\bVersion des (\d)\. Grades'}}
 DICE = re.compile(r'(?:(\d+) ?\()?\b(\d+)[dW](\d+)(?: ?([+-]) ?(\d+))?')
 TABLE_ROW = re.compile(r'^\| *\w+ *\|([^|]*\d[^|]*)\|([^|]*)\|([^|]*)\|$', re.M)
 

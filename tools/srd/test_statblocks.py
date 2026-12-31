@@ -36,6 +36,21 @@ class Numbers(unittest.TestCase):
         self.assertEqual(faults('**CR** 10 (XP 5,900, or 7,200 in lair; PB +4)', '**HG** 9 (EP 5.900 oder 7.100 im Hort; ÜB +4)'),
                          [('statblock', 'de', 'CR 9, XP 7100', 'CR 10, XP 7200')])
 
+    def test_the_other_marks(self):
+        english = ('**Initiative** +1 (11)\n\n*Legendary Action Uses: 3 (4 in Lair).*\n\n***Glow (Recharge 5–6).*** *Hit:* 1 Fire '
+                   'damage.\n\n***Lamp (2/Day).*** *Light* (level 3 version).')
+        german = ('**Initiative** +1 (11)\n\n*Anwendungen legendärer Aktionen: 3 (4 im Hort).*\n\n***Glühen (Aufladung 5–6):*** '
+                  '*Treffer:* 1 Feuerschaden.\n\n***Lampe (2-mal täglich):*** *Licht* (Version des 3. Grades).')
+        self.assertEqual(faults(english, german), [])
+        for right, wrong, extra, missing in (
+                ('(11)', '(12)', 'Initiative score 12', 'Initiative score 11'),
+                ('Aktionen: 3', 'Aktionen: 2', 'Legendary Action uses 2', 'Legendary Action uses 3'),
+                ('(4', '(5', 'in lair 5', 'in lair 4'), ('5–6', '4–6', 'Recharge 4-6', 'Recharge 5-6'),
+                ('* 1 F', '* 2 F', 'flat damage 2', 'flat damage 1'), ('2-mal', '3-mal', 'uses 3', 'uses 2'),
+                ('3. Grades', '4. Grades', 'spell level 4', 'spell level 3')):
+            with self.subTest(wrong):
+                self.assertEqual(faults(english, german.replace(right, wrong)), [('statblock', 'de', extra, missing)])
+
 
 class Signs(unittest.TestCase):
     def test_a_saving_throw_without_its_sign(self):

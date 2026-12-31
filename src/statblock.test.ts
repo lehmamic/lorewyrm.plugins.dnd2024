@@ -421,7 +421,11 @@ describe('the XP in the lair', () => {
     expect(experienceOf({ xpInLair })).toBe('CR 10 · 5,900 XP');
   });
 
-  it('is left out without a challenge rating', () => {
-    expect(describeIn({ xpInLair: 7200 }).summary).toBe('');
+  it.each([
+    [{}, ''],
+    [{ cr: 'none' }, 'CR None · 0 XP'],
+    [{ cr: '0-without-xp' }, 'CR 0 · 0 XP'],
+  ])('is left out without XP elsewhere, with %j', (data, summary) => {
+    expect(describeIn({ ...data, xpInLair: 7200 }).summary).toBe(summary);
   });
 });

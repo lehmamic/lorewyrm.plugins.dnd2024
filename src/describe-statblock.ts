@@ -55,7 +55,7 @@ export function describeStatblock({ data }: StatblockDescribeRequest, host: Host
   const xpInLair = numberOf(data, 'xpInLair') ?? 0;
   const plainExperience = xp === undefined ? '' : `${grouped(xp)} ${texts.experience}`;
   const experience =
-    xp !== undefined && xpInLair > xp ? texts.inLair(plainExperience, grouped(xpInLair)) : plainExperience;
+    xp && xpInLair > xp ? texts.inLair(plainExperience, grouped(xpInLair)) : plainExperience;
   const skillName = (id: string) => {
     const entry = host.entries.get<Entry>(skillId(id));
     return entry ? host.localize(entry.name) : id;
