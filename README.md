@@ -553,6 +553,8 @@ This needs `kept` in the request. The picks in it are never refused for a rule, 
 | `maxSpellLevel` | its level is higher than the character can cast |
 | `byLevel` | a creature has a higher Challenge Rating or a Fly Speed than the level allows |
 
+`ifAlready` in a rule of a choice with `grantAs: "proficiency"` offers the skills that the character is already proficient in too. With `"expertise"`, the pick of such a skill gives Expertise in it, as long as another source gives the proficiency. Any other value only offers the skill again.
+
 An entry that lists `prerequisites` is locked in the same way while the character does not meet them, with a reason such as "From level 9, needs Pact of the Tome.". `describeOptions` states the requirement of every feat and feature, so an entry of a content pack shows it too. A lock of a prerequisite alone never blocks a choice. The class comes before the ability scores, so a prerequisite of a score locks nothing until the scores and the bonus of the background are assigned. `validateStep` reports such a pick at any time.
 
 `data.prerequisiteNote` holds a prerequisite that `prerequisites` cannot express, such as a cantrip that deals damage, as a phrase in the words of the book. The entry is locked while a required choice of its own asks for something that the character has to hold and does not, and the reason holds the level, the note, and the step to choose in first. `validateStep` refuses a new pick of it with `prerequisite-unmet`. The step Class comes before the step Spells, so a new Warlock picks the cantrip and then goes back to the invocation. The steps can be done in any order.

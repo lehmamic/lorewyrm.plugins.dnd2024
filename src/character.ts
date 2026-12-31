@@ -17,6 +17,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import type { Attunement } from './attunement';
+import type { ChoiceRule } from './choice-rules';
 import {
   characterLevelAt,
   type ClassTimeline,
@@ -167,6 +168,7 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
       });
     }
   }
+  withExpertiseIfAlready(active);
   const unknownIds = traced
     .filter((found) => !found.entry && found.sources.some(({ from }) => from === ownedSource))
     .map(({ id }) => id)
@@ -181,6 +183,34 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
     unknownIds,
     find,
   };
+}
+
+function withExpertiseIfAlready(active: ActiveEntry[]) {
+  const keys = new Set<string>();
+  for (const { entry, choices } of active) {
+    for (const rule of (entry.data as { choiceRules?: ChoiceRule[] } | undefined)?.choiceRules ?? []) {
+      if (rule.ifAlready === 'expertise') {
+        for (const open of choices) {
+          if (open.choice.id === rule.choice) {
+            keys.add(open.key);
+          }
+        }
+      }
+    }
+  }
+  if (keys.size === 0) {
+    return;
+  }
+  for (const found of active) {
+    const isRaised = (source: EntryOrigin) => source.role === 'proficiency' && keys.has(source.from);
+    const { sources } = found;
+    if (
+      sources.some(isRaised) &&
+      sources.some((source) => !isRaised(source) && (source.role === 'proficiency' || source.role === 'expertise'))
+    ) {
+      found.sources = sources.map((source) => (isRaised(source) ? { ...source, role: 'expertise' } : source));
+    }
+  }
 }
 
 export function activeCharacter(

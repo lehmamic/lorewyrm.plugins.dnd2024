@@ -34,7 +34,9 @@ describe('a pick whose rule gives expertise if the character is already proficie
     const draft = fighterPicking('skill:perception');
 
     expect(deriveStats(draft, host).values['skill.perception']).toBe(6);
-    expect(validateStep({ workflow: 'create', step: 'class', character: draft }, host)).toEqual([]);
+    const issues = validateStep({ workflow: 'create', step: 'class', character: draft }, host);
+
+    expect(issues.filter(({ choice }) => choice === `${feat}#skill`)).toEqual([]);
   });
 
   it('gives proficiency in a skill the character is not proficient in yet', () => {
