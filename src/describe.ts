@@ -15,7 +15,15 @@ import { actionSaves } from './action-saves';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import type { CastLevel } from './cast-levels';
 import { type ActiveEntry, proficiencyFactor } from './character';
-import { availableRolls, type Casting, entryRolls, idOfCaster, initiativeDieRolls, slugOf } from './entry-rolls';
+import {
+  availableRolls,
+  type Casting,
+  entryRolls,
+  idOfCaster,
+  initiativeDieRolls,
+  slugOf,
+  type SlotVariant,
+} from './entry-rolls';
 import {
   attackCount,
   checkBonus,
@@ -39,7 +47,7 @@ import { optionTexts, weaponProperties } from './option-texts';
 import { type CharacterSheet, isSaveProficient, sheetForCompanion, shownValues, spellCastings } from './stats';
 import { type Ability, abilityKeys, camelCase, damageTypeText, ruleEntryIds, skillId, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
-import { hasHalfProficiency } from './value-rules';
+import { type CriticalRange, hasHalfProficiency, maximizesHealing } from './value-rules';
 import { weaponAttacks } from './weapon-attacks';
 import { attackNotes } from './weapon-notes';
 import { unmetConditions, untrainedArmor } from './worn-armor';
@@ -54,10 +62,16 @@ function abbreviation(describer: Describer, ability: Ability | undefined) {
   return ability ? describer.texts.abilities[ability].abbreviation : undefined;
 }
 
-function ofCasting(label: string, { caster, castLevel }: Partial<Casting>, host: HostApiV1): string {
+function ofCasting(
+  label: string,
+  { caster, castLevel }: Partial<Casting>,
+  host: HostApiV1,
+  further: readonly string[] = [],
+): string {
   const names = [
     ...(caster ? [host.localize(caster.name)] : []),
     ...(castLevel?.isNamed ? [optionTexts(host.locale).spellLevel(castLevel.level)] : []),
+    ...further,
   ];
   return names.length > 0 ? `${label} (${names.join(', ')})` : label;
 }
@@ -83,6 +97,8 @@ function reasonOf(hindrance: Hindrance, host: HostApiV1): string {
       return sourceName(hindrance.status, host);
     case 'other-weapon':
       return armorTexts(host.locale).reasons[hindrance.kind](host.localize(hindrance.item.name));
+    case 'heavy':
+      return armorTexts(host.locale).heavyWeapon(host.localize(hindrance.weapon.name), hindrance.ability);
     default:
       return armorTexts(host.locale).reasons[hindrance.kind](host.localize(hindrance.armor.entry.name));
   }
@@ -111,23 +127,52 @@ function circumstanceOf(
 
 const shortLimit = 10;
 
+type Addition = { label: string; short: string; reason: string };
+
 // Why: the app rolls one kind of dice per button, so the mark at the button says which die to add.
-function withExtraDice(
-  circumstance: RollCircumstance | undefined,
-  { extraDice }: D20State,
-  host: HostApiV1,
-): RollCircumstance | undefined {
+function extraDiceOf({ extraDice }: D20State, host: HostApiV1): Addition[] {
   if (extraDice.length === 0) {
-    return circumstance;
+    return [];
   }
   const added = extraDice.map(({ dice }) => `+${diceText(dice, host.locale)}`);
   const reasons = extraDice.map(({ source }, index) => `${added[index]} (${host.localize(source.name)})`);
   const label = `${armorTexts(host.locale).extraDie}: ${added.join(' ')}`;
+  return [{ label, short: added.join(''), reason: reasons.join('; ') }];
+}
+
+function additionsOf(state: D20State, host: HostApiV1): Addition[] {
+  const { criticalFrom, minimum } = state;
+  const texts = armorTexts(host.locale);
+  const named = (label: string, short: string, source: Entry): Addition => ({
+    label,
+    short,
+    reason: `${short} (${host.localize(source.name)})`,
+  });
+  const ofRange = ({ lowest, source }: CriticalRange) => {
+    const range = `${lowest}–20`;
+    return named(texts.criticalFrom(range), range, source);
+  };
+  return [
+    ...extraDiceOf(state, host),
+    ...(criticalFrom ? [ofRange(criticalFrom)] : []),
+    ...(minimum ? [named(texts.minimum(minimum.minimum), `≥${minimum.minimum}`, minimum.source)] : []),
+  ];
+}
+
+function withAdditions(
+  circumstance: RollCircumstance | undefined,
+  additions: readonly Addition[],
+): RollCircumstance | undefined {
+  if (additions.length === 0 || circumstance?.tone === 'impossible') {
+    return circumstance;
+  }
+  const joined = (key: keyof Addition, separator: string) =>
+    [circumstance?.[key], ...additions.map((addition) => addition[key])].filter(Boolean).join(separator);
   return {
     tone: circumstance?.tone ?? 'favorable',
-    label: withinLimit(circumstance ? `${circumstance.label}, ${label}` : label, 100),
-    short: withinLimit([circumstance?.short, added.join('')].filter(Boolean).join(' '), shortLimit),
-    reason: withinLimit([circumstance?.reason, ...reasons].filter(Boolean).join('; ')),
+    label: withinLimit(joined('label', ', '), 100),
+    short: withinLimit(joined('short', ' '), shortLimit),
+    reason: withinLimit(joined('reason', '; ')),
   };
 }
 
@@ -142,10 +187,11 @@ function initiativeDieDescriptions(sheet: CharacterSheet, { host, texts }: Descr
   }));
 }
 
-function d20Roll(describer: Describer, expression: D20Expression) {
+function d20Roll(describer: Describer, expression: D20Expression, otherwise?: RollCircumstance) {
   const state = d20State(expression, describer.context.sheet, describer.context.options);
   const dice = `${state.dice}${formatModifier(expression.modifier)}`;
-  const circumstance = withExtraDice(circumstanceOf(describer.host, state), state, describer.host);
+  const own = circumstanceOf(describer.host, state) ?? otherwise;
+  const circumstance = withAdditions(own, additionsOf(state, describer.host));
   const text = [state.dice, ...state.extraDice.map((extra) => extra.dice)].join('+') + formatModifier(expression.modifier);
   return { dice, modifier: expression.modifier, text, ...(circumstance ? { circumstance } : {}) };
 }
@@ -159,6 +205,26 @@ function conditionalAdvantage(roll: AttackRoll, host: HostApiV1): RollCircumstan
       reason: withinLimit(host.localize(condition)),
     }
   );
+}
+
+function withSlotDamage(
+  parts: readonly RollDescription[],
+  damage: readonly DamageRoll[],
+  { sheet, feature }: SlotVariant,
+  describer: Describer,
+): RollDescription[] {
+  const { host } = describer;
+  const counted = { ...describer, context: { ...describer.context, sheet } };
+  return parts.flatMap((part, index) => {
+    const roll = damage[index];
+    if (roll?.damageType !== 'healing') {
+      return [part];
+    }
+    const name = host.localize(feature.name);
+    const label = part.label ? ofCasting(part.label, {}, host, [name]) : name;
+    const id = `${part.id}-${slugOf(feature.id)}`;
+    return [part, { ...describeDamage(roll, counted), id, label, alternative: true }];
+  });
 }
 
 function chosenTypes({ damageType, data }: DamageRoll): readonly string[] {
@@ -211,12 +277,10 @@ function describeRoll(roll: Roll, describer: Describer): RollDescription {
 
   if (roll.type === 'attack') {
     const weapon = weaponOf(roll);
-    const circumstance = conditionalAdvantage(roll, describer.host);
     return {
       ...base,
       type: 'attack',
-      ...(circumstance ? { circumstance } : {}),
-      ...d20Roll(describer, expression),
+      ...d20Roll(describer, expression, conditionalAdvantage(roll, describer.host)),
       ...(roll.damage
         ? { damage: roll.damage.map((damage) => describeDamage(damage, describer, { attackWeapon: weapon })) }
         : {}),
@@ -479,15 +543,18 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   rolls.push(...unarmedStrikeRolls(sheet, describer));
   rolls.push(...spellAttackRolls(sheet, describer), ...castersOfSpells(sheet, describer));
   const ofSpells = spellCircumstance(sheet, host);
+  const actionDamage = actionDamageRolls(sheet);
   const damageOfActions = new Map(
-    [...actionDamageRolls(sheet)].map(([key, found]) => {
-      const damage = found.map(({ roll, types, entry, isSpell, castLevel }) => {
-        const context = { ...describer.context, sheet: castLevel ? { ...sheet, castLevel: castLevel.level } : sheet };
+    [...actionDamage].map(([key, found]) => {
+      const damage = found.map((action) => {
+        const { roll, types, entry, isSpell, castLevel, isMaximumHealing, isSplitHealing } = action;
+        const own = castLevel ? { ...sheet, castLevel: castLevel.level } : sheet;
+        const context = { ...describer.context, sheet: { ...own, maximumHealing: isMaximumHealing } };
         const described = withDamageTypes(describeDamage(roll, { ...describer, context }), types, describer);
         return {
           ...withLevel(described, castLevel, host),
           entry,
-          ...(castLevel?.place === 'later' ? { alternative: true } : {}),
+          ...(castLevel?.place === 'later' || isSplitHealing ? { alternative: true } : {}),
           ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}),
         };
       });
@@ -495,33 +562,44 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     }),
   );
   rolls.push(...[...damageOfActions.values()].flat());
+  const splitHealing = new Set(
+    [...actionDamage.values()].flat().flatMap(({ roll, isSplitHealing }) => (isSplitHealing ? [roll.id] : [])),
+  );
   for (const [key, { entry, isSpell, label, ...save }] of actionSaves(sheet)) {
     const described = saveDescription(describer, { ...save, label: host.localize(label) });
     // Why: at a save without damage of its own, the app shows the damage of every other action of the entry.
-    const own = { damage: damageOfActions.get(key) ?? [] };
+    const own = { damage: (damageOfActions.get(key) ?? []).filter(({ id }) => !splitHealing.has(id)) };
     rolls.push({ ...described, ...own, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
   }
-  for (const { active, sheet: ownSheet, caster, castLevel, rolls: own } of entryRolls(sheet)) {
+  for (const { active, sheet: ownSheet, caster, castLevel, slotVariant, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;
     const weapon = isWeapon(entry) ? { weapon: entry.id } : {};
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet, ...weapon } };
     const notes = isWeapon(entry) ? attackNotes(sheet, active, host) : '';
-    for (const { id, roll, namedBy, damage, isAlternative } of own) {
+    for (const { id, roll, namedBy, damage, isAlternative, variant } of own) {
       const isOfCompanion = entry.type !== 'spell' && namedBy?.some(({ companion }) => companion);
-      const rollDescriber = isOfCompanion
-        ? { ...describer, context: { ...entryDescriber.context, sheet: sheetForCompanion(sheet, active) } }
-        : entryDescriber;
+      const isMaximumHealing =
+        entry.type !== 'spell' && namedBy?.some(({ resource }) => maximizesHealing(sheet.valueRules, { resource }));
+      const rollSheet = isOfCompanion
+        ? sheetForCompanion(sheet, active)
+        : isMaximumHealing
+          ? { ...ownSheet, maximumHealing: true }
+          : (variant?.sheet ?? ownSheet);
+      const rollDescriber = { ...entryDescriber, context: { ...entryDescriber.context, sheet: rollSheet } };
       const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host, namedBy);
       const described = withTwoHandedDamage(describeRoll(roll, rollDescriber), roll, active, rollDescriber);
       const name = described.label ?? host.localize(entry.name);
       // Why: the app shows the label of an attack or a save only beside another one, so else the damage names the level.
       const isOnlyCasting = !caster && castLevel?.place === 'only';
+      const feature = variant ? [host.localize(variant.feature.name)] : [];
       const label =
         roll.type === 'damage' && !caster
-          ? (withLevel(described, castLevel, host).label ?? name)
-          : ofCasting(name, isOnlyCasting ? {} : { caster, castLevel }, host);
+          ? ofCasting(withLevel(described, castLevel, host).label ?? name, {}, host, feature)
+          : ofCasting(name, isOnlyCasting ? {} : { caster, castLevel }, host, feature);
       const ofRoll = damage ? damage.map((part) => describeDamage(part, rollDescriber)) : described.damage;
-      const parts = isOnlyCasting ? ofRoll?.map((part) => withLevel(part, castLevel, host)) : ofRoll;
+      const leveled = isOnlyCasting ? ofRoll?.map((part) => withLevel(part, castLevel, host)) : ofRoll;
+      const sources = damage ?? (roll.type === 'attack' ? roll.damage : undefined);
+      const parts = leveled && sources && slotVariant ? withSlotDamage(leveled, sources, slotVariant, rollDescriber) : leveled;
       const attacks = attackCount(roll, describer.context);
       rolls.push({
         ...described,

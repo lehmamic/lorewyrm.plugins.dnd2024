@@ -6390,9 +6390,15 @@
         "id": "longbow",
         "stat": "DEX",
         "type": "attack",
-        "dice": "1d20+1",
+        "dice": "2d20kl1+1",
         "modifier": 1,
-        "text": "1d20+1"
+        "text": "2d20kl1+1",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "Longbow is Heavy: Dexterity below 13"
+        }
       },
       {
         "id": "dagger",
@@ -20539,6 +20545,7 @@
         "copper": 0,
         "speed.walk": 30,
         "senses.darkvision": 120,
+        "senses.devilsSight": 120,
         "resistance.poison": 1,
         "resistance.fire": 1,
         "passive.perception": 10,

@@ -29,7 +29,7 @@ type Movement = (typeof movementIds)[number];
 type DerivedAmount = { value: string; min?: number };
 
 type SpellSelection =
-  | { by: 'tags'; tags: readonly string[] }
+  | { by: 'tags'; tags: readonly string[]; anyClass?: boolean }
   | { by: 'choice'; choice: string }
   | { by: 'ids'; ids: readonly string[] }
   | { by: 'roll'; roll: 'attack' }
@@ -66,8 +66,13 @@ export type ValueRule = { option?: ChosenOption; from?: number; attunedWith?: re
       attack: number;
       damage: number;
       alone?: boolean;
+      minimumDie?: number;
     }
   | { kind: 'save-advantage'; on: readonly SaveAdvantage[] }
+  | { kind: 'critical-range'; lowest: number }
+  | { kind: 'check-minimum'; minimum: number }
+  | { kind: 'slot-healing'; plus: number }
+  | { kind: 'healing-maximum'; resources?: readonly string[] }
   | { kind: 'second-weapon'; range?: 'melee' | 'ranged'; without?: readonly string[] }
   | { kind: 'unarmed'; attack: number; damage: number; dice: string; damageType: string }
   | { kind: 'unhindered' }
@@ -133,7 +138,8 @@ function readSpells(value: unknown): SpellSelection | undefined {
   switch (value.by) {
     case 'tags': {
       const tags = listOf(value.tags, isText);
-      return tags ? { by: 'tags', tags } : undefined;
+      const { anyClass = false } = value;
+      return tags && typeof anyClass === 'boolean' ? { by: 'tags', tags, ...(anyClass ? { anyClass } : {}) } : undefined;
     }
     case 'choice':
       return isText(value.choice) ? { by: 'choice', choice: value.choice } : undefined;
@@ -281,12 +287,15 @@ function readRule(value: unknown): ValueRule[] {
     }
     case 'weapon': {
       const weapons = listOf(value.weapons, isWeaponSelection);
-      const { proficient = false, attack = 0, damage = 0, alone = false } = value;
+      const { proficient = false, attack = 0, damage = 0, alone = false, minimumDie } = value;
+      const isMinimumRead = minimumDie === undefined || (isWhole(minimumDie) && minimumDie >= 2);
       const isRead =
         typeof proficient === 'boolean' && typeof alone === 'boolean' && isWhole(attack) && isWhole(damage);
-      return weapons && isRead
-        ? [{ kind: 'weapon', weapons, proficient, attack, damage, ...(alone ? { alone } : {}), ...chosen }]
-        : [];
+      if (!weapons || !isRead || !isMinimumRead) {
+        return [];
+      }
+      const further = { ...(alone ? { alone } : {}), ...(minimumDie === undefined ? {} : { minimumDie }) };
+      return [{ kind: 'weapon', weapons, proficient, attack, damage, ...further, ...chosen }];
     }
     case 'save-advantage': {
       const on = listOf(value.on, isSaveAdvantage);
@@ -308,6 +317,25 @@ function readRule(value: unknown): ValueRule[] {
     }
     case 'unhindered':
       return [{ kind: 'unhindered', ...chosen }];
+    case 'slot-healing': {
+      const { plus } = value;
+      return isWhole(plus) && plus > 0 ? [{ kind: 'slot-healing', plus, ...chosen }] : [];
+    }
+    case 'healing-maximum': {
+      if (value.resources === undefined) {
+        return [{ kind: 'healing-maximum', ...chosen }];
+      }
+      const resources = listOf(value.resources, isText);
+      return resources ? [{ kind: 'healing-maximum', resources, ...chosen }] : [];
+    }
+    case 'critical-range': {
+      const { lowest } = value;
+      return isWhole(lowest) && lowest >= 2 && lowest <= 19 ? [{ kind: 'critical-range', lowest, ...chosen }] : [];
+    }
+    case 'check-minimum': {
+      const { minimum } = value;
+      return isWhole(minimum) && minimum >= 2 && minimum <= 20 ? [{ kind: 'check-minimum', minimum, ...chosen }] : [];
+    }
     default:
       return [];
   }
@@ -502,6 +530,41 @@ export function hasHalfProficiency(rules: readonly ActiveValueRule[]): boolean {
   return rules.some(({ rule }) => rule.kind === 'half-proficiency');
 }
 
+export type CriticalRange = { lowest: number; source: Entry };
+
+export function criticalRange(rules: readonly ActiveValueRule[]): CriticalRange | undefined {
+  return rules
+    .flatMap(({ rule, source: { entry } }) =>
+      rule.kind === 'critical-range' ? [{ lowest: rule.lowest, source: entry }] : [],
+    )
+    .sort((left, right) => left.lowest - right.lowest)[0];
+}
+
+export type CheckMinimum = { minimum: number; source: Entry };
+
+export function checkMinimum(rules: readonly ActiveValueRule[]): CheckMinimum | undefined {
+  return rules
+    .flatMap(({ rule, source: { entry } }) =>
+      rule.kind === 'check-minimum' ? [{ minimum: rule.minimum, source: entry }] : [],
+    )
+    .sort((left, right) => right.minimum - left.minimum)[0];
+}
+
+export type SlotHealing = { plus: number; source: Entry };
+
+export function slotHealingRule(rules: readonly ActiveValueRule[]): SlotHealing | undefined {
+  return rules
+    .flatMap(({ rule, source: { entry } }) => (rule.kind === 'slot-healing' ? [{ plus: rule.plus, source: entry }] : []))
+    .sort((left, right) => right.plus - left.plus)[0];
+}
+
+type Healer = { isSpell?: boolean; resource?: string };
+
+export function maximizesHealing(rules: readonly ActiveValueRule[], { isSpell, resource }: Healer): boolean {
+  const isSpent = (wanted: string) => resource === wanted || resource?.startsWith(`${wanted}.`) === true;
+  return rules.some(({ rule }) => rule.kind === 'healing-maximum' && (isSpell || rule.resources?.some(isSpent)));
+}
+
 export function advantageSources(rules: readonly ActiveValueRule[], target: AdvantageTarget): ActiveEntry[] {
   return rules.flatMap(({ rule, source }) =>
     rule.kind === 'advantage' && rule.targets.includes(target) ? [source] : [],
@@ -526,7 +589,7 @@ export function selectsSpell(
     castingThrough === undefined || source.classId === undefined || source.classId === castingThrough;
   switch (spells.by) {
     case 'tags':
-      return isOfClass && spells.tags.every((tag) => spell.entry.tags?.includes(tag));
+      return (spells.anyClass || isOfClass) && spells.tags.every((tag) => spell.entry.tags?.includes(tag));
     case 'choice':
       return isOfClass && pickedIn(spells.choice, source, active).includes(spell.entry.id);
     case 'ids':

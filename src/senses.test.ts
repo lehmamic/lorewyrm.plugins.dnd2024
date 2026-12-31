@@ -58,3 +58,12 @@ describe('the ranges of senses', () => {
     expect(sensesOf(['feature:glass-long', 'feature:glass-lens'], { play })).toEqual({ 'senses.darkvision': 45 });
   });
 });
+
+describe('Devil’s Sight', () => {
+  it('stands beside Darkvision', () => {
+    expect(sensesOf(['species:elf', 'feature:warlock-devils-sight'])).toEqual({
+      'senses.darkvision': 60,
+      'senses.devilsSight': 120,
+    });
+  });
+});

@@ -5,6 +5,7 @@ A player reads below the abilities how far the special senses reach, and in the 
 ## Sub-features
 
 - `senses-ranges` shows each special sense with its range, without a list of passive values.
+- `senses-devils-sight` shows Devil’s Sight of the invocation with its range.
 - `senses-none` has no section `Senses` for a character without special senses.
 - `senses-rule` names the rule that a value opens.
 - `defenses-kinds` shows resistances and immunities to conditions, each under its name.
@@ -232,6 +233,7 @@ gone "Resistances"
 
 - **A dwarf champion at level 18.** Dwarven Resilience gives advantage against Poisoned, Survivor on Death Saving Throws.
 Strength is 15 + 2 of the Soldier + 2 of the Ability Score Improvement + 1 of Grappler = 20.
+Every attack with a weapon and the Unarmed Strike name the critical hit on 18–20 of Superior Critical.
 
 ```steps
 create 18
@@ -276,7 +278,49 @@ choose "Alignment" "Neutral"
 finish
 value values.str 20
 see "Advantage on Saving Throws: against Poisoned; Death Saving Throws"
+see /- Greatsword: [^\n]*18–20 \(Superior Critical\)[^\n]*\* Great Weapon Fighting: / /- Unarmed Strike: [^\n]*18–20 \(Superior Critical\)/
+gone "19–20"
 shot champion _start features
+```
+
+- **A human warlock with Devil's Sight.** A human has no Darkvision, so the invocation alone makes the section.
+
+```steps
+create 2
+goto class
+select "Warlock"
+goto background
+select "Sage"
+goto species
+select "Human"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=12 wis=10 cha=15
+assign "Ability Scores" con=1 int=2
+goto class
+choose "class:warlock#skills" "Deception" "Intimidation"
+choose "class:warlock#eldritch-invocations-1" "Devil’s Sight"
+choose "class:warlock#eldritch-invocations-2" "Armor of Shadows" "Fiendish Vigor"
+goto equipment
+choose "class:warlock#equipment" "Package A"
+choose "background:sage#equipment" "50 GP"
+goto species
+choose "species:human#size" "Medium"
+choose "species:human#skillful" "Perception"
+choose "species:human#versatile" "Alert"
+choose "Languages" "Elvish" "Giant"
+goto spells
+choose "class:warlock#cantrips-1" "Eldritch Blast" "Prestidigitation"
+choose "class:warlock#prepared-spells-1" "Hex" "Charm Person"
+choose "class:warlock#prepared-spells-2" "Hellish Rebuke"
+choose "feat:magic-initiate-wizard#cantrips" "Light" "Mage Hand"
+choose "feat:magic-initiate-wizard#level-1-spell" "Magic Missile"
+choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
+goto details
+choose "Alignment" "Neutral"
+finish
+value values.senses.devilsSight 120
+see /## Senses\nDevil’s Sight 120 ft\. \[rule: Devil’s Sight\]\n/
 ```
 
 ## Gotchas

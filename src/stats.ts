@@ -90,6 +90,7 @@ import {
   everyCheck,
   hasHalfProficiency,
   isSpellTarget,
+  maximizesHealing,
   selectsSpell,
   speedGrants,
   type SpellBonus,
@@ -141,6 +142,8 @@ export type CharacterSheet = {
   bonusesOfSpells: SpellBonus[];
   spellDamageBonus?: number;
   spellDieSides?: number;
+  slotHealing?: { plus: number; level: number };
+  maximumHealing?: boolean;
   conditions: ActiveCondition[];
 };
 
@@ -484,6 +487,7 @@ function sheetForSpell(
     ...own,
     ...(damageBonus !== 0 ? { spellDamageBonus: damageBonus } : {}),
     ...(sides ? { spellDieSides: sides } : {}),
+    ...(maximizesHealing(own.valueRules, { isSpell: true }) ? { maximumHealing: true } : {}),
   };
 }
 

@@ -10,7 +10,10 @@ type ArmorTexts = {
   conditionalAdvantage: { label: string; short: string };
   automaticFailure: { label: string; short: string };
   extraDie: string;
+  criticalFrom: (range: string) => string;
+  minimum: (minimum: number) => string;
   reasons: Record<HindranceKind, (item: string) => string>;
+  heavyWeapon: (weapon: string, ability: 'str' | 'dex') => string;
   armorTraining: (armor: string) => string;
   shieldTraining: (shield: string) => string;
   armorStrength: (armor: string, strength: number) => string;
@@ -45,11 +48,15 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
     conditionalAdvantage: { label: 'Advantage under a condition', short: 'A?' },
     automaticFailure: { label: 'Automatic failure', short: 'X' },
     extraDie: 'Extra die',
+    criticalFrom: (range) => `Critical Hit on ${range}`,
+    minimum: (minimum) => `A d20 roll below ${minimum} counts as ${minimum}`,
     reasons: {
       'no-training': (armor) => `No training with ${armor}`,
       stealth: (armor) => `Wearing ${armor}`,
       'other-weapon': (weapon) => `Attack with a weapon other than ${weapon}`,
     },
+    heavyWeapon: (weapon, ability) =>
+      `${weapon} is Heavy: ${ability === 'str' ? 'Strength' : 'Dexterity'} below 13`,
     armorTraining: (armor) =>
       `No training with ${armor}: Disadvantage on D20 Tests with Strength or Dexterity, and no spells can be cast.`,
     shieldTraining: (shield) => `No training with ${shield}: no Armor Class bonus.`,
@@ -86,11 +93,15 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
     conditionalAdvantage: { label: 'Vorteil unter einer Bedingung', short: 'V?' },
     automaticFailure: { label: 'Misslingt automatisch', short: 'X' },
     extraDie: 'Zusatzwürfel',
+    criticalFrom: (range) => `Kritischer Treffer bei ${range}`,
+    minimum: (minimum) => `Ein W20-Wurf unter ${minimum} zählt als ${minimum}`,
     reasons: {
       'no-training': (armor) => `Keine Vertrautheit mit ${armor}`,
       stealth: (armor) => `${armor} angelegt`,
       'other-weapon': (weapon) => `Angriff mit einer anderen Waffe als ${weapon}`,
     },
+    heavyWeapon: (weapon, ability) =>
+      `${weapon} ist schwer: ${ability === 'str' ? 'Stärke' : 'Geschicklichkeit'} unter 13`,
     armorTraining: (armor) =>
       `Keine Vertrautheit mit ${armor}: Nachteil bei W20-Prüfungen mit Stärke oder Geschicklichkeit, und du kannst keine Zauber wirken.`,
     shieldTraining: (shield) => `Keine Vertrautheit mit ${shield}: kein Bonus auf die Rüstungsklasse.`,

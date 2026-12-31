@@ -654,6 +654,10 @@
                 "type": "array",
                 "minItems": 1,
                 "items": { "type": "string", "minLength": 1 }
+              },
+              "anyClass": {
+                "description": "Also the spells that are cast through another class than that of the entry, a species, or a feat.",
+                "type": "boolean"
               }
             },
             "required": ["tags"]
@@ -816,7 +820,7 @@
     "ValueRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["bonus", "spell-bonus", "proficiency", "language", "initiative-die", "other-weapons", "grants", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "second-weapon", "unarmed", "unhindered"] },
+        "kind": { "enum": ["bonus", "spell-bonus", "proficiency", "language", "initiative-die", "other-weapons", "grants", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "second-weapon", "unarmed", "unhindered", "critical-range", "check-minimum", "slot-healing", "healing-maximum"] },
         "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
@@ -1099,6 +1103,11 @@
               "alone": {
                 "description": "The rule holds only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property two-handed. A row with a quantity above 1 counts as that many weapons, as for the extra attack. The two-handed damage of a Versatile weapon does not get it. A shield does not matter.",
                 "type": "boolean"
+              },
+              "minimumDie": {
+                "description": "A lower number on a damage die of these weapons, held in two hands, counts as this.",
+                "type": "integer",
+                "minimum": 2
               }
             },
             "required": ["weapons"]
@@ -1114,6 +1123,60 @@
               },
               "without": {
                 "description": "Only weapons that have none of these properties.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "critical-range" } } },
+          "then": {
+            "properties": {
+              "lowest": {
+                "description": "The lowest d20 that is a critical hit with weapons and Unarmed Strikes.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 19
+              }
+            },
+            "required": ["lowest"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "check-minimum" } } },
+          "then": {
+            "properties": {
+              "minimum": {
+                "description": "A lower d20 of an ability check with a skill or tool proficiency counts as this.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 20
+              }
+            },
+            "required": ["minimum"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "slot-healing" } } },
+          "then": {
+            "properties": {
+              "plus": {
+                "description": "Healing of a spell cast with a spell slot gets this and the level of the slot.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": ["plus"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "healing-maximum" } } },
+          "then": {
+            "properties": {
+              "resources": {
+                "description": "Besides spells, the healing of actions that spend one of these resources counts as its maximum, also as <resource>.<class>.",
                 "type": "array",
                 "minItems": 1,
                 "items": { "type": "string", "minLength": 1 }

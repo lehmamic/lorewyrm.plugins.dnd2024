@@ -215,6 +215,57 @@ answer /Burning Hands \(Warlock, Level 1\)/ /Burning Hands \(Warlock, Level 2\)/
 shot with-warlock spells actions
 ```
 
+- **A Life cleric who becomes a ranger.** Disciple of Life counts for the spell of every class that is cast with a slot: Cure Wounds of the ranger is 2d8 + 3 for Wisdom + 3. Healing Word of Magic Initiate keeps Intelligence 10 and has a line without a slot.
+
+```steps
+create 3
+goto class
+select "Cleric"
+goto background
+select "Acolyte"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=12 int=10 wis=15 cha=13
+assign "Ability Scores" wis=2 cha=1
+goto class
+choose "Skills" "History" "Medicine"
+choose "Cleric Subclass" "Life Domain"
+choose "Divine Order" "Thaumaturge"
+goto species
+choose "Languages" "Elvish" "Giant"
+goto equipment
+choose "class:cleric#equipment" "Package A"
+choose "background:acolyte#equipment" "50 GP"
+goto spells
+choose "class:cleric#cantrips-1" "Guidance" "Light" "Mending"
+choose "Thaumaturge Cantrip" "Resistance"
+choose "class:cleric#prepared-spells-1" "Bane" "Command" "Guiding Bolt" "Sanctuary"
+choose "class:cleric#prepared-spells-2" "Shield of Faith"
+choose "class:cleric#prepared-spells-3" "Prayer of Healing"
+choose "feat:magic-initiate-cleric#cantrips" "Sacred Flame" "Spare the Dying"
+choose "feat:magic-initiate-cleric#level-1-spell" "Healing Word"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Intelligence"
+goto details
+choose "Alignment" "Neutral"
+finish
+level-up
+goto class
+choose "Class" "Ranger"
+goto hit-points
+choose "Hit Points" "Average (6)"
+goto features
+choose "Weapon Mastery (Ranger)" "Dagger" "Longbow"
+choose "Skills (Ranger)" "Stealth"
+goto spells
+choose "class:ranger#prepared-spells-1" "Fog Cloud" "Cure Wounds"
+finish
+spells
+answer "Cure Wounds (Ranger): 2d8+6 healing; Cure Wounds (Cleric): 2d8+6 healing"
+answer "Healing Word: 2d4 healing; Healing Word (Disciple of Life): 2d4+3 healing" "Prayer of Healing: 2d8+4 healing"
+```
+
 ## Gotchas
 
 - `spells` prints no headings and no labels of sections. Check with `see` and `gone` that one is there or not.

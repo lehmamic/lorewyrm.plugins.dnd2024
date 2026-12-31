@@ -5,6 +5,8 @@ A player finds everything the character can do in one list, reads what each chos
 ## Sub-features
 
 - `actions-weapons` lists each equipped weapon with its range, its properties, its chosen mastery as a mark, a mark on a Spellcasting Focus, and the two-handed damage of a Versatile weapon.
+- `actions-heavy` gives disadvantage with a Heavy weapon when Strength for a Melee weapon or Dexterity for a Ranged weapon is below 13, and names it.
+- `actions-great-weapon` marks Great Weapon Fighting at every Two-Handed or Versatile Melee weapon.
 - `actions-unarmed` lists one Unarmed Strike with attack, damage, the save against Grapple or Shove, and both as marks, also without a weapon.
 - `actions-general` lists the actions of the rules under their group, marked as general.
 - `actions-ranges` shows the range of spells, longer with Eldritch Spear and Potent Spellcasting.
@@ -141,7 +143,7 @@ shot level-4 actions features
 ```steps
 add "Longsword"
 equip "Longsword"
-see /- Longsword: 1d20\+5, 1d8\+3 slashing, or Two-Handed: 1d10\+3 slashing \| Range 5 ft\. \| Versatile\n/
+see /- Longsword: 1d20\+5, 1d8\+3 slashing, or Two-Handed: 1d10\+3 slashing, Critical Hit on 19–20: 19–20 \(Improved Critical\) \| Range 5 ft\. \| Versatile\n/
 create 5
 goto class
 select "Warlock"
@@ -447,6 +449,42 @@ goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
 see /- Intimidating Presence: DC 15 WIS \|/
+```
+
+- **Heavy weapons with low scores.** Strength 8 gives -1 and Dexterity 10 + 2 = 12 gives +1, both below 13: the Greatsword attacks with 2d20kl1 -1 + 2 = +1 and the Longbow with +1 + 2 = +3. The Flail is not Heavy. Great Weapon Fighting is at the Greatsword, not at the one-handed Flail or the Ranged Longbow.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Great Weapon Fighting"
+goto background
+select "Soldier"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=10 con=15 int=12 wis=13 cha=14
+assign "Ability Scores" dex=2 con=1
+goto class
+choose "Skills" "Perception" "Survival"
+goto background
+choose "Gaming Set" "Dice"
+goto species
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "Package A"
+choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+add "Longbow"
+equip "Longbow"
+see /- Greatsword: 2d20kl1\+1, 2d6-1 slashing, Disadvantage: Greatsword is Heavy: Strength below 13 \|[^\n]*\* Great Weapon Fighting: /
+see /- Longbow: 2d20kl1\+3, 1d8\+1 piercing, Disadvantage: Longbow is Heavy: Dexterity below 13 \|/
+see /- Flail: 1d20\+1, 1d8-1 bludgeoning \|/
+gone /- (Flail|Longbow):[^\n]*\* Great Weapon Fighting/
 ```
 
 - **The chosen spell of Magic Initiate.** The sage brings Magic Initiate (Wizard). Before the level 1 spell is picked, the action says that nothing is chosen. After it, the action names Shield and marks it, with one use per Long Rest.

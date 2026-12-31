@@ -131,7 +131,7 @@ describe('describeRolls', () => {
         entries: [{ id: 'dnd-2024:class:wizard' }, { id: 'dnd-2024:weapon:longbow', as: 'equipped' }],
       });
 
-      expect(attackOf(draft, 'longbow')).toBe('1d20+1');
+      expect(attackOf(draft, 'longbow')).toBe('2d20kl1+1');
     });
 
     it('adds the proficiency bonus to a simple weapon of a wizard', () => {
@@ -165,7 +165,7 @@ describe('describeRolls', () => {
         ],
       });
 
-      expect(attackOf(draft, 'longbow', [training])).toBe('1d20+3');
+      expect(attackOf(draft, 'longbow', [training])).toBe('2d20kl1+3');
     });
   });
 });

@@ -3850,6 +3850,13 @@
       },
       "entry": "dnd-2024:rule:tremorsense"
     },
+    "senses.devilsSight": {
+      "label": {
+        "en": "Devil’s Sight (ft.)",
+        "de": "Teufelssicht (Fuß)"
+      },
+      "entry": "dnd-2024:feature:warlock-devils-sight"
+    },
     "resistance.acid": {
       "label": {
         "en": "Resistance to Acid",

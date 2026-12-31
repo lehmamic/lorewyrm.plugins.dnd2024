@@ -25,6 +25,7 @@ import {
   slugOf,
   uniqueId,
 } from './entry-rolls';
+import { baseWithProperty } from './expressions';
 import { type ExtraAttack, extraAttacks } from './extra-attacks';
 import { isInUse, isItem } from './inventory';
 import { baseWeaponId, isWeapon } from './item-kinds';
@@ -263,12 +264,16 @@ function entryAction({ entry }: ActiveEntry, rolls: EntryRolls['rolls'], group?:
   };
 }
 
-function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Listed {
+function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls, isExtraAttack = false): Listed {
   const mastery = usedMastery(active, sheet.entries);
   const weapon = baseWeaponId(active.entry) ?? active.entry.id;
   const hasOwnAmmunition = active.entry.rolls?.some(({ data }) => data?.ownAmmunition === true);
   const ammunition = hasOwnAmmunition ? undefined : magicAmmunition(sheet, weapon)?.entry;
-  const helpers = weaponRules(sheet, weapon).map(({ source }) => source.entry);
+  const isTwoHanded = !isExtraAttack || baseWithProperty(sheet, active.entry, 'two-handed') !== undefined;
+  // Why: a smallest damage die needs both hands, and the extra attack holds a Versatile weapon in one.
+  const helpers = weaponRules(sheet, weapon)
+    .filter(({ rule }) => isTwoHanded || !rule.minimumDie)
+    .map(({ source }) => source.entry);
   const explained = mastery ? sheet.active.find(`${systemId}:rule:weapon-mastery-${mastery}`) : null;
   const isFocus = sheet.focuses.some(({ item }) => item.id === active.entry.id);
   const focus = isFocus ? sheet.active.find(ruleEntryIds.spellcastingFocus) : null;
@@ -286,7 +291,7 @@ function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Lis
 function extraAttackAction(sheet: CharacterSheet, extra: ExtraAttack): Listed {
   const { id, active, rolls, group, label, condition, description, modifierSource } = extra;
   const others = availableRolls(active, sheet).filter(({ roll, namedBy }) => roll.type !== 'attack' && !namedBy);
-  const ofWeapon = weaponAction(sheet, { active, sheet, rolls: [] }).action;
+  const ofWeapon = weaponAction(sheet, { active, sheet, rolls: [] }, true).action;
   const marks = [
     ...(modifierSource ? [{ label: modifierSource.name, entry: modifierSource.id }] : []),
     ...(ofWeapon.marks ?? []),

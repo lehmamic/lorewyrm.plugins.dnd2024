@@ -1,21 +1,25 @@
-import type { DamageRoll, Entry, Roll } from '@lorewyrm/plugin-api';
+import type { DamageRoll, Entry, EntryOrigin, Roll } from '@lorewyrm/plugin-api';
 
 import { type ActionRule, actionsOf, isOffered } from './action-rules';
-import { type CastLevel, castLevels } from './cast-levels';
+import { type CastLevel, castLevels, castWays } from './cast-levels';
 import type { ActiveEntry } from './character';
 import { isWeapon } from './item-kinds';
+import { spellLevelOf } from './spell-groups';
 import { type CharacterSheet, sheetForEntry, spellCastings } from './stats';
-import { type InitiativeDie, initiativeDice } from './value-rules';
+import { type InitiativeDie, initiativeDice, slotHealingRule } from './value-rules';
 
 export type EntryRolls = {
   active: ActiveEntry;
   sheet: CharacterSheet;
   caster?: Entry;
   castLevel?: CastLevel;
+  slotVariant?: SlotVariant;
   rolls: readonly AvailableRoll[];
 };
 
-export type Casting = Pick<EntryRolls, 'sheet' | 'caster' | 'castLevel'>;
+export type SlotVariant = { sheet: CharacterSheet; feature: Entry };
+
+export type Casting = Pick<EntryRolls, 'sheet' | 'caster' | 'castLevel' | 'slotVariant'>;
 
 type AvailableRoll = {
   id: string;
@@ -23,6 +27,7 @@ type AvailableRoll = {
   namedBy?: readonly ActionRule[];
   damage?: readonly DamageRoll[];
   isAlternative?: boolean;
+  variant?: SlotVariant;
 };
 
 export function slugOf(entryId: string): string {
@@ -84,6 +89,38 @@ function rollsOfCasting(rolls: readonly AvailableRoll[], { caster, castLevel }: 
   }));
 }
 
+function withSlotHealing(
+  sheet: CharacterSheet,
+  entry: Entry,
+  sources: readonly EntryOrigin[],
+  casting: Casting,
+): Casting {
+  const rule = slotHealingRule(sheet.valueRules);
+  const level = casting.castLevel?.level ?? spellLevelOf(entry);
+  if (!rule || !level) {
+    return casting;
+  }
+  const { free, withSlot } = castWays(sheet, entry, sources, level);
+  if (!withSlot) {
+    return casting;
+  }
+  const counted = { ...casting.sheet, slotHealing: { plus: rule.plus, level } };
+  // Why: the bonus counts only in the turn of the casting, and a spell with concentration can heal later.
+  const isOptional = free || entry.data?.concentration === true;
+  return isOptional ? { ...casting, slotVariant: { sheet: counted, feature: rule.source } } : { ...casting, sheet: counted };
+}
+
+function withVariants(rolls: readonly AvailableRoll[], { slotVariant }: Casting): readonly AvailableRoll[] {
+  if (!slotVariant) {
+    return rolls;
+  }
+  return rolls.flatMap((found) =>
+    found.roll.type === 'damage' && found.roll.damageType === 'healing'
+      ? [found, { ...found, id: `${found.id}-${slugOf(slotVariant.feature.id)}`, isAlternative: true, variant: slotVariant }]
+      : [found],
+  );
+}
+
 export function castingsOf(sheet: CharacterSheet, active: ActiveEntry): Casting[] {
   const { entry } = active;
   if (entry.type !== 'spell') {
@@ -91,9 +128,11 @@ export function castingsOf(sheet: CharacterSheet, active: ActiveEntry): Casting[
   }
   return spellCastings(sheet, active).flatMap(({ sheet: own, caster, sources }): Casting[] => {
     const levels = castLevels(sheet, entry, sources);
-    return levels.length > 0
-      ? levels.map((castLevel) => ({ sheet: { ...own, castLevel: castLevel.level }, caster, castLevel }))
-      : [{ sheet: own, caster }];
+    const castings =
+      levels.length > 0
+        ? levels.map((castLevel) => ({ sheet: { ...own, castLevel: castLevel.level }, caster, castLevel }))
+        : [{ sheet: own, caster }];
+    return castings.map((casting) => withSlotHealing(sheet, entry, sources, casting));
   });
 }
 
@@ -125,7 +164,7 @@ export function entryRolls(sheet: CharacterSheet): EntryRolls[] {
     return castings.map((casting, index) => ({
       active,
       ...casting,
-      rolls: castings.length > 1 ? rollsOfCasting(rolls, casting, index > 0) : rolls,
+      rolls: withVariants(castings.length > 1 ? rollsOfCasting(rolls, casting, index > 0) : rolls, casting),
     }));
   });
 }

@@ -107,6 +107,7 @@ The plugin also knows some things by name:
 | The feat `dnd-2024:feat:alert` | It adds the proficiency bonus to initiative |
 | The feat `dnd-2024:feat:two-weapon-fighting` | It adds the ability modifier to the damage of the extra attack of the Light property |
 | The property `light` and the mastery `nick` of a weapon | The extra attack of the Light property, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property) |
+| The property `heavy` of a weapon | Disadvantage on attack rolls with it while the Strength score, or with the tag `ranged` the Dexterity score, is below 13. A magic weapon counts as its base |
 | The tags `artisan-tools`, `musical-instrument`, and `gaming-set` of a tool | The group of the tool, also in a feat choice that offers skills and tools. Every other tool is an other tool there |
 | The tools in `src/crafting.ts` and the skill `dnd-2024:skill:arcana` | What a character needs to craft an item, see [Crafting](#crafting) |
 | `data.ability` of a skill | The group of the skill in a feat choice |
@@ -130,7 +131,7 @@ The plugin also knows some things by name:
 | `half-proficiency` | | Half the Proficiency Bonus, rounded down, on skills without proficiency. It counts once |
 | `advantage` | `targets` | Advantage that always applies on each target: `initiative`, `save.<ability>`, or `skill.<name>`, such as `skill.sleightOfHand`. The roll uses two dice and names the entry, and a disadvantage at the same time cancels it. On Perception, Investigation, and Insight it also adds 5 to the passive value |
 | `save-advantage` | `on` | Advantage that always applies on saving throws that no single roll of the sheet shows: `death`, `concentration`, `spells`, `magic` for spells and other magical effects, and the conditions, such as `poisoned`. It changes no roll. The section "Defenses" names them, from `texts.saveAdvantages` |
-| `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
+| `spell-damage` | `spells`, `amount` | Adds the amount to the damage of these spells, not to healing. `spells` is `{ "by": "tags", "tags" }` for the spells with all of the tags, also with `anyClass`, or `{ "by": "choice", "choice" }` for the spells picked in this choice of the entry |
 | `speed` | `movements` | The `climb`, `swim`, `fly`, or `burrow` speed equals the Speed. A higher speed stays |
 | `spell-die` | `spells`, `sides` | The damage dice of these spells have this many sides, not those of healing. Of several rules the most sides count |
 | `spell-range` | `spells`, `feet`, `minRangeFeet` | Adds the feet to the range of these spells. With `minRangeFeet`, only to spells whose range is at least this long. A spell without `rangeFeet`, such as a Touch or Self spell, never changes |
@@ -138,10 +139,16 @@ The plugin also knows some things by name:
 | `reach` | `attacks`, `feet`, `during` | Adds the feet to the reach. `attacks` is `{ "by": "unarmed" }` for the Unarmed Strike, or `{ "by": "weapons", "properties" }` for the melee weapons with any of these properties, without `properties` for every melee weapon. With `during: "own-turn"`, the action shows both distances |
 | `ability-increase` | `ability`, `amount`, `max` | Adds the amount to the ability score, up to `max`. A score that is already higher stays. |
 | `raise-minimum` | `items`, `amount`, `max` | The score that one of these magic items sets, a grant with `mode: "min"` on an ability, is higher by the amount, up to `max`. |
-| `weapon` | `weapons`, `proficient`, `attack`, `damage`, `alone` | Attacks with these weapons count as proficient with `proficient: true`, add `attack` to the attack roll, and add `damage` to the damage. A weapon is an id, or a filter `{ "category", "range", "property" }` as in [Armor rules](#armor-rules). A magic weapon counts as its base. With `alone: true`, only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property `two-handed`. A row with a quantity above 1 counts as that many weapons, as for the extra attack. The two-handed damage of a Versatile weapon does not get it, and a shield does not matter |
+| `weapon` | `weapons`, `proficient`, `attack`, `damage`, `alone` | Attacks with these weapons count as proficient with `proficient: true`, add `attack` to the attack roll, and add `damage` to the damage. A weapon is an id, or a filter `{ "category", "range", "property" }` as in [Armor rules](#armor-rules). A magic weapon counts as its base. With `alone: true`, only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property `two-handed`. A row with a quantity above 1 counts as that many weapons, as for the extra attack. The two-handed damage of a Versatile weapon does not get it, and a shield does not matter. With `minimumDie`, from 2, a lower number on a damage die of a weapon held in two hands counts as this. The row names the entry, not the extra attack of a Versatile weapon, and `resolveRoll` counts it for a weapon with the property `two-handed`, on the damage that names its weapon and not on the extra dice of a magic weapon |
 | `second-weapon` | `range`, `without` | The weapon of the extra attack of the Light property does not need to be Light, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property). `range` is `melee` or `ranged`, for only these weapons, and `without` lists properties that the weapon must not have, such as `["two-handed"]`. Both are optional. The first weapon still has to be Light |
 | `unarmed` | `attack`, `damage`, `dice`, `damageType` | The Unarmed Strike has these bonuses, dice, and damage type |
 | `unhindered` | | Armor does not reduce the Speed |
+| `slot-healing` | `plus` | The healing of a spell that is cast with a spell slot, also a pact slot, gets `plus` and the level of the slot, see [Healing with a slot](#healing-with-a-slot). Of several rules the highest `plus` counts. Only the healing in the `rolls` of a spell gets it, not that in the `damage` of its actions |
+| `healing-maximum` | `resources` | Every healing die of a spell counts as its highest number, so the healing is a flat number. So does the healing of an action or a roll that spends one of the `resources`, optional, also as `<resource>.<class>`. An action that heals or deals damage with the same dice then has a roll for each |
+| `critical-range` | `lowest` | Attack rolls with weapons and Unarmed Strikes are a critical hit on `lowest`, from 2 to 19, or higher. The roll names the range, and `resolveRoll` counts it when the attack hits or has no target. Of several rules the lowest counts. Spell attacks do not change |
+| `check-minimum` | `minimum` | A lower d20 of an ability check with a skill or tool that the character is proficient with counts as `minimum`, from 2 to 20. Half proficiency does not count. The roll names it, and `resolveRoll` counts it. Saving throws, Initiative, plain ability checks, and passive values do not change |
+
+With `spells` `{ "by": "tags" }`, a rule of a class or subclass does not count for a spell that the character casts through another class, see [Spells of several classes](#spells-of-several-classes). With `"anyClass": true`, such as `{ "by": "tags", "tags": ["illusion"], "anyClass": true }`, it counts for the spells of every class, species, and feat.
 
 `spells` can also be `{ "by": "ids", "ids" }` for the spells with one of these ids, `{ "by": "roll", "roll": "attack" }` for the spells with an attack roll, or `{ "by": "class", "class": "dnd-2024:class:wizard" }` for the spells that the character has from this class or its subclass. With `tags`, such as `"tags": ["cantrip"]`, only those of them that have all of the tags. A spell from a feat, a species, or a background is not a spell of the class. `feet` is a maximum as in `data.uses[].max`, such as `{ "kind": "fixed", "amount": 10 }` or `{ "kind": "value", "value": "level", "times": 30 }`. The bonuses of several rules add up.
 
@@ -151,7 +158,20 @@ An entry with `data.maxScore` raises an ability score only up to it, with its `a
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
-The damage of a spell has the bonus and the other die only in `describeRolls` with a character. A single damage roll in `resolveRoll` does not name its spell.
+The damage of a spell has the bonus and the other die only in `describeRolls` with a character, and so has the healing of a spell what `slot-healing` and `healing-maximum` give it. A single damage roll in `resolveRoll` does not name its spell. It does not know the grip of a Versatile weapon either, so `minimumDie` does not count for it.
+
+#### Healing with a slot
+
+A row shows what `slot-healing` adds only where it is right:
+
+| The spell can be cast | The row shows |
+|---|---|
+| Only with a slot | The healing with the bonus |
+| Never with a slot: a cantrip, a spell of an item, one with the role `at-will` or `arcanum`, or one for which the character has no slot | The healing without it |
+| With a slot or without one, such as a spell of a feat or a species, or one that an action names in `spell` | Both: the healing, and an alternative with the name of the feature |
+| With `data.concentration`, so that it can heal on a later turn | Both |
+
+The level of the slot is the one that the row shows the dice of. With pact slots, a healing spell has a line for each level also when its dice are the same.
 
 ### Armor rules
 
@@ -201,7 +221,7 @@ The sheet reads these from the values and entries of the character:
 
 | What | How an entry gives it |
 |---|---|
-| A sense | A grant of the value `senses.<sense>` in feet: `darkvision`, `blindsight`, `truesight`, or `tremorsense`. With `mode: "set"` it is a range, and the longest range counts. With `mode: "add"`, the default, it adds to the range |
+| A sense | A grant of the value `senses.<sense>` in feet: `darkvision`, `blindsight`, `truesight`, `tremorsense`, or `devilsSight`. With `mode: "set"` it is a range, and the longest range counts. With `mode: "add"`, the default, it adds to the range |
 | Resistance | A grant of the value `resistance.<damage type>` with `amount: 1` and `mode: "set"` |
 | Resistance to the damage of spells | The same with `resistance.spells` |
 | Immunity to damage | The same with `immunity.<damage type>` |
@@ -506,7 +526,7 @@ Pact Magic stays the resource `pactSlots` and does not count here. Each spell le
 
 What a class can choose follows this class alone, as if the character had no other: its number of cantrips and prepared spells, its `maxSpellLevel`, and which spells it already has. Two classes can both choose the same spell. The label of such a choice names the class.
 
-A spell belongs to the class that gives it and has the ability of this class. A rule in `data.valueRules` of a class that selects spells by `tags` or by `choice` does not count for a spell that the character casts through another class. One that selects them by `ids` or by `roll` counts for all of them. When two classes have the same spell, the app shows one row for it, because its table has one row per entry. The plugin gives this row a line per class, with the name of the class, and the tab Actions has a row per class. Spells of a species or feat keep the ability of the species or feat. A spell that is only in the spellbook of a class gets no line for this class when another class has it prepared.
+A spell belongs to the class that gives it and has the ability of this class. A rule in `data.valueRules` of a class that selects spells by `tags` without `anyClass`, or by `choice`, does not count for a spell that the character casts through another class. One that selects them by `ids` or by `roll` counts for all of them. When two classes have the same spell, the app shows one row for it, because its table has one row per entry. The plugin gives this row a line per class, with the name of the class, and the tab Actions has a row per class. Spells of a species or feat keep the ability of the species or feat. A spell that is only in the spellbook of a class gets no line for this class when another class has it prepared.
 
 `spellSaveDc` and `spellAttack` are those of the first class that casts spells. Each class with another ability has its own values, `spellSaveDc.<ability>` and `spellAttack.<ability>`. `pack.json` has a section for Intelligence, Wisdom, and Charisma. A class of a content pack with another ability casts with the right values, but the sheet has no section for it.
 
@@ -644,6 +664,11 @@ The sheet cannot show these, so they stay in the text of the entry.
 | The damage type that is chosen when an attack hits | A damage roll has one type. A monster names the types in `data.types` of the roll, see [Rolls of monsters](#rolls-of-monsters) |
 | Advantage on an attack while a condition holds | The plugin does not know the target of an attack. The roll shows the condition and keeps its dice, see [Rolls of monsters](#rolls-of-monsters) |
 | A higher spell slot that raises one of two damages by choice | A roll knows the level of the slot, but not the choice made at the casting |
+| The doubled dice of a critical hit below a 20, such as with Improved Critical | A roll description has no field for the range of a critical hit, so the app does not know it. The attack roll names the range, and the player doubles the dice |
+| A smallest number of a die: the d20 of Reliable Talent and the damage dice of Great Weapon Fighting | `dice` of a roll description has no notation for it. The roll or the weapon names it, and the player counts it |
+| A check with a tool, for Reliable Talent | The sheet has no roll for a tool. A requested roll with a tool as `skill` follows the rule |
+| The range of a spell in the table of the tab Spells | The app reads it from the entry. The tab Actions shows the range with its bonuses, for the spells that have a row there |
+| Disciple of Life on healing without a roll of its own, such as Goodberry and Mass Heal | There is no roll that could carry the bonus |
 
 The range of a single spell needs no new rule: `spell-range` with `{ "by": "ids" }`.
 
@@ -688,7 +713,7 @@ The app has no choice of a spell slot on the sheet: a click rolls the dice that 
 | Without a slot, for a spell of a species or feat, and for one that an action names in `spell` | That of the spell. The ways with a slot are there too |
 | Only without a slot, for a spell of an item or with the role `at-will` or `arcanum` | That of the spell |
 
-The level stands at the damage, or with several lines at the name of the attack or save, such as "Fireball (Level 5)". It is left out only when the character has no other slots than pact slots and the one line has the level of the spell. Levels at which all dice of the spell and its actions are the same are one line. A spell without `slot` or `slot-levels` in its `scaling` stays as it is, so one that only gets more rays or targets has no level.
+The level stands at the damage, or with several lines at the name of the attack or save, such as "Fireball (Level 5)". It is left out only when the character has no other slots than pact slots and the one line has the level of the spell. Levels at which all dice of the spell and its actions are the same are one line. A spell without `slot` or `slot-levels` in its `scaling` stays as it is, so one that only gets more rays or targets has no level. A healing spell has these lines too while a rule of the kind `slot-healing` holds, see [Healing with a slot](#healing-with-a-slot).
 
 The values above the tables are the spellcasting modifier, the spell attack, which can be rolled, and the save DC. A spell has the ability that was picked at the entry that gives it, or that this entry names. Without one it has that of the nearest entry on the way to the class that has a picked or a named ability, else that of the class. Of several sources the best counts, but each class casts on its own, see [Spells of several classes](#spells-of-several-classes).
 

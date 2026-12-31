@@ -6,6 +6,7 @@ import { ownerWhere } from './origins';
 import { type DiceScaling, readScaling, slotSteps } from './scaling';
 import { spellLevelOf } from './spell-groups';
 import type { CharacterSheet } from './stats';
+import { slotHealingRule } from './value-rules';
 
 export type CastLevel = { level: number; isNamed: boolean; place: 'only' | 'first' | 'later' };
 
@@ -13,10 +14,14 @@ const slotLevels = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const rolesWithoutSlot = ['at-will', 'arcanum'];
 const typesWithFreeCasting = ['species', 'feat'];
 
-function scalingsOf(entry: Entry): DiceScaling[] {
-  const damage = (entry.rolls ?? []).flatMap((roll): DamageRoll[] =>
+function damageRollsOf({ rolls = [] }: Entry): DamageRoll[] {
+  return rolls.flatMap((roll): DamageRoll[] =>
     roll.type === 'attack' ? (roll.damage ?? []) : roll.type === 'damage' ? [roll] : [],
   );
+}
+
+function scalingsOf(entry: Entry): DiceScaling[] {
+  const damage = damageRollsOf(entry);
   const ofRolls = damage.map(({ data }) => data?.scaling);
   const ofActions = actionsOf(entry).actions.flatMap((rule) => [rule.damage?.scaling, rule.withWeapon?.damage?.scaling]);
   return [...ofRolls, ...ofActions].flatMap((scaling) => readScaling(scaling) ?? []);
@@ -31,15 +36,42 @@ function waysToCast(source: EntryOrigin, { active }: CharacterSheet): { free: bo
   return { free: typesWithFreeCasting.includes(type), withSlot: true };
 }
 
+function isNamedByAction(sheet: CharacterSheet, { id }: Entry): boolean {
+  return offeredActions(sheet).some(({ rule }) => rule.spell === id);
+}
+
+function hasSlotFor({ values }: CharacterSheet, level: number): boolean {
+  const slotsAt = (at: number) => values[`spellSlots.level${at}`] ?? 0;
+  if ((values.pactSlots ?? 0) > 0) {
+    return slotsAt(level) > 0 || values.pactSlotLevel === level;
+  }
+  return slotLevels.some((at) => at >= level && slotsAt(at) > 0);
+}
+
+export function castWays(sheet: CharacterSheet, entry: Entry, sources: readonly EntryOrigin[], level: number) {
+  const ways = sources.map((source) => waysToCast(source, sheet));
+  const isAtOwnLevel = level === spellLevelOf(entry);
+  return {
+    free: isAtOwnLevel && (ways.some(({ free }) => free) || isNamedByAction(sheet, entry)),
+    withSlot: ways.some(({ withSlot }) => withSlot) && hasSlotFor(sheet, level),
+  };
+}
+
 export function castLevels(sheet: CharacterSheet, entry: Entry, sources: readonly EntryOrigin[]): CastLevel[] {
   const { pactSlots = 0, pactSlotLevel = 0, ...values } = sheet.values;
   const own = spellLevelOf(entry);
-  const scalings = own && pactSlots > 0 ? scalingsOf(entry) : [];
-  if (!own || scalings.length === 0) {
+  if (!own || pactSlots <= 0) {
+    return [];
+  }
+  const scalings = scalingsOf(entry);
+  const isLevelHealed =
+    slotHealingRule(sheet.valueRules) !== undefined &&
+    damageRollsOf(entry).some(({ damageType }) => damageType === 'healing');
+  if (scalings.length === 0 && !isLevelHealed) {
     return [];
   }
   const ways = sources.map((source) => waysToCast(source, sheet));
-  const isFree = ways.some(({ free }) => free) || offeredActions(sheet).some(({ rule }) => rule.spell === entry.id);
+  const isFree = ways.some(({ free }) => free) || isNamedByAction(sheet, entry);
   const otherSlots = slotLevels.filter((level) => (values[`spellSlots.level${level}`] ?? 0) > 0);
   const ofSlots = [
     ...otherSlots.filter((level) => level >= own).slice(0, 1),
@@ -48,7 +80,8 @@ export function castLevels(sheet: CharacterSheet, entry: Entry, sources: readonl
   const isWithSlot = ofSlots.length > 0 && ways.some(({ withSlot }) => withSlot);
   const possible = [...(isFree || !isWithSlot ? [own] : []), ...(isWithSlot ? ofSlots : [])];
 
-  const diceAt = (level: number) => scalings.map((scaling) => slotSteps(scaling, level)).join();
+  const diceAt = (level: number) =>
+    [...scalings.map((scaling) => slotSteps(scaling, level)), ...(isLevelHealed ? [level] : [])].join();
   const byDice = new Map<string, number>();
   for (const level of possible.sort((left, right) => left - right)) {
     const dice = diceAt(level);
