@@ -20,6 +20,7 @@ import { isHidden, offeredChoices } from './choices';
 import { describeOptions } from './describe-options';
 import { speciesOptionText } from './species-options';
 import { testHost } from './test/characters';
+import { chosenProblems } from './test/chosen-check';
 import { pack, packEntries } from './test/pack';
 import { ofType, playEverySubclass } from './test/play-every-subclass';
 import { options } from './workflow';
@@ -54,6 +55,12 @@ function grantedIds(value: unknown): string[] {
 
 describe('every class of a content pack', () => {
   playEverySubclass(entries);
+});
+
+describe('every action of a content pack', () => {
+  it('names the choices it depends on', () => {
+    expect(chosenProblems(entries, all)).toEqual([]);
+  });
 });
 
 describe('every option of a content pack', () => {
