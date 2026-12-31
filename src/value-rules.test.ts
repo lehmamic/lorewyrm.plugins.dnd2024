@@ -263,9 +263,12 @@ describe('damage of cantrips', () => {
         level: 7,
         abilities: { wis: 16 },
         weapons: ['quarterstaff'],
-        choices: picked('druid-elemental-fury#elemental-fury', option),
+        choices: {
+          ...picked('druid-elemental-fury#elemental-fury', option),
+          [id('class:druid#cantrips-1')]: { entries: [id('spell:produce-flame')] },
+        },
       },
-      spells,
+      spells.filter((spell) => spell !== 'produce-flame'),
     );
 
   it('has the Wisdom modifier on Druid cantrips with Potent Spellcasting', () => {

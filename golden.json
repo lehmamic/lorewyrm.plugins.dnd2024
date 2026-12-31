@@ -14287,8 +14287,8 @@
           "de": "Keine Vertrautheit mit Lederrüstung: Nachteil bei W20-Prüfungen mit Stärke oder Geschicklichkeit, und du kannst keine Zauber wirken.\nKeine Vertrautheit mit Schild: kein Bonus auf die Rüstungsklasse."
         },
         "inactiveFeatures": {
-          "en": "Martial Arts (only without armor and shield)\nUnarmored Defense (only without armor and shield)",
-          "de": "Kampfkünste (nur ohne Rüstung und Schild)\nUngerüstete Verteidigung (nur ohne Rüstung und Schild)"
+          "en": "Martial Arts (only without armor and shield and without weapons other than Simple Melee weapons or Martial Melee weapons (Light))\nUnarmored Defense (only without armor and shield)",
+          "de": "Kampfkünste (nur ohne Rüstung und Schild und ohne andere Waffen als einfache Nahkampfwaffen oder Nahkampf-Kriegswaffen (Leicht))\nUngerüstete Verteidigung (nur ohne Rüstung und Schild)"
         },
         "classes": { "en": "Monk", "de": "Mönch" },
         "hitDice": {
@@ -15354,7 +15354,7 @@
           "tone": "impossible",
           "label": "Not possible",
           "short": "X",
-          "reason": "only without armor and shield; No training with Leather Armor"
+          "reason": "only without armor and shield and without weapons other than Simple Melee weapons or Martial Melee weapons (Light); No training with Leather Armor"
         },
         "damage": [
           {
@@ -21394,22 +21394,6 @@
           "range": { "en": "120 ft.", "de": "120 Fuß" }
         },
         {
-          "id": "thunderwave",
-          "label": { "en": "Thunderwave", "de": "Donnerwoge" },
-          "group": "action",
-          "rolls": ["thunderwave-save", "thunderwave-thunder"],
-          "entry": "dnd-2024:spell:thunderwave",
-          "range": { "en": "Self", "de": "Selbst" }
-        },
-        {
-          "id": "burning-hands",
-          "label": { "en": "Burning Hands", "de": "Brennende Hände" },
-          "group": "action",
-          "rolls": ["burning-hands-save", "burning-hands-fire"],
-          "entry": "dnd-2024:spell:burning-hands",
-          "range": { "en": "Self", "de": "Selbst" }
-        },
-        {
           "id": "scorching-ray",
           "label": { "en": "Scorching Ray", "de": "Sengender Strahl" },
           "group": "action",
@@ -21448,30 +21432,6 @@
           "rolls": ["sacred-flame-save", "sacred-flame-radiant"],
           "entry": "dnd-2024:spell:sacred-flame",
           "range": { "en": "60 ft.", "de": "60 Fuß" }
-        },
-        {
-          "id": "shatter",
-          "label": { "en": "Shatter", "de": "Zerbersten" },
-          "group": "action",
-          "rolls": ["shatter-save", "shatter-thunder"],
-          "entry": "dnd-2024:spell:shatter",
-          "range": { "en": "60 ft.", "de": "60 Fuß" }
-        },
-        {
-          "id": "chromatic-orb",
-          "label": { "en": "Chromatic Orb", "de": "Chromatische Kugel" },
-          "group": "action",
-          "rolls": ["chromatic-orb-attack"],
-          "entry": "dnd-2024:spell:chromatic-orb",
-          "range": { "en": "90 ft.", "de": "90 Fuß" }
-        },
-        {
-          "id": "lightning-bolt",
-          "label": { "en": "Lightning Bolt", "de": "Blitz" },
-          "group": "action",
-          "rolls": ["lightning-bolt-save", "lightning-bolt-lightning"],
-          "entry": "dnd-2024:spell:lightning-bolt",
-          "range": { "en": "Self", "de": "Selbst" }
         },
         {
           "id": "attack",

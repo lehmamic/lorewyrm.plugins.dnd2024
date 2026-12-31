@@ -7,6 +7,7 @@ import { describeRolls } from './describe';
 import { deriveStats, prerequisiteValues } from './stats';
 import { armored, type Armored } from './test/armored';
 import { testHost } from './test/characters';
+import { packEntries } from './test/pack';
 
 const id = (local: string) => `dnd-2024:${local}`;
 const charm = (slug: string, data: object, rest: Partial<Entry> = {}): Entry => ({
@@ -436,6 +437,35 @@ describe('the attacks', () => {
 
     expect(action('sword-of-wounding-greatsword')).toBeDefined();
     expect(inactive!.en).toBe('Sword of Wounding (Greatsword) (not attuned)');
+  });
+});
+
+describe('the curse and the languages of SRD items', () => {
+  const known = (stats: DerivedStats, language: string) =>
+    stats.entries!.some((entry) => entry.id === id(`language:${language}`));
+
+  it.each(['battleaxe', 'greataxe', 'halberd'])('gives Disadvantage with other weapons to the Berserker Axe %s', (base) => {
+    const axe = `berserker-axe-${base}`;
+    const { roll } = wearing({ items: { [axe]: 'attuned', 'weapon:longbow': 'equipped' } });
+    const { roll: unattuned } = wearing({ items: { [axe]: 'equipped', 'weapon:longbow': 'equipped' } });
+
+    expect(roll('longbow-attack')!.dice).toBe('2d20kl1+5');
+    expect(roll(`${axe}-attack`)!.dice).toBe('1d20+5');
+    expect(unattuned('longbow-attack')!.dice).toBe('1d20+5');
+  });
+
+  const demonArmors = packEntries.filter(({ data }) => (data as { base?: string } | undefined)?.base === id('magic-item:demon-armor'));
+
+  it.each([
+    ...demonArmors.map(({ id: armor }) => ({ item: armor.split(':')[2]!, language: 'abyssal' })),
+    { item: 'belt-of-dwarvenkind', language: 'dwarvish' },
+  ])('teaches $language while $item is attuned', ({ item, language }) => {
+    expect(known(wearing({ items: { [item]: 'attuned' } }).stats, language)).toBe(true);
+    expect(known(wearing({ items: { [item]: 'equipped' } }).stats, language)).toBe(false);
+  });
+
+  it('has a Demon Armor of every armor', () => {
+    expect(demonArmors).toHaveLength(12);
   });
 });
 
