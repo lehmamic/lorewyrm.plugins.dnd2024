@@ -67,7 +67,10 @@ describe('the check of the choices that actions name', () => {
   it('passes for a stated choice, a nested one, a choice made in play, and an action of one option', () => {
     const nested = {
       choices: [
-        { ...pick('glass'), options: [{ id: 'one', grants: [{ type: 'choice' as const, choice: pick('inner') }] }] },
+        {
+          ...pick('glass'),
+          options: [{ id: 'one', grants: [{ type: 'choice' as const, choice: pick('inner') }] }, { id: 'two' }],
+        },
       ],
     };
     const entry = invented(
@@ -75,7 +78,7 @@ describe('the check of the choices that actions name', () => {
       [
         { id: 'named', text: text('Use.'), chosen: [{ choice: 'inner' }] },
         { id: 'played', text: text('Use the chosen one.'), chosen: [] },
-        { id: 'option', text: text('Use.'), option: { choice: 'glass', option: 'one' } },
+        { id: 'option', text: text('Use.'), option: { choice: 'glass', option: 'two' } },
       ],
       nested,
     );

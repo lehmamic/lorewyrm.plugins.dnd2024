@@ -662,7 +662,9 @@
         "amount": 1
       }
     ],
-    "ownUses": ["channelDivinity"]
+    "ownUses": [
+      "channelDivinity"
+    ]
   },
   "dnd-2024:feature:cleric-divine-intervention": {
     "actions": [
@@ -1575,7 +1577,9 @@
         "amount": 1
       }
     ],
-    "ownUses": ["channelDivinity"]
+    "ownUses": [
+      "channelDivinity"
+    ]
   },
   "dnd-2024:feature:paladin-faithful-steed": {
     "actions": [
@@ -5422,7 +5426,8 @@
           "choice": "lineage",
           "option": "high-elf"
         },
-        "feature": "dnd-2024:feature:elf-elven-lineage"
+        "feature": "dnd-2024:feature:elf-elven-lineage",
+        "chosen": []
       },
       {
         "id": "misty-step",
@@ -5441,7 +5446,8 @@
           "choice": "lineage",
           "option": "high-elf"
         },
-        "feature": "dnd-2024:feature:elf-elven-lineage"
+        "feature": "dnd-2024:feature:elf-elven-lineage",
+        "chosen": []
       },
       {
         "id": "longstrider",
