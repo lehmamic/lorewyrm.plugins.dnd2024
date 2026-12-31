@@ -58,6 +58,13 @@ export type UsesRule = { resource: string; max: Maximum; option?: ChosenOption }
 
 export type Charges = { min: number; max: number };
 
+export type Companion = {
+  statblock: string;
+  armorClass?: Maximum;
+  hitPoints?: Maximum;
+  proficiencyBonus?: true;
+};
+
 export type ActionRule = {
   id: string;
   label?: LocalizedText;
@@ -78,6 +85,7 @@ export type ActionRule = {
   anyArmor?: boolean;
   partOf?: string;
   feature?: string;
+  companion?: Companion;
 };
 
 export type RecoverRule = { resource: string; rest: 'short-rest' | 'long-rest'; amount: number };
@@ -176,6 +184,28 @@ function readSave(value: unknown): ActionSave | undefined {
   return isRead ? { abilities, dc, ...(onSuccess ? { onSuccess } : {}) } : undefined;
 }
 
+function readCompanion(value: unknown): Companion | undefined {
+  if (!isObject(value)) {
+    return undefined;
+  }
+  const { statblock, proficiencyBonus } = value;
+  const armorClass = value.armorClass === undefined ? undefined : readMaximum(value.armorClass);
+  const hitPoints = value.hitPoints === undefined ? undefined : readMaximum(value.hitPoints);
+  const isRead =
+    (value.armorClass === undefined || armorClass !== undefined) &&
+    (value.hitPoints === undefined || hitPoints !== undefined) &&
+    (proficiencyBonus === undefined || proficiencyBonus === true);
+  if (!isText(statblock) || !isRead) {
+    return undefined;
+  }
+  return {
+    statblock,
+    ...(armorClass ? { armorClass } : {}),
+    ...(hitPoints ? { hitPoints } : {}),
+    ...(proficiencyBonus ? { proficiencyBonus } : {}),
+  };
+}
+
 function readWeaponAttack(value: unknown): WeaponAttack | undefined {
   if (!isObject(value)) {
     return undefined;
@@ -224,6 +254,7 @@ function readAction(value: unknown): ActionRule[] {
   const save = value.save === undefined ? undefined : readSave(value.save);
   const rolls = value.rolls === undefined ? undefined : readTexts(value.rolls);
   const withWeapon = value.withWeapon === undefined ? undefined : readWeaponAttack(value.withWeapon);
+  const companion = value.companion === undefined ? undefined : readCompanion(value.companion);
   const charges = value.charges === undefined ? undefined : readCharges(value.charges);
   const isRead =
     isText(id) &&
@@ -232,6 +263,7 @@ function readAction(value: unknown): ActionRule[] {
     (value.save === undefined || save !== undefined) &&
     (value.rolls === undefined || rolls !== undefined) &&
     (value.withWeapon === undefined || withWeapon !== undefined) &&
+    (value.companion === undefined || companion !== undefined) &&
     (spell === undefined || isText(spell)) &&
     text !== undefined &&
     (value.label === undefined || label !== undefined) &&
@@ -269,6 +301,7 @@ function readAction(value: unknown): ActionRule[] {
       ...(anyArmor ? { anyArmor } : {}),
       ...(partOf ? { partOf } : {}),
       ...(feature ? { feature } : {}),
+      ...(companion ? { companion } : {}),
     },
   ];
 }

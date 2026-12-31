@@ -4,7 +4,7 @@ import { actionId, damageKey, shownEntry } from './action-damage';
 import { type Abilities, type ActionSave, offeredActions } from './action-rules';
 import type { ActiveEntry } from './character';
 import { entryRolls, uniqueId } from './entry-rolls';
-import { type CharacterSheet, spellSaveDcOf } from './stats';
+import { type CharacterSheet, spellValueOf } from './stats';
 
 export type ActionSaveRoll = {
   id: string;
@@ -18,7 +18,7 @@ export type ActionSaveRoll = {
 
 function difficultyOf({ dc }: ActionSave, { entry }: ActiveEntry, sheet: CharacterSheet): number | undefined {
   if (dc === 'spellcasting') {
-    return spellSaveDcOf(sheet, entry.id);
+    return spellValueOf(sheet, entry.id, 'spellSaveDc');
   }
   const modifiers = dc.map((ability) => sheet.values[`${ability}Modifier`]!);
   return 8 + Math.max(...modifiers) + sheet.values.proficiencyBonus!;
