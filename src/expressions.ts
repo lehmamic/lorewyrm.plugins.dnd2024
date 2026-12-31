@@ -430,15 +430,21 @@ export function damageExpression(
   if (sheet && data.addModifier === 'spellcasting' && sheet.spellcastingAbility) {
     modifier += abilityModifier(sheet, sheet.spellcastingAbility);
   }
-  if (roll.damageType !== 'healing') {
+  const isHealing = roll.damageType === 'healing';
+  if (!isHealing) {
     modifier += sheet?.spellDamageBonus ?? 0;
+  } else if (sheet?.slotHealing) {
+    modifier += sheet.slotHealing.plus + Number(context.options.slotLevel ?? sheet.slotHealing.level);
   }
   const die = own?.die ?? base;
   let count = die.count + scalingDice(data, die.sides, context);
+  if (isHealing && sheet?.maximumHealing && die.sides > 1) {
+    return { count: 1, sides: 1, modifier: count * die.sides - 1 + modifier };
+  }
   if (context.options.critical === true && die.sides > 1) {
     count *= 2;
   }
-  const isReplaced = die.sides > 1 && roll.damageType !== 'healing';
+  const isReplaced = die.sides > 1 && !isHealing;
   return { count, sides: (isReplaced && sheet?.spellDieSides) || die.sides, modifier };
 }
 

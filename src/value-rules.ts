@@ -70,6 +70,8 @@ export type ValueRule = { option?: ChosenOption; from?: number; attunedWith?: re
   | { kind: 'save-advantage'; on: readonly SaveAdvantage[] }
   | { kind: 'critical-range'; lowest: number }
   | { kind: 'check-minimum'; minimum: number }
+  | { kind: 'slot-healing'; plus: number }
+  | { kind: 'healing-maximum'; resources?: readonly string[] }
   | { kind: 'second-weapon'; range?: 'melee' | 'ranged'; without?: readonly string[] }
   | { kind: 'unarmed'; attack: number; damage: number; dice: string; damageType: string }
   | { kind: 'unhindered' }
@@ -310,6 +312,17 @@ function readRule(value: unknown): ValueRule[] {
     }
     case 'unhindered':
       return [{ kind: 'unhindered', ...chosen }];
+    case 'slot-healing': {
+      const { plus } = value;
+      return isWhole(plus) && plus > 0 ? [{ kind: 'slot-healing', plus, ...chosen }] : [];
+    }
+    case 'healing-maximum': {
+      if (value.resources === undefined) {
+        return [{ kind: 'healing-maximum', ...chosen }];
+      }
+      const resources = listOf(value.resources, isText);
+      return resources ? [{ kind: 'healing-maximum', resources, ...chosen }] : [];
+    }
     case 'critical-range': {
       const { lowest } = value;
       return isWhole(lowest) && lowest >= 2 && lowest <= 19 ? [{ kind: 'critical-range', lowest, ...chosen }] : [];
@@ -530,6 +543,21 @@ export function checkMinimum(rules: readonly ActiveValueRule[]): CheckMinimum | 
       rule.kind === 'check-minimum' ? [{ minimum: rule.minimum, source: entry }] : [],
     )
     .sort((left, right) => right.minimum - left.minimum)[0];
+}
+
+export type SlotHealing = { plus: number; source: Entry };
+
+export function slotHealingRule(rules: readonly ActiveValueRule[]): SlotHealing | undefined {
+  return rules
+    .flatMap(({ rule, source: { entry } }) => (rule.kind === 'slot-healing' ? [{ plus: rule.plus, source: entry }] : []))
+    .sort((left, right) => right.plus - left.plus)[0];
+}
+
+type Healer = { isSpell?: boolean; resource?: string };
+
+export function maximizesHealing(rules: readonly ActiveValueRule[], { isSpell, resource }: Healer): boolean {
+  const isSpent = (wanted: string) => resource === wanted || resource?.startsWith(`${wanted}.`) === true;
+  return rules.some(({ rule }) => rule.kind === 'healing-maximum' && (isSpell || rule.resources?.some(isSpent)));
 }
 
 export function advantageSources(rules: readonly ActiveValueRule[], target: AdvantageTarget): ActiveEntry[] {

@@ -12,6 +12,7 @@ import { type CastLevel, castLevels } from './cast-levels';
 import type { ActiveEntry } from './character';
 import { entryRolls, idAtLevel, slugOf, uniqueId } from './entry-rolls';
 import { castSources, type CharacterSheet } from './stats';
+import { maximizesHealing } from './value-rules';
 
 export type ActionDamageRoll = {
   roll: DamageRoll & { id: string };
@@ -19,6 +20,9 @@ export type ActionDamageRoll = {
   entry: string;
   isSpell: boolean;
   castLevel?: CastLevel;
+  isMaximumHealing: boolean;
+  /** The healing that stands beside the damage of the same action, which a saving throw does not show. */
+  isSplitHealing?: boolean;
 };
 
 export function actionId(entryId: string, ruleId: string): string {
@@ -86,22 +90,35 @@ export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDama
     }
     const { scaling } = rule.damage!;
     const types = damageTypesOf(rule.damage!, active, sheet) ?? [];
-    const [type, ...further] = types;
+    const further = types.slice(1);
     const levels = castLevels(sheet, active.entry, castSources(active));
-    const damage = (levels.length > 0 ? levels : [undefined]).map((castLevel) => ({
-      roll: {
-        id: uniqueId(idAtLevel(`${actionId(active.entry.id, rule.id)}-damage`, castLevel), taken),
-        type: 'damage' as const,
-        label: rule.label ?? active.entry.name,
-        ...dice,
-        ...(scaling ? { data: { scaling } } : {}),
-        ...(type && further.length === 0 ? { damageType: type } : {}),
-      },
-      types,
-      entry: shownEntry(active.entry.id, rule, sheet),
-      isSpell: active.entry.type === 'spell',
-      castLevel,
-    }));
+    const isSpell = active.entry.type === 'spell';
+    const isMaximumHealing = maximizesHealing(sheet.valueRules, { isSpell, resource: rule.resource });
+    // Why: healing at its maximum is a flat number, and the dice of the damage are still rolled.
+    const isSplit = isMaximumHealing && further.length > 0 && types.includes('healing');
+    const damage = (levels.length > 0 ? levels : [undefined]).flatMap((castLevel): ActionDamageRoll[] => {
+      const id = uniqueId(idAtLevel(`${actionId(active.entry.id, rule.id)}-damage`, castLevel), taken);
+      const rollOf = (rollId: string, own: readonly string[]): ActionDamageRoll => ({
+        roll: {
+          id: rollId,
+          type: 'damage',
+          label: rule.label ?? active.entry.name,
+          ...dice,
+          ...(scaling ? { data: { scaling } } : {}),
+          ...(own.length === 1 ? { damageType: own[0]! } : {}),
+        },
+        types: own,
+        entry: shownEntry(active.entry.id, rule, sheet),
+        isSpell,
+        castLevel,
+        isMaximumHealing,
+      });
+      if (!isSplit) {
+        return [rollOf(id, types)];
+      }
+      const rolled = types.filter((found) => found !== 'healing');
+      return [rollOf(id, rolled), { ...rollOf(uniqueId(`${id}-healing`, taken), ['healing']), isSplitHealing: true }];
+    });
     found.set(damageKey(offered), damage);
   }
   return found;

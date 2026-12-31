@@ -143,6 +143,8 @@ The plugin also knows some things by name:
 | `second-weapon` | `range`, `without` | The weapon of the extra attack of the Light property does not need to be Light, see [The extra attack of the Light property](#the-extra-attack-of-the-light-property). `range` is `melee` or `ranged`, for only these weapons, and `without` lists properties that the weapon must not have, such as `["two-handed"]`. Both are optional. The first weapon still has to be Light |
 | `unarmed` | `attack`, `damage`, `dice`, `damageType` | The Unarmed Strike has these bonuses, dice, and damage type |
 | `unhindered` | | Armor does not reduce the Speed |
+| `slot-healing` | `plus` | The healing of a spell that is cast with a spell slot, also a pact slot, gets `plus` and the level of the slot, see [Healing with a slot](#healing-with-a-slot). Of several rules the highest `plus` counts |
+| `healing-maximum` | `resources` | Every healing die of a spell counts as its highest number, so the healing is a flat number. So does the healing of an action or a roll that spends one of the `resources`, optional, also as `<resource>.<class>`. An action that heals or deals damage with the same dice then has a roll for each |
 | `critical-range` | `lowest` | Attack rolls with weapons and Unarmed Strikes are a critical hit on `lowest`, from 2 to 19, or higher. The roll names the range, and `resolveRoll` counts it when the attack hits or has no target. Of several rules the lowest counts. Spell attacks do not change |
 | `check-minimum` | `minimum` | A lower d20 of an ability check with a skill or tool that the character is proficient with counts as `minimum`, from 2 to 20. Half proficiency does not count. The roll names it, and `resolveRoll` counts it. Saving throws, Initiative, plain ability checks, and passive values do not change |
 
@@ -154,7 +156,20 @@ An entry with `data.maxScore` raises an ability score only up to it, with its `a
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
-The damage of a spell has the bonus and the other die only in `describeRolls` with a character. A single damage roll in `resolveRoll` does not name its spell.
+The damage of a spell has the bonus and the other die only in `describeRolls` with a character, and so has the healing of a spell what `slot-healing` and `healing-maximum` give it. A single damage roll in `resolveRoll` does not name its spell.
+
+#### Healing with a slot
+
+A row shows what `slot-healing` adds only where it is right:
+
+| The spell can be cast | The row shows |
+|---|---|
+| Only with a slot | The healing with the bonus |
+| Never with a slot: a cantrip, a spell of an item, one with the role `at-will` or `arcanum`, or one for which the character has no slot | The healing without it |
+| With a slot or without one, such as a spell of a feat or a species, or one that an action names in `spell` | Both: the healing, and an alternative with the name of the feature |
+| With `data.concentration`, so that it can heal on a later turn | Both |
+
+The level of the slot is the one that the row shows the dice of. With pact slots, a healing spell has a line for each level also when its dice are the same.
 
 ### Armor rules
 

@@ -22,6 +22,7 @@ function atSlot(id: string, rollId: string, slotLevel: number): string {
 
 describe('the damage of a spell with a higher slot', () => {
   it.each([
+    ['heal', 6, { healing: ['70d1', '80d1'] }],
     ['flame-strike', 5, { fire: ['5d6', '6d6'], radiant: ['5d6', '6d6'] }],
     ['wall-of-ice', 6, { cold: ['10d6', '12d6'], 'cold-2': ['5d6', '6d6'] }],
     ['conjure-celestial', 7, { healing: ['4d12', '5d12'], radiant: ['6d12', '7d12'] }],
@@ -44,7 +45,8 @@ describe('the damage of a spell with a higher slot', () => {
   it('has the dice of the text, on as many rolls as the text says', () => {
     const problems = spells.flatMap((spell) => {
       const own = englishOf(spell).split(higherSlot)[1]?.split('\n')[0] ?? '';
-      const named: string[] = own.match(/\d+d\d+/g) ?? [];
+      const flat = [...own.matchAll(/The healing increases by (\d+) for each/g)].map(([, amount]) => `${amount}d1`);
+      const named: string[] = [...(own.match(/\d+d\d+/g) ?? []), ...flat];
       const rolls = damageRolls(spell);
       const scaled = rolls.flatMap(({ data }) => {
         const { scaling } = (data ?? {}) as { scaling?: { kind: string; dice: string; baseLevel?: number } };
@@ -70,7 +72,11 @@ describe('the damage of a spell with a higher slot', () => {
     const missing = spells.flatMap((spell) =>
       damageRolls(spell)
         .map(({ dice }) => /^\d+d\d+/.exec(dice)![0])
-        .filter((dice) => !englishOf(spell).includes(dice))
+        .filter((dice) => {
+          // Why: a flat amount has dice with one side, and the text of the spell names the number.
+          const [, flat] = /^(\d+)d1$/.exec(dice) ?? [];
+          return !englishOf(spell).includes(flat ? `${flat} Hit Points` : dice);
+        })
         .map((dice) => `${spell.id} ${dice}`),
     );
 

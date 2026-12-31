@@ -808,7 +808,7 @@
     "ValueRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["bonus", "spell-bonus", "proficiency", "language", "initiative-die", "other-weapons", "grants", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "second-weapon", "unarmed", "unhindered", "critical-range", "check-minimum"] },
+        "kind": { "enum": ["bonus", "spell-bonus", "proficiency", "language", "initiative-die", "other-weapons", "grants", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "second-weapon", "unarmed", "unhindered", "critical-range", "check-minimum", "slot-healing", "healing-maximum"] },
         "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
@@ -1139,6 +1139,32 @@
               }
             },
             "required": ["minimum"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "slot-healing" } } },
+          "then": {
+            "properties": {
+              "plus": {
+                "description": "Healing of a spell cast with a spell slot gets this and the level of the slot.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": ["plus"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "healing-maximum" } } },
+          "then": {
+            "properties": {
+              "resources": {
+                "description": "Besides spells, the healing of actions that spend one of these resources counts as its maximum, also as <resource>.<class>.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
           }
         },
         {
