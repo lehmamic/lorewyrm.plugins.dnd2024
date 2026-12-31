@@ -35,6 +35,7 @@ export type ActiveEntry = Leveled & {
   choices: OpenChoice[];
   equipped: boolean;
   dormant?: Exclude<Attunement, 'works'>;
+  copies?: ReadonlyMap<string, readonly number[]>;
 };
 
 export type ClassData = {

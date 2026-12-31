@@ -11,13 +11,14 @@ A player puts on a magic item, attunes to it, and sees the changed values and wh
 - `magic-weapons` attacks with weapons that have a bonus, damage, or properties of their own.
 - `magic-sources` names the item at each value, and the reason of each item without effect.
 - `magic-by-hand` keeps a value that the player set.
+- `magic-charges` counts the charges of each copy while it works, shows how many an action spends, and the rule for refilling them.
 - `magic-kinds` puts one form of an item on, such as armor of one resistance or a horn of one metal.
 
 ## How to get to it (user POV)
 
 - Sheet, tab `Inventory`: `Add an item`, the switch `Equip <item>`, the attunement switch, and the section `Inactive Item Effects`.
 - Sheet, the section `Magic Item Effects` beside the abilities, and every value that an item changes.
-- The attacks are in the tab `Actions`.
+- The attacks are in the tab `Actions`, and so are the charges, under the actions that spend them.
 
 ## Driving it with verify.mjs
 
@@ -313,6 +314,72 @@ attune "Belt of Dwarvenkind"
 value values.con 16
 ```
 
+- **Charges.** A wizard, because two of the items are only for a spellcaster or a class. The Wand of Magic Missiles needs no attunement and has 7 charges from the
+  moment it is equipped. A second one has 7 of its own: 3 spent from the first leave 4 there and 7 here, and taking off the first leaves the second as it was.
+  The Wand of Fireballs has no counter before it is attuned. The Staff of Fire has 10 charges, and its dearest spell costs 4. No counter names a rest, so
+  no rest fills one, and the rule stands in the text of the action. The driver does not play a rest.
+
+```steps
+create
+goto class
+select "Wizard"
+choose "Skills" "Insight" "Investigation"
+goto background
+select "Sage"
+goto species
+select "Orc"
+choose "Languages" "Dwarvish" "Elvish"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=8 dex=14 con=13 int=15 wis=12 cha=10
+assign "Ability Scores" int=2 con=1
+goto details
+choose "Alignment" "Neutral"
+goto equipment
+choose "class:wizard#equipment" "55 GP"
+choose "background:sage#equipment" "50 GP"
+goto spells
+choose "feat:magic-initiate-wizard#cantrips" "Light" "Mending"
+choose "Level 1 Spell" "Sleep"
+choose "Spellcasting Ability" "Intelligence"
+choose "class:wizard#cantrips-1" "Fire Bolt" "Mage Hand" "Message"
+choose "class:wizard#spellbook-1" "Alarm" "Burning Hands" "Charm Person" "Detect Magic" "Feather Fall" "Mage Armor"
+choose "Prepared Spells" "Alarm" "Burning Hands" "Charm Person" "Detect Magic"
+finish
+add "Wand of Magic Missiles"
+gone "Charges"
+equip "Wand of Magic Missiles"
+value resources.charges.wandOfMagicMissiles.max 7
+see /Wand of Magic Missiles: 1–3 charges \| Charges 7\/7 \|.*Regains 1d6 \+ 1 charges daily at dawn/
+add "Wand of Magic Missiles"
+equip "Wand of Magic Missiles" 2
+value resources.charges.wandOfMagicMissiles.copy2.max 7
+play charges.wandOfMagicMissiles=3
+see /Wand of Magic Missiles \(1\): 1–3 charges \| Charges 4\/7/ /Wand of Magic Missiles \(2\): 1–3 charges \| Charges 7\/7/
+unequip "Wand of Magic Missiles" 1
+see /Wand of Magic Missiles: 1–3 charges \| Charges 7\/7/
+gone "Charges 4/7"
+equip "Wand of Magic Missiles" 1
+see "Charges 4/7"
+add "Wand of Fireballs"
+equip "Wand of Fireballs"
+gone /Wand of Fireballs: 1–3 charges/
+attune "Wand of Fireballs"
+value resources.charges.wandOfFireballs.max 7
+see /Wand of Fireballs: 1–3 charges \| Charges 7\/7/
+add "Staff of Fire"
+equip "Staff of Fire"
+attune "Staff of Fire"
+value resources.charges.staffOfFire.max 10
+see /Staff of Fire: Spells: 1–4 charges \| Charges 10\/10/
+shot charges actions
+locale de
+see /1–3 Ladungen \| Ladungen 4\/7/ "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück."
+locale en
+unequip "Staff of Fire"
+gone "Charges 10/10"
+```
+
 ## Gotchas
 
 - Proficiencies, languages, a die for initiative, a bonus for the spells of one class, and disadvantage with other weapons are
@@ -320,4 +387,5 @@ value values.con 16
   outside of the repository and load it with `pack`.
 - `refuses-attune` shows that the app says no. A character that is attuned to too many items anyway is covered by `src/magic-items.test.ts`.
 - The numbers of `Goggles of Night` depend on the species: an orc has Darkvision 120 ft., and the goggles add 60.
-- Not driven: Thief level 13 with four items, two copies, and most items. `src/magic-items.test.ts` covers them.
+- Not driven: Thief level 13 with four items, two copies that need attunement, and most items. `src/magic-items.test.ts` and `src/item-charges.test.ts` cover
+  them, and `src/charged-items.test.ts` looks at the charges of every item.

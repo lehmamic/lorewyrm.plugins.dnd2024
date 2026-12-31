@@ -62,6 +62,8 @@ const rollData = (data: object) =>
 
 const glassAction = (more: object) => entry('feature', { actions: [{ id: 'use', text: { en: 'x' }, ...more }] });
 const glassDie = { count: { kind: 'fixed', amount: 1 }, die: { kind: 'fixed', amount: 6 } };
+const glassUses = (more: object) =>
+  entry('magic-item', { uses: [{ resource: 'charges.glass', max: { kind: 'fixed', amount: 7 }, ...more }] });
 const glassWeapon = { weapons: ['dnd-2024:weapon:club', { category: 'martial', range: 'melee' }] };
 const glassRolls = { rollTable: { dice: '1d4', rows: [{ when: { min: 1, max: 4 }, results: [{ text: { en: 'Glass' } }] }] } };
 const table = (data?: Entry['data']) => entry('table', data, glassRolls);
@@ -195,6 +197,12 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ['advantage without targets', entry('feature', { valueRules: [{ kind: 'advantage' }] }), '/data/valueRules/0'],
   ['a class without a hit die', entry('class', { savingThrows: ['str'] }), '/data'],
   ['a class without data', entry('class'), ''],
+  ['uses that nothing gives back', glassUses({}), '/data/uses/0'],
+  ['uses with both a rest and a rule', glassUses({ recharge: 'long-rest', regains: { en: 'x' } }), '/data/uses/0'],
+  ['a rule for uses that is no localized text', glassUses({ regains: 'at dawn' }), '/data/uses/0/regains'],
+  ['charges without a maximum', glassAction({ resource: 'glass', charges: { min: 1 } }), '/data/actions/0/charges'],
+  ['an action that never spends a charge', glassAction({ charges: { min: 0, max: 0 } }), '/data/actions/0/charges/max'],
+  ['charges as a number', glassAction({ charges: 1 }), '/data/actions/0/charges'],
   ['an action without a text', entry('feature', { actions: [{ id: 'use' }] }), '/data/actions/0'],
   [
     'an unknown group of an action',
@@ -950,6 +958,8 @@ const valid: [name: string, entry: Entry][] = [
       recovers: [{ resource: 'glass', rest: 'short-rest', amount: 1 }],
     }),
   ],
+  ['uses with a rule for refilling by hand', glassUses({ regains: { en: 'Regains 1d4 charges at dawn.' } })],
+  ['an action that spends charges', glassAction({ resource: 'charges.glass', charges: { min: 1, max: 3 } })],
   ['a trait of a species', entry('feature', { species: 'glass', level: 5 })],
   ['fields the plugin does not read', entry('class', { ...classData, glass: { any: 1 }, multiclass: { glass: 1 } })],
   ['an unknown role', entry('feature', undefined, { choices: [{ id: 'a', type: 'pick', grantAs: 'glass' }] })],
@@ -1030,6 +1040,10 @@ function packReads({ entryViews, facets, rarity, hazards }: PluginPack): Recorde
 }
 
 const invented: Entry[] = [
+  entry('magic-item', {
+    actions: [{ id: 'use', text: { en: 'x' }, resource: 'charges.glass', charges: { min: 1, max: 2 } }],
+    uses: [{ resource: 'charges.glass', max: { kind: 'fixed', amount: 7 }, regains: { en: 'x' } }],
+  }),
   entry(
     'feature',
     {

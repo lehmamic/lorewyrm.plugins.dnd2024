@@ -97,7 +97,7 @@ describe('a companion', () => {
     const condition = { en: 'While the lamp burns', de: 'Solange die Lampe brennt' };
     const packed = withData(({ actions }) => ({ actions: actions.map((action) => ({ ...action, condition })) }));
 
-    expect(sheetOf({ packed }).row.properties?.en).toBe('AC 12, HP 32, PB +2; While the lamp burns');
+    expect(sheetOf({ packed }).row.properties?.en).toBe('AC 12, HP 32, PB +2 · While the lamp burns');
   });
 
   it.each(['brass-newt', 'lamp-moth'])('lists only the picked %s and opens its stat block', (helper) => {
