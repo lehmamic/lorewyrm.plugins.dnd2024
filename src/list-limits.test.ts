@@ -43,7 +43,20 @@ const paneWings: Entry = {
   data: { listLimits: [{ list: 'druid-known-forms', byLevel: { '4': { maxChallengeRating: '1', flySpeed: true } } }] },
 };
 
-const host = testHost({ extra: [glassCircle, paneWings] });
+const paneCircle: Entry = {
+  id: id('subclass:pane-circle'),
+  type: 'subclass',
+  name: text('Pane Circle'),
+  tags: ['druid'],
+  data: { class: 'druid' },
+  progression: {
+    track: 'level',
+    max: 20,
+    steps: [{ at: 3, grants: [{ type: 'entry', entry: paneWings.id }] }],
+  },
+};
+
+const host = testHost({ extra: [glassCircle, paneWings, paneCircle] });
 
 function druid(level: number, entries: Entry[] = [], others = 0): CharacterDraft {
   const blocks: [string, number][] = [['druid', level]];
@@ -104,6 +117,23 @@ describe('the limits that another entry replaces', () => {
 
     expect(issuesAt(request, key, host)).toEqual(codes);
     expect(isRefusedByLimits(request, key, host)).toBe(codes.length > 0);
+  });
+
+  it.each([
+    ['refuse', 'without the subclass', {}, ['not-allowed']],
+    ['accept', 'with a subclass whose feature allows it', { [`${id('class:druid')}#subclass`]: { entries: [paneCircle.id] } }, []],
+  ])('%s a form changed after a rest %s', (_, __, subclass, codes) => {
+    const key = forms('known-forms');
+    const others = ['cat', 'spider', 'riding-horse'].map((slug) => id(`monster:${slug}`));
+    const before = { ...subclass, [key]: { entries: [rat, ...others] } };
+    const request = {
+      workflow: 'change-choices',
+      step: 'class',
+      character: { ...druid(4), choices: { ...before, [key]: { entries: [bear, ...others] } } },
+      kept: { choices: before, entries: [] },
+    };
+
+    expect(issuesAt(request, key, host)).toEqual(codes);
   });
 
   it('change nothing at a choice without byLevel', () => {
