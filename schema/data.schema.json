@@ -810,7 +810,7 @@
           "then": {
             "properties": {
               "targets": {
-                "description": "What gets the bonus, for each of the spells on its own. The values of the sheet stay.",
+                "description": "What gets the bonus, for each of the spells on its own. For the spells of a class without tags, the values of the sheet show it while every class that casts with the same ability gets it.",
                 "type": "array",
                 "minItems": 1,
                 "items": { "enum": ["spellAttack", "spellSaveDc"] }

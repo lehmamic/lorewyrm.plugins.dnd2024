@@ -230,7 +230,7 @@ describe('a bonus to the spells of a class', () => {
 
     expect(roll('burning-hands-save').difficulty).toBe(8 + 2 + 3 + 2);
     expect(roll('sacred-flame-save').difficulty).toBe(8 + 2 + 3);
-    expect(values.spellSaveDc).toBe(8 + 2 + 3);
+    expect(values.spellSaveDc).toBe(8 + 2 + 3 + 2);
     expect(effects).toEqual({
       en: 'Spell Save DC: +2 for Wizard spells (Fog Focus 2)',
       de: 'Zauberrettungswurf-SG: +2 für Zauber der Klasse Magier (Fog Focus 2 (de))',

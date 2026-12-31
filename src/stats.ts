@@ -68,7 +68,7 @@ import { shopOf } from './shop';
 import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
 import { isSpellSlot, slotsOfSeveralClasses } from './spell-slots';
 import { type ServedFocus, servedFocuses } from './spellcasting-focus';
-import { derivedTexts } from './stat-texts';
+import { classSpellValue, derivedTexts } from './stat-texts';
 import {
   type Ability,
   abilityKeys,
@@ -310,13 +310,15 @@ export function castingAbilityOf(source: Pick<EntryOrigin, 'from'>, active: Acti
 }
 
 function classCasters(active: ActiveCharacter): ClassCaster[] {
+  return distinctClasses(active.classByLevel).length < 2 ? [] : everyClassCaster(active);
+}
+
+function everyClassCaster(active: ActiveCharacter): ClassCaster[] {
   const classes = distinctClasses(active.classByLevel);
-  return classes.length < 2
-    ? []
-    : classes.flatMap((entry) => {
-        const ability = abilityOfClassId(active, entry.id);
-        return ability ? [{ entry, ability }] : [];
-      });
+  return classes.flatMap((entry) => {
+    const ability = abilityOfClassId(active, entry.id) ?? (classes.length === 1 ? abilityOfClass(active) : undefined);
+    return ability ? [{ entry, ability }] : [];
+  });
 }
 
 export function sheetCastingAbility(active: ActiveCharacter, entries = active.entries): Ability | undefined {
@@ -742,13 +744,29 @@ function withFocusRule(listed: ListedEntry[], sheet: CharacterSheet): ListedEntr
   return sheet.focuses.length > 0 ? [...listed, { id, roles: [focusRole] }] : listed;
 }
 
+function shownValues(sheet: CharacterSheet): Record<string, number> {
+  const { spellcastingAbility, values } = sheet;
+  const casters = sheet.casters.length > 0 ? sheet.casters : everyClassCaster(sheet.active);
+  const shown = { ...values };
+  for (const ability of new Set(casters.map((caster) => caster.ability))) {
+    const classes = casters.filter((caster) => caster.ability === ability);
+    for (const target of ['spellSaveDc', 'spellAttack'] as const) {
+      const key = ability === spellcastingAbility ? target : `${target}.${ability}`;
+      if (shown[key] !== undefined) {
+        shown[key] = Math.min(...classes.map((caster) => classSpellValue(sheet, caster, target)!));
+      }
+    }
+  }
+  return shown;
+}
+
 export function deriveStats(character: CharacterDraft, host: HostApiV1): DerivedStats {
   const sheet = buildSheet(character, host);
   const resources = resourcesOf(sheet);
   const { groups: ofFeatures, placeOf } = groupsOf(sheet, host);
   const groups = [...ofFeatures, ...spellGroups(sheet, resources)];
   return {
-    values: sheet.values,
+    values: shownValues(sheet),
     texts: derivedTexts(sheet, host),
     resources,
     actions: actionList(sheet, resources),
