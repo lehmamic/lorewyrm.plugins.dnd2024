@@ -4,7 +4,7 @@ A player finds everything the character can do in one list, reads what each chos
 
 ## Sub-features
 
-- `actions-weapons` lists each equipped weapon with its range, its properties, its chosen mastery as a mark, and the two-handed damage of a Versatile weapon.
+- `actions-weapons` lists each equipped weapon with its range, its properties, its chosen mastery as a mark, a mark on a Spellcasting Focus, and the two-handed damage of a Versatile weapon.
 - `actions-unarmed` lists one Unarmed Strike with attack, damage, the save against Grapple or Shove, and both as marks, also without a weapon.
 - `actions-general` lists the actions of the rules under their group, marked as general.
 - `actions-ranges` shows the range of spells, longer with Eldritch Spear and Potent Spellcasting.
@@ -396,4 +396,5 @@ see "- Sear Undead: 2d8 radiant | With Turn Undead, on a failed save"
 - `change` takes all weapons of the choice, not only the new one.
 - Only a choice that the app offers to change is accepted, and only on a finished character.
 - A new item of a weapon keeps the mastery of the weapon, but the action is there only while it is equipped.
-- Not driven: monk, extra damage of clerics, druids, warlocks, species options and feats, the damage of spells from a higher slot, a mastery of a content pack, and the printed sheet.
+- The mark on a Spellcasting Focus is driven in [The inventory](inventory.md).
+- Not driven: the text of a mastery at the options of its choice, the extra damage of Elemental Fury, of warlocks and of feats, the damage of spells from a higher slot, a mastery of a content pack, and the printed sheet.

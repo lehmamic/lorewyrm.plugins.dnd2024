@@ -51,7 +51,8 @@ value resources.spellSlots.level1.max 2
 value values.spellSaveDc 13
 spells
 answer "Spellcasting Modifier: +3 (WIS) | Spell Attack: 5, rolls WIS 1d20+5 | Spell Save DC: 13"
-lacks "Spellcasting: Charisma" "Several Classes"
+see "Class: Ranger"
+gone "Spellcasting: Charisma" "Several Classes"
 ```
 
 - **Sorcerer up to level 3.** Fog Cloud is in both lists and can be picked again. Level 1 + half of 1, rounded up, is 2: three slots. At Ranger 1 and
@@ -65,7 +66,7 @@ goto hit-points
 choose "Hit Points" "Average (4)"
 goto spells
 offers "Prepared Spells (Sorcerer)" "Fog Cloud"
-choose "Cantrips (Sorcerer)" "Fire Bolt" "Mending" "Message" "Prestidigitation"
+choose "Cantrips (Sorcerer)" "Fire Bolt" "Poison Spray" "Message" "Prestidigitation"
 choose "Prepared Spells (Sorcerer)" "Fog Cloud" "Burning Hands"
 finish
 value resources.spellSlots.level1.max 3
@@ -149,11 +150,13 @@ value values.spellAttack.cha 5
 spells
 answer /- Fog Cloud \|[^\n]*Ranger[^\n]*WIS[^\n]*Sorcerer[^\n]*CHA/
 answer /- Cure Wounds \|[^\n]*2d8\+4 healing/ /- Fire Bolt \|[^\n]*1d20\+5/ /- Sacred Flame \|[^\n]*DC 11/
-lacks "Pact Magic" "Several Classes"
+see "Class: Ranger" "Class: Sorcerer"
+gone "Pact Magic" "Several Classes"
 shot ranger-sorcerer spells actions
 ```
 
-- **A Warlock joins.** One pact slot of level 1 that comes back after a Short Rest. The other slots do not change. Poison Spray is new for the warlock.
+- **A Warlock joins.** One pact slot of level 1 that comes back after a Short Rest. The other slots do not change. The warlock picks Poison Spray again, which
+  the sorcerer has. Both cast with Charisma, so the values name both classes, and the actions have a row for each.
 
 ```steps
 level-up
@@ -172,12 +175,15 @@ value resources.pactSlots.max 1
 value resources.spellSlots.level1.max 4
 value resources.spellSlots.level2.max 3
 value resources.spellSlots.level3.max 2
-see "You can cast the spells of all your classes"
+see "You can cast the spells of all your classes" "Class: Sorcerer, Warlock"
+see "Poison Spray (Sorcerer)" "Poison Spray (Warlock)"
 shot with-warlock spells
 ```
 
 ## Gotchas
 
+- `spells` prints no headings and no labels of sections. Check with `see` and `gone` that one is there or not.
+- Not driven: several classes of which only one has Spellcasting. `src/several-casters.test.ts` covers it.
 - The app has one row for each entry, so a spell of two classes is one row with a line for each class, not two rows.
 - A class of a content pack without `data.casterLevels` gives no slots beside another one, and the tab names it. `src/several-casters.test.ts` proves it, together with
   the subclasses that count for a third.

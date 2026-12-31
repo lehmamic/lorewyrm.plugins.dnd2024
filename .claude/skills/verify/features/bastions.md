@@ -1,11 +1,12 @@
 # Bastions of a content pack
 
-A character has a bastion as soon as a content pack brings the rules for it. The SRD has none, so without such a pack the sheet shows nothing.
+A character has a bastion from the level that the rules of a content pack set. The SRD has none, so without such a pack the sheet shows nothing.
 
 ## Sub-features
 
 - `bastions-none` has no bastion without a pack, and with a pack that has facilities but no rules.
 - `bastions-level` starts at the level of the rules and allows more facilities at higher levels.
+- `bastions-rules` shows the length of a turn, the note and the tables of events of the rules.
 - `bastions-sizes` shows sizes with price, building time and what it takes to enlarge them.
 - `bastions-orders` shows orders with their duration, cost, yields, level and sizes.
 - `bastions-locks` gives the reason why a facility is locked.
@@ -39,7 +40,7 @@ bastion
 answer "none"
 create 3
 bastion
-answer "10 days per turn" "Beacon rooms: at most 1" "Tide Berth (no limit, 4 at most)" "Event: Tide Omens"
+answer "10 days per turn" "A bastion of tide and lanterns, invented for tests." "Beacon rooms: at most 1" "Tide Berth (no limit, 4 at most)" "Event: Tide Omens"
 lacks "Moorings: at most" "Sunken Vault" "Lantern Dock"
 create 8
 bastion

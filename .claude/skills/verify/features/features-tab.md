@@ -233,6 +233,7 @@ answer /- Ability Score Improvement \| [^\n]*str 2[^\n]*dex 2/ "Weapon Mastery: 
 ## Gotchas
 
 - `change` takes all picks of the choice, not only the new one.
-- The brackets name the amount, such as `long-rest 1 new`. The server checks neither the rest nor the amount, so `change` does not either.
+- The brackets name the amount, such as `long-rest 1 new`. The server checks neither the rest nor the amount. `change` counts as the app does and refuses more changes than the rest allows.
 - `features` joins the choices of one list when their offers are equal, as the app does. A list that shows as several has offers that differ. `changeable` and `change` take each choice on its own. [Weapon masteries and actions](masteries-and-actions.md) drives the refusal of a double pick.
+- The tab also lists `Inactive Features`. [Wear armor and attack](wear-armor.md) drives them.
 - Not driven: barbarian, bard, druid, sorcerer and wizard lists, a content pack, the game master additions, and the printed sheet.

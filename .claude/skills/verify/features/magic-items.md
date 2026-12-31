@@ -5,8 +5,9 @@ A player puts on a magic item, attunes to it, and sees the changed values and wh
 ## Sub-features
 
 - `magic-attuned` counts an item only while it is equipped and, if it needs that, attuned.
-- `magic-scores` sets an ability score to at least a number and does not lower a higher one.
+- `magic-scores` sets an ability score to at least a number and does not lower a higher one, or raises it, also on top of another item.
 - `magic-conditions` counts the Bracers of Defense only without armor and shield, and takes the best Armor Class of the Robe of the Archmagi.
+- `magic-saves` shows Advantage on saving throws with the item that gives it.
 - `magic-weapons` attacks with weapons that have a bonus, damage, or properties of their own.
 - `magic-sources` names the item at each value, and the reason of each item without effect.
 - `magic-by-hand` keeps a value that the player set.
@@ -135,7 +136,7 @@ value values.armorClass 15
 gone "Darkvision: +60"
 add "Goggles of Night"
 equip "Goggles of Night"
-see "Goggles of Night"
+see "Darkvision: +60 ft. (Goggles of Night)"
 add "Cloak of Elvenkind"
 equip "Cloak of Elvenkind"
 see "Cloak of Elvenkind (not attuned)"
@@ -265,9 +266,56 @@ see "Rüstung der Resistenz (Kettenpanzer, Feuer)" "Trank der Mächtigen Heilung
 locale en
 ```
 
+- **Two items on one score, and a raise.** The gauntlets set Strength 17 to 19, and the Hammer of Thunderbolts adds 4 to the score of the gauntlets: 23.
+  The Belt of Dwarvenkind raises Constitution 14 by 2. Three places are taken, so the mantle has to go first.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Archery"
+choose "Skills" "Perception" "Survival"
+goto background
+select "Soldier"
+choose "Gaming Set" "Dice"
+goto species
+select "Orc"
+choose "Languages" "Dwarvish" "Giant"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
+assign "Ability Scores" str=2 dex=1
+goto details
+choose "Alignment" "Lawful Good"
+goto equipment
+choose "class:fighter#equipment" "155 GP"
+choose "background:soldier#equipment" "50 GP"
+finish
+add "Gauntlets of Ogre Power"
+equip "Gauntlets of Ogre Power"
+attune "Gauntlets of Ogre Power"
+value values.str 19
+add "Hammer of Thunderbolts (Warhammer)"
+equip "Hammer of Thunderbolts (Warhammer)"
+attune "Hammer of Thunderbolts (Warhammer)"
+value values.str 23
+gone "Advantage on Saving Throws"
+add "Mantle of Spell Resistance"
+equip "Mantle of Spell Resistance"
+attune "Mantle of Spell Resistance"
+see "Advantage on Saving Throws: against spells (Mantle of Spell Resistance)"
+unattune "Mantle of Spell Resistance"
+add "Belt of Dwarvenkind"
+equip "Belt of Dwarvenkind"
+value values.con 14
+attune "Belt of Dwarvenkind"
+value values.con 16
+```
+
 ## Gotchas
 
-- Proficiencies, languages, a die for initiative, a bonus for the spells of one class, disadvantage with other weapons, and effects of two items are
+- Proficiencies, languages, a die for initiative, a bonus for the spells of one class, and disadvantage with other weapons are
   not driven: no item of the SRD pack has these rules. `src/item-rules.test.ts` covers them. To see one, write a content pack with an invented item
   outside of the repository and load it with `pack`.
 - `refuses-attune` shows that the app says no. A character that is attuned to too many items anyway is covered by `src/magic-items.test.ts`.

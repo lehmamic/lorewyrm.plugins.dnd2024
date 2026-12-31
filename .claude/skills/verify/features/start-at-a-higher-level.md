@@ -9,8 +9,9 @@ magic items by rarity, as the table Starting Equipment at Higher Levels names th
 - `start-gold` adds the fixed amount to the shop at once, and the amount of the die once it is rolled, or once the player picks the
   result of their own die.
 - `start-items` asks for the number of magic items of each rarity, also from content packs, and puts them into the inventory.
+- `start-worn` wears a picked magic armor or shield instead of a bought one.
 - `start-refuse` lists the items that are still missing, and takes no item of another rarity.
-- `start-off` lets the game master switch the magic items off with a rule option. The gold stays.
+- `start-off` lets the game master switch the magic items off with a rule option. The gold stays, and a finished character keeps the items that it has.
 
 ## How to get to it (user POV)
 
@@ -99,14 +100,42 @@ value values.armorClass 19
 shot sheet inventory
 ```
 
-- **Later.** The player gives the cloak back. A finished character can have fewer items than the table names, but not more.
+- **Later.** With the rule option off, the character keeps the cloak and can take no other item. With it on, the player gives the cloak back. A finished character can have fewer items than the table names, but not more.
 
 ```steps
+rule starting-magic-items off
+change-choices
+goto equipment
+offers "Uncommon magic items" "Cloak of Protection"
+withholds "Uncommon magic items" "Sentinel Shield"
+clean
+finish
+see "Cloak of Protection ×1"
+rule starting-magic-items on
 change-choices
 goto equipment
 choose "Uncommon magic items"
 clean
 finish
+```
+
+- **A magic shield before a bought one.** The Sentinel Shield is worn, the bought Shield is only carried.
+
+```steps
+create start=5
+goto class
+select "Fighter"
+goto background
+select "Soldier"
+goto species
+select "Orc"
+goto equipment
+choose "class:fighter#equipment" "155 GP"
+choose "background:soldier#equipment" "50 GP"
+buy "Shield"
+choose "Uncommon magic items" "Sentinel Shield"
+see "Sentinel Shield ×1 (equipped)" "Shield ×1 [Shield]"
+gone "Shield ×1 (equipped) [Shield]"
 ```
 
 - **Without magic items.** The game master switches the rule option off. The gold of level 11 stays: 205 GP + 5,000 GP + 3 × 250 GP = 5,955 GP.

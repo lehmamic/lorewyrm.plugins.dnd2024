@@ -105,6 +105,41 @@ unequip "Padded Armor"
 see /Stealth: 1d20\+3\n/
 ```
 
+- **Loud armor with training.** A fighter is trained with it, so only the armor itself hinders Stealth. Armor class 14 is 11 + 2 for Dexterity 14 + 1 for `Defense`.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Defense"
+goto background
+select "Soldier"
+goto species
+select "Orc"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
+assign "Ability Scores" str=2 dex=1
+goto class
+choose "Skills" "Perception" "Survival"
+goto background
+choose "Gaming Set" "Dice"
+goto species
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:fighter#equipment" "155 GP"
+choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+add "Padded Armor"
+equip "Padded Armor"
+value values.armorClass 14
+see /Stealth: 2d20kl1\+2, Disadvantage: Wearing Padded Armor\n/
+gone "No training"
+```
+
 ## Gotchas
 
 - `add` does not put an item on. Only `equip` changes the values.

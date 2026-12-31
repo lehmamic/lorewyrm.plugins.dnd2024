@@ -5,6 +5,7 @@ Each spell choice, also that of a feat, shows the spells the character already h
 ## Sub-features
 
 - `known-list` lists granted spells and earlier picks with their origin, once per list, at the choice that could offer them: cantrips at cantrips, spells of a level at prepared spells.
+- `known-ability` names the spellcasting ability at the first choice of a spell list.
 - `known-later` leaves out a spell until the level that gives it.
 - `known-spellbook` lists the spellbook of a Wizard at new spells of the book, not at cantrips.
 - `known-locked` shows a granted spell on the class list as locked and refuses it.
@@ -41,6 +42,7 @@ goto spells
 answer "known: Poison Spray (Species Tiefling)"
 lacks "known: Thaumaturgy" "known: Ray of Sickness" "known: Hold Person"
 answer "count: 4" "count: 2"
+answer "Charisma is your spellcasting ability for these spells."
 locked "Cantrips" "Poison Spray" "You already have this spell: Species Tiefling."
 unlocked "Prepared Spells" "Magic Missile"
 refuses "Cantrips" "Poison Spray"

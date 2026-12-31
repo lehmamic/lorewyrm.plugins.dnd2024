@@ -4,7 +4,7 @@ A player sees bonuses that depend on another value of the character already coun
 
 ## Sub-features
 
-- `bonus-skills` adds the Wisdom modifier of a Magician to Arcana and Nature.
+- `bonus-skills` adds the Wisdom modifier of a Magician, at least +1, to Arcana and Nature.
 - `bonus-cantrip` adds the Wisdom modifier of Potent Spellcasting to the damage of a Druid cantrip.
 - `bonus-agonizing` offers Agonizing Blast to a Warlock with a cantrip that deals damage and adds the Charisma modifier to it.
 - `bonus-archery` adds the +2 of Archery to the attack of a ranged weapon, not of a melee weapon.
@@ -243,6 +243,27 @@ equip "Longbow"
 equip "Flail"
 see /Longbow: 1d20\+6, 1d8\+2 piercing/ /Flail: 1d20\+4, 1d8\+2 bludgeoning/
 shot archery actions
+```
+
+- **A Magician with a low Wisdom.** The bonus is at least +1. Wisdom 8 + 1 is 9 and would give -1. Intelligence 13 + 1 is 14 and gives +2.
+Arcana is 2 + 2 for proficiency + 1 = 5, Nature 2 + 0 + 1 = 3.
+
+```steps
+create
+goto class
+select "Druid"
+choose "Primal Order" "Magician"
+goto background
+select "Sage"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=14 dex=12 con=15 int=13 wis=8 cha=10
+assign "Ability Scores" con=1 int=1 wis=1
+value values.wis 9
+value values.skill.arcana 5
+value values.skill.nature 3
 ```
 
 ## Gotchas

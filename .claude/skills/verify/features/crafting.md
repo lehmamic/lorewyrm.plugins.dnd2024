@@ -7,11 +7,11 @@ A player asks for an entry of the compendium what it takes to craft it, and sees
 - `crafting-plain` has half the price, one day per 10 GP, and proficiency with a tool that is at hand.
 - `crafting-bundles` makes ammunition in the number that the table sells.
 - `crafting-healing` brews a Potion of Healing with the Herbalism Kit.
-- `crafting-scrolls` scribes a Spell Scroll with a prepared spell of its level.
-- `crafting-magic` goes by rarity, with Arcana, the tool of the category, and the spells that the item casts.
+- `crafting-scrolls` scribes a Spell Scroll with Arcana or Calligrapher’s Supplies, and a prepared spell of its level.
+- `crafting-magic` goes by rarity, with Arcana, the tool of the category, and the spells that the item casts. Without a fixed kind of armor or weapon it names every tool that can fit.
 - `crafting-base` adds the price of the nonmagical item, and halves the terms of consumables.
 - `crafting-incorporated` adds the price of the tool or weapon that an item is, such as a horn or a staff.
-- `crafting-restricted` asks first whether the character is one of those who can craft an item with `craftedBy`.
+- `crafting-restricted` asks first whether the character is one of those who can craft an item with `craftedBy`. No journey drives it, see Gotchas.
 - `crafting-none` has no recipe where the SRD has no terms.
 - `crafting-german` names all of it in German.
 
@@ -34,6 +34,8 @@ answer "Heavy Crossbow: 25 GP, 5 days, gives 1" "[missing: Proficiency with Wood
 add "Smith’s Tools"
 craft "Plate Armor"
 answer "[missing: Proficiency with Smith’s Tools]" "[met: Smith’s Tools in the inventory]"
+craft "magic-item:flame-tongue" "magic-item:spell-scroll-level-2"
+answer "Leatherworker’s Tools, Smith’s Tools, or Woodcarver’s Tools, depending on the kind of item" "Proficiency in Arcana or with Calligrapher’s Supplies"
 ```
 
 - **Proficiency.** A Human picks Smith’s Tools with the feat Skilled. The tool itself is still missing.

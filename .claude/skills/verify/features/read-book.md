@@ -66,6 +66,12 @@ passage "you can make one extra attack as a Bonus Action"
 passage "beyond normal range, you have Disadvantage"
 passage "A Reach weapon adds 5 feet to your reach"
 passage "A Two-Handed weapon requires two hands"
+passage "only if you have ammunition to fire from it"
+passage "your choice of your Strength or Dexterity modifier"
+passage "Disadvantage on attack rolls with a Heavy weapon"
+passage "only one piece of ammunition from a Loading weapon"
+passage "you can throw the weapon to make a ranged attack"
+passage "A Versatile weapon can be used with one or two hands"
 locale de
 read equipment/weapons
 passage "Bei Waffen mit der Eigenschaft Weitreichend"

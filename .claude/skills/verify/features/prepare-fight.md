@@ -22,11 +22,11 @@ A game master reads the stat block of a monster, rolls the dice of a weapon or s
 
 Preconditions: launched, nothing else.
 
-- **Stat block.** The proficiency bonus of challenge rating 1 is +2.
+- **Stat block.** The proficiency bonus of challenge rating 1 is +2. Strength 17 gives +3, Intelligence 3 gives -4.
 
 ```steps
 statblock "Dire Wolf"
-answer "Large Beast" "CR 1 · 200 XP" "AC: 14" "HP: 22 (3d10+6)" /CR: 1 .*PB \+2/ "Pack Tactics" "Bite"
+answer "Large Beast" "CR 1 · 200 XP" "AC: 14" "HP: 22 (3d10+6)" /CR: 1 .*PB \+2/ "STR 17 (save 3)" "INT 3 (save -4)" "Pack Tactics" "Bite"
 locale de
 statblock "Schreckenswolf"
 answer "HG 1 · 200 EP" "RK: 14" "TP: 22 (3W10+6)" "Rudeltaktik" "Biss"

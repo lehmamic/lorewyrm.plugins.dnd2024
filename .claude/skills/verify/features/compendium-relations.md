@@ -7,9 +7,10 @@ A reader of the compendium sees on an entry what it belongs to, and on the other
 - `relations-spell` shows school, level and classes of a spell, and the spells of a class.
 - `relations-subclass` shows the class of a subclass, its always prepared spells and its features.
 - `relations-background` shows the fixed feat, skills and tools of a background.
-- `relations-other` leads from a weapon to its mastery and its ammunition, from a species to its traits, from a class to the magic items that only some classes attune to, and back. A feat names its category and prerequisite, a skill and a tool their ability.
+- `relations-other` leads from a weapon to its mastery and its ammunition, from a species to its traits, from a class to the magic items that only some classes attune to, and back. A feat names its category and prerequisite, a skill and a tool their ability, a vehicle its kind.
 - `relations-variants` leads from "Weapon, +1, +2, or +3" and from a base item to the magic variants, and back.
 - `relations-dangers` leads from poisons, traps, contagions, curses and environmental effects to conditions and spells, and back.
+- `relations-levels` ends the text of a class and a subclass with a table of its features by level.
 - `relations-components` shows the components of a spell and the rules that explain them, with the letters of the language.
 - `relations-packs` shows the facts of the weapons, siege equipment and bastion facilities of a content pack, with its own properties and orders.
 
@@ -54,6 +55,15 @@ relations "Bless"
 answer "Always prepared by (" "Life Domain"
 ```
 
+- **Features by level.** The class gets Arcane Recovery at level 1, the subclass Evocation Savant at level 3.
+
+```steps
+text "class:wizard"
+answer /Features by Level[\s\S]*\| 1 \|[^\n]*Arcane Recovery/
+text "subclass:evoker"
+answer /Features by Level[\s\S]*\| 3 \|[^\n]*Evocation Savant/
+```
+
 - **A background and a chosen tool.** The Soldier chooses its gaming set, so no tool is listed.
 
 ```steps
@@ -95,6 +105,8 @@ relations "feat:grappler"
 answer "Category: General" "Prerequisite: Level 4+, Strength or Dexterity 13+"
 relations "skill:stealth"
 answer "Ability: Dexterity" "Backgrounds (1): Criminal"
+relations "Thieves’ Tools"
+answer "Ability: Dexterity"
 ```
 
 - **Magic variants.** 38 weapons with three bonuses are 114 variants, 12 armors are 36. The Dagger has these three, the Dagger of Venom, and one of each magic weapon that can be a Dagger.
@@ -121,6 +133,8 @@ relations "Malice"
 answer "Poison type: Inhaled" "Conditions: Poisoned, Blinded"
 relations "rule:blinded"
 answer "Poisons (1): Malice" "Magical Contagions (1): Sight Rot"
+relations "rule:prone"
+answer "Environmental Effects ("
 relations "Rolling Stone"
 answer "Severity: Deadly, Nuisance" "Levels: 11–16, 17–20" "Conditions: Prone"
 relations "Demonic Possession"
