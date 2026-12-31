@@ -615,6 +615,7 @@ A content pack that replaces an SRD entry loses nothing without the following. T
 - `feature` and `list` on its choices. The spell choices of a class or subclass need `list` to get a pencil. Name the lists of the SRD, such as `wizard-prepared-spells`, so that the SRD features count for them.
 - `change` and `changeCount` in `data.choiceRules`.
 - `data.standardArray` and `data.primaryAbilities` on a class. A class of a pack replaces the whole SRD class, and the plugin does not fall back to the SRD table. Without `data.standardArray`, neither the scores nor the raise of the background are suggested, and the primary abilities are still marked. Without `data.primaryAbilities`, nothing is marked.
+- `data.spellcastingFocuses` on a class, and `data.spellcastingFocus` on its focus items, see [Spellcasting Focus](#spellcasting-focus).
 - `data.listChanges` on a feature that lets the character change more.
 - The entries of the species traits, and their grants with `as: "species-trait"`.
 - `feature` on its `data.actions`, and `data.recovers`, when it has its own.
@@ -995,7 +996,7 @@ A magic item changes values only while it works: it is equipped and, with `attun
 
 An effect that needs an activation, a charge, or a certain situation stays text. When the game master chooses the kind of an item, such as the damage type of a Ring of Resistance, the effect is in the variant of each kind, and the collective entry has only the text.
 
-An item that is equipped but not attuned keeps what it has from `baseWeapon` or `baseArmor`, so it is still a weapon or armor. A magic item with the category `staff` also keeps its `spellcastingFocus`. The plugin leaves out everything else.
+An item that is equipped but not attuned keeps what it has from `baseWeapon` or `baseArmor`, so it is still a weapon or armor. A magic item with the category `rod`, `staff`, or `wand` also keeps its `spellcastingFocus`. The plugin leaves out everything else.
 
 A character can attune to three items. A grant of the resource `attunement` with a higher `max` on an entry that is not an item raises this number, such as Use Magic Device of the Thief. An attuned item takes a place even when it is not equipped. Two copies of an item count once. When more items are attuned than there are places, the first ones in the inventory work. A number that the player set by hand for `attunement.max` counts instead.
 
@@ -1038,11 +1039,11 @@ An item says what it is a Spellcasting Focus for, and a class says which kinds i
 
 A kind of a content pack works as soon as an item and a class name it. A subclass or feature counts for its class.
 
-A character has an item as a focus while it is in the inventory, also when it is not equipped. An item that requires attunement counts only while attuned, except a magic item with the category `staff`, which is also a nonmagical focus. The section "Spellcasting Focus" in the tab "Inventory", from `texts.spellcastingFocus`, names each such item with the classes that it serves. It links to `dnd-2024:rule:spellcasting-focus`, which the plugin adds to `entries` of the sheet with the role `spellcasting-focus`. The attack of an equipped focus has a mark with the same rule. The plugin does not check whether a spell can be cast without a focus or its Material components.
+A character has an item as a focus while it is in the inventory, also when it is not equipped. An item that requires attunement counts only while attuned, except a magic item with the category `rod`, `staff`, or `wand`, which is also a nonmagical focus. The section "Spellcasting Focus" in the tab "Inventory", from `texts.spellcastingFocus`, names each such item with the classes that it serves. It links to `dnd-2024:rule:spellcasting-focus`, which the plugin adds to `entries` of the sheet with the role `spellcasting-focus`. The attack of an equipped focus has a mark with the same rule. The plugin does not check whether a spell can be cast without a focus or its Material components.
 
-An `item` with `baseWeapon` counts as that weapon: it can be equipped, attacks with it, and has the proficiency, the mastery, and the rules of it. In `srd/entries/` only the two focus staves name it, and the build adds the data, tags, and rolls of the weapon. The price, weight, and name stay those of the item. A content pack writes them into its entry, as for a [magic variant](#magic-variants): `baseWeapon`, `baseCategory`, `properties`, `mastery`, `versatileDice`, the rolls, and the tags.
+An `item` with `baseWeapon` counts as that weapon: it can be equipped, attacks with it, and has the proficiency, the mastery, and the rules of it. In `srd/entries/` only the two focus staves name it, and the build adds the data, tags, and rolls of the weapon. The price, weight, and name stay those of the item. A content pack writes them into its entry, as for a [magic variant](#magic-variants): `baseWeapon`, `baseCategory`, `properties`, `mastery`, `versatileDice`, the rolls, and the tags. An entry of a book with the id of an SRD entry gets what it lacks of them from the SRD pack, so `baseWeapon` is enough there.
 
-The build gives each magic item with the category `staff` the `spellcastingFocus` `["arcane"]` and, without a `data.magic.base` of its own, the Quarterstaff as its base without a bonus. A content pack writes both into its staffs.
+The build gives each magic item with the category `rod`, `staff`, or `wand` the `spellcastingFocus` `["arcane"]`, and a staff without a `data.magic.base` of its own the Quarterstaff as its base without a bonus. A content pack writes both into its items.
 
 The row of the inventory shows the kind of focus from `display.spellcastingFocus`, the same list as flags. The views of `item`, `tool`, and `magic-item` in `pack.json` label the kinds of the SRD, and a content pack can give a text instead. The view of `item` labels the damage, property, mastery, and Versatile die of the Quarterstaff. For another weapon a content pack gives a text.
 

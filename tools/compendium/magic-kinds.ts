@@ -63,11 +63,12 @@ function magicOf({ data }: Entry): Magic {
   return (data?.magic ?? {}) as Magic;
 }
 
-// Why: by the SRD a staff is a nonmagical Quarterstaff and an Arcane Focus, unless its text says otherwise.
-function asStaff(entry: Entry): Entry {
-  if (entry.data?.category !== 'staff') return entry;
-  const magic = { base: quarterstaff, ...magicOf(entry) };
-  return { ...entry, data: { spellcastingFocus: ['arcane'], ...entry.data, magic } };
+// Why: by the SRD a rod, a staff, and a wand is an Arcane Focus and a staff also a Quarterstaff, unless its text says otherwise.
+function asFocus(entry: Entry): Entry {
+  const category = String(entry.data?.category);
+  if (entry.type !== 'magic-item' || !['rod', 'staff', 'wand'].includes(category)) return entry;
+  const magic = category === 'staff' ? { magic: { base: quarterstaff, ...magicOf(entry) } } : {};
+  return { ...entry, data: { spellcastingFocus: ['arcane'], ...entry.data, ...magic } };
 }
 
 function attackOf(
@@ -244,7 +245,7 @@ function builtFrom(entry: Entry, entries: readonly Entry[], byId: ReadonlyMap<st
 
 export function magicKinds(entries: readonly Entry[]): Entry[] {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
-  return entries.map(asStaff).flatMap((entry): Entry[] => {
+  return entries.map(asFocus).flatMap((entry): Entry[] => {
     if (entry.type === 'item') return [itemOnBase(entry, byId)];
     if (entry.type !== 'magic-item') return [entry];
     const { kinds = [] } = magicOf(entry);

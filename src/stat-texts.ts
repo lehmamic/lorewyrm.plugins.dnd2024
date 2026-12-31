@@ -163,7 +163,7 @@ export function derivedTexts(sheet: CharacterSheet, host: HostApiV1): Record<str
   const size = sizeOf(sheet);
   const speed = values['speed.walk'];
   const masteries = masteryList(sheet, host);
-  const focuses = spellcastingFocusText(sheet, host);
+  const focuses = spellcastingFocusText(sheet.focuses, host);
   const open = openLanguageCount(sheet.active);
   const alignment = alignmentText(sheet.active.character);
   return {

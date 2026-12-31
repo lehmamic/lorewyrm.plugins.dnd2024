@@ -14,14 +14,15 @@ const magicData = [
   'actions',
   'uses',
   'recovers',
-  'spellcastingFocus',
   'baseWeapon',
   'baseArmor',
   'baseAmmunition',
 ];
 
-function hasMagic({ grants = [], rolls = [], data = {} }: Entry): boolean {
-  return grants.length > 0 || rolls.length > 0 || magicData.some((key) => data[key] !== undefined);
+function hasMagic(entry: Entry): boolean {
+  const { grants = [], rolls = [], data = {} } = entry;
+  const hasMagicalFocus = data.spellcastingFocus !== undefined && !isFocusUnattuned(entry);
+  return grants.length > 0 || rolls.length > 0 || hasMagicalFocus || magicData.some((key) => data[key] !== undefined);
 }
 
 function nonmagicalFocus(entry: Entry): Record<string, unknown> {

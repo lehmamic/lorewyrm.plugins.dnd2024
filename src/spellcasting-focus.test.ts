@@ -14,14 +14,27 @@ const rule = id('rule:spellcasting-focus');
 const druidicStaff = 'item:druidic-focus-quarterstaff';
 const arcaneStaff = 'item:arcane-focus-quarterstaff';
 
-const reedPipe: Entry = {
-  id: id('magic-item:reed-wand'),
+const reedCrown: Entry = {
+  id: id('magic-item:reed-crown'),
   type: 'magic-item',
-  name: { en: 'Reed Wand', de: 'Rohrstab' },
-  data: { category: 'wand', attunement: true, spellcastingFocus: ['arcane'] },
+  name: { en: 'Reed Crown', de: 'Schilfkrone' },
+  data: { category: 'wondrous-item', attunement: true, spellcastingFocus: ['arcane'] },
 };
 
-const host = testHost({ extra: [reedPipe] });
+const reedCourt: Entry = {
+  id: id('subclass:reed-court'),
+  type: 'subclass',
+  name: { en: 'Reed Court' },
+  data: { class: 'fighter', spellcastingFocuses: ['arcane'] },
+};
+const reedLore: Entry = {
+  id: id('feature:reed-lore'),
+  type: 'feature',
+  name: { en: 'Reed Lore' },
+  data: { class: 'fighter', level: 1, spellcastingFocuses: ['arcane'] },
+};
+
+const host = testHost({ extra: [reedCrown, reedCourt, reedLore] });
 const entryOf = (mark: ActionMark) => ('entry' in mark ? mark.entry : undefined);
 
 type Carried = { item: string; equipped?: boolean; attuned?: boolean };
@@ -143,6 +156,12 @@ describe('the Spellcasting Focus on the sheet', () => {
     );
   });
 
+  it.each(['subclass:reed-court', 'feature:reed-lore'])('names the class for the kinds of its %s', (brought) => {
+    const fighter = sheet({ classId: 'fighter', level: 3, owned: [brought] }, [{ item: arcaneStaff }]);
+
+    expect(fighter.focus?.en).toBe('Arcane Focus (Quarterstaff): Spellcasting Focus for Fighter');
+  });
+
   it('marks the attack of a held focus', () => {
     const druid = sheet({ classId: 'druid' }, [{ item: druidicStaff, equipped: true }]);
 
@@ -190,6 +209,22 @@ describe('a magic staff', () => {
   });
 });
 
+describe('a magic rod or wand', () => {
+  it.each([
+    ['rod-of-rulership', 'Rod of Rulership'],
+    ['wand-of-fear', 'Wand of Fear'],
+    ['wand-of-the-war-mage-2', 'Wand of the War Mage +2'],
+  ])('is an Arcane Focus without attunement: %s', (slug, name) => {
+    const wizard = sheet({ classId: 'wizard' }, [{ item: `magic-item:${slug}`, equipped: true }]);
+
+    expect(wizard.focus?.en).toBe(`${name}: Spellcasting Focus for Wizard`);
+  });
+
+  it('is not listed as inactive for being a focus', () => {
+    expect(sheet({ classId: 'wizard' }, [{ item: 'magic-item:wand-of-fear', equipped: true }]).inactive).toBeUndefined();
+  });
+});
+
 describe('a focus that requires attunement', () => {
   const hat = 'magic-item:hat-of-many-spells';
 
@@ -206,11 +241,21 @@ describe('a focus that requires attunement', () => {
     expect(found.focus?.en).toBe('Hat of Many Spells: Spellcasting Focus for Wizard');
   });
 
+  it('is a Holy Symbol for a cleric attuned to the talisman', () => {
+    const item = 'magic-item:talisman-of-pure-good';
+    const focusOf = (attuned: boolean) => sheet({ classId: 'cleric' }, [{ item, equipped: true, attuned }]).focus?.en;
+
+    expect([focusOf(false), focusOf(true)]).toEqual([
+      undefined,
+      'Talisman of Pure Good: Spellcasting Focus for Cleric',
+    ]);
+  });
+
   it('serves by the data of a content pack', () => {
-    const open = sheet({ classId: 'wizard' }, [{ item: 'magic-item:reed-wand', equipped: true }]);
-    const attuned = sheet({ classId: 'wizard' }, [{ item: 'magic-item:reed-wand', equipped: true, attuned: true }]);
+    const open = sheet({ classId: 'wizard' }, [{ item: 'magic-item:reed-crown', equipped: true }]);
+    const attuned = sheet({ classId: 'wizard' }, [{ item: 'magic-item:reed-crown', equipped: true, attuned: true }]);
 
     expect(open.focus).toBeUndefined();
-    expect(attuned.focus?.de).toBe('Rohrstab: Zauberfokus für Magier');
+    expect(attuned.focus?.de).toBe('Schilfkrone: Zauberfokus für Magier');
   });
 });

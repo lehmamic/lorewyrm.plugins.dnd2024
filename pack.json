@@ -5717,6 +5717,7 @@
           "format": "flags",
           "flags": [
             { "key": "arcane", "label": { "en": "Arcane Focus", "de": "Arkaner Fokus" } },
+            { "key": "holy", "label": { "en": "Holy Symbol", "de": "Heiliges Symbol" } },
             { "key": "dnd-2024:class:wizard", "label": { "en": "Wizard Focus", "de": "Magierfokus" } }
           ]
         },
