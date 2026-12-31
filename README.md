@@ -219,7 +219,7 @@ The sheet reads these from the values and entries of the character:
 
 | What | How an entry gives it |
 |---|---|
-| A sense | A grant of the value `senses.<sense>` in feet: `darkvision`, `blindsight`, `truesight`, or `tremorsense`. With `mode: "set"` it is a range, and the longest range counts. With `mode: "add"`, the default, it adds to the range |
+| A sense | A grant of the value `senses.<sense>` in feet: `darkvision`, `blindsight`, `truesight`, `tremorsense`, or `devilsSight`. With `mode: "set"` it is a range, and the longest range counts. With `mode: "add"`, the default, it adds to the range |
 | Resistance | A grant of the value `resistance.<damage type>` with `amount: 1` and `mode: "set"` |
 | Resistance to the damage of spells | The same with `resistance.spells` |
 | Immunity to damage | The same with `immunity.<damage type>` |

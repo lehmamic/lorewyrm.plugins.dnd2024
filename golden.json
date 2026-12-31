@@ -20545,6 +20545,7 @@
         "copper": 0,
         "speed.walk": 30,
         "senses.darkvision": 120,
+        "senses.devilsSight": 120,
         "resistance.poison": 1,
         "resistance.fire": 1,
         "passive.perception": 10,
