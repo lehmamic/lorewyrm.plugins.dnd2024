@@ -10,7 +10,7 @@ export type EntryRolls = {
   active: ActiveEntry;
   sheet: CharacterSheet;
   caster?: Entry;
-  rolls: AvailableRoll[];
+  rolls: readonly AvailableRoll[];
 };
 
 type AvailableRoll = {
@@ -46,10 +46,26 @@ export function idOfCaster(id: string, caster: Entry | undefined): string {
   return caster ? `${id}-${slugOf(caster.id)}` : id;
 }
 
+const saveOf = ({ roll }: AvailableRoll) => (roll.type === 'damage' ? roll.data?.save : undefined);
+
+// Why: a save without a damage of its own, also an empty one, shows all damage of the entry in the app.
+function withDamageAtSaves(rolls: readonly AvailableRoll[]): readonly AvailableRoll[] {
+  if (!rolls.some(saveOf)) {
+    return rolls;
+  }
+  return rolls
+    .filter((found) => !saveOf(found))
+    .map((found) =>
+      found.roll.type === 'save'
+        ? { ...found, damage: rolls.flatMap((other) => (saveOf(other) === found.roll.id ? [other.roll as DamageRoll] : [])) }
+        : found,
+    );
+}
+
 // Why: the app adds up all damage of an entry and shows it at each save, but each class rolls only its own.
 function rollsOfCaster(rolls: readonly AvailableRoll[], caster: Entry, isLater: boolean): AvailableRoll[] {
   const damage = rolls.flatMap(({ roll }) => (roll.type === 'damage' ? [roll] : []));
-  const save = rolls.findLast(({ roll }) => roll.type === 'save');
+  const save = rolls.some((found) => found.damage) ? undefined : rolls.findLast(({ roll }) => roll.type === 'save');
   const shown = save ? rolls.filter(({ roll }) => roll.type !== 'damage') : rolls;
   const firstDamage = shown.find(({ roll }) => roll.type === 'damage');
   return shown.map((found) => ({
@@ -84,7 +100,7 @@ export function entryRolls(sheet: CharacterSheet): EntryRolls[] {
     if (!entry.rolls?.length || (isWeapon(entry) && !active.equipped)) {
       return [];
     }
-    const rolls = availableRolls(active, sheet);
+    const rolls = withDamageAtSaves(availableRolls(active, sheet));
     if (rolls.length === 0) {
       return [];
     }

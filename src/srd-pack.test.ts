@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { ContentPack, Entry, PluginManifest, PluginPack } from '@lorewyrm/plugin-api';
 
+import { chapters } from '../tools/compendium/book-files';
+import { classLevels } from '../tools/compendium/class-levels';
 import { packEntriesOf } from '../tools/compendium/pack-entries';
 
 const root = join(import.meta.dirname, '..');
@@ -15,12 +17,13 @@ const maintained = readdirSync(join(root, 'srd/entries'))
   .sort()
   .flatMap((file) => read<Entry[]>(`srd/entries/${file}`));
 const packEntries = srdPack.entries;
+const book = { en: chapters('en'), de: chapters('de') };
 const withoutSources = (entries: Entry[]) => entries.map(({ sources: _, ...entry }) => entry);
 
 describe('the SRD pack of the built plugin', () => {
   it('holds every maintained entry, with the data derived from it', () => {
     expect(maintained).not.toEqual([]);
-    const built = packEntriesOf(maintained, pluginPack.loot!.entryTypes);
+    const built = packEntriesOf(maintained, pluginPack.loot!.entryTypes, classLevels(book));
 
     expect(withoutSources(srdPack.entries)).toEqual(withoutSources(built));
   });

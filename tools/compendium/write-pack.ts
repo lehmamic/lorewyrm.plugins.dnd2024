@@ -11,16 +11,15 @@ import type {
 } from '@lorewyrm/plugin-api';
 
 import { srdBook } from './book.ts';
+import { chapters } from './book-files.ts';
 import { parseAliases } from './book-links.ts';
-import { parseChapter } from './book-source.ts';
 import { checkData } from './check-data.ts';
-import type { BookLocale, SourceChapter } from './book-source.ts';
+import { classLevels } from './class-levels.ts';
 import { packEntriesOf } from './pack-entries.ts';
 
 type PackInput = {
   version: ContentPackManifest['version'];
   attribution: string;
-  itemTypes: readonly string[];
   entries: readonly Entry[];
   books: BookContent[];
 };
@@ -29,7 +28,7 @@ const root = join(import.meta.dirname, '../..');
 const srd = 'srd-5-2-1';
 const name = { en: 'SRD 5.2.1', de: 'SRD 5.2.1' };
 
-function compendiumPack({ version, attribution, itemTypes, entries, books }: PackInput): ContentPack {
+function compendiumPack({ version, attribution, entries, books }: PackInput): ContentPack {
   return {
     manifest: {
       id: 'dnd-2024-srd',
@@ -41,10 +40,7 @@ function compendiumPack({ version, attribution, itemTypes, entries, books }: Pac
       languages: ['en', 'de'],
       sources: [{ id: srd, kind: 'srd', name, license: 'CC-BY-4.0', attribution }],
     },
-    entries: packEntriesOf(entries, itemTypes).map((entry) => ({
-      sources: [{ source: srd }],
-      ...entry,
-    })),
+    entries: entries.map((entry) => ({ sources: [{ source: srd }], ...entry })),
     books,
   };
 }
@@ -53,35 +49,22 @@ function read<T>(path: string): T {
   return JSON.parse(readFileSync(join(root, path), 'utf8')) as T;
 }
 
-function chapters(locale: BookLocale): SourceChapter[] {
-  const folder = `srd/book/${locale}`;
-  return readdirSync(join(root, folder))
-    .filter((file) => !file.startsWith('.'))
-    .sort()
-    .map((file) => {
-      const path = `${folder}/${file}`;
-      const id = /^\d{2}-(.+)\.md$/.exec(file)?.[1];
-      if (!id) throw new Error(`${path}:1: a chapter file is named <nn>-<chapter>.md`);
-      return parseChapter({ id, file: path, markdown: readFileSync(join(root, path), 'utf8') });
-    });
-}
-
 const entries = readdirSync(join(root, 'srd/entries'))
   .filter((file) => file.endsWith('.json'))
   .sort()
   .flatMap((file) => read<Entry[]>(`srd/entries/${file}`));
 
+const book = { en: chapters('en'), de: chapters('de') };
 const { attribution, loot } = read<PluginPack>('pack.json');
 
 const pack = compendiumPack({
   version: read<PluginManifest>('manifest.json').version,
   attribution: attribution!.en,
-  itemTypes: loot!.entryTypes,
-  entries,
+  entries: packEntriesOf(entries, loot!.entryTypes, classLevels(book)),
   books: [
     srdBook({
       source: srd,
-      chapters: { en: chapters('en'), de: chapters('de') },
+      chapters: book,
       entries,
       aliases: parseAliases(read('srd/book/aliases.json')),
     }),

@@ -608,7 +608,7 @@ describe('the action of a weapon', () => {
     const action = carrying('dnd-2024:weapon:mace', true);
 
     expect(action.marks).toEqual([
-      { label: label('Weapon Mastery: Sap', 'Waffenmeisterung: Auslaugen'), entry: 'dnd-2024:rule:weapon-mastery-sap' },
+      { label: label('Weapon Mastery: Sap', 'Waffenbeherrschung: Auslaugen'), entry: 'dnd-2024:rule:weapon-mastery-sap' },
     ]);
     expect(action.properties).toEqual(label('Simple weapon', 'Einfache Waffe'));
     expect(action.description).toBeUndefined();

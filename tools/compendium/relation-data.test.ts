@@ -186,6 +186,50 @@ describe('withRelationData', () => {
     expect(subclass!.description!.en).toContain(`| 3 | [Shine](entry:${id('feature', 'shine')}) |`);
   });
 
+  describe('with the class table of the book', () => {
+    const feature = (slug: string, name: string, level: number) =>
+      entry('feature', { name: { en: name, de: `${name}-de` }, data: { class: 'glass', level } }, slug);
+    const owner = entry('class', { description: { en: 'Text.', de: 'Text-de.' } });
+    const polish = feature('polish', 'Polish', 2);
+    const gift = entry('feat', { name: { en: 'Gift', de: 'Gabe' } }, 'gift');
+    const book = new Map([
+      [
+        'glass',
+        {
+          en: [
+            { level: 2, features: ['Polish (one use)', 'Glass Subclass'] },
+            { level: 4, features: ['Gift'] },
+            { level: 9, features: ['Polish (two uses)'] },
+          ],
+          de: [
+            { level: 2, features: ['Glas-Unterklasse', 'Polish-de (einmal)'] },
+            { level: 4, features: ['Gabe'] },
+            { level: 9, features: ['Polish-de (zweimal)'] },
+          ],
+        },
+      ],
+    ]);
+
+    it('lists every level, also those of a feature that comes again, a subclass and a feat', () => {
+      const { description } = withRelationData([owner, polish, gift], book)[0]!;
+
+      expect(description!.en!.split('\n').slice(-3)).toEqual([
+        `| 2 | [Polish (one use)](entry:${polish.id}), Glass Subclass |`,
+        `| 4 | [Gift](entry:${gift.id}) |`,
+        `| 9 | [Polish (two uses)](entry:${polish.id}) |`,
+      ]);
+      expect(description!.de!.split('\n').slice(-3)).toEqual([
+        `| 2 | Glas-Unterklasse, [Polish-de (einmal)](entry:${polish.id}) |`,
+        `| 4 | [Gabe](entry:${gift.id}) |`,
+        `| 9 | [Polish-de (zweimal)](entry:${polish.id}) |`,
+      ]);
+    });
+
+    it('stops the build when the table lacks a feature at its level', () => {
+      expect(() => withRelationData([owner, polish, feature('late', 'Late', 9)], book)).toThrow(/has no .*:late at level 9/);
+    });
+  });
+
   it('does not change the entries that are passed in', () => {
     const given = entry('feature', { tags: ['glass'], data: { level: 3 } });
 

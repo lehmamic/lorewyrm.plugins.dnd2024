@@ -232,6 +232,10 @@
         "finesse": { "description": "The higher of Strength and Dexterity counts.", "type": "boolean" },
         "addModifier": { "description": "Adds the spellcasting modifier to the damage.", "const": "spellcasting" },
         "scaling": { "$ref": "#/$defs/Scaling" },
+        "save": {
+          "description": "At a damage roll of an entry with several saving throws: the id of the save roll that this damage belongs to. When one damage of an entry names a saving throw, damage without this field belongs to none.",
+          "type": "string"
+        },
         "weapon": {
           "description": "The id of the weapon, an entry of any type. Its category and properties are read.",
           "type": "string"
@@ -1641,7 +1645,12 @@
             "verbal": { "type": "boolean" },
             "somatic": { "type": "boolean" },
             "material": { "type": "boolean" },
-            "materialText": { "type": "string" }
+            "materialText": { "type": "string" },
+            "materialCostGp": {
+              "description": "Not read by the plugin. The first price that materialText names, in GP, such as 0.01 for 1 CP. For a price per piece it is that of one piece.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
           }
         }
       },
@@ -1847,7 +1856,18 @@
           "if": { "type": "number" },
           "then": { "anyOf": [{ "enum": [0, 0.125, 0.25, 0.5] }, { "type": "integer", "minimum": 1, "maximum": 30 }] }
         },
-        "xp": { "type": "integer" }
+        "xp": { "type": "integer" },
+        "cost": {
+          "description": "Not read by the plugin. The price of an animal that can be bought.",
+          "type": "object",
+          "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } },
+          "required": ["amount", "currency"]
+        },
+        "carryingCapacity": {
+          "description": "Not read by the plugin. How much an animal that can be bought carries, in pounds.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       },
       "if": { "not": { "required": ["xp"] } },
       "then": { "required": ["cr"] }
@@ -1996,7 +2016,7 @@
           "$ref": "#/$defs/EntryId"
         },
         "baseAmmunition": {
-          "description": "The whole id of the ammunition that this item is. While it is equipped, bonus counts for the weapons that shoot it.",
+          "description": "The whole id of the ammunition that this item is. While it is equipped, bonus counts for the weapons that shoot it, if it has one.",
           "$ref": "#/$defs/EntryId"
         },
         "baseItem": {
@@ -2055,8 +2075,7 @@
             "then": { "required": ["armorClassBonus"] },
             "else": { "required": ["baseArmorClass"] }
           }
-        },
-        { "if": { "required": ["baseAmmunition"] }, "then": { "required": ["bonus"] } }
+        }
       ]
     },
     "RuleData": {

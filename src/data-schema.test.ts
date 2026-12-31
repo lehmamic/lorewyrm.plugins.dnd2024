@@ -229,7 +229,12 @@ const invalid: [name: string, entry: Entry, path: string][] = [
   ['a magic weapon without the category of its base', entry('magic-item', { baseWeapon: 'dnd-2024:weapon:glass' }), '/data'],
   ['magic armor without an armor class', entry('magic-item', { baseArmor: 'dnd-2024:armor:glass', baseCategory: 'light' }), '/data'],
   ['a magic shield without its bonus', entry('magic-item', { baseArmor: 'dnd-2024:armor:glass', baseCategory: 'shield' }), '/data'],
-  ['magic ammunition without a bonus', entry('magic-item', { baseAmmunition: 'dnd-2024:item:glass' }), '/data'],
+  ['magic ammunition that names its base by slug', entry('magic-item', { baseAmmunition: 'glass' }), '/data/baseAmmunition'],
+  [
+    'magic ammunition with a bonus that is a text',
+    entry('magic-item', { baseAmmunition: 'dnd-2024:item:glass', bonus: '1' }),
+    '/data/bonus',
+  ],
   ['properties of a magic item that are no list', entry('magic-item', { properties: 'light' }), '/data/properties'],
   ['a price that is a text', entry('item', { cost: '1 GP' }), '/data/cost'],
   ['an unsold price that is a text', entry('item', { unsoldPrice: '1 GP' }), '/data/unsoldPrice'],
@@ -682,6 +687,7 @@ invalid.push(
 const valid: [name: string, entry: Entry][] = [
   ['creators that no character is', entry('item', { craftedBy: { creatures: { en: 'glass' }, ids: [] } })],
   ['creators by their species', entry('magic-item', { craftedBy: { creatures: { en: 'glass' }, ids: ['dnd-2024:species:glass'] } })],
+  ['magic ammunition without a bonus', entry('magic-item', { baseAmmunition: 'dnd-2024:item:glass' })],
   ['a table of an item', table({ category: 'treasure', magicItem: 'dnd-2024:magic-item:glass' })],
   ['a table of a spell with a category of its own', table({ category: 'glass-things', spell: 'glass' })],
   [

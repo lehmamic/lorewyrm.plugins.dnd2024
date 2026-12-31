@@ -50,8 +50,9 @@ function magicItemLabels({ data }: Entry, locale: Locale): string[] {
     (name) => data![`base${name[0]!.toUpperCase()}${name.slice(1)}`],
   );
   if (kind) {
-    const attackRolls = variantLabels.weapon[locale][1];
-    return [...labels, ...variantLabels[kind][locale].filter((label) => label !== attackRolls || data!.bonus)];
+    const [bonusLabel, , priceLabel] = variantLabels.ammunition[locale];
+    const onlyWithBonus = kind === 'ammunition' ? [bonusLabel, priceLabel] : [variantLabels.weapon[locale][1]];
+    return [...labels, ...variantLabels[kind][locale].filter((label) => data!.bonus || !onlyWithBonus.includes(label))];
   }
   return data!.weight ? [...labels, expected.item![locale][0]!] : labels;
 }

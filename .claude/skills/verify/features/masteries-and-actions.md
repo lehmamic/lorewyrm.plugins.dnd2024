@@ -87,7 +87,7 @@ see /- Dagger: 1d20\+5, 1d4\+3 piercing \| Range 5 ft\. or 20\/60 ft\. \| Finess
 see /### Bonus Action[^#]*Light/
 gone "* Weapon Mastery: Sap: "
 locale de
-see "### Bonusaktion" "- Waffenloser Angriff: 1d20+5, 4 Wucht" "Range 5 Fuß oder 20/60 Fuß" "* Waffenmeisterung: Einkerben: " "* Packen: "
+see "### Bonusaktion" "- Waffenloser Angriff: 1d20+5, 4 Wucht" "Range 5 Fuß oder 20/60 Fuß" "* Waffenbeherrschung: Einkerben: " "* Packen: "
 shot swapped-german actions
 locale en
 ```
