@@ -429,6 +429,26 @@ const invalid: [name: string, entry: Entry, path: string][] = [
     '/data/listChanges/0/changeCount',
   ],
   [
+    'a limit of a list without the list',
+    entry('feature', { listLimits: [{ byLevel: {} }] }),
+    '/data/listLimits/0',
+  ],
+  [
+    'a limit of a list without the levels',
+    entry('feature', { listLimits: [{ list: 'a' }] }),
+    '/data/listLimits/0',
+  ],
+  [
+    'a limit of a list with an unknown rating',
+    entry('feature', { listLimits: [{ list: 'a', byLevel: { '2': { maxChallengeRating: 2 } } }] }),
+    '/data/listLimits/0/byLevel/2/maxChallengeRating',
+  ],
+  [
+    'an unknown limit of a list',
+    entry('feature', { listLimits: [{ list: 'a', byLevel: { '2': { maxWingspan: 1 } } }] }),
+    '/data/listLimits/0/byLevel/2',
+  ],
+  [
     'a first pick that is no id',
     entry('feature', { choiceRules: [{ choice: 'a', initial: 1 }] }),
     '/data/choiceRules/0/initial',
@@ -887,6 +907,13 @@ const valid: [name: string, entry: Entry][] = [
   [
     'a change of a list that a feature allows',
     entry('feature', { listChanges: [{ list: 'glassmage-prepared-spells', change: 'short-rest', changeCount: 1 }] }),
+  ],
+  [
+    'a limit of a list that a subclass replaces',
+    entry('subclass', {
+      class: 'glass',
+      listLimits: [{ list: 'glass-forms', byLevel: { '5': { maxChallengeRating: '1/2', flySpeed: true } } }],
+    }),
   ],
   ['a prerequisite of attunement as a text', entry('magic-item', { attunement: true, attunementBy: 'a glazier' })],
   [

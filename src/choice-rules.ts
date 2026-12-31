@@ -38,6 +38,8 @@ export type ChoiceRule = {
   initial?: string;
 };
 
+export type ListLimit = { list: string; byLevel: Record<string, LevelLimit> };
+
 export type LockRule =
   | 'requiresRole'
   | 'lacksRole'
@@ -146,6 +148,44 @@ function ratingOf(text: string): number {
   return Number(top) / Number(bottom);
 }
 
+function reachedRow(byLevel: Record<string, LevelLimit>, level: number): LevelLimit | undefined {
+  const reached = Object.keys(byLevel)
+    .map(Number)
+    .filter((from) => from <= level);
+  return reached.length > 0 ? byLevel[Math.max(...reached)] : undefined;
+}
+
+function leastStrict(first: LevelLimit, second: LevelLimit): LevelLimit {
+  const ratings = [first.maxChallengeRating, second.maxChallengeRating].filter((rating) => rating !== undefined);
+  const [highest] = ratings.sort((a, b) => ratingOf(b) - ratingOf(a));
+  const flySpeeds = [first.flySpeed, second.flySpeed].filter((flies) => flies !== undefined);
+  return {
+    ...(highest === undefined ? {} : { maxChallengeRating: highest }),
+    ...(flySpeeds.length > 0 ? { flySpeed: flySpeeds.includes(true) } : {}),
+  };
+}
+
+export function withListLimits(rules: ChoiceRule[], limits: readonly ListLimit[]): ChoiceRule[] {
+  if (limits.length === 0 || !rules.some(({ byLevel }) => byLevel)) {
+    return rules;
+  }
+  return rules.map((rule) => {
+    const own = rule.byLevel;
+    if (!own) {
+      return rule;
+    }
+    const levels = [own, ...limits.map(({ byLevel }) => byLevel)].flatMap((byLevel) => Object.keys(byLevel).map(Number));
+    const merged = levels.map((level) => {
+      const replaced = limits.reduce<LevelLimit>(
+        (found, { byLevel }) => leastStrict(found, reachedRow(byLevel, level) ?? {}),
+        {},
+      );
+      return [level, { ...reachedRow(own, level), ...replaced }] as const;
+    });
+    return { ...rule, byLevel: Object.fromEntries(merged) };
+  });
+}
+
 type ValueRule = Exclude<LockRule, 'prerequisites' | 'pickLack'>;
 
 const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: LockContext) => Check | undefined } = {
@@ -194,13 +234,11 @@ const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: L
       : undefined;
   },
   byLevel: (limits, { ownerLevel }) => {
-    const reached = Object.keys(limits)
-      .map(Number)
-      .filter((level) => level <= ownerLevel.level);
-    if (reached.length === 0) {
+    const row = reachedRow(limits, ownerLevel.level);
+    if (!row) {
       return undefined;
     }
-    const { maxChallengeRating, flySpeed } = limits[Math.max(...reached)]!;
+    const { maxChallengeRating, flySpeed } = row;
     const highest = maxChallengeRating === undefined ? Infinity : ratingOf(maxChallengeRating);
     const tooStrong = challengeRatingReason(maxChallengeRating ?? '');
     return (_, facts) => {
