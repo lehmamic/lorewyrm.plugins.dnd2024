@@ -24,6 +24,7 @@ import {
   slugOf,
   uniqueId,
 } from './entry-rolls';
+import { baseWithProperty } from './expressions';
 import { type ExtraAttack, extraAttacks } from './extra-attacks';
 import { isInUse, isItem } from './inventory';
 import { baseWeaponId, isWeapon } from './item-kinds';
@@ -242,14 +243,15 @@ function entryAction({ entry }: ActiveEntry, rolls: EntryRolls['rolls'], group?:
   };
 }
 
-function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls, isOneHanded = false): Listed {
+function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls, isExtraAttack = false): Listed {
   const mastery = usedMastery(active, sheet.entries);
   const weapon = baseWeaponId(active.entry) ?? active.entry.id;
   const hasOwnAmmunition = active.entry.rolls?.some(({ data }) => data?.ownAmmunition === true);
   const ammunition = hasOwnAmmunition ? undefined : magicAmmunition(sheet, weapon)?.entry;
-  // Why: a smallest damage die needs both hands, and the extra attack holds its weapon in one.
+  const isTwoHanded = !isExtraAttack || baseWithProperty(sheet, active.entry, 'two-handed') !== undefined;
+  // Why: a smallest damage die needs both hands, and the extra attack holds a Versatile weapon in one.
   const helpers = weaponRules(sheet, weapon)
-    .filter(({ rule }) => !(isOneHanded && rule.minimumDie))
+    .filter(({ rule }) => isTwoHanded || !rule.minimumDie)
     .map(({ source }) => source.entry);
   const explained = mastery ? sheet.active.find(`${systemId}:rule:weapon-mastery-${mastery}`) : null;
   const isFocus = sheet.focuses.some(({ item }) => item.id === active.entry.id);

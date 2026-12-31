@@ -68,11 +68,19 @@ describe('Disciple of Life', () => {
   });
 
   it('adds to every healing spell of the SRD', () => {
-    const given = { ...spell('prayer-of-healing'), ...spell('healing-word'), ...spell('mass-healing-word') };
-    const { shown } = sheetOf([['cleric', 20]], { given: { ...given, ...spell('regenerate'), ...spell('heal') } });
+    const healing: Record<string, string[]> = {
+      'cure-wounds': ['Cure Wounds: 2d8+6 healing'],
+      'healing-word': ['Healing Word: 2d4+6 healing'],
+      'prayer-of-healing': ['Prayer of Healing: 2d8+4 healing'],
+      'mass-healing-word': ['Mass Healing Word: 2d4+8 healing'],
+      'mass-cure-wounds': ['Mass Cure Wounds: 5d8+10 healing'],
+      heal: ['Heal: 78 healing'],
+      regenerate: ['Regenerate: 4d8+24 healing'],
+    };
+    const given = Object.assign({}, ...Object.keys(healing).map(spell));
+    const { shown } = sheetOf([['cleric', 16]], { given });
 
-    expect(shown('prayer-of-healing')).toEqual(['Prayer of Healing: 20 healing']);
-    expect(shown('heal')).toEqual(['Heal: 78 healing']);
+    expect(Object.fromEntries(Object.keys(healing).map((slug) => [slug, shown(slug)]))).toEqual(healing);
   });
 
   it('is not there before level 3 or in another domain', () => {

@@ -182,7 +182,7 @@ function cursesOn(roll: AttackRoll, { valueRules }: CharacterSheet, weapon: stri
   );
 }
 
-function baseWithProperty(sheet: CharacterSheet, weapon: Entry, property: string): Entry | undefined {
+export function baseWithProperty(sheet: CharacterSheet, weapon: Entry, property: string): Entry | undefined {
   const base = baseItemOf(weapon, sheet.active.find) ?? weapon;
   return (base.data as WeaponData | undefined)?.properties?.includes(property) ? base : undefined;
 }

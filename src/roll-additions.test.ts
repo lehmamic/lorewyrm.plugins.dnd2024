@@ -6,6 +6,7 @@ import { describeRolls } from './describe';
 import { resolveRoll } from './rolls';
 import { type Armored, armored, sheetOf } from './test/armored';
 import { testHost } from './test/characters';
+import { leveled } from './test/leveled';
 
 const champion = (level: number, more: Partial<Armored> = {}): Armored => ({
   classId: 'fighter',
@@ -99,6 +100,22 @@ describe('the range of a critical hit', () => {
 
     expect(markedWith(rules, monk, 'bonus-unarmed-strike')!.tone).toBe('impossible');
     expect(markedWith(rules, monk, 'bonus-unarmed-strike')!.label).toBe('Not possible');
+  });
+
+  it('is at the Unarmed Strike of Alter Self', () => {
+    const draft = leveled([
+      ['fighter', 3],
+      ['wizard', 3],
+    ]);
+    const entries = [
+      ...draft.entries,
+      { id: 'dnd-2024:subclass:champion' },
+      { id: 'dnd-2024:spell:alter-self', as: 'prepared' },
+    ];
+    const rolls = describeRolls({ character: { ...draft, entries } }, testHost());
+    const attack = rolls.find(({ entry, type }) => entry === 'dnd-2024:spell:alter-self' && type === 'attack')!;
+
+    expect(attack.circumstance!.short).toBe('19–20');
   });
 
   it('is not at a spell attack', () => {

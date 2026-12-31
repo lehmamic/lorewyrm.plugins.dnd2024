@@ -169,6 +169,7 @@ describe('the text of an option of a content pack', () => {
   it.each([
     ['speed.walk', undefined, 'Speed +5 ft.', 'Bewegungsrate +5 Fuß.'],
     ['senses.darkvision', 'add', 'Darkvision +5 ft.', 'Dunkelsicht +5 Fuß.'],
+    ['senses.devilsSight', 'set', 'Devil’s Sight 5 ft.', 'Teufelssicht 5 Fuß.'],
     ['speed.fly', 'min', 'Fly Speed 5 ft.', 'Flugbewegungsrate 5 Fuß.'],
     ['speed.walk', 'max', undefined, undefined],
   ] as const)('reads %s with the mode %s', (target, mode, en, de) => {

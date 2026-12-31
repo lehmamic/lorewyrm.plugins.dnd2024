@@ -53,17 +53,20 @@ describe('Great Weapon Fighting', () => {
     expect(marks(fighter(['greatsword'], []), 'greatsword')).not.toContain(style);
   });
 
-  it('does not mark the extra attack with a Versatile weapon, which holds it in one hand', () => {
+  it.each([
+    ['longsword', false],
+    ['greatsword', true],
+  ])('marks the extra attack only when the %s needs both hands: %s', (weapon, isMarked) => {
     const secondWeapon: Entry = {
       id: 'demo:magic-item:glass-sheath',
       type: 'magic-item',
       name: { en: 'Glass Sheath' },
       data: { valueRules: [{ kind: 'second-weapon' }] },
     };
-    const character = fighter(['dagger', 'longsword']);
+    const character = fighter(['dagger', weapon]);
 
-    expect(marks(character, 'longsword', [secondWeapon])).toContain(style);
-    expect(marks(character, 'longsword-extra-attack', [secondWeapon])).not.toContain(style);
+    expect(marks(character, weapon, [secondWeapon])).toContain(style);
+    expect(marks(character, `${weapon}-extra-attack`, [secondWeapon]).includes(style)).toBe(isMarked);
   });
 
   it('counts a 1 or 2 on the damage dice of a Two-Handed weapon as 3', () => {

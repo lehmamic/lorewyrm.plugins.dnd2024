@@ -90,6 +90,7 @@ const en = {
     blindsight: 'Blindsight',
     tremorsense: 'Tremorsense',
     truesight: 'Truesight',
+    devilsSight: 'Devil’s Sight',
   } as Record<string, string>,
   speeds: {
     walk: 'Speed',
@@ -160,6 +161,7 @@ const de: typeof en = {
     blindsight: 'Blindsicht',
     tremorsense: 'Erschütterungssinn',
     truesight: 'Wahrer Blick',
+    devilsSight: 'Teufelssicht',
   },
   speeds: {
     walk: 'Bewegungsrate',
