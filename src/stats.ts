@@ -113,7 +113,7 @@ import {
 
 export type ClassCaster = { entry: Entry; ability: Ability };
 
-export type SpellCasting = { sheet: CharacterSheet; caster?: Entry };
+export type SpellCasting = { sheet: CharacterSheet; caster?: Entry; sources: readonly EntryOrigin[] };
 
 export type CharacterSheet = {
   level: number;
@@ -129,6 +129,7 @@ export type CharacterSheet = {
   withoutCasterLevels: Entry[];
   /** The id of the class, species, or feat through which a spell is cast. */
   castingThrough?: string;
+  castLevel?: number;
   weaponProficiencies: string[];
   valueRules: ActiveValueRule[];
   unpaired: ActiveValueRule[];
@@ -399,7 +400,7 @@ export function spellCastings(sheet: CharacterSheet, spell: ActiveEntry): SpellC
   if (classes.size < 2) {
     const [castingThrough] = classes;
     const own = sheetForSpell({ ...sheet, castingThrough }, spell, sources);
-    return own ? [{ sheet: own }] : [];
+    return own ? [{ sheet: own, sources }] : [];
   }
   const byCaster = new Map<Entry, EntryOrigin[]>();
   for (const source of sources) {
@@ -409,7 +410,7 @@ export function spellCastings(sheet: CharacterSheet, spell: ActiveEntry): SpellC
   }
   return [...byCaster].flatMap(([caster, own]) => {
     const found = sheetForSpell({ ...sheet, castingThrough: caster.id }, { ...spell, sources: own }, own);
-    return found ? [{ sheet: found, caster }] : [];
+    return found ? [{ sheet: found, caster, sources: own }] : [];
   });
 }
 

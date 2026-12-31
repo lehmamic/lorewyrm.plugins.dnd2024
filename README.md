@@ -483,7 +483,7 @@ A class with columns `spellSlots.level<n>` in its progression has the feature Sp
 
 The levels of all classes with `half` are added before they are halved, and so are those with `third`. Every class or subclass with such columns needs the field. The schema does not ask for it, because older packs do not have it. Without it, a character with one spellcasting class is as before. With several, the character has no slots, and the tab Spells names the entry that lacks the field.
 
-Pact Magic stays the resource `pactSlots` and does not count here. Each spell level shows both kinds of slots, and either kind can be spent on any spell. The plugin does not check which slot pays for which spell.
+Pact Magic stays the resource `pactSlots` and does not count here. Each spell level shows both kinds of slots, and either kind can be spent on any spell. The plugin does not check which slot pays for which spell. The rolls of a spell show the dice of both, see [The level at which a spell is cast](#the-level-at-which-a-spell-is-cast).
 
 What a class can choose follows this class alone, as if the character had no other: its number of cantrips and prepared spells, its `maxSpellLevel`, and which spells it already has. Two classes can both choose the same spell. The label of such a choice names the class.
 
@@ -657,6 +657,19 @@ The tab shows a table of the spells per level, from "Cantrips" to "Level 9", wit
 | `rolls[].data.scaling` | `cantrip` adds `dice` at each character level in `levels`, `slot` for each slot level above `baseLevel`, and `slot-levels` at each slot level in `levels`, such as 5 and 7. Every damage roll of the entry needs its own. A bonus that grows has dice with one side, such as `1d1`. `cantrip-attacks` with `levels`, on an attack roll, adds an attack at each level. The label of the roll then names the number |
 
 The app names the origin of a spell from the stored picks. A choice in `data.linkedChoices` stores none, so the plugin gives such a spell the role `from-species`, `from-subclass`, and so on, and `roleLabels` in `pack.json` has the word for it.
+
+#### The level at which a spell is cast
+
+The app has no choice of a spell slot on the sheet: a click rolls the dice that the row shows. A spell shows the dice of its own level, except for a character with pact slots, whose slots all have the level `pactSlotLevel`. Such a character has a line for each way to cast the spell:
+
+| Way | Level |
+|---|---|
+| With a pact slot | `pactSlotLevel`, when it is not below the level of the spell |
+| With another slot, beside another class that casts spells | The lowest one that the spell fits in |
+| Without a slot, for a spell of a species or feat, and for one that an action names in `spell` | That of the spell. The ways with a slot are there too |
+| Only without a slot, for a spell of an item or with the role `at-will` or `arcanum` | That of the spell |
+
+The level stands at the damage, or with several lines at the name of the attack or save, such as "Fireball (Level 5)". It is left out only when the character has no other slots than pact slots and the one line has the level of the spell. Levels at which all dice of the spell and its actions are the same are one line. A spell without `slot` or `slot-levels` in its `scaling` stays as it is, so one that only gets more rays or targets has no level.
 
 The values above the tables are the spellcasting modifier, the spell attack, which can be rolled, and the save DC. A spell has the ability that was picked at the entry that gives it, or that this entry names. Without one it has that of the nearest entry on the way to the class that has a picked or a named ability, else that of the class. Of several sources the best counts, but each class casts on its own, see [Spells of several classes](#spells-of-several-classes).
 

@@ -8,15 +8,17 @@ import {
   offeredActions,
   pickedIn,
 } from './action-rules';
+import { type CastLevel, castLevels } from './cast-levels';
 import type { ActiveEntry } from './character';
-import { entryRolls, slugOf, uniqueId } from './entry-rolls';
-import type { CharacterSheet } from './stats';
+import { entryRolls, idAtLevel, slugOf, uniqueId } from './entry-rolls';
+import { castSources, type CharacterSheet } from './stats';
 
 export type ActionDamageRoll = {
   roll: DamageRoll & { id: string };
   types: readonly string[];
   entry: string;
   isSpell: boolean;
+  castLevel?: CastLevel;
 };
 
 export function actionId(entryId: string, ruleId: string): string {
@@ -73,23 +75,23 @@ export function diceOf(
   return sides > 0 ? { dice: `${amount}d${sides}`, ...(added === 0 ? {} : { bonus: added }) } : undefined;
 }
 
-export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDamageRoll> {
+export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDamageRoll[]> {
   const taken = new Set(entryRolls(sheet).flatMap(({ rolls }) => rolls.map(({ id }) => id)));
-  const found = new Map<string, ActionDamageRoll>();
+  const found = new Map<string, ActionDamageRoll[]>();
   for (const offered of offeredActions(sheet)) {
     const { active, rule } = offered;
     const dice = rule.damage && diceOf(rule.damage, active, sheet);
     if (!dice) {
       continue;
     }
-    const id = uniqueId(`${actionId(active.entry.id, rule.id)}-damage`, taken);
     const { scaling } = rule.damage!;
     const types = damageTypesOf(rule.damage!, active, sheet) ?? [];
     const [type, ...further] = types;
-    found.set(damageKey(offered), {
+    const levels = castLevels(sheet, active.entry, castSources(active));
+    const damage = (levels.length > 0 ? levels : [undefined]).map((castLevel) => ({
       roll: {
-        id,
-        type: 'damage',
+        id: uniqueId(idAtLevel(`${actionId(active.entry.id, rule.id)}-damage`, castLevel), taken),
+        type: 'damage' as const,
         label: rule.label ?? active.entry.name,
         ...dice,
         ...(scaling ? { data: { scaling } } : {}),
@@ -98,7 +100,9 @@ export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDama
       types,
       entry: shownEntry(active.entry.id, rule, sheet),
       isSpell: active.entry.type === 'spell',
-    });
+      castLevel,
+    }));
+    found.set(damageKey(offered), damage);
   }
   return found;
 }
