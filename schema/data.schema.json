@@ -646,6 +646,10 @@
                 "type": "array",
                 "minItems": 1,
                 "items": { "type": "string", "minLength": 1 }
+              },
+              "anyClass": {
+                "description": "Also the spells that are cast through another class than that of the entry, a species, or a feat.",
+                "type": "boolean"
               }
             },
             "required": ["tags"]

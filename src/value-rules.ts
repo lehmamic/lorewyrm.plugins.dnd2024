@@ -29,7 +29,7 @@ type Movement = (typeof movementIds)[number];
 type DerivedAmount = { value: string; min?: number };
 
 type SpellSelection =
-  | { by: 'tags'; tags: readonly string[] }
+  | { by: 'tags'; tags: readonly string[]; anyClass?: boolean }
   | { by: 'choice'; choice: string }
   | { by: 'ids'; ids: readonly string[] }
   | { by: 'roll'; roll: 'attack' }
@@ -138,7 +138,8 @@ function readSpells(value: unknown): SpellSelection | undefined {
   switch (value.by) {
     case 'tags': {
       const tags = listOf(value.tags, isText);
-      return tags ? { by: 'tags', tags } : undefined;
+      const { anyClass = false } = value;
+      return tags && typeof anyClass === 'boolean' ? { by: 'tags', tags, ...(anyClass ? { anyClass } : {}) } : undefined;
     }
     case 'choice':
       return isText(value.choice) ? { by: 'choice', choice: value.choice } : undefined;
@@ -588,7 +589,7 @@ export function selectsSpell(
     castingThrough === undefined || source.classId === undefined || source.classId === castingThrough;
   switch (spells.by) {
     case 'tags':
-      return isOfClass && spells.tags.every((tag) => spell.entry.tags?.includes(tag));
+      return (spells.anyClass || isOfClass) && spells.tags.every((tag) => spell.entry.tags?.includes(tag));
     case 'choice':
       return isOfClass && pickedIn(spells.choice, source, active).includes(spell.entry.id);
     case 'ids':
