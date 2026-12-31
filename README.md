@@ -669,7 +669,7 @@ The app has no choice of a spell slot on the sheet: a click rolls the dice that 
 | Without a slot, for a spell of a species or feat, and for one that an action names in `spell` | That of the spell. The ways with a slot are there too |
 | Only without a slot, for a spell of an item or with the role `at-will` or `arcanum` | That of the spell |
 
-The level stands at the damage, or with several lines at the name of the attack or save, such as "Fireball (Level 5)". It is left out only when the character has no other slots than pact slots and the one line has the level of the spell. Two levels with the same dice are one line. A spell without `slot` or `slot-levels` in its `scaling` stays as it is, so one that only gets more rays or targets has no level.
+The level stands at the damage, or with several lines at the name of the attack or save, such as "Fireball (Level 5)". It is left out only when the character has no other slots than pact slots and the one line has the level of the spell. Levels at which all dice of the spell and its actions are the same are one line. A spell without `slot` or `slot-levels` in its `scaling` stays as it is, so one that only gets more rays or targets has no level.
 
 The values above the tables are the spellcasting modifier, the spell attack, which can be rolled, and the save DC. A spell has the ability that was picked at the entry that gives it, or that this entry names. Without one it has that of the nearest entry on the way to the class that has a picked or a named ability, else that of the class. Of several sources the best counts, but each class casts on its own, see [Spells of several classes](#spells-of-several-classes).
 

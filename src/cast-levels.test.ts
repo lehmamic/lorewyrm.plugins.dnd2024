@@ -130,6 +130,39 @@ describe('a spell of a character with only pact slots', () => {
     ]);
   });
 
+  describe('with a source that casts without a slot', () => {
+    const burningHands = id('spell:burning-hands');
+    const rod: Entry = {
+      id: 'dnd-2024:magic-item:glass-rod',
+      type: 'magic-item',
+      name: text('Glass Rod'),
+      data: { category: 'wondrous' },
+      grants: [{ type: 'entry', entry: burningHands, as: 'always-prepared' }],
+    };
+    const art: Entry = {
+      id: 'dnd-2024:feature:glass-art',
+      type: 'feature',
+      name: text('Glass Art'),
+      data: { actions: [{ id: 'glass-art', text: text('Glass.'), spell: burningHands }] },
+    };
+
+    it('has only the level of the spell for the spell of an item', () => {
+      const { shown } = sheetOf([['warlock', 5]], { given: { 'magic-item:glass-rod': 'equipped' }, extra: [rod] });
+
+      expect(shown('burning-hands')).toEqual(['Burning Hands: DC 14 DEX', 'Burning Hands: 3d6 fire']);
+    });
+
+    it('has the level of the spell beside that of the slots when an action casts it', () => {
+      const given = { ...prepared('burning-hands'), 'feature:glass-art': undefined };
+      const { shown } = sheetOf([['warlock', 5]], { given, extra: [art] });
+
+      expect(shown('burning-hands')).toEqual([
+        'Burning Hands (Level 1): DC 14 DEX 3d6 fire',
+        'Burning Hands (Level 3): DC 14 DEX 5d6 fire',
+      ]);
+    });
+  });
+
   it('changes the bonus of an action of a spell', () => {
     expect(sheetOf([['warlock', 5]], { given: prepared('magic-weapon') }).shown('magic-weapon')).toEqual([
       'Magic Weapon (Level 3): 2',
