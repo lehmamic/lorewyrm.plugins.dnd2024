@@ -324,8 +324,8 @@
         "id": "lands-aid",
         "group": "action",
         "text": {
-          "en": "Expend a use of Wild Shape. Creatures of your choice in a 10 ft. radius Sphere around a point within 60 ft. make a Constitution saving throw against your spell save DC and take 2d6 Necrotic damage, half on a success; one creature there regains 2d6 Hit Points. Both are 3d6 at level 10 and 4d6 at 14.",
-          "de": "Verbrauche eine Anwendung von Tiergestalt. Kreaturen deiner Wahl in einer Kugel mit einem Radius von 10 Fuß um einen Punkt im Abstand von bis zu 60 Fuß führen einen Konstitutionsrettungswurf gegen deinen Zauberrettungswurf-SG aus und erleiden 2W6 nekrotischen Schaden, bei einem Erfolg die Hälfte; eine Kreatur dort erhält 2W6 Trefferpunkte zurück. Beides beträgt 3W6 ab der 10. und 4W6 ab der 14. Stufe."
+          "en": "Expend a use of Wild Shape. Creatures of your choice in a 10 ft. radius Sphere around a point within 60 ft. make a Constitution saving throw against your spell save DC and take 2d6 Necrotic damage, half on a success; 3d6 at level 10 and 4d6 at 14.",
+          "de": "Verbrauche eine Anwendung von Tiergestalt. Kreaturen deiner Wahl in einer Kugel mit einem Radius von 10 Fuß um einen Punkt im Abstand von bis zu 60 Fuß führen einen Konstitutionsrettungswurf gegen deinen Zauberrettungswurf-SG aus und erleiden 2W6 nekrotischen Schaden, bei einem Erfolg die Hälfte; 3W6 ab der 10. und 4W6 ab der 14. Stufe."
         },
         "resource": "wildShape",
         "damage": {
@@ -351,8 +351,52 @@
             "amount": 6
           },
           "types": [
-            "healing",
             "necrotic"
+          ]
+        },
+        "save": {
+          "abilities": [
+            "con"
+          ],
+          "dc": "spellcasting",
+          "onSuccess": "half"
+        }
+      },
+      {
+        "id": "healing",
+        "label": {
+          "en": "Healing",
+          "de": "Heilung"
+        },
+        "partOf": "lands-aid",
+        "text": {
+          "en": "One creature of your choice in the Sphere regains 2d6 Hit Points; 3d6 at level 10 and 4d6 at 14.",
+          "de": "Eine Kreatur deiner Wahl in der Kugel erhält 2W6 Trefferpunkte zurück; 3W6 ab der 10. und 4W6 ab der 14. Stufe."
+        },
+        "damage": {
+          "count": {
+            "kind": "steps",
+            "steps": [
+              {
+                "at": 1,
+                "amount": 2
+              },
+              {
+                "at": 10,
+                "amount": 3
+              },
+              {
+                "at": 14,
+                "amount": 4
+              }
+            ]
+          },
+          "die": {
+            "kind": "fixed",
+            "amount": 6
+          },
+          "types": [
+            "healing"
           ]
         }
       }
@@ -543,6 +587,13 @@
             "necrotic",
             "radiant"
           ]
+        },
+        "save": {
+          "abilities": [
+            "con"
+          ],
+          "dc": "spellcasting",
+          "onSuccess": "half"
         }
       },
       {
@@ -556,7 +607,13 @@
           "en": "Each Undead of your choice within 30 ft. makes a Wisdom saving throw against your spell save DC or is Frightened and Incapacitated for 1 minute and moves away from you. This ends early if it takes damage or you are Incapacitated. A Short Rest restores one use of Channel Divinity.",
           "de": "Jeder Untote deiner Wahl im Abstand von bis zu 30 Fuß muss einen Weisheitsrettungswurf gegen deinen Zauberrettungswurf-SG bestehen, oder er ist eine Minute lang verängstigt und kampfunfähig und entfernt sich von dir. Dies endet vorzeitig, wenn er Schaden erleidet oder du kampfunfähig wirst. Eine kurze Rast stellt eine Anwendung von Göttliche Macht fokussieren wieder her."
         },
-        "resource": "channelDivinity"
+        "resource": "channelDivinity",
+        "save": {
+          "abilities": [
+            "wis"
+          ],
+          "dc": "spellcasting"
+        }
       }
     ],
     "recovers": [
@@ -936,7 +993,13 @@
             "psychic"
           ]
         },
-        "resource": "hurlThroughHell"
+        "resource": "hurlThroughHell",
+        "save": {
+          "abilities": [
+            "cha"
+          ],
+          "dc": "spellcasting"
+        }
       }
     ],
     "uses": [
@@ -1172,6 +1235,14 @@
             "kind": "value",
             "value": "dexModifier"
           }
+        },
+        "save": {
+          "abilities": [
+            "dex"
+          ],
+          "dc": [
+            "wis"
+          ]
         }
       }
     ]
@@ -1293,7 +1364,15 @@
           "en": "Once per turn when you hit with a Monk weapon or an Unarmed Strike, expend 1 Focus Point: the target makes a Constitution saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus) or is Stunned until the start of your next turn. On a success, its Speed is halved until then, and the next attack roll against it has Advantage.",
           "de": "Einmal pro Zug, wenn du mit einer Mönchswaffe oder einem waffenlosen Angriff triffst, kannst du 1 Fokuspunkt verbrauchen: Das Ziel muss einen Konstitutionsrettungswurf (SG 8 plus dein Weisheitsmodifikator plus dein Übungsbonus) bestehen, oder es ist bis zum Beginn deines nächsten Zugs betäubt. Bei einem Erfolg ist seine Bewegungsrate bis dahin halbiert, und der nächste Angriffswurf gegen das Ziel ist im Vorteil."
         },
-        "resource": "focusPoints"
+        "resource": "focusPoints",
+        "save": {
+          "abilities": [
+            "con"
+          ],
+          "dc": [
+            "wis"
+          ]
+        }
       }
     ]
   },
@@ -1411,7 +1490,13 @@
           "en": "A number of creatures equal to your Charisma modifier (minimum of one) that you can see within 60 ft. make a Wisdom saving throw against your spell save DC or are Frightened for 1 minute or until they take damage. On its turn, such a creature can only move, take an action, or take a Bonus Action.",
           "de": "Eine Anzahl von Kreaturen in Höhe deines Charismamodifikators (mindestens eine) im Abstand von bis zu 60 Fuß, die du sehen kannst, muss einen Weisheitsrettungswurf gegen deinen Zauberrettungswurf-SG bestehen, oder sie ist eine Minute lang – oder bis sie Schaden erleidet – verängstigt. In ihrem Zug kann eine solche Kreatur nur sich bewegen, eine Aktion oder eine Bonusaktion ausführen."
         },
-        "resource": "channelDivinity"
+        "resource": "channelDivinity",
+        "save": {
+          "abilities": [
+            "wis"
+          ],
+          "dc": "spellcasting"
+        }
       }
     ]
   },
@@ -1573,7 +1658,15 @@
           "en": "Each creature of your choice in a 30 ft. Emanation makes a Wisdom saving throw (DC 8 plus your Strength modifier and Proficiency Bonus) or is Frightened for 1 minute; it repeats the save at the end of each of its turns. You can expend a use of Rage to restore your use.",
           "de": "Jede Kreatur deiner Wahl in einer Ausströmung von 30 Fuß muss einen Weisheitsrettungswurf (SG 8 plus dein Stärkemodifikator plus dein Übungsbonus) bestehen, oder sie ist eine Minute lang verängstigt; am Ende jedes ihrer Züge wiederholt sie den Wurf. Du kannst eine Anwendung von Kampfrausch verbrauchen, um die Anwendung wiederherzustellen."
         },
-        "resource": "intimidatingPresence"
+        "resource": "intimidatingPresence",
+        "save": {
+          "abilities": [
+            "wis"
+          ],
+          "dc": [
+            "str"
+          ]
+        }
       }
     ],
     "uses": [
@@ -1669,6 +1762,148 @@
         "text": {
           "en": "Take the Dash, Disengage, or Hide action.",
           "de": "Führe die Rückzug-, die Spurt- oder die Verstecken-Aktion aus."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:rogue-cunning-strike": {
+    "actions": [
+      {
+        "id": "cunning-strike",
+        "text": {
+          "en": "When you deal Sneak Attack damage, add one effect (two from Rogue level 11) and remove its cost in Sneak Attack dice before you roll.",
+          "de": "Wenn du Schaden durch Hinterhältigen Angriff bewirkst, füge einen Effekt hinzu (zwei ab der 11. Schurkenstufe) und entferne vor dem Wurf seine Kosten an Würfeln des Hinterhältigen Angriffs."
+        },
+        "condition": {
+          "en": "When you deal Sneak Attack damage",
+          "de": "Bei Schaden durch Hinterhältigen Angriff"
+        }
+      },
+      {
+        "id": "poison",
+        "label": {
+          "en": "Poison (1d6)",
+          "de": "Gift (1W6)"
+        },
+        "partOf": "cunning-strike",
+        "text": {
+          "en": "The target makes a Constitution saving throw or is Poisoned for 1 minute; it repeats the save at the end of each of its turns. You need a Poisoner’s Kit on your person.",
+          "de": "Das Ziel muss einen Konstitutionsrettungswurf bestehen, oder es ist eine Minute lang vergiftet; am Ende jedes seiner Züge wiederholt es den Wurf. Du musst eine Giftmischerausrüstung bei dir haben."
+        },
+        "save": {
+          "abilities": [
+            "con"
+          ],
+          "dc": [
+            "dex"
+          ]
+        }
+      },
+      {
+        "id": "trip",
+        "label": {
+          "en": "Trip (1d6)",
+          "de": "Fällen (1W6)"
+        },
+        "partOf": "cunning-strike",
+        "text": {
+          "en": "A target that is Large or smaller makes a Dexterity saving throw or has the Prone condition.",
+          "de": "Ein Ziel von höchstens großer Größe muss einen Geschicklichkeitsrettungswurf bestehen, oder es wird umgestoßen."
+        },
+        "save": {
+          "abilities": [
+            "dex"
+          ],
+          "dc": [
+            "dex"
+          ]
+        }
+      },
+      {
+        "id": "withdraw",
+        "label": {
+          "en": "Withdraw (1d6)",
+          "de": "Zurückziehen (1W6)"
+        },
+        "partOf": "cunning-strike",
+        "text": {
+          "en": "Immediately after the attack, you move up to half your Speed without provoking Opportunity Attacks.",
+          "de": "Sofort nach dem Angriff nutzt du bis zur Hälfte deiner Bewegungsrate, ohne Gelegenheitsangriffe zu provozieren."
+        }
+      }
+    ]
+  },
+  "dnd-2024:feature:rogue-devious-strikes": {
+    "actions": [
+      {
+        "id": "devious-strikes",
+        "text": {
+          "en": "More options for Cunning Strike: remove the cost of the effect in Sneak Attack dice before you roll.",
+          "de": "Weitere Optionen für Raffinierter Schlag: Entferne vor dem Wurf die Kosten des Effekts an Würfeln des Hinterhältigen Angriffs."
+        },
+        "condition": {
+          "en": "When you deal Sneak Attack damage",
+          "de": "Bei Schaden durch Hinterhältigen Angriff"
+        }
+      },
+      {
+        "id": "daze",
+        "label": {
+          "en": "Daze (2d6)",
+          "de": "Irritieren (2W6)"
+        },
+        "partOf": "devious-strikes",
+        "text": {
+          "en": "The target makes a Constitution saving throw, or on its next turn it can only move, take an action, or take a Bonus Action.",
+          "de": "Das Ziel muss einen Konstitutionsrettungswurf bestehen, oder es kann in seinem nächsten Zug nur sich bewegen, eine Aktion oder eine Bonusaktion ausführen."
+        },
+        "save": {
+          "abilities": [
+            "con"
+          ],
+          "dc": [
+            "dex"
+          ]
+        }
+      },
+      {
+        "id": "knock-out",
+        "label": {
+          "en": "Knock Out (6d6)",
+          "de": "Lahmlegen (6W6)"
+        },
+        "partOf": "devious-strikes",
+        "text": {
+          "en": "The target makes a Constitution saving throw or is Unconscious for 1 minute or until it takes damage; it repeats the save at the end of each of its turns.",
+          "de": "Das Ziel muss einen Konstitutionsrettungswurf bestehen, oder es ist eine Minute lang – oder bis es Schaden erleidet – bewusstlos; am Ende jedes seiner Züge wiederholt es den Wurf."
+        },
+        "save": {
+          "abilities": [
+            "con"
+          ],
+          "dc": [
+            "dex"
+          ]
+        }
+      },
+      {
+        "id": "obscure",
+        "label": {
+          "en": "Obscure (3d6)",
+          "de": "Verdunkeln (3W6)"
+        },
+        "partOf": "devious-strikes",
+        "text": {
+          "en": "The target makes a Dexterity saving throw or is Blinded until the end of its next turn.",
+          "de": "Das Ziel muss einen Geschicklichkeitsrettungswurf bestehen, oder es ist bis zum Ende seines nächsten Zugs blind."
+        },
+        "save": {
+          "abilities": [
+            "dex"
+          ],
+          "dc": [
+            "dex"
+          ]
         }
       }
     ]
@@ -2339,6 +2574,73 @@
       }
     ]
   },
+  "dnd-2024:feature:warrior-of-the-open-hand-open-hand-technique": {
+    "actions": [
+      {
+        "id": "open-hand-technique",
+        "text": {
+          "en": "When you hit a creature with an attack of your Flurry of Blows, you can impose one of these effects on it.",
+          "de": "Wenn du eine Kreatur mit einem Angriff deines Schlaghagels triffst, kannst du einen dieser Effekte auf sie wirken."
+        },
+        "condition": {
+          "en": "On a hit with Flurry of Blows",
+          "de": "Bei Treffer mit Schlaghagel"
+        }
+      },
+      {
+        "id": "addle",
+        "label": {
+          "en": "Addle",
+          "de": "Verdattern"
+        },
+        "partOf": "open-hand-technique",
+        "text": {
+          "en": "The target can’t make Opportunity Attacks until the start of its next turn.",
+          "de": "Das Ziel kann bis zum Beginn seines nächsten Zugs keine Gelegenheitsangriffe ausführen."
+        }
+      },
+      {
+        "id": "push",
+        "label": {
+          "en": "Push",
+          "de": "Stoßen"
+        },
+        "partOf": "open-hand-technique",
+        "text": {
+          "en": "The target makes a Strength saving throw or is pushed up to 15 ft. away from you.",
+          "de": "Das Ziel muss einen Stärkerettungswurf bestehen, oder es wird bis zu 15 Fuß weit von dir weggestoßen."
+        },
+        "save": {
+          "abilities": [
+            "str"
+          ],
+          "dc": [
+            "wis"
+          ]
+        }
+      },
+      {
+        "id": "topple",
+        "label": {
+          "en": "Topple",
+          "de": "Umstoßen"
+        },
+        "partOf": "open-hand-technique",
+        "text": {
+          "en": "The target makes a Dexterity saving throw or has the Prone condition.",
+          "de": "Das Ziel muss einen Geschicklichkeitsrettungswurf bestehen, oder es wird umgestoßen."
+        },
+        "save": {
+          "abilities": [
+            "dex"
+          ],
+          "dc": [
+            "wis"
+          ]
+        }
+      }
+    ]
+  },
   "dnd-2024:feature:warrior-of-the-open-hand-quivering-palm": {
     "actions": [
       {
@@ -2372,6 +2674,15 @@
           "types": [
             "force"
           ]
+        },
+        "save": {
+          "abilities": [
+            "con"
+          ],
+          "dc": [
+            "wis"
+          ],
+          "onSuccess": "half"
         }
       }
     ]
@@ -2719,7 +3030,17 @@
           "die": {
             "kind": "fixed",
             "amount": 10
-          }
+          },
+          "typeOfChoice": "draconic-ancestry"
+        },
+        "save": {
+          "abilities": [
+            "dex"
+          ],
+          "dc": [
+            "con"
+          ],
+          "onSuccess": "half"
         }
       },
       {

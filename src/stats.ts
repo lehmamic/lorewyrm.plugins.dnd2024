@@ -347,6 +347,19 @@ function sheetWithAbility(sheet: CharacterSheet, abilities: readonly (Ability | 
   return sheet.spellcastingAbility ? sheet : undefined;
 }
 
+export function spellSaveDcOf(sheet: CharacterSheet, entryId: string): number | undefined {
+  const { active } = sheet;
+  const source = { from: entryId };
+  const owner = ownerWhere(source, active, ({ entry }) => ['class', 'feat'].includes(entry.type));
+  const own = ownedAbility(source, active);
+  const caster = everyClassCaster(active).find(
+    ({ entry, ability }) => entry.id === owner?.entry.id && (own === undefined || own === ability),
+  );
+  return caster
+    ? classSpellValue(sheet, caster, 'spellSaveDc')
+    : sheetWithAbility(sheet, [castingAbilityOf(source, active)])?.values.spellSaveDc;
+}
+
 export function sheetForEntry(sheet: CharacterSheet, { entry }: ActiveEntry): CharacterSheet {
   return sheetWithAbility(sheet, [ownedAbility({ from: entry.id }, sheet.active)]) ?? sheet;
 }

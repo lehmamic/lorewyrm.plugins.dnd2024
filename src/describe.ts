@@ -11,6 +11,7 @@ import type {
 
 import { actionDamageRolls, shownEntry } from './action-damage';
 import { type ActionRule, isText, offeredActions, readText } from './action-rules';
+import { actionSaves } from './action-saves';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
 import { availableRolls, entryRolls, idOfCaster, initiativeDieRolls, slugOf } from './entry-rolls';
@@ -233,6 +234,28 @@ function describeRoll(roll: Roll, describer: Describer): RollDescription {
   return { ...base, type: roll.type, ...d20Roll(describer, expression) };
 }
 
+type Save = {
+  id: string;
+  label: string;
+  abilities: readonly Ability[];
+  difficulty?: number;
+  onSuccess?: 'half';
+};
+
+function saveDescription({ host, texts }: Describer, save: Save): RollDescription {
+  const { id, label, abilities, difficulty, onSuccess } = save;
+  const stat = abilities.map((ability) => texts.abilities[ability].abbreviation).join(` ${optionTexts(host.locale).or} `);
+  return {
+    id,
+    type: 'save',
+    label,
+    stat,
+    ...(difficulty !== undefined ? { difficulty } : {}),
+    ...(onSuccess ? { onSuccess } : {}),
+    text: difficulty !== undefined ? `${texts.difficultyClass} ${difficulty} ${stat}` : texts.save(stat),
+  };
+}
+
 type OwnRoll = {
   id: string;
   type: 'check' | 'save';
@@ -293,19 +316,16 @@ function blockedCircumstance(
 }
 
 function unarmedStrikeRolls(sheet: CharacterSheet, describer: Describer): RollDescription[] {
-  const { texts, host } = describer;
+  const { host } = describer;
   const label = entryName(describer, ruleEntryIds.unarmedStrike);
   const attacks = unarmedAttacks(sheet).map((roll) => ({ ...describeRoll(roll, describer), label }));
-  const { id, type, difficulty } = unarmedSave(sheet);
-  const stat = `${texts.abilities.str.abbreviation} ${optionTexts(host.locale).or} ${texts.abilities.dex.abbreviation}`;
-  const save = {
+  const { id, difficulty } = unarmedSave(sheet);
+  const save = saveDescription(describer, {
     id,
-    type,
     label: optionTexts(host.locale).grappleOrShove,
-    stat,
+    abilities: ['str', 'dex'],
     difficulty,
-    text: `${texts.difficultyClass} ${difficulty} ${stat}`,
-  };
+  });
   return [...attacks, save];
 }
 
@@ -446,9 +466,19 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   rolls.push(...unarmedStrikeRolls(sheet, describer));
   rolls.push(...spellAttackRolls(sheet, describer), ...castersOfSpells(sheet, describer));
   const ofSpells = spellCircumstance(sheet, host);
-  for (const { roll, types, entry, isSpell } of actionDamageRolls(sheet).values()) {
-    const described = withDamageTypes(describeDamage(roll, describer), types, describer);
-    rolls.push({ ...described, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
+  const damageOfActions = new Map(
+    [...actionDamageRolls(sheet)].map(([key, { roll, types, entry, isSpell }]) => {
+      const described = withDamageTypes(describeDamage(roll, describer), types, describer);
+      return [key, { ...described, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) }] as const;
+    }),
+  );
+  rolls.push(...damageOfActions.values());
+  for (const [key, { entry, isSpell, label, ...save }] of actionSaves(sheet)) {
+    const described = saveDescription(describer, { ...save, label: host.localize(label) });
+    const damage = damageOfActions.get(key);
+    // Why: at a save without damage of its own, the app shows the damage of every other action of the entry.
+    const own = { damage: damage ? [damage] : [] };
+    rolls.push({ ...described, ...own, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
   }
   for (const { active, sheet: ownSheet, caster, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;

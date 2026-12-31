@@ -29,7 +29,16 @@ export type ActionDamage = {
   die?: Maximum;
   bonus?: Maximum;
   types?: readonly string[];
+  typeOfChoice?: string;
   scaling?: DiceScaling;
+};
+
+export type Abilities = readonly [Ability, ...Ability[]];
+
+export type ActionSave = {
+  abilities: Abilities;
+  dc: 'spellcasting' | Abilities;
+  onSuccess?: 'half';
 };
 
 export type WeaponAttack = {
@@ -50,6 +59,7 @@ export type ActionRule = {
   text: LocalizedText;
   condition?: LocalizedText;
   damage?: ActionDamage;
+  save?: ActionSave;
   rolls?: readonly string[];
   withWeapon?: WeaponAttack;
   spell?: string;
@@ -122,7 +132,9 @@ function readDamage(value: unknown): ActionDamage | undefined {
   const bonus = value.bonus === undefined ? undefined : readMaximum(value.bonus);
   const types = value.types === undefined ? undefined : readTexts(value.types);
   const scaling = value.scaling === undefined ? undefined : readScaling(value.scaling);
+  const { typeOfChoice } = value;
   const isRead =
+    (typeOfChoice === undefined || isText(typeOfChoice)) &&
     (value.die === undefined || die !== undefined) &&
     (value.bonus === undefined || bonus !== undefined) &&
     (value.types === undefined || types !== undefined) &&
@@ -135,8 +147,24 @@ function readDamage(value: unknown): ActionDamage | undefined {
     ...(die ? { die } : {}),
     ...(bonus ? { bonus } : {}),
     ...(types ? { types } : {}),
+    ...(typeOfChoice ? { typeOfChoice } : {}),
     ...(scaling ? { scaling } : {}),
   };
+}
+
+const isAbilities = (value: unknown): value is Abilities =>
+  Array.isArray(value) && value.length > 0 && value.every((item) => isText(item) && isAbility(item));
+
+function readSave(value: unknown): ActionSave | undefined {
+  if (!isObject(value)) {
+    return undefined;
+  }
+  const { abilities, dc, onSuccess } = value;
+  const isRead =
+    isAbilities(abilities) &&
+    (dc === 'spellcasting' || isAbilities(dc)) &&
+    (onSuccess === undefined || onSuccess === 'half');
+  return isRead ? { abilities, dc, ...(onSuccess ? { onSuccess } : {}) } : undefined;
 }
 
 function readWeaponAttack(value: unknown): WeaponAttack | undefined {
@@ -176,12 +204,14 @@ function readAction(value: unknown): ActionRule[] {
   const option = value.option === undefined ? undefined : readOption(value.option);
   const condition = value.condition === undefined ? undefined : readText(value.condition, labelLimit);
   const damage = value.damage === undefined ? undefined : readDamage(value.damage);
+  const save = value.save === undefined ? undefined : readSave(value.save);
   const rolls = value.rolls === undefined ? undefined : readTexts(value.rolls);
   const withWeapon = value.withWeapon === undefined ? undefined : readWeaponAttack(value.withWeapon);
   const isRead =
     isText(id) &&
     (value.condition === undefined || condition !== undefined) &&
     (value.damage === undefined || damage !== undefined) &&
+    (value.save === undefined || save !== undefined) &&
     (value.rolls === undefined || rolls !== undefined) &&
     (value.withWeapon === undefined || withWeapon !== undefined) &&
     (spell === undefined || isText(spell)) &&
@@ -207,6 +237,7 @@ function readAction(value: unknown): ActionRule[] {
       ...(group ? { group } : {}),
       ...(condition ? { condition } : {}),
       ...(damage ? { damage } : {}),
+      ...(save ? { save } : {}),
       ...(rolls ? { rolls } : {}),
       ...(withWeapon ? { withWeapon } : {}),
       ...(spell ? { spell } : {}),

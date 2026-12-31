@@ -11,6 +11,7 @@ A player finds everything the character can do in one list, reads what each chos
 - `actions-uses` shows the limited actions of class and species with their uses.
 - `actions-damage` lists every feature and spell that adds damage to a hit, with the damage of the level as a roll and a short condition.
 - `actions-with-weapon` shows the attack of Shillelagh, True Strike and a pact weapon with the weapon that is held, next to the row of the weapon.
+- `actions-saves` shows the ability and the DC of every saving throw that a feature forces, and the effects of Cunning Strike and Open Hand Technique.
 - `actions-casting` shows the free cast of a class at the row of the spell, not as a row of its own.
 - `actions-extra-attack` shows the extra attack of the Light property at each weapon that can be the second one, as a bonus action or with Nick as an action.
 - `mastery-list` lists every chosen weapon at its feature, also one that is not carried, and in no block of its own.
@@ -362,7 +363,7 @@ select "Fighter"
 see /- Second Wind: 1d10\+7 healing \|/
 ```
 
-- **Dice of a saving throw.** The Breath Weapon of a dragonborn of level 5 is 2d10, without a type because the ancestry decides it. Storm's Thunder of a goliath is 1d8. A monk of level 5 with Dexterity 15 redirects 2d8 + 2, and a cleric with Wisdom 15 sears Undead with 2d8.
+- **Dice of a saving throw.** The Breath Weapon of a dragonborn of level 5 is 2d10, with the type that the ancestry decides: fire for Red. With Constitution 13 (+1) its DC is 8 + 1 + 3 = 12. Without an ancestry it has no type. Storm's Thunder of a goliath is 1d8. A monk of level 5 with Dexterity 15 redirects 2d8 + 2 against DC 8 + 2 + 3 = 13 with Wisdom 14, and a cleric with Wisdom 15 sears Undead with 2d8.
 
 ```steps
 create 5
@@ -370,7 +371,13 @@ goto class
 select "Fighter"
 goto species
 select "Dragonborn"
-see /- Breath Weapon: 2d10 \|/
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=14 con=13 int=8 wis=12 cha=10
+see /- Breath Weapon: DC 12 DEX, 2d10 \|/
+goto species
+choose "species:dragonborn#draconic-ancestry" "Red"
+see /- Breath Weapon: DC 12 DEX, 2d10 fire \|/
 goto species
 select "Goliath"
 choose "species:goliath#giant-ancestry" "Storm’s Thunder"
@@ -381,7 +388,7 @@ select "Monk"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=12 dex=15 con=13 int=10 wis=14 cha=8
-see /- Deflect Attacks \(1 Focus Point\): 2d8\+2 \|/
+see /- Deflect Attacks \(1 Focus Point\): DC 13 DEX, 2d8\+2 \|/
 create 5
 goto class
 select "Cleric"
@@ -389,6 +396,56 @@ goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=12 dex=10 con=13 int=8 wis=15 cha=14
 see "- Sear Undead: 2d8 radiant | With Turn Undead, on a failed save"
+```
+
+- **Saving throws.** At level 5 the Proficiency Bonus is 3. A monk with Wisdom 14 (+2) stuns against DC 13 CON. A rogue with Dexterity 15 (+2) has DC 13 for the effects of Cunning Strike, and the row names Poison, Trip, and Withdraw as marks. A cleric with Wisdom 15 (+2) turns Undead and uses Divine Spark against the spell save DC 13. A druid of the Circle of the Land with Wisdom 15 has DC 13 for Land's Aid, whose damage of 2d6 and healing of 2d6 are two rolls. A monk of the Open Hand pushes and topples against DC 13. A berserker of level 14 has Proficiency Bonus 5 and with Strength 15 (+2) DC 15.
+
+```steps
+create 5
+goto class
+select "Monk"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=12 dex=15 con=13 int=10 wis=14 cha=8
+see /- Stunning Strike: DC 13 CON \|/
+goto class
+choose "Monk Subclass" "Warrior of the Open Hand"
+see /- Open Hand Technique: DC 13 STR; DC 13 DEX \|[^\n]*\* Addle: [^\n]*\* Push: [^\n]*\* Topple: /
+shot saves-monk actions
+create 5
+goto class
+select "Rogue"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=12 dex=15 con=14 int=13 wis=10 cha=8
+see /- Cunning Strike: DC 13 CON; DC 13 DEX \|[^\n]*\* Poison \(1d6\): [^\n]*\* Trip \(1d6\): [^\n]*\* Withdraw \(1d6\): /
+locale de
+see /- Raffinierter Schlag: SG 13 KON; SG 13 GES \|[^\n]*\* Gift \(1W6\): /
+locale en
+create 5
+goto class
+select "Cleric"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=12 dex=10 con=13 int=8 wis=15 cha=14
+see /- Divine Spark: DC 13 CON, 1d8\+2 healing, necrotic or radiant \|/ /- Turn Undead: DC 13 WIS \|/
+create 5
+goto class
+select "Druid"
+choose "Druid Subclass" "Circle of the Land"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=12 dex=10 con=13 int=8 wis=15 cha=14
+see /- Land’s Aid: DC 13 CON, 2d6 necrotic; 2d6 healing \|[^\n]*\* Healing: /
+shot saves-druid actions
+create 14
+goto class
+select "Barbarian"
+choose "Barbarian Subclass" "Path of the Berserker"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=15 dex=13 con=14 int=8 wis=12 cha=10
+see /- Intimidating Presence: DC 15 WIS \|/
 ```
 
 ## Gotchas
