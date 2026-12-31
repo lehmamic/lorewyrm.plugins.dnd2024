@@ -367,6 +367,10 @@ describe('a bonus to the spells of a class on the sheet', () => {
     expect(roll('hellish-rebuke-save').difficulty).toBe(8 + 3 + 3 + 2);
   });
 
+  it('rolls the spell attack of the headline with the bonus', () => {
+    expect(warlock(7).roll('spell-attack')).toMatchObject({ modifier: 3 + 3 + 2, dice: '1d20+8' });
+  });
+
   it('keeps a save DC that the player set', () => {
     expect(warlock(7, {}, { spellSaveDc: 11 }).values.spellSaveDc).toBe(11);
   });
