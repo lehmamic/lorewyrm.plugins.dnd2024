@@ -40,6 +40,11 @@ def check(entries):
         if entry['type'] != 'spell':
             continue
         rolled = saves_of_rolls(entry.get('rolls') or [])
+        ids = {roll['id'] for roll in entry.get('rolls') or [] if roll['type'] == 'save'}
+        for roll in entry.get('rolls') or []:
+            if (named := (roll.get('data') or {}).get('save')) and named not in ids:
+                problems.append(Problem('save', entry['id'], None, f'the damage "{roll["id"]}" names no saving throw of the spell',
+                                        ', '.join(sorted(ids)), named))
         cost = entry['data']['components'].get('materialCostGp')
         for lang in LANGS:
             text = text_of(entry, 'description', lang)

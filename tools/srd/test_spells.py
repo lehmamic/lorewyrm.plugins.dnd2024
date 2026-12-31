@@ -65,6 +65,13 @@ class Saves(unittest.TestCase):
                     '***Zersplittern:*** *Konstitutionsrettungswurf:* SG 10. *Erfolg:* Halber Schaden.')
         self.assertEqual(faults(spell(text)), [])
 
+    def test_a_damage_names_a_save_of_the_spell(self):
+        text = both('It makes a Dexterity saving throw.', 'Sie führt einen Geschicklichkeitsrettungswurf aus.')
+        damage = {'id': 'cold', 'type': 'damage', 'dice': '1d6'}
+        self.assertEqual(faults(spell(text, save('dex'), {**damage, 'data': {'save': save('dex')['id']}})), [])
+        self.assertEqual(faults(spell(text, save('dex'), {**damage, 'data': {'save': 'glass'}})),
+                         [('save', None, save('dex')['id'], 'glass')])
+
 
 def material(en, de):
     return both(f'**Components:** V, S, M ({en})\n\nIt rains.', f'**Komponenten:** V, G, M ({de})\n\nEs regnet.')

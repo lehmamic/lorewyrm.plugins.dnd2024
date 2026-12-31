@@ -231,6 +231,10 @@
         "finesse": { "description": "The higher of Strength and Dexterity counts.", "type": "boolean" },
         "addModifier": { "description": "Adds the spellcasting modifier to the damage.", "const": "spellcasting" },
         "scaling": { "$ref": "#/$defs/Scaling" },
+        "save": {
+          "description": "At a damage roll of an entry with several saving throws: the id of the save roll that this damage belongs to. When one damage of an entry names a saving throw, damage without this field belongs to none.",
+          "type": "string"
+        },
         "weapon": {
           "description": "The id of the weapon, an entry of any type. Its category and properties are read.",
           "type": "string"
@@ -1621,7 +1625,8 @@
             "materialText": { "type": "string" },
             "materialCostGp": {
               "description": "Not read by the plugin. The first price that materialText names, in GP, such as 0.01 for 1 CP. For a price per piece it is that of one piece.",
-              "type": "number"
+              "type": "number",
+              "exclusiveMinimum": 0
             }
           }
         }
@@ -1837,7 +1842,8 @@
         },
         "carryingCapacity": {
           "description": "Not read by the plugin. How much an animal that can be bought carries, in pounds.",
-          "type": "number"
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       },
       "if": { "not": { "required": ["xp"] } },

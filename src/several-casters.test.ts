@@ -339,11 +339,11 @@ describe('a spell of two classes', () => {
 
     expect(rolls.slice(0, 6)).toEqual([
       ['Death (Cleric)', 'half', ['10d10 necrotic']],
-      ['Pain (Cleric)', 'none', undefined],
-      ['Discord (Cleric)', 'none', undefined],
-      ['Fear (Cleric)', 'none', undefined],
-      ['Sleep (Cleric)', 'none', undefined],
-      ['Stunning (Cleric)', 'none', undefined],
+      ['Pain (Cleric)', 'none', []],
+      ['Discord (Cleric)', 'none', []],
+      ['Fear (Cleric)', 'none', []],
+      ['Sleep (Cleric)', 'none', []],
+      ['Stunning (Cleric)', 'none', []],
     ]);
     expect(rolls).toHaveLength(12);
   });

@@ -451,7 +451,7 @@ A spell belongs to the class that gives it and has the ability of this class. A 
 
 #### Several saving throws of a spell
 
-A spell that asks for several saving throws has a roll for each, with a `label` that says what it is against, such as "Frigid Air" of Wall of Ice. Write the damage of a saving throw after it and before the next one: when a character has the spell from several classes, each saving throw shows only this damage. A damage without a saving throw counts for the one before it there.
+A spell that asks for several saving throws has a roll for each, with a `label` that says what it is against, such as "Frigid Air" of Wall of Ice. A damage roll names the saving throw it belongs to in `data.save`, by the `id` of that roll. Each saving throw then shows only its own damage, and a damage that names none stands alone, such as the acid of Storm of Vengeance. When no damage of a spell names a saving throw, the app shows all damage at each of them.
 
 #### Attack rolls of an action
 
@@ -1098,7 +1098,7 @@ A variant holds all its data itself and names its base only for what the charact
 
 The rolls of a magic weapon have the bonus, and `data.weapon` in them is the id of the base. So proficiency and Martial Arts count as for the base, and so does a weapon mastery that was chosen for the base.
 
-Ammunition of Slaying has a variant for each piece of ammunition and each creature type, such as `dnd-2024:magic-item:ammunition-of-slaying-arrow-dragons`. It has `baseAmmunition` and no `bonus`.
+Ammunition of Slaying has a variant for each piece of ammunition and each creature type, such as `dnd-2024:magic-item:ammunition-of-slaying-arrow-dragons`. It has `baseAmmunition` and no `bonus`, so the schema does not ask for one: magic ammunition that has a bonus in its text but lacks it in its data is not reported.
 
 Magic ammunition counts while it is equipped: the plugin adds the highest `bonus` to attack and damage of every equipped weapon whose `ammunition` is its base, on top of the bonus of the weapon, and marks the ammunition at the attack. The plugin does not count the pieces. An item of a content pack with these fields works the same way.
 
@@ -1292,7 +1292,7 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 | `missing` | An entry or an option has no `description` or no `summary` in a language |
 | `summary` | A summary is too long, has Markdown or a line break, has a number that the description and the `data` in that language do not have, or names other dice than in the other language |
 | `own` | A description is not a text of the book, or that of an option is not a part of the text of its entry. A text that is written for this plugin needs an exception with the reason, so a `{{text <id>}}` that is lost does not go unnoticed |
-| `save` | The saving throws in the `rolls` of a spell differ from its text in a language. For each ability it compares whether the text asks for a saving throw and whether a success leaves half the damage. A saving throw that somebody has Advantage on does not count, and neither does one of a stat block. Several saving throws of one ability are compared as one, with half damage if one of them has it |
+| `save` | The saving throws in the `rolls` of a spell differ from its text in a language. For each ability it compares whether the text asks for a saving throw and whether a success leaves half the damage. A saving throw that somebody has Advantage on does not count, and neither does one of a stat block. Several saving throws of one ability are compared as one, with half damage if one of them has it; `src/spell-saves.test.ts` lists the single saving throws of the spells with several. A `data.save` that is not the id of a saving throw of the spell is reported too |
 | `book` | A sentence in a labelled paragraph of such a description is not in the book, or the label is not written like `**Label.**` or `**Label:**` |
 | `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. The first price of the material of a spell differs from `components.materialCostGp`. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives. The `weight`, `bundles`, or `varies` of an item differs from a place that names its weight: a table with a weight, also in the description of another entry, the line of a tool, or a sentence of its own description. Both languages are compared, one kilogram as two pounds. An item without such a place must have no weight. The `data` and the `rolls` of a poison, a trap, a contagion, a curse, and an environmental effect differ from the description, or those of a ship from its row in the table or its description: saving throws, checks, damage, conditions, and every other field, in both languages. The price of a poison is compared with its heading in the PDF. A new field that is not compared is reported |
 
