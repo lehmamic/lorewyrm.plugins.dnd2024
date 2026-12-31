@@ -662,9 +662,7 @@
         "amount": 1
       }
     ],
-    "ownUses": [
-      "channelDivinity"
-    ]
+    "ownUses": ["channelDivinity"]
   },
   "dnd-2024:feature:cleric-divine-intervention": {
     "actions": [
@@ -1577,9 +1575,7 @@
         "amount": 1
       }
     ],
-    "ownUses": [
-      "channelDivinity"
-    ]
+    "ownUses": ["channelDivinity"]
   },
   "dnd-2024:feature:paladin-faithful-steed": {
     "actions": [
