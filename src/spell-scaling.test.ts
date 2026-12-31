@@ -73,7 +73,6 @@ describe('the damage of a spell with a higher slot', () => {
       damageRolls(spell)
         .map(({ dice }) => /^\d+d\d+/.exec(dice)![0])
         .filter((dice) => {
-          // Why: a flat amount has dice with one side, and the text of the spell names the number.
           const [, flat] = /^(\d+)d1$/.exec(dice) ?? [];
           return !englishOf(spell).includes(flat ? `${flat} Hit Points` : dice);
         })

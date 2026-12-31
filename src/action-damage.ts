@@ -21,7 +21,6 @@ export type ActionDamageRoll = {
   isSpell: boolean;
   castLevel?: CastLevel;
   isMaximumHealing: boolean;
-  /** The healing that stands beside the damage of the same action, which a saving throw does not show. */
   isSplitHealing?: boolean;
 };
 

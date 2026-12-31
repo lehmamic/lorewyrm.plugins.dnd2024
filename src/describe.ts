@@ -22,7 +22,7 @@ import {
   idOfCaster,
   initiativeDieRolls,
   slugOf,
-  type WithSlot,
+  type SlotVariant,
 } from './entry-rolls';
 import {
   attackCount,
@@ -210,7 +210,7 @@ function conditionalAdvantage(roll: AttackRoll, host: HostApiV1): RollCircumstan
 function withSlotDamage(
   parts: readonly RollDescription[],
   damage: readonly DamageRoll[],
-  { sheet, feature }: WithSlot,
+  { sheet, feature }: SlotVariant,
   describer: Describer,
 ): RollDescription[] {
   const { host } = describer;
@@ -571,7 +571,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     const own = { damage: (damageOfActions.get(key) ?? []).filter(({ id }) => !splitHealing.has(id)) };
     rolls.push({ ...described, ...own, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
   }
-  for (const { active, sheet: ownSheet, caster, castLevel, withSlot, rolls: own } of entryRolls(sheet)) {
+  for (const { active, sheet: ownSheet, caster, castLevel, slotVariant, rolls: own } of entryRolls(sheet)) {
     const { entry } = active;
     const weapon = isWeapon(entry) ? { weapon: entry.id } : {};
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet, ...weapon } };
@@ -599,7 +599,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
       const ofRoll = damage ? damage.map((part) => describeDamage(part, rollDescriber)) : described.damage;
       const leveled = isOnlyCasting ? ofRoll?.map((part) => withLevel(part, castLevel, host)) : ofRoll;
       const sources = damage ?? (roll.type === 'attack' ? roll.damage : undefined);
-      const parts = leveled && sources && withSlot ? withSlotDamage(leveled, sources, withSlot, rollDescriber) : leveled;
+      const parts = leveled && sources && slotVariant ? withSlotDamage(leveled, sources, slotVariant, rollDescriber) : leveled;
       const attacks = attackCount(roll, describer.context);
       rolls.push({
         ...described,

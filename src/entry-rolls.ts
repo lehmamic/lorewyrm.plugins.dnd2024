@@ -13,14 +13,13 @@ export type EntryRolls = {
   sheet: CharacterSheet;
   caster?: Entry;
   castLevel?: CastLevel;
-  /** The casting with a spell slot, when the spell can also heal without the bonus of it. */
-  withSlot?: WithSlot;
+  slotVariant?: SlotVariant;
   rolls: readonly AvailableRoll[];
 };
 
-export type WithSlot = { sheet: CharacterSheet; feature: Entry };
+export type SlotVariant = { sheet: CharacterSheet; feature: Entry };
 
-export type Casting = Pick<EntryRolls, 'sheet' | 'caster' | 'castLevel' | 'withSlot'>;
+export type Casting = Pick<EntryRolls, 'sheet' | 'caster' | 'castLevel' | 'slotVariant'>;
 
 type AvailableRoll = {
   id: string;
@@ -28,7 +27,7 @@ type AvailableRoll = {
   namedBy?: readonly ActionRule[];
   damage?: readonly DamageRoll[];
   isAlternative?: boolean;
-  variant?: WithSlot;
+  variant?: SlotVariant;
 };
 
 export function slugOf(entryId: string): string {
@@ -108,16 +107,16 @@ function withSlotHealing(
   const counted = { ...casting.sheet, slotHealing: { plus: rule.plus, level } };
   // Why: the bonus counts only in the turn of the casting, and a spell with concentration can heal later.
   const isOptional = free || entry.data?.concentration === true;
-  return isOptional ? { ...casting, withSlot: { sheet: counted, feature: rule.source } } : { ...casting, sheet: counted };
+  return isOptional ? { ...casting, slotVariant: { sheet: counted, feature: rule.source } } : { ...casting, sheet: counted };
 }
 
-function withVariants(rolls: readonly AvailableRoll[], { withSlot }: Casting): readonly AvailableRoll[] {
-  if (!withSlot) {
+function withVariants(rolls: readonly AvailableRoll[], { slotVariant }: Casting): readonly AvailableRoll[] {
+  if (!slotVariant) {
     return rolls;
   }
   return rolls.flatMap((found) =>
     found.roll.type === 'damage' && found.roll.damageType === 'healing'
-      ? [found, { ...found, id: `${found.id}-${slugOf(withSlot.feature.id)}`, isAlternative: true, variant: withSlot }]
+      ? [found, { ...found, id: `${found.id}-${slugOf(slotVariant.feature.id)}`, isAlternative: true, variant: slotVariant }]
       : [found],
   );
 }
