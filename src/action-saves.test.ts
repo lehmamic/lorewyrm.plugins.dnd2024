@@ -387,8 +387,8 @@ describe('the saving throw of a feature of a content pack', () => {
   });
 });
 
-const forcesSave = /saving throw|\bsaves?\b|spell save DC|DC \d+ plus/i;
-const forcesSaveInGerman = /rettungswurf|SG \d+ plus/i;
+const forcesSave = /saving throw|\bsaves?\b|spell save DC|\bDC\b[^.]*\d+\s*(?:plus|\+)/i;
+const forcesSaveInGerman = /rettungswurf|\bSG\b[^.]*\d+\s*(?:plus|\+)/i;
 
 const withoutSave: Record<string, string[]> = {
   'changes the own saving throws of the character': [
