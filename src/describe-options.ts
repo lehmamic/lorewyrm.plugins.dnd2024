@@ -40,8 +40,9 @@ function listed(names: readonly string[], word: string) {
   return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${word} ${names.at(-1)}`;
 }
 
-function facts(rows: [label: string, text: string | undefined][]): Fact[] {
-  return rows.flatMap(([label, text]) => (text ? [{ label, text }] : []));
+function facts(rows: [label: string, text: string | undefined][]): Pick<OptionDescription, 'facts'> {
+  const shown = rows.flatMap(([label, text]): Fact[] => (text ? [{ label, text }] : []));
+  return shown.length > 0 ? { facts: shown } : {};
 }
 
 function firstStep(entry: Entry) {
@@ -96,7 +97,7 @@ function describeClass(entry: Entry, describer: Describer): OptionDescription {
 
   return {
     ...(subtitle.length > 0 ? { subtitle: subtitle.join(' · ') } : {}),
-    facts: facts([
+    ...facts([
       [texts.hitDie, hitDie],
       [texts.savingThrows, abilityNames(data.savingThrows ?? [], describer).join(', ')],
       [texts.skills, skillsToPick(start?.choices, describer)],
@@ -133,7 +134,7 @@ function describeBackground(entry: Entry, describer: Describer): OptionDescripti
 
   return {
     ...(subtitle.length > 0 ? { subtitle: subtitle.join(' · ') } : {}),
-    facts: facts([
+    ...facts([
       [texts.abilityScores, abilityNames(targets, describer).join(', ')],
       [texts.originFeat, feat],
       [texts.skills, names(ofType(proficiencies, 'skill'))],
@@ -156,7 +157,7 @@ function describeSpecies(entry: Entry, { host, texts }: Describer): OptionDescri
 
   return {
     ...(subtitle.length > 0 ? { subtitle: subtitle.join(' · ') } : {}),
-    facts: facts([
+    ...facts([
       [texts.speed, speed],
       [texts.size, sizes],
       [texts.darkvision, amountOf('senses.darkvision')],
@@ -200,7 +201,7 @@ function requirementOf(entry: Entry, { host }: Describer): string | undefined {
 function describeRequirement(entry: Entry, describer: Describer): OptionDescription {
   const requirement = requirementOf(entry, describer);
   return requirement
-    ? { subtitle: clamp(requirement, subtitleLimit), facts: facts([[describer.texts.requirement, requirement]]) }
+    ? { subtitle: clamp(requirement, subtitleLimit), ...facts([[describer.texts.requirement, requirement]]) }
     : {};
 }
 
@@ -220,7 +221,7 @@ function describeFeat(entry: Entry, describer: Describer): OptionDescription {
   return subtitle
     ? {
         subtitle: clamp(subtitle, subtitleLimit),
-        ...(requirement ? { facts: facts([[describer.texts.requirement, requirement]]) } : {}),
+        ...facts([[describer.texts.requirement, requirement]]),
       }
     : {};
 }
