@@ -35,7 +35,7 @@ To check that the plugin offers every class and option of a content pack, and th
 npx lorewyrm pack check-options <pack> --plugin .
 ```
 
-The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-equipment` holds invented equipment, a bastion facility, a hazard and a monster, for `npm test` and the skill `verify`. `fixtures/content-packs/dnd-2024-bastions` holds invented rules and facilities of a [bastion](#bastions), also for both. `fixtures/content-packs/dnd-2024-locks` holds invented entries that a rule locks before the pick, also for both.
+The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with invented content. `npm test` uses it. `fixtures/content-packs/dnd-2024-languages` holds invented languages and entries that give them, for the skill `verify`. `fixtures/content-packs/dnd-2024-armor` holds invented species, traits, and an item with `data.armorRules`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-weapons` holds an invented feat with the value rule `second-weapon`, also for the skill `verify`. `fixtures/content-packs/dnd-2024-equipment` holds invented equipment, a bastion facility, a hazard and a monster, for `npm test` and the skill `verify`. `fixtures/content-packs/dnd-2024-bastions` holds invented rules and facilities of a [bastion](#bastions), also for both. `fixtures/content-packs/dnd-2024-locks` holds invented entries that a rule locks before the pick, also for both. `fixtures/content-packs/dnd-2024-companions` holds an invented subclass with [companions](#companions), also for both.
 
 ### The memory limit of the server
 
@@ -338,7 +338,7 @@ Some creatures are not rated, such as one that a spell calls, and their numbers 
 
 A creature with `"cr": 0` and `"xp": 0` keeps its 0 XP, and shows "0 (0 XP)" in place of "0 (10 XP)".
 
-An attack or a saving throw whose bonus, DC, or damage depends on the caster has no `rolls`, because a roll has only fixed numbers. The text says how to roll it. Damage with fixed dice can still be a damage roll with a `label`.
+An attack or a saving throw whose bonus, DC, or damage depends on the caster has no `rolls`, because a roll has only fixed numbers. The text says how to roll it. Damage with fixed dice can still be a damage roll with a `label`. For a creature that fights beside the character, the feature that gives it can roll these with the character's numbers, see [Companions](#companions).
 
 A rule with `byLevel` locks a creature without a Challenge Rating.
 
@@ -423,6 +423,7 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
 | `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action. It has no effect while `spell` puts the action into the row of a spell |
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
+| `companion` | `{ "statblock", "armorClass", "hitPoints", "proficiencyBonus" }`: a creature that fights beside the character, see [Companions](#companions) |
 | `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level, or `{ "kind": "sum", "of" }` with a list of these, which are added up |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
 | `data.ownUses[]` | Resources whose uses belong to one class. See [Levels in several classes](#levels-in-several-classes) |
@@ -508,6 +509,98 @@ An attack with a weapon that the character holds is `withWeapon`. The action has
 | `orTypes` | Damage types that the attack can have instead of its own, joined with "or" |
 
 The damage that a value rule adds to a spell counts only when the attack is part of the spell, so when the spell has `data.weaponAttack`.
+
+#### Companions
+
+A feature can give a creature that fights beside the character, with numbers that follow from the character. The player picks it as a monster with `grantAs` `companion`. One action per companion says its numbers, with `option` for the pick:
+
+```json
+{
+  "id": "dnd-2024:feature:brass-lamplighter-kindled-helper",
+  "type": "feature",
+  "schemaVersion": 1,
+  "name": { "en": "Kindled Helper", "de": "Entzündeter Helfer" },
+  "description": { "en": "You kindle a helper from your lamp.", "de": "Du entzündest aus deiner Lampe einen Helfer." },
+  "summary": { "en": "A helper with numbers that follow yours.", "de": "Ein Helfer, dessen Werte deinen folgen." },
+  "choices": [
+    {
+      "id": "kindled-helper",
+      "type": "pick",
+      "count": 1,
+      "label": { "en": "Kindled Helper", "de": "Entzündeter Helfer" },
+      "from": { "ids": ["dnd-2024:monster:brass-newt", "dnd-2024:monster:glass-snail"] },
+      "grantAs": "companion"
+    }
+  ],
+  "rolls": [
+    {
+      "id": "brass-newt-attack",
+      "type": "attack",
+      "stat": "spellAttack",
+      "label": { "en": "Ember Bite", "de": "Glutbiss" },
+      "damage": [
+        { "id": "brass-newt-attack-damage", "type": "damage", "dice": "1d8+2", "stat": "int", "data": { "types": ["acid", "cold", "fire"] } }
+      ]
+    },
+    {
+      "id": "glass-snail-attack",
+      "type": "attack",
+      "stat": "spellAttack",
+      "label": { "en": "Shell Ram", "de": "Schalenstoß" },
+      "damage": [{ "id": "glass-snail-attack-damage", "type": "damage", "dice": "1d6+1", "stat": "int", "damageType": "bludgeoning" }]
+    }
+  ],
+  "data": {
+    "choiceRules": [{ "choice": "kindled-helper", "change": "long-rest" }],
+    "actions": [
+      {
+        "id": "brass-newt",
+        "label": { "en": "Brass Newt", "de": "Messingmolch" },
+        "group": "bonus-action",
+        "text": { "en": "Command your Brass Newt to take an action.", "de": "Befiehl deinem Messingmolch eine Aktion." },
+        "option": { "choice": "kindled-helper", "option": "dnd-2024:monster:brass-newt" },
+        "rolls": ["brass-newt-attack"],
+        "companion": {
+          "statblock": "dnd-2024:monster:brass-newt",
+          "armorClass": { "kind": "value", "value": "intModifier", "plus": 12 },
+          "hitPoints": { "kind": "value", "value": "level", "times": 4, "plus": 6 },
+          "proficiencyBonus": true
+        }
+      },
+      {
+        "id": "glass-snail",
+        "label": { "en": "Glass Snail", "de": "Glasschnecke" },
+        "group": "bonus-action",
+        "text": { "en": "Command your Glass Snail to take an action.", "de": "Befiehl deiner Glasschnecke eine Aktion." },
+        "option": { "choice": "kindled-helper", "option": "dnd-2024:monster:glass-snail" },
+        "rolls": ["glass-snail-attack"],
+        "save": { "abilities": ["str"], "dc": "spellcasting" },
+        "companion": {
+          "statblock": "dnd-2024:monster:glass-snail",
+          "armorClass": { "kind": "value", "value": "intModifier", "plus": 15 },
+          "hitPoints": { "kind": "value", "value": "level", "times": 5, "plus": 8 },
+          "proficiencyBonus": true
+        }
+      }
+    ]
+  }
+}
+```
+
+The row of the action shows the numbers, such as "AC 15, HP 18, PB +2", and opens the stat block while the character has the monster.
+
+| Number | Where it comes from |
+|---|---|
+| Armor Class, Hit Point maximum | `armorClass` and `hitPoints`, maxima as in `data.uses[].max`. `level` is the level in the class that gives the entry. A negative modifier counts, unless it has a `min`. A number that is left out is not shown |
+| Proficiency Bonus | That of the character, with `proficiencyBonus: true` |
+| Attack | The roll in `rolls` of the entry with `stat` `spellAttack`: the spell attack of the class that gives the entry |
+| Damage | Its `damage`: the fixed number in `dice`, plus the modifier of `stat` |
+| Save DC | `save` of the action |
+
+- The attack belongs here and not in `rolls` of the stat block, because a roll of a stat block has only fixed numbers.
+- The companion is another creature. Conditions, Exhaustion, and untrained armor of the character do not change the attack that the sheet shows. A spell attack set by hand counts. An armor rule of the entry that is not met still blocks it.
+- A damage type that is chosen at the summoning is named with all types in `data.types`. It is not stored.
+- Current Hit Points of the companion are not tracked.
 
 #### What stays text
 

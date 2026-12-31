@@ -184,6 +184,10 @@
           "description": "A creature the character can turn into. The plugin passes the role on."
         },
         {
+          "const": "companion",
+          "description": "A creature that fights beside the character. The plugin passes the role on."
+        },
+        {
           "const": "equipped",
           "description": "An item the character wears or holds. It belongs to the entries of a character, not to compendium entries."
         },
@@ -1164,9 +1168,31 @@
           "description": "The id of another action of the same entry. This action is then a mark of that action, with its label and text, and its strike roll is one of its rolls. Without that action it is listed on its own.",
           "type": "string",
           "minLength": 1
+        },
+        "companion": {
+          "description": "The action is that of a creature that fights beside the character, with numbers that follow from the character.",
+          "$ref": "#/$defs/CompanionRule"
         }
       },
       "required": ["id", "text"]
+    },
+    "CompanionRule": {
+      "description": "The companion of an action. The action shows its numbers, its row opens the stat block, and what hinders the character does not change the attack rolls of the action.",
+      "type": "object",
+      "properties": {
+        "statblock": {
+          "description": "The id of the monster. The row of the action opens it while the character has this entry.",
+          "type": "string",
+          "minLength": 1
+        },
+        "armorClass": { "description": "The Armor Class. A negative value counts, unless min limits it.", "$ref": "#/$defs/Maximum" },
+        "hitPoints": {
+          "description": "The Hit Point maximum. level is the level in the class that gives the entry.",
+          "$ref": "#/$defs/Maximum"
+        },
+        "proficiencyBonus": { "description": "The companion has the Proficiency Bonus of the character, and the action shows it.", "const": true }
+      },
+      "required": ["statblock"]
     },
     "ActionDamage": {
       "description": "Damage that the action adds, or Hit Points that it restores with the type healing. Without die, count is a flat number.",

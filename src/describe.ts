@@ -14,7 +14,7 @@ import { type ActionRule, isText, offeredActions, readText } from './action-rule
 import { actionSaves } from './action-saves';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import { type ActiveEntry, proficiencyFactor } from './character';
-import { availableRolls, entryRolls, idOfCaster, initiativeDieRolls, slugOf } from './entry-rolls';
+import { availableRolls, castingsOf, entryRolls, idOfCaster, initiativeDieRolls, slugOf } from './entry-rolls';
 import {
   attackCount,
   checkBonus,
@@ -35,7 +35,7 @@ import { extraAttacks } from './extra-attacks';
 import { isItem } from './inventory';
 import { isWeapon } from './item-kinds';
 import { optionTexts, weaponProperties } from './option-texts';
-import { type CharacterSheet, isSaveProficient, shownValues, spellCastings } from './stats';
+import { type CharacterSheet, isSaveProficient, sheetWithoutHindrances, shownValues, spellCastings } from './stats';
 import { type Ability, abilityKeys, camelCase, damageTypeText, ruleEntryIds, skillId, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
 import { hasHalfProficiency } from './value-rules';
@@ -486,8 +486,17 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet, ...weapon } };
     const notes = isWeapon(entry) ? attackNotes(sheet, active, host) : '';
     for (const { id, roll, namedBy, damage, isAlternative } of own) {
-      const circumstance = entry.type === 'spell' ? ofSpells : blockedCircumstance(sheet, active, host, namedBy);
-      const described = withTwoHandedDamage(describeRoll(roll, entryDescriber), roll, active, entryDescriber);
+      const isOfCompanion = namedBy?.some(({ companion }) => companion) === true;
+      // Why: a companion is another creature, so what hinders the character does not hinder its attack.
+      const companionSheet = isOfCompanion
+        ? castingsOf(sheetWithoutHindrances(sheet), active).find((found) => found.caster === caster)?.sheet
+        : undefined;
+      const rollDescriber = companionSheet
+        ? { ...describer, context: { ...entryDescriber.context, sheet: companionSheet } }
+        : entryDescriber;
+      const circumstance =
+        entry.type === 'spell' && !isOfCompanion ? ofSpells : blockedCircumstance(sheet, active, host, namedBy);
+      const described = withTwoHandedDamage(describeRoll(roll, rollDescriber), roll, active, rollDescriber);
       const label = ofCaster(described.label ?? host.localize(entry.name), caster, host);
       const attacks = attackCount(roll, describer.context);
       rolls.push({
@@ -496,7 +505,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
         entry: entry.id,
         label: attacks > 1 ? `${label} (${texts.attacks(attacks)})` : label,
         ...(circumstance ? { circumstance } : {}),
-        ...(damage ? { damage: damage.map((part) => describeDamage(part, entryDescriber)) } : {}),
+        ...(damage ? { damage: damage.map((part) => describeDamage(part, rollDescriber)) } : {}),
         ...(isAlternative ? { alternative: true } : {}),
         ...(notes && roll.type === 'attack' ? { notes } : {}),
       });

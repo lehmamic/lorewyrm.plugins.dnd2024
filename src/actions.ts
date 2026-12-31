@@ -1,7 +1,15 @@
 import type { DerivedStats, Entry, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { actionDamageRolls, actionId, damageKey, shownEntry } from './action-damage';
-import { type ActionGroupId, type ActionRule, generalActions, type OfferedAction, offeredActions } from './action-rules';
+import {
+  type ActionGroupId,
+  type ActionRule,
+  generalActions,
+  type Maximum,
+  maximumAmount,
+  type OfferedAction,
+  offeredActions,
+} from './action-rules';
 import { actionSaves } from './action-saves';
 import type { WornCondition } from './armor-rules';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
@@ -23,6 +31,7 @@ import { optionTexts } from './option-texts';
 import { spellRange, unarmedRange, weaponRange } from './ranges';
 import { isShownElsewhere, type Resources, resourceSources } from './resources';
 import { isMoreThanListed } from './spell-groups';
+import { statblockTexts } from './statblock-texts';
 import { type CharacterSheet, type SpellCasting, spellCastings } from './stats';
 import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
@@ -116,6 +125,33 @@ function conditionOf({ condition }: ActionRule, spellLevel = 0): LocalizedText |
   return inBoth((locale) => `${optionTexts(locale).spellLevel(spellLevel)}: ${condition[locale] ?? condition.en}`);
 }
 
+function companionNumbers(
+  sheet: CharacterSheet,
+  source: ActiveEntry,
+  { companion }: ActionRule,
+): LocalizedText | undefined {
+  if (!companion) {
+    return undefined;
+  }
+  const { armorClass, hitPoints, proficiencyBonus } = companion;
+  const amountOf = (max: Maximum) => maximumAmount(max, source, sheet, Number.NEGATIVE_INFINITY);
+  const numbers = [
+    ...(armorClass ? [{ name: 'armorClass' as const, amount: `${amountOf(armorClass)}` }] : []),
+    ...(hitPoints ? [{ name: 'hitPoints' as const, amount: `${amountOf(hitPoints)}` }] : []),
+    ...(proficiencyBonus ? [{ name: 'proficiencyBonus' as const, amount: `+${sheet.values.proficiencyBonus}` }] : []),
+  ];
+  return numbers.length > 0
+    ? inBoth((locale) => numbers.map(({ name, amount }) => `${statblockTexts(locale)[name]} ${amount}`).join(', '))
+    : undefined;
+}
+
+function afterNumbers(numbers: LocalizedText | undefined, note: LocalizedText | undefined): LocalizedText | undefined {
+  if (!numbers || !note) {
+    return numbers ?? note;
+  }
+  return inBoth((locale) => `${numbers[locale]}; ${note[locale] ?? note.en}`);
+}
+
 type RuleAction = {
   sheet: CharacterSheet;
   entry: Entry;
@@ -125,9 +161,10 @@ type RuleAction = {
   rolls: readonly string[];
   unmet: readonly WornCondition[];
   spellLevel?: number;
+  numbers?: LocalizedText;
 };
 
-function ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellLevel }: RuleAction): Action {
+function ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellLevel, numbers }: RuleAction): Action {
   const { group, resource, text } = rule;
   const shown = [...new Set(rolls)].slice(0, rollLimit);
   const isStrike = [rule, ...parts].some(({ strike }) => strike !== undefined);
@@ -135,7 +172,7 @@ function ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellL
   const marks = [...marksOf(entry, parts), ...(strike ? [{ label: strike.name, entry: strike.id }] : [])].slice(
     -markLimit,
   );
-  const properties = unmet.length > 0 ? unavailable(unmet) : conditionOf(rule, spellLevel);
+  const properties = afterNumbers(numbers, unmet.length > 0 ? unavailable(unmet) : conditionOf(rule, spellLevel));
   return {
     id: actionId(entry.id, rule.id),
     label: rule.label ?? entry.name,
@@ -279,7 +316,8 @@ function ownAction({ sheet, resources, joined, ofEntry, damage, saves, attacks, 
   const spellLevel = isSpell ? (spellData(active).level ?? 0) : undefined;
   const range = isSpell ? spellRange(casting?.sheet ?? sheet, active) : weaponRanges(sheet, withWeapons);
   const rolls = [...marked, ...ofSaves, ...ofDamage];
-  const action = ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellLevel });
+  const numbers = companionNumbers(sheet, active, rule);
+  const action = ruleAction({ sheet, entry, rule, parts, resources, rolls, unmet, spellLevel, numbers });
   const listed: Listed = {
     action: {
       ...(weapon ? { properties: propertyNames(weapon.entry, usedMastery(weapon, sheet.entries)) } : {}),

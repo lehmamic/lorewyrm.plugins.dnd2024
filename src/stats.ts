@@ -360,6 +360,21 @@ export function spellSaveDcOf(sheet: CharacterSheet, entryId: string): number | 
     : sheetWithAbility(sheet, [castingAbilityOf(source, active)])?.values.spellSaveDc;
 }
 
+export function sheetWithoutHindrances(sheet: CharacterSheet): CharacterSheet {
+  const overrides = overridesOf(sheet.active.character);
+  const reduction = d20Reduction(sheet.conditions);
+  const isReduced = (key: string) =>
+    (key === 'spellAttack' || key.startsWith('spellAttack.')) && overrides[key] === undefined;
+  const values = Object.entries(sheet.values).map(([key, value]) => [key, isReduced(key) ? value + reduction : value]);
+  return {
+    ...sheet,
+    conditions: [],
+    worn: { ...sheet.worn, armor: undefined },
+    values: Object.fromEntries(values),
+    spellBonuses: { ...sheet.spellBonuses, spellAttack: sheet.spellBonuses.spellAttack! + reduction },
+  };
+}
+
 export function sheetForEntry(sheet: CharacterSheet, { entry }: ActiveEntry): CharacterSheet {
   return sheetWithAbility(sheet, [ownedAbility({ from: entry.id }, sheet.active)]) ?? sheet;
 }
