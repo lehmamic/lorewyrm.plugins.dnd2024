@@ -382,20 +382,7 @@
         },
         "byLevel": {
           "description": "A map from class level to limits of the picks. The highest level reached counts for all picks of the choice.",
-          "type": "object",
-          "propertyNames": { "pattern": "^[0-9]+$" },
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "maxChallengeRating": {
-                "description": "The highest challenge rating, such as 1/4 or 1.",
-                "type": "string",
-                "pattern": "^[0-9]+(/[1-9][0-9]*)?$"
-              },
-              "flySpeed": { "description": "false locks creatures with a Fly Speed.", "type": "boolean" }
-            },
-            "additionalProperties": false
-          }
+          "$ref": "#/$defs/LevelLimits"
         },
         "from": {
           "description": "A filter of the entries, as in a choice. The plugin reads only the tags, to name the spell list of a replacement.",
@@ -408,6 +395,37 @@
       },
       "required": ["choice"],
       "additionalProperties": false
+    },
+    "LevelLimits": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[0-9]+$" },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "maxChallengeRating": {
+            "description": "The highest challenge rating, such as 1/4 or 1.",
+            "type": "string",
+            "pattern": "^[0-9]+(/[1-9][0-9]*)?$"
+          },
+          "flySpeed": { "description": "false locks creatures with a Fly Speed.", "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ListLimit": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "description": "The list of the choices whose limits are replaced, the field list of a choice.",
+          "type": "string",
+          "minLength": 1
+        },
+        "byLevel": {
+          "description": "A map from level to limits, with the levels of the entry that offers the choice. The highest level reached replaces the limits that it names.",
+          "$ref": "#/$defs/LevelLimits"
+        }
+      },
+      "required": ["list", "byLevel"]
     },
     "ListChange": {
       "type": "object",
@@ -1428,6 +1446,11 @@
           "description": "Changes after a rest that the entry allows for the choices of a list, on top of their own rules, while the character has the entry.",
           "type": "array",
           "items": { "$ref": "#/$defs/ListChange" }
+        },
+        "listLimits": {
+          "description": "Limits that replace those of the byLevel rules of the choices of a list, while the character has the entry. A choice without byLevel stays as it is. Of several entries, the least strict value of each limit counts.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ListLimit" }
         },
         "valueRules": {
           "description": "What depends on another value of the character and always applies: bonuses, permanent advantage, also on saving throws that no roll shows, speeds that equal the Speed, longer spell ranges, a longer reach, and what a magic item changes. The rules of a magic item count while it is equipped and, if it needs that, attuned.",
