@@ -352,8 +352,8 @@ function listLimits(active: ActiveCharacter): ListLimit[] {
 }
 
 function limitedRules(active: ActiveCharacter, choice: PickChoice, rules: ChoiceRule[]): ChoiceRule[] {
-  const limits = listLimits(active).filter(({ list }) => list === choice.list);
-  return withListLimits(rules, limits);
+  const limits = listLimits(active);
+  return limits.length > 0 ? withListLimits(rules, limits.filter(({ list }) => list === choice.list)) : rules;
 }
 
 function changesAfterRest(active: ActiveCharacter, { entry, choices }: ActiveEntry, choice: Choice): boolean {
