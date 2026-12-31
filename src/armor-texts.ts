@@ -7,6 +7,7 @@ export type HindranceKind = 'no-training' | 'stealth' | 'other-weapon';
 
 type ArmorTexts = {
   marks: Record<RollCircumstance['tone'], { label: string; short: string }>;
+  conditionalAdvantage: { label: string; short: string };
   automaticFailure: { label: string; short: string };
   extraDie: string;
   reasons: Record<HindranceKind, (item: string) => string>;
@@ -41,6 +42,7 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
       unfavorable: { label: 'Disadvantage', short: 'D' },
       impossible: { label: 'Not possible', short: 'X' },
     },
+    conditionalAdvantage: { label: 'Advantage under a condition', short: 'A?' },
     automaticFailure: { label: 'Automatic failure', short: 'X' },
     extraDie: 'Extra die',
     reasons: {
@@ -81,6 +83,7 @@ const texts: Record<'en' | 'de', ArmorTexts> = {
       unfavorable: { label: 'Nachteil', short: 'N' },
       impossible: { label: 'Nicht möglich', short: 'X' },
     },
+    conditionalAdvantage: { label: 'Vorteil unter einer Bedingung', short: 'V?' },
     automaticFailure: { label: 'Misslingt automatisch', short: 'X' },
     extraDie: 'Zusatzwürfel',
     reasons: {

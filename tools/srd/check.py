@@ -15,6 +15,7 @@ import book_check
 import exceptions
 import heads
 import spells
+import statblocks
 import texts
 import toolbox
 import weights
@@ -40,6 +41,7 @@ ABILITIES = {'en': ('Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha'), 'de': ('Stä', 'G
 ABILITY_KEYS = ('str', 'dex', 'con', 'int', 'wis', 'cha')
 STAT_LABELS = {'en': ('AC', 'HP', 'CR'), 'de': ('RK', 'TP', 'HG')}
 SRD_SOURCE = 'srd-5-2-1'
+SIGNS = ('+', '−', '–', '-')
 
 
 def load_entries(root):
@@ -427,7 +429,8 @@ def stats(markdown, lang):
              'cr': rating and (1 / int(rating[2:]) if rating.startswith('1/') else int(rating))}
     for label, ability in zip(ABILITIES[lang], ABILITY_KEYS):
         row = re.search(rf'^\|\s*{label}\s*\|([^|]*)\|([^|]*)\|([^|]*)\|', markdown, re.M)
-        found[ability] = row and dict(zip(('score', 'mod', 'save'), (number(c.strip()) for c in row.groups())))
+        found[ability] = row and {field: number(cell.strip()) if field == 'score' or cell.strip()[:1] in SIGNS else None
+                                  for field, cell in zip(('score', 'mod', 'save'), row.groups())}
     return found
 
 
@@ -551,7 +554,7 @@ def run(root):
     problems = (check_found(entries) + check_checksums(root) + check_attribution(root) + check_source(entries)
                 + check_references(entries, ids_of_pack(root)) + check_lists(entries, names) + check_headings(entries, books)
                 + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
-                + check_spells(entries) + spells.check(entries) + check_traits(entries) + texts.check(entries, book_check.own_texts(root, entries))
+                + statblocks.check(entries) + check_spells(entries) + spells.check(entries) + check_traits(entries) + texts.check(entries, book_check.own_texts(root, entries))
                 + weights.check_book(root, entries)
                 + toolbox.check(entries, weights.chapters_of(root), lambda entry, lang: heading_of(entry, lang, books))
                 + book_check.check(root, entries, {lang: path for lang, (path, _) in sources(root).items()}, tokens))

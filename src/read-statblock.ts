@@ -213,6 +213,7 @@ export function readStatblock(request: StatblockReadRequest, host: HostApiV1): S
     }),
     ...Object.fromEntries(lineIds.map((id) => [id, lines.get(id) ?? readRanges(data[id])])),
     cr: cr !== undefined && cr in xpByChallengeRating ? cr : undefined,
+    xpInLair: integer(data.xpInLair),
     ...description.sections,
     traits,
   };

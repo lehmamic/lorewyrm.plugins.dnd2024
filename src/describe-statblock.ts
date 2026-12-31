@@ -51,8 +51,11 @@ export function describeStatblock({ data }: StatblockDescribeRequest, host: Host
   const initiative = numberOf(data, 'initiative') ?? modifierOf('dex');
   const hp = numberOf(data, 'hp');
   const hpDice = textOf(data, 'hpDice').replace(/(\d)\s*[dw]\s*(?=\d)/gi, `$1${texts.dice}`);
+  const grouped = (value: number) => String(value).replace(/\B(?=(\d{3})+$)/g, texts.thousands);
+  const xpInLair = numberOf(data, 'xpInLair') ?? 0;
+  const plainExperience = xp === undefined ? '' : `${grouped(xp)} ${texts.experience}`;
   const experience =
-    xp === undefined ? '' : `${String(xp).replace(/\B(?=(\d{3})+$)/g, texts.thousands)} ${texts.experience}`;
+    xp && xpInLair > xp ? texts.inLair(plainExperience, grouped(xpInLair)) : plainExperience;
   const skillName = (id: string) => {
     const entry = host.entries.get<Entry>(skillId(id));
     return entry ? host.localize(entry.name) : id;
