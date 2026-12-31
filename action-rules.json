@@ -11,7 +11,8 @@
           "en": "When you or another creature within 60 ft. succeeds on or fails a D20 Test, roll 2d4 and apply the total as a bonus or penalty to the d20 roll. You also regain the use when you roll Initiative.",
           "de": "Wenn du oder eine andere Kreatur im Abstand von bis zu 60 Fuß eine W20-Prüfung besteht oder daran scheitert, würfelst du mit 2W4 und wendest das Ergebnis als Bonus oder Malus auf den W20-Wurf an. Du erhältst die Anwendung auch zurück, wenn du die Initiative auswürfelst."
         },
-        "resource": "improveFate"
+        "resource": "improveFate",
+        "chosen": []
       }
     ],
     "uses": [
@@ -50,7 +51,12 @@
         "option": {
           "choice": "ability-score",
           "option": "str"
-        }
+        },
+        "chosen": [
+          {
+            "choice": "ability-score"
+          }
+        ]
       },
       {
         "id": "overwhelming-strike-dex",
@@ -75,7 +81,12 @@
         "option": {
           "choice": "ability-score",
           "option": "dex"
-        }
+        },
+        "chosen": [
+          {
+            "choice": "ability-score"
+          }
+        ]
       }
     ]
   },
@@ -91,7 +102,8 @@
         "text": {
           "en": "While you are in Dim Light or Darkness, give yourself the Invisible condition. It ends immediately after you take an action, a Bonus Action, or a Reaction.",
           "de": "Mache dich in dämmrigem Licht oder Dunkelheit unsichtbar. Der Zustand endet sofort, nachdem du eine Aktion, eine Bonusaktion oder eine Reaktion ausgeführt hast."
-        }
+        },
+        "chosen": []
       }
     ]
   },
@@ -103,7 +115,12 @@
           "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
           "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
         },
-        "resource": "magicInitiateCleric"
+        "resource": "magicInitiateCleric",
+        "chosen": [
+          {
+            "choice": "level-1-spell"
+          }
+        ]
       }
     ],
     "uses": [
@@ -125,7 +142,12 @@
           "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
           "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
         },
-        "resource": "magicInitiateDruid"
+        "resource": "magicInitiateDruid",
+        "chosen": [
+          {
+            "choice": "level-1-spell"
+          }
+        ]
       }
     ],
     "uses": [
@@ -147,7 +169,12 @@
           "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
           "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
         },
-        "resource": "magicInitiateWizard"
+        "resource": "magicInitiateWizard",
+        "chosen": [
+          {
+            "choice": "level-1-spell"
+          }
+        ]
       }
     ],
     "uses": [
@@ -414,7 +441,13 @@
           "en": "Cast one prepared level 1+ spell from your Circle Spells without expending a spell slot.",
           "de": "Wirke einen vorbereiteten Zauber mindestens des 1. Grades aus deinen Zirkelzaubern, ohne einen Zauberplatz zu verbrauchen."
         },
-        "resource": "naturalRecoverySpell"
+        "resource": "naturalRecoverySpell",
+        "chosen": [
+          {
+            "entry": "dnd-2024:feature:circle-of-the-land-circle-of-the-land-spells",
+            "choice": "land"
+          }
+        ]
       },
       {
         "id": "recover-spell-slots",
@@ -457,7 +490,13 @@
           "en": "Expend a use of Wild Shape to create spectral trees and vines in a 15 ft. Cube on the ground within 120 ft. for 1 minute. You and your allies have Half Cover there, and your allies gain the current Resistance of your Nature’s Ward.",
           "de": "Verbrauche eine Anwendung von Tiergestalt, um in einem Würfel mit 15 Fuß Kantenlänge auf dem Boden im Abstand von bis zu 120 Fuß eine Minute lang geisterhafte Bäume und Ranken erscheinen zu lassen. Du und deine Verbündeten habt dort Teildeckung, und deine Verbündeten erhalten die aktuelle Resistenz deines Schutzes der Natur."
         },
-        "resource": "wildShape"
+        "resource": "wildShape",
+        "chosen": [
+          {
+            "entry": "dnd-2024:feature:circle-of-the-land-circle-of-the-land-spells",
+            "choice": "land-10"
+          }
+        ]
       },
       {
         "id": "move-cube",
@@ -837,7 +876,8 @@
         "option": {
           "choice": "elemental-fury",
           "option": "primal-strike"
-        }
+        },
+        "chosen": []
       }
     ]
   },
@@ -900,7 +940,18 @@
           "en": "Take the form of a Beast you know for a number of hours equal to half your Druid level, and gain Temporary Hit Points equal to your Druid level. You can’t cast spells in this form before Druid level 18. A Short Rest restores one use.",
           "de": "Nimm für eine Anzahl von Stunden in Höhe der Hälfte deiner Druidenstufe eine bekannte Tiergestalt an und erhalte temporäre Trefferpunkte in Höhe deiner Druidenstufe. Vor der 18. Druidenstufe kannst du in dieser Gestalt keine Zauber wirken. Eine kurze Rast stellt eine Anwendung wieder her."
         },
-        "resource": "wildShape"
+        "resource": "wildShape",
+        "chosen": [
+          {
+            "choice": "known-forms"
+          },
+          {
+            "choice": "known-forms-4"
+          },
+          {
+            "choice": "known-forms-8"
+          }
+        ]
       },
       {
         "id": "leave-form",
@@ -912,7 +963,8 @@
         "text": {
           "en": "Leave your Beast form early.",
           "de": "Gib deine Tiergestalt vorzeitig auf."
-        }
+        },
+        "chosen": []
       }
     ],
     "recovers": [
@@ -2417,7 +2469,12 @@
           "de": "Wirke deinen Arkanum-Zauber des 6. Grades, ohne einen Zauberplatz zu verbrauchen."
         },
         "resource": "mysticArcanum6",
-        "from": 11
+        "from": 11,
+        "chosen": [
+          {
+            "choice": "arcanum-6"
+          }
+        ]
       },
       {
         "id": "arcanum-7",
@@ -2430,7 +2487,12 @@
           "de": "Wirke deinen Arkanum-Zauber des 7. Grades, ohne einen Zauberplatz zu verbrauchen."
         },
         "resource": "mysticArcanum7",
-        "from": 13
+        "from": 13,
+        "chosen": [
+          {
+            "choice": "arcanum-7"
+          }
+        ]
       },
       {
         "id": "arcanum-8",
@@ -2443,7 +2505,12 @@
           "de": "Wirke deinen Arkanum-Zauber des 8. Grades, ohne einen Zauberplatz zu verbrauchen."
         },
         "resource": "mysticArcanum8",
-        "from": 15
+        "from": 15,
+        "chosen": [
+          {
+            "choice": "arcanum-8"
+          }
+        ]
       },
       {
         "id": "arcanum-9",
@@ -2456,7 +2523,12 @@
           "de": "Wirke deinen Arkanum-Zauber des 9. Grades, ohne einen Zauberplatz zu verbrauchen."
         },
         "resource": "mysticArcanum9",
-        "from": 17
+        "from": 17,
+        "chosen": [
+          {
+            "choice": "arcanum-9"
+          }
+        ]
       }
     ],
     "uses": [
@@ -2758,7 +2830,12 @@
           "en": "Cast each of your two signature spells once at level 3 without expending a spell slot.",
           "de": "Wirke jeden deiner beiden Lieblingszauber einmal auf dem 3. Grad, ohne einen Zauberplatz zu verbrauchen."
         },
-        "resource": "signatureSpells"
+        "resource": "signatureSpells",
+        "chosen": [
+          {
+            "choice": "signature-spells"
+          }
+        ]
       }
     ],
     "uses": [
@@ -5212,7 +5289,12 @@
             "con"
           ],
           "onSuccess": "half"
-        }
+        },
+        "chosen": [
+          {
+            "choice": "draconic-ancestry"
+          }
+        ]
       },
       {
         "id": "draconic-flight",
@@ -5227,7 +5309,8 @@
         },
         "resource": "draconicFlight",
         "from": 5,
-        "feature": "dnd-2024:feature:dragonborn-draconic-flight"
+        "feature": "dnd-2024:feature:dragonborn-draconic-flight",
+        "chosen": []
       }
     ],
     "uses": [
@@ -5339,7 +5422,8 @@
           "choice": "lineage",
           "option": "high-elf"
         },
-        "feature": "dnd-2024:feature:elf-elven-lineage"
+        "feature": "dnd-2024:feature:elf-elven-lineage",
+        "chosen": []
       },
       {
         "id": "misty-step",
@@ -5358,7 +5442,8 @@
           "choice": "lineage",
           "option": "high-elf"
         },
-        "feature": "dnd-2024:feature:elf-elven-lineage"
+        "feature": "dnd-2024:feature:elf-elven-lineage",
+        "chosen": []
       },
       {
         "id": "longstrider",
@@ -5665,7 +5750,8 @@
         },
         "resource": "largeForm",
         "from": 5,
-        "feature": "dnd-2024:feature:goliath-large-form"
+        "feature": "dnd-2024:feature:goliath-large-form",
+        "chosen": []
       }
     ],
     "uses": [

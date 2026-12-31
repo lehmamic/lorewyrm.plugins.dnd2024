@@ -24,6 +24,8 @@ export type Maximum =
 
 export type ChosenOption = { choice: string; option: string };
 
+export type ChosenReference = { choice: string; entry?: string };
+
 export type ActionDamage = {
   count: Maximum;
   die?: Maximum;
@@ -86,6 +88,7 @@ export type ActionRule = {
   partOf?: string;
   feature?: string;
   companion?: Companion;
+  chosen?: readonly ChosenReference[];
 };
 
 export type RecoverRule = { resource: string; rest: 'short-rest' | 'long-rest'; amount: number };
@@ -134,6 +137,18 @@ export function readOption(value: unknown): ChosenOption | undefined {
   return isObject(value) && isText(value.choice) && isText(value.option)
     ? { choice: value.choice, option: value.option }
     : undefined;
+}
+
+export function readChosen(value: unknown): ChosenReference[] | undefined {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  const read = value.flatMap((item: unknown) =>
+    isObject(item) && isText(item.choice) && (item.entry === undefined || isText(item.entry))
+      ? [{ choice: item.choice, ...(item.entry ? { entry: item.entry } : {}) }]
+      : [],
+  );
+  return read.length === value.length ? read : undefined;
 }
 
 function readTexts(value: unknown): string[] | undefined {
@@ -256,6 +271,7 @@ function readAction(value: unknown): ActionRule[] {
   const withWeapon = value.withWeapon === undefined ? undefined : readWeaponAttack(value.withWeapon);
   const companion = value.companion === undefined ? undefined : readCompanion(value.companion);
   const charges = value.charges === undefined ? undefined : readCharges(value.charges);
+  const chosen = value.chosen === undefined ? undefined : readChosen(value.chosen);
   const isRead =
     isText(id) &&
     (value.condition === undefined || condition !== undefined) &&
@@ -264,6 +280,7 @@ function readAction(value: unknown): ActionRule[] {
     (value.rolls === undefined || rolls !== undefined) &&
     (value.withWeapon === undefined || withWeapon !== undefined) &&
     (value.companion === undefined || companion !== undefined) &&
+    (value.chosen === undefined || chosen !== undefined) &&
     (spell === undefined || isText(spell)) &&
     text !== undefined &&
     (value.label === undefined || label !== undefined) &&
@@ -302,6 +319,7 @@ function readAction(value: unknown): ActionRule[] {
       ...(partOf ? { partOf } : {}),
       ...(feature ? { feature } : {}),
       ...(companion ? { companion } : {}),
+      ...(chosen ? { chosen } : {}),
     },
   ];
 }

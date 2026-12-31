@@ -1,4 +1,4 @@
-import type { DamageRoll } from '@lorewyrm/plugin-api';
+import type { DamageRoll, Grant } from '@lorewyrm/plugin-api';
 
 import {
   type ActionDamage,
@@ -40,6 +40,14 @@ export function shownEntry(entryId: string, { feature, companion }: ActionRule, 
 
 const resistancePrefix = 'resistance.';
 
+export function resistanceOf(target: string): string | undefined {
+  return target.startsWith(resistancePrefix) ? target.slice(resistancePrefix.length) : undefined;
+}
+
+export function resistancesGranted(grants: readonly Grant[]): string[] {
+  return grants.flatMap((grant) => (grant.type === 'value' ? (resistanceOf(grant.target) ?? []) : []));
+}
+
 export function damageTypesOf(
   { types, typeOfChoice }: ActionDamage,
   source: ActiveEntry,
@@ -52,12 +60,7 @@ export function damageTypesOf(
   const granted = source.choices
     .flatMap(({ choice }) => (choice.id === typeOfChoice && choice.type === 'pick' ? (choice.options ?? []) : []))
     .filter(({ id }) => picked.includes(id))
-    .flatMap(({ grants = [] }) => grants)
-    .flatMap((grant) =>
-      grant.type === 'value' && grant.target.startsWith(resistancePrefix)
-        ? [grant.target.slice(resistancePrefix.length)]
-        : [],
-    );
+    .flatMap(({ grants = [] }) => resistancesGranted(grants));
   return [...new Set(granted)];
 }
 

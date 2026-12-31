@@ -15,6 +15,7 @@ import { actionSaves } from './action-saves';
 import type { WornCondition } from './armor-rules';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
+import { type Chosen, chosenBy } from './chosen-names';
 import {
   availableRolls,
   type EntryRolls,
@@ -121,8 +122,13 @@ function withParts<T extends { rule: ActionRule }>(listed: readonly T[], ownerOf
   return listed.filter((found) => !joined.has(found)).map((found) => ({ found, parts: partsOf.get(found) ?? [] }));
 }
 
-function marksOf(entry: Entry, parts: readonly ActionRule[]): NonNullable<Action['marks']> {
-  const marks = parts.map(({ label, text }) => ({ label: label ?? entry.name, description: text }));
+type ChosenOf = (rule: ActionRule) => Chosen | undefined;
+
+function marksOf(entry: Entry, parts: readonly ActionRule[], chosenOf: ChosenOf): NonNullable<Action['marks']> {
+  const marks = parts.map((part) => ({
+    label: part.label ?? entry.name,
+    description: withChosen(part.text, chosenOf(part)),
+  }));
   return marks
     .filter((mark, index) => marks.findIndex(({ label }) => label.en === mark.label.en) === index)
     .slice(0, markLimit);
@@ -174,6 +180,20 @@ function joinedProperties(...parts: readonly (LocalizedText | undefined)[]): Loc
     : first;
 }
 
+function withChosen(text: LocalizedText, chosen: Chosen | undefined, regains?: LocalizedText): LocalizedText {
+  const end = chosen && regains ? joinedText(chosen.text, regains) : (chosen?.text ?? regains);
+  return end ? joinedText(text, end) : text;
+}
+
+function withChosenMarks(
+  marks: NonNullable<Action['marks']>,
+  chosen: readonly (Chosen | undefined)[],
+): NonNullable<Action['marks']> {
+  const entries = new Map(chosen.flatMap((found) => found?.entries ?? []).map((entry) => [entry.id, entry]));
+  const linked = [...entries.values()].map(({ id, name }) => ({ label: name, entry: id }));
+  return [...marks, ...linked].slice(0, markLimit);
+}
+
 type RuleAction = {
   sheet: CharacterSheet;
   entry: Entry;
@@ -186,6 +206,7 @@ type RuleAction = {
   numbers?: LocalizedText;
   weaponProperties?: LocalizedText;
   copy?: number;
+  chosenOf?: ChosenOf;
 };
 
 function spending({ resource, charges }: ActionRule, counters: Counters) {
@@ -197,14 +218,14 @@ function spending({ resource, charges }: ActionRule, counters: Counters) {
 
 function ruleAction(given: RuleAction): Action {
   const { sheet, entry, rule, parts, counters, rolls, unmet, spellLevel, weaponProperties, numbers, copy } = given;
+  const { chosenOf = () => undefined } = given;
   const { group, text } = rule;
   const { resource, charges, regains } = spending(rule, counters);
   const shown = [...new Set(rolls)].slice(0, rollLimit);
   const isStrike = [rule, ...parts].some(({ strike }) => strike !== undefined);
   const strike = isStrike ? unarmedRule(sheet.valueRules)?.source.entry : undefined;
-  const marks = [...marksOf(entry, parts), ...(strike ? [{ label: strike.name, entry: strike.id }] : [])].slice(
-    -markLimit,
-  );
+  const own = [...marksOf(entry, parts, chosenOf), ...(strike ? [{ label: strike.name, entry: strike.id }] : [])];
+  const marks = withChosenMarks(own.slice(-markLimit), [rule, ...parts].map(chosenOf));
   const properties = joinedProperties(
     numbers,
     ...(unmet.length > 0 ? [unavailable(unmet)] : [charges, conditionOf(rule, spellLevel) ?? weaponProperties]),
@@ -216,7 +237,7 @@ function ruleAction(given: RuleAction): Action {
     ...(isStrike ? { range: unarmedRange(sheet) } : {}),
     ...(properties ? { properties } : {}),
     ...(marks.length > 0 ? { marks } : {}),
-    description: regains ? joinedText(text, regains) : text,
+    description: withChosen(text, chosenOf(rule), regains),
     ...(shown.length > 0 ? { rolls: shown } : {}),
     ...(resource ? { resource } : {}),
     entry: shownEntry(entry.id, rule, sheet),
@@ -371,6 +392,7 @@ function ownAction(given: OwnAction): Listed {
     weaponProperties,
     numbers: companionNumbers(sheet, active, rule),
     copy,
+    chosenOf: (of) => chosenBy(of, active, sheet),
   });
   const listed: Listed = {
     action: { ...action, ...(range ? { range } : {}) },

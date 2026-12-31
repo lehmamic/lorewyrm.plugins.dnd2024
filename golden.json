@@ -2986,8 +2986,8 @@
           "id": "magic-initiate-cleric-level-1-spell",
           "label": { "en": "Magic Initiate (Cleric)", "de": "Eingeweihter der Magie (Kleriker)" },
           "description": {
-            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
-            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot. Nothing chosen yet.",
+            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen. Noch nichts gewählt."
           },
           "resource": "magicInitiateCleric",
           "entry": "dnd-2024:feat:magic-initiate-cleric"
@@ -4044,8 +4044,8 @@
           "id": "magic-initiate-cleric-level-1-spell",
           "label": { "en": "Magic Initiate (Cleric)", "de": "Eingeweihter der Magie (Kleriker)" },
           "description": {
-            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
-            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot. Nothing chosen yet.",
+            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen. Noch nichts gewählt."
           },
           "resource": "magicInitiateCleric",
           "entry": "dnd-2024:feat:magic-initiate-cleric"
@@ -18025,8 +18025,8 @@
             "de": "Eingeweihter der Magie (Magier)"
           },
           "description": {
-            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
-            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot. Nothing chosen yet.",
+            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen. Noch nichts gewählt."
           },
           "resource": "magicInitiateWizard",
           "entry": "dnd-2024:feat:magic-initiate-wizard"
@@ -20696,9 +20696,15 @@
         {
           "id": "warlock-mystic-arcanum-arcanum-6",
           "label": { "en": "Mystic Arcanum (Level 6)", "de": "Mystisches Arkanum (6. Grad)" },
+          "marks": [
+            {
+              "label": { "en": "Circle of Death", "de": "Todeskreis" },
+              "entry": "dnd-2024:spell:circle-of-death"
+            }
+          ],
           "description": {
-            "en": "Cast your level 6 arcanum spell without expending a spell slot.",
-            "de": "Wirke deinen Arkanum-Zauber des 6. Grades, ohne einen Zauberplatz zu verbrauchen."
+            "en": "Cast your level 6 arcanum spell without expending a spell slot. Chosen: Circle of Death.",
+            "de": "Wirke deinen Arkanum-Zauber des 6. Grades, ohne einen Zauberplatz zu verbrauchen. Gewählt: Todeskreis."
           },
           "resource": "mysticArcanum6",
           "entry": "dnd-2024:feature:warlock-mystic-arcanum"
@@ -20706,9 +20712,15 @@
         {
           "id": "magic-initiate-cleric-level-1-spell",
           "label": { "en": "Magic Initiate (Cleric)", "de": "Eingeweihter der Magie (Kleriker)" },
+          "marks": [
+            {
+              "label": { "en": "Sanctuary", "de": "Heiligtum" },
+              "entry": "dnd-2024:spell:sanctuary"
+            }
+          ],
           "description": {
-            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
-            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot. Chosen: Sanctuary.",
+            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen. Gewählt: Heiligtum."
           },
           "resource": "magicInitiateCleric",
           "entry": "dnd-2024:feat:magic-initiate-cleric"
@@ -21385,9 +21397,15 @@
         {
           "id": "magic-initiate-cleric-level-1-spell",
           "label": { "en": "Magic Initiate (Cleric)", "de": "Eingeweihter der Magie (Kleriker)" },
+          "marks": [
+            {
+              "label": { "en": "Bless", "de": "Segnen" },
+              "entry": "dnd-2024:spell:bless"
+            }
+          ],
           "description": {
-            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot.",
-            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen."
+            "en": "Cast the level 1 spell you chose for this feat without expending a spell slot. Chosen: Bless.",
+            "de": "Wirke den für dieses Talent gewählten Zauber des 1. Grades, ohne einen Zauberplatz zu verbrauchen. Gewählt: Segnen."
           },
           "resource": "magicInitiateCleric",
           "entry": "dnd-2024:feat:magic-initiate-cleric"
