@@ -281,7 +281,6 @@ function play({ classSlug, speciesSlug, backgroundSlug, seed, takesClasses }: Pl
     for (const entry of stats.entries ?? []) {
       const found = traced.find((one) => one.id === entry.id);
       const isNamedByRole = entry.roles?.some((role) => role.startsWith('from-'));
-      // Why: the sheet lists the rule of the Spellcasting Focus only to link to it, so the character does not own it.
       const isLinkOnly = entry.id === id('language:common') || entry.roles?.includes('spellcasting-focus');
       if (!isLinkOnly && !isNamedByRole && !found?.sources.length) {
         problems.push(`${draft.level}: ${entry.id} has no origin`);

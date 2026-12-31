@@ -3,6 +3,7 @@ import type { Entry, HostApiV1, LocalizedText } from '@lorewyrm/plugin-api';
 import { withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
 import { isItem } from './inventory';
+import { isFocusUnattuned } from './item-kinds';
 import type { CharacterSheet } from './stats';
 
 type FocusSheet = Pick<CharacterSheet, 'entries' | 'inventory' | 'attuned'>;
@@ -36,8 +37,7 @@ export function servedFocuses({ entries, inventory, attuned }: FocusSheet): Serv
   return [...carried].flatMap((id) => {
     const item = entries.find(({ entry }) => entry.id === id)?.entry;
     if (!item || !isItem(item)) return [];
-    const needsAttunement = item.data?.attunement === true && item.data.category !== 'staff';
-    if (needsAttunement && !attuned.some((entry) => entry.id === id)) return [];
+    if (!isFocusUnattuned(item) && !attuned.some((entry) => entry.id === id)) return [];
     const serving = classes.filter(({ kinds }) => focusOf(item).some((kind) => kinds.has(kind)));
     return serving.length > 0 ? [{ item, classes: serving.map(({ owner }) => owner) }] : [];
   });

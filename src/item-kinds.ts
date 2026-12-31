@@ -30,6 +30,11 @@ export function isEquippable(entry: Entry): boolean {
   return entry.type === 'armor' || entry.type === 'magic-item' || isWeapon(entry);
 }
 
+// Why: the SRD makes every staff a nonmagical Quarterstaff and an Arcane Focus. Read here as a benefit without attunement.
+export function isFocusUnattuned({ data }: Entry): boolean {
+  return data?.attunement !== true || data.category === 'staff';
+}
+
 export function itemCategory(entry: Entry): string | undefined {
   return isOnBase(entry) ? dataOf(entry).baseCategory : dataOf(entry).category;
 }
@@ -42,8 +47,8 @@ export function baseItemOf(entry: Entry, find: FindEntry): Entry | undefined {
   if (!isOnBase(entry)) {
     return undefined;
   }
-  const data = dataOf(entry);
-  const id = data.baseWeapon ?? data.baseArmor;
+  const { baseWeapon, baseArmor } = dataOf(entry);
+  const id = baseWeapon ?? baseArmor;
   return id === undefined ? undefined : (find(id) ?? undefined);
 }
 

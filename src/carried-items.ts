@@ -3,23 +3,30 @@ import type { Entry, FindEntry, Inventory } from '@lorewyrm/plugin-api';
 import { attunedState, attunementsOf, withAttunement } from './attunement';
 import type { ActiveCharacter, ActiveEntry } from './character';
 import { isInUse, isItem, isPlain, placedInventory } from './inventory';
-import { baseItemOf, itemCategory } from './item-kinds';
+import { baseItemOf, isFocusUnattuned, itemCategory } from './item-kinds';
 
 const inventorySource = 'inventory';
 const weaponData = ['properties', 'mastery', 'range', 'versatileDice', 'ammunition'];
 const armorData = ['baseArmorClass', 'armorClassBonus', 'strength', 'stealthDisadvantage'];
 const magicData = [
-  ...['valueRules', 'armorRules', 'actions', 'uses', 'recovers', 'spellcastingFocus'],
-  ...['baseWeapon', 'baseArmor', 'baseAmmunition'],
+  'valueRules',
+  'armorRules',
+  'actions',
+  'uses',
+  'recovers',
+  'spellcastingFocus',
+  'baseWeapon',
+  'baseArmor',
+  'baseAmmunition',
 ];
 
 function hasMagic({ grants = [], rolls = [], data = {} }: Entry): boolean {
   return grants.length > 0 || rolls.length > 0 || magicData.some((key) => data[key] !== undefined);
 }
 
-// Why: a staff is also a nonmagical Arcane Focus, so it stays a focus while it is not attuned.
-function nonmagicalFocus({ data }: Entry): Record<string, unknown> {
-  return data?.category === 'staff' && data.spellcastingFocus ? { spellcastingFocus: data.spellcastingFocus } : {};
+function nonmagicalFocus(entry: Entry): Record<string, unknown> {
+  const spellcastingFocus = entry.data?.spellcastingFocus;
+  return spellcastingFocus && isFocusUnattuned(entry) ? { spellcastingFocus } : {};
 }
 
 function withoutMagic(entry: Entry, find: FindEntry): Entry {
