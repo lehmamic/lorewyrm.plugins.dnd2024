@@ -351,7 +351,10 @@ export function spellSaveDcOf(sheet: CharacterSheet, entryId: string): number | 
   const { active } = sheet;
   const source = { from: entryId };
   const owner = ownerWhere(source, active, ({ entry }) => ['class', 'feat'].includes(entry.type));
-  const caster = everyClassCaster(active).find(({ entry }) => entry.id === owner?.entry.id);
+  const own = ownedAbility(source, active);
+  const caster = everyClassCaster(active).find(
+    ({ entry, ability }) => entry.id === owner?.entry.id && (own === undefined || own === ability),
+  );
   return caster
     ? classSpellValue(sheet, caster, 'spellSaveDc')
     : sheetWithAbility(sheet, [castingAbilityOf(source, active)])?.values.spellSaveDc;

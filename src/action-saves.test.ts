@@ -292,6 +292,30 @@ describe('the saving throw of a feature of a content pack', () => {
     expect(sheet.saves('glass-adept-act')).toEqual(['Glass Adept: DC 14 WIS']);
   });
 
+  it('counts against spells with the ability that a feature of a caster names for itself', () => {
+    const feature = glassArts([], {
+      data: {
+        spellcastingAbility: 'cha',
+        actions: [{ id: 'act', text: text('Glass.'), save: { abilities: ['dex'], dc: 'spellcasting' } }],
+      },
+    });
+    const subclass: Entry = {
+      id: 'demo:subclass:glass',
+      type: 'subclass',
+      name: text('Glass'),
+      data: { class: id('class:cleric') },
+      grants: [{ type: 'entry', entry: feature.id }],
+    };
+    const character = leveled([['cleric', 5]], {
+      values: { str: 10, dex: 10, con: 10, int: 10, wis: 16, cha: 20 },
+      choices: { [id('class:cleric#subclass')]: { entries: [subclass.id] } },
+    });
+    const sheet = sheetOf(character, [subclass, feature]);
+
+    expect(sheet.values.spellSaveDc).toBe(14);
+    expect(sheet.saves('glass-arts-act')).toEqual(['Glass Arts: DC 16 DEX']);
+  });
+
   it('is at the row of the action that it is a part of', () => {
     const entry = glassArts([
       {},
