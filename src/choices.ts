@@ -51,6 +51,8 @@ import {
   locksOptions,
   meets,
   lockValues,
+  type ListLimit,
+  withListLimits,
   type PickLack,
   rulesOf,
   takenReason,
@@ -330,6 +332,28 @@ function listChanges(active: ActiveCharacter): AllowedChange[] {
     listChangesOfActive.set(active, found);
   }
   return found;
+}
+
+const listLimitsOfActive = new WeakMap<ActiveCharacter, ListLimit[]>();
+function listLimits(active: ActiveCharacter): ListLimit[] {
+  let found = listLimitsOfActive.get(active);
+  if (!found) {
+    found = [];
+    // Why: a loop without a callback, because every entry passes here and the engine pays for each.
+    for (const holder of active.entries) {
+      const data = holder.entry.data as { listLimits?: ListLimit[] } | undefined;
+      if (data?.listLimits) {
+        found.push(...data.listLimits);
+      }
+    }
+    listLimitsOfActive.set(active, found);
+  }
+  return found;
+}
+
+function limitedRules(active: ActiveCharacter, choice: PickChoice, rules: ChoiceRule[]): ChoiceRule[] {
+  const limits = listLimits(active);
+  return limits.length > 0 ? withListLimits(rules, limits.filter(({ list }) => list === choice.list)) : rules;
 }
 
 function changesAfterRest(active: ActiveCharacter, { entry, choices }: ActiveEntry, choice: Choice): boolean {
@@ -697,12 +721,13 @@ function locked(
   owner: Entry,
   key: string,
   choice: PickChoice,
-  rules: ChoiceRule[],
+  ownRules: ChoiceRule[],
   filter: EntryFilter,
   { isOwn, lacked }: Locking,
   hidden: string[],
   leveled: Leveled,
 ): Locked {
+  const rules = limitedRules(active, choice, ownRules);
   const prerequisiteLevel = requiredLevel(active, leveled, choice);
   const context: LockContext = {
     active,

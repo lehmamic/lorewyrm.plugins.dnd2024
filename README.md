@@ -588,6 +588,26 @@ This needs `kept` in the request. The picks in it are never refused for a rule, 
 | `maxSpellLevel` | its level is higher than the character can cast |
 | `byLevel` | a creature has a higher Challenge Rating or a Fly Speed than the level allows |
 
+Another entry can replace the limits of `byLevel`, such as a subclass that allows stronger creatures than its class. It names the list of the choices in `data.listLimits`:
+
+```json
+{
+  "id": "dnd-2024:subclass:glass-circle",
+  "type": "subclass",
+  "name": { "en": "Glass Circle" },
+  "data": {
+    "class": "druid",
+    "listLimits": [{ "list": "druid-known-forms", "byLevel": { "5": { "maxChallengeRating": "3" } } }]
+  }
+}
+```
+
+- It counts for every choice of the list that has `byLevel` itself, while the character has the entry. A choice without `byLevel` stays as it is.
+- The levels are those of the entry that offers the choice, such as the Druid level of a multiclass character.
+- The highest level reached replaces the limits that it names. A limit that it leaves out stays as the rule of the choice has it.
+- Below its first level, the rule of the choice counts alone.
+- Of several entries for one list, the least strict value of each limit counts: the highest rating, and `"flySpeed": true` before `false`.
+
 `ifAlready` in a rule of a choice with `grantAs: "proficiency"` offers the skills that the character is already proficient in too. With `"expertise"`, the pick of such a skill gives Expertise in it, as long as another source gives the skill with the role `proficiency` or `expertise`. A proficiency from a `proficiency` rule in `data.valueRules`, such as that of an item, does not count. Any other value only offers the skill again.
 
 An entry that lists `prerequisites` is locked in the same way while the character does not meet them, with a reason such as "From level 9, needs Pact of the Tome.". `describeOptions` states the requirement of every feat and feature, so an entry of a content pack shows it too. A lock of a prerequisite alone never blocks a choice. The class comes before the ability scores, so a prerequisite of a score locks nothing until the scores and the bonus of the background are assigned. `validateStep` reports such a pick at any time.
@@ -654,6 +674,7 @@ A content pack that replaces an SRD entry loses nothing without the following. T
 - `data.standardArray` and `data.primaryAbilities` on a class. A class of a pack replaces the whole SRD class, and the plugin does not fall back to the SRD table. Without `data.standardArray`, neither the scores nor the raise of the background are suggested, and the primary abilities are still marked. Without `data.primaryAbilities`, nothing is marked.
 - `data.spellcastingFocuses` on a class, and `data.spellcastingFocus` on its focus items, see [Spellcasting Focus](#spellcasting-focus).
 - `data.listChanges` on a feature that lets the character change more.
+- `data.listLimits` on an entry that raises the limits of a choice. See [Rules that lock options](#rules-that-lock-options).
 - The entries of the species traits, and their grants with `as: "species-trait"`.
 - `feature` on its `data.actions`, and `data.recovers`, when it has its own.
 
