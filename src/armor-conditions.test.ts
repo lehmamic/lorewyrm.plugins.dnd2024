@@ -269,6 +269,26 @@ describe('a condition on the held weapons', () => {
       'nur ohne Rüstung und Schild und ohne andere Waffen als einfache Nahkampfwaffen oder Nahkampf-Kriegswaffen (Leicht)',
     );
   });
+
+  it.each([
+    { weapons: [], attack: '1d20+6', damage: '1d8+3 bludgeoning', difficulty: 14, tone: undefined },
+    { weapons: ['quarterstaff'], attack: '1d20+6', damage: '1d8+3 bludgeoning', difficulty: 14, tone: undefined },
+    { weapons: ['dagger', 'shortsword'], attack: '1d20+6', damage: '1d8+3 bludgeoning', difficulty: 14, tone: undefined },
+    { weapons: ['longsword'], attack: '1d20+3', damage: '1 bludgeoning', difficulty: 11, tone: 'impossible' },
+    { weapons: ['rapier'], attack: '1d20+3', damage: '1 bludgeoning', difficulty: 11, tone: 'impossible' },
+    { weapons: ['whip'], attack: '1d20+3', damage: '1 bludgeoning', difficulty: 11, tone: 'impossible' },
+    { weapons: ['shortbow'], attack: '1d20+3', damage: '1 bludgeoning', difficulty: 11, tone: 'impossible' },
+    { weapons: ['quarterstaff', 'longsword'], attack: '1d20+3', damage: '1 bludgeoning', difficulty: 11, tone: 'impossible' },
+  ])('gives Martial Arts only with Monk weapons, holding $weapons', ({ weapons, attack, damage, difficulty, tone }) => {
+    const monk = sheetOf({ classId: 'monk', level: 5, abilities: { str: 10, dex: 16 }, weapons });
+
+    expect({
+      attack: monk.roll('unarmed-strike').dice,
+      damage: monk.roll('unarmed-strike').damage![0]!.text,
+      difficulty: monk.roll('unarmed-strike-save').difficulty,
+      tone: monk.roll('bonus-unarmed-strike').circumstance?.tone,
+    }).toEqual({ attack, damage, difficulty, tone });
+  });
 });
 
 describe('a weapon style with a fixed die', () => {
