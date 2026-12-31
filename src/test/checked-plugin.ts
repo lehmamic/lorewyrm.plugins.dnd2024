@@ -42,7 +42,6 @@ function checked<K extends HookName>(name: K): Plugin[K] {
   return wrapped as Plugin[K];
 }
 
-/** The plugin with every hook checking its answer against the schema of the API, as the server does. */
 export const checkedPlugin = Object.fromEntries(
   (Object.keys(answerTypes) as HookName[]).map((name) => [name, checked(name)]),
 ) as Plugin;
