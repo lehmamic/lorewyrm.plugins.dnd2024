@@ -37,7 +37,6 @@ def distances(text, lang):
 
 
 def numbers(markdown, lang):
-    """How often the text has each die with its average, bonus, distance, DC and labelled value, and the ability rows."""
     text = plain(markdown)
     found = Counter(f'row {" ".join(cell.strip() for cell in row)}' for row in TABLE_ROW.findall(text))
     text = TABLE_ROW.sub('', text)
