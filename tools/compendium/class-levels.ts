@@ -16,7 +16,6 @@ function levelRows({ blocks }: SourceSection): LevelRow[] {
     });
 }
 
-/** What each class gets at its levels, from the class tables of the book. The section of a class has the slug of the class. */
 export function classLevels(chapters: Record<BookLocale, readonly SourceChapter[]>): ClassLevels {
   const sectionsIn = (locale: BookLocale) => {
     const chapter = chapters[locale].find(({ id }) => id === classesChapter);

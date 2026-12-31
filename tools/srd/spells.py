@@ -10,11 +10,7 @@ MATERIAL = {'en': r'^\*\*Components?:\*\* .*\bM \((.+)\)$', 'de': r'^\*\*Kompone
 
 
 def saves_of_text(text, lang):
-    """The abilities of the saving throws that the text asks for, each with what a success leaves of the damage.
-
-    A saving throw that somebody has Advantage on is in the plural, and one of a stat block is a label. What follows a
-    saving throw up to the next one belongs to it.
-    """
+    """A saving throw that somebody has Advantage on is in the plural, and one of a stat block is a label."""
     keys = {name: key for key, name in ABILITIES[lang].items()}
     found = [(keys[m.group(1)], m) for m in re.finditer(SAVES[lang], text) if m.group(1) in keys]
     ends = [m.start() for _, m in found[1:]] + [len(text)]
@@ -32,8 +28,7 @@ def by_ability(saves):
     return ', '.join(f'{ability} {"half" if is_half else "none"}' for ability, is_half in sorted(halved.items()))
 
 
-def price_of_text(text, lang):
-    """The first price of the material in CP. None if it names no price."""
+def copper_price_of_text(text, lang):
     material = re.search(MATERIAL[lang], text, re.M)
     price = material and re.search(rf'(\d[\d.,]*)\+? ({"|".join(COINS[lang])})', material.group(1))
     return int(re.sub(r'\D', '', price.group(1))) * COINS[lang][price.group(2)] if price else None
@@ -54,7 +49,7 @@ def check(entries):
             if (asked := saves_of_text(text, lang)) != rolled:
                 problems.append(Problem('save', entry['id'], lang, 'the saving throws of the text differ from the rolls',
                                         asked, rolled))
-            if (price := price_of_text(text, lang)) != (None if cost is None else round(cost * 100)):
+            if (price := copper_price_of_text(text, lang)) != (None if cost is None else round(cost * 100)):
                 problems.append(Problem('data', entry['id'], lang, 'the price of the material differs from the data',
                                         'none' if price is None else f'{price} CP', 'none' if cost is None else f'{cost} GP'))
     return problems
