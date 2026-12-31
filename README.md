@@ -411,13 +411,14 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `label` | Without it, the name of the entry |
 | `group` | `action`, `bonus-action`, or `reaction`. Without it, the action is under "Other" |
 | `condition` | A short text on when the action applies, shown beside it. For a spell of level 1 or higher, the plugin puts the level in front. An armor rule that is not met is shown instead |
-| `damage` | `{ "count", "die", "bonus", "types", "scaling" }`: damage that the action adds, rolled at the row. `count`, `die` and `bonus` are maxima as below: `count` dice with `die` sides plus `bonus`, or without `die` the flat number `count`. A negative modifier in `bonus` counts, unless it has a `min`. Half a level is a list of `steps`. One type is the type of the roll, several are joined with "or", and without `types` the damage has the type of the weapon, or the one that the text names. It can also be the damage of a failed saving throw. The type `healing` restores Hit Points. `scaling` is the one of `rolls[].data`, see [The tab Spells](#the-tab-spells) |
+| `damage` | `{ "count", "die", "bonus", "types", "typeOfChoice", "scaling" }`: damage that the action adds, rolled at the row. `count`, `die` and `bonus` are maxima as below: `count` dice with `die` sides plus `bonus`, or without `die` the flat number `count`. A negative modifier in `bonus` counts, unless it has a `min`. Half a level is a list of `steps`. One type is the type of the roll, several are joined with "or", and without `types` the damage has the type of the weapon, or the one that the text names. `typeOfChoice` is the id of a choice of the entry: the damage has the type that the picked option gives Resistance to with a grant of `resistance.<type>`, as `data.breathWeapon.choice` does. It replaces `types`, and without a pick the damage has no type. It can also be the damage of a failed saving throw. The type `healing` restores Hit Points. `scaling` is the one of `rolls[].data`, see [The tab Spells](#the-tab-spells) |
+| `save` | `{ "abilities", "dc", "onSuccess" }`: the saving throw that the action forces, a roll at the row with its DC. `abilities` lists what the target rolls, and with several the target chooses. `dc` is `spellcasting` for the spell save DC of the class, species, or feat that gives the entry, or a list of abilities for 8 plus the highest of their modifiers plus the Proficiency Bonus. Without any spellcasting, `spellcasting` gives no number. `onSuccess` is `half` when a success halves the damage. The app shows the `damage` of the same action at the save. A spell keeps its save in `rolls`, where each class that casts it has its own DC |
 | `rolls` | The ids of `rolls` of the entry that belong to this action, see below |
 | `withWeapon` | The action is an attack with an equipped weapon by rules of its own, see below |
 | `spell` | The id of a spell that the action casts without a spell slot. When the spell has a row of its own, that row gets the `resource` and the `text`, and this action is not listed. The uses are then ticked at the spell under "Actions", not at the feature under "Features & Traits" |
 | `resource` | The resource whose uses the action spends, from `data.uses` or from a grant |
 | `strike` | `attack` or `save`: the action shows this roll of the Unarmed Strike |
-| `partOf` | The id of another action of the same entry. This action is not listed: it is a mark of that action, with its label and text, and its strike roll is one of its rolls. Without that action it is listed on its own. Grapple and Shove are parts of the Unarmed Strike |
+| `partOf` | The id of another action of the same entry. This action is not listed: it is a mark of that action, with its label and text, and its strike roll, its save and its damage are rolls of that action. Without that action it is listed on its own. Grapple and Shove are parts of the Unarmed Strike |
 | `weaponProperty` | Only for the general actions: the action is there while a weapon with this property is equipped |
 | `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
 | `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action. It has no effect while `spell` puts the action into the row of a spell |
@@ -425,6 +426,17 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level, or `{ "kind": "sum", "of" }` with a list of these, which are added up |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
 | `data.ownUses[]` | Resources whose uses belong to one class. See [Levels in several classes](#levels-in-several-classes) |
+
+An action with a saving throw, here with effects to choose from:
+
+```json
+"data": { "actions": [
+  { "id": "glass-burst", "text": { "en": "…" } },
+  { "id": "shard", "partOf": "glass-burst", "label": { "en": "Shard" }, "text": { "en": "…" },
+    "save": { "abilities": ["dex"], "dc": ["int"], "onSuccess": "half" },
+    "damage": { "count": { "kind": "fixed", "amount": 2 }, "die": { "kind": "fixed", "amount": 6 }, "types": ["piercing"] } }
+] }
+```
 
 ### Levels in several classes
 

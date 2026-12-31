@@ -1,6 +1,6 @@
 import type { AttackRoll, DamageRoll, Entry, Roll } from '@lorewyrm/plugin-api';
 
-import { actionId, damageKey, diceOf } from './action-damage';
+import { actionId, damageKey, damageTypesOf, diceOf } from './action-damage';
 import { type OfferedAction, offeredActions, type WeaponAttack } from './action-rules';
 import type { ActiveEntry } from './character';
 import { castingsOf, idOfCaster, slugOf } from './entry-rolls';
@@ -40,7 +40,7 @@ function withAbility<T extends AttackRoll | DamageRoll>(roll: T, stat: string | 
 function damageOf(first: DamageRoll, rule: WeaponAttack, source: ActiveEntry, sheet: CharacterSheet, spellBonus: number) {
   const dice = rule.damage && diceOf(rule.damage, source, sheet);
   const { damageType, ...untyped } = first;
-  const ownTypes = rule.damage?.types ?? (damageType ? [damageType] : []);
+  const ownTypes = (rule.damage && damageTypesOf(rule.damage, source, sheet)) ?? (damageType ? [damageType] : []);
   const types = [...new Set([...ownTypes, ...(rule.orTypes ?? [])])];
   const bonus = (first.bonus ?? 0) + (dice ? parseDice(first.dice).bonus + (dice.bonus ?? 0) : 0) + spellBonus;
   const scaling = rule.damage?.scaling;

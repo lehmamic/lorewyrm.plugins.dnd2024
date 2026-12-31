@@ -61,58 +61,58 @@ describe('dice with a bonus', () => {
   });
 
   it.each([
-    ['feature:fighter-second-wind', { classId: 'fighter', level: 5 }, 'fighter-second-wind-second-wind', '1d10+5 healing'],
-    ['feature:monk-uncanny-metabolism', { classId: 'monk', level: 5 }, 'monk-uncanny-metabolism-uncanny-metabolism', '1d8+5 healing'],
+    ['feature:fighter-second-wind', { classId: 'fighter', level: 5 }, 'fighter-second-wind-second-wind', ['1d10+5 healing']],
+    ['feature:monk-uncanny-metabolism', { classId: 'monk', level: 5 }, 'monk-uncanny-metabolism-uncanny-metabolism', ['1d8+5 healing']],
     [
       'feature:warrior-of-the-open-hand-wholeness-of-body',
       { classId: 'monk', level: 11, owned: ['subclass:warrior-of-the-open-hand'] },
       'warrior-of-the-open-hand-wholeness-of-body-wholeness-of-body',
-      '1d10+2 healing',
+      ['1d10+2 healing'],
     ],
     [
       'feature:cleric-channel-divinity',
       { classId: 'cleric', level: 7 },
       'cleric-channel-divinity-divine-spark',
-      '2d8+2 healing, necrotic or radiant',
+      ['DC 13 CON, 2d8+2 healing, necrotic or radiant', '2d8+2 healing, necrotic or radiant'],
     ],
     [
       'feature:circle-of-the-land-lands-aid',
       { classId: 'druid', level: 10, owned: ['subclass:circle-of-the-land'] },
       'circle-of-the-land-lands-aid-lands-aid',
-      '3d6 healing or necrotic',
+      ['DC 14 CON, 3d6 necrotic', '3d6 necrotic', '3d6 healing'],
     ],
     [
       'feature:warrior-of-the-open-hand-quivering-palm',
       { classId: 'monk', level: 17, owned: ['subclass:warrior-of-the-open-hand'] },
       'warrior-of-the-open-hand-quivering-palm-end-vibrations',
-      '10d12 force',
+      ['DC 16 CON, 10d12 force', '10d12 force'],
     ],
     [
       'feature:oath-of-devotion-holy-nimbus',
       { classId: 'paladin', level: 20, abilities: { cha: 18 }, owned: ['subclass:oath-of-devotion'] },
       'oath-of-devotion-holy-nimbus-holy-nimbus',
-      '10 radiant',
+      ['10 radiant'],
     ],
     [
       'feature:monk-deflect-attacks',
       { classId: 'monk', level: 11 },
       'monk-deflect-attacks-redirect',
-      '2d10+3',
+      ['DC 14 DEX, 2d10+3', '2d10+3'],
     ],
     [
       'feature:cleric-sear-undead',
       { classId: 'cleric', level: 5, abilities: { wis: 17 } },
       'cleric-sear-undead-sear-undead',
-      '3d8 radiant',
+      ['3d8 radiant'],
     ],
     [
       'feature:cleric-sear-undead with a low Wisdom',
       { classId: 'cleric', level: 5, abilities: { wis: 8 } },
       'cleric-sear-undead-sear-undead',
-      '1d8 radiant',
+      ['1d8 radiant'],
     ],
   ])('rolls the dice of %s', (_, hero, id, expected) => {
-    expect(sheetOf(hero).shown(id)).toEqual([expected]);
+    expect(sheetOf(hero).shown(id)).toEqual(expected);
   });
 });
 
