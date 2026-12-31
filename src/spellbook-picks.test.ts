@@ -72,6 +72,9 @@ describe('a choice that draws from the spellbook', () => {
     const entry = packEntries.find((found) => found.id === id(spell))!;
 
     expect(offered.type === 'pick' && matchesFilter(entry, offered.from!)).toBe(true);
+    const held = activeCharacter(picked, host).entries.find((found) => found.entry.id === id(spell))!;
+
     expect(issues.filter(({ choice }) => choice === key)).toEqual([]);
+    expect(held.sources).toContainEqual(expect.objectContaining({ from: key, role: 'always-prepared' }));
   });
 });

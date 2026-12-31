@@ -378,22 +378,22 @@ function isFromSpellbook(rules: ChoiceRule[]): boolean {
   return rules.some(({ requiresRole }) => requiresRole === 'spellbook');
 }
 
-const takesFromRole: Known<boolean> = new WeakMap();
+const spellbookPicks: Known<PickChoice | undefined> = new WeakMap();
+
+function spellbookPickOf(active: ActiveCharacter, from: string): PickChoice | undefined {
+  if (!isChoiceKey(from)) {
+    return undefined;
+  }
+  return remembered(spellbookPicks, active, from, () => {
+    const found = entriesById(active.entries).get(ownerOf({ from }));
+    const choice = found?.choices.find(({ key }) => key === from)?.choice;
+    return found && choice?.type === 'pick' && isFromSpellbook(rulesOf(found.entry, choice.id)) ? choice : undefined;
+  });
+}
 
 function mayTakeFromRole(active: ActiveCharacter, from: string, role: string | undefined): boolean {
-  return (
-    isChoiceKey(from) &&
-    remembered(takesFromRole, active, `${from} ${role}`, () => {
-      const found = entriesById(active.entries).get(ownerOf({ from }));
-      const choice = found?.choices.find(({ key }) => key === from)?.choice;
-      return (
-        !!found &&
-        choice?.type === 'pick' &&
-        choice.grantAs !== role &&
-        isFromSpellbook(rulesOf(found.entry, choice.id))
-      );
-    })
-  );
+  const pick = spellbookPickOf(active, from);
+  return pick !== undefined && pick.grantAs !== role;
 }
 
 const heldFor: Known<string[], ReadonlySet<string>> = new WeakMap();
@@ -489,19 +489,26 @@ function takenElsewhere(
       .map(({ entry }) => entry.id);
   }
   if (choice.grantAs) {
-    const roles = isFromSpellbook(rules) ? [choice.grantAs] : (exclusiveRoles[choice.grantAs] ?? []);
+    // Why: a choice that draws from the spellbook may take a spell that another source gives, but not one that another such choice holds.
+    const drawsFromSpellbook = isFromSpellbook(rules);
+    const roles = drawsFromSpellbook ? [choice.grantAs] : (exclusiveRoles[choice.grantAs] ?? []);
+    const counts = drawsFromSpellbook
+      ? (from: string) => isElsewhereInList(from) && spellbookPickOf(active, from) !== undefined
+      : isElsewhereInList;
+    const isHeld = (froms: readonly string[]) =>
+      !drawsFromSpellbook || froms.some((from) => !isElsewhereInList(from) || counts(from));
     const heldElsewhere = () => {
       const held: string[] = [];
       for (const holder of holdersOf(active.entries, roles, classId)) {
         const { id } = holder.entry;
-        if (!picked.includes(id) || !staysValid(id, holder.froms, isElsewhereInList)) {
+        if (picked.includes(id) ? !staysValid(id, holder.froms, counts) : isHeld(holder.froms)) {
           held.push(id);
         }
       }
       return held;
     };
     return shared
-      ? remembered(heldFor, shared, `${roles.join()} ${choice.grantAs} ${isFixed}`, heldElsewhere)
+      ? remembered(heldFor, shared, `${roles.join()} ${choice.grantAs} ${isFixed} ${drawsFromSpellbook}`, heldElsewhere)
       : heldElsewhere();
   }
   const types = (choice.from?.types ?? []).filter((type) => exclusiveTypes.includes(type));
