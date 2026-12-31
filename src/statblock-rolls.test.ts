@@ -12,7 +12,7 @@ const monster = (slug: string) => monsters.find(({ id }) => id === `dnd-2024:mon
 const describeIn = (rolls: Roll[], locale = 'en') => describeRolls({ rolls }, testHost({ locale }));
 const rollsOf = (slug: string, locale?: string) => describeIn(monster(slug).rolls!, locale);
 
-const glassBite = (data: object): Roll => ({ id: 'bite', type: 'attack', stat: 'attack', bonus: 4, data: { ...data } });
+const glassBite = (data: Roll['data']): Roll => ({ id: 'bite', type: 'attack', stat: 'attack', bonus: 4, data });
 
 const whenLit = { en: 'If the lamp is lit', de: 'Wenn die Lampe brennt' };
 
@@ -25,7 +25,7 @@ describe('damage of a type that is chosen later', () => {
   });
 
   it.each([
-    ['en', '3d6 Cold, Fire or Radiant'],
+    ['en', '3d6 cold, fire or radiant'],
     ['de', '3d6 Kälte, Feuer oder Gleißend'],
   ])('shows its dice and every type in %s', (locale, text) => {
     expect(describeIn([damage(['cold', 'fire', 'radiant'])], locale)).toEqual([
@@ -38,10 +38,10 @@ describe('damage of a type that is chosen later', () => {
   });
 
   it('stands at the claw and the breath of the half-dragon', () => {
-    const types = 'Acid, Cold, Fire, Lightning or Poison';
+    const types = 'acid, cold, fire, lightning or poison';
     const [claw, breath, damageOfBreath, ...rest] = rollsOf('half-dragon');
 
-    expect(claw!.damage!.map(({ text }) => text)).toEqual(['1d4+4 Slashing', `2d6 ${types}`]);
+    expect(claw!.damage!.map(({ text }) => text)).toEqual(['1d4+4 slashing', `2d6 ${types}`]);
     expect(breath).toMatchObject({ type: 'save', difficulty: 14, onSuccess: 'half' });
     expect(damageOfBreath).toMatchObject({ type: 'damage', text: `8d6 ${types}` });
     expect(rest).toEqual([]);

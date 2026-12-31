@@ -231,6 +231,17 @@
         "finesse": { "description": "The higher of Strength and Dexterity counts.", "type": "boolean" },
         "addModifier": { "description": "Adds the spellcasting modifier to the damage.", "const": "spellcasting" },
         "scaling": { "$ref": "#/$defs/Scaling" },
+        "types": {
+          "description": "At a damage roll without `damageType`: the types it can have, when the type is only chosen in play or by the game master. The roll names them all.",
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "conditionalAdvantage": {
+          "description": "At an attack roll: when it has Advantage, such as \"If the target is Grappled\". The roll shows a mark with this condition, and its dice stay the same.",
+          "$ref": "#/$defs/LocalizedText"
+        },
         "save": {
           "description": "At a damage roll of an entry with several saving throws: the id of the save roll that this damage belongs to. When one damage of an entry names a saving throw, damage without this field belongs to none.",
           "type": "string"
@@ -1840,6 +1851,7 @@
           "then": { "anyOf": [{ "enum": [0, 0.125, 0.25, 0.5] }, { "type": "integer", "minimum": 1, "maximum": 30 }] }
         },
         "xp": { "type": "integer" },
+        "xpInLair": { "description": "The XP of the creature in its lair, more than `xp`.", "type": "integer" },
         "cost": {
           "description": "Not read by the plugin. The price of an animal that can be bought.",
           "type": "object",

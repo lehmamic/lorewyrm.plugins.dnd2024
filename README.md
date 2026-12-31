@@ -296,7 +296,34 @@ Some stat blocks leave a decision to the game master, such as a skill or a langu
 - Without a description, the plugin applies the picks to the lines in `data`, such as `languages` and `resistances`.
 - The plugin ignores an item that it cannot read, and one without an option left.
 
-A choice that is made in play is not data and stays text, such as a target, the damage type of an attack at the moment it hits, or the place where a dead creature revives. `src/statblock-choices.test.ts` checks that every other open decision in the SRD stat blocks is offered, and that no open phrase is left once everything is picked.
+A choice that is made in play is not data and stays text, such as a target, the damage type of an attack at the moment it hits, or the place where a dead creature revives. The dice of such damage are a roll all the same, see [Rolls of monsters](#rolls-of-monsters). `src/statblock-choices.test.ts` checks that every other open decision in the SRD stat blocks is offered, and that no open phrase is left once everything is picked.
+
+### Rolls of monsters
+
+An attack or a saving throw of a stat block is a roll in `rolls` of the entry. Two fields in `data` of a roll hold what is only known in play:
+
+| Field | Meaning |
+|---|---|
+| `types`, at a damage roll without `damageType` | The damage types to choose from, at least two. The roll shows its dice and names them all, such as "2d6 acid, cold or fire". Without `damageType` and `types`, the roll shows only its dice |
+| `conditionalAdvantage`, at an attack roll | When the attack has Advantage, as a localized text such as "If the target is Grappled". The roll has the mark "A?" (in German "V?") with this text as the reason. Its dice stay `1d20`, because only the game master knows whether the condition holds |
+
+```json
+{
+  "id": "bite",
+  "type": "attack",
+  "stat": "attack",
+  "bonus": 5,
+  "damage": [
+    { "id": "bite-piercing", "type": "damage", "dice": "1d8+3", "damageType": "piercing" },
+    { "id": "bite-chosen", "type": "damage", "dice": "2d6", "data": { "types": ["cold", "fire"] } }
+  ],
+  "data": { "conditionalAdvantage": { "en": "If the lamp is lit", "de": "Wenn die Lampe brennt" } }
+}
+```
+
+A pick of the game master in `data.choices` changes the text of the stat block, not its rolls, so the roll keeps naming every type. A trait that gives Advantage to several attacks, such as Pack Tactics, stays a trait.
+
+`data.xpInLair` is the XP of a creature in its lair. The stat block shows it beside `xp` while it is higher.
 
 ### Values in words
 
@@ -487,6 +514,8 @@ The sheet cannot show these, so they stay in the text of the entry.
 | A magic Ranged weapon as a pact weapon | The filters of `withWeapon` do not know whether a weapon is magic, so Pact of the Blade takes only Melee weapons |
 | Dice that reduce damage or give Temporary Hit Points | `damage` is damage or healing |
 | Damage or healing that follows the slot of another spell, such as Overchannel and Blessed Healer | A roll knows only the slot of its own spell |
+| The damage type that is chosen when an attack hits | A damage roll has one type. It shows the dice and names every type, see [Rolls of monsters](#rolls-of-monsters) |
+| Advantage on an attack while a condition holds | The plugin does not know the target of an attack. The roll shows the condition and keeps its dice, see [Rolls of monsters](#rolls-of-monsters) |
 | A higher spell slot that raises one of two damages by choice | A roll knows the level of the slot, but not the choice made at the casting |
 
 The range of a single spell needs no new rule: `spell-range` with `{ "by": "ids" }`.
@@ -1295,6 +1324,7 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 | `summary` | A summary is too long, has Markdown or a line break, has a number that the description and the `data` in that language do not have, or names other dice than in the other language |
 | `own` | A description is not a text of the book, or that of an option is not a part of the text of its entry. A text that is written for this plugin needs an exception with the reason, so a `{{text <id>}}` that is lost does not go unnoticed |
 | `save` | The saving throws in the `rolls` of a spell differ from its text in a language. For each ability it compares whether the text asks for a saving throw and whether a success leaves half the damage. A saving throw that somebody has Advantage on does not count, and neither does one of a stat block. Several saving throws of one ability are compared as one, with half damage if one of them has it; `src/spell-saves.test.ts` lists the single saving throws of the spells with several. A `data.save` that is not the id of a saving throw of the spell is reported too |
+| `statblock` | The German text of a monster has other numbers than the English one: dice with their average, bonuses, DCs, distances, Armor Class, Passive Perception, challenge rating, XP, or a row of the ability table. Ten feet count as three metres. A misprint of one PDF shows here |
 | `book` | A sentence in a labelled paragraph of such a description is not in the book, or the label is not written like `**Label.**` or `**Label:**` |
 | `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. The first price of the material of a spell differs from `components.materialCostGp`. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives. The `weight`, `bundles`, or `varies` of an item differs from a place that names its weight: a table with a weight, also in the description of another entry, the line of a tool, or a sentence of its own description. Both languages are compared, one kilogram as two pounds. An item without such a place must have no weight. The `data` and the `rolls` of a poison, a trap, a contagion, a curse, and an environmental effect differ from the description, or those of a ship from its row in the table or its description: saving throws, checks, damage, conditions, and every other field, in both languages. The price of a poison is compared with its heading in the PDF. A new field that is not compared is reported |
 
@@ -1371,8 +1401,8 @@ Add an exception to `srd/exceptions.yaml` only when the difference has to stay, 
 | `entry`, `name`, or `pattern` | Exactly one of them: the entry id, the name when there is no entry, or a regular expression for the whole id or name. A name is `<list>/<name>` for the name lists and `<type>/<heading>` for a PDF heading. A class feature has its class or subclass and level in between, such as `feature/<class>/<level>/<name>`. An option is `<id of the entry>#<choice>.<option>` |
 | `lang` | `en` or `de`, if the difference is in one language |
 | `reason` | Why the difference stays |
-| `extra` | For `text`, `heading`, `pairing`, `data`, `book`, and `save`: copied from the message of the check. For `text`, what the PDF has and the entry does not. For `heading`, the heading in the PDF |
-| `missing` | For `text`, `heading`, `pairing`, `data`, `book`, and `save`: copied from the message of the check. For `text`, what the entry has and the PDF does not. For `heading`, the name of the entry |
+| `extra` | For `text`, `heading`, `pairing`, `data`, `book`, `save`, and `statblock`: copied from the message of the check. For `text`, what the PDF has and the entry does not. For `heading`, the heading in the PDF |
+| `missing` | For `text`, `heading`, `pairing`, `data`, `book`, `save`, and `statblock`: copied from the message of the check. For `text`, what the entry has and the PDF does not. For `heading`, the name of the entry |
 
 The fields `extra` and `missing` pin the exact difference, so another change to the same entry still fails. An exception that is no longer needed also fails.
 

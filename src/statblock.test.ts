@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Entry, StatblockData, StatblockReadRequest } from '@lorewyrm/plugin-api';
+import type { Entry, HostApiV1, StatblockData } from '@lorewyrm/plugin-api';
 import { createTestHostApi } from '@lorewyrm/plugin-api/testing';
 
 import { describeStatblock } from './describe-statblock';
@@ -366,8 +366,14 @@ describe('describeStatblock', () => {
 
 describe('the stat blocks of the SRD', () => {
   const monsters = entries.filter(({ type }) => type === 'monster');
-  const statblockOf = (entry: Entry, locale: string) =>
-    describeIn(readStatblock(entry as StatblockReadRequest, createTestHostApi({ entries, locale })), locale);
+  const hosts: Record<string, HostApiV1> = {
+    en: createTestHostApi({ entries, locale: 'en' }),
+    de: createTestHostApi({ entries, locale: 'de' }),
+  };
+  const statblockOf = ({ id, description, data }: Entry, locale: string) => {
+    const host = hosts[locale]!;
+    return describeStatblock({ data: readStatblock({ name: id, description: description![locale], data }, host) }, host);
+  };
 
   it.each(['en', 'de'])('show the saving throws that the text names in %s', (locale) => {
     const inText = ({ description }: Entry) =>
@@ -388,7 +394,7 @@ describe('the stat blocks of the SRD', () => {
   });
 
   it.each([
-    ['en', /XP ([\d,]+),? or ([\d,]+) in lair/, 'XP', ', or', 'in lair'],
+    ['en', /XP ([\d,]*\d),? or ([\d,]*\d) in lair/, 'XP', ', or', 'in lair'],
     ['de', /EP\s([\d.]+) oder ([\d.]+) im Hort/, 'EP', ' oder', 'im Hort'],
   ])('show the XP in the lair in %s', (locale, pattern, unit, or, place) => {
     const inLair = monsters.flatMap((entry) => {

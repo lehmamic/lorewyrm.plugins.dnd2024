@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 LANGS = ('en', 'de')
-PINNED = ('text', 'heading', 'pairing', 'data', 'book', 'save')
+PINNED = ('text', 'heading', 'pairing', 'data', 'book', 'save', 'statblock')
 UNPINNED = ('list', 'name', 'source', 'reference', 'attribution', 'checksum', 'missing', 'summary', 'own')
 
 
