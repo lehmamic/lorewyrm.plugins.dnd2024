@@ -31,7 +31,6 @@ function waysToCast(source: EntryOrigin, { active }: CharacterSheet): { free: bo
   return { free: typesWithFreeCasting.includes(type), withSlot: true };
 }
 
-/** At which levels a character with pact slots casts a spell, without those that give the same dice. */
 export function castLevels(sheet: CharacterSheet, entry: Entry, sources: readonly EntryOrigin[]): CastLevel[] {
   const { pactSlots = 0, pactSlotLevel = 0, ...values } = sheet.values;
   const own = spellLevelOf(entry);

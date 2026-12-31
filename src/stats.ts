@@ -129,7 +129,6 @@ export type CharacterSheet = {
   withoutCasterLevels: Entry[];
   /** The id of the class, species, or feat through which a spell is cast. */
   castingThrough?: string;
-  /** The level at which a spell is cast, for a character with pact slots. */
   castLevel?: number;
   weaponProficiencies: string[];
   valueRules: ActiveValueRule[];
