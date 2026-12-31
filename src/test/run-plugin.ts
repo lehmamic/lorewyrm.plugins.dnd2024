@@ -1,9 +1,9 @@
 import type { CharacterDraft, Entry, HostApiV1, Roll } from '@lorewyrm/plugin-api';
 
 import { weaponOf } from '../expressions';
-import plugin from '../system';
 import { createAutoPlayer } from './auto-player';
 import { fighter, testHost, wizard } from './characters';
+import { checkedPlugin as plugin } from './checked-plugin';
 import { pack } from './pack';
 import { classOf, ofType } from './play-every-subclass';
 

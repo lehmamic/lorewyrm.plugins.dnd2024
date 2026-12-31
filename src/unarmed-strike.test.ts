@@ -152,10 +152,11 @@ describe('Unarmed Strike', () => {
         const hit = resolveWith(character, attack);
         const harm = resolveWith(character, damage);
         const sides = Number(/d(\d+)/.exec(roll.damage![0]!.dice!)![1]);
+        const rolled = harm.dice[0]?.value ?? 1;
 
         expect(hit.total).toBe(hit.details!.natural! as number + roll.modifier!);
-        expect(harm.dice.map((die) => die.sides)).toEqual([sides]);
-        expect(harm.total).toBe(harm.dice[0]!.value + roll.damage![0]!.modifier!);
+        expect(harm.dice.map((die) => die.sides)).toEqual(sides > 1 ? [sides] : []);
+        expect(harm.total).toBe(rolled + roll.damage![0]!.modifier!);
       }
       expect(described.roll(save.id).difficulty).toBe(save.difficulty);
     }
@@ -169,7 +170,7 @@ describe('Unarmed Strike', () => {
   });
 
   it.each([
-    { name: 'the 1 of a strike without a die', character: { classId: 'fighter' }, sides: [1] },
+    { name: 'the 1 of a strike without a die', character: { classId: 'fighter' }, sides: [] },
     { name: 'the die of a monk', character: monk, sides: [6, 6] },
   ])('counts $name correctly on a critical hit', ({ character, sides }) => {
     const damage = { ...definitions(character).attacks[0]!.damage![0]!, id: 'damage' };
@@ -177,6 +178,13 @@ describe('Unarmed Strike', () => {
     const result = resolveWith(character, damage, { critical: true });
 
     expect(result.dice.map((die) => die.sides)).toEqual(sides);
+  });
+
+  it('does not double the 1 of a strike without a die on a critical hit', () => {
+    const character = { classId: 'fighter' };
+    const damage = { ...definitions(character).attacks[0]!.damage![0]!, id: 'damage' };
+
+    expect(resolveWith(character, damage, { critical: true }).total).toBe(resolveWith(character, damage).total);
   });
 
   function resolveWith(character: Armored, roll: Roll, options?: Record<string, boolean>) {

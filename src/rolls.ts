@@ -8,7 +8,8 @@ export function resolveRoll(request: RollRequest, host: HostApiV1): RollResult {
 
   if (roll.type === 'damage') {
     const expression = damageExpression(roll, context);
-    const result = host.dice.roll({ count: expression.count, sides: expression.sides, bonus: expression.modifier });
+    const { count, sides, modifier } = expression;
+    const result = sides > 1 ? host.dice.roll({ count, sides, bonus: modifier }) : { total: count + modifier, dice: [] };
     return {
       type: 'damage',
       total: Math.max(0, result.total),

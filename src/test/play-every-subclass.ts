@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import type { Entry } from '@lorewyrm/plugin-api';
 
-import { describeRolls } from '../describe';
-import { deriveStats } from '../stats';
 import { type AutoPlay, createAutoPlayer } from './auto-player';
 import { testHost } from './characters';
+import { checkedPlugin } from './checked-plugin';
 import { packEntries } from './pack';
 
 export const ofType = (entries: readonly Entry[], type: string) => entries.filter((entry) => entry.type === type);
@@ -52,8 +51,8 @@ export function playEverySubclass(entries: Entry[]) {
       const { draft, issues } = playToLevel20({ ...plan, turn });
 
       expect(issues).toEqual([]);
-      const stats = deriveStats(draft, host);
-      const rolls = describeRolls({ character: draft }, host);
+      const stats = checkedPlugin.deriveStats(draft, host);
+      const rolls = checkedPlugin.describeRolls!({ character: draft }, host);
       expect(stats.entries?.map(({ id }) => id)).toContain(plan.subclassId);
       expect(numbersOf([stats, rolls]).filter((value) => !Number.isInteger(value))).toEqual([]);
     });

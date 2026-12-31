@@ -148,6 +148,7 @@ function pickOffer(
   const id = `${picksId}-${rarity}`;
   const key = choiceKey(createWorkflow, id);
   const texts = textsOf(host);
+  const exceptIds = collectiveItems[rarity].map((slug) => `dnd-2024:magic-item:${slug}`);
   const choice: Choice = {
     id,
     type: 'pick',
@@ -157,7 +158,7 @@ function pickOffer(
     from: {
       types: ['magic-item'],
       tags: [rarity],
-      exceptIds: collectiveItems[rarity].map((slug) => `dnd-2024:magic-item:${slug}`),
+      ...(exceptIds.length > 0 ? { exceptIds } : {}),
     },
   };
   if (ruleOptions?.[magicItemsRule] !== false) {
