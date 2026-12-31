@@ -2907,6 +2907,7 @@
           "en": "Goat of Traveling",
           "de": "Ziege des Reisens"
         },
+        "group": "action",
         "text": {
           "en": "The figurine becomes a Large goat with the statistics of a Riding Horse. Each hour or part of an hour in goat form costs 1 charge.",
           "de": "Die Figur wird zu einer großen Ziege mit den Spielwerten eines Reitpferds. Jede angebrochene Stunde in Ziegengestalt kostet eine Ladung."
@@ -2923,6 +2924,7 @@
           "en": "Goat of Terror",
           "de": "Ziege des Schreckens"
         },
+        "group": "action",
         "text": {
           "en": "The figurine becomes a Giant Goat for up to 3 hours, and again only after 15 days. While you ride it, each Hostile creature that starts its turn within 30 ft. of it makes a DC 15 Wisdom saving throw or has the Frightened condition for 1 minute. It repeats the save at the end of each of its turns.",
           "de": "Die Figur wird bis zu drei Stunden lang zu einer Riesenziege, erneut erst nach 15 Tagen. Während du sie reitest, führt jede feindlich gesinnte Kreatur, die ihren Zug im Abstand von bis zu 30 Fuß von ihr beginnt, einen SG-15-Weisheitsrettungswurf aus oder ist eine Minute lang verängstigt. Sie wiederholt den Wurf am Ende jedes ihrer Züge."
@@ -3054,6 +3056,20 @@
           "min": 1,
           "max": 1
         }
+      },
+      {
+        "id": "giants-bane",
+        "label": {
+          "en": "Hammer of Thunderbolts: Giants’ Bane",
+          "de": "Hammer des Blitzschlags: Verderben der Riesen"
+        },
+        "text": {
+          "en": "While you are attuned to the weapon and to a Belt of Giant Strength or Gauntlets of Ogre Power that you wear: when you roll a 20 for an attack roll with it against a Giant, the creature makes a DC 17 Constitution saving throw or dies.",
+          "de": "Während du auf die Waffe und auf einen getragenen Gürtel der Riesenstärke oder getragene Panzerhandschuhe der Ogerkraft eingestimmt bist: Würfelst du bei einem Angriffswurf mit ihr gegen einen Riesen eine 20, so führt er einen SG-17-Konstitutionsrettungswurf aus oder stirbt."
+        },
+        "rolls": [
+          "save-2"
+        ]
       }
     ],
     "uses": [
