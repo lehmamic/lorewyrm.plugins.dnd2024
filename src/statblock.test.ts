@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { StatblockData } from '@lorewyrm/plugin-api';
+import type { Entry, StatblockData, StatblockReadRequest } from '@lorewyrm/plugin-api';
 import { createTestHostApi } from '@lorewyrm/plugin-api/testing';
 
 import { describeStatblock } from './describe-statblock';
@@ -361,5 +361,61 @@ describe('describeStatblock', () => {
 
   it('describes a stat block without any value', () => {
     expect(describeIn({})).toMatchObject({ summary: '', scores: [], sections: [], values: { proficiencyBonus: 2 } });
+  });
+});
+
+describe('the stat blocks of the SRD', () => {
+  const monsters = entries.filter(({ type }) => type === 'monster');
+  const statblockOf = (entry: Entry, locale: string) =>
+    describeIn(readStatblock(entry as StatblockReadRequest, createTestHostApi({ entries, locale })), locale);
+
+  it.each(['en', 'de'])('show the saving throws that the text names in %s', (locale) => {
+    const inText = ({ description }: Entry) =>
+      [...description![locale]!.matchAll(/^\|[^|]+\|\s*\d+\s*\|[^|]+\|\s*([+−]\d+)\s*\|$/gm)].map(([, save]) =>
+        Number(save!.replace('−', '-')),
+      );
+    const wrong = monsters.filter(
+      (entry) => String(statblockOf(entry, locale).scores.map(({ save }) => save)) !== String(inText(entry)),
+    );
+
+    expect(wrong.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('have no saving throw proficiency of Intelligence for the young white dragon', () => {
+    const dragon = monsters.find(({ id }) => id === 'dnd-2024:monster:young-white-dragon')!;
+
+    expect(statblockOf(dragon, 'en').scores.find(({ id }) => id === 'int')).toMatchObject({ modifier: -2, save: -2 });
+  });
+
+  it.each([
+    ['en', /XP ([\d,]+),? or ([\d,]+) in lair/, 'XP', ', or', 'in lair'],
+    ['de', /EP\s([\d.]+) oder ([\d.]+) im Hort/, 'EP', ' oder', 'im Hort'],
+  ])('show the XP in the lair in %s', (locale, pattern, unit, or, place) => {
+    const inLair = monsters.flatMap((entry) => {
+      const [, xp, more] = pattern.exec(entry.description![locale]!) ?? [];
+      return xp ? [{ view: statblockOf(entry, locale), expected: `${xp} ${unit}${or} ${more} ${place}` }] : [];
+    });
+
+    expect(inLair).toHaveLength(27);
+    for (const { view, expected } of inLair) {
+      expect(view.summary).toMatch(new RegExp(`· ${expected}$`));
+      expect(view.facts.at(-1)!.value).toContain(`(${expected}; `);
+    }
+  });
+});
+
+describe('the XP in the lair', () => {
+  const experienceOf = (data: StatblockData) => describeIn({ cr: '10', ...data }).summary;
+
+  it('is read from the entry', () => {
+    expect(read('', { cr: 10, xp: 5900, xpInLair: 7200 })).toMatchObject({ cr: '10', xpInLair: 7200 });
+  });
+
+  it.each([5900, 100, 0])('is left out when %s is not more than elsewhere', (xpInLair) => {
+    expect(experienceOf({ xpInLair })).toBe('CR 10 · 5,900 XP');
+  });
+
+  it('is left out without a challenge rating', () => {
+    expect(describeIn({ xpInLair: 7200 }).summary).toBe('');
   });
 });
