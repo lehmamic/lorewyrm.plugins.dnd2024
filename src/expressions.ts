@@ -448,6 +448,18 @@ export function damageExpression(
   return { count, sides: (isReplaced && sheet?.spellDieSides) || die.sides, modifier };
 }
 
+/** The smallest number on the damage dice. A single roll does not know the grip of a Versatile weapon. */
+export function minimumDamageDie(roll: DamageRoll, sheet: CharacterSheet): number {
+  const weaponId = weaponOf(roll);
+  const weapon = weaponWith(sheet, weaponId);
+  const base = weapon && (baseItemOf(weapon, sheet.active.find) ?? weapon);
+  if (!(base?.data as WeaponData | undefined)?.properties?.includes('two-handed')) {
+    return 0;
+  }
+  const minimums = weaponRules(sheet, weaponId, { twoHanded: true }).map(({ rule }) => rule.minimumDie ?? 0);
+  return Math.max(0, ...minimums);
+}
+
 export function weaponOf(roll: { data?: object }): string | undefined {
   return dataOf(roll).weapon;
 }

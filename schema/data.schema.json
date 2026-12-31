@@ -1091,6 +1091,11 @@
               "alone": {
                 "description": "The rule holds only while the character holds this weapon in one hand and no other weapon: one equipped weapon in the inventory, without the property two-handed. A row with a quantity above 1 counts as that many weapons, as for the extra attack. The two-handed damage of a Versatile weapon does not get it. A shield does not matter.",
                 "type": "boolean"
+              },
+              "minimumDie": {
+                "description": "A lower number on a damage die of these weapons, held in two hands, counts as this.",
+                "type": "integer",
+                "minimum": 2
               }
             },
             "required": ["weapons"]

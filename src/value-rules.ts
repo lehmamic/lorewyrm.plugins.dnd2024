@@ -66,6 +66,7 @@ export type ValueRule = { option?: ChosenOption; from?: number; attunedWith?: re
       attack: number;
       damage: number;
       alone?: boolean;
+      minimumDie?: number;
     }
   | { kind: 'save-advantage'; on: readonly SaveAdvantage[] }
   | { kind: 'critical-range'; lowest: number }
@@ -285,12 +286,15 @@ function readRule(value: unknown): ValueRule[] {
     }
     case 'weapon': {
       const weapons = listOf(value.weapons, isWeaponSelection);
-      const { proficient = false, attack = 0, damage = 0, alone = false } = value;
+      const { proficient = false, attack = 0, damage = 0, alone = false, minimumDie } = value;
+      const isMinimumRead = minimumDie === undefined || (isWhole(minimumDie) && minimumDie >= 2);
       const isRead =
         typeof proficient === 'boolean' && typeof alone === 'boolean' && isWhole(attack) && isWhole(damage);
-      return weapons && isRead
-        ? [{ kind: 'weapon', weapons, proficient, attack, damage, ...(alone ? { alone } : {}), ...chosen }]
-        : [];
+      if (!weapons || !isRead || !isMinimumRead) {
+        return [];
+      }
+      const further = { ...(alone ? { alone } : {}), ...(minimumDie === undefined ? {} : { minimumDie }) };
+      return [{ kind: 'weapon', weapons, proficient, attack, damage, ...further, ...chosen }];
     }
     case 'save-advantage': {
       const on = listOf(value.on, isSaveAdvantage);
