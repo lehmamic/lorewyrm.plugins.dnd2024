@@ -547,3 +547,14 @@ describe('the spells that a class can choose', () => {
     expect(labelsOf(leveled([['sorcerer', 3]]))).toContainEqual(['Cantrips', 'Zaubertricks']);
   });
 });
+
+describe('a spell with its own DC', () => {
+  it.each([9, 17])('keeps the DC 15 of Contact Other Plane for a Warlock %i', (level) => {
+    const character = leveled([['warlock', level]], { values: { ...abilities, cha: 18 } });
+
+    expect(rollsOf(character, 'contact-other-plane').map(({ type, difficulty }) => [type, difficulty])).toEqual([
+      ['save', 15],
+      ['damage', undefined],
+    ]);
+  });
+});
