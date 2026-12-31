@@ -426,9 +426,28 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action. It has no effect while `spell` puts the action into the row of a spell |
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
 | `companion` | `{ "statblock", "armorClass", "hitPoints", "proficiencyBonus" }`: a creature that fights beside the character, see [Companions](#companions) |
+| `chosen` | The choices of the player that the `text` speaks of, as `[{ "choice", "entry" }]`, see below |
 | `data.uses[]` | `resource`, `max`, optionally `option`, and one of `recharge` and `regains`. `recharge` is the rest that gives all uses back, `short-rest` or `long-rest`. `regains` is a text with the rule for uses that no rest gives back, see [Charges](#charges). `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level, or `{ "kind": "sum", "of" }` with a list of these, which are added up |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
 | `data.ownUses[]` | Resources whose uses belong to one class. See [Levels in several classes](#levels-in-several-classes) |
+
+An action whose text speaks of a choice names what was chosen:
+
+```json
+"data": { "actions": [
+  { "id": "glass-gift", "text": { "en": "Cast the spell you chose." }, "chosen": [{ "choice": "glass-spell" }] }
+] }
+```
+
+- The description then ends with "Chosen: …." with the names of all picks. Without a pick it ends with "Nothing chosen yet."
+- Every open choice with that id counts, also one that a picked option grants. A choice that is not open does not count.
+- `entry` is the id of another entry of the character that holds the choice. Without it, it is the entry of the action.
+- A chosen entry is also a mark of the action that points to it. When the marks do not all fit beside the others, there is none, and the text names everything.
+- An option that grants Resistance has the damage type behind its name. A part of another action has the sentence in its mark.
+- `[]` says that the choice is made in play, or that the choices of the entry have nothing to do with the action. Nothing is added.
+- The name beside the boxes of a use comes from `values` in `pack.json`. The plugin API cannot put the choice there.
+
+An action has to state `chosen` when its entry has a choice and the action has no `option`, or when its `text` or `condition` has "chose", "chosen" or "gewählt". `LOREWYRM_CONTENT_PACK=<pack> npm run check-options` checks this for a content pack, and that every choice that `chosen` names exists.
 
 An action with a saving throw, here with effects to choose from:
 
