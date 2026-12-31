@@ -55,13 +55,16 @@ relations "Bless"
 answer "Always prepared by (" "Life Domain"
 ```
 
-- **Features by level.** The class gets Arcane Recovery at level 1, the subclass Evocation Savant at level 3.
+- **Features by level.** The class gets Arcane Recovery at level 1, the subclass Evocation Savant at level 3. The table of a class
+  also names the level of its subclass and a feature that comes again: the Bard gets a second Expertise at level 9.
 
 ```steps
 text "class:wizard"
 answer /Features by Level[\s\S]*\| 1 \|[^\n]*Arcane Recovery/
 text "subclass:evoker"
 answer /Features by Level[\s\S]*\| 3 \|[^\n]*Evocation Savant/
+text "class:bard"
+answer /Features by Level[\s\S]*\| 3 \|[^\n]*Bard Subclass/ /\| 9 \|[^\n]*Expertise/
 ```
 
 - **A background and a chosen tool.** The Soldier chooses its gaming set, so no tool is listed.
@@ -79,7 +82,7 @@ lacks "Tool Proficiency"
 ```steps
 locale de
 relations "weapon:longsword"
-answer "Beherrschung: Waffenmeisterung: Auslaugen"
+answer "Beherrschung: Waffenbeherrschung: Auslaugen"
 relations "rule:weapon-mastery-sap"
 answer "Waffen ("
 locale en
@@ -123,7 +126,7 @@ answer "Variant of: Weapon, +1, +2, or +3" "Weapon: Dagger"
 relations "Shield +2"
 answer "Variant of: Shield, +1, +2, or +3" "Armor: Shield"
 relations "item:arrow"
-answer "Magic variants (3): Arrow +1, Arrow +2, Arrow +3"
+answer "Magic variants (18): " "Ammunition of Slaying (Arrow, Dragons)" "Arrow +1, Arrow +2, Arrow +3"
 ```
 
 - **Poisons, traps, and contagions.** Malice is inhaled and blinds. The Rolling Stone is deadly at levels 11–16 and a nuisance at 17–20.

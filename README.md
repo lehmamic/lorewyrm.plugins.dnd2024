@@ -345,6 +345,8 @@ They light the way for lost travelers.
 - The phrases of `replaces` are only looked for before the separator.
 - Without a separator, the whole `description` is the stat block.
 
+The animals of the table "Mounts and Other Animals" have `cost` and `carryingCapacity` in their `data`, the latter in pounds. The build writes both into the text after the stat block of the SRD pack. A content pack writes them into the text itself.
+
 ### The texts of species options and languages
 
 The plugin says on each option of a species what it does, in the language of the reader. A `description` that a pack writes on an option wins. Otherwise the plugin uses the first of these, and adds what the data says about the Breath Weapon, the spells of later levels, and a replacement after a Long Rest:
@@ -446,6 +448,10 @@ What a class can choose follows this class alone, as if the character had no oth
 A spell belongs to the class that gives it and has the ability of this class. A rule in `data.valueRules` of a class that selects spells by `tags` or by `choice` does not count for a spell that the character casts through another class. One that selects them by `ids` or by `roll` counts for all of them. When two classes have the same spell, the app shows one row for it, because its table has one row per entry. The plugin gives this row a line per class, with the name of the class, and the tab Actions has a row per class. Spells of a species or feat keep the ability of the species or feat. A spell that is only in the spellbook of a class gets no line for this class when another class has it prepared.
 
 `spellSaveDc` and `spellAttack` are those of the first class that casts spells. Each class with another ability has its own values, `spellSaveDc.<ability>` and `spellAttack.<ability>`. `pack.json` has a section for Intelligence, Wisdom, and Charisma. A class of a content pack with another ability casts with the right values, but the sheet has no section for it.
+
+#### Several saving throws of a spell
+
+A spell that asks for several saving throws has a roll for each, with a `label` that says what it is against, such as "Frigid Air" of Wall of Ice. A damage roll names the saving throw it belongs to in `data.save`, by the `id` of that roll. Each saving throw then shows only its own damage, and a damage that names none stands alone, such as the acid of Storm of Vengeance. When no damage of a spell names a saving throw, the app shows all damage at each of them.
 
 #### Attack rolls of an action
 
@@ -813,7 +819,7 @@ The build also changes this in the SRD pack. The book keeps the maintained text.
 - The first line in italics of the description of a spell and of a feat is left out, because the relationships say the same.
 - The name in bold italics at the start of the description of a curse is left out, because it is the title of the entry.
 - A trap gets `severity` and `levels` from its `threats`.
-- The description of a class and a subclass gets a table of its features by level at the end, with a link to each. The features of the subclasses stand only at the subclass. The table lists feature entries only, so the levels at which a class gives a subclass or a feat are not in it.
+- The description of a class and a subclass gets a table of its features by level at the end, with a link to each. The features of the subclasses stand only at the subclass. The rows of a class are those of its class table in the book, so they also name the subclass, an Ability Score Improvement, the Epic Boon, and a feature that comes again, such as a second Expertise. The section of the class in the book has the slug of the class. The build stops when the table of the book lacks a feature at its level. The rows of a subclass come from its feature entries.
 - A background gets `display.abilities`, the abilities of its `assign` choice as flags, which the compendium shows as Ability Scores.
 
 A content pack gets none of this from the build. It writes the fields into its entries itself, and also:
@@ -1094,6 +1100,8 @@ A variant holds all its data itself and names its base only for what the charact
 
 The rolls of a magic weapon have the bonus, and `data.weapon` in them is the id of the base. So proficiency and Martial Arts count as for the base, and so does a weapon mastery that was chosen for the base.
 
+Ammunition of Slaying has a variant for each piece of ammunition and each creature type, such as `dnd-2024:magic-item:ammunition-of-slaying-arrow-dragons`. It has `baseAmmunition` and no `bonus`, so the schema does not ask for one: magic ammunition that has a bonus in its text but lacks it in its data is not reported.
+
 Magic ammunition counts while it is equipped: the plugin adds the highest `bonus` to attack and damage of every equipped weapon whose `ammunition` is its base, on top of the bonus of the weapon, and marks the ammunition at the attack. The plugin does not count the pieces. An item of a content pack with these fields works the same way.
 
 The other magic items in `srd/entries/` hold their effects as described in [Magic items](#magic-items). What the build needs to complete them is in `data.magic`, which is not in the pack. `tools/compendium/magic-kinds.ts` reads it:
@@ -1106,6 +1114,7 @@ The other magic items in `srd/entries/` hold their effects as described in [Magi
 | `without` | Fields of the base that the item does not have, such as `stealthDisadvantage`. Without `ammunition`, magic ammunition adds nothing |
 | `proficientWith` | Ids of other weapons. Proficiency with one of them is enough |
 | `base` | The id of the base, when the `subtype` does not name it |
+| `kindsWithoutBase` | `true` when an item with bases also has a variant of each kind without a base, such as `dnd-2024:magic-item:ammunition-of-slaying-dragons`. Stored characters have these ids from the time before the variants with a base |
 | `kinds` | The forms of an item with their own rarity or values, such as those of the Belt of Giant Strength, each with `slug`, `label`, `rarity`, `summary`, its own `grants` or `valueRules`, and optionally `name`, `rolls`, and `data`. `data` holds other fields of the kind, such as the spells that it `casts`. `rolls` replaces the rolls of the item, `[]` for none; without it the kind has them |
 
 An item with one possible base stays one entry and gets the data of the base. For an item with several, such as "Weapon (Glaive, Greatsword, Longsword, or Scimitar)", the build writes a variant for each base, such as `dnd-2024:magic-item:vorpal-sword-longsword`.
@@ -1270,7 +1279,7 @@ Every entry has a `description` and a `summary` in English and German, and so ha
 
 | Text | Where it comes from |
 |---|---|
-| `description` of an entry with a section in the SRD | The SRD text, word for word. The book takes it from the entry with `{{entry <id>}}` or `{{text <id>}}`. The SRD pack leaves out the first line in italics of a spell and a feat and the name at the start of a curse, and adds a table to a class and a subclass, see [Relationships](#relationships) |
+| `description` of an entry with a section in the SRD | The SRD text, word for word. The book takes it from the entry with `{{entry <id>}}` or `{{text <id>}}`. The SRD pack leaves out the first line in italics of a spell and a feat and the name at the start of a curse, and adds a table to a class and a subclass, see [Relationships](#relationships). To an animal that can be bought it adds the price and the carrying capacity, see [The text about a monster](#the-text-about-a-monster) |
 | `description` of an entry that the SRD has only as a row of a table or a list, such as weapons, armor, ships, skills, and languages | Written for this plugin. A paragraph without a label says in own words what the table says. A paragraph with a label in bold, such as `**Finesse.**`, quotes the rule of the SRD |
 | `description` of an option | The part of the text of its entry that describes the option, or written for this plugin when the SRD has only one sentence or a table for all options |
 | `description` of a random table | Written for this plugin, because the SRD has the table only inside another text. It says what the table decides and when it is rolled |
@@ -1285,8 +1294,9 @@ The descriptions that are written for this plugin, and all summaries, are not SR
 | `missing` | An entry or an option has no `description` or no `summary` in a language |
 | `summary` | A summary is too long, has Markdown or a line break, has a number that the description and the `data` in that language do not have, or names other dice than in the other language |
 | `own` | A description is not a text of the book, or that of an option is not a part of the text of its entry. A text that is written for this plugin needs an exception with the reason, so a `{{text <id>}}` that is lost does not go unnoticed |
+| `save` | The saving throws in the `rolls` of a spell differ from its text in a language. For each ability it compares whether the text asks for a saving throw and whether a success leaves half the damage. A saving throw that somebody has Advantage on does not count, and neither does one of a stat block. Several saving throws of one ability are compared as one, with half damage if one of them has it; `src/spell-saves.test.ts` lists the single saving throws of the spells with several. A `data.save` that is not the id of a saving throw of the spell is reported too |
 | `book` | A sentence in a labelled paragraph of such a description is not in the book, or the label is not written like `**Label.**` or `**Label:**` |
-| `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives. The `weight`, `bundles`, or `varies` of an item differs from a place that names its weight: a table with a weight, also in the description of another entry, the line of a tool, or a sentence of its own description. Both languages are compared, one kilogram as two pounds. An item without such a place must have no weight. The `data` and the `rolls` of a poison, a trap, a contagion, a curse, and an environmental effect differ from the description, or those of a ship from its row in the table or its description: saving throws, checks, damage, conditions, and every other field, in both languages. The price of a poison is compared with its heading in the PDF. A new field that is not compared is reported |
+| `data` | The description of a weapon or of armor differs from its `data`: category, damage, Versatile die, range, ammunition, properties, mastery, Armor Class, Strength, Stealth, and cost. The first price of the material of a spell differs from `components.materialCostGp`. In every other description that is written for this plugin, the cost and the ability of a tool or a skill are compared, if the `data` has them. The description of an option does not name the money or a spell that the option gives. The `weight`, `bundles`, or `varies` of an item differs from a place that names its weight: a table with a weight, also in the description of another entry, the line of a tool, or a sentence of its own description. Both languages are compared, one kilogram as two pounds. An item without such a place must have no weight. The `data` and the `rolls` of a poison, a trap, a contagion, a curse, and an environmental effect differ from the description, or those of a ship from its row in the table or its description: saving throws, checks, damage, conditions, and every other field, in both languages. The price of a poison is compared with its heading in the PDF. A new field that is not compared is reported |
 
 The check reads the facts of weapons and armor from fixed wordings, so write a new one like the others. Weights in sentences also need a known wording, see `WRITTEN` in `tools/srd/weights.py`. The check compares only the facts in the table. It does not notice any other wrong statement or number in own words, such as how much Speed heavy armor costs. Compare these with the PDF yourself.
 
@@ -1361,8 +1371,8 @@ Add an exception to `srd/exceptions.yaml` only when the difference has to stay, 
 | `entry`, `name`, or `pattern` | Exactly one of them: the entry id, the name when there is no entry, or a regular expression for the whole id or name. A name is `<list>/<name>` for the name lists and `<type>/<heading>` for a PDF heading. A class feature has its class or subclass and level in between, such as `feature/<class>/<level>/<name>`. An option is `<id of the entry>#<choice>.<option>` |
 | `lang` | `en` or `de`, if the difference is in one language |
 | `reason` | Why the difference stays |
-| `extra` | For `text`, `heading`, `pairing`, `data`, and `book`: copied from the message of the check. For `text`, what the PDF has and the entry does not. For `heading`, the heading in the PDF |
-| `missing` | For `text`, `heading`, `pairing`, `data`, and `book`: copied from the message of the check. For `text`, what the entry has and the PDF does not. For `heading`, the name of the entry |
+| `extra` | For `text`, `heading`, `pairing`, `data`, `book`, and `save`: copied from the message of the check. For `text`, what the PDF has and the entry does not. For `heading`, the heading in the PDF |
+| `missing` | For `text`, `heading`, `pairing`, `data`, `book`, and `save`: copied from the message of the check. For `text`, what the entry has and the PDF does not. For `heading`, the name of the entry |
 
 The fields `extra` and `missing` pin the exact difference, so another change to the same entry still fails. An exception that is no longer needed also fails.
 

@@ -1,5 +1,7 @@
 import type { Entry, Prerequisite } from '@lorewyrm/plugin-api';
 
+import type { ClassLevels } from './class-levels.ts';
+
 type Data = Record<string, unknown>;
 type EntryGrant = { entry: string; as?: string };
 type Threat = { severity: string; minLevel: number; maxLevel: number };
@@ -117,32 +119,68 @@ const levelTableTexts = {
   de: { title: 'Merkmale nach Stufe', level: 'Stufe', features: 'Merkmale' },
 };
 
-function featuresByLevel(owner: Entry, entries: readonly Entry[]): [level: number, features: Entry[]][] {
+type LevelFeature = { level: number; feature: Entry };
+type LevelRows = (readonly [level: number, cell: string])[];
+type BookTable = {
+  owner: Entry;
+  owned: readonly LevelFeature[];
+  feats: readonly Entry[];
+  rows: readonly { level: number; features: readonly string[] }[];
+  locale: 'en' | 'de';
+};
+
+function featuresOf(owner: Entry, entries: readonly Entry[]): LevelFeature[] {
   const slug = slugOf(owner.id);
-  const levels = new Map<number, Entry[]>();
-  for (const feature of entries) {
-    if (feature.type !== 'feature') continue;
-    const data = (feature.data ?? {}) as { class?: string; subclass?: string; level?: number };
-    const isOwned = owner.type === 'class' ? data.class === slug && !data.subclass : data.subclass === slug;
-    if (data.level && isOwned) {
-      levels.set(data.level, [...(levels.get(data.level) ?? []), feature]);
-    }
-  }
-  return [...levels].sort(([left], [right]) => left - right);
+  return entries
+    .flatMap((feature) => {
+      if (feature.type !== 'feature') return [];
+      const { class: ofClass, subclass, level } = (feature.data ?? {}) as { class?: string; subclass?: string; level?: number };
+      const isOwned = owner.type === 'class' ? ofClass === slug && !subclass : subclass === slug;
+      return level && isOwned ? [{ level, feature }] : [];
+    })
+    .sort((left, right) => left.level - right.level);
 }
 
-function withLevelTable(entry: Entry, entries: readonly Entry[]): Entry {
+const linkTo = ({ id }: Entry, text: string) => `[${text}](entry:${id})`;
+
+function rowsOfFeatures(owned: readonly LevelFeature[], locale: 'en' | 'de'): LevelRows {
+  const links = new Map<number, string[]>();
+  for (const { level, feature } of owned) {
+    links.set(level, [...(links.get(level) ?? []), linkTo(feature, feature.name[locale] ?? feature.name.en!)]);
+  }
+  return [...links].map(([level, cells]) => [level, cells.join(', ')]);
+}
+
+function rowsOfBook({ owner, owned, feats, rows, locale }: BookTable): LevelRows {
+  const missing = new Set(owned);
+  const cells = rows.map(({ level, features: names }) => {
+    const links = names.map((text) => {
+      const name = text.replace(/ \([^)]*\)$/, '');
+      const gained = owned.findLast((found) => found.level <= level && found.feature.name[locale] === name);
+      if (gained?.level === level) missing.delete(gained);
+      const entry = gained?.feature ?? feats.find((feat) => feat.name[locale] === name);
+      return entry ? linkTo(entry, text) : text;
+    });
+    return [level, links.join(', ')] as const;
+  });
+  for (const { level, feature } of missing) {
+    throw new Error(`${owner.id}: the class table of the book in "${locale}" has no ${feature.id} at level ${level}.`);
+  }
+  return cells;
+}
+
+function withLevelTable(entry: Entry, entries: readonly Entry[], classLevels?: ClassLevels): Entry {
   const { type, description } = entry;
   if ((type !== 'class' && type !== 'subclass') || !description) return entry;
-  const levels = featuresByLevel(entry, entries);
-  if (!levels.length) return entry;
+  const owned = featuresOf(entry, entries);
+  const ofBook = type === 'class' ? classLevels?.get(slugOf(entry.id)) : undefined;
+  const feats = entries.filter((other) => other.type === 'feat');
+  if (!owned.length && !ofBook) return entry;
   const tableIn = (locale: 'en' | 'de') => {
     const { title, level, features } = levelTableTexts[locale];
-    const rows = levels.map(([at, granted]) => {
-      const links = granted.map(({ id, name }) => `[${name[locale] ?? name.en}](entry:${id})`);
-      return `| ${at} | ${links.join(', ')} |`;
-    });
-    return [`**${title}**`, '', `| ${level} | ${features} |`, '|---|---|', ...rows].join('\n');
+    const rows = ofBook ? rowsOfBook({ owner: entry, owned, feats, rows: ofBook[locale], locale }) : rowsOfFeatures(owned, locale);
+    const lines = rows.map(([at, cell]) => `| ${at} | ${cell} |`);
+    return [`**${title}**`, '', `| ${level} | ${features} |`, '|---|---|', ...lines].join('\n');
   };
   const { en, de } = description;
   return {
@@ -156,11 +194,11 @@ function withLevelTag(entry: Entry): Entry {
   return entry.type === 'feature' && level ? { ...entry, tags: [...(entry.tags ?? []), `level-${level}`] } : entry;
 }
 
-export function withRelationData(entries: readonly Entry[]): Entry[] {
+export function withRelationData(entries: readonly Entry[], classLevels?: ClassLevels): Entry[] {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   return entries.map((entry) => {
     const derived = derivedData(entry, (id) => byId.get(id));
     const related = Object.keys(derived).length ? { ...entry, data: { ...entry.data, ...derived } } : entry;
-    return withLevelTag(withLevelTable(withoutHeading(related), entries));
+    return withLevelTag(withLevelTable(withoutHeading(related), entries, classLevels));
   });
 }

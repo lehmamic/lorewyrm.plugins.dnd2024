@@ -40,6 +40,7 @@ const labels = {
     attunement: 'Attunement',
     attackRolls: 'Attack Rolls',
     attackAndDamageRolls: 'Attack and Damage Rolls',
+    carryingCapacity: 'Carrying Capacity',
   },
   de: {
     category: 'Kategorie',
@@ -57,6 +58,7 @@ const labels = {
     attunement: 'Einstimmung',
     attackRolls: 'Angriffswürfe',
     attackAndDamageRolls: 'Angriffs- und Schadenswürfe',
+    carryingCapacity: 'Traglast',
   },
 };
 
@@ -207,6 +209,7 @@ function itemFactsOf(entry: Entry, locale: ItemLocale, byId: ById): Fact[] {
   }
   if (data.baseAmmunition) {
     const [weight] = weightAndPrice(byId.get(data.baseAmmunition)!, locale);
+    if (data.bonus === undefined) return [weight!];
     const ofTen = priceText({ amount: srdGoldValueByRarity[data.rarity!]! / 2, currency: 'gp' }, locale);
     return [
       [label.attackAndDamageRolls, `+${data.bonus}`],
@@ -239,6 +242,19 @@ function magicItem(entry: Entry, entries: readonly Entry[], byId: ById): Entry {
   });
 }
 
+function mount(entry: Entry): Entry {
+  const { cost, carryingCapacity } = entry.data as ItemData & { carryingCapacity?: number };
+  if (carryingCapacity === undefined) return entry;
+  return described(entry, (description, locale) => [
+    description,
+    '---',
+    factsParagraph([
+      [labels[locale].price, priceText(cost, locale)],
+      [labels[locale].carryingCapacity, weightText(carryingCapacity, locale)],
+    ]),
+  ]);
+}
+
 export function withItemFacts(entries: readonly Entry[]): Entry[] {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const headed = (entry: Entry, factsOf: (locale: ItemLocale) => readonly Fact[]) =>
@@ -261,6 +277,8 @@ export function withItemFacts(entries: readonly Entry[]): Entry[] {
         );
       case 'magic-item':
         return magicItem(entry, entries, byId);
+      case 'monster':
+        return mount(entry);
       default:
         return entry;
     }
