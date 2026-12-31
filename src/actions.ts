@@ -12,10 +12,10 @@ import {
   offeredActions,
 } from './action-rules';
 import { actionSaves } from './action-saves';
-import { type Chosen, chosenBy } from './chosen-names';
 import type { WornCondition } from './armor-rules';
 import { armorTexts, conditionText, diceText, withinLimit } from './armor-texts';
 import type { ActiveEntry } from './character';
+import { type Chosen, chosenBy } from './chosen-names';
 import {
   availableRolls,
   type EntryRolls,
