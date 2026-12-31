@@ -7,6 +7,7 @@ A player sees bonuses that depend on another value of the character already coun
 - `bonus-skills` adds the Wisdom modifier of a Magician, at least +1, to Arcana and Nature.
 - `bonus-cantrip` adds the Wisdom modifier of Potent Spellcasting to the damage of a Druid cantrip.
 - `bonus-agonizing` offers Agonizing Blast to a Warlock with a cantrip that deals damage and adds the Charisma modifier to it.
+- `bonus-reliable-talent` names at the proficient skills of a Rogue from level 7 that a d20 below 10 counts as 10.
 - `bonus-archery` adds the +2 of Archery to the attack of a ranged weapon, not of a melee weapon.
 - `bonus-speeds` shows climb and swim speeds that follow the Speed, from a feature or from a magic item that is put on and attuned.
 
@@ -264,6 +265,42 @@ assign "Ability Scores" con=1 int=1 wis=1
 value values.wis 9
 value values.skill.arcana 5
 value values.skill.nature 3
+```
+
+- **A Rogue of level 7 with Reliable Talent.** Dexterity 15 + 2 is 17, which gives +3, and the proficiency bonus is 3: Stealth with Expertise is +9, Athletics from the Soldier with Strength 12 is +4. Both name the smallest d20. Arcana, Sleight of Hand and the saving throw do not.
+
+```steps
+create 7
+goto class
+select "Rogue"
+goto background
+select "Soldier"
+goto species
+select "Halfling"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=12 dex=15 con=13 int=8 wis=14 cha=10
+assign "Ability Scores" dex=2 con=1
+goto class
+choose "class:rogue#skills" "Acrobatics" "Perception" "Stealth" "Deception"
+choose "Rogue Subclass" "Thief"
+choose "class:rogue#feat-4" "Alert"
+choose "feature:rogue-expertise#expertise" "Stealth" "Perception"
+choose "feature:rogue-expertise#expertise-6" "Acrobatics" "Deception"
+choose "feature:rogue-weapon-mastery#weapon-mastery" "Dagger" "Shortbow"
+goto background
+choose "Gaming Set" "Dice"
+goto species
+choose "Languages" "Giant" "Dwarvish"
+choose "feature:rogue-thieves-cant#language" "Elvish"
+goto equipment
+choose "class:rogue#equipment" "Package A"
+choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+see /Stealth: 1d20\+9, A d20 roll below 10 counts as 10: ≥10 \(Reliable Talent\)\n/ /Athletics: 1d20\+4, A d20 roll below 10 counts as 10: ≥10 \(Reliable Talent\)\n/
+see /Arcana: 1d20-1\n/ /Sleight of Hand: 1d20\+3\n/ /Dexterity Save: 1d20\+6\n/
 ```
 
 ## Gotchas

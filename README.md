@@ -158,7 +158,7 @@ An entry with `data.maxScore` raises an ability score only up to it, with its `a
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
-The damage of a spell has the bonus and the other die only in `describeRolls` with a character, and so has the healing of a spell what `slot-healing` and `healing-maximum` give it. A single damage roll in `resolveRoll` does not name its spell.
+The damage of a spell has the bonus and the other die only in `describeRolls` with a character, and so has the healing of a spell what `slot-healing` and `healing-maximum` give it. A single damage roll in `resolveRoll` does not name its spell. It does not know the grip of a Versatile weapon either, so `minimumDie` does not count for it.
 
 #### Healing with a slot
 
@@ -645,6 +645,11 @@ The sheet cannot show these, so they stay in the text of the entry.
 | The damage type that is chosen when an attack hits | A damage roll has one type. A monster names the types in `data.types` of the roll, see [Rolls of monsters](#rolls-of-monsters) |
 | Advantage on an attack while a condition holds | The plugin does not know the target of an attack. The roll shows the condition and keeps its dice, see [Rolls of monsters](#rolls-of-monsters) |
 | A higher spell slot that raises one of two damages by choice | A roll knows the level of the slot, but not the choice made at the casting |
+| The doubled dice of a critical hit below a 20, such as with Improved Critical | A roll description has no field for the range of a critical hit, so the app does not know it. The attack roll names the range, and the player doubles the dice |
+| A smallest number of a die: the d20 of Reliable Talent and the damage dice of Great Weapon Fighting | `dice` of a roll description has no notation for it. The roll or the weapon names it, and the player counts it |
+| A check with a tool, for Reliable Talent | The sheet has no roll for a tool. A requested roll with a tool as `skill` follows the rule |
+| The range of a spell in the table of the tab Spells | The app reads it from the entry. The tab Actions shows the range with its bonuses, for the spells that have a row there |
+| Disciple of Life on healing without a roll of its own, such as Goodberry and Mass Heal | There is no roll that could carry the bonus |
 
 The range of a single spell needs no new rule: `spell-range` with `{ "by": "ids" }`.
 
@@ -689,7 +694,7 @@ The app has no choice of a spell slot on the sheet: a click rolls the dice that 
 | Without a slot, for a spell of a species or feat, and for one that an action names in `spell` | That of the spell. The ways with a slot are there too |
 | Only without a slot, for a spell of an item or with the role `at-will` or `arcanum` | That of the spell |
 
-The level stands at the damage, or with several lines at the name of the attack or save, such as "Fireball (Level 5)". It is left out only when the character has no other slots than pact slots and the one line has the level of the spell. Levels at which all dice of the spell and its actions are the same are one line. A spell without `slot` or `slot-levels` in its `scaling` stays as it is, so one that only gets more rays or targets has no level.
+The level stands at the damage, or with several lines at the name of the attack or save, such as "Fireball (Level 5)". It is left out only when the character has no other slots than pact slots and the one line has the level of the spell. Levels at which all dice of the spell and its actions are the same are one line. A spell without `slot` or `slot-levels` in its `scaling` stays as it is, so one that only gets more rays or targets has no level. A healing spell has these lines too while a rule of the kind `slot-healing` holds, see [Healing with a slot](#healing-with-a-slot).
 
 The values above the tables are the spellcasting modifier, the spell attack, which can be rolled, and the save DC. A spell has the ability that was picked at the entry that gives it, or that this entry names. Without one it has that of the nearest entry on the way to the class that has a picked or a named ability, else that of the class. Of several sources the best counts, but each class casts on its own, see [Spells of several classes](#spells-of-several-classes).
 

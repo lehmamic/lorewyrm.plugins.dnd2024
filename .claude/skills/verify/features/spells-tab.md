@@ -9,6 +9,7 @@ rules allow.
 - `spells-groups` puts every spell under its level, with the slots of that level and the pact slots of the Warlock.
 - `spells-row` gives each spell its facts, marks, origin words and rolls, with the own ability of a species or feat.
 - `spells-pact-level` gives the spells of a Warlock the dice of the pact slots, and names the level.
+- `spells-healing` counts Disciple of Life in the healing of a spell slot and Supreme Healing as the maximum of the dice.
 - `spells-book` keeps the spellbook as a list of its own, by level.
 - `spells-pencils` offers one pencil per list at a rest, with its amounts, and refuses a wrong change. A list that changes only at a level-up says so.
 
@@ -411,6 +412,68 @@ answer "Only 1 can change at a long-rest, not Detect Magic, Web."
 change "feature:wizard-spell-mastery#level-2-spell" "Web"
 changeable
 answer "(dnd-2024:feature:wizard-spell-mastery#level-1-spell): Magic Missile" "(dnd-2024:feature:wizard-spell-mastery#level-2-spell): Web"
+```
+
+- **A Life cleric of level 17.** Wisdom 15 + 2 is 17, which gives +3. Supreme Healing takes the maximum of every die, and Disciple of Life adds 2 + the level of the slot: Cure Wounds 16 + 3 + 3 = 22, Mass Cure Wounds 40 + 3 + 7 = 50, Heal 70 + 8 = 78. Healing Word of Magic Initiate can be cast without a slot and has both lines. Divine Spark heals 24 + 3 = 27 and keeps its damage dice.
+
+```steps
+create 17
+goto class
+select "Cleric"
+goto background
+select "Acolyte"
+goto species
+select "Dwarf"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=14 dex=8 con=13 int=10 wis=15 cha=12
+assign "Ability Scores" wis=2 int=1
+goto class
+choose "Skills" "History" "Medicine"
+choose "Cleric Subclass" "Life Domain"
+choose "class:cleric#feat-4" "Alert"
+choose "class:cleric#feat-8" "Grappler"
+choose "class:cleric#feat-12" "Savage Attacker"
+choose "class:cleric#feat-16" "Ability Score Improvement"
+assign "feat:ability-score-improvement#abilities" con=2
+choose "Divine Order" "Protector"
+choose "Blessed Strikes" "Divine Strike"
+goto species
+choose "Languages" "Dwarvish" "Giant"
+goto equipment
+choose "class:cleric#equipment" "Package A"
+choose "background:acolyte#equipment" "50 GP"
+goto spells
+choose "class:cleric#cantrips-1" "Guidance" "Light" "Mending"
+choose "class:cleric#prepared-spells-1" "Bane" "Command" "Guiding Bolt" "Sanctuary"
+choose "class:cleric#prepared-spells-2" "Shield of Faith"
+choose "class:cleric#prepared-spells-3" "Prayer of Healing"
+choose "class:cleric#cantrips-4" "Resistance"
+choose "class:cleric#prepared-spells-4" "Spiritual Weapon"
+choose "class:cleric#prepared-spells-5" "Spirit Guardians" "Dispel Magic"
+choose "class:cleric#prepared-spells-6" "Daylight"
+choose "class:cleric#prepared-spells-7" "Guardian of Faith"
+choose "class:cleric#prepared-spells-8" "Locate Creature"
+choose "class:cleric#prepared-spells-9" "Flame Strike" "Insect Plague"
+choose "class:cleric#cantrips-10" "Thaumaturgy"
+choose "class:cleric#prepared-spells-10" "Raise Dead"
+choose "class:cleric#prepared-spells-11" "Heal"
+choose "class:cleric#prepared-spells-13" "Regenerate"
+choose "class:cleric#prepared-spells-15" "Earthquake"
+choose "class:cleric#prepared-spells-17" "Mass Heal"
+choose "feat:magic-initiate-cleric#cantrips" "Sacred Flame" "Spare the Dying"
+choose "feat:magic-initiate-cleric#level-1-spell" "Healing Word"
+choose "feat:magic-initiate-cleric#spellcasting-ability" "Wisdom"
+goto class
+assign "Ability Score Increase" str=1
+goto details
+choose "Alignment" "Neutral"
+finish
+spells
+answer "Cure Wounds: 22 healing" "Healing Word: 11 healing; Healing Word (Disciple of Life): 14 healing"
+answer "Prayer of Healing: 20 healing" "Mass Healing Word: 16 healing" "Mass Cure Wounds: 50 healing"
+answer "Heal: 78 healing" "Regenerate: 56 healing"
+see /- Divine Spark: DC 17 CON, 3d8\+3 necrotic or radiant; 27 healing /
 ```
 
 ## Gotchas

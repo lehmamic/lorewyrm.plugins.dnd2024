@@ -448,7 +448,7 @@ export function damageExpression(
   return { count, sides: (isReplaced && sheet?.spellDieSides) || die.sides, modifier };
 }
 
-/** The smallest number on the damage dice. A single roll does not know the grip of a Versatile weapon. */
+// Why: a single roll does not know the grip of a Versatile weapon, so only a Two-Handed one counts.
 export function minimumDamageDie(roll: DamageRoll, sheet: CharacterSheet): number {
   const weaponId = weaponOf(roll);
   const weapon = weaponWith(sheet, weaponId);

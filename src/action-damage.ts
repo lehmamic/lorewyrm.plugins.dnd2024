@@ -90,12 +90,11 @@ export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDama
     }
     const { scaling } = rule.damage!;
     const types = damageTypesOf(rule.damage!, active, sheet) ?? [];
-    const further = types.slice(1);
     const levels = castLevels(sheet, active.entry, castSources(active));
     const isSpell = active.entry.type === 'spell';
     const isMaximumHealing = maximizesHealing(sheet.valueRules, { isSpell, resource: rule.resource });
     // Why: healing at its maximum is a flat number, and the dice of the damage are still rolled.
-    const isSplit = isMaximumHealing && further.length > 0 && types.includes('healing');
+    const isSplit = isMaximumHealing && types.length > 1 && types.includes('healing');
     const damage = (levels.length > 0 ? levels : [undefined]).flatMap((castLevel): ActionDamageRoll[] => {
       const id = uniqueId(idAtLevel(`${actionId(active.entry.id, rule.id)}-damage`, castLevel), taken);
       const rollOf = (rollId: string, own: readonly string[]): ActionDamageRoll => ({
@@ -105,7 +104,7 @@ export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDama
           label: rule.label ?? active.entry.name,
           ...dice,
           ...(scaling ? { data: { scaling } } : {}),
-          ...(own.length === 1 ? { damageType: own[0]! } : {}),
+          ...(own[0] && own.length === 1 ? { damageType: own[0] } : {}),
         },
         types: own,
         entry: shownEntry(active.entry.id, rule, sheet),

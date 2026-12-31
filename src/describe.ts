@@ -47,7 +47,7 @@ import { optionTexts, weaponProperties } from './option-texts';
 import { type CharacterSheet, isSaveProficient, sheetForCompanion, shownValues, spellCastings } from './stats';
 import { type Ability, abilityKeys, camelCase, damageTypeText, ruleEntryIds, skillId, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
-import { hasHalfProficiency, maximizesHealing } from './value-rules';
+import { type CriticalRange, hasHalfProficiency, maximizesHealing } from './value-rules';
 import { weaponAttacks } from './weapon-attacks';
 import { attackNotes } from './weapon-notes';
 import { unmetConditions, untrainedArmor } from './worn-armor';
@@ -148,10 +148,13 @@ function additionsOf(state: D20State, host: HostApiV1): Addition[] {
     short,
     reason: `${short} (${host.localize(source.name)})`,
   });
-  const range = criticalFrom && `${criticalFrom.lowest}–20`;
+  const ofRange = ({ lowest, source }: CriticalRange) => {
+    const range = `${lowest}–20`;
+    return named(texts.criticalFrom(range), range, source);
+  };
   return [
     ...extraDiceOf(state, host),
-    ...(criticalFrom ? [named(texts.criticalFrom(range!), range!, criticalFrom.source)] : []),
+    ...(criticalFrom ? [ofRange(criticalFrom)] : []),
     ...(minimum ? [named(texts.minimum(minimum.minimum), `≥${minimum.minimum}`, minimum.source)] : []),
   ];
 }
@@ -540,8 +543,9 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   rolls.push(...unarmedStrikeRolls(sheet, describer));
   rolls.push(...spellAttackRolls(sheet, describer), ...castersOfSpells(sheet, describer));
   const ofSpells = spellCircumstance(sheet, host);
+  const actionDamage = actionDamageRolls(sheet);
   const damageOfActions = new Map(
-    [...actionDamageRolls(sheet)].map(([key, found]) => {
+    [...actionDamage].map(([key, found]) => {
       const damage = found.map((action) => {
         const { roll, types, entry, isSpell, castLevel, isMaximumHealing, isSplitHealing } = action;
         const own = castLevel ? { ...sheet, castLevel: castLevel.level } : sheet;
@@ -559,7 +563,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
   );
   rolls.push(...[...damageOfActions.values()].flat());
   const splitHealing = new Set(
-    [...actionDamageRolls(sheet).values()].flat().flatMap(({ roll, isSplitHealing }) => (isSplitHealing ? [roll.id] : [])),
+    [...actionDamage.values()].flat().flatMap(({ roll, isSplitHealing }) => (isSplitHealing ? [roll.id] : [])),
   );
   for (const [key, { entry, isSpell, label, ...save }] of actionSaves(sheet)) {
     const described = saveDescription(describer, { ...save, label: host.localize(label) });

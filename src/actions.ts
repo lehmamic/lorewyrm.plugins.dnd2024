@@ -247,11 +247,9 @@ function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls, isOn
   const weapon = baseWeaponId(active.entry) ?? active.entry.id;
   const hasOwnAmmunition = active.entry.rolls?.some(({ data }) => data?.ownAmmunition === true);
   const ammunition = hasOwnAmmunition ? undefined : magicAmmunition(sheet, weapon)?.entry;
-  const { properties = [] } = (active.entry.data ?? {}) as { properties?: string[] };
-  // Why: a smallest damage die needs both hands, and the extra attack holds a Versatile weapon in one.
-  const isGripLacking = isOneHanded && !properties.includes('two-handed');
+  // Why: a smallest damage die needs both hands, and the extra attack holds its weapon in one.
   const helpers = weaponRules(sheet, weapon)
-    .filter(({ rule }) => !(rule.minimumDie && isGripLacking))
+    .filter(({ rule }) => !(isOneHanded && rule.minimumDie))
     .map(({ source }) => source.entry);
   const explained = mastery ? sheet.active.find(`${systemId}:rule:weapon-mastery-${mastery}`) : null;
   const isFocus = sheet.focuses.some(({ item }) => item.id === active.entry.id);
