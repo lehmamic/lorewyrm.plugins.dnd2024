@@ -50,7 +50,13 @@ export type WeaponAttack = {
   orTypes?: readonly string[];
 };
 
-export type UsesRule = { resource: string; max: Maximum; recharge: 'short-rest' | 'long-rest'; option?: ChosenOption };
+type Regaining =
+  | { recharge: 'short-rest' | 'long-rest'; regains?: never }
+  | { regains: LocalizedText; recharge?: never };
+
+export type UsesRule = { resource: string; max: Maximum; option?: ChosenOption } & Regaining;
+
+export type Charges = { min: number; max: number };
 
 export type ActionRule = {
   id: string;
@@ -64,6 +70,7 @@ export type ActionRule = {
   withWeapon?: WeaponAttack;
   spell?: string;
   resource?: string;
+  charges?: Charges;
   strike?: 'attack' | 'save';
   weaponProperty?: string;
   from?: number;
@@ -82,7 +89,9 @@ export type EntryActions = {
   ownUses: readonly string[];
 };
 
-export type OfferedAction = { active: ActiveEntry; rule: ActionRule };
+export type ResourceCopy = { copy: number; resource: string };
+
+export type OfferedAction = { active: ActiveEntry; rule: ActionRule; copies: readonly ResourceCopy[] };
 
 export type GeneralAction = { entry: Entry; rule: ActionRule };
 
@@ -194,6 +203,14 @@ function readWeaponAttack(value: unknown): WeaponAttack | undefined {
   };
 }
 
+function readCharges(value: unknown): Charges | undefined {
+  if (!isObject(value)) {
+    return undefined;
+  }
+  const { min, max } = value;
+  return isWhole(min) && isWhole(max) && min >= 0 && max >= 1 && min <= max ? { min, max } : undefined;
+}
+
 function readAction(value: unknown): ActionRule[] {
   if (!isObject(value)) {
     return [];
@@ -207,6 +224,7 @@ function readAction(value: unknown): ActionRule[] {
   const save = value.save === undefined ? undefined : readSave(value.save);
   const rolls = value.rolls === undefined ? undefined : readTexts(value.rolls);
   const withWeapon = value.withWeapon === undefined ? undefined : readWeaponAttack(value.withWeapon);
+  const charges = value.charges === undefined ? undefined : readCharges(value.charges);
   const isRead =
     isText(id) &&
     (value.condition === undefined || condition !== undefined) &&
@@ -219,6 +237,7 @@ function readAction(value: unknown): ActionRule[] {
     (value.label === undefined || label !== undefined) &&
     (group === undefined || isGroup(group)) &&
     (resource === undefined || isResourceKey(resource)) &&
+    (value.charges === undefined || charges !== undefined) &&
     (strike === undefined || strike === 'attack' || strike === 'save') &&
     (weaponProperty === undefined || isText(weaponProperty)) &&
     (from === undefined || isWhole(from)) &&
@@ -242,6 +261,7 @@ function readAction(value: unknown): ActionRule[] {
       ...(withWeapon ? { withWeapon } : {}),
       ...(spell ? { spell } : {}),
       ...(resource ? { resource } : {}),
+      ...(charges ? { charges } : {}),
       ...(strike ? { strike } : {}),
       ...(weaponProperty ? { weaponProperty } : {}),
       ...(from === undefined ? {} : { from }),
@@ -316,19 +336,28 @@ export function maximumAmount(
   }
 }
 
+function readRegaining({ recharge, regains }: Unread): Regaining | undefined {
+  if (regains === undefined) {
+    return recharge === 'short-rest' || recharge === 'long-rest' ? { recharge } : undefined;
+  }
+  const text = readText(regains, labelLimit);
+  return recharge === undefined && text ? { regains: text } : undefined;
+}
+
 function readUses(value: unknown): UsesRule[] {
   if (!isObject(value)) {
     return [];
   }
-  const { resource, recharge } = value;
+  const { resource } = value;
+  const regaining = readRegaining(value);
   const max = readMaximum(value.max);
   const option = value.option === undefined ? undefined : readOption(value.option);
   const isRead =
     isResourceKey(resource) &&
     max !== undefined &&
-    (recharge === 'short-rest' || recharge === 'long-rest') &&
+    regaining !== undefined &&
     (value.option === undefined || option !== undefined);
-  return isRead ? [{ resource, max, recharge, ...(option ? { option } : {}) }] : [];
+  return isRead ? [{ resource, max, ...regaining, ...(option ? { option } : {}) }] : [];
 }
 
 function readRecovery(value: unknown): RecoverRule[] {
@@ -359,11 +388,14 @@ function readEntryActions(entry: Entry): EntryActions {
   type Raw = { actions?: unknown; uses?: unknown; recovers?: unknown; ownUses?: unknown };
   const own = entry.data as Raw | undefined;
   const ofTable = (table as Record<string, Raw>)[entry.id];
+  const collective = entry.type === 'magic-item' ? entry.data?.base : undefined;
+  const ofCollective = isText(collective) ? (table as Record<string, Raw>)[collective] : undefined;
+  const raw = (field: keyof Raw) => own?.[field] ?? ofTable?.[field] ?? ofCollective?.[field];
   return {
-    actions: listOf(own?.actions ?? ofTable?.actions, readAction),
-    uses: listOf(own?.uses ?? ofTable?.uses, readUses),
-    recovers: listOf(own?.recovers ?? ofTable?.recovers, readRecovery),
-    ownUses: listOf(own?.ownUses ?? ofTable?.ownUses, (key) => (isResourceKey(key) ? [key] : [])),
+    actions: listOf(raw('actions'), readAction),
+    uses: listOf(raw('uses'), readUses),
+    recovers: listOf(raw('recovers'), readRecovery),
+    ownUses: listOf(raw('ownUses'), (key) => (isResourceKey(key) ? [key] : [])),
   };
 }
 
@@ -416,9 +448,25 @@ export function resourceKey(resource: string, { classId = '' }: ActiveEntry, act
   return place > 0 ? `${resource}.${camelCase(classId.split(':')[2]!)}` : resource;
 }
 
-function withOwnResource(rule: ActionRule, source: ActiveEntry, { active }: CharacterSheet): ActionRule {
-  const resource = rule.resource && resourceKey(rule.resource, source, active);
-  return resource === rule.resource ? rule : { ...rule, resource };
+const onlyCopy: readonly number[] = [1];
+
+/** The counters of a resource: one for each copy of an item that works, otherwise one. */
+export function resourceCopies(
+  resource: string,
+  source: ActiveEntry,
+  active: ActiveCharacter,
+): readonly ResourceCopy[] {
+  const key = resourceKey(resource, source, active);
+  return (source.copies?.get(resource) ?? onlyCopy).map((copy) => {
+    const ofCopy = `${key}.copy${copy}`;
+    return { copy, resource: copy > 1 && isResourceKey(ofCopy) ? ofCopy : key };
+  });
+}
+
+function offeredAction(active: ActiveEntry, rule: ActionRule, sheet: CharacterSheet): OfferedAction {
+  const copies = rule.resource === undefined ? [] : resourceCopies(rule.resource, active, sheet.active);
+  const resource = copies[0]?.resource;
+  return { active, rule: resource === rule.resource ? rule : { ...rule, resource }, copies };
 }
 
 const offeredBySheet = new WeakMap<CharacterSheet, readonly OfferedAction[]>();
@@ -436,7 +484,7 @@ function findOfferedActions(sheet: CharacterSheet): OfferedAction[] {
     .flatMap((active) =>
       actionsOf(active.entry)
         .actions.filter((rule) => isOffered(rule, active, sheet))
-        .map((rule) => ({ active, rule: withOwnResource(rule, active, sheet) })),
+        .map((rule) => offeredAction(active, rule, sheet)),
     );
 }
 

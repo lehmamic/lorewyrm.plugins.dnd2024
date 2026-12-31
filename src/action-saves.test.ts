@@ -401,6 +401,35 @@ const withoutSave: Record<string, string[]> = {
     'feature:sorcerer-extended-spell#extended-spell',
     'feature:warlock-contact-patron#contact-patron',
     'rule:dodge#dodge',
+    'magic-item:ring-of-evasion#evade',
+    'magic-item:scarab-of-protection#preservation',
+    'magic-item:staff-of-charming#reflect-enchantment',
+  ],
+  'casts a spell from an item, and the text has its DC': [
+    'magic-item:cube-of-force#cast-spell',
+    'magic-item:eyes-of-charming#cast-spell',
+    'magic-item:medallion-of-thoughts#cast-spell',
+    'magic-item:orb-of-dragonkind#cast-spell',
+    'magic-item:ring-of-animal-influence#cast-spell',
+    'magic-item:ring-of-elemental-command#cast-spell',
+    'magic-item:ring-of-elemental-command-air#cast-spell',
+    'magic-item:ring-of-elemental-command-earth#cast-spell',
+    'magic-item:ring-of-elemental-command-fire#cast-spell',
+    'magic-item:ring-of-elemental-command-water#cast-spell',
+    'magic-item:staff-of-charming#cast-spell',
+    'magic-item:staff-of-fire#cast-spell',
+    'magic-item:staff-of-frost#cast-spell',
+    'magic-item:staff-of-power#cast-spell',
+    'magic-item:staff-of-swarming-insects#cast-spell',
+    'magic-item:staff-of-the-magi#cast-spell',
+    'magic-item:staff-of-the-woodlands#cast-spell',
+    'magic-item:trident-of-fish-command#cast-spell',
+    'magic-item:wand-of-binding#cast-spell',
+    'magic-item:wand-of-fear#cast-spell',
+    'magic-item:wand-of-fireballs#cast-spell',
+    'magic-item:wand-of-lightning-bolts#cast-spell',
+    'magic-item:wand-of-polymorph#cast-spell',
+    'magic-item:wand-of-web#cast-spell',
   ],
   'changes a saving throw or a DC that a spell or another feature already has': [
     'feature:barbarian-rage#extend',
@@ -413,7 +442,15 @@ const withoutSave: Record<string, string[]> = {
 
 type Forced = { entry: Entry; rule: ActionRule; key: string };
 
-const forced: Forced[] = packEntries.flatMap((entry) =>
+const collectiveOf = ({ type, data }: Entry) =>
+  type === 'magic-item' ? packEntries.find((entry) => entry.id === data?.base) : undefined;
+const actionsText = (entry: Entry) => JSON.stringify(actionsOf(entry).actions);
+const isLikeCollective = (entry: Entry) => {
+  const collective = collectiveOf(entry);
+  return collective !== undefined && actionsText(entry) === actionsText(collective);
+};
+
+const forced: Forced[] = packEntries.filter((entry) => !isLikeCollective(entry)).flatMap((entry) =>
   actionsOf(entry)
     .actions.filter(
       ({ text: { en, de = '' }, condition }) =>
@@ -431,6 +468,14 @@ function heroWith(entry: Entry, rule: ActionRule): CharacterDraft {
   const classSlug = slugOf(data.class ?? ofSpell?.id ?? 'fighter');
   const subclass = data.subclass ? id(`subclass:${slugOf(data.subclass)}`) : undefined;
   const plain = armored({ classId: classSlug, level: 20 });
+  if (entry.type === 'magic-item') {
+    const [attuning] = Object.keys(entry.data?.attunementBy ?? {}).filter((key) => key.startsWith(id('class:')));
+    const worn = { entry: entry.id, quantity: 1, equipped: true, states: { attuned: true } };
+    return {
+      ...armored({ classId: attuning ? slugOf(attuning) : 'wizard', level: 20 }),
+      play: { inventory: { worn } },
+    };
+  }
   const species = entry.type === 'species' ? entry.id : id('species:human');
   const own = ['species', 'class', 'rule'].includes(entry.type)
     ? []
@@ -453,7 +498,7 @@ function hasNumberedSave({ entry, rule }: Forced): boolean {
     (roll) =>
       roll.type === 'save' &&
       typeof roll.difficulty === 'number' &&
-      (entry.type === 'spell' ||
+      (['spell', 'magic-item'].includes(entry.type) ||
         (rule.strike === 'save' ? roll.id === unarmedRollIds.save : roll.label === (rule.label?.en ?? entry.name.en))),
   );
 }

@@ -14,6 +14,12 @@ const reasonsWithoutEntry: Partial<Record<string, string>> = {
   channelDivinity: 'It belongs to the Cleric or to the Paladin, and a value names one entry.',
 };
 
+function reasonFor(key: string): string | undefined {
+  return key.startsWith('charges.')
+    ? 'It belongs to an item, whose action shows it together with the rule and the entry.'
+    : reasonsWithoutEntry[key];
+}
+
 const values = Object.entries(pack.values ?? {});
 const entryIds = new Set(packEntries.map(({ id }) => id));
 const locales = ['en', 'de'] as const;
@@ -26,7 +32,7 @@ function entriesCalled(word: string, locale: (typeof locales)[number]): string[]
 
 describe('the rule of every value of the sheet', () => {
   it('is an entry of the SRD pack, or there is a reason why there is none', () => {
-    const unexplained = values.filter(([key, { entry }]) => (entry === undefined) === !reasonsWithoutEntry[key]);
+    const unexplained = values.filter(([key, { entry }]) => (entry === undefined) === !reasonFor(key));
 
     expect(unexplained.map(([key]) => key)).toEqual([]);
     expect(values.flatMap(([, { entry }]) => (entry && !entryIds.has(entry) ? entry : []))).toEqual([]);

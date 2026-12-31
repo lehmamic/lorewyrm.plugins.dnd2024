@@ -221,7 +221,7 @@ describe('a magic rod or wand', () => {
   });
 
   it('is not listed as inactive for being a focus', () => {
-    expect(sheet({ classId: 'wizard' }, [{ item: 'magic-item:wand-of-fear', equipped: true }]).inactive).toBeUndefined();
+    expect(sheet({ classId: 'wizard' }, [{ item: 'magic-item:rod-of-absorption', equipped: true }]).inactive).toBeUndefined();
   });
 });
 
