@@ -1120,6 +1120,38 @@
         ]
       },
       {
+        "id": "spellcasting-focus",
+        "tab": "inventory",
+        "label": {
+          "en": "Spellcasting Focus",
+          "de": "Zauberfokus"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "spellcasting-focus-items",
+            "widget": "text",
+            "bind": "texts.spellcastingFocus",
+            "label": {
+              "en": "Items",
+              "de": "Gegenstände"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "spellcasting-focus-rule",
+            "widget": "entries",
+            "bind": "entries:rule",
+            "roles": ["spellcasting-focus"],
+            "label": {
+              "en": "Rule",
+              "de": "Regel"
+            },
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
         "id": "gear",
         "tab": "inventory",
         "label": {
@@ -2434,6 +2466,10 @@
                     {
                       "id": "shared-spell-slots",
                       "bind": "texts.sharedSpellSlots"
+                    },
+                    {
+                      "id": "spellcasting-focus",
+                      "bind": "texts.spellcastingFocus"
                     }
                   ]
                 },
@@ -5522,6 +5558,18 @@
     "item": {
       "facts": [
         {
+          "id": "spellcastingFocus",
+          "label": { "en": "Spellcasting Focus", "de": "Zauberfokus" },
+          "path": "display.spellcastingFocus",
+          "format": "flags",
+          "flags": [
+            { "key": "arcane", "label": { "en": "Arcane Focus", "de": "Arkaner Fokus" } },
+            { "key": "druidic", "label": { "en": "Druidic Focus", "de": "Druidischer Fokus" } },
+            { "key": "holy", "label": { "en": "Holy Symbol", "de": "Heiliges Symbol" } },
+            { "key": "dnd-2024:class:wizard", "label": { "en": "Wizard Focus", "de": "Magierfokus" } }
+          ]
+        },
+        {
           "id": "price",
           "label": { "en": "Price", "de": "Preis" },
           "path": "cost",
@@ -5547,7 +5595,43 @@
             { "key": "pp", "label": { "en": "PP", "de": "PM" } }
           ]
         },
-        { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" }
+        { "id": "weight", "label": { "en": "Weight (lb.)", "de": "Gewicht (Pfund)" }, "path": "weight" },
+        {
+          "id": "damage",
+          "label": { "en": "Damage", "de": "Schaden" },
+          "path": "display.damage",
+          "format": "flags",
+          "flags": [
+            { "key": "1d6-bludgeoning", "label": { "en": "1d6 Bludgeoning", "de": "1W6 Wuchtschaden" } }
+          ]
+        },
+        {
+          "id": "properties",
+          "label": { "en": "Properties", "de": "Eigenschaften" },
+          "path": "display.properties",
+          "format": "flags",
+          "flags": [
+            { "key": "versatile", "label": { "en": "Versatile", "de": "Vielseitig" } }
+          ]
+        },
+        {
+          "id": "versatileDice",
+          "label": { "en": "Versatile", "de": "Vielseitig" },
+          "path": "display.versatileDice",
+          "format": "flags",
+          "flags": [
+            { "key": "1d8", "label": { "en": "1d8", "de": "1W8" } }
+          ]
+        },
+        {
+          "id": "mastery",
+          "label": { "en": "Mastery", "de": "Beherrschung" },
+          "path": "display.mastery",
+          "format": "flags",
+          "flags": [
+            { "key": "topple", "label": { "en": "Topple", "de": "Umstoßen" } }
+          ]
+        }
       ],
       "groups": [
         { "id": "gear", "label": { "en": "Adventuring Gear", "de": "Abenteurerausrüstung" }, "tags": ["gear"] },
@@ -5575,6 +5659,15 @@
     },
     "tool": {
       "facts": [
+        {
+          "id": "spellcastingFocus",
+          "label": { "en": "Spellcasting Focus", "de": "Zauberfokus" },
+          "path": "display.spellcastingFocus",
+          "format": "flags",
+          "flags": [
+            { "key": "instrument", "label": { "en": "Instrument Focus", "de": "Instrumentenfokus" } }
+          ]
+        },
         {
           "id": "price",
           "label": { "en": "Price", "de": "Preis" },
@@ -5617,6 +5710,16 @@
     },
     "magic-item": {
       "facts": [
+        {
+          "id": "spellcastingFocus",
+          "label": { "en": "Spellcasting Focus", "de": "Zauberfokus" },
+          "path": "display.spellcastingFocus",
+          "format": "flags",
+          "flags": [
+            { "key": "arcane", "label": { "en": "Arcane Focus", "de": "Arkaner Fokus" } },
+            { "key": "dnd-2024:class:wizard", "label": { "en": "Wizard Focus", "de": "Magierfokus" } }
+          ]
+        },
         {
           "id": "price",
           "label": { "en": "Price", "de": "Preis" },

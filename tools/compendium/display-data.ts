@@ -11,8 +11,15 @@ type DisplayData = {
   versatileDice?: Flags;
   rarities?: Flags;
   abilities?: Flags;
+  spellcastingFocus?: Flags;
 };
-type Source = { properties?: string[]; mastery?: string; versatileDice?: string; rarity?: string | string[] };
+type Source = {
+  properties?: string[];
+  mastery?: string;
+  versatileDice?: string;
+  rarity?: string | string[];
+  spellcastingFocus?: string[];
+};
 
 const flagsOf = (keys: readonly string[]): Flags => Object.fromEntries(keys.map((key) => [key, true]));
 
@@ -22,7 +29,7 @@ function rarityKeys(rarity: Source['rarity']): string[] {
 }
 
 export function withDisplayData(entry: Entry, itemTypes: readonly string[]): Entry {
-  const { properties = [], mastery, versatileDice, rarity } = (entry.data ?? {}) as Source;
+  const { properties = [], mastery, versatileDice, rarity, spellcastingFocus = [] } = (entry.data ?? {}) as Source;
   const rarities = rarityKeys(rarity);
   const { dice, type } = isWeapon(entry) ? damageOf(entry) : {};
   const abilities =
@@ -36,6 +43,7 @@ export function withDisplayData(entry: Entry, itemTypes: readonly string[]): Ent
     ...(versatileDice ? { versatileDice: flagsOf([versatileDice]) } : {}),
     ...(rarities.length ? { rarities: flagsOf(rarities) } : {}),
     ...(abilities.length ? { abilities: flagsOf(abilities) } : {}),
+    ...(spellcastingFocus.length ? { spellcastingFocus: flagsOf(spellcastingFocus) } : {}),
   };
   if (Object.keys(display).length) return { ...entry, data: { ...entry.data, display } };
   return entry.data || !itemTypes.includes(entry.type) ? entry : { ...entry, data: {} };

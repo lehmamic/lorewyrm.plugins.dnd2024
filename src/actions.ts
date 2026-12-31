@@ -21,6 +21,7 @@ import { magicAmmunition } from './magic-ammunition';
 import { optionTexts } from './option-texts';
 import { spellRange, unarmedRange, weaponRange } from './ranges';
 import { isShownElsewhere, type Resources, resourceSources } from './resources';
+import { servedFocuses } from './spellcasting-focus';
 import { type CharacterSheet, type SpellCasting, spellCastings } from './stats';
 import { ruleEntryIds, systemId } from './tables';
 import { hasOwnStrikeRoll, isBonusStrikeAvailable, unarmedRollIds } from './unarmed-strike';
@@ -175,7 +176,9 @@ function weaponAction(sheet: CharacterSheet, { active, rolls }: EntryRolls): Lis
   const ammunition = hasOwnAmmunition ? undefined : magicAmmunition(sheet, weapon)?.entry;
   const helpers = weaponRules(sheet, weapon).map(({ source }) => source.entry);
   const explained = mastery ? sheet.active.find(`${systemId}:rule:weapon-mastery-${mastery}`) : null;
-  const marked = [explained, ammunition, ...helpers].filter((entry) => !!entry).slice(0, markLimit);
+  const isFocus = servedFocuses(sheet).some(({ item }) => item.id === active.entry.id);
+  const focus = isFocus ? sheet.active.find(ruleEntryIds.spellcastingFocus) : null;
+  const marked = [explained, ammunition, ...helpers, focus].filter((entry) => !!entry).slice(0, markLimit);
   const range = weaponRange(sheet, active.entry);
   const action: Action = {
     ...entryAction(active, rolls, 'action'),

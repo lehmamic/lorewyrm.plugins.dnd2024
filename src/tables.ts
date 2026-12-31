@@ -34,6 +34,7 @@ export function camelCase(slug: string) {
 }
 
 export const ruleEntryIds = {
+  spellcastingFocus: `${systemId}:rule:spellcasting-focus`,
   alert: `${systemId}:feat:alert`,
   twoWeaponFighting: `${systemId}:feat:two-weapon-fighting`,
   unarmedStrike: `${systemId}:rule:unarmed-strike`,

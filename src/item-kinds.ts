@@ -14,28 +14,36 @@ type ItemData = {
 
 const dataOf = ({ data }: Entry) => (data ?? {}) as ItemData;
 
+function isOnBase(entry: Entry): boolean {
+  return entry.type === 'magic-item' || (entry.type === 'item' && dataOf(entry).baseWeapon !== undefined);
+}
+
 export function isWeapon(entry: Entry): boolean {
-  return entry.type === 'weapon' || (entry.type === 'magic-item' && dataOf(entry).baseWeapon !== undefined);
+  return entry.type === 'weapon' || (isOnBase(entry) && dataOf(entry).baseWeapon !== undefined);
 }
 
 export function isArmor(entry: Entry): boolean {
   return entry.type === 'armor' || (entry.type === 'magic-item' && dataOf(entry).baseArmor !== undefined);
 }
 
+export function isEquippable(entry: Entry): boolean {
+  return entry.type === 'armor' || entry.type === 'magic-item' || isWeapon(entry);
+}
+
 export function itemCategory(entry: Entry): string | undefined {
-  return entry.type === 'magic-item' ? dataOf(entry).baseCategory : dataOf(entry).category;
+  return isOnBase(entry) ? dataOf(entry).baseCategory : dataOf(entry).category;
 }
 
 export function baseWeaponId(entry: Entry): string | undefined {
-  return entry.type === 'magic-item' ? dataOf(entry).baseWeapon : undefined;
+  return isOnBase(entry) ? dataOf(entry).baseWeapon : undefined;
 }
 
 export function baseItemOf(entry: Entry, find: FindEntry): Entry | undefined {
-  if (entry.type !== 'magic-item') {
+  if (!isOnBase(entry)) {
     return undefined;
   }
-  const { baseWeapon, baseArmor } = dataOf(entry);
-  const id = baseWeapon ?? baseArmor;
+  const data = dataOf(entry);
+  const id = data.baseWeapon ?? data.baseArmor;
   return id === undefined ? undefined : (find(id) ?? undefined);
 }
 

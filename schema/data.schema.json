@@ -1458,7 +1458,7 @@
           "minProperties": 1
         },
         "display": {
-          "description": "What the app shows and cannot read as a list, repeated as flags. The SRD pack derives it from the damage roll of a weapon and from properties, mastery, versatileDice, rarity, and the targets of the assign choice of a background.",
+          "description": "What the app shows and cannot read as a list, repeated as flags. The SRD pack derives it from the damage roll of a weapon and from properties, mastery, versatileDice, rarity, spellcastingFocus, and the targets of the assign choice of a background.",
           "type": "object",
           "properties": {
             "damage": { "$ref": "#/$defs/DisplayFlags" },
@@ -1466,15 +1466,31 @@
             "mastery": { "$ref": "#/$defs/DisplayFlags" },
             "versatileDice": { "$ref": "#/$defs/DisplayFlags" },
             "rarities": { "$ref": "#/$defs/DisplayFlags" },
-            "abilities": { "$ref": "#/$defs/DisplayFlags" }
+            "abilities": { "$ref": "#/$defs/DisplayFlags" },
+            "spellcastingFocus": { "$ref": "#/$defs/DisplayFlags" }
           }
         }
       },
       "not": { "required": ["unsoldPrice"], "anyOf": [{ "required": ["cost"] }, { "required": ["bundles"] }] }
     },
+    "SpellcastingFocus": {
+      "description": "What the item is a Spellcasting Focus for: the kinds arcane, druidic, holy and instrument, or a kind of a content pack, which a class names in spellcastingFocuses, or the id of a class whose spells it serves.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "SpellcastingFocuses": {
+      "description": "The kinds of Spellcasting Focus that the class can use for its spells, such as arcane.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "ClassData": {
       "type": "object",
       "properties": {
+        "spellcastingFocuses": { "$ref": "#/$defs/SpellcastingFocuses" },
         "hitDie": { "description": "The sides of the hit die.", "type": "integer", "minimum": 2, "multipleOf": 2 },
         "savingThrows": { "type": "array", "items": { "$ref": "#/$defs/Ability" } },
         "spellcastingAbility": { "$ref": "#/$defs/Ability" },
@@ -1543,6 +1559,7 @@
     "ArmorData": {
       "type": "object",
       "properties": {
+        "spellcastingFocus": { "$ref": "#/$defs/SpellcastingFocus" },
         "category": { "enum": ["light", "medium", "heavy", "shield"] },
         "baseArmorClass": { "type": "integer" },
         "armorClassBonus": { "description": "What a shield adds.", "type": "integer" },
@@ -1558,6 +1575,7 @@
     "WeaponData": {
       "type": "object",
       "properties": {
+        "spellcastingFocus": { "$ref": "#/$defs/SpellcastingFocus" },
         "mastery": { "type": "string" },
         "masteryRule": {
           "description": "The rule entry of the mastery property. The SRD pack derives it from mastery.",
@@ -1836,6 +1854,7 @@
     "FeatureData": {
       "type": "object",
       "properties": {
+        "spellcastingFocuses": { "$ref": "#/$defs/SpellcastingFocuses" },
         "class": { "description": "The class that the feature belongs to.", "$ref": "#/$defs/EntryRef" },
         "subclass": { "description": "The subclass that the feature belongs to.", "$ref": "#/$defs/EntryRef" },
         "species": { "description": "The species that the trait belongs to.", "$ref": "#/$defs/EntryRef" },
@@ -1861,6 +1880,7 @@
     "SubclassData": {
       "type": "object",
       "properties": {
+        "spellcastingFocuses": { "$ref": "#/$defs/SpellcastingFocuses" },
         "class": { "description": "The class of the subclass.", "$ref": "#/$defs/EntryRef" },
         "alwaysPrepared": {
           "description": "The spells that the subclass or one of its features gives as always prepared. The SRD pack derives it from the grants.",
@@ -1919,6 +1939,12 @@
     "ItemData": {
       "type": "object",
       "properties": {
+        "spellcastingFocus": { "$ref": "#/$defs/SpellcastingFocus" },
+        "baseWeapon": {
+          "description": "The whole id of the weapon that the item also is, such as a focus that is a Quarterstaff. It then needs the data and the rolls of that weapon, which the SRD pack derives from it.",
+          "$ref": "#/$defs/EntryId"
+        },
+        "baseCategory": { "description": "The category of that weapon.", "enum": ["simple", "martial"] },
         "base": { "description": "The item that this one is a kind of.", "$ref": "#/$defs/EntryRef" },
         "poisonType": {
           "description": "How a poison takes effect. An item with it also has the tag poison.",
@@ -1926,11 +1952,13 @@
         },
         "conditions": { "$ref": "#/$defs/Conditions" },
         "conditionDuration": { "$ref": "#/$defs/ConditionDuration" }
-      }
+      },
+      "allOf": [{ "if": { "required": ["baseWeapon"] }, "then": { "$ref": "#/$defs/WeaponData" } }]
     },
     "MagicItemData": {
       "type": "object",
       "properties": {
+        "spellcastingFocus": { "$ref": "#/$defs/SpellcastingFocus" },
         "attunementClasses": {
           "description": "The classes that can attune. The SRD pack derives it from attunementBy.",
           "$ref": "#/$defs/EntryRefs"
@@ -2082,6 +2110,7 @@
     "ToolData": {
       "type": "object",
       "properties": {
+        "spellcastingFocus": { "$ref": "#/$defs/SpellcastingFocus" },
         "ability": { "$ref": "#/$defs/Ability" },
         "crafts": {
           "description": "The nonmagical items that the tool makes, and the items with a rule of their own. One matching filter is enough.",

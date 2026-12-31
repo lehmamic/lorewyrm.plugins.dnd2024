@@ -8,16 +8,24 @@ import { baseItemOf, itemCategory } from './item-kinds';
 const inventorySource = 'inventory';
 const weaponData = ['properties', 'mastery', 'range', 'versatileDice', 'ammunition'];
 const armorData = ['baseArmorClass', 'armorClassBonus', 'strength', 'stealthDisadvantage'];
-const magicData = ['valueRules', 'armorRules', 'actions', 'uses', 'recovers', 'baseWeapon', 'baseArmor', 'baseAmmunition'];
+const magicData = [
+  ...['valueRules', 'armorRules', 'actions', 'uses', 'recovers', 'spellcastingFocus'],
+  ...['baseWeapon', 'baseArmor', 'baseAmmunition'],
+];
 
 function hasMagic({ grants = [], rolls = [], data = {} }: Entry): boolean {
   return grants.length > 0 || rolls.length > 0 || magicData.some((key) => data[key] !== undefined);
 }
 
+// Why: a staff is also a nonmagical Arcane Focus, so it stays a focus while it is not attuned.
+function nonmagicalFocus({ data }: Entry): Record<string, unknown> {
+  return data?.category === 'staff' && data.spellcastingFocus ? { spellcastingFocus: data.spellcastingFocus } : {};
+}
+
 function withoutMagic(entry: Entry, find: FindEntry): Entry {
   const base = baseItemOf(entry, find);
   if (!base) {
-    return { ...entry, grants: [], rolls: [], data: {} };
+    return { ...entry, grants: [], rolls: [], data: nonmagicalFocus(entry) };
   }
   const { baseWeapon, baseArmor } = entry.data!;
   const ofBase = (baseWeapon === undefined ? armorData : weaponData).flatMap((key) => {
@@ -33,6 +41,7 @@ function withoutMagic(entry: Entry, find: FindEntry): Entry {
       ...(baseWeapon === undefined ? {} : { baseWeapon }),
       ...(baseArmor === undefined ? {} : { baseArmor }),
       baseCategory: itemCategory(base),
+      ...nonmagicalFocus(entry),
     },
   };
 }

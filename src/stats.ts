@@ -67,6 +67,7 @@ import { resourcesOf } from './resources';
 import { shopOf } from './shop';
 import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
 import { isSpellSlot, slotsOfSeveralClasses } from './spell-slots';
+import { servedFocuses } from './spellcasting-focus';
 import { derivedTexts } from './stat-texts';
 import {
   type Ability,
@@ -673,6 +674,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
 const ownedRole = 'owned';
 // Why: the text `classLevels` names several classes with their levels, so their entries need no line of their own.
 const leveledRole = 'leveled';
+const focusRole = 'spellcasting-focus';
 
 export type ListedEntry = NonNullable<DerivedStats['entries']>[number];
 
@@ -733,6 +735,11 @@ function listedEntries(
   return listed.sort((left, right) => left.order - right.order).map(({ found }) => found);
 }
 
+function withFocusRule(listed: ListedEntry[], sheet: CharacterSheet): ListedEntry[] {
+  const id = ruleEntryIds.spellcastingFocus;
+  return servedFocuses(sheet).length > 0 ? [...listed, { id, roles: [focusRole] }] : listed;
+}
+
 export function deriveStats(character: CharacterDraft, host: HostApiV1): DerivedStats {
   const sheet = buildSheet(character, host);
   const resources = resourcesOf(sheet);
@@ -743,7 +750,7 @@ export function deriveStats(character: CharacterDraft, host: HostApiV1): Derived
     texts: derivedTexts(sheet, host),
     resources,
     actions: actionList(sheet, resources),
-    entries: withCommon(listedEntries(sheet, placeOf), sheet.active),
+    entries: withFocusRule(withCommon(listedEntries(sheet, placeOf), sheet.active), sheet),
     ...(groups.length > 0 ? { groups } : {}),
     inventory: sheet.inventory,
   };

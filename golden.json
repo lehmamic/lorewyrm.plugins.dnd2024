@@ -19914,6 +19914,7 @@
           "en": "Longsword (Sap): A creature you hit with the weapon has Disadvantage on its next attack roll before the start of your next turn.\nJavelin (Slow): When you hit a creature with the weapon and damage it, you can reduce its Speed by 10 ft. until the start of your next turn. Several such hits reduce it by no more than 10 ft.",
           "de": "Langschwert (Auslaugen): Eine Kreatur, die du mit der Waffe triffst, ist bei ihrem nächsten Angriffswurf vor Beginn deines nächsten Zugs im Nachteil.\nWurfspeer (Verlangsamen): Triffst du eine Kreatur mit der Waffe und fügst ihr Schaden zu, kannst du ihre Bewegungsrate bis zum Beginn deines nächsten Zugs um 10 Fuß verringern. Mehrere solche Treffer verringern sie um höchstens 10 Fuß."
         },
+        "spellcastingFocus": { "en": "Holy Symbol: Spellcasting Focus for Paladin", "de": "Heiliges Symbol: Zauberfokus für Paladin" },
         "size": { "en": "Medium", "de": "Mittelgroß" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
         "classes": { "en": "Paladin", "de": "Paladin" },
@@ -20389,7 +20390,8 @@
         { "id": "dnd-2024:feature:oath-of-devotion-sacred-weapon", "group": "class-paladin" },
         { "id": "dnd-2024:feat:ability-score-improvement", "group": "feats" },
         { "id": "dnd-2024:feature:paladin-extra-attack", "group": "class-paladin" },
-        { "id": "dnd-2024:feature:paladin-faithful-steed", "group": "class-paladin" }
+        { "id": "dnd-2024:feature:paladin-faithful-steed", "group": "class-paladin" },
+        { "id": "dnd-2024:rule:spellcasting-focus", "roles": ["spellcasting-focus"] }
       ],
       "groups": [
         { "id": "class-paladin", "label": { "en": "Class: Paladin", "de": "Klasse: Paladin" } },
@@ -20552,6 +20554,7 @@
         "backgroundFeat": { "en": "Magic Initiate (Cleric)", "de": "Eingeweihter der Magie (Kleriker)" },
         "backgroundSkills": { "en": "Insight, Religion", "de": "Motiv erkennen, Religion" },
         "backgroundTools": { "en": "Calligrapher’s Supplies", "de": "Kalligrafiewerkzeug" },
+        "spellcastingFocus": { "en": "Arcane Focus (orb): Spellcasting Focus for Warlock", "de": "Arkaner Fokus (Kugel): Zauberfokus für Hexenmeister" },
         "size": { "en": "Medium", "de": "Mittelgroß" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
         "classes": { "en": "Warlock", "de": "Hexenmeister" },
@@ -21050,7 +21053,8 @@
         { "id": "dnd-2024:feature:warlock-contact-patron", "group": "class-warlock" },
         { "id": "dnd-2024:feature:warlock-otherworldly-leap", "group": "class-warlock" },
         { "id": "dnd-2024:feature:fiend-patron-fiendish-resilience", "group": "class-warlock" },
-        { "id": "dnd-2024:feature:warlock-mystic-arcanum", "group": "class-warlock" }
+        { "id": "dnd-2024:feature:warlock-mystic-arcanum", "group": "class-warlock" },
+        { "id": "dnd-2024:rule:spellcasting-focus", "roles": ["spellcasting-focus"] }
       ],
       "groups": [
         { "id": "class-warlock", "label": { "en": "Class: Warlock", "de": "Klasse: Hexenmeister" } },
@@ -21234,6 +21238,7 @@
         "backgroundFeat": { "en": "Magic Initiate (Cleric)", "de": "Eingeweihter der Magie (Kleriker)" },
         "backgroundSkills": { "en": "Insight, Religion", "de": "Motiv erkennen, Religion" },
         "backgroundTools": { "en": "Calligrapher’s Supplies", "de": "Kalligrafiewerkzeug" },
+        "spellcastingFocus": { "en": "Arcane Focus (Quarterstaff): Spellcasting Focus for Wizard\nSpellbook: Spellcasting Focus for Wizard", "de": "Arkaner Fokus (Kampfstab): Zauberfokus für Magier\nZauberbuch: Zauberfokus für Magier" },
         "size": { "en": "Medium", "de": "Mittelgroß" },
         "speed": { "en": "30 ft.", "de": "30 Fuß" },
         "classes": { "en": "Wizard", "de": "Magier" },
@@ -21264,6 +21269,35 @@
           "entry": "dnd-2024:weapon:dagger",
           "range": { "en": "5 ft. or 20/60 ft.", "de": "5 Fuß oder 20/60 Fuß" },
           "properties": { "en": "Finesse, Light, Thrown", "de": "Finesse, Leicht, Wurfwaffe" }
+        },
+        {
+          "id": "arcane-focus-quarterstaff",
+          "label": {
+            "en": "Arcane Focus (Quarterstaff)",
+            "de": "Arkaner Fokus (Kampfstab)"
+          },
+          "group": "action",
+          "rolls": [
+            "arcane-focus-quarterstaff-attack"
+          ],
+          "entry": "dnd-2024:item:arcane-focus-quarterstaff",
+          "range": {
+            "en": "5 ft.",
+            "de": "5 Fuß"
+          },
+          "properties": {
+            "en": "Versatile",
+            "de": "Vielseitig"
+          },
+          "marks": [
+            {
+              "label": {
+                "en": "Spellcasting Focus",
+                "de": "Zauberfokus"
+              },
+              "entry": "dnd-2024:rule:spellcasting-focus"
+            }
+          ]
         },
         {
           "id": "dagger-extra-attack",
@@ -21660,7 +21694,8 @@
         { "id": "dnd-2024:feature:evoker-evocation-savant", "group": "class-wizard" },
         { "id": "dnd-2024:feature:evoker-potent-cantrip", "group": "class-wizard" },
         { "id": "dnd-2024:feat:ability-score-improvement", "group": "feats" },
-        { "id": "dnd-2024:feature:wizard-memorize-spell", "group": "class-wizard" }
+        { "id": "dnd-2024:feature:wizard-memorize-spell", "group": "class-wizard" },
+        { "id": "dnd-2024:rule:spellcasting-focus", "roles": ["spellcasting-focus"] }
       ],
       "groups": [
         { "id": "class-wizard", "label": { "en": "Class: Wizard", "de": "Klasse: Magier" } },
@@ -21673,7 +21708,7 @@
       ],
       "inventory": {
         "weapon-dagger": { "entry": "dnd-2024:weapon:dagger", "quantity": 2, "equipped": true },
-        "item-arcane-focus-quarterstaff": { "entry": "dnd-2024:item:arcane-focus-quarterstaff", "quantity": 1 },
+        "item-arcane-focus-quarterstaff": { "entry": "dnd-2024:item:arcane-focus-quarterstaff", "quantity": 1, "equipped": true },
         "item-robe": { "entry": "dnd-2024:item:robe", "quantity": 1 },
         "item-spellbook": { "entry": "dnd-2024:item:spellbook", "quantity": 1 },
         "item-backpack": { "entry": "dnd-2024:item:backpack", "quantity": 1 },

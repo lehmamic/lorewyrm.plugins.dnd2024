@@ -4,6 +4,8 @@ import { baseItemsOf, isCollective } from './base-items.ts';
 import type { ItemLocale } from './item-values.ts';
 import { dataOfBase, inEveryLocale, referenceKeys, slugOf, withBonus } from './magic-variants.ts';
 
+const quarterstaff = 'dnd-2024:weapon:quarterstaff';
+
 type BothTexts = Record<ItemLocale, string>;
 type Extra = { dice: string; damageType?: string };
 
@@ -59,6 +61,13 @@ function withoutMagic(data: Entry['data']): Record<string, unknown> {
 
 function magicOf({ data }: Entry): Magic {
   return (data?.magic ?? {}) as Magic;
+}
+
+// Why: by the SRD a staff is a nonmagical Quarterstaff and an Arcane Focus, unless its text says otherwise.
+function asStaff(entry: Entry): Entry {
+  if (entry.data?.category !== 'staff') return entry;
+  const magic = { base: quarterstaff, ...magicOf(entry) };
+  return { ...entry, data: { spellcastingFocus: ['arcane'], ...entry.data, magic } };
 }
 
 function attackOf(
@@ -211,13 +220,20 @@ function variantOfKind(collective: Entry, stem: Entry, kind: Kind, kinds: readon
   return rolls?.length ? variant : withoutRolls;
 }
 
+function itemOnBase(entry: Entry, byId: ReadonlyMap<string, Entry>): Entry {
+  const base = entry.data?.baseWeapon;
+  return typeof base === 'string' ? onBase(entry, baseOf(entry, base, byId)) : entry;
+}
+
+function baseOf(entry: Entry, base: string, byId: ReadonlyMap<string, Entry>): Entry {
+  const found = byId.get(base);
+  if (!found) throw new Error(`${entry.id}: there is no ${base}, which it names as its base.`);
+  return found;
+}
+
 function builtFrom(entry: Entry, entries: readonly Entry[], byId: ReadonlyMap<string, Entry>): Entry[] {
   const { base } = magicOf(entry);
-  if (base !== undefined) {
-    const found = byId.get(base);
-    if (!found) throw new Error(`${entry.id}: there is no ${base}, which it names as its base.`);
-    return [onBase(entry, found)];
-  }
+  if (base !== undefined) return [onBase(entry, baseOf(entry, base, byId))];
   const plain = { ...entry, data: withoutMagic(entry.data) };
   if (isCollective(entry)) return [plain];
   const bases = baseItemsOf(entry, entries).filter(({ type }) => type === 'weapon' || type === 'armor');
@@ -228,7 +244,8 @@ function builtFrom(entry: Entry, entries: readonly Entry[], byId: ReadonlyMap<st
 
 export function magicKinds(entries: readonly Entry[]): Entry[] {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
-  return entries.flatMap((entry): Entry[] => {
+  return entries.map(asStaff).flatMap((entry): Entry[] => {
+    if (entry.type === 'item') return [itemOnBase(entry, byId)];
     if (entry.type !== 'magic-item') return [entry];
     const { kinds = [] } = magicOf(entry);
     if (kinds.length === 0 && isOpenRarity(entry) && !isCollective(entry)) {
