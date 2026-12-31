@@ -182,12 +182,17 @@ function cursesOn(roll: AttackRoll, { valueRules }: CharacterSheet, weapon: stri
   );
 }
 
+function baseWithProperty(sheet: CharacterSheet, weapon: Entry, property: string): Entry | undefined {
+  const base = baseItemOf(weapon, sheet.active.find) ?? weapon;
+  return (base.data as WeaponData | undefined)?.properties?.includes(property) ? base : undefined;
+}
+
 const heavyScore = 13;
 
 function heavyWeapon(sheet: CharacterSheet, weaponId: string | undefined): HeavyWeapon | undefined {
   const weapon = weaponWith(sheet, weaponId);
-  const base = weapon && (baseItemOf(weapon, sheet.active.find) ?? weapon);
-  if (!base || !(base.data as WeaponData | undefined)?.properties?.includes('heavy')) {
+  const base = weapon && baseWithProperty(sheet, weapon, 'heavy');
+  if (!base) {
     return undefined;
   }
   const ability = base.tags?.includes('ranged') ? 'dex' : 'str';
@@ -452,8 +457,7 @@ export function damageExpression(
 export function minimumDamageDie(roll: DamageRoll, sheet: CharacterSheet): number {
   const weaponId = weaponOf(roll);
   const weapon = weaponWith(sheet, weaponId);
-  const base = weapon && (baseItemOf(weapon, sheet.active.find) ?? weapon);
-  if (!(base?.data as WeaponData | undefined)?.properties?.includes('two-handed')) {
+  if (!weapon || !baseWithProperty(sheet, weapon, 'two-handed')) {
     return 0;
   }
   const minimums = weaponRules(sheet, weaponId, { twoHanded: true }).map(({ rule }) => rule.minimumDie ?? 0);
