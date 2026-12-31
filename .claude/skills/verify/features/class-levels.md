@@ -5,6 +5,7 @@ At each level-up, a player says which class gains the level: the one they have, 
 ## Sub-features
 
 - `class-levels-step` goes on with the only class without a pick, asks when there are several, and suggests the last one.
+- `class-levels-cards` groups the classes into own and new ones, and says which one is preselected.
 - `class-levels-locks` locks a new class with the reason when a score of the new class or of one that the character has is below 13.
 - `class-levels-switch` drops what was chosen for a class when the open level-up goes to another one, also a roll of another die.
 - `class-levels-change` shows the choices of all classes in `Change choices`, each with the name of its class, and keeps the first class.
@@ -62,6 +63,7 @@ value resources.hitDice.max 1
 ```steps
 level-up
 goto class
+answer "Fighter is preselected and rises to level 2." "Your classes: Fighter" /New classes: [^\n]*Cleric/
 clean
 locked "Class" "Wizard" "Wizard: Needs Intelligence 13 or higher."
 unlocked "Class" "Fighter" "Cleric" "Paladin"
@@ -232,6 +234,27 @@ value resources.hitPoints.max 26
 value resources.spellSlots.level2.max 2
 see "Sorcerer 1 / Wizard 2"
 surface nothing-to-improve class features
+```
+
+- **Earlier picks of the own class only.** A level of the Sorcerer can replace a cantrip and a spell of the Sorcerer, a level of the Wizard none of them.
+  The level-up stays open.
+
+```steps
+level-up
+goto class
+choose "Class" "Wizard"
+goto hit-points
+choose "Hit Points" "Average (4)"
+goto features
+goto spells
+lacks "(Sorcerer) (earlier pick"
+goto class
+choose "Class" "Sorcerer"
+goto hit-points
+choose "Hit Points" "Average (4)"
+goto features
+goto spells
+answer "Cantrips (Sorcerer) (earlier pick, level 1)" "Prepared Spells (Sorcerer) (earlier pick, level 1)"
 ```
 
 ## Gotchas

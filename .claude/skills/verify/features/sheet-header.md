@@ -7,7 +7,7 @@ A player sees at the top of every tab who the character is, its experience, the 
 - `header-arrangement` places character with experience, rests, values, defenses with conditions, and hit points at each width.
 - `header-zero` shows the death saving throws in place of the hit points at 0. A button switches between the two at any time.
 - `header-conditions` shows the conditions below the defenses.
-- `header-no-defenses` leaves the defenses out of a character without a resistance or immunity.
+- `header-no-defenses` leaves the defenses out of a character without a resistance, an immunity, or Advantage on saving throws.
 - `header-overview` shows six cards: armor class, initiative, the proficiency bonus with its sign, speed, passive Perception, and Heroic Inspiration as a switch.
 - `header-armor` shows the armor hints with the values only when they apply.
 
@@ -63,7 +63,7 @@ see "Hit Points 0/13"
 shot down features
 ```
 
-- **Without a resistance.** The halfling has none. Hit points 12 are 10 + 2 for Constitution 14. Strength is 12 + 2, enough for chain mail.
+- **Without defenses.** The orc has neither a resistance nor an immunity nor Advantage on saving throws. Hit points 12 are 10 + 2 for Constitution 14. Strength is 12 + 2, enough for chain mail.
 
 ```steps
 create
@@ -74,7 +74,7 @@ choose "Fighting Style" "Defense"
 goto background
 select "Soldier"
 goto species
-select "Halfling"
+select "Orc"
 goto abilities
 choose "Method" "Standard array"
 assign "Standard array" str=12 dex=15 con=13 int=8 wis=14 cha=10
@@ -95,7 +95,7 @@ value values.str 14
 value resources.hitPoints.max 12
 play prone
 see "Hit Points 12/12"
-gone "Resistances" "## Armor"
+gone "## Defenses" "Resistances" "## Armor"
 shot no-resistance features
 ```
 

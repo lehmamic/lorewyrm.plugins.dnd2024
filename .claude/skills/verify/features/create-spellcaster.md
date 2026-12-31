@@ -4,10 +4,10 @@ A player builds a character that casts spells. The step `Spells` offers the spel
 
 ## Sub-features
 
-- `caster-step` shows the step `Spells` only for a character with spells to choose.
+- `caster-step` shows the step `Spells` only for a character with spells or a spellcasting ability to choose.
 - `caster-feat` offers the spells of a feat in the step `Spells`, whichever step brings the feat.
 - `caster-species` offers the cantrip of a species in the step `Spells`, also to a class without spells.
-- `caster-offers` offers for the picks of the class only cantrips and level 1 spells of that class.
+- `caster-offers` offers for the picks of the class only cantrips and spells of that class, up to the highest spell level that it has.
 - `caster-values` calculates save DC, spell attack and slots.
 - `caster-order` says at a locked option in which step to choose first what it needs, and opens it afterwards.
 - `caster-replace` forgets the choices of a class that is replaced.

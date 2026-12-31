@@ -6,6 +6,8 @@ A player who gets a feat with a choice finds the choice where the feat comes fro
 
 - `feat-place` shows the choice in the step that brings the feat, directly after the pick.
 - `feat-explains` names the feat, its origin, what it gives and how much to choose.
+- `feat-twice` asks once for a feat that the character has several times, with the amount for all of them.
+- `feat-score` locks a feat that needs a score as long as the scores do not reach it.
 - `feat-groups` lists skills by ability and then tools by kind, with one counter.
 - `feat-known` lists what the character is already proficient in, with the origin.
 - `feat-level-up` shows the choice of a feat picked at a level-up in `Features`.
@@ -133,6 +135,21 @@ goto abilities
 assign "Ability Scores" con=2 str=1
 goto class
 unlocked "Feat" "Grappler"
+```
+
+- **The same feat twice.** Skilled from the species and again at level 4: 2 × 3 = 6 proficiencies in one choice.
+
+```steps
+create 4
+goto class
+select "Fighter"
+goto species
+select "Human"
+choose "Versatile" "Skilled"
+goto class
+choose "Feat" "Skilled"
+goto species
+answer "You have it 2 times, and you choose here for all of them." "count: 6"
 ```
 
 ## Gotchas

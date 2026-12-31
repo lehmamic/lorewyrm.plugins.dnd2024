@@ -101,6 +101,9 @@ is readable.
 report a picture as missing, look for a Chromium that is already on the machine in another place, such as the cache of Playwright, and run again with
 `CHROME_PATH` set to its program. If there is none, name the missing pictures in the proof.
 
+**As root**, such as in a container, Chromium only starts with `--no-sandbox`. Without it `shot` and `surface` fail with "ended unexpectedly". Set `CHROME_PATH` to a
+script that starts it with this option.
+
 The preview does not call `options`: it shows no pencils, and only the picks of choices on an entry of the character itself, so prove the others with `features`.
 
 The pictures show the sheet of the installed version of `@lorewyrm/cli`, which can differ from the deployed app. With a content pack of a book they hold book
@@ -129,9 +132,10 @@ each path with both values. Find out what the app does and let the driver do the
 `refuses`, `issue` and numbers that the app does not offer leave no line.
 
 **What it cannot play.** A character that `create <level>` puts on a higher level at once, while `create start=<level>` plays every level, rule options away from their default, and a `change` while `play` has set damage or
-conditions, because the rest of the app restores them. `surface` then fails with the reason. A content pack is only known with the step `pack`, which also
-takes a local folder outside the repository, as `pack "/path/to/folder"`. Pictures and messages then hold book text: never put them into a commit, a pull
-request or a log.
+conditions, because the rest of the app restores them. The same goes for a step that changes
+the character outside of a workflow while one is open, such as `add` or `play`, and for `change-choices` that brings items into an inventory that was changed
+on the sheet. `surface` then fails with the reason. A content pack is only known with the step `pack`, which also takes a local folder outside the repository,
+as `pack "/path/to/folder"`. Pictures and messages then hold book text: never put them into a commit, a pull request or a log.
 
 ## Cleanup
 

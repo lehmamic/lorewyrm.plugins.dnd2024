@@ -142,6 +142,7 @@ value values.gold 75
 
 ## Gotchas
 
+- The driver does not list the groups of the shop. Look at them in the pictures of `surface`.
 - The offer of a bundle is named with its size, such as `Arrow, 20`, and with its kind, such as `Bullet, 20 Sling`.
 - A purchase is stored without its price. `change-choices` shows the same shop with the same purchases.
 - The app stores the inventory on the first change on the sheet. From then on it applies the difference of the starting inventory at the end of

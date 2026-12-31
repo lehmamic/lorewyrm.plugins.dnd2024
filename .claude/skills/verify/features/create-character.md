@@ -12,7 +12,7 @@ A player builds a character step by step from the free rules. Each step shows ca
 - `create-scores` accepts standard array, point buy and rolled scores, and refuses wrong ones.
 - `create-german` shows labels and messages in German.
 - `create-alignment` asks a new character for its alignment.
-- `create-suggestion` hands out the scores and the bonus as the class suggests.
+- `create-suggestion` hands out the scores and the bonus as the class suggests, and the cantrip that the High Elf starts with.
 
 ## How to get to it (user POV)
 
@@ -114,17 +114,7 @@ see "Trefferpunkte 13/13" "Rüstungsklasse 17"
 surface sheet class species abilities details
 ```
 
-## Gotchas
-
-- The step `equipment` has two choices called `Equipment`, one from the class and one from the background. Name them by key.
-- A character without a class has no stats. `value`, `see` and `shot` fail before `select`.
-- `spells` is hidden while there are no spells to choose, so `goto spells` fails for this fighter.
-- After another `Method` the numbers of the former one are gone, in the driver as in the app.
-- Not driven: `Change choices`, and the text fields of the step `details`.
-
-## The suggestion of the class
-
-A Wizard with the background Sage. The table puts the standard array at Int 15, Wis 14, Con 13, Dex 12, Cha 10, Str 8, and the bonus of +2 and +1 on the
+- **The suggestion of the class.** A Wizard with the background Sage. The table puts the standard array at Int 15, Wis 14, Con 13, Dex 12, Cha 10, Str 8, and the bonus of +2 and +1 on the
 two of Constitution, Intelligence, and Wisdom that it puts highest.
 
 ```steps
@@ -143,3 +133,25 @@ value values.wis 15
 value values.con 13
 surface suggestion abilities
 ```
+
+- **The suggestion of a species.** The High Elf starts with Prestidigitation, and the app suggests it.
+
+```steps
+create
+goto class
+select "Fighter"
+goto species
+select "Elf"
+choose "Lineage" "High Elf"
+goto spells
+suggest "High Elf Cantrip"
+answer "prestidigitation"
+```
+
+## Gotchas
+
+- The step `equipment` has two choices called `Equipment`, one from the class and one from the background. Name them by key.
+- A character without a class has no stats. `value`, `see` and `shot` fail before `select`.
+- `spells` is hidden while there are no spells to choose, so `goto spells` fails for this fighter.
+- After another `Method` the numbers of the former one are gone, in the driver as in the app.
+- Not driven: `Change choices`, and the text fields of the step `details`.

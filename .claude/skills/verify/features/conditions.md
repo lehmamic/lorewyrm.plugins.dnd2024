@@ -146,6 +146,7 @@ value values.initiative 0
 
 ## Gotchas
 
+- Exhaustion goes up to level 6, and a Long Rest of the app lowers it by 1. The driver has no rest, so this is not driven.
 - `play` replaces the used resources and the conditions, `play` alone removes them all. It needs a finished character.
 - The sheet as text does not list conditions. Only the pictures show them.
 - A roll that fails automatically stands as `—` in the driver. In the app it has no button.

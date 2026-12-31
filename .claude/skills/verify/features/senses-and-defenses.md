@@ -170,7 +170,7 @@ choose "background:soldier#equipment" "50 GP"
 goto details
 choose "Alignment" "Neutral"
 finish
-see /Dexterity Save: 1d20\+2\n/ /Initiative 2 \[rule: Initiative\]\n  Initiative: 1d20\+2\n/ /Dexterity 15\n  Dexterity: 1d20\+2\n/
+see /Dexterity Save: 1d20\+2\n/ /Initiative 2 \[rule: Initiative\]\n  Initiative: 1d20\+2\n/ /Dexterity 15 \[rule: Ability Score and Modifier\]\n  Dexterity: 1d20\+2\n/
 gone "Darkvision" "## Senses" "Passive Insight" "Resistances" "## Other Speeds"
 see "Advantage on Saving Throws: against Frightened"
 shot nothing-special _start features

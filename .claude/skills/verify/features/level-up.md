@@ -461,4 +461,4 @@ surface lessons features spells
 - The next `level-up` keeps the hit points of the former level under that level and asks again.
 - `offers` also finds a feat whose prerequisites are not met. Only `issue prerequisite-unmet` shows that it is refused.
 - `choose` sets the whole selection of an earlier choice, so name the picks that stay too.
-- Not driven: levels above 4 and the end at level 20. `src/every-class.test.ts` plays every subclass to level 20.
+- Not driven: levels above 5 and the end at level 20. `src/every-class.test.ts` plays every subclass to level 20.

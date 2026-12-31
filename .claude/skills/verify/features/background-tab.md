@@ -8,7 +8,7 @@ A player sees what the background gives this character, and below it who the cha
 - `background-open` leaves out the line of an open pick.
 - `background-person` shows alignment, the eight short details and the size category, with the chosen size.
 - `background-empty` finishes a character without any detail.
-- `background-earlier` keeps the texts of characters of earlier versions.
+- `background-earlier` keeps the texts of characters of earlier versions, and makes a typed alignment of the rules the picked one.
 
 ## How to get to it (user POV)
 
@@ -141,6 +141,6 @@ shot bare background
 
 - Further names are kept by the app, not by the plugin. The sheet as text does not list them, only the pictures show their field.
 - The section `Proficiencies` also has a line `Tools`. Check the lines of the background as one block.
-- `fill` stores what the app stores. The steps of create show `Details` last. `Change choices` asks only for the alignment there.
+- `fill` stores what the app stores. The steps of create show `Details` before the review. `Change choices` asks only for the alignment there.
 - The pictures show the sheet without editing: an empty detail and the further names have no place on them.
 - Not driven: editing in place, the dialog of a group, further names, a content pack, and the printed sheet.

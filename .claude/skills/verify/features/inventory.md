@@ -5,7 +5,7 @@ A player carries items, puts them on, attunes to magic items, and reads kind, pr
 ## Sub-features
 
 - `inventory-rows` counts equal items in rows of their own once.
-- `inventory-attune` offers attunement only for items that require it, with three places and no two of the same item.
+- `inventory-attune` offers attunement only for items that require it, with three places, or more when a feature gives them, and no two of the same item.
 - `inventory-lock` names who can attune when the character does not qualify, also while the item is attuned.
 - `inventory-unpack` unpacks a pack that was added later and raises what is carried already.
 - `inventory-views` shows kind, price and notes in English and German.
@@ -330,7 +330,8 @@ lacks "Tide-Bound"
 ```
 
 - **A staff that is a weapon and a focus.** A Druid of level 1 starts with the Druidic Focus as a staff in hand: Strength 8 gives -1, proficiency +2, so it
-  hits with 1d20 + 1 and does 1d6 - 1, or 1d8 - 1 with two hands. An arcane staff serves a Druid as a Quarterstaff but not as a focus.
+  hits with 1d20 + 1 and does 1d6 - 1, or 1d8 - 1 with two hands. An arcane staff serves a Druid as a Quarterstaff but not as a focus. The attack
+  with the Druidic Focus has a mark for it.
 
 ```steps
 create
@@ -363,8 +364,10 @@ choose "feat:magic-initiate-wizard#spellcasting-ability" "Intelligence"
 goto details
 choose "Alignment" "Neutral"
 finish
-see /Druidic Focus \(Quarterstaff\): 1d20\+1, 1d6-1 bludgeoning/ "Druidic Focus (Quarterstaff): Spellcasting Focus for Druid"
+see /Druidic Focus \(Quarterstaff\): 1d20\+1, 1d6-1 bludgeoning/ "Druidic Focus (Quarterstaff): Spellcasting Focus for Druid" "* Spellcasting Focus: "
 add "Arcane Focus (Quarterstaff)"
+equip "Arcane Focus (Quarterstaff)"
+see /Arcane Focus \(Quarterstaff\): 1d20\+1, 1d6-1 bludgeoning/
 gone "Arcane Focus (Quarterstaff): Spellcasting Focus"
 add "Staff of Fire"
 equip "Staff of Fire"
@@ -382,4 +385,4 @@ shot druid inventory actions
 - The kind in brackets repeats the rule of the app: an entry without `data` shows no kind, price or notes. Price and notes are only in the picture.
 - The driver adds up the weight as the app does. The app leaves coins out, and bullets have no weight of one piece, because the SRD sells two kinds.
 - The app refuses a fourth item and a second copy. The driver repeats that with the reasons of the pack. The plugin counts them too, for a character that has them anyway.
-- Not driven: quantities set by hand, spellcasters, a Dwarf, a content pack, and the compendium cards of the views.
+- Not driven: quantities set by hand, the attunement of a spellcaster or a Dwarf, and the compendium cards of the views.
