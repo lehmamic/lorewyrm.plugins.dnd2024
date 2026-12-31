@@ -1,6 +1,6 @@
-import type { DerivedStats, Entry } from '@lorewyrm/plugin-api';
+import type { DerivedStats, Entry, LocalizedText } from '@lorewyrm/plugin-api';
 
-import { actionsOf, isChosen, maximumAmount, resourceKey } from './action-rules';
+import { actionsOf, isChosen, maximumAmount, resourceCopies, resourceKey } from './action-rules';
 import { attunementPlaces, attunementResource } from './attunement';
 import { hitDiceKinds } from './hit-points';
 import { isInUse } from './inventory';
@@ -56,8 +56,10 @@ function used(sheet: CharacterSheet, resources: Resources): Resources {
     for (const { resource, max, recharge } of actionsOf(active.entry).uses.filter((rule) =>
       isChosen(rule, active, sheet),
     )) {
-      const key = resourceKey(resource, active, sheet.active);
-      add(resources, key, { max: maximumAmount(max, active, sheet), recharge });
+      const found = { max: maximumAmount(max, active, sheet), ...(recharge ? { recharge } : {}) };
+      for (const { resource: key } of resourceCopies(resource, active, sheet)) {
+        add(resources, key, found);
+      }
     }
   }
   return resources;
@@ -69,10 +71,9 @@ function givesAll(recharge: string | undefined, rest: string): boolean {
 
 function recovered(sheet: CharacterSheet, resources: Resources): Resources {
   const rules = sheet.entries.filter(isInUse).flatMap((source) =>
-    actionsOf(source.entry).recovers.map((rule) => ({
-      ...rule,
-      resource: resourceKey(rule.resource, source, sheet.active),
-    })),
+    actionsOf(source.entry).recovers.flatMap((rule) =>
+      resourceCopies(rule.resource, source, sheet).map(({ resource }) => ({ ...rule, resource })),
+    ),
   );
   for (const [key, { max, recharge }] of Object.entries(resources)) {
     const parts = new Map<string, number>();
@@ -95,19 +96,26 @@ export function isShownElsewhere(resource: string): boolean {
   return elsewhere.test(resource);
 }
 
-export function resourceSources(sheet: CharacterSheet): Map<string, Entry> {
-  const sources = new Map<string, Entry>();
+export type ResourceSource = { entry: Entry; copy?: number; regains?: LocalizedText };
+
+export function resourceSources(sheet: CharacterSheet): Map<string, ResourceSource> {
+  const sources = new Map<string, ResourceSource>();
+  const addSource = (resource: string, source: ResourceSource) => {
+    if (!sources.has(resource)) {
+      sources.set(resource, source);
+    }
+  };
   for (const active of sheet.entries) {
-    const ofGrants = active.grants.flatMap((grant) => (grant.type === 'resource' ? [grant.resource] : []));
-    const ofUses = isInUse(active)
-      ? actionsOf(active.entry)
-          .uses.filter((rule) => isChosen(rule, active, sheet))
-          .map(({ resource }) => resource)
-      : [];
-    for (const name of [...ofGrants, ...ofUses]) {
-      const resource = resourceKey(name, active, sheet.active);
-      if (!sources.has(resource)) {
-        sources.set(resource, active.entry);
+    const { entry } = active;
+    for (const grant of active.grants) {
+      if (grant.type === 'resource') {
+        addSource(resourceKey(grant.resource, active, sheet.active), { entry });
+      }
+    }
+    const uses = isInUse(active) ? actionsOf(entry).uses.filter((rule) => isChosen(rule, active, sheet)) : [];
+    for (const { resource: name, regains } of uses) {
+      for (const { copy, resource } of resourceCopies(name, active, sheet)) {
+        addSource(resource, { entry, copy, ...(regains ? { regains } : {}) });
       }
     }
   }

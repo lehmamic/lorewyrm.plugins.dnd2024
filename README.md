@@ -90,6 +90,7 @@ The schema does not check these things:
 - Fields that the plugin does not read have any value, so a misspelled field name passes. A property whose description starts with "Not read by the plugin" records a convention and is not checked.
 - The fields that the plugin API requires, and its id patterns. Use the schema of [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) for them.
 - References, such as whether `choice` in `choiceRules`, `linkedChoices`, `valueRules`, or `armorRules` names a choice of the entry, whether a derived value in `armorRules` or `valueRules` exists, whether `includes` in `conditionRules` names a condition, or whether `list` in `listChanges` or `listLimits` names the list of a choice. A reference to another entry can also name a missing entry or one of the wrong type.
+- Whether `min` of `charges` is at most `max`. If it is not, the action is left out.
 - The `data` of characters and of stat blocks that users write.
 
 The plugin also knows some things by name:
@@ -417,13 +418,14 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `withWeapon` | The action is an attack with an equipped weapon by rules of its own, see below |
 | `spell` | The id of a spell that the action casts without a spell slot. When the spell has a row of its own, that row gets the `resource` and the `text`, and this action is not listed. The uses are then ticked at the spell under "Actions", not at the feature under "Features & Traits" |
 | `resource` | The resource whose uses the action spends, from `data.uses` or from a grant |
+| `charges` | `{ "min", "max" }`: how many uses of the `resource` the action expends, with the same number twice when it is fixed. The sheet shows it in front of the `condition`, such as "1–3 charges" |
 | `strike` | `attack` or `save`: the action shows this roll of the Unarmed Strike |
 | `partOf` | The id of another action of the same entry. This action is not listed: it is a mark of that action, with its label and text, and its strike roll, its save and its damage are rolls of that action. Without that action it is listed on its own. Grapple and Shove are parts of the Unarmed Strike |
 | `weaponProperty` | Only for the general actions: the action is there while a weapon with this property is equipped |
 | `from`, `option` | The level from which the character has it, and the picked option `{ "choice", "option" }` of the entry that it belongs to |
 | `feature` | The id of an entry at which the action and its uses are shown, such as a species trait. When the character does not have it, they are shown at the entry of the action. It has no effect while `spell` puts the action into the row of a spell |
 | `anyArmor` | The action stays available when the armor rule of the entry is not met |
-| `data.uses[]` | `resource`, `max`, `recharge` (`short-rest` or `long-rest`), and optionally `option`. `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level, or `{ "kind": "sum", "of" }` with a list of these, which are added up |
+| `data.uses[]` | `resource`, `max`, optionally `option`, and one of `recharge` and `regains`. `recharge` is the rest that gives all uses back, `short-rest` or `long-rest`. `regains` is a text with the rule for uses that no rest gives back, see [Charges](#charges). `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level, or `{ "kind": "sum", "of" }` with a list of these, which are added up |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
 | `data.ownUses[]` | Resources whose uses belong to one class. See [Levels in several classes](#levels-in-several-classes) |
 
@@ -515,8 +517,8 @@ The sheet cannot show these, so they stay in the text of the entry.
 
 | What | Why |
 |---|---|
-| An action that spends several resources, several uses, or a chosen number | An action of the plugin API has one resource and spends one use |
-| Uses that something else than a rest gives back: another resource, a spell slot, a spell, or Initiative | It is decided in play |
+| An action that spends several resources | An action of the plugin API has one resource. Several uses or a chosen number are `charges`: the sheet names them, and the player ticks them off |
+| Uses that something else than a rest gives back: another resource, a spell slot, a spell, or Initiative | It is decided in play. `regains` can say it at the uses |
 | A die that is spent only on a success | It is decided in play |
 | Advantage on ability checks for one purpose, such as ending a grapple, and on saving throws against one kind of creature or effect | No roll of the sheet knows the purpose |
 | A weapon bonus only for thrown attacks | The sheet has one roll for a weapon, thrown or not |
@@ -1063,14 +1065,43 @@ A magic item changes values only while it works: it is equipped and, with `attun
 | A sense, a speed, a resistance, or an immunity | A grant of the value, as in [Senses, defenses, and proficiencies](#senses-defenses-and-proficiencies) |
 | Armor Class only without armor or shield, or a formula for it | `data.armorRules`. Of all formulas that are allowed, the best counts |
 | Armor or a shield that everyone is trained with | `data.trained: true` |
+| Charges, and what they are spent on | `uses` and `actions`, see [Charges](#charges) |
 
-An effect that needs an activation, a charge, or a certain situation stays text. When the game master chooses the kind of an item, such as the damage type of a Ring of Resistance, the effect is in the variant of each kind, and the collective entry has only the text.
+An effect that holds only after an activation or in a certain situation stays text. When the game master chooses the kind of an item, such as the damage type of a Ring of Resistance, the effect is in the variant of each kind, and the collective entry has only the text.
 
 An item that is equipped but not attuned keeps what it has from `baseWeapon` or `baseArmor`, so it is still a weapon or armor. A magic item with the category `rod`, `staff`, or `wand` also keeps its `spellcastingFocus`. The plugin leaves out everything else.
 
 A character can attune to three items. A grant of the resource `attunement` with a higher `max` on an entry that is not an item raises this number, such as Use Magic Device of the Thief. An attuned item takes a place even when it is not equipped. Two copies of an item count once. When more items are attuned than there are places, the first ones in the inventory work. A number that the player set by hand for `attunement.max` counts instead.
 
 The sheet names the source of each change in the section "Magic Item Effects", from `texts.itemEffects`. A value that the player set by hand is not in it. The section "Inactive Item Effects" in the tab "Inventory", from `texts.inactiveItems`, names each equipped item whose calculated effects do not count, with the reason.
+
+#### Charges
+
+An item with charges has a counter in the tab "Actions", at each action that spends them. The counter and the actions are there only while the item works. Up to ten charges are boxes, more are a number that the player can type.
+
+The charges of the SRD items are in `action-rules.json` by the id of the item, as for every other limited use. A magic item that the table does not name takes what the table says for its collective entry in `data.base`, each of `actions`, `uses`, and `recovers` on its own. A content pack that replaces a variant has to keep `data.base`, or the charges are gone. An item of a content pack brings the same as `data`:
+
+```json
+"data": {
+  "attunement": true,
+  "uses": [{
+    "resource": "charges.fogBell",
+    "max": { "kind": "fixed", "amount": 7 },
+    "regains": { "en": "Regains 1d6 + 1 charges daily at dawn.", "de": "…" }
+  }],
+  "actions": [{
+    "id": "ring", "group": "action", "resource": "charges.fogBell", "charges": { "min": 1, "max": 3 },
+    "text": { "en": "Fog fills a 10-foot Cube for each charge.", "de": "…" }
+  }]
+}
+```
+
+- **Regaining charges.** The app gives uses back only after a rest, and only a fixed number. Charges that come back at dawn or with a roll have `regains` in place of `recharge`: no rest changes them, the rule stands at the counter, and the player sets the counter by hand. Charges that never come back say so in `regains`. Without either of the two, or with both, the use is not read.
+- **A rolled number of charges.** `max` is the highest number that the roll can give, and `regains` says that the player ticks off the ones that are missing.
+- **Equal items.** Each copy has a counter of its own. Copies are counted per `resource` over the whole inventory, in its order, equipped or not. So two variants of one collective entry have a counter each too. The first copy has the key `<resource>`, the next ones `<resource>.copy2`, `<resource>.copy3`, and so on. With two copies in use, also of two variants, their number stands behind the names of the actions that spend charges. When the player gives a copy away, adds one before it, or sorts the inventory, a copy can take another place and with it another counter, because the app has no lasting id for a copy. This also holds for items with `recharge`, so a pack that has such items names the keys of the copies too.
+- **Names.** The app takes the name of a counter from `values`. `pack.json` has one for the first four copies of each SRD item. A content pack names its own keys in `manifest.values`, also those of further copies. Without a name the sheet shows the key. A key has at most 64 characters, so leave room for the number of the copy. A copy whose key is longer shares the counter of the first one.
+
+`npm test` finds an SRD item whose text names charges and that has no counter.
 
 #### Rules of magic items
 

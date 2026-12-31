@@ -24,7 +24,7 @@ export function actionId(entryId: string, ruleId: string): string {
   return slug === ruleId ? slug : `${slug}-${ruleId}`;
 }
 
-export function damageKey({ active, rule }: OfferedAction): string {
+export function damageKey({ active, rule }: Pick<OfferedAction, 'active' | 'rule'>): string {
   return `${active.entry.id}#${rule.id}`;
 }
 

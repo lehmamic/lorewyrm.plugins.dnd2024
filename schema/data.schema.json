@@ -1156,6 +1156,15 @@
           "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$",
           "maxLength": 64
         },
+        "charges": {
+          "description": "How many uses of resource the action spends, shown beside it, such as 1–3 charges. min is not above max. An action without a resource does not show it.",
+          "type": "object",
+          "properties": {
+            "min": { "type": "integer", "minimum": 0 },
+            "max": { "type": "integer", "minimum": 1 }
+          },
+          "required": ["min", "max"]
+        },
         "strike": {
           "description": "Shows the attack or the save of the Unarmed Strike.",
           "enum": ["attack", "save"]
@@ -1354,21 +1363,28 @@
       ]
     },
     "UsesRule": {
+      "description": "The uses come back with a rest, or by hand under the rule in regains.",
       "type": "object",
       "properties": {
         "resource": {
+          "description": "Each copy of an item has uses of its own. The first copy in the inventory has them under this key, the second under <resource>.copy2, and so on. Copies whose key would be longer than 64 characters share this one.",
           "type": "string",
           "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$",
           "maxLength": 64
         },
         "max": { "$ref": "#/$defs/Maximum" },
-        "recharge": { "enum": ["short-rest", "long-rest"] },
+        "recharge": { "description": "The rest that gives all uses back.", "enum": ["short-rest", "long-rest"] },
+        "regains": {
+          "description": "How the uses come back when no rest gives them back, such as with a roll at dawn. The player refills them by hand, and the text is at every action that spends them. At most 300 characters.",
+          "$ref": "#/$defs/LocalizedText"
+        },
         "option": {
           "description": "The entry gives the uses only when this option of a choice of the entry is picked.",
           "$ref": "#/$defs/ChosenOption"
         }
       },
-      "required": ["resource", "max", "recharge"]
+      "required": ["resource", "max"],
+      "oneOf": [{ "required": ["recharge"] }, { "required": ["regains"] }]
     },
     "RecoverRule": {
       "type": "object",

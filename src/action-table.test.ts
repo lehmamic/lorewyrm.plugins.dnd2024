@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
+import { packEntries } from './test/pack';
+
 type Text = { en: string; de: string };
 
 type Grant = { type: string; resource?: string };
@@ -48,9 +50,12 @@ const entriesOf = (type: string): SrdEntry[] =>
 const candidateEntries = ['feature', 'feat', 'species'].flatMap(entriesOf);
 const classes = entriesOf('class');
 const spells = entriesOf('spell');
-const entries = new Map([...candidateEntries, ...spells, ...entriesOf('rule')].map((entry) => [entry.id, entry]));
+const magicItems = packEntries.filter(({ type }) => type === 'magic-item') as SrdEntry[];
+const entries = new Map(
+  [...candidateEntries, ...spells, ...entriesOf('rule'), ...magicItems].map((entry) => [entry.id, entry]),
+);
 const rows = Object.entries(table);
-const rowsOfCharacterOptions = rows.filter(([id]) => !/^dnd-2024:(rule|spell):/.test(id));
+const rowsOfCharacterOptions = rows.filter(([id]) => !/^dnd-2024:(rule|spell|magic-item):/.test(id));
 const short = (id: string) => id.replace('dnd-2024:', '');
 
 const wording = new RegExp(
@@ -316,7 +321,8 @@ describe('the table of actions', () => {
     const numbersOf = (text: string) => {
       const compared = text
         .replace(/\d+ (minutes?|hours?|Stunden|spell levels)/g, '')
-        .replace(/(\d)W(\d)/g, '$1d$2');
+        .replace(/(\d)W(\d)/g, '$1d$2')
+        .replace(/\beiner? Ladung\b/gi, '1 Ladung');
       return [...compared.matchAll(/\d+d\d+|\d+/g)].map((match) => match[0]).sort();
     };
     const different = rows.flatMap(([id, { actions }]) =>
