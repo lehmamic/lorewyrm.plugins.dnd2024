@@ -111,23 +111,49 @@ function circumstanceOf(
 
 const shortLimit = 10;
 
+type Addition = { label: string; short: string; reason: string };
+
 // Why: the app rolls one kind of dice per button, so the mark at the button says which die to add.
-function withExtraDice(
-  circumstance: RollCircumstance | undefined,
-  { extraDice }: D20State,
-  host: HostApiV1,
-): RollCircumstance | undefined {
+function extraDiceOf({ extraDice }: D20State, host: HostApiV1): Addition[] {
   if (extraDice.length === 0) {
-    return circumstance;
+    return [];
   }
   const added = extraDice.map(({ dice }) => `+${diceText(dice, host.locale)}`);
   const reasons = extraDice.map(({ source }, index) => `${added[index]} (${host.localize(source.name)})`);
   const label = `${armorTexts(host.locale).extraDie}: ${added.join(' ')}`;
+  return [{ label, short: added.join(''), reason: reasons.join('; ') }];
+}
+
+function additionsOf(state: D20State, host: HostApiV1): Addition[] {
+  const { criticalFrom, minimum } = state;
+  const texts = armorTexts(host.locale);
+  const named = (label: string, short: string, source: Entry): Addition => ({
+    label,
+    short,
+    reason: `${short} (${host.localize(source.name)})`,
+  });
+  const range = criticalFrom && `${criticalFrom.lowest}–20`;
+  return [
+    ...extraDiceOf(state, host),
+    ...(criticalFrom ? [named(texts.criticalFrom(range!), range!, criticalFrom.source)] : []),
+    ...(minimum ? [named(texts.minimum(minimum.minimum), `≥${minimum.minimum}`, minimum.source)] : []),
+  ];
+}
+
+function withAdditions(
+  circumstance: RollCircumstance | undefined,
+  additions: readonly Addition[],
+): RollCircumstance | undefined {
+  if (additions.length === 0 || circumstance?.tone === 'impossible') {
+    return circumstance;
+  }
+  const joined = (key: keyof Addition, separator: string) =>
+    [circumstance?.[key], ...additions.map((addition) => addition[key])].filter(Boolean).join(separator);
   return {
     tone: circumstance?.tone ?? 'favorable',
-    label: withinLimit(circumstance ? `${circumstance.label}, ${label}` : label, 100),
-    short: withinLimit([circumstance?.short, added.join('')].filter(Boolean).join(' '), shortLimit),
-    reason: withinLimit([circumstance?.reason, ...reasons].filter(Boolean).join('; ')),
+    label: withinLimit(joined('label', ', '), 100),
+    short: withinLimit(joined('short', ' '), shortLimit),
+    reason: withinLimit(joined('reason', '; ')),
   };
 }
 
@@ -142,10 +168,11 @@ function initiativeDieDescriptions(sheet: CharacterSheet, { host, texts }: Descr
   }));
 }
 
-function d20Roll(describer: Describer, expression: D20Expression) {
+function d20Roll(describer: Describer, expression: D20Expression, otherwise?: RollCircumstance) {
   const state = d20State(expression, describer.context.sheet, describer.context.options);
   const dice = `${state.dice}${formatModifier(expression.modifier)}`;
-  const circumstance = withExtraDice(circumstanceOf(describer.host, state), state, describer.host);
+  const own = circumstanceOf(describer.host, state) ?? otherwise;
+  const circumstance = withAdditions(own, additionsOf(state, describer.host));
   const text = [state.dice, ...state.extraDice.map((extra) => extra.dice)].join('+') + formatModifier(expression.modifier);
   return { dice, modifier: expression.modifier, text, ...(circumstance ? { circumstance } : {}) };
 }
@@ -211,12 +238,10 @@ function describeRoll(roll: Roll, describer: Describer): RollDescription {
 
   if (roll.type === 'attack') {
     const weapon = weaponOf(roll);
-    const circumstance = conditionalAdvantage(roll, describer.host);
     return {
       ...base,
       type: 'attack',
-      ...(circumstance ? { circumstance } : {}),
-      ...d20Roll(describer, expression),
+      ...d20Roll(describer, expression, conditionalAdvantage(roll, describer.host)),
       ...(roll.damage
         ? { damage: roll.damage.map((damage) => describeDamage(damage, describer, { attackWeapon: weapon })) }
         : {}),

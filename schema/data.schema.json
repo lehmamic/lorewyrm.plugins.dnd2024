@@ -808,7 +808,7 @@
     "ValueRule": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["bonus", "spell-bonus", "proficiency", "language", "initiative-die", "other-weapons", "grants", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "second-weapon", "unarmed", "unhindered"] },
+        "kind": { "enum": ["bonus", "spell-bonus", "proficiency", "language", "initiative-die", "other-weapons", "grants", "half-proficiency", "advantage", "save-advantage", "spell-damage", "spell-die", "speed", "spell-range", "reach", "carrying-size", "ability-increase", "raise-minimum", "weapon", "second-weapon", "unarmed", "unhindered", "critical-range", "check-minimum"] },
         "from": { "description": "The level from which the rule holds.", "type": "integer" },
         "option": {
           "description": "The rule holds only when this option of a choice of the entry is picked.",
@@ -1111,6 +1111,34 @@
                 "items": { "type": "string", "minLength": 1 }
               }
             }
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "critical-range" } } },
+          "then": {
+            "properties": {
+              "lowest": {
+                "description": "The lowest d20 that is a critical hit with weapons and Unarmed Strikes.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 19
+              }
+            },
+            "required": ["lowest"]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "check-minimum" } } },
+          "then": {
+            "properties": {
+              "minimum": {
+                "description": "A lower d20 of an ability check with a skill or tool proficiency counts as this.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 20
+              }
+            },
+            "required": ["minimum"]
           }
         },
         {

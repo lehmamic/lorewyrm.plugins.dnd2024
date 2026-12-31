@@ -21,6 +21,10 @@ import {
   type AdvantageTarget,
   advantageSources,
   checkPrefix,
+  type CheckMinimum,
+  checkMinimum,
+  type CriticalRange,
+  criticalRange,
   hasHalfProficiency,
   type InitiativeDie,
   initiativeDice,
@@ -42,6 +46,7 @@ export type D20Expression = {
   unmet?: readonly WornCondition[];
   target?: AdvantageTarget;
   cursedBy?: readonly Entry[];
+  isWeaponAttack?: boolean;
 };
 
 export type D20State = {
@@ -50,6 +55,8 @@ export type D20State = {
   hindrances: Hindrance[];
   benefits: (ActiveEntry | ActiveCondition)[];
   extraDice: InitiativeDie[];
+  criticalFrom?: CriticalRange;
+  minimum?: CheckMinimum;
   failures?: ActiveCondition[];
 };
 
@@ -312,8 +319,10 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
 
   if (roll.type === 'attack') {
     const { type } = roll;
+    const isWeaponAttack = dataOf(roll).unarmed === true || (context.weapon ?? weaponOf(roll)) !== undefined;
+    const ofWeapon = stat !== 'spellAttack' && isWeaponAttack ? { isWeaponAttack } : {};
     if (stat === 'attack') {
-      return { type, modifier: bonus - d20Reduction(sheet.conditions) };
+      return { type, modifier: bonus - d20Reduction(sheet.conditions), ...ofWeapon };
     }
     if (stat === 'spellAttack') {
       return { type, modifier: requireValue(sheet, 'spellAttack', 'spellcasting') + bonus, isSpellAttack: true };
@@ -332,6 +341,7 @@ export function d20Expression(roll: Roll, context: RollContext): D20Expression {
         (data.ownAmmunition ? 0 : (magicAmmunition(sheet, data.weapon)?.bonus ?? 0)) -
         d20Reduction(sheet.conditions),
       ability: isAbility(used) ? used : undefined,
+      ...ofWeapon,
       ...(unmet && unmet.length > 0 ? { unmet } : {}),
       ...(cursedBy.length > 0 ? { cursedBy } : {}),
     };
@@ -421,13 +431,21 @@ export function formatModifier(modifier: number) {
   return modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
 }
 
+function isProficientCheck({ type, skill }: D20Expression, { entries }: CharacterSheet): boolean {
+  return type === 'check' && skill !== undefined && proficiencyFactor(entries, skill) > 0;
+}
+
 export function d20State(d20: D20Expression, sheet: CharacterSheet | undefined, options: RollOptions): D20State {
   const conditions = sheet?.conditions ?? [];
   const benefits = [
     ...(sheet && d20.target ? advantageSources(sheet.valueRules, d20.target) : []),
     ...conditionsFor(conditions, 'advantage', d20),
   ];
-  const extraDice = sheet && d20.target === 'initiative' ? initiativeDice(sheet.valueRules) : [];
+  const additions = {
+    extraDice: sheet && d20.target === 'initiative' ? initiativeDice(sheet.valueRules) : [],
+    criticalFrom: sheet && d20.isWeaponAttack ? criticalRange(sheet.valueRules) : undefined,
+    minimum: sheet && isProficientCheck(d20, sheet) ? checkMinimum(sheet.valueRules) : undefined,
+  };
   const hasAdvantage = options.advantage === 'advantage' || benefits.length > 0;
   const untrained = sheet && untrainedArmor(sheet.worn);
   const worn = sheet?.worn.armor;
@@ -450,15 +468,15 @@ export function d20State(d20: D20Expression, sheet: CharacterSheet | undefined, 
   const hasDisadvantage = options.advantage === 'disadvantage' || (!isBlockedSpell && isHindered);
   const dice = hasAdvantage === hasDisadvantage ? '1d20' : hasAdvantage ? '2d20kh1' : '2d20kl1';
   if (isImpossible) {
-    return { dice, tone: 'impossible', hindrances, benefits, extraDice };
+    return { dice, tone: 'impossible', hindrances, benefits, ...additions };
   }
   const failures = conditionsFor(conditions, 'automatic-failure', d20);
   if (failures.length > 0) {
-    return { dice, tone: 'impossible', hindrances: [], benefits: [], extraDice, failures };
+    return { dice, tone: 'impossible', hindrances: [], benefits: [], ...additions, failures };
   }
   if (hindrances.length > 0 && !hasAdvantage) {
-    return { dice, tone: 'unfavorable', hindrances, benefits, extraDice };
+    return { dice, tone: 'unfavorable', hindrances, benefits, ...additions };
   }
   const isFavored = benefits.length > 0 && !hasDisadvantage;
-  return { dice, ...(isFavored ? { tone: 'favorable' as const } : {}), hindrances, benefits, extraDice };
+  return { dice, ...(isFavored ? { tone: 'favorable' as const } : {}), hindrances, benefits, ...additions };
 }

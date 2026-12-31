@@ -30,7 +30,8 @@ export function resolveRoll(request: RollRequest, host: HostApiV1): RollResult {
   const result = host.dice.roll(state.dice);
   const natural = result.kept[0]!;
   const extra = state.extraDice.map(({ count, sides }) => host.dice.roll({ count, sides }));
-  const total = natural + expression.modifier + sum(extra.map((rolled) => rolled.total));
+  const counted = Math.max(natural, state.minimum?.minimum ?? 0);
+  const total = counted + expression.modifier + sum(extra.map((rolled) => rolled.total));
   const difficulty =
     roll.type === 'attack' ? request.target?.armorClass : (expression.difficulty ?? request.target?.difficulty);
   let outcome: RollResult['outcome'] = difficulty === undefined ? null : total >= difficulty ? 'success' : 'failure';
@@ -38,6 +39,8 @@ export function resolveRoll(request: RollRequest, host: HostApiV1): RollResult {
     outcome = 'critical-success';
   } else if (roll.type === 'attack' && natural === 1) {
     outcome = 'critical-failure';
+  } else if (state.criticalFrom && natural >= state.criticalFrom.lowest && outcome !== 'failure') {
+    outcome = 'critical-success';
   }
   const details: Record<string, string | number | boolean> = { natural };
   if (roll.type === 'save' && roll.onSuccess === 'half') {

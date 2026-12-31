@@ -68,6 +68,8 @@ export type ValueRule = { option?: ChosenOption; from?: number; attunedWith?: re
       alone?: boolean;
     }
   | { kind: 'save-advantage'; on: readonly SaveAdvantage[] }
+  | { kind: 'critical-range'; lowest: number }
+  | { kind: 'check-minimum'; minimum: number }
   | { kind: 'second-weapon'; range?: 'melee' | 'ranged'; without?: readonly string[] }
   | { kind: 'unarmed'; attack: number; damage: number; dice: string; damageType: string }
   | { kind: 'unhindered' }
@@ -308,6 +310,14 @@ function readRule(value: unknown): ValueRule[] {
     }
     case 'unhindered':
       return [{ kind: 'unhindered', ...chosen }];
+    case 'critical-range': {
+      const { lowest } = value;
+      return isWhole(lowest) && lowest >= 2 && lowest <= 19 ? [{ kind: 'critical-range', lowest, ...chosen }] : [];
+    }
+    case 'check-minimum': {
+      const { minimum } = value;
+      return isWhole(minimum) && minimum >= 2 && minimum <= 20 ? [{ kind: 'check-minimum', minimum, ...chosen }] : [];
+    }
     default:
       return [];
   }
@@ -500,6 +510,26 @@ export function unarmedRule(rules: readonly ActiveValueRule[]) {
 
 export function hasHalfProficiency(rules: readonly ActiveValueRule[]): boolean {
   return rules.some(({ rule }) => rule.kind === 'half-proficiency');
+}
+
+export type CriticalRange = { lowest: number; source: Entry };
+
+export function criticalRange(rules: readonly ActiveValueRule[]): CriticalRange | undefined {
+  return rules
+    .flatMap(({ rule, source: { entry } }) =>
+      rule.kind === 'critical-range' ? [{ lowest: rule.lowest, source: entry }] : [],
+    )
+    .sort((left, right) => left.lowest - right.lowest)[0];
+}
+
+export type CheckMinimum = { minimum: number; source: Entry };
+
+export function checkMinimum(rules: readonly ActiveValueRule[]): CheckMinimum | undefined {
+  return rules
+    .flatMap(({ rule, source: { entry } }) =>
+      rule.kind === 'check-minimum' ? [{ minimum: rule.minimum, source: entry }] : [],
+    )
+    .sort((left, right) => right.minimum - left.minimum)[0];
 }
 
 export function advantageSources(rules: readonly ActiveValueRule[], target: AdvantageTarget): ActiveEntry[] {
