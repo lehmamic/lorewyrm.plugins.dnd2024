@@ -17,7 +17,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import type { Attunement } from './attunement';
-import type { ChoiceRule } from './choice-rules';
+import { rulesOf } from './choice-rules';
 import {
   characterLevelAt,
   type ClassTimeline,
@@ -188,13 +188,9 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
 function withExpertiseIfAlready(active: ActiveEntry[]) {
   const keys = new Set<string>();
   for (const { entry, choices } of active) {
-    for (const rule of (entry.data as { choiceRules?: ChoiceRule[] } | undefined)?.choiceRules ?? []) {
-      if (rule.ifAlready === 'expertise') {
-        for (const open of choices) {
-          if (open.choice.id === rule.choice) {
-            keys.add(open.key);
-          }
-        }
+    for (const { key, choice } of choices) {
+      if (rulesOf(entry, choice.id).some(({ ifAlready }) => ifAlready === 'expertise')) {
+        keys.add(key);
       }
     }
   }
