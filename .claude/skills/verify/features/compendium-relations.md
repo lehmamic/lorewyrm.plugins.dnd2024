@@ -126,7 +126,7 @@ answer "Variant of: Weapon, +1, +2, or +3" "Weapon: Dagger"
 relations "Shield +2"
 answer "Variant of: Shield, +1, +2, or +3" "Armor: Shield"
 relations "item:arrow"
-answer "Magic variants (3): Arrow +1, Arrow +2, Arrow +3"
+answer "Magic variants (18): " "Ammunition of Slaying (Arrow, Dragons)" "Arrow +1, Arrow +2, Arrow +3"
 ```
 
 - **Poisons, traps, and contagions.** Malice is inhaled and blinds. The Rolling Stone is deadly at levels 11–16 and a nuisance at 17–20.
