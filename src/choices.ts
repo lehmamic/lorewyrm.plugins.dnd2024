@@ -489,19 +489,18 @@ function takenElsewhere(
       .map(({ entry }) => entry.id);
   }
   if (choice.grantAs) {
-    // Why: a choice that draws from the spellbook may take a spell that another source gives, but not one that another such choice holds.
     const drawsFromSpellbook = isFromSpellbook(rules);
     const roles = drawsFromSpellbook ? [choice.grantAs] : (exclusiveRoles[choice.grantAs] ?? []);
-    const counts = drawsFromSpellbook
+    const blocks = drawsFromSpellbook
       ? (from: string) => isElsewhereInList(from) && spellbookPickOf(active, from) !== undefined
       : isElsewhereInList;
-    const isHeld = (froms: readonly string[]) =>
-      !drawsFromSpellbook || froms.some((from) => !isElsewhereInList(from) || counts(from));
+    const isHeldByBlocker = (froms: readonly string[]) =>
+      !drawsFromSpellbook || froms.some((from) => !isElsewhereInList(from) || blocks(from));
     const heldElsewhere = () => {
       const held: string[] = [];
       for (const holder of holdersOf(active.entries, roles, classId)) {
         const { id } = holder.entry;
-        if (picked.includes(id) ? !staysValid(id, holder.froms, counts) : isHeld(holder.froms)) {
+        if (picked.includes(id) ? !staysValid(id, holder.froms, blocks) : isHeldByBlocker(holder.froms)) {
           held.push(id);
         }
       }
