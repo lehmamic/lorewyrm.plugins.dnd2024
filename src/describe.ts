@@ -487,7 +487,6 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     const notes = isWeapon(entry) ? attackNotes(sheet, active, host) : '';
     for (const { id, roll, namedBy, damage, isAlternative } of own) {
       const isOfCompanion = namedBy?.some(({ companion }) => companion) === true;
-      // Why: a companion is another creature, so what hinders the character does not hinder its attack.
       const companionSheet = isOfCompanion
         ? castingsOf(sheetWithoutHindrances(sheet), active).find((found) => found.caster === caster)?.sheet
         : undefined;
