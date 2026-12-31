@@ -332,6 +332,22 @@ describe('a spell of two classes', () => {
     ]);
   });
 
+  it('deals at each of several saving throws only the damage of that one', () => {
+    const symbol = { 'class:cleric#prepared-spells-1': ['symbol'], 'class:wizard#prepared-spells-1': ['symbol'] };
+    const both = withSpells([['cleric', 1], ['wizard', 1]], symbol, { values: abilities });
+    const rolls = rollsOf(both, 'symbol').map(({ label, onSuccess, damage }) => [label, onSuccess, damage?.map(({ text }) => text)]);
+
+    expect(rolls.slice(0, 6)).toEqual([
+      ['Death (Cleric)', 'half', ['10d10 necrotic']],
+      ['Pain (Cleric)', 'none', undefined],
+      ['Discord (Cleric)', 'none', undefined],
+      ['Fear (Cleric)', 'none', undefined],
+      ['Sleep (Cleric)', 'none', undefined],
+      ['Stunning (Cleric)', 'none', undefined],
+    ]);
+    expect(rolls).toHaveLength(12);
+  });
+
   it('is an action of each class', () => {
     const rows = deriveStats(character, host).actions!.filter(({ entry }) => entry === id('spell:poison-spray'));
 

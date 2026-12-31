@@ -1618,7 +1618,11 @@
             "verbal": { "type": "boolean" },
             "somatic": { "type": "boolean" },
             "material": { "type": "boolean" },
-            "materialText": { "type": "string" }
+            "materialText": { "type": "string" },
+            "materialCostGp": {
+              "description": "Not read by the plugin. The first price that materialText names, in GP, such as 0.01 for 1 CP. For a price per piece it is that of one piece.",
+              "type": "number"
+            }
           }
         }
       },
@@ -1824,7 +1828,17 @@
           "if": { "type": "number" },
           "then": { "anyOf": [{ "enum": [0, 0.125, 0.25, 0.5] }, { "type": "integer", "minimum": 1, "maximum": 30 }] }
         },
-        "xp": { "type": "integer" }
+        "xp": { "type": "integer" },
+        "cost": {
+          "description": "Not read by the plugin. The price of an animal that can be bought.",
+          "type": "object",
+          "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } },
+          "required": ["amount", "currency"]
+        },
+        "carryingCapacity": {
+          "description": "Not read by the plugin. How much an animal that can be bought carries, in pounds.",
+          "type": "number"
+        }
       },
       "if": { "not": { "required": ["xp"] } },
       "then": { "required": ["cr"] }
@@ -1973,7 +1987,7 @@
           "$ref": "#/$defs/EntryId"
         },
         "baseAmmunition": {
-          "description": "The whole id of the ammunition that this item is. While it is equipped, bonus counts for the weapons that shoot it.",
+          "description": "The whole id of the ammunition that this item is. While it is equipped, bonus counts for the weapons that shoot it, if it has one.",
           "$ref": "#/$defs/EntryId"
         },
         "baseItem": {
@@ -2032,8 +2046,7 @@
             "then": { "required": ["armorClassBonus"] },
             "else": { "required": ["baseArmorClass"] }
           }
-        },
-        { "if": { "required": ["baseAmmunition"] }, "then": { "required": ["bonus"] } }
+        }
       ]
     },
     "RuleData": {

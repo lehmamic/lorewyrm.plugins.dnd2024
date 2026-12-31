@@ -7,7 +7,7 @@
 #   pattern: a regular expression that matches the whole of such an id or name
 # A fixed option of an entry is '<id of the entry>#<choice>.<option>'.
 # `lang: en` or `lang: de` is given when the problem is one of one language.
-# The checks text, heading, pairing, data and book also need `extra` and `missing`, copied from the message of the check,
+# The checks text, heading, pairing, data, book and save also need `extra` and `missing`, copied from the message of the check,
 # so that any other difference in the same entry still fails. `own` allows a description that is written for this plugin,
 # because the SRD has only a row of a table or no text of its own. `heading` allows a name that is not the heading in the
 # PDF, and the text below that heading is still compared. An exception that no problem needs is a problem itself.
@@ -32,7 +32,7 @@
 - check: name
   pattern: 'dnd-2024:rule:weapon-mastery-.+'
   lang: de
-  reason: The names of the entries start with Waffenmeisterung, the headings of the PDF do not. The book check compares their texts.
+  reason: The names of the entries start with Waffenbeherrschung, the headings of the PDF do not. The book check compares their texts.
 - check: list
   pattern: 'dnd-2024:rule:weapon-property-.+'
   reason: The entries of the weapon properties are named after their property. No name list has these names.
@@ -151,6 +151,12 @@
   reason: The PDF breaks the line at the hyphen of the word, and the PDF reader takes it for a word break.
   extra: 'ninecourse'
   missing: 'nine - course'
+- check: save
+  entry: dnd-2024:spell:incendiary-cloud
+  lang: de
+  reason: The German PDF first asks for a Dexterity saving throw and then calls the same one a Constitution saving throw. The English PDF has only Dexterity.
+  extra: 'con none, dex half'
+  missing: 'dex half'
 - check: own
   pattern: 'dnd-2024:(armor|weapon):.+'
   reason: The SRD has only a row of a table and the rules of the category, the properties and the mastery.

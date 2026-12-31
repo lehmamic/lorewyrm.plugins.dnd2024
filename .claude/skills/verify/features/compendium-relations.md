@@ -55,13 +55,16 @@ relations "Bless"
 answer "Always prepared by (" "Life Domain"
 ```
 
-- **Features by level.** The class gets Arcane Recovery at level 1, the subclass Evocation Savant at level 3.
+- **Features by level.** The class gets Arcane Recovery at level 1, the subclass Evocation Savant at level 3. The table of a class
+  also names the level of its subclass and a feature that comes again: the Bard gets a second Expertise at level 9.
 
 ```steps
 text "class:wizard"
 answer /Features by Level[\s\S]*\| 1 \|[^\n]*Arcane Recovery/
 text "subclass:evoker"
 answer /Features by Level[\s\S]*\| 3 \|[^\n]*Evocation Savant/
+text "class:bard"
+answer /Features by Level[\s\S]*\| 3 \|[^\n]*Bard Subclass/ /\| 9 \|[^\n]*Expertise/
 ```
 
 - **A background and a chosen tool.** The Soldier chooses its gaming set, so no tool is listed.
@@ -79,7 +82,7 @@ lacks "Tool Proficiency"
 ```steps
 locale de
 relations "weapon:longsword"
-answer "Beherrschung: Waffenmeisterung: Auslaugen"
+answer "Beherrschung: Waffenbeherrschung: Auslaugen"
 relations "rule:weapon-mastery-sap"
 answer "Waffen ("
 locale en

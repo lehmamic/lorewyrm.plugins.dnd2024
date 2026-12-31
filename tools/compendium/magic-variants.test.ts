@@ -28,6 +28,7 @@ const shard = entry('item', 'shard', {
   tags: ['ammunition'],
   data: { weight: 0.25, bundles: [{ count: 12, weight: 3, cost: { amount: 1, currency: 'gp' } }] },
 });
+const pearl: Entry = { ...shard, id: 'dnd-2024:item:pearl', name: both('Pearl', 'Perle') };
 const blade = entry('weapon', 'glass-blade', {
   name: both('Glass Blade', 'Glasklinge'),
   description: both(
@@ -233,7 +234,7 @@ function varied(slug: string, data: object, text: [en: string, de: string], fiel
 }
 
 const plain: [string, string] = ['*Wondrous Item, Rarity Varies*\n\nIt rings.', '*Ding, Seltenheit variiert*\n\nEs klingt.'];
-const magicItemsWith = (item: Entry) => magicKinds([plate, pane, item]).filter((found) => found.type === 'magic-item');
+const magicItemsWith = (item: Entry) => magicKinds([plate, pane, shard, pearl, item]).filter((found) => found.type === 'magic-item');
 const short = ({ id }: Entry) => id.split(':')[2];
 
 describe('the kinds of a magic item on base items', () => {
@@ -278,6 +279,29 @@ describe('the kinds of a magic item on base items', () => {
     expect(found.map(short)).toEqual(['ward', 'ward-ember', 'ward-frost']);
     expect(found[1]!.name).toEqual(both('Chime (ember)', 'Klang (ember-de)'));
     expect(found[1]!.data).toMatchObject({ baseArmor: plate.id, baseArmorClass: 17 });
+  });
+
+  it('are made for each ammunition, and also without a base when the item says so', () => {
+    const magic = { kinds: [kind('ember'), kind('frost')] };
+    const data = { category: 'weapon', subtype: 'Any Ammunition', rarity: 'rare' };
+    const texts: [string, string] = ['*Weapon (any), Rare*\n\nIt chimes.', '*Waffe (beliebig), selten*\n\nSie klingt.'];
+    const found = magicItemsWith(varied('volley', { ...data, magic: { ...magic, kindsWithoutBase: true } }, texts));
+    const onBase = found.find((item) => short(item) === 'volley-shard-frost')!;
+
+    expect(found.map(short)).toEqual([
+      'volley',
+      'volley-shard',
+      'volley-pearl',
+      'volley-ember',
+      'volley-frost',
+      'volley-shard-ember',
+      'volley-shard-frost',
+      'volley-pearl-ember',
+      'volley-pearl-frost',
+    ]);
+    expect(found.find((item) => short(item) === 'volley-ember')!.data).not.toHaveProperty('baseAmmunition');
+    expect(onBase.data).toMatchObject({ baseAmmunition: shard.id, weight: shard.data!.weight });
+    expect(onBase.data).not.toHaveProperty('bonus');
   });
 });
 

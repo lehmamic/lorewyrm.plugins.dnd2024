@@ -46,7 +46,7 @@ export function inEveryLocale(textIn: (locale: ItemLocale) => string): Record<It
   return Object.fromEntries(itemLocales.map((locale) => [locale, textIn(locale)])) as Record<ItemLocale, string>;
 }
 
-function kindOf(base: Entry): Kind {
+export function kindOf(base: Entry): Kind {
   if (base.type === 'weapon' || base.type === 'armor') return base.type;
   if (base.type === 'item' && base.tags?.includes('ammunition')) return 'ammunition';
   throw new Error(`${base.id} is no weapon, armor, or ammunition.`);
@@ -78,7 +78,7 @@ export function dataOfBase(base: Entry, kind: Kind, bonus: number): Record<strin
       return { ...data, baseCategory: category, [key]: (data[key] as number) + bonus };
     }
     case 'ammunition':
-      return { ...data, bonus };
+      return { ...data, ...(bonus ? { bonus } : {}) };
   }
 }
 

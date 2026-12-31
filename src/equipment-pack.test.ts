@@ -113,7 +113,7 @@ const pages: Record<string, Record<Locale, Shown[]>> = {
       ['Versatile', '2d10'],
     ],
     de: [
-      ['Beherrschung', 'Waffenmeisterung: Auslaugen'],
+      ['Beherrschung', 'Waffenbeherrschung: Auslaugen'],
       ['Eigenschaften', 'Weitreichend, Gezeitengebunden'],
       ['Preis', '300 GM'],
       ['Gewicht (Pfund)', '7'],

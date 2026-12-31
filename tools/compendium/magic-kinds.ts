@@ -2,7 +2,7 @@ import type { DamageRoll, Entry, Grant, Roll } from '@lorewyrm/plugin-api';
 
 import { baseItemsOf, isCollective } from './base-items.ts';
 import type { ItemLocale } from './item-values.ts';
-import { dataOfBase, inEveryLocale, referenceKeys, slugOf, withBonus } from './magic-variants.ts';
+import { dataOfBase, inEveryLocale, kindOf, referenceKeys, slugOf, withBonus } from './magic-variants.ts';
 
 const quarterstaff = 'dnd-2024:weapon:quarterstaff';
 
@@ -31,6 +31,7 @@ type Magic = {
   without?: string[];
   proficientWith?: string[];
   kinds?: Kind[];
+  kindsWithoutBase?: boolean;
 };
 
 const rarityNames: Record<ItemLocale, Record<string, string>> = {
@@ -113,7 +114,7 @@ function ownRolls({ rolls = [], data }: Entry): Roll[] {
 function onBase(item: Entry, base: Entry): Entry {
   const magic = magicOf(item);
   const { bonus = 0, properties = [], range, without = [] } = magic;
-  const kind = base.type === 'weapon' ? 'weapon' : 'armor';
+  const kind = kindOf(base);
   const ofBase = Object.fromEntries(
     Object.entries(dataOfBase(base, kind, bonus)).filter(([key]) => !without.includes(key)),
   );
@@ -237,7 +238,7 @@ function builtFrom(entry: Entry, entries: readonly Entry[], byId: ReadonlyMap<st
   if (base !== undefined) return [onBase(entry, baseOf(entry, base, byId))];
   const plain = { ...entry, data: withoutMagic(entry.data) };
   if (isCollective(entry)) return [plain];
-  const bases = baseItemsOf(entry, entries).filter(({ type }) => type === 'weapon' || type === 'armor');
+  const bases = baseItemsOf(entry, entries);
   const [only] = bases;
   if (only && bases.length === 1) return [onBase(entry, only)];
   return [plain, ...bases.map((item) => variantOnBase(entry, item))];
@@ -248,12 +249,12 @@ export function magicKinds(entries: readonly Entry[]): Entry[] {
   return entries.map(asFocus).flatMap((entry): Entry[] => {
     if (entry.type === 'item') return [itemOnBase(entry, byId)];
     if (entry.type !== 'magic-item') return [entry];
-    const { kinds = [] } = magicOf(entry);
+    const { kinds = [], kindsWithoutBase = false } = magicOf(entry);
     if (kinds.length === 0 && isOpenRarity(entry) && !isCollective(entry)) {
       throw new Error(`${entry.id}: its rarity is open, so it needs kinds or a subtype that names its base items.`);
     }
     const built = builtFrom(entry, entries, byId);
-    const stems = built.length > 1 ? built.slice(1) : built;
+    const stems = built.length > 1 && !kindsWithoutBase ? built.slice(1) : built;
     return [...built, ...stems.flatMap((stem) => kinds.map((kind) => variantOfKind(entry, stem, kind, kinds)))];
   });
 }
