@@ -199,9 +199,9 @@ describe('Potent Spellcasting of the Druid', () => {
     derive({
       classId: 'druid',
       level,
-      subclass: 'circle-of-the-land',
       abilities: { wis: 16 },
       choices: {
+        'dnd-2024:class:druid#subclass': { entries: ['dnd-2024:subclass:circle-of-the-land'] },
         ...pick('feature:druid-elemental-fury', 'elemental-fury', 'potent-spellcasting'),
         ...pick('feature:circle-of-the-land-circle-of-the-land-spells', 'land', 'polar-land'),
         'dnd-2024:class:druid#cantrips-1': { entries: ['dnd-2024:spell:poison-spray'] },
