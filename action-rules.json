@@ -2772,6 +2772,2161 @@
       }
     ]
   },
+  "dnd-2024:magic-item:cloak-of-invisibility": {
+    "actions": [
+      {
+        "id": "invisibility",
+        "group": "action",
+        "text": {
+          "en": "Pull the hood over your head: you have the Invisible condition for 1 hour, or until you pull the hood down or take the cloak off.",
+          "de": "Zieh dir die Kapuze über den Kopf: Du bist eine Stunde lang unsichtbar oder bis du die Kapuze abnimmst oder den Umhang ablegst."
+        },
+        "resource": "charges.cloakOfInvisibility",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.cloakOfInvisibility",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:cube-of-force": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Cube of Force: Spells",
+          "de": "Würfel der Kraft: Zauber"
+        },
+        "text": {
+          "en": "Cast one of these spells from it (save DC 17). Charges: Mage Armor 1, Shield 1, Tiny Hut 3, Private Sanctum 4, Resilient Sphere 4, Wall of Force 5.",
+          "de": "Wirke damit einen dieser Zauber (Rettungswurf-SG 17). Ladungen: Energiewand 5, Magierrüstung 1, Privates Heiligtum 4, Schild 1, Unverwüstliche Sphäre 4, Winzige Hütte 3."
+        },
+        "resource": "charges.cubeOfForce",
+        "charges": {
+          "min": 1,
+          "max": 5
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.cubeOfForce",
+        "max": {
+          "kind": "fixed",
+          "amount": 10
+        },
+        "regains": {
+          "en": "Regains 1d6 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W6 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:cubic-gate": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Cubic Gate: Spells",
+          "de": "Würfel der Ebenen: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it as a Magic action. It leads to the plane of the side that you press. Charges: Gate 1, Plane Shift 1.",
+          "de": "Wirke damit einen dieser Zauber als magische Aktion. Er führt zur Existenzebene der gedrückten Seite. Ladungen: Ebenenwechsel 1, Tor 1."
+        },
+        "resource": "charges.cubicGate",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.cubicGate",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:eyes-of-charming": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "group": "action",
+        "text": {
+          "en": "Cast Charm Person from it (save DC 13). For 1 charge, it is the level 1 version. Each additional charge raises the level by 1.",
+          "de": "Wirke damit Person bezaubern (Rettungswurf-SG 13). Mit einer Ladung hat der Zauber den 1. Grad. Jede weitere Ladung erhöht den Grad um 1."
+        },
+        "resource": "charges.eyesOfCharming",
+        "charges": {
+          "min": 1,
+          "max": 3
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.eyesOfCharming",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains all charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen alle Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:figurine-of-wondrous-power-ivory-goats": {
+    "actions": [
+      {
+        "id": "goat-of-traveling",
+        "label": {
+          "en": "Goat of Traveling",
+          "de": "Ziege des Reisens"
+        },
+        "text": {
+          "en": "The figurine becomes a Large goat with the statistics of a Riding Horse. Each hour or part of an hour in goat form costs 1 charge.",
+          "de": "Die Figur wird zu einer großen Ziege mit den Spielwerten eines Reitpferds. Jede angebrochene Stunde in Ziegengestalt kostet eine Ladung."
+        },
+        "resource": "charges.figurineOfWondrousPowerIvoryGoats",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      {
+        "id": "goat-of-terror",
+        "label": {
+          "en": "Goat of Terror",
+          "de": "Ziege des Schreckens"
+        },
+        "text": {
+          "en": "The figurine becomes a Giant Goat for up to 3 hours, and again only after 15 days. While you ride it, each Hostile creature that starts its turn within 30 ft. of it makes a DC 15 Wisdom saving throw or has the Frightened condition for 1 minute. It repeats the save at the end of each of its turns.",
+          "de": "Die Figur wird bis zu drei Stunden lang zu einer Riesenziege, erneut erst nach 15 Tagen. Während du sie reitest, führt jede feindlich gesinnte Kreatur, die ihren Zug im Abstand von bis zu 30 Fuß von ihr beginnt, einen SG-15-Weisheitsrettungswurf aus oder ist eine Minute lang verängstigt. Sie wiederholt den Wurf am Ende jedes ihrer Züge."
+        },
+        "rolls": [
+          "save"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.figurineOfWondrousPowerIvoryGoats",
+        "max": {
+          "kind": "fixed",
+          "amount": 24
+        },
+        "regains": {
+          "en": "When the goat has no charges left, it cannot be used for 7 days. Then it regains all charges.",
+          "de": "Hat die Ziege keine Ladungen mehr, so ist sie sieben Tage lang nicht verwendbar. Dann erhält sie alle Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:gem-of-brightness": {
+    "actions": [
+      {
+        "id": "second-command-word",
+        "label": {
+          "en": "Gem of Brightness: Second Command Word",
+          "de": "Edelstein der Helligkeit: Zweites Befehlswort"
+        },
+        "group": "action",
+        "text": {
+          "en": "A beam of light hits one creature that you can see within 60 ft. It makes a DC 15 Constitution saving throw. On a failed save, it has the Blinded condition for 1 minute and repeats the save at the end of each of its turns.",
+          "de": "Ein Lichtstrahl trifft eine Kreatur im Abstand von bis zu 60 Fuß, die du sehen kannst. Sie führt einen SG-15-Konstitutionsrettungswurf aus. Misslingt er, so ist sie eine Minute lang blind und wiederholt den Wurf am Ende jedes ihrer Züge."
+        },
+        "rolls": [
+          "save"
+        ],
+        "resource": "charges.gemOfBrightness",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      {
+        "id": "third-command-word",
+        "label": {
+          "en": "Gem of Brightness: Third Command Word",
+          "de": "Edelstein der Helligkeit: Drittes Befehlswort"
+        },
+        "group": "action",
+        "text": {
+          "en": "The gem flares in a 30-foot Cone. Each creature in it makes a DC 15 Constitution saving throw. On a failed save, it has the Blinded condition for 1 minute and repeats the save at the end of each of its turns.",
+          "de": "Der Edelstein leuchtet in einem Kegel von 30 Fuß auf. Jede Kreatur darin führt einen SG-15-Konstitutionsrettungswurf aus. Misslingt er, so ist sie eine Minute lang blind und wiederholt den Wurf am Ende jedes ihrer Züge."
+        },
+        "rolls": [
+          "save"
+        ],
+        "resource": "charges.gemOfBrightness",
+        "charges": {
+          "min": 5,
+          "max": 5
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.gemOfBrightness",
+        "max": {
+          "kind": "fixed",
+          "amount": 50
+        },
+        "regains": {
+          "en": "Its charges never come back. Without charges, the gem is a nonmagical jewel worth 50 GP.",
+          "de": "Die Ladungen kommen nicht zurück. Ohne Ladungen ist der Edelstein ein nichtmagisches Juwel im Wert von 50 GM."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:gem-of-seeing": {
+    "actions": [
+      {
+        "id": "see",
+        "group": "action",
+        "text": {
+          "en": "For the next 10 minutes, you have Truesight out to 120 ft. when you peer through the gem.",
+          "de": "In den nächsten zehn Minuten hast du Wahrer Blick mit einer Reichweite von 120 Fuß, wenn du durch den Edelstein blickst."
+        },
+        "resource": "charges.gemOfSeeing",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.gemOfSeeing",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:hammer-of-thunderbolts": {
+    "actions": [
+      {
+        "id": "hurl",
+        "label": {
+          "en": "Hammer of Thunderbolts: Thunderclap",
+          "de": "Hammer des Blitzschlags: Donnerschlag"
+        },
+        "group": "action",
+        "text": {
+          "en": "Make a ranged attack with the weapon as if it had the Thrown property (20/60 ft.). On a hit, the target and every creature within 30 ft. of it other than you make a DC 17 Constitution saving throw or have the Stunned condition until the end of your next turn. The weapon then flies back to your hand.",
+          "de": "Führe einen Fernkampfangriff mit der Waffe aus, als wäre sie eine Wurfwaffe (20/60 Fuß). Bei einem Treffer führen das Ziel und jede Kreatur im Abstand von bis zu 30 Fuß von ihm außer dir einen SG-17-Konstitutionsrettungswurf aus oder sind bis zum Ende deines nächsten Zugs betäubt. Danach fliegt die Waffe zurück in deine Hand."
+        },
+        "rolls": [
+          "save"
+        ],
+        "resource": "charges.hammerOfThunderbolts",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.hammerOfThunderbolts",
+        "max": {
+          "kind": "fixed",
+          "amount": 5
+        },
+        "regains": {
+          "en": "Regains 1d4 + 1 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W4+1 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:helm-of-teleportation": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "group": "action",
+        "text": {
+          "en": "Cast Teleport from it.",
+          "de": "Wirke damit Teleportieren."
+        },
+        "resource": "charges.helmOfTeleportation",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.helmOfTeleportation",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:luck-blade": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Luck Blade: Wish",
+          "de": "Glücksklinge: Wunsch"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Wish from it. You cannot do this again until the next dawn.",
+          "de": "Wirke damit Wunsch. Das geht erst ab dem nächsten Morgengrauen wieder."
+        },
+        "resource": "charges.luckBlade",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.luckBlade",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Its charges never come back. The weapon has 1d3 charges: tick off those that yours does not have.",
+          "de": "Die Ladungen kommen nicht zurück. Die Waffe hat 1W3 Ladungen: Hake die ab, die deine nicht hat."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:mace-of-terror": {
+    "actions": [
+      {
+        "id": "wave-of-terror",
+        "label": {
+          "en": "Mace of Terror: Wave of Terror",
+          "de": "Streitkolben des Terrors: Woge des Schreckens"
+        },
+        "group": "action",
+        "text": {
+          "en": "Each creature of your choice within 30 ft. makes a DC 15 Wisdom saving throw or has the Frightened condition for 1 minute. It repeats the save at the end of each of its turns and has to move as far away from you as it can.",
+          "de": "Jede Kreatur deiner Wahl im Abstand von bis zu 30 Fuß führt einen SG-15-Weisheitsrettungswurf aus oder ist eine Minute lang verängstigt. Sie wiederholt den Wurf am Ende jedes ihrer Züge und muss sich so weit wie möglich von dir entfernen."
+        },
+        "rolls": [
+          "save"
+        ],
+        "resource": "charges.maceOfTerror",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.maceOfTerror",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:medallion-of-thoughts": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "group": "action",
+        "text": {
+          "en": "Cast Detect Thoughts from it (save DC 13).",
+          "de": "Wirke damit Gedanken wahrnehmen (Rettungswurf-SG 13)."
+        },
+        "resource": "charges.medallionOfThoughts",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.medallionOfThoughts",
+        "max": {
+          "kind": "fixed",
+          "amount": 5
+        },
+        "regains": {
+          "en": "Regains 1d4 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W4 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:nine-lives-stealer": {
+    "actions": [
+      {
+        "id": "life-stealing",
+        "label": {
+          "en": "Nine Lives Stealer: Life Stealing",
+          "de": "Dieb der Neun Leben: Lebensentzug"
+        },
+        "text": {
+          "en": "The creature makes a DC 15 Constitution saving throw or is slain. Constructs and Undead succeed automatically. The weapon loses the charge only if the creature is slain.",
+          "de": "Die Kreatur führt einen SG-15-Konstitutionsrettungswurf aus oder stirbt. Konstrukte und Untote bestehen ihn automatisch. Die Waffe verliert die Ladung nur, wenn die Kreatur getötet wird."
+        },
+        "condition": {
+          "en": "Natural 20 against a creature with fewer than 100 Hit Points",
+          "de": "Natürliche 20 gegen eine Kreatur mit weniger als 100 Trefferpunkten"
+        },
+        "rolls": [
+          "save"
+        ],
+        "resource": "charges.nineLivesStealer",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.nineLivesStealer",
+        "max": {
+          "kind": "fixed",
+          "amount": 9
+        },
+        "regains": {
+          "en": "Its charges never come back. The weapon has 1d8 + 1 charges: tick off those that yours does not have.",
+          "de": "Die Ladungen kommen nicht zurück. Die Waffe hat 1W8+1 Ladungen: Hake die ab, die deine nicht hat."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:orb-of-dragonkind": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Dragon Orb: Spells",
+          "de": "Kugel der Drachen: Zauber"
+        },
+        "text": {
+          "en": "Cast one of these spells from it while you control it. Charges: Cure Wounds (level 9) 4, Daylight 1, Death Ward 2, Detect Magic 0, Scrying (save DC 18) 3.",
+          "de": "Wirke damit einen dieser Zauber, solange du die Kugel kontrollierst. Ladungen: Ausspähung (Rettungswurf-SG 18) 3, Magie entdecken 0, Tageslicht 1, Todesschutz 2, Wunden heilen (9. Grad) 4."
+        },
+        "resource": "charges.orbOfDragonkind",
+        "charges": {
+          "min": 0,
+          "max": 4
+        }
+      },
+      {
+        "id": "control",
+        "label": {
+          "en": "Dragon Orb: Control the Orb",
+          "de": "Kugel der Drachen: Kugel kontrollieren"
+        },
+        "group": "action",
+        "text": {
+          "en": "Peer into the orb and make a DC 15 Charisma saving throw. On a success, you control the orb as long as you are attuned to it. On a failed save, you have the Charmed condition as long as you are attuned to it.",
+          "de": "Blicke in die Kugel und führe einen SG-15-Charismarettungswurf aus. Bei einem Erfolg kontrollierst du die Kugel, solange du auf sie eingestimmt bist. Misslingt er, so bist du bezaubert, solange du auf sie eingestimmt bist."
+        },
+        "rolls": [
+          "save"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.orbOfDragonkind",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d4 + 3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W4+3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:pipes-of-haunting": {
+    "actions": [
+      {
+        "id": "tune",
+        "group": "action",
+        "text": {
+          "en": "Each creature of your choice within 30 ft. makes a DC 15 Wisdom saving throw or has the Frightened condition for 1 minute. It repeats the save at the end of each of its turns. A creature that succeeds is immune to these pipes for 24 hours.",
+          "de": "Jede Kreatur deiner Wahl im Abstand von bis zu 30 Fuß führt einen SG-15-Weisheitsrettungswurf aus oder ist eine Minute lang verängstigt. Sie wiederholt den Wurf am Ende jedes ihrer Züge. Eine Kreatur, die ihn besteht, ist 24 Stunden lang gegen diese Flöte immun."
+        },
+        "resource": "charges.pipesOfHaunting",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.pipesOfHaunting",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:pipes-of-the-sewers": {
+    "actions": [
+      {
+        "id": "call-rats",
+        "label": {
+          "en": "Pipes of the Sewers: Call Rats",
+          "de": "Flöte des Rattenfängers: Ratten rufen"
+        },
+        "group": "bonus-action",
+        "text": {
+          "en": "When you play the pipes as a Magic action, call one Swarm of Rats per charge if enough rats are within half a mile. The swarms move toward the music, but you do not control them.",
+          "de": "Wenn du die Flöte als magische Aktion spielst, rufst du je Ladung einen Rattenschwarm herbei, sofern genügend Ratten im Abstand von bis zu einer halben Meile sind. Die Schwärme folgen der Musik, stehen aber nicht unter deiner Kontrolle."
+        },
+        "resource": "charges.pipesOfTheSewers",
+        "charges": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "id": "sway-swarm",
+        "label": {
+          "en": "Pipes of the Sewers: Sway a Swarm",
+          "de": "Flöte des Rattenfängers: Schwarm beeinflussen"
+        },
+        "group": "action",
+        "text": {
+          "en": "While you play, a Swarm of Rats that comes within 30 ft. and that no other creature controls makes a DC 15 Wisdom saving throw. On a failed save, it is Friendly to you and your allies and obeys you as long as you keep playing each round.",
+          "de": "Während du spielst, führt jeder Rattenschwarm, der dir bis auf 30 Fuß nahe kommt und nicht unter fremder Kontrolle steht, einen SG-15-Weisheitsrettungswurf aus. Misslingt er, so ist der Schwarm dir und deinen Verbündeten freundlich gesinnt und gehorcht dir, solange du jede Runde weiterspielst."
+        },
+        "rolls": [
+          "save"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.pipesOfTheSewers",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:ring-of-animal-influence": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Ring of Animal Influence: Spells",
+          "de": "Ring des Tierumgangs: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (save DC 13). Charges: Animal Friendship 1, Fear (Beasts only) 1, Speak with Animals 1.",
+          "de": "Wirke damit einen dieser Zauber (Rettungswurf-SG 13). Ladungen: Furcht (nur Tiere) 1, Mit Tieren sprechen 1, Tierfreundschaft 1."
+        },
+        "resource": "charges.ringOfAnimalInfluence",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.ringOfAnimalInfluence",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:ring-of-elemental-command": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Ring of Elemental Command: Spells",
+          "de": "Ring der Elementar-Herrschaft: Zauber"
+        },
+        "text": {
+          "en": "Cast a spell of the linked plane from it (save DC 18). The table of the ring lists the spells and their charges.",
+          "de": "Wirke damit einen Zauber der verbundenen Ebene (Rettungswurf-SG 18). Die Tabelle des Rings nennt die Zauber und ihre Ladungen."
+        },
+        "resource": "charges.ringOfElementalCommand",
+        "charges": {
+          "min": 0,
+          "max": 5
+        }
+      },
+      {
+        "id": "elemental-compulsion",
+        "label": {
+          "en": "Ring of Elemental Command: Elemental Compulsion",
+          "de": "Ring der Elementar-Herrschaft: Elementarzwang"
+        },
+        "group": "action",
+        "text": {
+          "en": "An Elemental that you see within 60 ft. makes a DC 18 Wisdom saving throw. On a failed save, it has the Charmed condition until the start of your next turn, and you determine its move and action on its next turn.",
+          "de": "Ein Elementar im Abstand von bis zu 60 Fuß, den du sehen kannst, führt einen SG-18-Weisheitsrettungswurf aus. Misslingt er, so ist er bis zum Beginn deines nächsten Zugs bezaubert, und du bestimmst seine Bewegung und Aktion in seinem nächsten Zug."
+        },
+        "rolls": [
+          "save"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.ringOfElementalCommand",
+        "max": {
+          "kind": "fixed",
+          "amount": 5
+        },
+        "regains": {
+          "en": "Regains 1d4 + 1 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W4+1 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:ring-of-elemental-command-air": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Ring of Elemental Command: Spells",
+          "de": "Ring der Elementar-Herrschaft: Zauber"
+        },
+        "text": {
+          "en": "Cast one of these spells from it (save DC 18). Charges: Chain Lightning 3, Feather Fall 0, Gust of Wind 2, Wind Wall 1.",
+          "de": "Wirke damit einen dieser Zauber (Rettungswurf-SG 18). Ladungen: Federfall 0, Kettenblitz 3, Windstoß 2, Windwall 1."
+        },
+        "resource": "charges.ringOfElementalCommand",
+        "charges": {
+          "min": 0,
+          "max": 3
+        }
+      },
+      {
+        "id": "elemental-compulsion",
+        "label": {
+          "en": "Ring of Elemental Command: Elemental Compulsion",
+          "de": "Ring der Elementar-Herrschaft: Elementarzwang"
+        },
+        "group": "action",
+        "text": {
+          "en": "An Elemental that you see within 60 ft. makes a DC 18 Wisdom saving throw. On a failed save, it has the Charmed condition until the start of your next turn, and you determine its move and action on its next turn.",
+          "de": "Ein Elementar im Abstand von bis zu 60 Fuß, den du sehen kannst, führt einen SG-18-Weisheitsrettungswurf aus. Misslingt er, so ist er bis zum Beginn deines nächsten Zugs bezaubert, und du bestimmst seine Bewegung und Aktion in seinem nächsten Zug."
+        },
+        "rolls": [
+          "save"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.ringOfElementalCommand",
+        "max": {
+          "kind": "fixed",
+          "amount": 5
+        },
+        "regains": {
+          "en": "Regains 1d4 + 1 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W4+1 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:ring-of-elemental-command-earth": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Ring of Elemental Command: Spells",
+          "de": "Ring der Elementar-Herrschaft: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (save DC 18). Charges: Earthquake 5, Stone Shape 2, Stoneskin 3, Wall of Stone 3.",
+          "de": "Wirke damit einen dieser Zauber (Rettungswurf-SG 18). Ladungen: Erdbeben 5, Stein formen 2, Steinhaut 3, Steinwand 3."
+        },
+        "resource": "charges.ringOfElementalCommand",
+        "charges": {
+          "min": 2,
+          "max": 5
+        }
+      },
+      {
+        "id": "elemental-compulsion",
+        "label": {
+          "en": "Ring of Elemental Command: Elemental Compulsion",
+          "de": "Ring der Elementar-Herrschaft: Elementarzwang"
+        },
+        "group": "action",
+        "text": {
+          "en": "An Elemental that you see within 60 ft. makes a DC 18 Wisdom saving throw. On a failed save, it has the Charmed condition until the start of your next turn, and you determine its move and action on its next turn.",
+          "de": "Ein Elementar im Abstand von bis zu 60 Fuß, den du sehen kannst, führt einen SG-18-Weisheitsrettungswurf aus. Misslingt er, so ist er bis zum Beginn deines nächsten Zugs bezaubert, und du bestimmst seine Bewegung und Aktion in seinem nächsten Zug."
+        },
+        "rolls": [
+          "save"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.ringOfElementalCommand",
+        "max": {
+          "kind": "fixed",
+          "amount": 5
+        },
+        "regains": {
+          "en": "Regains 1d4 + 1 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W4+1 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:ring-of-elemental-command-fire": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Ring of Elemental Command: Spells",
+          "de": "Ring der Elementar-Herrschaft: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (save DC 18). Charges: Burning Hands 1, Fireball 2, Fire Storm 4, Wall of Fire 3.",
+          "de": "Wirke damit einen dieser Zauber (Rettungswurf-SG 18). Ladungen: Brennende Hände 1, Feuerball 2, Feuersturm 4, Feuerwand 3."
+        },
+        "resource": "charges.ringOfElementalCommand",
+        "charges": {
+          "min": 1,
+          "max": 4
+        }
+      },
+      {
+        "id": "elemental-compulsion",
+        "label": {
+          "en": "Ring of Elemental Command: Elemental Compulsion",
+          "de": "Ring der Elementar-Herrschaft: Elementarzwang"
+        },
+        "group": "action",
+        "text": {
+          "en": "An Elemental that you see within 60 ft. makes a DC 18 Wisdom saving throw. On a failed save, it has the Charmed condition until the start of your next turn, and you determine its move and action on its next turn.",
+          "de": "Ein Elementar im Abstand von bis zu 60 Fuß, den du sehen kannst, führt einen SG-18-Weisheitsrettungswurf aus. Misslingt er, so ist er bis zum Beginn deines nächsten Zugs bezaubert, und du bestimmst seine Bewegung und Aktion in seinem nächsten Zug."
+        },
+        "rolls": [
+          "save"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.ringOfElementalCommand",
+        "max": {
+          "kind": "fixed",
+          "amount": 5
+        },
+        "regains": {
+          "en": "Regains 1d4 + 1 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W4+1 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:ring-of-elemental-command-water": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Ring of Elemental Command: Spells",
+          "de": "Ring der Elementar-Herrschaft: Zauber"
+        },
+        "text": {
+          "en": "Cast one of these spells from it (save DC 18). Charges: Create or Destroy Water 1, Ice Storm 2, Tsunami 5, Wall of Ice 3, Water Walk 2.",
+          "de": "Wirke damit einen dieser Zauber (Rettungswurf-SG 18). Ladungen: Eissturm 2, Eiswand 3, Tsunami 5, Wasser erschaffen oder zerstören 1, Wasserwandeln 2."
+        },
+        "resource": "charges.ringOfElementalCommand",
+        "charges": {
+          "min": 1,
+          "max": 5
+        }
+      },
+      {
+        "id": "elemental-compulsion",
+        "label": {
+          "en": "Ring of Elemental Command: Elemental Compulsion",
+          "de": "Ring der Elementar-Herrschaft: Elementarzwang"
+        },
+        "group": "action",
+        "text": {
+          "en": "An Elemental that you see within 60 ft. makes a DC 18 Wisdom saving throw. On a failed save, it has the Charmed condition until the start of your next turn, and you determine its move and action on its next turn.",
+          "de": "Ein Elementar im Abstand von bis zu 60 Fuß, den du sehen kannst, führt einen SG-18-Weisheitsrettungswurf aus. Misslingt er, so ist er bis zum Beginn deines nächsten Zugs bezaubert, und du bestimmst seine Bewegung und Aktion in seinem nächsten Zug."
+        },
+        "rolls": [
+          "save"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.ringOfElementalCommand",
+        "max": {
+          "kind": "fixed",
+          "amount": 5
+        },
+        "regains": {
+          "en": "Regains 1d4 + 1 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W4+1 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:ring-of-evasion": {
+    "actions": [
+      {
+        "id": "evade",
+        "group": "reaction",
+        "text": {
+          "en": "You succeed on the save instead.",
+          "de": "Du bestehst den Rettungswurf stattdessen."
+        },
+        "condition": {
+          "en": "When you fail a Dexterity saving throw",
+          "de": "Wenn dir ein Geschicklichkeitsrettungswurf misslingt"
+        },
+        "resource": "charges.ringOfEvasion",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.ringOfEvasion",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:ring-of-shooting-stars": {
+    "actions": [
+      {
+        "id": "faerie-fire",
+        "label": {
+          "en": "Ring of Shooting Stars: Faerie Fire",
+          "de": "Ring der Sternschnuppen: Feenfeuer"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Faerie Fire from it.",
+          "de": "Wirke damit Feenfeuer."
+        },
+        "resource": "charges.ringOfShootingStars",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      {
+        "id": "lightning-spheres",
+        "label": {
+          "en": "Ring of Shooting Stars: Lightning Spheres",
+          "de": "Ring der Sternschnuppen: Kugelblitze"
+        },
+        "group": "action",
+        "text": {
+          "en": "Create up to four spheres of lightning within 120 ft. for up to 1 minute (Concentration). As a Bonus Action, move each up to 30 ft. The first creature that a sphere comes within 5 ft. of makes a DC 15 Dexterity saving throw, half damage on a success. Lightning damage with 1 sphere: 4d12, 2: 5d4, 3: 2d6, 4: 2d4.",
+          "de": "Erschaffe bis zu vier Kugelblitze im Abstand von bis zu 120 Fuß für bis zu eine Minute (Konzentration). Bewege sie mit einer Bonusaktion je bis zu 30 Fuß. Die erste Kreatur, der ein Kugelblitz bis auf 5 Fuß nahe kommt, führt einen SG-15-Geschicklichkeitsrettungswurf aus, bei Erfolg halber Schaden. Blitzschaden bei 1 Kugelblitz: 4W12, 2: 5W4, 3: 2W6, 4: 2W4."
+        },
+        "rolls": [
+          "save"
+        ],
+        "resource": "charges.ringOfShootingStars",
+        "charges": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      {
+        "id": "shooting-stars",
+        "label": {
+          "en": "Ring of Shooting Stars: Shooting Stars",
+          "de": "Ring der Sternschnuppen: Sternschnuppen"
+        },
+        "group": "action",
+        "text": {
+          "en": "For each charge, launch a mote of light at a point that you can see within 60 ft. Each creature in a 15-foot Cube from that point makes a DC 15 Dexterity saving throw, half damage on a success.",
+          "de": "Verschieße für jede Ladung einen Lichtfunken auf einen Punkt im Abstand von bis zu 60 Fuß, den du sehen kannst. Jede Kreatur in einem Würfel von 15 Fuß, der von diesem Punkt ausgeht, führt einen SG-15-Geschicklichkeitsrettungswurf aus, bei Erfolg halber Schaden."
+        },
+        "rolls": [
+          "save-2",
+          "radiant"
+        ],
+        "resource": "charges.ringOfShootingStars",
+        "charges": {
+          "min": 1,
+          "max": 3
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.ringOfShootingStars",
+        "max": {
+          "kind": "fixed",
+          "amount": 6
+        },
+        "regains": {
+          "en": "Regains 1d6 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W6 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:ring-of-the-ram": {
+    "actions": [
+      {
+        "id": "ram",
+        "label": {
+          "en": "Ring of the Ram: Ram’s Head",
+          "de": "Ring des Widders: Widderkopf"
+        },
+        "group": "action",
+        "text": {
+          "en": "Make a ranged spell attack against one creature that you can see within 60 ft. On a hit, it takes 2d10 Force damage and is pushed 5 ft. away from you for each charge.",
+          "de": "Führe einen Fernkampf-Zauberangriff gegen eine Kreatur im Abstand von bis zu 60 Fuß aus, die du sehen kannst. Bei einem Treffer erleidet sie je Ladung 2W10 Energieschaden und wird 5 Fuß weit von dir weggestoßen."
+        },
+        "rolls": [
+          "attack"
+        ],
+        "resource": "charges.ringOfTheRam",
+        "charges": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "id": "break-object",
+        "label": {
+          "en": "Ring of the Ram: Break an Object",
+          "de": "Ring des Widders: Gegenstand zerstören"
+        },
+        "group": "action",
+        "text": {
+          "en": "Try to break a nonmagical object that you can see within 60 ft. and that nobody wears or carries. The ring makes a Strength check with a +5 bonus for each charge.",
+          "de": "Versuche, einen nichtmagischen Gegenstand im Abstand von bis zu 60 Fuß zu zerstören, den du sehen kannst und den niemand trägt oder hält. Der Ring führt einen Stärkewurf mit einem Bonus von +5 je Ladung aus."
+        },
+        "resource": "charges.ringOfTheRam",
+        "charges": {
+          "min": 1,
+          "max": 3
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.ringOfTheRam",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:ring-of-three-wishes": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "group": "action",
+        "text": {
+          "en": "Cast Wish from it.",
+          "de": "Wirke damit Wunsch."
+        },
+        "resource": "charges.ringOfThreeWishes",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.ringOfThreeWishes",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Its charges never come back. Without charges, the ring is nonmagical.",
+          "de": "Die Ladungen kommen nicht zurück. Ohne Ladungen ist der Ring nichtmagisch."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:robe-of-scintillating-colors": {
+    "actions": [
+      {
+        "id": "dazzle",
+        "group": "action",
+        "text": {
+          "en": "Until the end of your next turn, the robe sheds Bright Light in a 30-foot radius and Dim Light for 30 ft. more, and creatures that can see you have Disadvantage on attack rolls against you. Each creature in the Bright Light that can see you makes a DC 15 Wisdom saving throw or has the Stunned condition until the effect ends.",
+          "de": "Bis zum Ende deines nächsten Zugs spendet die Robe in einem Radius von 30 Fuß helles und in weiteren 30 Fuß dämmriges Licht, und Kreaturen, die dich sehen können, sind bei Angriffswürfen gegen dich im Nachteil. Jede Kreatur im hellen Licht, die dich sehen kann, führt einen SG-15-Weisheitsrettungswurf aus oder ist betäubt, bis der Effekt endet."
+        },
+        "resource": "charges.robeOfScintillatingColors",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.robeOfScintillatingColors",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:rod-of-resurrection": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Rod of Resurrection: Spells",
+          "de": "Zepter der Auferstehung: Zauber"
+        },
+        "text": {
+          "en": "Cast one of these spells from it. Charges: Heal 1, Resurrection 5.",
+          "de": "Wirke damit einen dieser Zauber. Ladungen: Auferstehung 5, Heilung 1."
+        },
+        "resource": "charges.rodOfResurrection",
+        "charges": {
+          "min": 1,
+          "max": 5
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.rodOfResurrection",
+        "max": {
+          "kind": "fixed",
+          "amount": 5
+        },
+        "regains": {
+          "en": "Regains 1 charge daily at dawn. When you expend the last charge, roll 1d20: on a 1, the rod disappears.",
+          "de": "Erhält täglich im Morgengrauen eine Ladung zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 verschwindet das Zepter."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:scarab-of-protection": {
+    "actions": [
+      {
+        "id": "preservation",
+        "label": {
+          "en": "Scarab of Protection: Preservation",
+          "de": "Skarabäus des Schutzes: Erhaltung"
+        },
+        "group": "reaction",
+        "text": {
+          "en": "Against a Necromancy spell or a harmful effect of an Undead, you turn a failed save into a successful one.",
+          "de": "Gegen einen Nekromantiezauber oder einen schädlichen Effekt eines Untoten machst du einen misslungenen Rettungswurf zu einem Erfolg."
+        },
+        "condition": {
+          "en": "Failed save against a Necromancy spell or an effect of an Undead",
+          "de": "Misslungener Rettungswurf gegen Nekromantie oder den Effekt eines Untoten"
+        },
+        "resource": "charges.scarabOfProtection",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.scarabOfProtection",
+        "max": {
+          "kind": "fixed",
+          "amount": 12
+        },
+        "regains": {
+          "en": "Its charges never come back. The scarab is destroyed when its last charge is expended.",
+          "de": "Die Ladungen kommen nicht zurück. Mit der letzten Ladung ist der Skarabäus zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:staff-of-charming": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Staff of Charming: Spells",
+          "de": "Stab der Bezauberung: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (your spell save DC). Charges: Charm Person 1, Command 1, Comprehend Languages 1.",
+          "de": "Wirke damit einen dieser Zauber (dein Zauberrettungswurf-SG). Ladungen: Befehl 1, Person bezaubern 1, Sprachen verstehen 1."
+        },
+        "resource": "charges.staffOfCharming",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      {
+        "id": "reflect-enchantment",
+        "label": {
+          "en": "Staff of Charming: Reflect Enchantment",
+          "de": "Stab der Bezauberung: Verzauberung reflektieren"
+        },
+        "group": "reaction",
+        "text": {
+          "en": "Turn the spell back on its caster as if you had cast it.",
+          "de": "Richte den Zauber auf seinen Zauberwirker zurück, als hättest du ihn gewirkt."
+        },
+        "condition": {
+          "en": "When you succeed on a save against an Enchantment spell that targets only you",
+          "de": "Wenn du einen Rettungswurf gegen einen Verzauberungszauber bestehst, der nur auf dich zielt"
+        },
+        "resource": "charges.staffOfCharming",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.staffOfCharming",
+        "max": {
+          "kind": "fixed",
+          "amount": 10
+        },
+        "regains": {
+          "en": "Regains 1d8 + 2 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the staff is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W8+2 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Stab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:staff-of-fire": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Staff of Fire: Spells",
+          "de": "Stab des Feuers: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (your spell save DC). Charges: Burning Hands 1, Fireball 3, Wall of Fire 4.",
+          "de": "Wirke damit einen dieser Zauber (dein Zauberrettungswurf-SG). Ladungen: Brennende Hände 1, Feuerball 3, Feuerwand 4."
+        },
+        "resource": "charges.staffOfFire",
+        "charges": {
+          "min": 1,
+          "max": 4
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.staffOfFire",
+        "max": {
+          "kind": "fixed",
+          "amount": 10
+        },
+        "regains": {
+          "en": "Regains 1d6 + 4 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the staff is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+4 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Stab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:staff-of-frost": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Staff of Frost: Spells",
+          "de": "Stab des Frosts: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (your spell save DC). Charges: Cone of Cold 5, Fog Cloud 1, Ice Storm 4, Wall of Ice 4.",
+          "de": "Wirke damit einen dieser Zauber (dein Zauberrettungswurf-SG). Ladungen: Eissturm 4, Eiswand 4, Kältekegel 5, Nebelwolke 1."
+        },
+        "resource": "charges.staffOfFrost",
+        "charges": {
+          "min": 1,
+          "max": 5
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.staffOfFrost",
+        "max": {
+          "kind": "fixed",
+          "amount": 10
+        },
+        "regains": {
+          "en": "Regains 1d6 + 4 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the staff is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+4 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Stab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:staff-of-healing": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Staff of Healing: Spells",
+          "de": "Stab der Heilung: Zauber"
+        },
+        "text": {
+          "en": "Cast one of these spells from it (your spellcasting ability modifier). Charges: Cure Wounds (1 per spell level) 1–4, Lesser Restoration 2, Mass Cure Wounds 5.",
+          "de": "Wirke damit einen dieser Zauber (dein Zauberwirken-Attributsmodifikator). Ladungen: Massen-Wunden heilen 5, Schwache Genesung 2, Wunden heilen (1 je Zaubergrad) 1–4."
+        },
+        "resource": "charges.staffOfHealing",
+        "charges": {
+          "min": 1,
+          "max": 5
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.staffOfHealing",
+        "max": {
+          "kind": "fixed",
+          "amount": 10
+        },
+        "regains": {
+          "en": "Regains 1d6 + 4 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the staff is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+4 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Stab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:staff-of-power": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Staff of Power: Spells",
+          "de": "Stab der Macht: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (your spell save DC). Charges: Cone of Cold 5, Fireball (level 5) 5, Globe of Invulnerability 6, Hold Monster 5, Levitate 2, Lightning Bolt (level 5) 5, Magic Missile 1, Ray of Enfeeblement 1, Wall of Force 5.",
+          "de": "Wirke damit einen dieser Zauber (dein Zauberrettungswurf-SG). Ladungen: Blitz (5. Grad) 5, Energiewand 5, Feuerball (5. Grad) 5, Kugel der Unverwundbarkeit 6, Kältekegel 5, Magisches Geschoss 1, Monster festhalten 5, Schweben 2, Schwächestrahl 1."
+        },
+        "resource": "charges.staffOfPower",
+        "charges": {
+          "min": 1,
+          "max": 6
+        }
+      },
+      {
+        "id": "retributive-strike",
+        "label": {
+          "en": "Staff of Power: Retributive Strike",
+          "de": "Stab der Macht: Vergeltungsschlag"
+        },
+        "group": "action",
+        "text": {
+          "en": "Break the staff: it explodes in a 30-foot Emanation and is destroyed. You have a 50 percent chance to travel to a random plane instead of taking Force damage of 16 times its charges. Each other creature makes a DC 17 Dexterity saving throw for Force damage of 4 times its charges, half on a success.",
+          "de": "Zerbrich den Stab: Er explodiert in einer Ausströmung von 30 Fuß und ist zerstört. Mit einer Chance von 50 Prozent gelangst du auf eine zufällige Existenzebene, sonst erleidest du Energieschaden in Höhe von 16 × seinen Ladungen. Jede andere Kreatur führt einen SG-17-Geschicklichkeitsrettungswurf gegen Energieschaden in Höhe von 4 × seinen Ladungen aus, bei Erfolg die Hälfte."
+        },
+        "rolls": [
+          "save"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.staffOfPower",
+        "max": {
+          "kind": "fixed",
+          "amount": 20
+        },
+        "regains": {
+          "en": "Regains 2d8 + 4 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the staff keeps only its +2 bonus to attack and damage rolls, on a 20, it regains 1d8 + 2 charges.",
+          "de": "Erhält täglich im Morgengrauen 2W8+4 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 behält der Stab nur seinen Bonus von +2 auf Angriffs- und Schadenswürfe, bei einer 20 erhält er 1W8+2 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:staff-of-striking": {
+    "actions": [
+      {
+        "id": "force",
+        "label": {
+          "en": "Staff of Striking: Force Strike",
+          "de": "Stab des Schlagens: Energieschlag"
+        },
+        "text": {
+          "en": "The target takes an extra 1d6 Force damage for each charge.",
+          "de": "Das Ziel erleidet je Ladung zusätzlich 1W6 Energieschaden."
+        },
+        "condition": {
+          "en": "When you hit with a melee attack using the staff",
+          "de": "Wenn du mit dem Stab bei einem Nahkampfangriff triffst"
+        },
+        "rolls": [
+          "force"
+        ],
+        "resource": "charges.staffOfStriking",
+        "charges": {
+          "min": 1,
+          "max": 3
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.staffOfStriking",
+        "max": {
+          "kind": "fixed",
+          "amount": 10
+        },
+        "regains": {
+          "en": "Regains 1d6 + 4 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the staff becomes nonmagical.",
+          "de": "Erhält täglich im Morgengrauen 1W6+4 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 wird der Stab nichtmagisch."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:staff-of-swarming-insects": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Staff of Swarming Insects: Spells",
+          "de": "Stab der Insektenschwärme: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (your spell save DC and spell attack modifier). Charges: Giant Insect 4, Insect Plague 5.",
+          "de": "Wirke damit einen dieser Zauber (dein Zauberrettungswurf-SG und Zauberangriff-Modifikator). Ladungen: Insektenplage 5, Rieseninsekt 4."
+        },
+        "resource": "charges.staffOfSwarmingInsects",
+        "charges": {
+          "min": 4,
+          "max": 5
+        }
+      },
+      {
+        "id": "insect-cloud",
+        "label": {
+          "en": "Staff of Swarming Insects: Insect Cloud",
+          "de": "Stab der Insektenschwärme: Insektenschwarm"
+        },
+        "group": "action",
+        "text": {
+          "en": "Harmless flying insects fill a 30-foot Emanation around you for 10 minutes. The area is Heavily Obscured for creatures other than you. A strong wind ends the effect.",
+          "de": "Harmlose Insekten füllen zehn Minuten lang eine Ausströmung von 30 Fuß um dich. Der Bereich ist für alle Kreaturen außer dir komplett verschleiert. Ein starker Wind beendet den Effekt."
+        },
+        "resource": "charges.staffOfSwarmingInsects",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.staffOfSwarmingInsects",
+        "max": {
+          "kind": "fixed",
+          "amount": 10
+        },
+        "regains": {
+          "en": "Regains 1d6 + 4 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the staff is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+4 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Stab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:staff-of-the-magi": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Staff of the Magi: Spells",
+          "de": "Stab der Magier: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (your spell save DC). Charges: Arcane Lock 0, Conjure Elemental 7, Detect Magic 0, Dispel Magic 3, Enlarge/Reduce 0, Fireball (level 7) 7, Flaming Sphere 2, Ice Storm 4, Invisibility 2, Knock 2, Light 0, Lightning Bolt (level 7) 7, Mage Hand 0, Passwall 5, Plane Shift 7, Protection from Evil and Good 0, Telekinesis 5, Wall of Fire 4, Web 2.",
+          "de": "Wirke damit einen dieser Zauber (dein Zauberrettungswurf-SG). Ladungen: Arkanes Schloss 0, Blitz (7. Grad) 7, Ebenenwechsel 7, Eissturm 4, Elementar beschwören 7, Feuerball (7. Grad) 7, Feuerwand 4, Flammenkugel 2, Klopfen 2, Licht 0, Magie bannen 3, Magie entdecken 0, Magierhand 0, Schutz vor Gut und Böse 0, Spinnennetz 2, Telekinese 5, Unsichtbarkeit 2, Vergrößern/Verkleinern 0, Wände passieren 5."
+        },
+        "resource": "charges.staffOfTheMagi",
+        "charges": {
+          "min": 0,
+          "max": 7
+        }
+      },
+      {
+        "id": "spell-absorption",
+        "label": {
+          "en": "Staff of the Magi: Spell Absorption",
+          "de": "Stab der Magier: Zauberabsorption"
+        },
+        "group": "reaction",
+        "text": {
+          "en": "The staff cancels the spell and gains charges equal to its level. If that brings it above 50 charges, it explodes as with Retributive Strike.",
+          "de": "Der Stab hebt den Zauber auf und erhält Ladungen in Höhe des Zaubergrads hinzu. Steigt er dadurch über 50 Ladungen, so explodiert er wie beim Vergeltungsschlag."
+        },
+        "condition": {
+          "en": "When another creature casts a spell that targets only you",
+          "de": "Wenn eine andere Kreatur einen Zauber wirkt, der nur auf dich zielt"
+        },
+        "resource": "charges.staffOfTheMagi"
+      },
+      {
+        "id": "retributive-strike",
+        "label": {
+          "en": "Staff of the Magi: Retributive Strike",
+          "de": "Stab der Magier: Vergeltungsschlag"
+        },
+        "group": "action",
+        "text": {
+          "en": "Break the staff: it explodes in a 30-foot Emanation and is destroyed. You have a 50 percent chance to travel to a random plane instead of taking Force damage of 16 times its charges. Each other creature makes a DC 17 Dexterity saving throw for Force damage of 6 times its charges, half on a success.",
+          "de": "Zerbrich den Stab: Er explodiert in einer Ausströmung von 30 Fuß und ist zerstört. Mit einer Chance von 50 Prozent gelangst du auf eine zufällige Existenzebene, sonst erleidest du Energieschaden in Höhe von 16 × seinen Ladungen. Jede andere Kreatur führt einen SG-17-Geschicklichkeitsrettungswurf gegen Energieschaden in Höhe von 6 × seinen Ladungen aus, bei Erfolg die Hälfte."
+        },
+        "rolls": [
+          "save"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.staffOfTheMagi",
+        "max": {
+          "kind": "fixed",
+          "amount": 50
+        },
+        "regains": {
+          "en": "Regains 4d6 + 2 charges daily at dawn. When you expend the last charge, roll 1d20: on a 20, the staff regains 1d12 + 1 charges.",
+          "de": "Erhält täglich im Morgengrauen 4W6+2 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 20 erhält der Stab 1W12+1 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:staff-of-the-woodlands": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Staff of the Woodlands: Spells",
+          "de": "Stab der Waldlande: Zauber"
+        },
+        "text": {
+          "en": "Cast one of these spells from it (your spell save DC). Charges: Animal Friendship 1, Awaken 5, Barkskin 2, Locate Animals or Plants 2, Pass without Trace 2, Speak with Animals 1, Speak with Plants 3, Wall of Thorns 6.",
+          "de": "Wirke damit einen dieser Zauber (dein Zauberrettungswurf-SG). Ladungen: Dornenwand 6, Erwecken 5, Mit Pflanzen sprechen 3, Mit Tieren sprechen 1, Rindenhaut 2, Spurloses Gehen 2, Tiere oder Pflanzen aufspüren 2, Tierfreundschaft 1."
+        },
+        "resource": "charges.staffOfTheWoodlands",
+        "charges": {
+          "min": 1,
+          "max": 6
+        }
+      },
+      {
+        "id": "tree-form",
+        "label": {
+          "en": "Staff of the Woodlands: Tree Form",
+          "de": "Stab der Waldlande: Baumform"
+        },
+        "group": "action",
+        "text": {
+          "en": "Plant the staff in earth in an unoccupied space: it becomes a healthy tree, 60 ft. tall. Touch the tree and take a Magic action to turn it back.",
+          "de": "Pflanze den Stab in einem freien Bereich in den Erdboden ein: Er wird zu einem gesunden, 60 Fuß hohen Baum. Berühre den Baum und führe eine magische Aktion aus, um ihn zurückzuverwandeln."
+        },
+        "resource": "charges.staffOfTheWoodlands",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.staffOfTheWoodlands",
+        "max": {
+          "kind": "fixed",
+          "amount": 6
+        },
+        "regains": {
+          "en": "Regains 1d6 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the staff becomes nonmagical.",
+          "de": "Erhält täglich im Morgengrauen 1W6 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 wird der Stab nichtmagisch."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:staff-of-withering": {
+    "actions": [
+      {
+        "id": "wither",
+        "label": {
+          "en": "Staff of Withering: Withering Strike",
+          "de": "Stab der Verkümmerung: Verdorrender Schlag"
+        },
+        "text": {
+          "en": "The target takes an extra 2d10 Necrotic damage and makes a DC 15 Constitution saving throw. On a failed save, it has Disadvantage for 1 hour on ability checks and saving throws with Strength or Constitution.",
+          "de": "Das Ziel erleidet zusätzlich 2W10 nekrotischen Schaden und führt einen SG-15-Konstitutionsrettungswurf aus. Misslingt er, so ist es eine Stunde lang bei Attributs- und Rettungswürfen mit Stärke oder Konstitution im Nachteil."
+        },
+        "condition": {
+          "en": "When you hit with the staff",
+          "de": "Wenn du mit dem Stab triffst"
+        },
+        "rolls": [
+          "save",
+          "necrotic"
+        ],
+        "resource": "charges.staffOfWithering",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.staffOfWithering",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:talisman-of-pure-good": {
+    "actions": [
+      {
+        "id": "pure-rebuke",
+        "label": {
+          "en": "Talisman of Pure Good: Pure Rebuke",
+          "de": "Talisman des Reinen Guten: Reiner Tadel"
+        },
+        "group": "action",
+        "text": {
+          "en": "A fissure opens under a creature that you can see on the ground within 120 ft. It makes a DC 20 Dexterity saving throw, with Disadvantage if it is a Fiend or an Undead. On a failed save, it falls in and is destroyed. On a success, it takes 4d6 Psychic damage.",
+          "de": "Unter einer Kreatur auf dem Boden im Abstand von bis zu 120 Fuß, die du sehen kannst, öffnet sich ein Erdspalt. Sie führt einen SG-20-Geschicklichkeitsrettungswurf aus, als Unhold oder Untoter im Nachteil. Misslingt er, so fällt sie hinein und wird zerstört. Bei einem Erfolg erleidet sie 4W6 psychischen Schaden."
+        },
+        "rolls": [
+          "save",
+          "psychic"
+        ],
+        "resource": "charges.talismanOfPureGood",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      {
+        "id": "touch",
+        "label": {
+          "en": "Talisman of Pure Good: Touch of the Talisman",
+          "de": "Talisman des Reinen Guten: Berührung des Talismans"
+        },
+        "text": {
+          "en": "A Fiend or an Undead that touches the talisman takes 8d6 Radiant damage, and again each time it ends its turn holding or carrying it.",
+          "de": "Eine Kreatur, die ein Unhold oder ein Untoter ist und den Talisman berührt, erleidet 8W6 gleißenden Schaden und erneut jedes Mal, wenn sie ihren Zug beendet und ihn hält oder trägt."
+        },
+        "rolls": [
+          "radiant"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.talismanOfPureGood",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Its charges never come back. The talisman is destroyed when its last charge is expended.",
+          "de": "Die Ladungen kommen nicht zurück. Mit der letzten Ladung ist der Talisman zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:talisman-of-ultimate-evil": {
+    "actions": [
+      {
+        "id": "ultimate-end",
+        "label": {
+          "en": "Talisman of Ultimate Evil: Ultimate End",
+          "de": "Talisman des Absolut Bösen: Absolutes Ende"
+        },
+        "group": "action",
+        "text": {
+          "en": "A fissure opens under a creature that you can see on the ground within 120 ft. It makes a DC 20 Dexterity saving throw, with Disadvantage if it is a Celestial. On a failed save, it falls in and is destroyed. On a success, it takes 4d6 Psychic damage.",
+          "de": "Unter einer Kreatur auf dem Boden im Abstand von bis zu 120 Fuß, die du sehen kannst, öffnet sich ein Erdspalt. Sie führt einen SG-20-Geschicklichkeitsrettungswurf aus, als celestisches Wesen im Nachteil. Misslingt er, so fällt sie hinein und wird zerstört. Bei einem Erfolg erleidet sie 4W6 psychischen Schaden."
+        },
+        "rolls": [
+          "save",
+          "psychic"
+        ],
+        "resource": "charges.talismanOfUltimateEvil",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      {
+        "id": "touch",
+        "label": {
+          "en": "Talisman of Ultimate Evil: Touch of the Talisman",
+          "de": "Talisman des Absolut Bösen: Berührung des Talismans"
+        },
+        "text": {
+          "en": "A creature that isn’t a Fiend or an Undead that touches the talisman takes 8d6 Necrotic damage, and again each time it ends its turn holding or carrying it.",
+          "de": "Eine Kreatur, die weder ein Unhold noch ein Untoter ist und den Talisman berührt, erleidet 8W6 nekrotischen Schaden und erneut jedes Mal, wenn sie ihren Zug beendet und ihn hält oder trägt."
+        },
+        "rolls": [
+          "necrotic"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.talismanOfUltimateEvil",
+        "max": {
+          "kind": "fixed",
+          "amount": 6
+        },
+        "regains": {
+          "en": "Its charges never come back. The talisman is destroyed when its last charge is expended.",
+          "de": "Die Ladungen kommen nicht zurück. Mit der letzten Ladung ist der Talisman zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:trident-of-fish-command": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Trident of Fish Command: Dominate Beast",
+          "de": "Dreizack der Fischherrschaft: Tier beherrschen"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast Dominate Beast from it (save DC 15). The target has to be a Beast with a Swim Speed.",
+          "de": "Wirke damit Tier beherrschen (Rettungswurf-SG 15). Das Ziel muss ein Tier mit einer Schwimmbewegungsrate sein."
+        },
+        "resource": "charges.tridentOfFishCommand",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.tridentOfFishCommand",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-binding": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Wand of Binding: Spells",
+          "de": "Zauberstab der Bindung: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (save DC 17). Charges: Hold Monster 5, Hold Person 2.",
+          "de": "Wirke damit einen dieser Zauber (Rettungswurf-SG 17). Ladungen: Monster festhalten 5, Person festhalten 2."
+        },
+        "resource": "charges.wandOfBinding",
+        "charges": {
+          "min": 2,
+          "max": 5
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfBinding",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d6 + 1 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the wand is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Zauberstab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-enemy-detection": {
+    "actions": [
+      {
+        "id": "detect",
+        "group": "action",
+        "text": {
+          "en": "For 1 minute, while you hold the wand, you know the direction of the nearest creature Hostile to you within 60 ft., but not its distance. The wand also senses Invisible, ethereal, disguised, and hidden creatures.",
+          "de": "Eine Minute lang, solange du den Zauberstab hältst, kennst du die Richtung der nächsten dir feindlich gesinnten Kreatur im Abstand von bis zu 60 Fuß, aber nicht ihren Abstand. Der Zauberstab erkennt auch unsichtbare, ätherische, verkleidete und versteckte Kreaturen."
+        },
+        "resource": "charges.wandOfEnemyDetection",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfEnemyDetection",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d6 + 1 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the wand is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Zauberstab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-fear": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "label": {
+          "en": "Wand of Fear: Spells",
+          "de": "Zauberstab der Angst: Zauber"
+        },
+        "group": "action",
+        "text": {
+          "en": "Cast one of these spells from it (save DC 15). Charges: Command (“flee” or “grovel” only) 1, Fear (60-foot Cone) 3.",
+          "de": "Wirke damit einen dieser Zauber (Rettungswurf-SG 15). Ladungen: Befehl (nur „Fliehen“ oder „Hinlegen“) 1, Furcht (Kegel von 60 Fuß) 3."
+        },
+        "resource": "charges.wandOfFear",
+        "charges": {
+          "min": 1,
+          "max": 3
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfFear",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d6 + 1 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the wand is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Zauberstab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-fireballs": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "group": "action",
+        "text": {
+          "en": "Cast Fireball from it (save DC 15). For 1 charge, it is the level 3 version. Each additional charge raises the level by 1.",
+          "de": "Wirke damit Feuerball (Rettungswurf-SG 15). Mit einer Ladung hat der Zauber den 3. Grad. Jede weitere Ladung erhöht den Grad um 1."
+        },
+        "resource": "charges.wandOfFireballs",
+        "charges": {
+          "min": 1,
+          "max": 3
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfFireballs",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d6 + 1 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the wand is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Zauberstab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-lightning-bolts": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "group": "action",
+        "text": {
+          "en": "Cast Lightning Bolt from it (save DC 15). For 1 charge, it is the level 3 version. Each additional charge raises the level by 1.",
+          "de": "Wirke damit Blitz (Rettungswurf-SG 15). Mit einer Ladung hat der Zauber den 3. Grad. Jede weitere Ladung erhöht den Grad um 1."
+        },
+        "resource": "charges.wandOfLightningBolts",
+        "charges": {
+          "min": 1,
+          "max": 3
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfLightningBolts",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d6 + 1 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the wand is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Zauberstab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-magic-detection": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "group": "action",
+        "text": {
+          "en": "Cast Detect Magic from it.",
+          "de": "Wirke damit Magie entdecken."
+        },
+        "resource": "charges.wandOfMagicDetection",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfMagicDetection",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-magic-missiles": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "group": "action",
+        "text": {
+          "en": "Cast Magic Missile from it. For 1 charge, it is the level 1 version. Each additional charge raises the level by 1.",
+          "de": "Wirke damit Magisches Geschoss. Mit einer Ladung hat der Zauber den 1. Grad. Jede weitere Ladung erhöht den Grad um 1."
+        },
+        "resource": "charges.wandOfMagicMissiles",
+        "charges": {
+          "min": 1,
+          "max": 3
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfMagicMissiles",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d6 + 1 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the wand is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Zauberstab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-paralysis": {
+    "actions": [
+      {
+        "id": "ray",
+        "group": "action",
+        "text": {
+          "en": "A blue ray strikes a creature that you can see within 60 ft. It makes a DC 15 Constitution saving throw or has the Paralyzed condition for 1 minute. It repeats the save at the end of each of its turns.",
+          "de": "Ein blauer Strahl trifft eine Kreatur im Abstand von bis zu 60 Fuß, die du sehen kannst. Sie führt einen SG-15-Konstitutionsrettungswurf aus oder ist eine Minute lang gelähmt. Sie wiederholt den Wurf am Ende jedes ihrer Züge."
+        },
+        "resource": "charges.wandOfParalysis",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfParalysis",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d6 + 1 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the wand is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Zauberstab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-polymorph": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "group": "action",
+        "text": {
+          "en": "Cast Polymorph from it (save DC 15).",
+          "de": "Wirke damit Verwandlung (Rettungswurf-SG 15)."
+        },
+        "resource": "charges.wandOfPolymorph",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfPolymorph",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d6 + 1 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the wand is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Zauberstab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-secrets": {
+    "actions": [
+      {
+        "id": "reveal",
+        "group": "action",
+        "text": {
+          "en": "If a secret door or trap is within 60 ft., the wand pulses and points at the nearest one.",
+          "de": "Befindet sich eine Geheimtür oder eine Falle im Abstand von bis zu 60 Fuß, so pulsiert der Zauberstab und zeigt auf die nächste."
+        },
+        "resource": "charges.wandOfSecrets",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfSecrets",
+        "max": {
+          "kind": "fixed",
+          "amount": 3
+        },
+        "regains": {
+          "en": "Regains 1d3 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W3 Ladungen zurück."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-web": {
+    "actions": [
+      {
+        "id": "cast-spell",
+        "group": "action",
+        "text": {
+          "en": "Cast Web from it (save DC 13).",
+          "de": "Wirke damit Spinnennetz (Rettungswurf-SG 13)."
+        },
+        "resource": "charges.wandOfWeb",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfWeb",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d6 + 1 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the wand is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Zauberstab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:wand-of-wonder": {
+    "actions": [
+      {
+        "id": "wonder",
+        "group": "action",
+        "text": {
+          "en": "Choose a point within 120 ft. and roll on the Wand of Wonder Effects table. The point is the origin of the effect. Spells have a save DC of 15 and a range of at least 120 ft.",
+          "de": "Wähle einen Punkt im Abstand von bis zu 120 Fuß und würfle auf der Tabelle „Zauberstab des Wunders: Effekte“. Der Punkt ist der Ursprung des Effekts. Zauber haben den Rettungswurf-SG 15 und eine Reichweite von mindestens 120 Fuß."
+        },
+        "resource": "charges.wandOfWonder",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wandOfWonder",
+        "max": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "regains": {
+          "en": "Regains 1d6 + 1 charges daily at dawn. When you expend the last charge, roll 1d20: on a 1, the wand is destroyed.",
+          "de": "Erhält täglich im Morgengrauen 1W6+1 Ladungen zurück. Hast du die letzte Ladung verbraucht, so würfle mit 1W20: Bei einer 1 ist der Zauberstab zerstört."
+        }
+      }
+    ]
+  },
+  "dnd-2024:magic-item:winged-boots": {
+    "actions": [
+      {
+        "id": "fly",
+        "group": "action",
+        "text": {
+          "en": "You have a Fly Speed of 30 ft. for 1 hour. If you are flying when it ends, you descend 30 ft. per round until you land.",
+          "de": "Du hast eine Stunde lang eine Flugbewegungsrate von 30 Fuß. Fliegst du, wenn sie endet, so sinkst du 30 Fuß pro Runde, bis du landest."
+        },
+        "resource": "charges.wingedBoots",
+        "charges": {
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "uses": [
+      {
+        "resource": "charges.wingedBoots",
+        "max": {
+          "kind": "fixed",
+          "amount": 4
+        },
+        "regains": {
+          "en": "Regains 1d4 charges daily at dawn.",
+          "de": "Erhält täglich im Morgengrauen 1W4 Ladungen zurück."
+        }
+      }
+    ]
+  },
   "dnd-2024:rule:attack": {
     "actions": [
       {

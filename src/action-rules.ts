@@ -89,7 +89,7 @@ export type EntryActions = {
   ownUses: readonly string[];
 };
 
-export type ResourceCopy = { copy: number; resource: string };
+export type ResourceCopy = { copy?: number; resource: string };
 
 export type OfferedAction = { active: ActiveEntry; rule: ActionRule; copies: readonly ResourceCopy[] };
 
@@ -450,21 +450,21 @@ export function resourceKey(resource: string, { classId = '' }: ActiveEntry, act
 
 const onlyCopy: readonly number[] = [1];
 
-/** The counters of a resource: one for each copy of an item that works, otherwise one. */
 export function resourceCopies(
   resource: string,
   source: ActiveEntry,
-  active: ActiveCharacter,
+  { active, entries }: CharacterSheet,
 ): readonly ResourceCopy[] {
   const key = resourceKey(resource, source, active);
+  const isOneOfSeveral = entries.flatMap(({ copies }) => copies?.get(resource) ?? []).length > 1;
   return (source.copies?.get(resource) ?? onlyCopy).map((copy) => {
     const ofCopy = `${key}.copy${copy}`;
-    return { copy, resource: copy > 1 && isResourceKey(ofCopy) ? ofCopy : key };
+    return { copy: isOneOfSeveral ? copy : undefined, resource: copy > 1 && isResourceKey(ofCopy) ? ofCopy : key };
   });
 }
 
 function offeredAction(active: ActiveEntry, rule: ActionRule, sheet: CharacterSheet): OfferedAction {
-  const copies = rule.resource === undefined ? [] : resourceCopies(rule.resource, active, sheet.active);
+  const copies = rule.resource === undefined ? [] : resourceCopies(rule.resource, active, sheet);
   const resource = copies[0]?.resource;
   return { active, rule: resource === rule.resource ? rule : { ...rule, resource }, copies };
 }

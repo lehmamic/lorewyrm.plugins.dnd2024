@@ -208,8 +208,17 @@ describe('two equal items', () => {
     );
 
     expect(carrying(forms.map((form) => on(form))).spent).toEqual([
-      ['Shatter', 'charges.glassWand'],
-      ['Shatter', 'charges.glassWand.copy2'],
+      ['Shatter (1)', 'charges.glassWand'],
+      ['Shatter (2)', 'charges.glassWand.copy2'],
+    ]);
+  });
+
+  it('are named by their form and number when no action spends the charges', () => {
+    const forms = ['glass-blade-long', 'glass-blade-short'].map((slug) => glass(slug, { uses: [uses] }));
+
+    expect(carrying(forms.map((form) => on(form))).spent).toEqual([
+      ['glass-blade-long (1)', 'charges.glassWand'],
+      ['glass-blade-short (2)', 'charges.glassWand.copy2'],
     ]);
   });
 

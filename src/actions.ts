@@ -416,7 +416,7 @@ function mergedIntoSpells(listed: readonly Listed[], counters: Counters): Listed
 
 function copiesOf({ found, parts }: Joined<OfferedAction>): { joined: Joined<OfferedAction>; copy?: number }[] {
   const { copies, rule } = found;
-  return copies.length > 1
+  return copies.length > 0
     ? copies.map(({ copy, resource }) => ({ joined: { found: { ...found, rule: { ...rule, resource } }, parts }, copy }))
     : [{ joined: { found, parts } }];
 }

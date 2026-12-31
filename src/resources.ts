@@ -57,7 +57,7 @@ function used(sheet: CharacterSheet, resources: Resources): Resources {
       isChosen(rule, active, sheet),
     )) {
       const found = { max: maximumAmount(max, active, sheet), ...(recharge ? { recharge } : {}) };
-      for (const { resource: key } of resourceCopies(resource, active, sheet.active)) {
+      for (const { resource: key } of resourceCopies(resource, active, sheet)) {
         add(resources, key, found);
       }
     }
@@ -72,7 +72,7 @@ function givesAll(recharge: string | undefined, rest: string): boolean {
 function recovered(sheet: CharacterSheet, resources: Resources): Resources {
   const rules = sheet.entries.filter(isInUse).flatMap((source) =>
     actionsOf(source.entry).recovers.flatMap((rule) =>
-      resourceCopies(rule.resource, source, sheet.active).map(({ resource }) => ({ ...rule, resource })),
+      resourceCopies(rule.resource, source, sheet).map(({ resource }) => ({ ...rule, resource })),
     ),
   );
   for (const [key, { max, recharge }] of Object.entries(resources)) {
@@ -114,9 +114,8 @@ export function resourceSources(sheet: CharacterSheet): Map<string, ResourceSour
     }
     const uses = isInUse(active) ? actionsOf(entry).uses.filter((rule) => isChosen(rule, active, sheet)) : [];
     for (const { resource: name, regains } of uses) {
-      const copies = resourceCopies(name, active, sheet.active);
-      for (const { copy, resource } of copies) {
-        addSource(resource, { entry, ...(copies.length > 1 ? { copy } : {}), ...(regains ? { regains } : {}) });
+      for (const { copy, resource } of resourceCopies(name, active, sheet)) {
+        addSource(resource, { entry, copy, ...(regains ? { regains } : {}) });
       }
     }
   }
