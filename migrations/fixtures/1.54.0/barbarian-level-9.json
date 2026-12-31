@@ -1,0 +1,203 @@
+{
+  "systemId": "dnd-2024",
+  "level": 9,
+  "values": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+  },
+  "choices": {
+    "create#ability-method": {
+      "options": [
+        "roll"
+      ]
+    },
+    "create#rolled-scores": {
+      "rolls": [
+        16,
+        14,
+        15,
+        7,
+        12,
+        9
+      ],
+      "assign": {
+        "str": 16,
+        "dex": 14,
+        "con": 15,
+        "int": 7,
+        "wis": 12,
+        "cha": 9
+      }
+    },
+    "dnd-2024:class:barbarian#weapon-mastery-1": {
+      "entries": [
+        "dnd-2024:weapon:greataxe",
+        "dnd-2024:weapon:greatclub"
+      ]
+    },
+    "dnd-2024:background:soldier#ability-scores": {
+      "assign": {
+        "str": 1,
+        "dex": 1,
+        "con": 1
+      }
+    },
+    "dnd-2024:species:goliath#giant-ancestry": {
+      "options": [
+        "storms-thunder"
+      ]
+    },
+    "dnd-2024:class:barbarian#skills": {
+      "entries": [
+        "dnd-2024:skill:nature",
+        "dnd-2024:skill:perception"
+      ]
+    },
+    "dnd-2024:background:soldier#tool": {
+      "entries": [
+        "dnd-2024:tool:dragonchess"
+      ]
+    },
+    "create#languages": {
+      "entries": [
+        "dnd-2024:language:gnomish",
+        "dnd-2024:language:goblin"
+      ]
+    },
+    "dnd-2024:class:barbarian#equipment": {
+      "options": [
+        "b"
+      ]
+    },
+    "dnd-2024:background:soldier#equipment": {
+      "options": [
+        "b"
+      ]
+    },
+    "level-up@2#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@2#hit-points-roll": {
+      "rolls": [
+        2
+      ]
+    },
+    "level-up@3#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "dnd-2024:class:barbarian#subclass": {
+      "entries": [
+        "dnd-2024:subclass:path-of-the-berserker"
+      ]
+    },
+    "dnd-2024:feature:barbarian-primal-knowledge#skill": {
+      "entries": [
+        "dnd-2024:skill:animal-handling"
+      ]
+    },
+    "level-up@4#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@4#hit-points-roll": {
+      "rolls": [
+        4
+      ]
+    },
+    "dnd-2024:class:barbarian#feat-4": {
+      "entries": [
+        "dnd-2024:feat:grappler"
+      ]
+    },
+    "dnd-2024:class:barbarian#weapon-mastery-4": {
+      "entries": [
+        "dnd-2024:weapon:lance"
+      ]
+    },
+    "dnd-2024:feat:grappler#ability-score": {
+      "assign": {
+        "str": 1
+      }
+    },
+    "level-up@5#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "level-up@6#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@6#hit-points-roll": {
+      "rolls": [
+        6
+      ]
+    },
+    "level-up@7#hit-points": {
+      "options": [
+        "average"
+      ]
+    },
+    "level-up@8#hit-points": {
+      "options": [
+        "roll"
+      ]
+    },
+    "level-up@8#hit-points-roll": {
+      "rolls": [
+        2
+      ]
+    },
+    "dnd-2024:class:barbarian#feat-8": {
+      "entries": [
+        "dnd-2024:feat:alert"
+      ]
+    },
+    "level-up@9#hit-points": {
+      "options": [
+        "average"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:class:barbarian"
+    },
+    {
+      "id": "dnd-2024:background:soldier"
+    },
+    {
+      "id": "dnd-2024:species:goliath"
+    }
+  ],
+  "data": {
+    "details": {
+      "personality": "Laughs before every fight and apologizes after it."
+    }
+  },
+  "play": {
+    "used": {
+      "hitPoints": 38,
+      "rage": 2,
+      "deathSaves.failures": 1
+    },
+    "conditions": {
+      "dnd-2024:rule:exhaustion": 2,
+      "dnd-2024:rule:prone": 1
+    },
+    "overrides": {
+      "armorClass": 17,
+      "hitPoints.max": 110
+    }
+  }
+}

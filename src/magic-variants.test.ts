@@ -44,6 +44,8 @@ type Rarity = keyof typeof rarityTexts;
 
 const each = (rarity: Rarity, slugs: string) =>
   Object.fromEntries(slugs.split(' ').map((slug): [string, Rarity] => [slug, rarity]));
+const slainTypes =
+  'aberrations beasts celestials constructs dragons elementals humanoids fey fiends giants monstrosities oozes plants undead';
 const damageTypes = 'acid cold fire force lightning necrotic poison psychic radiant thunder';
 
 const forms: [item: string, rarities: Record<string, Rarity>][] = [
@@ -82,7 +84,9 @@ const forms: [item: string, rarities: Record<string, Rarity>][] = [
     'ammunition-of-slaying',
     each(
       'very-rare',
-      'aberrations beasts celestials constructs dragons elementals humanoids fey fiends giants monstrosities oozes plants undead',
+      ['', 'arrow-', 'bolt-', 'bullet-', 'needle-']
+        .flatMap((ammunition) => slainTypes.split(' ').map((creature) => `${ammunition}${creature}`))
+        .join(' '),
     ),
   ],
   ['bag-of-tricks', each('uncommon', 'gray rust tan')],

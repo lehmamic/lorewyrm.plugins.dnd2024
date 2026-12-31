@@ -174,6 +174,18 @@ describe('the facts of an item', () => {
     expect(() => described(entry('item', 'drip', { data }))).toThrow('dnd-2024:item:drip');
   });
 
+  it('of an animal that can be bought stand after its stat block', () => {
+    const data = { cost: { amount: 1200, currency: 'gp' }, carryingCapacity: 1320 };
+    const { description } = described(entry('monster', 'glass-ox', { data }));
+
+    expect(description).toEqual(
+      both(
+        'Made of glass.\n\n---\n\n**Price:** 1,200 GP\n**Carrying Capacity:** 1,320 lb.',
+        'Aus Glas.\n\n---\n\n**Preis:** 1.200 GM\n**Traglast:** 1.320 Pfund',
+      ),
+    );
+  });
+
   it('leave the other types as they are', () => {
     const rule = entry('rule', 'glass');
 

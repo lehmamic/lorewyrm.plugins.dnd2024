@@ -14,6 +14,7 @@ import book
 import book_check
 import exceptions
 import heads
+import spells
 import texts
 import toolbox
 import weights
@@ -550,7 +551,7 @@ def run(root):
     problems = (check_found(entries) + check_checksums(root) + check_attribution(root) + check_source(entries)
                 + check_references(entries, ids_of_pack(root)) + check_lists(entries, names) + check_headings(entries, books)
                 + check_names(entries, books) + check_texts(entries, books) + check_pairing(entries) + check_data(entries)
-                + check_spells(entries) + check_traits(entries) + texts.check(entries, book_check.own_texts(root, entries))
+                + check_spells(entries) + spells.check(entries) + check_traits(entries) + texts.check(entries, book_check.own_texts(root, entries))
                 + weights.check_book(root, entries)
                 + toolbox.check(entries, weights.chapters_of(root), lambda entry, lang: heading_of(entry, lang, books))
                 + book_check.check(root, entries, {lang: path for lang, (path, _) in sources(root).items()}, tokens))

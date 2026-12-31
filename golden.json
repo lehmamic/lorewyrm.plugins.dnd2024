@@ -16499,7 +16499,7 @@
           "properties": { "en": "Finesse, Light, Thrown", "de": "Finesse, Leicht, Wurfwaffe" },
           "marks": [
             {
-              "label": { "en": "Weapon Mastery: Nick", "de": "Waffenmeisterung: Einkerben" },
+              "label": { "en": "Weapon Mastery: Nick", "de": "Waffenbeherrschung: Einkerben" },
               "entry": "dnd-2024:rule:weapon-mastery-nick"
             }
           ]
@@ -19951,7 +19951,7 @@
           "properties": { "en": "Versatile", "de": "Vielseitig" },
           "marks": [
             {
-              "label": { "en": "Weapon Mastery: Sap", "de": "Waffenmeisterung: Auslaugen" },
+              "label": { "en": "Weapon Mastery: Sap", "de": "Waffenbeherrschung: Auslaugen" },
               "entry": "dnd-2024:rule:weapon-mastery-sap"
             }
           ]
@@ -19966,7 +19966,7 @@
           "properties": { "en": "Thrown", "de": "Wurfwaffe" },
           "marks": [
             {
-              "label": { "en": "Weapon Mastery: Slow", "de": "Waffenmeisterung: Verlangsamen" },
+              "label": { "en": "Weapon Mastery: Slow", "de": "Waffenbeherrschung: Verlangsamen" },
               "entry": "dnd-2024:rule:weapon-mastery-slow"
             }
           ]
