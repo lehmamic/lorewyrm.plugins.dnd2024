@@ -1,0 +1,192 @@
+import type { CharacterDraft, Entry } from '@lorewyrm/plugin-api';
+import { describe, expect, it } from 'vitest';
+
+import { deriveStats } from './stats';
+import { changeWorkflow } from './step-character';
+import { testHost } from './test/characters';
+import { keptOf, keptOfLevelUp } from './test/kept';
+import { options, validateStep } from './workflow';
+
+const id = (local: string) => `dnd-2024:${local}`;
+const picks = (...locals: string[]) => ({ entries: locals.map(id) });
+
+const sharpEye: Entry = {
+  id: id('feat:glass-sharp-eye'),
+  type: 'feat',
+  name: { en: 'Glass Sharp Eye', de: 'Gläsernes scharfes Auge' },
+  tags: ['general'],
+  data: { category: 'general', choiceRules: [{ choice: 'expertise', requiresRole: 'proficiency' }] },
+  choices: [{ id: 'expertise', type: 'pick', count: 1, from: { types: ['skill'] }, grantAs: 'expertise' }],
+};
+const steadyMind: Entry = {
+  id: id('feat:glass-steady-mind'),
+  type: 'feat',
+  name: { en: 'Glass Steady Mind', de: 'Gläserner ruhiger Geist' },
+  tags: ['general'],
+  data: { category: 'general', choiceRules: [{ choice: 'save', lacksRole: 'proficiency' }] },
+  choices: [
+    {
+      id: 'save',
+      type: 'pick',
+      count: 1,
+      from: { types: ['proficiency'], ids: ['str', 'dex', 'con', 'int', 'wis', 'cha'].map((a) => id(`proficiency:save-${a}`)) },
+      grantAs: 'proficiency',
+    },
+  ],
+};
+const host = testHost({ extra: [sharpEye, steadyMind] });
+
+const rogue = (level: number, choices: CharacterDraft['choices']): CharacterDraft => ({
+  systemId: 'dnd-2024',
+  level,
+  values: { str: 10, dex: 16, con: 13, int: 12, wis: 12, cha: 10 },
+  entries: [{ id: id('class:rogue') }],
+  choices: {
+    [id('class:rogue#skills')]: picks('skill:stealth', 'skill:perception', 'skill:acrobatics', 'skill:insight'),
+    ...choices,
+  },
+});
+
+const wizard = (level: number, choices: CharacterDraft['choices']): CharacterDraft => ({
+  systemId: 'dnd-2024',
+  level,
+  values: { str: 8, dex: 12, con: 13, int: 17, wis: 15, cha: 10 },
+  entries: [{ id: id('class:wizard') }],
+  choices: {
+    [id('class:wizard#skills')]: picks('skill:arcana', 'skill:history'),
+    [id('class:wizard#feat-4')]: picks('feat:skilled'),
+    [id('feat:skilled#skills-or-tools')]: picks('skill:medicine', 'skill:nature', 'skill:religion'),
+    ...choices,
+  },
+});
+
+type Case = {
+  name: string;
+  build: (level: number, choices: CharacterDraft['choices']) => CharacterDraft;
+  level: number;
+  others: CharacterDraft['choices'];
+  choice: string;
+  answer: { entries: string[] };
+  codes: string[];
+};
+
+const cases: Case[] = [
+  {
+    name: 'an early Expertise of a Rogue beside the same expertise from a later feat',
+    build: rogue,
+    level: 8,
+    others: {
+      [id('class:rogue#feat-4')]: { entries: [sharpEye.id] },
+      [id('feat:glass-sharp-eye#expertise')]: picks('skill:stealth'),
+    },
+    choice: id('feature:rogue-expertise#expertise'),
+    answer: picks('skill:stealth', 'skill:perception'),
+    codes: [],
+  },
+  {
+    name: 'an early saving throw that a later feature of the class also gives',
+    build: rogue,
+    level: 16,
+    others: { [id('class:rogue#feat-4')]: { entries: [steadyMind.id] } },
+    choice: id('feat:glass-steady-mind#save'),
+    answer: picks('proficiency:save-wis'),
+    codes: [],
+  },
+  {
+    name: 'an expertise of a Wizard in a skill that a later feat teaches',
+    build: wizard,
+    level: 6,
+    others: {},
+    choice: id('feature:wizard-scholar#scholar'),
+    answer: picks('skill:medicine'),
+    codes: ['not-allowed'],
+  },
+  {
+    name: 'an expertise of a Wizard in a skill of the class',
+    build: wizard,
+    level: 6,
+    others: {},
+    choice: id('feature:wizard-scholar#scholar'),
+    answer: picks('skill:arcana'),
+    codes: [],
+  },
+];
+
+type Judge = (made: Case) => string[];
+
+const codesOf = (request: Parameters<typeof validateStep>[0], choice: string) =>
+  validateStep(request, host)
+    .filter((issue) => issue.choice === choice)
+    .map(({ code }) => code);
+
+const withAnswer = ({ build, level, others, choice, answer }: Case, at = level) =>
+  build(at, { ...others, [choice]: answer });
+
+const workflows: [string, Judge][] = [
+  ['create', (made) => codesOf({ workflow: 'create', step: 'class', character: withAnswer(made) }, made.choice)],
+  [
+    'change choices',
+    (made) =>
+      codesOf(
+        {
+          workflow: changeWorkflow,
+          step: 'class',
+          character: withAnswer(made),
+          kept: keptOf(made.build(made.level, made.others)),
+        },
+        made.choice,
+      ),
+  ],
+  [
+    'level-up',
+    (made) => {
+      const before = made.build(made.level - 1, made.others);
+      const after = withAnswer(made);
+      const character = { ...after, choices: { ...after.choices, 'level-up#class': { entries: [after.entries[0]!.id] } } };
+      return codesOf({ workflow: 'level-up', step: 'features', character, kept: keptOfLevelUp(before) }, made.choice);
+    },
+  ],
+];
+
+describe.each(workflows)('%s', (_, judge) => {
+  it.each(cases)('judges $name by its own level', (made) => {
+    expect(judge(made)).toEqual(made.codes);
+  });
+});
+
+describe('a stored pick of a choice that is no longer offered', () => {
+  const knack: Entry = {
+    id: id('feat:glass-knack'),
+    type: 'feat',
+    name: { en: 'Glass Knack', de: 'Glasgeschick' },
+    tags: ['general'],
+    data: { category: 'general', choiceRules: [{ choice: 'knack', onlyIf: { value: 'dex', min: 15 } }] },
+    choices: [{ id: 'knack', type: 'pick', count: 1, from: { types: ['skill'] }, grantAs: 'proficiency' }],
+  };
+  const knackHost = testHost({ extra: [knack] });
+  const knackKey = `${knack.id}#knack`;
+  const fighter = (dex: number): CharacterDraft => ({
+    systemId: 'dnd-2024',
+    level: 1,
+    values: { str: 15, dex, con: 13, int: 10, wis: 12, cha: 8 },
+    entries: [{ id: id('class:fighter') }, { id: knack.id }],
+    choices: { [knackKey]: picks('skill:arcana') },
+  });
+  const arcana = (character: CharacterDraft) => deriveStats(character, knackHost).values!['skill.arcana'];
+  const offered = (character: CharacterDraft) =>
+    ['class', 'background', 'species', 'abilities', 'equipment', 'spells', 'details'].flatMap((step) =>
+      (options({ workflow: changeWorkflow, step, character, kept: keptOf(character) }, knackHost).choices ?? []).map(
+        ({ key }) => key,
+      ),
+    );
+
+  it('counts while the choice is offered', () => {
+    expect(offered(fighter(16))).toContain(knackKey);
+    expect(arcana(fighter(16))).toBe(2);
+  });
+
+  it('no longer counts after a correction takes the choice away', () => {
+    expect(offered(fighter(12))).not.toContain(knackKey);
+    expect(arcana(fighter(12))).toBe(0);
+  });
+});

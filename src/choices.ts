@@ -600,8 +600,13 @@ function takenElsewhere(
   if (choice.grantAs === 'proficiency') {
     const isElsewhere = proficiencyElsewhere(active, key);
     return holdersOf(active.entries, ['proficiency'])
-      .filter(({ froms }) =>
-        froms.some((from) => isElsewhereInList(from) && isElsewhere({ from, role: 'proficiency' })),
+      .filter(({ entry, froms }) =>
+        froms.some(
+          (from) =>
+            isElsewhereInList(from) &&
+            isElsewhere({ from, role: 'proficiency' }) &&
+            !(picked.includes(entry.id) && comesLater(active, entry.id, from, isOwn)),
+        ),
       )
       .map(({ entry }) => entry.id);
   }
@@ -816,11 +821,11 @@ function lockingOf(
   key: string,
   choice: Choice,
   rules: ChoiceRule[],
-  { classId }: Leveled,
+  { classId, until }: Leveled,
 ): Locking {
   const isOwn = isOwnChoice(active, key, choice);
   const role = rules.find((rule) => rule.lacksRole !== undefined)?.lacksRole;
-  return { isOwn, lacked: role === undefined ? noIds : new Set(lackedIds(active, role, isOwn, classId)) };
+  return { isOwn, lacked: role === undefined ? noIds : new Set(lackedIds(active, role, isOwn, classId, until)) };
 }
 
 type Locked = { locks: Lock[]; isAllLocked: boolean; isBlockedOnlyInStep?: boolean; countFree?: () => number };
@@ -1254,6 +1259,18 @@ export function applicableChoices(active: ActiveCharacter): (OpenChoice & { foun
 
 function meetsRules(active: ActiveCharacter, { level }: ActiveEntry, rules: readonly ChoiceRule[]): boolean {
   return rules.length === 0 || rules.every(({ onlyIf }) => !onlyIf || meetsPrerequisite(onlyIf, ownedOf(active, level)));
+}
+
+const hasOnlyIf = ({ entry }: ActiveEntry) =>
+  (entry.data as { choiceRules?: ChoiceRule[] } | undefined)?.choiceRules?.some(({ onlyIf }) => onlyIf) === true;
+
+/** The stored picks of choices that the character no longer meets the rules of, so that no step offers them. */
+export function closedChoiceKeys(active: ActiveCharacter): string[] {
+  return active.entries.filter(hasOnlyIf).flatMap((found) =>
+    found.choices
+      .filter(({ key, choice }) => active.character.choices[key] && !meetsRules(active, found, rulesOf(found.entry, choice.id)))
+      .map(({ key }) => key),
+  );
 }
 
 function withMetRules(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {

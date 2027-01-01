@@ -14,7 +14,7 @@ import { type ActiveCharacter, entriesById, entriesOfTypes, fromsById, idsWithRo
 import type { Leveled } from './class-levels';
 import { isBackgroundBonus } from './choice-steps';
 import { fitsFilter } from './entry-filter';
-import { heldWithRole } from './origins';
+import { heldWithRole, levelOf } from './origins';
 import { canBeMet, prerequisiteNoteOf, requirementText } from './prerequisites';
 import { castingTimeReason, challengeRatingReason, joinedTexts, lockReasons } from './rule-texts';
 import { weaponTags } from './stats';
@@ -123,10 +123,15 @@ export function lackedIds(
   role: string,
   isOwn: (from: string) => boolean,
   classId: string | undefined,
+  until?: number,
 ): string[] {
   const roles = exclusiveRoles[role] ?? [role];
+  const byId = entriesById(active.entries);
+  const isInTime = (id: string, from: string) =>
+    until === undefined ||
+    byId.get(id)!.sources.some((source) => source.from === from && levelOf(source, active) <= until);
   return [...fromsById(active.entries, roles, classId)]
-    .filter(([, froms]) => froms.some((from) => !isOwn(from)))
+    .filter(([id, froms]) => froms.some((from) => !isOwn(from) && isInTime(id, from)))
     .map(([id]) => id);
 }
 
@@ -206,7 +211,7 @@ const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: L
     return (id) => (held.has(id) ? undefined : reason);
   },
   lacksRole: (role, { active, isOwn, ownerLevel }) => {
-    const lacked = new Set(lackedIds(active, role, isOwn, ownerLevel.classId));
+    const lacked = new Set(lackedIds(active, role, isOwn, ownerLevel.classId, ownerLevel.until));
     const reason = takenReason(role);
     return (id) => (lacked.has(id) ? reason : undefined);
   },

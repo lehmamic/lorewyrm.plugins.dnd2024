@@ -19,6 +19,7 @@ import {
 
 import type { Attunement } from './attunement';
 import { rulesOf } from './choice-rules';
+import { closedChoiceKeys } from './choices';
 import {
   characterLevelAt,
   type ClassTimeline,
@@ -162,6 +163,19 @@ export function linkedChoices(entry: Entry): LinkedChoice[] {
 }
 
 function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
+  const active = traced(draft, find);
+  const closed = closedChoiceKeys(active);
+  if (closed.length === 0) {
+    return active;
+  }
+  const choices = { ...draft.choices };
+  for (const key of closed) {
+    delete choices[key];
+  }
+  return traced({ ...draft, choices }, find);
+}
+
+function traced(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
   const linkedKeys = new Set<string>();
   const level = characterLevel(draft);
   const kept = withoutLaterClasses(draft, level);

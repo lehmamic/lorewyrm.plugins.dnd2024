@@ -351,7 +351,7 @@
           "not": { "const": false }
         },
         "onlyIf": {
-          "description": "The choice is offered only when the character meets this condition.",
+          "description": "The choice is offered only when the character meets this condition. A stored pick counts only then, so a pick stays without effect while a correction takes the choice away.",
           "$ref": "#/$defs/Prerequisite"
         },
         "change": {
