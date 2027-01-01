@@ -8,7 +8,7 @@ using EngineCheck;
 const double limit = 16;
 const int shownFailures = 20;
 string[] stepOperations = ["validateStep", "options"];
-string[] limitedOperations = [.. stepOperations, "holding", "crafting", "hazard"];
+string[] limitedOperations = [.. stepOperations, "holding", "crafting", "hazard", "deriveStats"];
 
 var root = Path.GetFullPath(Path.Combine(SourceDirectory(), "../.."));
 var pluginDirectory = Path.GetFullPath(args.FirstOrDefault() ?? root);
@@ -41,7 +41,7 @@ Console.WriteLine($"{"Step",-28}{"Calls",7}{"Max MB",9}{"Max ms",9}  Dearest cal
 foreach (var group in outcomes.GroupBy(outcome => outcome.Request.Group).OrderBy(group => group.Key, StringComparer.Ordinal))
 {
     var dearest = group.MaxBy(outcome => outcome.Megabytes)!;
-    var note = group.First().Request.IsLimited ? "" : " (no limit)";
+    var note = group.First().Request.Limit is null ? " (no limit)" : "";
     Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
         $"{group.Key,-28}{group.Count(),7}{dearest.Megabytes,9:F1}{group.Max(outcome => outcome.Milliseconds),9:F0}  {dearest.Request.Name}{note}"));
 }
@@ -52,7 +52,7 @@ Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
 var failures = outcomes.Where(outcome => outcome.Problem is not null).OrderByDescending(outcome => outcome.Megabytes).ToList();
 if (failures.Count == 0)
 {
-    Console.WriteLine($"Every step stays within {limit} MB.");
+    Console.WriteLine($"Every step stays within {limit} MB, except the listed calls within their own limit.");
     return 0;
 }
 
@@ -84,8 +84,8 @@ Outcome Measure(Request request)
 }
 
 string? ProblemOf(Request request, double megabytes, string result) =>
-    request.IsLimited && megabytes > limit
-        ? string.Create(CultureInfo.InvariantCulture, $"{megabytes:F1} MB, the limit is {limit} MB")
+    megabytes > request.Limit
+        ? string.Create(CultureInfo.InvariantCulture, $"{megabytes:F1} MB, the limit is {request.Limit} MB")
         : request.ExpectsNoIssue && result != "[]" ? $"unexpected issues {result}" : null;
 
 string InputOf(Request request) =>
@@ -103,7 +103,7 @@ Request ReadPlayed(string line)
         request.GetProperty("group").GetString()!,
         operation,
         request.GetProperty("input").GetRawText(),
-        IsLimited: limitedOperations.Contains(operation),
+        Limit: request.TryGetProperty("limit", out var own) ? own.GetDouble() : limitedOperations.Contains(operation) ? limit : null,
         ExpectsNoIssue: request.GetProperty("expectsNoIssue").GetBoolean(),
         Locale: request.TryGetProperty("locale", out var locale) ? locale.GetString()! : "en",
         Offered: request.TryGetProperty("offered", out var lists)
@@ -130,7 +130,7 @@ List<Request> ReadGolden(string path)
             $"golden {golden.GetProperty("operation").GetString()}",
             golden.GetProperty("operation").GetString()!,
             golden.GetProperty("input").GetRawText(),
-            IsLimited: true,
+            Limit: limit,
             ExpectsNoIssue: false,
             golden.GetProperty("seed").GetInt32(),
             golden.TryGetProperty("locale", out var locale) ? locale.GetString()! : "en"))
@@ -144,7 +144,7 @@ internal sealed record Request(
     string Group,
     string Operation,
     string Input,
-    bool IsLimited,
+    double? Limit,
     bool ExpectsNoIssue,
     int Seed = 0,
     string Locale = "en",

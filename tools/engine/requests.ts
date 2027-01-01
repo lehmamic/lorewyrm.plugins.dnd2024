@@ -19,6 +19,7 @@ import { classOf, ofType, severalClasses } from '../../src/test/play-every-subcl
 import { withEverySwap } from '../../src/test/swaps';
 import { options } from '../../src/workflow';
 import { offeredLists } from '../release/offered-lists.ts';
+import { everyCombination, wearingMagicItems } from './several-classes';
 
 export type EngineRequest = {
   character: string;
@@ -28,6 +29,7 @@ export type EngineRequest = {
   locale?: string;
   offered?: StepRequest['offered'];
   expectsNoIssue: boolean;
+  limit?: number;
 };
 
 type PluginWorkflow = NonNullable<PluginPack['workflows']>[number];
@@ -113,9 +115,37 @@ function sheetRequest(name: string, operation: PluginOperation, input: unknown):
   return { character: name, group: operation, operation, input, expectsNoIssue: false };
 }
 
+const classesOf = ({ entries }: CharacterDraft) =>
+  entries.filter(({ id }) => packEntries.find((entry) => entry.id === id)?.type === 'class').map(({ id }) => id);
+
+// Why: the README lists these sheets with their values, because they need more than 16 MB.
+const listedLimit = 28;
+const listedFrom: Record<string, number> = {
+  'dnd-2024:class:druid': 8,
+  'dnd-2024:class:warlock': 10,
+  'dnd-2024:class:sorcerer': 12,
+  'dnd-2024:class:wizard': 13,
+  'dnd-2024:class:cleric': 15,
+  'dnd-2024:class:bard': 16,
+  'dnd-2024:class:paladin': 17,
+  'dnd-2024:class:ranger': 17,
+  'dnd-2024:class:monk': 20,
+};
+const severalClassesFrom = 5;
+
+function isListed(character: CharacterDraft): boolean {
+  const classes = classesOf(character);
+  const from = classes.length > 1 ? severalClassesFrom : listedFrom[classes[0]!];
+  return (character.level ?? 1) >= (from ?? Infinity) || Boolean(character.additions?.length);
+}
+
+function deriveRequest(name: string, character: CharacterDraft, group = 'deriveStats'): EngineRequest {
+  return { ...sheetRequest(name, 'deriveStats', character), group, ...(isListed(character) ? { limit: listedLimit } : {}) };
+}
+
 function sheetRequests(name: string, character: CharacterDraft): EngineRequest[] {
   return [
-    sheetRequest(name, 'deriveStats', character),
+    deriveRequest(name, character),
     sheetRequest(name, 'describeRolls', { character }),
     sheetRequest(name, 'validateChoices', character),
     sheetRequest(name, 'holding', { character, ...bastion }),
@@ -343,6 +373,16 @@ function hazardRequests(): EngineRequest[] {
   );
 }
 
+function* combinationRequests(): Generator<EngineRequest> {
+  for (const plan of everyCombination()) {
+    const { draft } = playToLevel20({ ...plan, ...playedToLevel20[0]! });
+    const classes = [plan.classId, ...Object.values(plan.classAt ?? {})];
+    const name = `${[...new Set(classes)].map(nameOf).join(', ')}, level 20`;
+    yield deriveRequest(name, draft, 'deriveStats several classes');
+    yield deriveRequest(`${name}, nine worn magic items`, wearingMagicItems(draft), 'deriveStats several classes');
+  }
+}
+
 export function* engineRequests(): Generator<EngineRequest> {
   for (const plan of ofType(packEntries, 'subclass').flatMap(plans)) {
     yield* requestsOf(plan);
@@ -352,4 +392,5 @@ export function* engineRequests(): Generator<EngineRequest> {
   }
   yield* higherStartRequests(higherStart);
   yield* hazardRequests();
+  yield* combinationRequests();
 }
