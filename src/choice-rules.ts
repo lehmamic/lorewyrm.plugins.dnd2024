@@ -141,7 +141,6 @@ function rollReason(type: string): LocalizedText {
 
 const noParts: NonNullable<Extract<Roll, { type: 'attack' }>['damage']> = [];
 
-// Why: loops without callbacks here and below, because the checks run for every candidate and the engine pays for each.
 function hasRollOfType(roll: Roll, type: string): boolean {
   if (roll.type === type) {
     return true;

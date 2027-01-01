@@ -35,7 +35,9 @@ function combinations<T>(items: readonly T[], size: number): T[][] {
   return items.flatMap((item, index) => combinations(items.slice(index + 1), size - 1).map((rest) => [item, ...rest]));
 }
 
-function climb(order: readonly (typeof subclasses)[number][], shares: readonly number[]): Pick<AutoPlay, 'classId' | 'subclassId' | 'classAt' | 'everyScore'> {
+type Climb = Pick<AutoPlay, 'classId' | 'subclassId' | 'classAt' | 'everyScore'>;
+
+function climb(order: readonly (typeof subclasses)[number][], shares: readonly number[]): Climb {
   const classAt: Record<number, string> = {};
   let level = 1;
   order.forEach((subclass, index) => {

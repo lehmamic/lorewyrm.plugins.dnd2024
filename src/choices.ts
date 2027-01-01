@@ -647,8 +647,11 @@ function exclusiveTypesOf(types: readonly string[]): string[] {
   return found;
 }
 
-// Why: loops without callbacks, because every choice of a step comes here and the engine pays for each.
-function heldOfTypes(active: ActiveCharacter, types: readonly string[], isElsewhere: (from: string) => boolean): string[] {
+function heldOfTypes(
+  active: ActiveCharacter,
+  types: readonly string[],
+  isElsewhere: (from: string) => boolean,
+): string[] {
   const held: string[] = [];
   const found = entriesOfTypes(active.entries, types);
   for (let index = 0; index < found.length; index++) {
@@ -989,8 +992,6 @@ function locked(
   };
 }
 
-// Why: functions of their own and loops without callbacks, because every choice of a step comes to locked, and the
-// engine pays for each callback that a call makes.
 function extraIds(
   active: ActiveCharacter,
   named: readonly string[],
@@ -1162,7 +1163,12 @@ function isLockedByRoleOf(rules: readonly ChoiceRule[]): boolean {
   return false;
 }
 
-function leftIds(active: ActiveCharacter, ids: readonly string[], taken: readonly string[], mayBeLanguage: boolean): string[] {
+function leftIds(
+  active: ActiveCharacter,
+  ids: readonly string[],
+  taken: readonly string[],
+  mayBeLanguage: boolean,
+): string[] {
   const left: string[] = [];
   for (let index = 0; index < ids.length; index++) {
     const id = ids[index]!;
@@ -1403,7 +1409,9 @@ function hasOnlyIf({ entry }: ActiveEntry): boolean {
 export function closedChoiceKeys(active: ActiveCharacter): string[] {
   return active.entries.filter(hasOnlyIf).flatMap((found) =>
     found.choices
-      .filter(({ key, choice }) => active.character.choices[key] && !meetsRules(active, found, rulesOf(found.entry, choice.id)))
+      .filter(
+        ({ key, choice }) => active.character.choices[key] && !meetsRules(active, found, rulesOf(found.entry, choice.id)),
+      )
       .map(({ key }) => key),
   );
 }
@@ -1597,7 +1605,6 @@ function pickIssues(
     issues.push({ choice: key, code: 'count-mismatch', params: { min, max } });
   }
   const doubles = picked > 0 && hasDoubles(active, choice) ? refusedDoubles(active, { key, choice }) : [];
-  // Why: loops without callbacks, because every choice of a step comes here and the engine pays for each.
   const outside: string[] = [];
   for (let index = 0; index < entries.length; index++) {
     const id = entries[index]!;
@@ -1716,7 +1723,10 @@ function ownedForPick(
     const ownLevel = until === undefined ? owner : leveledAt(active.classByLevel, owner, until);
     const required = requiredLevel(active, ownLevel, choice);
     const strict = ownedForPrerequisites(active, required, key);
-    if (isNew || (!meets(prerequisites, strict) && meets(prerequisites, ownedForPrerequisites(before!(), required, key)))) {
+    if (
+      isNew ||
+      (!meets(prerequisites, strict) && meets(prerequisites, ownedForPrerequisites(before!(), required, key)))
+    ) {
       return strict;
     }
   }

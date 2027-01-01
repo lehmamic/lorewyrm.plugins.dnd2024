@@ -23,7 +23,6 @@ function repeatableEntries(active: ActiveCharacter, { key, choice, wholeFilter }
   }
   const seen = new Set<string>();
   const found: Entry[] = [];
-  // Why: loops without callbacks, because the engine pays for each call and a filter can have hundreds of ids.
   for (const ids of [
     candidateIds(wholeFilter),
     addedIds(wholeFilter, active.offered?.[key]),

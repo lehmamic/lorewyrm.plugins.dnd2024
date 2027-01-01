@@ -846,7 +846,6 @@ function isUnlistedFeature({ description, data }: Entry): boolean {
 function listedEntries(sheet: CharacterSheet, placeOf: ReturnType<typeof groupsOf>['placeOf']): ListedEntry[] {
   const { active: character } = sheet;
   const listed: { found: ListedEntry; order: number }[] = [];
-  // Why: a loop without callbacks, because every entry and every page of the spellbook passes here.
   for (const active of withPages(sheet)) {
     const { entry, sources, classId } = active;
     const isOfItem = isItem(entry);

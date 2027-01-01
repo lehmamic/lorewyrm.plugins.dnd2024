@@ -136,8 +136,6 @@ function phraseOf(prerequisite: Prerequisite, names: Names, language: Language):
   const namedParts: Prerequisite[] = [];
   const levels: string[] = [];
   const others: string[] = [];
-  // Why: a loop without callbacks, because every prerequisite of the candidates of a choice comes here and the engine
-  // pays for each.
   for (let index = 0; index < parts.length; index++) {
     const part = parts[index]!;
     if (nameOf(part, names, language) !== undefined) {
