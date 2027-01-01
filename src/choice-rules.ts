@@ -275,10 +275,7 @@ function requirementOf(
     : JSON.stringify([prerequisites, note, isLackingSpell, classId]);
   let reason = known.get(place);
   if (!reason) {
-    reason = requirementText(
-      { prerequisites, note },
-      { find: (id) => active.find(id) ?? undefined, className: classId ? active.find(classId)?.name : undefined },
-    );
+    reason = requirementFor(active, prerequisites, note, classId);
     if (isLackingSpell) {
       reason = joinedTexts(reason, lockReasons.spellFirst);
     }
@@ -287,17 +284,33 @@ function requirementOf(
   return reason;
 }
 
+// Why: the callbacks of this function and the next ones are not in their callers, which run for every option of a choice.
+// The engine pays for a callback also in a call that never gets to it.
+function requirementFor(
+  active: ActiveCharacter,
+  prerequisites: Prerequisite | undefined,
+  note: LocalizedText | undefined,
+  classId: string | undefined,
+): LocalizedText {
+  const className = classId ? active.find(classId)?.name : undefined;
+  return requirementText({ prerequisites, note }, { find: (id) => active.find(id) ?? undefined, className });
+}
+
 const openScores = new WeakMap<ActiveCharacter, boolean>();
+
+function lacksScores({ character, entries }: ActiveCharacter): boolean {
+  return (
+    abilityIssues(character).length > 0 ||
+    entriesOfTypes(entries, ['background']).some(({ entry, choices }) =>
+      choices.some(({ key, choice }) => isBackgroundBonus(choice, entry.type) && !character.choices[key]?.assign),
+    )
+  );
+}
 
 export function hasOpenScores(active: ActiveCharacter): boolean {
   let isOpen = openScores.get(active);
   if (isOpen === undefined) {
-    const { character, entries } = active;
-    isOpen =
-      abilityIssues(character).length > 0 ||
-      entriesOfTypes(entries, ['background']).some(({ entry, choices }) =>
-        choices.some(({ key, choice }) => isBackgroundBonus(choice, entry.type) && !character.choices[key]?.assign),
-      );
+    isOpen = lacksScores(active);
     openScores.set(active, isOpen);
   }
   return isOpen;
@@ -349,6 +362,10 @@ function hasEntry(entries: readonly CharacterEntry[], id: string): boolean {
   return ids.has(id);
 }
 
+function hasPart(parts: readonly Prerequisite[], character: Owned, isMet: boolean): boolean {
+  return parts.some((part) => meets(part, character) === isMet);
+}
+
 // Why: many options ask for the same, such as a pact, and the API searches through all the entries for each of them,
 // which the engine pays for.
 export function meets(prerequisites: Prerequisite, character: Owned): boolean {
@@ -358,10 +375,10 @@ export function meets(prerequisites: Prerequisite, character: Owned): boolean {
     return isHeld || hasEntry(character.additions ?? [], has);
   }
   if ('all' in prerequisites) {
-    return prerequisites.all.every((part) => meets(part, character));
+    return !hasPart(prerequisites.all, character, false);
   }
   if ('any' in prerequisites) {
-    return prerequisites.any.some((part) => meets(part, character));
+    return hasPart(prerequisites.any, character, true);
   }
   return 'not' in prerequisites ? !meets(prerequisites.not, character) : meetsPrerequisite(prerequisites, character);
 }
@@ -438,15 +455,20 @@ export function locksOf(rules: readonly ChoiceRule[], ids: readonly string[], co
   const held = entriesById(active.entries);
   const locks = new Map<LocalizedText, Lock>();
   let current = '';
+  let read: Facts | undefined;
   // Why: one function for all ids, so that a long list of candidates costs little memory in the engine.
   const facts = (): Facts | undefined => {
-    const entry = held.get(current)?.entry;
-    const known = entry ? undefined : factsOfCandidate(current);
-    const loaded = entry ?? (known ? undefined : active.find(current));
-    return known ?? (loaded ? factsOfEntry(loaded) : undefined);
+    if (!read) {
+      const entry = held.get(current)?.entry;
+      const known = entry ? undefined : factsOfCandidate(current);
+      const loaded = entry ?? (known ? undefined : active.find(current));
+      read = known ?? (loaded ? factsOfEntry(loaded) : undefined);
+    }
+    return read;
   };
   for (const id of ids) {
     current = id;
+    read = undefined;
     for (let index = 0; index < found.length; index++) {
       const { rule, check } = found[index]!;
       const reason = check(id, facts);

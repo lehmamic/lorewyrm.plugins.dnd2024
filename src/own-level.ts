@@ -38,16 +38,21 @@ function comesFromChange(active: ActiveCharacter, found: ActiveEntry, below: rea
 }
 
 // Why: a pick that the character replaces takes along what builds on it, and the player then picks that anew.
-function buildsOnChange(active: ActiveCharacter, { entry }: ActiveEntry, { id, from }: PickChoice): boolean {
-  const roles = requiredRoles(rulesOf(entry, id));
+function buildsOnChange(active: ActiveCharacter, { entry }: ActiveEntry, choice: PickChoice): boolean {
+  const roles = requiredRoles(rulesOf(entry, choice.id));
+  return roles.length > 0 && hasChangingSource(active, roles, choice);
+}
+
+function hasChangingSource(active: ActiveCharacter, roles: readonly string[], { from }: PickChoice): boolean {
   const gives = (choice: Choice) =>
     choice.type === 'pick' &&
     roles.includes(choice.grantAs ?? '') &&
     (!from?.types || !choice.from?.types || choice.from.types.some((type) => from.types!.includes(type)));
-  return (
-    roles.length > 0 &&
-    applicableChoices(active).some((open) => gives(open.choice) && canChange(active, open.found, open.choice))
-  );
+  return applicableChoices(active).some((open) => gives(open.choice) && canChange(active, open.found, open.choice));
+}
+
+function lastArrival(active: ActiveCharacter, found: ActiveEntry, key: string): number {
+  return Math.max(...sourcesOfChoice(found, key).map((source) => levelOf(source, active)));
 }
 
 /**
@@ -72,7 +77,7 @@ export function ownLevelOf(
   ) {
     return undefined;
   }
-  const arrivals = isRepeatable(found.entry) ? sourcesOfChoice(found, key).map((source) => levelOf(source, active)) : [];
-  const level = Math.max(levelOfChoice(active, key), ...arrivals);
+  const ofChoice = levelOfChoice(active, key);
+  const level = isRepeatable(found.entry) ? Math.max(ofChoice, lastArrival(active, found, key)) : ofChoice;
   return level < active.level ? level : undefined;
 }
