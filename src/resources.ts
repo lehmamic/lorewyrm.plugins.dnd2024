@@ -102,8 +102,7 @@ function givenBy(active: ActiveEntry, sheet: CharacterSheet): Set<string> {
   return new Set([...granted, ...used]);
 }
 
-// Why: only the entry that gives a use names its picks there, so the land of Nature’s Sanctuary is not at the boxes of Wild Shape.
-function noted(sheet: CharacterSheet, resources: Resources): Resources {
+function notedOnOwnUses(sheet: CharacterSheet, resources: Resources): Resources {
   const referring = new Map<string, Referring[]>();
   for (const { active, rule, copies } of offeredActions(sheet)) {
     const { chosen } = rule;
@@ -167,5 +166,5 @@ export function resourcesOf(sheet: CharacterSheet): Resources {
     ...used(sheet, granted(sheet)),
     [attunementResource]: { max: attunementPlaces(sheet.active) },
   });
-  return noted(sheet, resources);
+  return notedOnOwnUses(sheet, resources);
 }
