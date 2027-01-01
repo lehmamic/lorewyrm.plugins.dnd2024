@@ -1,34 +1,53 @@
-import type { Choice, Entry, EntryOrigin } from '@lorewyrm/plugin-api';
+import type { Choice, Entry, EntryOrigin, Grant } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, type ActiveEntry, entriesById } from './character';
 import { levelOf, ownerOf } from './origins';
 import { isGrant, pickOfChoice, splitPickKey } from './repeated-entries';
 import { type ScoreChange, scoreChanges } from './stats';
 
-function holdsChoice(choice: Choice, id: string): boolean {
-  return (
-    choice.id === id ||
-    (choice.type === 'pick' &&
-      !!choice.options?.some(({ grants = [] }) =>
-        grants.some((grant) => grant.type === 'choice' && holdsChoice(grant.choice, id)),
-      ))
-  );
+const stepsOfChoices = new WeakMap<Entry, ReadonlyMap<string, number>>();
+
+// Why: one pass for all choices of an entry and no callbacks, because a class has dozens and the engine pays for each.
+function stepsOf(entry: Entry): ReadonlyMap<string, number> {
+  const known = stepsOfChoices.get(entry);
+  if (known) {
+    return known;
+  }
+  const steps = new Map<string, number>();
+  const add = (choices: readonly Choice[] = [], at: number) => {
+    for (let index = 0; index < choices.length; index++) {
+      const choice = choices[index]!;
+      if (!steps.has(choice.id)) {
+        steps.set(choice.id, at);
+      }
+      const options = choice.type === 'pick' ? choice.options : undefined;
+      for (let option = 0; options && option < options.length; option++) {
+        addGranted(options[option]!.grants, at);
+      }
+    }
+  };
+  const addGranted = (grants: readonly Grant[] = [], at: number) => {
+    for (let index = 0; index < grants.length; index++) {
+      const grant = grants[index]!;
+      if (grant.type === 'choice') {
+        add([grant.choice], at);
+      }
+    }
+  };
+  for (const { at, choices, grants } of entry.progression?.steps ?? []) {
+    add(choices, at);
+    addGranted(grants, at);
+  }
+  stepsOfChoices.set(entry, steps);
+  return steps;
 }
 
-function stepWith({ progression }: Entry, id: string) {
-  const step = progression?.steps.find(
-    ({ choices = [], grants = [] }) =>
-      choices.some((choice) => holdsChoice(choice, id)) ||
-      grants.some((grant) => grant.type === 'choice' && holdsChoice(grant.choice, id)),
-  );
-  return step && { track: progression!.track, at: step.at };
-}
-
-function levelOfChoice(active: ActiveCharacter, key: string): number {
+export function levelOfChoice(active: ActiveCharacter, key: string): number {
   const ownerId = ownerOf({ from: key });
   const owner = entriesById(active.entries).get(ownerId)?.entry;
-  const step = owner && stepWith(owner, splitPickKey(key).base.slice(ownerId.length + 1));
-  return levelOf({ from: key, root: ownerId, ...(step ? { step } : {}) }, active);
+  const at = owner && stepsOf(owner).get(splitPickKey(key).base.slice(ownerId.length + 1));
+  const step = at === undefined ? {} : { step: { track: owner!.progression!.track, at } };
+  return levelOf({ from: key, root: ownerId, ...step }, active);
 }
 
 /**
@@ -36,17 +55,26 @@ function levelOfChoice(active: ActiveCharacter, key: string): number {
  * feats that the character takes at the same level, and of everything from a later level.
  */
 export function scoreChangesBefore(active: ActiveCharacter, key: string): readonly ScoreChange[] {
-  const byId = entriesById(active.entries);
   let level: number | undefined;
+  return changesUpTo(active, () => (level ??= levelOfChoice(active, key)), key);
+}
+
+/** The changes of the ability scores that the character has at a level. */
+export function scoreChangesAt(active: ActiveCharacter, level: number): readonly ScoreChange[] {
+  return changesUpTo(active, () => level);
+}
+
+function changesUpTo(active: ActiveCharacter, levelOfLast: () => number, key?: string): readonly ScoreChange[] {
+  const byId = entriesById(active.entries);
   const isBefore = (found: ActiveEntry, source: EntryOrigin, above: readonly ActiveEntry[] = []): boolean => {
     if (source.from === key) {
       return false;
     }
     const isPickedFeat = found.entry.type === 'feat' && !isGrant(source);
     if (isPickedFeat || (found.entry.type === 'feature' && above.length === 0)) {
-      level ??= levelOfChoice(active, key);
+      const level = levelOfLast();
       const arrival = levelOf(source, active);
-      if (arrival > level || (arrival === level && isPickedFeat)) {
+      if (arrival > level || (key !== undefined && arrival === level && isPickedFeat)) {
         return false;
       }
     }

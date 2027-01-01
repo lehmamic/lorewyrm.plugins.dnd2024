@@ -14,6 +14,7 @@ import { type ActiveCharacter, entriesById, entriesOfTypes, fromsById, idsWithRo
 import type { Leveled } from './class-levels';
 import { isBackgroundBonus } from './choice-steps';
 import { fitsFilter } from './entry-filter';
+import { heldWithRole } from './origins';
 import { canBeMet, prerequisiteNoteOf, requirementText } from './prerequisites';
 import { castingTimeReason, challengeRatingReason, joinedTexts, lockReasons } from './rule-texts';
 import { weaponTags } from './stats';
@@ -80,6 +81,9 @@ export function rulesOf(entry: Entry, choiceId: string): ChoiceRule[] {
 
 export type PickLack = 'no-spell' | 'nothing' | 'all-used';
 
+/** A character as prerequisites see it. `isHeld` answers for one entry without going through all of them. */
+export type Owned = CharacterDraft & { isHeld?: (id: string) => boolean };
+
 export type LockContext = {
   active: ActiveCharacter;
   prerequisiteLevel: Leveled;
@@ -88,7 +92,7 @@ export type LockContext = {
   isSourced: boolean;
   isOwn: (from: string) => boolean;
   spellLevelTags: () => readonly string[] | undefined;
-  owned: () => CharacterDraft;
+  owned: () => Owned;
   pickLack: (id: string) => PickLack | undefined;
 };
 
@@ -198,7 +202,7 @@ const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: L
       const proficient = weaponTags(active);
       return (_, facts) => (facts()?.tags.some((tag) => proficient.includes(tag)) ? undefined : reason);
     }
-    const held = new Set(idsWithRole(active.entries, [role], ownerLevel.classId));
+    const held = new Set(heldWithRole(active, [role], ownerLevel));
     return (id) => (held.has(id) ? undefined : reason);
   },
   lacksRole: (role, { active, isOwn, ownerLevel }) => {
@@ -265,7 +269,10 @@ function requirementOf(
 ): LocalizedText {
   const known = requirements.get(active) ?? new Map<string, LocalizedText>();
   requirements.set(active, known);
-  const place = JSON.stringify([prerequisites, note, isLackingSpell, classId]);
+  const isOfValue = !!prerequisites && 'value' in prerequisites && !note;
+  const place = isOfValue
+    ? `${prerequisites.value} ${prerequisites.min} ${isLackingSpell} ${classId}`
+    : JSON.stringify([prerequisites, note, isLackingSpell, classId]);
   let reason = known.get(place);
   if (!reason) {
     reason = requirementText(
@@ -282,7 +289,7 @@ function requirementOf(
 
 const openScores = new WeakMap<ActiveCharacter, boolean>();
 
-function hasOpenScores(active: ActiveCharacter): boolean {
+export function hasOpenScores(active: ActiveCharacter): boolean {
   let isOpen = openScores.get(active);
   if (isOpen === undefined) {
     const { character, entries } = active;
@@ -321,7 +328,6 @@ function pickCheck(context: LockContext): Check | undefined {
   };
 }
 
-const metBy = new WeakMap<CharacterDraft, Map<string, boolean>>();
 const idsOf = new WeakMap<readonly CharacterEntry[], Set<string>>();
 
 function addIds(ids: Set<string>, entries: readonly CharacterEntry[]) {
@@ -345,19 +351,19 @@ function hasEntry(entries: readonly CharacterEntry[], id: string): boolean {
 
 // Why: many options ask for the same, such as a pact, and the API searches through all the entries for each of them,
 // which the engine pays for.
-export function meets(prerequisites: Prerequisite, character: CharacterDraft): boolean {
+export function meets(prerequisites: Prerequisite, character: Owned): boolean {
   if ('has' in prerequisites) {
-    return [character.entries, character.additions ?? []].some((entries) => hasEntry(entries, prerequisites.has));
+    const { has } = prerequisites;
+    const isHeld = character.isHeld ? character.isHeld(has) : hasEntry(character.entries, has);
+    return isHeld || hasEntry(character.additions ?? [], has);
   }
   if ('all' in prerequisites) {
     return prerequisites.all.every((part) => meets(part, character));
   }
-  const known = metBy.get(character) ?? new Map<string, boolean>();
-  metBy.set(character, known);
-  const place = JSON.stringify(prerequisites);
-  const isMet = known.get(place) ?? meetsPrerequisite(prerequisites, character);
-  known.set(place, isMet);
-  return isMet;
+  if ('any' in prerequisites) {
+    return prerequisites.any.some((part) => meets(part, character));
+  }
+  return 'not' in prerequisites ? !meets(prerequisites.not, character) : meetsPrerequisite(prerequisites, character);
 }
 
 function prerequisiteCheck(context: LockContext): Check | undefined {
@@ -365,7 +371,7 @@ function prerequisiteCheck(context: LockContext): Check | undefined {
   if (type === undefined || !isRestrictable([type])) {
     return undefined;
   }
-  let character: CharacterDraft | undefined;
+  let character: Owned | undefined;
   return (id, facts) => {
     const found = facts();
     const prerequisites = found?.prerequisites;

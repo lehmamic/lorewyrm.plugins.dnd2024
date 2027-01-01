@@ -124,19 +124,18 @@ export function teachesSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
 type SpellBeside = KnownSpell & { place: string | undefined; isOfFeat: boolean };
 
 function heldBeside(
-  { isTaken, locks = [], fromRoles = [] }: OfferedChoice,
+  { taken = [], locks = [], fromRoles = [] }: OfferedChoice,
   beside: readonly SpellBeside[],
-  place: string,
   isOfFeat: boolean,
 ): KnownSpell[] {
-  const isLocked = (id: string) => locks.some(({ rule, ids }) => rule === 'lacksRole' && ids.includes(id));
+  const left = locks.filter(({ rule }) => rule === 'lacksRole').flatMap(({ ids }) => ids).concat(taken);
   const held: KnownSpell[] = [];
   // Why: a loop without a callback, because this runs for every picked spell at every choice and the engine pays for each.
-  for (const spell of beside) {
+  for (let index = 0; index < beside.length; index++) {
+    const spell = beside[index]!;
     if (
-      spell.place !== place &&
       !fromRoles.includes(spell.source.role!) &&
-      (spell.isOfFeat !== isOfFeat || isTaken?.(spell.entry.id) || isLocked(spell.entry.id))
+      (spell.isOfFeat !== isOfFeat || left.includes(spell.entry.id))
     ) {
       held.push(spell);
     }
@@ -170,6 +169,14 @@ function ownedByChoice(
   const besideOf = remembering((classId) =>
     classId === undefined ? beside : beside.filter(({ source }) => !isSpellOfOtherClass(active.entries, source, classId)),
   );
+  // Why: the fields of a list leave out the same spells, and the engine pays for each spell that a choice looks at.
+  const outsideOf = new Map<string, SpellBeside[]>();
+  const besidePlace = (classId: ClassId, place: string) => {
+    const known = `${classId} ${place}`;
+    const outside = outsideOf.get(known) ?? besideOf(classId).filter((spell) => spell.place !== place);
+    outsideOf.set(known, outside);
+    return outside;
+  };
   for (const offer of teaching) {
     const { key, wholeFilter, fromRoles = [] } = offer;
     const place = places.get(key)!;
@@ -178,7 +185,7 @@ function ownedByChoice(
     const listedHere = listed.get(place) ?? new Set<string>();
     listed.set(place, listedHere);
     if (place === key || firstWithFilter(offer, () => key) === key) {
-      const besideHere = heldBeside(offer, besideOf(classId), place, isFromFeat(key, active));
+      const besideHere = heldBeside(offer, besidePlace(classId, place), isFromFeat(key, active));
       const spells = knownBy(classId, fromRoles).concat(besideHere);
       for (let index = 0; index < spells.length; index++) {
         const spell = spells[index]!;
@@ -263,11 +270,19 @@ export function withKnownSpells(
   if (lockedIn.size === 0) {
     return { ...options, states };
   }
-  const choices = (options.choices ?? []).map(({ key, choice }) => {
-    const locked = (lockedIn.get(key) ?? []).map(({ entry }) => entry.id);
-    return locked.length > 0 && choice.type === 'pick' && choice.from
-      ? { key, choice: { ...choice, from: withOptionsOf(choice.from, locked) } }
-      : { key, choice };
+  // Why: alike choices of a list have one filter object, and the engine pays for each copy of its ids.
+  const widened = new Map<EntryFilter, { ids: string; from: EntryFilter }>();
+  const choices = (options.choices ?? []).map((open) => {
+    const { key, choice } = open;
+    const locked = lockedIn.get(key)?.map(({ entry }) => entry.id);
+    if (!locked || choice.type !== 'pick' || !choice.from) {
+      return open;
+    }
+    const ids = locked.join();
+    const known = widened.get(choice.from);
+    const from = known?.ids === ids ? known.from : withOptionsOf(choice.from, locked);
+    widened.set(choice.from, { ids, from });
+    return { key, choice: { ...choice, from } };
   });
   return { ...options, choices, states };
 }

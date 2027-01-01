@@ -477,6 +477,18 @@ function listsOf(draft: CharacterDraft) {
   return [...lists.values()].map((members) => members as ((typeof members)[number] & { choice: PickChoice })[]);
 }
 
+// Why: a spell in a spellbook needs a slot at the Wizard level that adds it, and that changes at every odd level up to 17.
+function fieldsOfList<M extends { key: string; choice: PickChoice }>(members: M[]): M[][] {
+  const wizardLevel = (key: string) => Number(/-(\d+)$/.exec(key)?.[1] ?? 3);
+  const fields = new Map<number, M[]>();
+  for (const member of members) {
+    const isOfSpellbook = member.choice.grantAs === 'spellbook';
+    const field = isOfSpellbook ? Math.min(9, Math.ceil(wizardLevel(member.key) / 2)) : 0;
+    fields.set(field, [...(fields.get(field) ?? []), member]);
+  }
+  return [...fields.values()];
+}
+
 const picksOf = (draft: CharacterDraft, key: string) => draft.choices[key]!.entries!;
 
 function withPick(draft: CharacterDraft, key: string, index: number, id: string): CharacterDraft {
@@ -538,8 +550,8 @@ describe('the choices of one list', () => {
     const { states } = createOptions(draft);
 
     expect(lists.length).toBeGreaterThan(0);
-    for (const members of lists) {
-      expect(members.length).toBeGreaterThan(1);
+    expect(lists.every((members) => members.length > 1)).toBe(true);
+    for (const members of lists.flatMap(fieldsOfList)) {
       expect(new Set(members.map(({ choice }) => JSON.stringify(choice.from))).size).toBe(1);
       for (const { key, choice, isJoined } of members) {
         const occasions = JSON.stringify(changesOf(choice));

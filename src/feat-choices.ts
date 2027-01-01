@@ -433,11 +433,12 @@ export function withHeldPicks(
 ): StepOptions {
   const states = { ...options.states };
   let isHolding = false;
-  for (const { key, choice, wholeFilter, isTaken } of offers) {
-    if (choice.type !== 'pick' || choice.grantAs || !wholeFilter) {
-      continue;
-    }
-    if (!isRestrictable(wholeFilter.types ?? [])) {
+  // Why: the callbacks of a loop make the engine pay for each offer, also for one that holds nothing.
+  const mayHold = offers.filter(
+    ({ choice, wholeFilter }) => choice.type === 'pick' && !choice.grantAs && isRestrictable(wholeFilter?.types ?? []),
+  );
+  for (const { key, choice, wholeFilter, isTaken } of mayHold) {
+    if (choice.type !== 'pick' || !wholeFilter) {
       continue;
     }
     const inList = choice.list === undefined ? [] : listPicks(active, choice.list);

@@ -48,7 +48,12 @@ type Choices = CharacterDraft['choices'];
 export type ClassTimeline = readonly Entry[];
 
 /** The level that the conditions and formulas of an entry mean. With several classes, classId names the class of it. */
-export type Leveled = { level: number; classId?: string };
+export type Leveled = {
+  level: number;
+  classId?: string;
+  /** The level of the character that a choice belongs to. What the character got at a later one does not count for it. */
+  until?: number;
+};
 
 function pickKey(level: number): string {
   return choiceKey(`${levelUpWorkflow}@${level}`, classLevels.choice);
@@ -120,6 +125,11 @@ export function distinctClasses(byLevel: ClassTimeline): Entry[] {
 
 export function classLevel(byLevel: ClassTimeline, classId: string): number {
   return byLevel.filter(({ id }) => id === classId).length;
+}
+
+export function leveledAt(byLevel: ClassTimeline, { level, classId }: Leveled, until: number): Leveled {
+  const reached = classId === undefined ? until : classLevel(byLevel.slice(0, until), classId);
+  return { level: Math.min(level, reached), classId, until };
 }
 
 export function characterLevelAt(byLevel: ClassTimeline, classId: string | undefined, level: number): number {

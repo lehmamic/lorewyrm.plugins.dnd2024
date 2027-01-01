@@ -62,19 +62,20 @@ describe.each(workflows)('a feat in %s', (_, workflow, hasKept) => {
 
   it.each([19, 20])('offers Epic Boons at level %i only in the slot of level 19', (level) => {
     const boon = feat('boon-of-fate');
-    const before = fighter({ level });
+    const before = fighter({ level, choices: { [slot(19)]: { options: ['epic-boon'] } } });
+    const ofLevel19 = `${slot(19)}-epic-boon`;
     const offers = look('class', { now: before, before: hasKept ? before : undefined }, workflow);
 
     expect(slots.filter((at) => offers.isOffered(slot(at), boon))).toEqual([]);
-    expect(offers.isOffered(slot(19), boon)).toBe(true);
+    expect(offers.isOffered(ofLevel19, boon)).toBe(true);
     for (const at of [4, 16]) {
       const now = withPick(before, slot(at), [boon]);
       expect(look('class', { now, before: hasKept ? before : undefined }, workflow).codes(slot(at))).toEqual([
         'prerequisite-unmet',
       ]);
     }
-    const allowed = withPick(before, slot(19), [boon]);
-    expect(look('class', { now: allowed, before: hasKept ? before : undefined }, workflow).codes(slot(19))).toEqual([]);
+    const allowed = withPick(before, ofLevel19, [boon]);
+    expect(look('class', { now: allowed, before: hasKept ? before : undefined }, workflow).codes(ofLevel19)).toEqual([]);
   });
 
   it('needs the ability score at the level of its slot', () => {

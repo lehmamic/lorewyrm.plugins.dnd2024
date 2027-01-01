@@ -9,6 +9,7 @@ At each level-up, a player says which class gains the level: the one they have, 
 - `class-levels-locks` locks a new class with the reason when a score of the new class or of one that the character has is below 13.
 - `class-levels-switch` drops what was chosen for a class when the open level-up goes to another one, also a roll of another die.
 - `class-levels-change` shows the choices of all classes in `Change choices`, each with the name of its class, and keeps the first class.
+- `class-levels-scores` reports in `Change choices` when the scores no longer allow the classes.
 - `class-levels-features` gives the features, choices, and uses of each class only up to its own level.
 - `class-levels-swaps` lets a level replace earlier picks only of its own class.
 - `class-levels-hit-points` adds the die of the class of each level, and the full die only at level 1 of the character.
@@ -120,6 +121,20 @@ offers "Skills (Fighter)" "Perception"
 offers "Divine Order (Cleric)" "Thaumaturge"
 goto spells
 offers "Prepared Spells (Cleric)" "Bless"
+finish
+```
+
+- **The scores have to allow the classes.** The Cleric needs Wisdom 13. With 12, the step `Abilities` reports it.
+
+```steps
+change-choices
+goto abilities
+assign "Point buy" str=13 dex=11 con=14 int=8 wis=12 cha=14
+issue prerequisite-unmet
+assign "Point buy" str=13 dex=11 con=13 int=8 wis=13 cha=14
+clean
+assign "Point buy" str=13 dex=11 con=13 int=8 wis=14 cha=14
+clean
 finish
 ```
 

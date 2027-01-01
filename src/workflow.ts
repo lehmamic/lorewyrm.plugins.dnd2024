@@ -12,7 +12,14 @@ import type { ActiveCharacter } from './character';
 import { choiceLabel } from './choice-labels';
 import { type ChoiceStep, isChoiceStep } from './choice-steps';
 import { choiceIssues, isHidden, type Kept, type OfferedChoice } from './choices';
-import { classIssues, firstClassIssues, firstClassOffer, lacksClassIssue, lacksClassOfLevel } from './class-choice';
+import {
+  classIssues,
+  firstClassIssues,
+  firstClassOffer,
+  lacksClassIssue,
+  lacksClassOfLevel,
+  severalClassesIssues,
+} from './class-choice';
 import { levelUpWorkflow } from './class-levels';
 import { withFeatChoices, withHeldPicks, withProficiencies } from './feat-choices';
 import { higherStartIssues, higherStartOffers } from './higher-start';
@@ -241,6 +248,7 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
     ...ofMethod,
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
     ...(step === 'class' ? firstClassIssues(request, active, host) : []),
+    ...(step === 'abilities' ? severalClassesIssues(active, kept, host) : []),
     ...(step === 'equipment' ? unavailableItems(active, host) : []),
     ...toStepIssues(choiceIssues(active, offers, { kept, isStep: true, before }), offers, host),
     ...toStepIssues(higherStartIssues(active, higher, kept), higher, host),

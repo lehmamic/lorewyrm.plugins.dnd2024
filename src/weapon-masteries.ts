@@ -1,6 +1,6 @@
 import type { Choice, HostApiV1, LocalizedText, StepOptions } from '@lorewyrm/plugin-api';
 
-import type { ActiveCharacter, ActiveEntry } from './character';
+import { type ActiveCharacter, type ActiveEntry, entriesOfTypes } from './character';
 import { baseWeaponId } from './item-kinds';
 import { weaponMasteries } from './option-texts';
 import type { CharacterSheet } from './stats';
@@ -81,7 +81,7 @@ export function withMasteryTexts(
   if (masteryOffers.length === 0) {
     return options;
   }
-  const described = entries.flatMap((active) => {
+  const described = entriesOfTypes(entries, ['weapon']).flatMap((active) => {
     const mastery = chosenMastery(active);
     const text = mastery ? masteryTexts[mastery] : undefined;
     if (!mastery || !text) {

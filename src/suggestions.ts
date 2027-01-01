@@ -121,7 +121,11 @@ export function withInitialSuggestions(
   let isSuggesting = false;
   for (const { key, choice, locks = [] } of offers) {
     const owner = entriesById(active.entries).get(ownerOf({ from: key }))?.entry;
-    const initial = owner && rulesOf(owner, choice.id).find((rule) => rule.initial !== undefined)?.initial;
+    const rules = owner ? rulesOf(owner, choice.id) : [];
+    if (rules.length === 0) {
+      continue;
+    }
+    const initial = rules.find((rule) => rule.initial !== undefined)?.initial;
     const entry = initial === undefined ? null : active.find(initial);
     if (
       entry &&
