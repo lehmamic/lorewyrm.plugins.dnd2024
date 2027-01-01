@@ -7,7 +7,7 @@ import {
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
-import type { ActiveCharacter } from './character';
+import { type ActiveCharacter, isCopiedSpell } from './character';
 import { isHidden } from './choices';
 import { classOptions, lacksClassOfLevel } from './class-choice';
 import { levelUpWorkflow } from './class-levels';
@@ -119,7 +119,7 @@ function gains(active: ActiveCharacter): string[] {
         !isItem(entry) &&
         !(entry.type === 'feature' && entry.data?.prerequisiteOnly) &&
         arrivalLevel(entry.id, active) >= active.level &&
-        sources.some(({ from }) => !from.includes('#')),
+        sources.some((source) => !source.from.includes('#') && !isCopiedSpell(source)),
     )
     .map(({ entry }) => entry.id);
 }

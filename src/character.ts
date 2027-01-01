@@ -1,4 +1,5 @@
 import {
+  addedSource,
   type CharacterDraft,
   type CharacterEntry,
   type Choice,
@@ -90,7 +91,70 @@ function cachedFind(host: HostApiV1): FindEntry {
 }
 
 export function ownedEntries(entries: readonly CharacterEntry[]): CharacterEntry[] {
-  return entries.flatMap((entry) => [entry, ...ownedEntries(entry.children ?? [])]);
+  return entries.flatMap((entry) => (entry.children ? [entry, ...ownedEntries(entry.children)] : entry));
+}
+
+export function isCopiedSpell({ root, role }: Pick<EntryOrigin, 'root' | 'role'>): boolean {
+  return root === addedSource && role === 'spellbook';
+}
+
+const copiedOf = new WeakMap<readonly CharacterEntry[], ReadonlySet<string>>();
+const noCopied: ReadonlySet<string> = new Set();
+
+export function copiedSpellIds({ additions }: CharacterDraft): ReadonlySet<string> {
+  if (!additions?.length) {
+    return noCopied;
+  }
+  let copied = copiedOf.get(additions);
+  if (!copied) {
+    const found = new Set<string>();
+    const all = ownedEntries(additions);
+    // Why: a loop without a callback, because the engine pays for each call and for each object that is taken apart.
+    for (let index = 0; index < all.length; index++) {
+      if (all[index]!.as === 'spellbook') {
+        found.add(all[index]!.id);
+      }
+    }
+    copied = found;
+    copiedOf.set(additions, copied);
+  }
+  return copied;
+}
+
+function hasSpellbook({ choices }: ActiveEntry): boolean {
+  return choices.some(({ choice }) => choice.type === 'pick' && choice.grantAs === 'spellbook');
+}
+
+// Why: the trace lists additions before the picks, which moves a spell in the actions, and a page in a book gives nothing
+// else. So the pages come in afterwards: they belong to the entry that has the book, as its class and ability do. A spell
+// that is in the book anyway counts once, so the pick of it stays valid. Without a book, a page changes no held spell.
+function addCopiedSpells(active: ActiveEntry[], ids: ReadonlySet<string>, level: number, find: FindEntry) {
+  const book = active.find(hasSpellbook);
+  const source: EntryOrigin = { from: book?.entry.id ?? addedSource, root: addedSource, role: 'spellbook' };
+  const held = new Map(active.map((found) => [found.entry.id, found]));
+  for (const id of ids) {
+    const found = held.get(id);
+    if (found) {
+      if (book && !found.sources.some(({ role }) => role === 'spellbook')) {
+        found.sources = found.sources.concat(source);
+      }
+      continue;
+    }
+    const entry = find(id);
+    if (entry) {
+      const added: ActiveEntry = {
+        entry,
+        sources: [source],
+        grants: [],
+        choices: [],
+        equipped: false,
+        level: book?.level ?? level,
+        classId: book?.classId,
+      };
+      active.push(added);
+      held.set(id, added);
+    }
+  }
 }
 
 export function linkedChoices(entry: Entry): LinkedChoice[] {
@@ -139,7 +203,11 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
     }
     return entry;
   };
-  const { traced, repeated, classByLevel, unknownClasses, leveledOf } = traceCharacter(character, findLinked);
+  const copied = copiedSpellIds(character);
+  const { traced, repeated, classByLevel, unknownClasses, leveledOf } = traceCharacter(
+    copied.size > 0 ? { ...character, additions: character.additions!.filter(({ as }) => as !== 'spellbook') } : character,
+    findLinked,
+  );
 
   if (numbers.size > 1) {
     for (const { choices: open } of traced) {
@@ -170,6 +238,9 @@ function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
     }
   }
   withExpertiseIfAlready(active);
+  if (copied.size > 0) {
+    addCopiedSpells(active, copied, level, find);
+  }
   const unknownIds = traced
     .filter((found) => !found.entry && found.sources.some(({ from }) => from === ownedSource))
     .map(({ id }) => id)

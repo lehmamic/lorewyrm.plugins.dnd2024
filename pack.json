@@ -2811,6 +2811,19 @@
       "from": {
         "types": ["language"]
       }
+    },
+    {
+      "id": "spellbook",
+      "label": {
+        "en": "Spell in the spellbook",
+        "de": "Zauber im Zauberbuch"
+      },
+      "from": {
+        "types": ["spell"],
+        "tags": ["wizard", "leveled"]
+      },
+      "as": "spellbook",
+      "ownerMayAdd": true
     }
   ],
   "workflows": [
