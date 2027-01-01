@@ -13,8 +13,7 @@ import {
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
-import { offeredLists } from '../tools/release/offered-lists.ts';
-import { testHost } from './test/characters';
+import { appWith } from './test/app';
 import { leveled } from './test/leveled';
 import { pack, packEntries } from './test/pack';
 import { options, validateStep } from './workflow';
@@ -29,24 +28,6 @@ const invent = (local: string, rest: Partial<Entry> = {}): Entry => ({
   name: { en: local.split(':')[1]! },
   ...rest,
 });
-
-function appWith(extra: Entry[], locale?: string) {
-  const host = testHost({ extra, locale });
-  const replaced = new Set(extra.map((entry) => entry.id));
-  const withOffered = offeredLists({
-    pack,
-    entries: [...packEntries.filter((entry) => !replaced.has(entry.id)), ...extra],
-    options: (request) => options(request, host),
-  });
-  return {
-    host,
-    withOffered,
-    at: (request: StepRequest) => {
-      const sent = withOffered(request);
-      return { ...options(sent, host), issues: validateStep(sent, host) };
-    },
-  };
-}
 
 type Answer = ReturnType<ReturnType<typeof appWith>['at']>;
 
@@ -179,11 +160,11 @@ describe('a choice whose rule locks every entry of the SRD', () => {
     return { ...whole, entries: [...whole.entries!, { id: feature.id }] };
   };
 
-  it('is blocked without an entry that fits', () => {
+  it('asks for nothing without an entry that fits, and names the reason', () => {
     const quick = appWith([feature, beam('Action')]).at(create('spells', draft()));
 
-    expect(codesAt(appWith([feature]).at(create('spells', draft())), own)).toEqual(['blocked']);
-    expect(codesAt(quick, own)).toEqual(['blocked']);
+    expect(codesAt(appWith([feature]).at(create('spells', draft())), own)).toEqual([]);
+    expect(codesAt(quick, own)).toEqual([]);
     expect(lockOf(quick, own, 'spell:glass-beam')).toMatch(/\S/);
     expect(lockOf(quick, own, 'spell:glass-beam')).toBe(lockOf(quick, own, 'spell:fire-bolt'));
   });

@@ -13,6 +13,7 @@ import { createWorkflow } from './ability-methods';
 import type { ActiveCharacter } from './character';
 import { choiceIssues, type Kept } from './choices';
 import collectiveItems from './collective-items.json';
+import { collectiveItemsOfPacks } from './collective-items-of-packs';
 import { experienceByLevel } from './tables';
 
 type Rarity = keyof typeof collectiveItems;
@@ -138,17 +139,19 @@ function goldOffer({ base, perPip }: StartingGold, host: HostApiV1): HigherStart
 }
 
 function pickOffer(
-  { character }: ActiveCharacter,
+  active: ActiveCharacter,
   rarity: Rarity,
   count: number,
   { ruleOptions, kept }: Request,
   host: HostApiV1,
 ): HigherStartOffer | undefined {
+  const { character } = active;
   const { level = 1, startLevel = 1 } = character;
   const id = `${picksId}-${rarity}`;
   const key = choiceKey(createWorkflow, id);
   const texts = textsOf(host);
-  const exceptIds = collectiveItems[rarity].map((slug) => `dnd-2024:magic-item:${slug}`);
+  const ofSrd = collectiveItems[rarity].map((slug) => `dnd-2024:magic-item:${slug}`);
+  const exceptIds = [...new Set(ofSrd.concat(collectiveItemsOfPacks(active, picksPrefix)))];
   const choice: Choice = {
     id,
     type: 'pick',

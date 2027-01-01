@@ -14,3 +14,9 @@ export function collectiveItemTable(entries: readonly Entry[]): string {
   });
   return `{\n${lines.join(',\n')}\n}\n`;
 }
+
+// Why: one text, because the engine of the server pays for each string.
+export function magicItemIds(entries: readonly Entry[]): string {
+  const slugs = entries.filter(({ type }) => type === 'magic-item').map(slugOf).sort();
+  return `${JSON.stringify({ slugs: slugs.join(' ') })}\n`;
+}

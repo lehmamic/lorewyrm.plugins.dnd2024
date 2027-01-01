@@ -40,7 +40,7 @@ import { shopOf } from './shop';
 import { choiceStates } from './species-options';
 import { changeWorkflow, levelUpOffers, type OfferScope, stepCharacter, stepOffers } from './step-character';
 import { abilityStates, withInitialSuggestions } from './suggestions';
-import { swapIssues, withLostPicks } from './swaps';
+import { characterBefore, swapIssues, withLostPicks } from './swaps';
 import { withMasteryTexts } from './weapon-masteries';
 
 type StepChoice = NonNullable<StepOptions['choices']>[number];
@@ -234,6 +234,7 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
   const active = stepCharacter(request, host);
   const kept = request.kept?.choices;
   const offers = offersOf(scopeOf(workflow, step), active, languagesOf(step, active, request, host), kept);
+  const before = workflow === changeWorkflow && kept ? () => characterBefore(active, kept) : undefined;
   const ofMethod = step === 'abilities' ? toStepIssues(abilityIssues(character), abilityChoices(character), host) : [];
   const higher = step === 'equipment' ? higherStartOffers(active, request, host) : [];
   return [
@@ -241,7 +242,7 @@ export function validateStep(request: StepRequest, host: HostApiV1): StepIssue[]
     ...(requiredTypes.includes(step) ? requiredEntry(step as RequiredType, active, host) : []),
     ...(step === 'class' ? firstClassIssues(request, active, host) : []),
     ...(step === 'equipment' ? unavailableItems(active, host) : []),
-    ...toStepIssues(choiceIssues(active, offers, { kept, isStep: true }), offers, host),
+    ...toStepIssues(choiceIssues(active, offers, { kept, isStep: true, before }), offers, host),
     ...toStepIssues(higherStartIssues(active, higher, kept), higher, host),
   ];
 }

@@ -112,7 +112,7 @@ The plugin also knows some things by name:
 | The tools in `src/crafting.ts` and the skill `dnd-2024:skill:arcana` | What a character needs to craft an item, see [Crafting](#crafting) |
 | `data.ability` of a skill | The group of the skill in a feat choice |
 | The tags `melee` and `ranged` of a weapon | The range that a weapon filter of an armor rule asks for, see [Armor rules](#armor-rules) |
-| The tags `common`, `uncommon`, `rare`, and `very-rare` of a magic item | The rarity that a [higher start level](#a-higher-start-level) offers the item for. A collective entry of a content pack must not have such a tag, because it would be offered |
+| The tags `common`, `uncommon`, `rare`, and `very-rare` of a magic item | The rarity that a [higher start level](#a-higher-start-level) offers the item for. A [collective entry](#a-higher-start-level) is left out when a variant that the step offers names it in `data.base`. Without such a variant it is offered, and has neither a base nor a bonus |
 | The tags `leveled` and `level-<n>` in a spell pick | The levels of the spells that the character can pick |
 
 ### Bonuses, ranges, and reach
@@ -154,7 +154,7 @@ With `spells` `{ "by": "tags" }`, a rule of a class or subclass does not count f
 
 `amount` of a `bonus` or a `spell-bonus` is a whole number, or as in `spell-damage` `{ "value", "min" }`. `value` is `level`, an ability modifier such as `wisModifier`, `proficiencyBonus`, or a value of the progression. `min` is optional. Every kind can have `option`, `{ "choice", "option" }`: the rule then holds only when this option of a choice of the entry is picked. With `from`, it holds from this level on. With `attunedWith`, a list of ids of other magic items, it holds only while the character is also attuned to each of them. The plugin ignores a rule that it cannot read.
 
-An entry with `data.maxScore` raises an ability score only up to it, with its `assign` choices and with its grants of mode `add`, such as `{ "type": "value", "target": "str", "amount": 4 }`. A score that is already higher stays. The increases count from the lowest maximum to the highest, those of grants without a maximum last, so the order of the entries does not change the score. This does not apply to items.
+An entry with `data.maxScore` raises an ability score only up to it, with its `assign` choices and with its grants of mode `add`, such as `{ "type": "value", "target": "str", "amount": 4 }`. A score that is already higher stays. The increases count from the lowest maximum to the highest, those of grants without a maximum last, so the order of the entries does not change the score. When all scores of an `assign` choice together have less room than its patterns add, the choice asks only for the points that fit, and for nothing when every score is at the maximum. This does not apply to items.
 
 A content pack that replaces an SRD entry has to bring its `valueRules`. Unlike `armorRules`, the plugin has no table that fills them in.
 
@@ -492,7 +492,14 @@ An action with a saving throw, here with effects to choose from:
 - A roll for hit points counts only for its die: `level-up#hit-points-roll` for the die of the first class, and `level-up#hit-points-roll-d<n>` for another one.
 - In Change choices the first class is fixed as soon as a level names its class, also when it names the first one: the level would keep it as a second class. The class of a finished level cannot change.
 
-With several classes, a choice without any option left is optional. A further class gives fewer proficiencies, so a Wizard of level 2 may have no skill that Scholar could improve.
+A choice never asks for more than is free. When fewer options are left than its count, it asks for those, and when none is left, for nothing, such as the second Fighting Style of a Champion who has every style. It counts the entries of the content packs from [the lists of the app](#the-table-of-the-srd-and-the-lists-of-the-app), so it asks for the whole count until the app has sent the list. These are the exceptions:
+
+- A choice that picks from what another choice gives, such as Expertise, asks for its whole count while that other choice is not complete.
+- An option that only a prerequisite locks counts as free, because a later step can still meet it.
+- An entry with `data.prerequisiteNote` whose own choice has nothing to pick is refused instead, see [Rules that lock options](#rules-that-lock-options).
+- In Change choices, a choice of a finished character that was short before and did not change stops nothing, for example after a new content pack brings a further option.
+
+With several classes, a choice without any option left is optional in every case. A further class gives fewer proficiencies, so a Wizard of level 2 may have no skill that Scholar could improve.
 
 With several classes, the label of a choice that comes through a class names it, such as `Feat (Fighter)`. The free languages do not, because they are one choice.
 
@@ -745,7 +752,7 @@ This needs `kept` in the request. The picks in it are never refused for a rule, 
 
 | Field | The option is locked when |
 |---|---|
-| `requiresRole` | the character does not hold it with this role. `spellbook` is where the choice picks from, so other spells are not offered |
+| `requiresRole` | the character does not hold it with this role. `spellbook` is where the choice picks from, so other spells are not offered. When the choice picks spells with the tag of a class, a spell that a feature, subclass, or invocation of this class gives with the role counts too, also without the tag, such as a cantrip from Pact of the Tome |
 | `lacksRole` | the character holds it with this role from another choice or list |
 | `requiresRoll` | it has no roll of this type. A spell with `data.weaponAttack`, which attacks with a weapon, counts as one with an attack roll and a damage roll |
 | `minRangeFeet` | its range is shorter |
@@ -775,7 +782,7 @@ Another entry can replace the limits of `byLevel`, such as a subclass that allow
 
 `ifAlready` in a rule of a choice with `grantAs: "proficiency"` offers the skills that the character is already proficient in too. With `"expertise"`, the pick of such a skill gives Expertise in it, as long as another source gives the skill with the role `proficiency` or `expertise`. A proficiency from a `proficiency` rule in `data.valueRules`, such as that of an item, does not count. Any other value only offers the skill again.
 
-An entry that lists `prerequisites` is locked in the same way while the character does not meet them, with a reason such as "From level 9, needs Pact of the Tome.". `describeOptions` states the requirement of every feat and feature, so an entry of a content pack shows it too. A lock of a prerequisite alone never blocks a choice. The class comes before the ability scores, so a prerequisite of a score locks nothing until the scores and the bonus of the background are assigned. `validateStep` reports such a pick at any time.
+An entry that lists `prerequisites` is locked in the same way while the character does not meet them, with a reason such as "From level 9, needs Pact of the Tome.". `describeOptions` states the requirement of every feat and feature, so an entry of a content pack shows it too. A lock of a prerequisite alone never blocks a choice. The class comes before the ability scores, so a prerequisite of a score locks nothing until the scores and the bonus of the background are assigned. `validateStep` reports such a pick at any time. The ability scores for the prerequisites of a feat are those without the increases of this feat and of the other feats that the character gets at the same level, and without everything from a later level. So a feat does not meet its prerequisite with its own increase. A feat that a stored character already has stays, unless a change in Change choices takes away the score that it needs.
 
 `data.prerequisiteNote` holds a prerequisite that `prerequisites` cannot express, such as a cantrip that deals damage, as a phrase in the words of the book. The entry is locked while a required choice of its own asks for something that the character has to hold and does not, and the reason holds the level, the note, and the step to choose in first. `validateStep` refuses a new pick of it with `prerequisite-unmet`. The step Class comes before the step Spells, so a new Warlock picks the cantrip and then goes back to the invocation. The steps can be done in any order.
 
@@ -1087,7 +1094,7 @@ A character who is created above level 1 (`character.startLevel`, API 1.57, up t
 
 - `deriveStats` sets `values.experience` to the XP of the start level. A value that the player edited on the sheet wins.
 - From level 5, the equipment step asks for the result of 1d10 with the choice `create#starting-gold`, a table that the player rolls on or picks a row of. The fixed amount is in the shop at once, the amount of the row as soon as it is stored. Both are in the purse of `deriveStats`.
-- For each rarity of the row, the step asks for the magic items with the choice `create#magic-items-<rarity>`. It offers every entry of the type `magic-item` with the tag of the rarity, also of content packs. The entries that stand for [magic variants](#magic-variants) are left out. Their ids are in the generated `src/collective-items.json`. A test fails when it does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/collective-items -u`.
+- For each rarity of the row, the step asks for the magic items with the choice `create#magic-items-<rarity>`. It offers every entry of the type `magic-item` with the tag of the rarity, also of content packs. The entries that stand for [magic variants](#magic-variants) are left out. Those of the SRD are in the generated `src/collective-items.json`. Those of a content pack are the entries that an offered item names in `data.base`. To find them, the step reads the offered items that are not in the generated `src/magic-item-ids.json`, which has the ids of the SRD items. It reads at most 400 of them, because each counts towards [the memory limit of the server](#the-memory-limit-of-the-server). Of more items it reads evenly spread ones, so it can miss an entry with few variants. A test fails when one of the two files does not match `srd/entries/`. After a change there, run `npx vitest run tools/compendium/collective-items -u`.
 - The picked items join the starting inventory. Picked armor and shields are worn instead of those of a package or bought ones. An item that requires attunement works once the player attunes to it.
 - The rule option `starting-magic-items` is on by default. A game master who switches it off gives no magic items. A character keeps the items that it already had. The gold does not depend on the option.
 - Up to the start level, the character takes exactly the number of the table. A finished one can have fewer.

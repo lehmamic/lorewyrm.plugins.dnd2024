@@ -185,16 +185,44 @@ export function assignedScores(active: ActiveCharacter, highestCap = Number.POSI
   return scores;
 }
 
-type ScoreChange = { maximum: number; apply: (scores: Record<string, number>) => void };
+type Scores = Record<string, number>;
 
-export function abilityScores(active: ActiveCharacter) {
-  const raises = scoreAssignments(active).map(
-    (raise): ScoreChange => ({
-      maximum: raise.maxScore ?? 0,
-      apply: (scores) => applyAssignment(scores, raise),
-    }),
-  );
-  const grants: ScoreChange[] = [];
+export type ScoreChange = {
+  found: ActiveEntry;
+  choiceKey?: string;
+  maximum: number;
+  apply: (scores: Scores) => void;
+};
+
+const changesOfScores = new WeakMap<ActiveCharacter, ScoreChange[]>();
+
+function raiseUpTo(cap: number, scores: Scores, target: string, amount: number) {
+  const score = scores[target] ?? 10;
+  scores[target] = score + Math.min(amount, Math.max(0, cap - score));
+}
+
+export function scoreChanges(active: ActiveCharacter): readonly ScoreChange[] {
+  const known = changesOfScores.get(active);
+  if (known) {
+    return known;
+  }
+  const changes = scoreAssignments(active).map((raise): ScoreChange => {
+    const { found, key, values, mode, maxScore } = raise;
+    return {
+      found,
+      choiceKey: key,
+      maximum: maxScore ?? 0,
+      apply: (scores) => {
+        if (mode === 'set' || maxScore === undefined) {
+          applyAssignment(scores, raise);
+          return;
+        }
+        for (const [target, amount] of Object.entries(values)) {
+          raiseUpTo(maxScore, scores, target, amount);
+        }
+      },
+    };
+  });
   for (const found of active.entries) {
     if (isItem(found.entry)) {
       continue;
@@ -203,21 +231,25 @@ export function abilityScores(active: ActiveCharacter) {
       if (grant.type === 'value' && isAbility(grant.target)) {
         const cap = maxScoreOf(found.entry) ?? Infinity;
         const isIncrease = (grant.mode ?? 'add') === 'add';
-        grants.push({
+        changes.push({
+          found,
           maximum: isIncrease ? cap : 0,
-          apply: (scores) => {
-            const room = isIncrease ? Math.max(0, cap - (scores[grant.target] ?? 10)) : Infinity;
-            applyValue(scores, { ...grant, amount: Math.min(grant.amount, room) }, 10);
-          },
+          apply: (scores) =>
+            isIncrease ? raiseUpTo(cap, scores, grant.target, grant.amount) : applyValue(scores, grant, 10),
         });
       }
     }
   }
-  const scores = baseScores(active);
-  const lowestMaximumFirst = [...raises, ...grants].sort((left, right) =>
+  const lowestMaximumFirst = changes.sort((left, right) =>
     left.maximum === right.maximum ? 0 : left.maximum - right.maximum,
   );
-  for (const { apply } of lowestMaximumFirst) {
+  changesOfScores.set(active, lowestMaximumFirst);
+  return lowestMaximumFirst;
+}
+
+export function abilityScores(active: ActiveCharacter, changes = scoreChanges(active)): Scores {
+  const scores = baseScores(active);
+  for (const { apply } of changes) {
     apply(scores);
   }
   return scores;
@@ -227,10 +259,13 @@ function overriddenScores({ character }: ActiveCharacter) {
   return Object.fromEntries(Object.entries(overridesOf(character)).filter(([key]) => isAbility(key)));
 }
 
-export function prerequisiteValues(active: ActiveCharacter): Record<string, number> {
+export function prerequisiteValues(
+  active: ActiveCharacter,
+  changes: readonly ScoreChange[] = scoreChanges(active),
+): Record<string, number> {
   return {
     ...active.character.values,
-    ...abilityScores(active),
+    ...abilityScores(active, changes),
     ...overriddenScores(active),
     level: active.level,
     proficiencyBonus: proficiencyBonus(active.level),

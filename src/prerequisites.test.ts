@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, Entry, Prerequisite } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Entry, Prerequisite, StepRequest } from '@lorewyrm/plugin-api';
 
+import { validateChoices } from './choices';
 import { describeOptions } from './describe-options';
+import { deriveStats } from './stats';
+import { appWith } from './test/app';
 import { fighter, testHost } from './test/characters';
+import { keptOf } from './test/kept';
+import { leveled } from './test/leveled';
 import { options, validateStep } from './workflow';
 
 const id = (local: string) => `dnd-2024:${local}`;
@@ -156,6 +161,143 @@ describe('a feat that needs a score', () => {
     expect(codesOf(at(4, { ...low, ...picked }))).toEqual(['prerequisite-unmet']);
     expect(lockOf(at(4, { ...weak, [bonus]: { assign: { str: 2, dex: 1 } } }))).toBeUndefined();
     expect(codesOf(at(4, { ...strong, [bonus]: { assign: { con: 2, dex: 1 } }, ...picked }))).toEqual([]);
+  });
+
+  describe('that it raises itself', () => {
+    const later = id('class:fighter#feat-8');
+    const increase = `${grappler}#ability-score`;
+    const scores = (str: number, dex: number) => ({
+      ...array({ str, dex, con: 14, int: 15, wis: 13, cha: 8 }),
+      [bonus]: { assign: { con: 2, [str > dex ? 'dex' : 'str']: 1 } },
+    });
+    const glassVow: Entry = {
+      id: id('feat:glass-vow'),
+      type: 'feat',
+      name: { en: 'Glass Vow' },
+      tags: ['general'],
+      data: { maxScore: 20 },
+      prerequisites: score('dex'),
+      grants: [{ type: 'value', target: 'dex', amount: 1 }],
+    };
+    const ask = (character: CharacterDraft, kept?: CharacterDraft) => {
+      const request: StepRequest = {
+        workflow: kept ? 'change-choices' : 'create',
+        step: 'class',
+        character,
+        ...(kept ? { kept: keptOf(kept) } : {}),
+      };
+      const host = testHost({ extra: [glassVow] });
+      const { states = {} } = options(request, host);
+      return {
+        codes: (key: string) => validateStep(request, host).filter(({ choice }) => choice === key).map(({ code }) => code),
+        locks: (key: string) => (states[key]?.limits ?? []).filter(({ max }) => max === 0).flatMap(({ options: ids }) => ids),
+      };
+    };
+
+    it.each([
+      ['dex', scores(10, 12), feat, 4],
+      ['dex', scores(10, 12), later, 8],
+      ['str', scores(12, 10), feat, 4],
+      ['str', scores(12, 10), later, 8],
+    ])('is refused with 12 and the +1 on %s', (ability, choices, key, level) => {
+      const { codes, locks } = ask(
+        at(level, { ...choices, [key]: { entries: [grappler] }, [increase]: { assign: { [ability]: 1 } } }),
+      );
+
+      expect(codes(key)).toEqual(['prerequisite-unmet']);
+      expect(locks(key)).toContain(grappler);
+    });
+
+    it('is taken with 13 and raises it to 14', () => {
+      const choices = { ...scores(10, 12), [bonus]: { assign: { con: 2, dex: 1 } } };
+      const character = at(4, { ...choices, [feat]: { entries: [grappler] }, [increase]: { assign: { dex: 1 } } });
+
+      expect(ask(character).codes(feat)).toEqual([]);
+      expect(ask(character).locks(feat)).not.toContain(grappler);
+      expect(deriveStats(character, testHost()).values.dex).toBe(14);
+    });
+
+    it('is refused when the feat always raises the same score', () => {
+      const picked = (dex: number) => at(4, { ...scores(10, dex), [feat]: { entries: [glassVow.id] } });
+
+      expect(ask(picked(12)).codes(feat)).toEqual(['prerequisite-unmet']);
+      expect(ask(at(4, { ...scores(8, 13), [feat]: { entries: [glassVow.id] } })).codes(feat)).toEqual([]);
+    });
+
+    it('counts the increase of a feat of an earlier level, but not that of a later one', () => {
+      const improvement = id('feat:ability-score-improvement');
+      const raised = { assign: { dex: 1, wis: 1 } };
+      const choices = { ...scores(10, 12), [`${improvement}#abilities`]: raised };
+      const after = ask(at(8, { ...choices, [feat]: { entries: [improvement] }, [later]: { entries: [grappler] } }));
+      const before = ask(at(8, { ...choices, [feat]: { entries: [grappler] }, [later]: { entries: [improvement] } }));
+
+      expect([after.codes(later), after.locks(later).includes(grappler)]).toEqual([[], false]);
+      expect([before.codes(feat), before.locks(feat).includes(grappler)]).toEqual([['prerequisite-unmet'], true]);
+    });
+
+    it('is refused when a change takes away the score that the feat needed', () => {
+      const improvement = id('feat:ability-score-improvement');
+      const picked = (raised: Record<string, number>) =>
+        at(8, {
+          ...scores(10, 12),
+          [`${improvement}#abilities`]: { assign: raised },
+          [feat]: { entries: [improvement] },
+          [later]: { entries: [grappler] },
+          [increase]: { assign: { dex: 1 } },
+        });
+      const stored = picked({ dex: 1, wis: 1 });
+
+      expect(ask(stored, stored).codes(later)).toEqual([]);
+      expect(ask(picked({ con: 1, wis: 1 }), stored).codes(later)).toEqual(['prerequisite-unmet']);
+    });
+
+    it('does not count what a feature of a later level adds', () => {
+      const own = id('class:barbarian#feat-4');
+      const barbarian = (dex: number) =>
+        leveled([['barbarian', 20]], {
+          values: { str: 10, dex, con: 14, int: 10, wis: 10, cha: 10 },
+          choices: { [own]: { entries: [grappler] } },
+        });
+
+      expect(ask(barbarian(12)).codes(own)).toEqual(['prerequisite-unmet']);
+      expect(ask(barbarian(13)).codes(own)).toEqual([]);
+    });
+
+    it('does not count the increase of another feat of the same level', () => {
+      const secondFeat: Entry = {
+        id: id('feature:glass-lesson'),
+        type: 'feature',
+        name: { en: 'Glass Lesson' },
+        progression: {
+          track: 'level',
+          max: 20,
+          steps: [{ at: 4, choices: [{ id: 'feat', type: 'pick', count: 1, from: { types: ['feat'] } }] }],
+        },
+      };
+      const other = `${secondFeat.id}#feat`;
+      const draft = at(4, {
+        ...array({ str: 13, dex: 12, con: 14, int: 15, wis: 10, cha: 8 }),
+        [bonus]: { assign: { con: 2, str: 1 } },
+        [feat]: { entries: [grappler] },
+        [increase]: { assign: { dex: 1 } },
+      });
+      const character = { ...draft, entries: [...draft.entries, { id: secondFeat.id }] };
+      const { states, issues } = appWith([secondFeat, glassVow]).at({
+        workflow: 'create',
+        step: 'class',
+        character: { ...character, choices: { ...character.choices, [other]: { entries: [glassVow.id] } } },
+      });
+
+      expect(states![other]!.limits!.flatMap(({ options: ids }) => ids)).toContain(glassVow.id);
+      expect(issues).toContainEqual(expect.objectContaining({ choice: other, code: 'prerequisite-unmet' }));
+    });
+
+    it('stays with a character who was finished with it before', () => {
+      const character = at(4, { ...scores(10, 12), [feat]: { entries: [grappler] }, [increase]: { assign: { dex: 1 } } });
+
+      expect(ask(character, character).codes(feat)).toEqual([]);
+      expect(validateChoices(character, testHost()).filter(({ choice }) => choice === feat)).toEqual([]);
+    });
   });
 
   it.each<[string, Prerequisite, boolean]>([

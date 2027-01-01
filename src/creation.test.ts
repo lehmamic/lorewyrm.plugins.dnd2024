@@ -207,7 +207,7 @@ describe('narrowed picks', () => {
     ).toContainEqual([id(prepared), 'blocked']);
   });
 
-  it('says that nothing is left when every offered skill is already taken', () => {
+  it('does not ask for a skill when every offered one is already taken', () => {
     const keenSenses = 'species:keen-folk#keen-senses';
     const draft = (choices: Record<string, ChoiceSelection> = {}) =>
       character(['class:guard', 'background:watcher', 'species:keen-folk'], {
@@ -216,7 +216,7 @@ describe('narrowed picks', () => {
       });
 
     expect(offered('species', draft()).map(({ key }) => key)).not.toContain(id(keenSenses));
-    expect(codes('species', draft())).toContainEqual([id(keenSenses), 'blocked']);
+    expect(codes('species', draft()).map(([key]) => key)).not.toContain(id(keenSenses));
     expect(codes('species', draft({ [keenSenses]: { entries: [id('skill:history')] } }))).toContainEqual([
       id(keenSenses),
       'blocked',
