@@ -5,6 +5,7 @@ import type { CharacterDraft, Entry, Prerequisite, StepRequest } from '@lorewyrm
 import { validateChoices } from './choices';
 import { describeOptions } from './describe-options';
 import { deriveStats } from './stats';
+import { appWith } from './test/app';
 import { fighter, testHost } from './test/characters';
 import { keptOf } from './test/kept';
 import { options, validateStep } from './workflow';
@@ -245,14 +246,20 @@ describe('a feat that needs a score', () => {
         },
       };
       const other = `${secondFeat.id}#feat`;
-      const choices = { ...scores(12, 10), [feat]: { entries: [grappler] }, [increase]: { assign: { dex: 1 } } };
-      const draft = at(4, { ...choices, 'create#standard-array': { assign: { str: 13, dex: 12, con: 14, int: 15, wis: 10, cha: 8 } } });
+      const draft = at(4, {
+        ...array({ str: 13, dex: 12, con: 14, int: 15, wis: 10, cha: 8 }),
+        [bonus]: { assign: { con: 2, str: 1 } },
+        [feat]: { entries: [grappler] },
+        [increase]: { assign: { dex: 1 } },
+      });
       const character = { ...draft, entries: [...draft.entries, { id: secondFeat.id }] };
-      const { states } = options({ workflow: 'create', step: 'class', character }, testHost({ extra: [secondFeat, glassVow] }));
-      const picked = { ...character, choices: { ...character.choices, [other]: { entries: [glassVow.id] } } };
-      const issues = validateStep({ workflow: 'create', step: 'class', character: picked }, testHost({ extra: [secondFeat, glassVow] }));
+      const { states, issues } = appWith([secondFeat, glassVow]).at({
+        workflow: 'create',
+        step: 'class',
+        character: { ...character, choices: { ...character.choices, [other]: { entries: [glassVow.id] } } },
+      });
 
-      expect(states![other]!.limits!.flatMap(({ options: ids }) => ids)).not.toContain(grappler);
+      expect(states![other]!.limits!.flatMap(({ options: ids }) => ids)).toContain(glassVow.id);
       expect(issues).toContainEqual(expect.objectContaining({ choice: other, code: 'prerequisite-unmet' }));
     });
 

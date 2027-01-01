@@ -277,6 +277,15 @@ describe('the magic items of a higher start', () => {
       expect(ask(rarity, expected[0]!).codes).not.toContain('not-allowed');
     });
 
+    it('knows the collective entry by its slug too', () => {
+      const ring = { ...glassItem('glass-ring', ['rare']), id: 'dnd-2024:magic-item:glass-ring' };
+      const band = glassItem('glass-band', ['rare'], { base: 'glass-ring' });
+      const character = { ...withPick('rare', ring.id), startLevel: 11 };
+      const { issues } = appWith([ring, band]).at({ workflow: 'create', step: 'equipment', character });
+
+      expect(issues.filter(({ choice }) => choice === keyOf('rare')).map(({ code }) => code)).toContain('not-allowed');
+    });
+
     it('offers an entry that no other names as its base', () => {
       const alone = appWith([blade]).at({ workflow: 'create', step: 'equipment', character: withPick('uncommon', blade.id) });
 

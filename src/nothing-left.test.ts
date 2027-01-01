@@ -138,12 +138,12 @@ describe('the second Fighting Style of the Champion', () => {
 describe('the Expertise of a Rogue', () => {
   const key = 'feature:rogue-expertise#expertise';
   const later = 'feature:rogue-expertise#expertise-6';
-  const scout = (skills: string[], choices: Record<string, ChoiceSelection> = {}, rogue = 1) =>
-    leveled([['ranger', 2], ['rogue', rogue]], {
+  const scout = (skills: string[], choices: Record<string, ChoiceSelection> = {}, rogue = 1, ranger = 2) =>
+    leveled([['ranger', ranger], ['rogue', rogue]], {
       choices: withIds({
         'class:ranger#skills': picks('skill:stealth', 'skill:perception', 'skill:survival'),
         'feature:ranger-deft-explorer#expertise': picks('skill:stealth'),
-        'class:rogue#skills': picks(...skills),
+        'class:rogue#multiclass-skill': picks(...skills),
         ...choices,
       }),
     });
@@ -152,18 +152,44 @@ describe('the Expertise of a Rogue', () => {
     expect(ask(scout(['skill:acrobatics']), key).choice).toMatchObject({ count: 2 });
   });
 
-  it('asks for the only skill that is left', () => {
-    const few = (...own: string[]) => {
-      const draft = scout([], own.length > 0 ? { [key]: picks(...own) } : {});
-      const choices = withIds({
-        'class:ranger#skills': picks('skill:stealth', 'skill:perception'),
-        'class:rogue#skills': picks('skill:stealth'),
-      });
-      return { ...draft, choices: { ...draft.choices, ...choices } };
-    };
+  it('asks for two skills while the class still gives one', () => {
+    const draft = scout([], { 'class:ranger#skills': picks('skill:stealth', 'skill:perception') });
 
-    expect(ask(few(), key).codes).toEqual(['missing']);
-    expect(ask(few('skill:perception'), key).codes).toEqual([]);
+    expect(ask(draft, key).choice).toMatchObject({ count: 2 });
+  });
+
+  it('asks for the only skill that is left when the class has no further skill to give', () => {
+    const ofRogue = [
+      ...['acrobatics', 'athletics', 'deception', 'insight', 'intimidation', 'investigation'],
+      ...['perception', 'persuasion', 'sleight-of-hand', 'stealth'],
+    ];
+    const held = (slug: string, as: string) => ({ id: id(`skill:${slug}`), as });
+    const draft = leveled([['rogue', 1]], {
+      entries: [
+        { id: id('class:rogue') },
+        ...ofRogue.map((slug) => held(slug, 'proficiency')),
+        ...ofRogue.slice(1).map((slug) => held(slug, 'expertise')),
+      ],
+    });
+    const { choices = [] } = srdApp.at({ workflow: 'create', step: 'class', character: draft });
+
+    expect(choices.find((offered) => offered.key === id(key))?.choice).toMatchObject({ count: 1 });
+  });
+
+  it('asks for the only skill that is left', () => {
+    const few = (...own: string[]) =>
+      scout(
+        ['skill:acrobatics'],
+        {
+          'feature:ranger-expertise#expertise': picks('skill:perception', 'skill:survival'),
+          ...(own.length > 0 ? { [key]: picks(...own) } : {}),
+        },
+        1,
+        9,
+      );
+
+    expect(ask(few(), key)).toMatchObject({ choice: { count: 1 }, codes: ['missing'] });
+    expect(ask(few('skill:acrobatics'), key).codes).toEqual([]);
   });
 
   it('asks only for what the first two picks leave at Rogue level 6', () => {

@@ -14,6 +14,8 @@ A finished character gains a level: hit points by average or by die, the feature
 - `level-twice` takes the same invocation twice in one choice, with a cantrip or a feat of its own for each, and clears one of the two.
 - `level-lost-picks` asks again for a pick that needed a replaced one and says why, also in `Change choices`.
 - `level-locks` locks an option that a rule does not allow, and says why.
+- `level-own-increase` refuses a feat that would meet its prerequisite only with its own increase.
+- `level-nothing-left` asks for no more picks or points than are free.
 
 ## How to get to it (user POV)
 
@@ -225,6 +227,71 @@ choose "class:warlock#eldritch-invocations-5" "Eldritch Spear"
 goto spells
 locked "feature:warlock-eldritch-spear#cantrip" "True Strike" "The range of this spell is too short."
 choose "feature:warlock-eldritch-spear#cantrip" "Eldritch Blast"
+```
+
+- **A cantrip that an invocation gives.** Fire Bolt is no Warlock cantrip, but the Pact of the Tome gives it to the Warlock, so Agonizing Blast takes it. It deals fire damage with an attack roll and a range of 120 feet.
+
+```steps
+create 5
+goto class
+select "Warlock"
+choose "class:warlock#eldritch-invocations-1" "Pact of the Tome"
+goto spells
+choose "class:warlock#cantrips-1" "Mage Hand" "Minor Illusion"
+choose "feature:warlock-pact-of-the-tome#tome-cantrips" "Fire Bolt" "Guidance" "Light"
+goto class
+choose "class:warlock#eldritch-invocations-2" "Agonizing Blast" "Eldritch Spear"
+goto spells
+offers "feature:warlock-agonizing-blast#cantrip" "Fire Bolt"
+locked "feature:warlock-agonizing-blast#cantrip" "Guidance" "This cantrip deals no damage."
+choose "feature:warlock-agonizing-blast#cantrip" "Fire Bolt"
+choose "feature:warlock-eldritch-spear#cantrip" "Fire Bolt"
+```
+
+- **A feat does not meet its prerequisite with its own increase.** Grappler needs Strength or Dexterity 13. With 12 and 11 it is refused, also once its own increase is picked.
+
+```steps
+create
+goto class
+select "Fighter"
+choose "Weapon Mastery" "Flail" "Greatsword" "Longbow"
+choose "Fighting Style" "Defense"
+choose "Skills" "Perception" "Survival"
+goto background
+select "Soldier"
+choose "Gaming Set" "Dice"
+goto species
+select "Dwarf"
+choose "Languages" "Dwarvish" "Giant"
+goto abilities
+choose "Method" "Standard array"
+assign "Standard array" str=12 dex=10 con=15 int=8 wis=13 cha=14
+assign "Ability Scores" con=2 dex=1
+goto equipment
+choose "class:fighter#equipment" "Package A"
+choose "background:soldier#equipment" "50 GP"
+goto details
+choose "Alignment" "Neutral"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (6)"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (6)"
+goto features
+choose "Fighter Subclass" "Champion"
+finish
+level-up
+goto hit-points
+choose "Hit Points" "Average (6)"
+goto features
+choose "Weapon Mastery (Level 4)" "Longsword"
+refuses "Feat" "Grappler"
+send "Feat" "Grappler"
+assign "feat:grappler#ability-score" str=1
+issue prerequisite-unmet
 ```
 
 - **The same feat and the same invocation twice.** Skilled comes from the human and again at level 4, Agonizing Blast at level 2 and again at level 5,

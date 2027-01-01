@@ -11701,7 +11701,7 @@
     ]
   },
   {
-    "name": "says that every offered skill is already taken",
+    "name": "does not ask for a skill when every offered one is already taken",
     "operation": "validateStep",
     "seed": 0,
     "input": {
@@ -11724,13 +11724,7 @@
         ]
       }
     },
-    "expected": [
-      {
-        "code": "blocked",
-        "choice": "dnd-2024:class:wizard#skills",
-        "message": "Skills: no option is left, because you already have all of them or an earlier pick is missing. Change another pick."
-      }
-    ]
+    "expected": []
   },
   {
     "name": "play values: unequipped armor, own items and overrides",

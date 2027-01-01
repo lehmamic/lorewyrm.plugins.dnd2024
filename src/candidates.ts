@@ -50,6 +50,10 @@ export function factsOfEntry(entry: Entry): Facts {
   };
 }
 
+export function hasCandidates(type: string): boolean {
+  return tableOfType[type] !== undefined;
+}
+
 const factsById = new Map<string, Facts>();
 const readTypes = new Set<string>();
 

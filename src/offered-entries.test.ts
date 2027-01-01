@@ -160,11 +160,11 @@ describe('a choice whose rule locks every entry of the SRD', () => {
     return { ...whole, entries: [...whole.entries!, { id: feature.id }] };
   };
 
-  it('is blocked without an entry that fits', () => {
+  it('asks for nothing without an entry that fits, and names the reason', () => {
     const quick = appWith([feature, beam('Action')]).at(create('spells', draft()));
 
-    expect(codesAt(appWith([feature]).at(create('spells', draft())), own)).toEqual(['blocked']);
-    expect(codesAt(quick, own)).toEqual(['blocked']);
+    expect(codesAt(appWith([feature]).at(create('spells', draft())), own)).toEqual([]);
+    expect(codesAt(quick, own)).toEqual([]);
     expect(lockOf(quick, own, 'spell:glass-beam')).toMatch(/\S/);
     expect(lockOf(quick, own, 'spell:glass-beam')).toBe(lockOf(quick, own, 'spell:fire-bolt'));
   });

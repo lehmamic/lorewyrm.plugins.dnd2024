@@ -382,14 +382,28 @@ export function maxScoreOf(entry: Entry): number | undefined {
   return (entry.data as { maxScore?: number } | undefined)?.maxScore;
 }
 
-export function scoreAssignments({ character, entries }: ActiveCharacter) {
-  const assignments: { values: Record<string, number>; mode: 'add' | 'set'; maxScore: number | undefined }[] = [];
+type ScoreAssignment = {
+  found: ActiveEntry;
+  key: string;
+  values: Record<string, number>;
+  mode: 'add' | 'set';
+  maxScore: number | undefined;
+};
+
+export function scoreAssignments({ character, entries }: ActiveCharacter): ScoreAssignment[] {
+  const assignments: ScoreAssignment[] = [];
   for (const found of entries) {
     for (let index = 0; index < found.choices.length; index++) {
       const open = found.choices[index]!;
       const values = open.choice.type === 'assign' ? character.choices[open.key]?.assign : undefined;
       if (open.choice.type === 'assign' && values) {
-        assignments.push({ values, mode: open.choice.mode ?? 'add', maxScore: maxScoreOf(found.entry) });
+        assignments.push({
+          found,
+          key: open.key,
+          values,
+          mode: open.choice.mode ?? 'add',
+          maxScore: maxScoreOf(found.entry),
+        });
       }
     }
   }

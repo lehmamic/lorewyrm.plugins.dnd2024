@@ -67,13 +67,15 @@ import {
   stepOfChoice,
 } from './choice-steps';
 import { fitsFilter } from './entry-filter';
-import { levelOf, ownerOf } from './origins';
+import { withinFree } from './free-picks';
+import { levelOf, ownerOf, ownerWhere } from './origins';
 import { prerequisiteNoteOf } from './prerequisites';
-import { isRepeatable, pickOfChoice, sourcesOfChoice, timesOf } from './repeated-entries';
+import { isGrant, isRepeatable, pickOfChoice, sourcesOfChoice, takesPick, timesOf } from './repeated-entries';
 import { lockReasons } from './rule-texts';
-import { assignedScores, prerequisiteValues } from './stats';
+import { scoreChangesBefore } from './scores-before';
+import { assignedScores, prerequisiteValues, scoreChanges } from './stats';
 import type { Earlier } from './swaps';
-import { ruleEntryIds, skills } from './tables';
+import { abilityKeys, ruleEntryIds, skills } from './tables';
 
 export type OfferedChoice = {
   key: string;
@@ -134,6 +136,7 @@ function remembered<V, K extends object>(known: Known<V, K>, owner: K, place: st
 }
 
 const ownedCharacters: Known<CharacterDraft> = new WeakMap();
+const ownedBeforePicks: Known<CharacterDraft> = new WeakMap();
 
 // Why: the ability scores and the entries are the same at every level, and the engine pays for them at every call.
 export function ownedOf(active: ActiveCharacter, level: number): CharacterDraft {
@@ -151,10 +154,28 @@ export function ownedOf(active: ActiveCharacter, level: number): CharacterDraft 
   });
 }
 
+/** The character whom the prerequisites of a pick are about, without what the pick itself adds to the scores. */
+function ownedBefore(active: ActiveCharacter, level: number, key: string): CharacterDraft {
+  return remembered(ownedBeforePicks, active, `${level} ${key}`, () => {
+    const owned = ownedOf(active, level);
+    const changes = scoreChangesBefore(active, key);
+    return changes === scoreChanges(active)
+      ? owned
+      : { ...owned, values: { ...prerequisiteValues(active, changes), level } };
+  });
+}
+
+function scoresOf({ values }: CharacterDraft): string {
+  return abilityKeys.map((ability) => values[ability]).join();
+}
+
 // Why: a class asks for its own level, such as for an invocation, but a feat asks for that of the character.
 function requiredLevel(active: ActiveCharacter, owner: Leveled, choice: Choice): Leveled {
-  const isOfFeats = choice.type === 'pick' && choice.from?.types?.includes('feat');
-  return isOfFeats ? { level: active.level } : owner;
+  return isOfFeats(choice) ? { level: active.level } : owner;
+}
+
+function isOfFeats(choice: Choice): boolean {
+  return choice.type === 'pick' && !!choice.from?.types?.includes('feat');
 }
 
 function sourcesOfEverySkill(active: ActiveCharacter): string[] {
@@ -277,6 +298,17 @@ export function canTakeAgain(active: ActiveCharacter, key: string, entry: Entry)
   // Why: a key has one number only, so nothing can be taken again inside what is itself taken again.
   const owner = entriesById(active.entries).get(ownerOf({ from: key }))?.entry;
   return isRepeatable(entry) && !(owner && isRepeatable(owner));
+}
+
+export function countPicked(selection: ChoiceSelection | undefined): number {
+  return (selection?.entries?.length ?? 0) + (selection?.options?.length ?? 0);
+}
+
+export function isShort(choice: Choice, selection: ChoiceSelection | undefined): choice is PickChoice {
+  return (
+    choice.type === 'pick' &&
+    countPicked(selection) < (typeof choice.count === 'number' ? choice.count : choice.count.min)
+  );
 }
 
 export function selectedIds(selection: ChoiceSelection | undefined): string[] {
@@ -569,6 +601,44 @@ function requiredIds(
   );
 }
 
+const originsOfSpells: readonly string[] = ['class', 'feat', 'species', 'background'];
+const givenSpells: Known<string[]> = new WeakMap();
+const nothingGiven: { given: string[]; otherTags: string[] } = { given: [], otherTags: [] };
+
+const slugsOfClasses = new WeakMap<ActiveCharacter, string[]>();
+
+function classSlugs(active: ActiveCharacter): string[] {
+  const known = slugsOfClasses.get(active);
+  const slugs = known ?? distinctClasses(active.classByLevel).map(({ id }) => id.slice(id.lastIndexOf(':') + 1));
+  slugsOfClasses.set(active, slugs);
+  return slugs;
+}
+
+// Why: what a feature gives counts as a spell of its class, such as a cantrip from the Pact of the Tome, but has no tag
+// of the class when it is not on the spell list.
+function spellsGivenByClass(
+  active: ActiveCharacter,
+  rules: ChoiceRule[],
+  { types, tags = [], ids }: EntryFilter,
+): { given: string[]; otherTags: string[] } {
+  const role = ids || !types?.includes('spell') ? undefined : rules.find(({ requiresRole }) => requiresRole)?.requiresRole;
+  const slug = role === undefined ? undefined : classSlugs(active).find((name) => tags.includes(name));
+  if (role === undefined || slug === undefined) {
+    return nothingGiven;
+  }
+  const otherTags = tags.filter((tag) => tag !== slug);
+  const isOfClass = (source: EntryOrigin) =>
+    source.role === role &&
+    ownerWhere(source, active, ({ entry }) => originsOfSpells.includes(entry.type))?.entry.id.endsWith(`:${slug}`) === true;
+  const given = remembered(givenSpells, active, `${role} ${slug} ${otherTags.join()}`, () =>
+    holdersOf(active.entries, [role])
+      .filter(({ entry }) => !entry.tags?.includes(slug) && fitsFilter(entry, { types, tags: otherTags }))
+      .filter(({ entry }) => entriesById(active.entries).get(entry.id)!.sources.some(isOfClass))
+      .map(({ entry }) => entry.id),
+  );
+  return { given, otherTags };
+}
+
 function leveledOf(active: ActiveCharacter, id: string): Leveled {
   return entriesById(active.entries).get(id) ?? active;
 }
@@ -726,9 +796,12 @@ function locked(
   { isOwn, lacked }: Locking,
   hidden: string[],
   leveled: Leveled,
+  given: readonly string[] = [],
 ): Locked {
   const rules = limitedRules(active, choice, ownRules);
   const prerequisiteLevel = requiredLevel(active, leveled, choice);
+  const { level } = prerequisiteLevel;
+  const owned = () => (isOfFeats(choice) ? ownedBefore(active, level, key) : ownedOf(active, level));
   const context: LockContext = {
     active,
     prerequisiteLevel,
@@ -737,28 +810,29 @@ function locked(
     isSourced: rules.some(({ fromRole, requiresRole }) => (fromRole ?? requiresRole) !== undefined),
     isOwn,
     spellLevelTags: () => spellLevelTags(active, owner, leveled),
-    owned: () => ownedOf(active, prerequisiteLevel.level),
+    owned,
     pickLack: (id: string) => pickLack(active, id, prerequisiteLevel),
   };
   if (choice.options) {
     return lockedOptions(active, key, choice.options, rules, lacked, leveled);
   }
   const { exceptIds: _, ...whole } = filter;
-  const added = addedIds(whole, active.offered?.[key]);
+  const ofPacks = addedIds(whole, active.offered?.[key]);
+  const added = withGiven(ofPacks, given);
   const place = JSON.stringify(
     (locksOptions(rules)
       ? [owner.id, listOf(choice) ?? key, whole, lockValues(rules)]
       : [whole, prerequisiteLevel.classId]
-    ).concat(added),
+    ).concat(isOfFeats(choice) ? scoresOf(owned()) : [], added),
   );
   const candidates = candidatesOf(active, rules, whole, leveled.classId, added);
   const ofCandidates = remembered(locksOfActive, active, place, () => locksOf(rules, candidates, context));
   const picked = picksIn(active, key, undefined);
   // Why: the list follows the answered filter, which leaves out what is taken, and a stored character has no lists.
   const named = lacked.size > 0 ? picked.concat([...lacked].filter((id) => !picked.includes(id))) : picked;
-  const known = named.length > 0 ? new Set(candidates) : undefined;
   const extras = named.filter((id) => {
-    const entry = known?.has(id) ? null : active.find(id);
+    // Why: a set of the candidates costs the engine more than it saves, because a choice has few picks.
+    const entry = candidates.includes(id) ? null : active.find(id);
     return entry && fitsFilter(entry, whole);
   });
   const ofAll = extras.length > 0 ? ofCandidates.concat(locksOf(rules, extras, context)) : ofCandidates;
@@ -803,6 +877,10 @@ function namedIds(
   return ids;
 }
 
+function withGiven<Ids extends readonly string[]>(ids: Ids, given: readonly string[]): Ids | string[] {
+  return given.length > 0 ? ids.concat(given) : ids;
+}
+
 function narrowedFilter(
   active: ActiveCharacter,
   owner: Entry,
@@ -832,14 +910,21 @@ function narrowedFilter(
   const taken = locking && locking.lacked.size > 0 ? all.filter((id) => !locking.lacked.has(id)) : all;
   const isWeapon = types.length === 1 && types[0] === 'weapon';
   const fromRoles = requiredRoles(rules);
-  const required = isWeapon ? undefined : requiredIds(active, rules, fromRoles, leveled.classId);
-  const ids = idsInBoth(from.ids, required);
   const isLockedByRole = rules.some(({ requiresRole }) => requiresRole !== undefined && !isSourceRole(requiresRole));
+  const { given, otherTags } = isLockedByRole ? spellsGivenByClass(active, rules, from) : nothingGiven;
+  const withRole = isWeapon ? undefined : requiredIds(active, rules, fromRoles, leveled.classId);
+  const required =
+    given.length > 0 ? withRole?.filter((id) => given.includes(id) || fitsFilter(active.find(id)!, from)) : withRole;
+  const ids = idsInBoth(from.ids, required);
   // Why: the first request of the app has no list for a choice of a picked entry. It asks again with the lists of the filters
   // that this answer gives, so ids without those of a content pack would hide its entries for good.
   const isListPending = active.offered !== undefined && active.offered[key] === undefined;
   const namesIds = isLockedByRole && !from.ids && !isWeapon && !isListPending;
-  const offeredIds = namesIds ? namedIds(active, key, rules, from, leveled) : isLockedByRole ? from.ids : ids;
+  const offeredIds = namesIds
+    ? withGiven(namedIds(active, key, rules, from, leveled), given)
+    : isLockedByRole
+      ? from.ids
+      : ids;
   const mayBeLanguage = types.length === 0 || types.includes('language');
   const isUnpickable = (id: string) => {
     const entry = active.find(id);
@@ -850,16 +935,17 @@ function narrowedFilter(
   const tagged = types.length === 1 && types[0] === 'language' ? pickableLanguages.anyTags : undefined;
   const anyTags = levels ?? from.anyTags ?? tagged;
 
-  const wholeFilter = anyTags || ids ? { ...from, ...(anyTags ? { anyTags } : {}), ...(ids ? { ids } : {}) } : from;
+  const open = namesIds && given.length > 0 ? { ...from, tags: otherTags } : from;
+  const wholeFilter = anyTags || ids ? { ...open, ...(anyTags ? { anyTags } : {}), ...(ids ? { ids } : {}) } : open;
   const offeredFilter =
     offeredIds === ids
       ? wholeFilter
       : anyTags || offeredIds
-        ? { ...from, ...(anyTags ? { anyTags } : {}), ...(offeredIds ? { ids: offeredIds } : {}) }
-        : from;
-  const lockedFilter = namesIds ? { ...offeredFilter, ids: undefined } : offeredFilter;
+        ? { ...open, ...(anyTags ? { anyTags } : {}), ...(offeredIds ? { ids: offeredIds } : {}) }
+        : open;
+  const lockedFilter = namesIds ? { ...offeredFilter, tags: from.tags, ids: undefined } : offeredFilter;
   const { locks, isAllLocked, isBlockedOnlyInStep, countFree } = locking
-    ? locked(active, owner, key, choice, rules, lockedFilter, locking, taken, leveled)
+    ? locked(active, owner, key, choice, rules, lockedFilter, locking, taken, leveled, given)
     : unlocked;
   const isNoneLeft = left?.length === 0;
   return {
@@ -980,11 +1066,14 @@ export function located(active: ActiveCharacter, found: ActiveEntry, open: OpenC
 
 // Why: the picks of each time in one choice have a key of their own, and the SRD asks for another one each time.
 function locksOfOtherTimes(active: ActiveCharacter, { choices }: ActiveEntry, { key, choice }: OpenChoice): Lock[] {
-  if (choices.length < 2) {
-    return [];
+  const ids: string[] = [];
+  // Why: a loop without a callback, because the engine pays for each call and a class has dozens of choices.
+  for (let index = 0; index < choices.length; index++) {
+    const open = choices[index]!;
+    if (open.choice.id === choice.id && open.key !== key && open.choice.type === 'pick') {
+      ids.push(...selectedIds(active.character.choices[open.key]));
+    }
   }
-  const others = choices.filter((open) => open.key !== key && open.choice.type === 'pick' && open.choice.id === choice.id);
-  const ids = others.flatMap((other) => selectedIds(active.character.choices[other.key]));
   return ids.length > 0 ? [{ rule: 'lacksRole', ids: [...new Set(ids)], reason: lockReasons.taken }] : [];
 }
 
@@ -1160,9 +1249,9 @@ export function offeredChoices(
     .filter(isInStep);
   // Why: only what is offered together is one field, so an earlier pick of a level-up stays taken.
   const sharedBy = sharesLists ? sharedKeys(inStep.filter(isOpen)) : undefined;
-  return afterTheirPicks(inStep, isShownTogether)
-    .filter(isOpen)
-    .map(offersOfLists(active, (offer) => sharedBy?.(offer)));
+  const places = afterTheirPicks(inStep, isShownTogether).filter(isOpen);
+  const offers = places.map(offersOfLists(active, (offer) => sharedBy?.(offer)));
+  return withinFree(active, offers, (index) => sharedBy?.(places[index]!));
 }
 
 function assignIssues(
@@ -1188,7 +1277,7 @@ function pickIssues(
   { key, locks = [] }: OfferedChoice,
   choice: PickChoice,
   selection: ChoiceSelection,
-  owned: () => CharacterDraft,
+  ownedFor: (isNew: boolean) => CharacterDraft,
   locked: ReadonlySet<string>,
   kept: readonly string[],
   { spared, unchanged, swappedAway }: Sparing,
@@ -1238,11 +1327,12 @@ function pickIssues(
       return true;
     }
     const prerequisites = active.find(id)?.prerequisites;
-    if (!prerequisites || outside.includes(id) || meets(prerequisites, owned())) {
+    const owned = prerequisites ? ownedFor(!isKept(id, index)) : undefined;
+    if (!prerequisites || !owned || outside.includes(id) || meets(prerequisites, owned)) {
       return false;
     }
     // Why: a pick from before is refused only when what the player replaced is what it needs.
-    return !spared.has(id) || meetsPrerequisite(prerequisites, ownedWith(owned(), swappedAway));
+    return !spared.has(id) || meetsPrerequisite(prerequisites, ownedWith(owned, swappedAway));
   });
   if (unmet.length > 0) {
     issues.push({ choice: key, code: 'prerequisite-unmet', params: { entries: unmet.join(',') } });
@@ -1255,7 +1345,7 @@ const rulesOfEveryCharacter: readonly LockRule[] = ['requiresRole', 'requiresRol
 
 export type Kept = NonNullable<StepRequest['kept']>['choices'];
 
-type IssueContext = { kept?: Kept; isStep?: boolean };
+type IssueContext = { kept?: Kept; isStep?: boolean; before?: () => ActiveCharacter };
 
 export function keptPicks(kept: Kept | undefined, key: string): string[] {
   return selectedIds(kept?.[key]);
@@ -1318,6 +1408,28 @@ function sparingOf(active: ActiveCharacter, { key, earlier, lost }: OfferedChoic
   return { spared, unchanged: !earlier.isAgain && isUnchanged(active, key, kept), swappedAway: earlier.swappedAway };
 }
 
+// Why: a choice that had nothing left when the player answered it can ask for more by now, such as with a new content
+// pack. That stops no change of another choice.
+function isStillShort(
+  active: ActiveCharacter,
+  { key, choice }: OfferedChoice,
+  { kept, before }: IssueContext,
+): boolean {
+  if (!kept || !before || !isShort(choice, active.character.choices[key]) || !isUnchanged(active, key, kept)) {
+    return false;
+  }
+  // Why: tracing the character before is expensive for the engine, and an answer shows that the choice was open.
+  if (!kept[key]) {
+    return before().entries.some(({ choices }) => choices.some((open) => open.key === key));
+  }
+  const owner = entriesById(active.entries).get(ownerOf({ from: key }));
+  return (
+    !owner ||
+    !isRepeatable(owner.entry) ||
+    owner.sources.every((source) => isGrant(source) || takesPick(kept, source, owner.entry.id))
+  );
+}
+
 export function choiceIssues(
   active: ActiveCharacter,
   offered: readonly OfferedChoice[],
@@ -1334,6 +1446,9 @@ export function choiceIssues(
     if (isStuck(offer, active, context)) {
       return isOptional && selectedIds(selection).length === 0 ? [] : [{ choice: key, code: 'blocked' }];
     }
+    if (isStillShort(active, offer, context)) {
+      return [];
+    }
     if (!selection) {
       return [{ choice: key, code: 'missing' }];
     }
@@ -1346,7 +1461,11 @@ export function choiceIssues(
           offer,
           choice,
           selection,
-          () => ownedOf(active, requiredLevel(active, leveledOf(active, ownerOf({ from: key })), choice).level),
+          // Why: a release before let a feat meet its prerequisite with its own increase, and that one stays valid.
+          (isNew) => {
+            const { level } = requiredLevel(active, leveledOf(active, ownerOf({ from: key })), choice);
+            return isNew && context.isStep && isOfFeats(choice) ? ownedBefore(active, level, key) : ownedOf(active, level);
+          },
           refusedByRules(offer, context, active.character),
           sparedPicks(active.character, context.kept, key),
           sparingOf(active, offer, context.kept),

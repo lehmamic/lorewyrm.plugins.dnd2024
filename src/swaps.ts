@@ -27,6 +27,7 @@ import {
   requiredRoles,
   selectedIds,
 } from './choices';
+import { withinFree } from './free-picks';
 import { withOptionsOf } from './known-spells';
 import { classOf } from './origins';
 import { isGrant, isRepeatable, sourcesOfChoice, splitPickKey, takesPick, timesOf } from './repeated-entries';
@@ -51,7 +52,7 @@ const noIds: ReadonlySet<string> = new Set();
 const idsSwappedAway = new WeakMap<Kept, WeakMap<ActiveCharacter, ReadonlySet<string>>>();
 const charactersBefore = new WeakMap<Kept, WeakMap<ActiveCharacter, ActiveCharacter>>();
 
-function characterBefore(active: ActiveCharacter, kept: Kept): ActiveCharacter {
+export function characterBefore(active: ActiveCharacter, kept: Kept): ActiveCharacter {
   const known = charactersBefore.get(kept) ?? new WeakMap<ActiveCharacter, ActiveCharacter>();
   charactersBefore.set(kept, known);
   const before = known.get(active) ?? withChoices(active, kept);
@@ -275,8 +276,11 @@ export function earlierOffers(
     }
   }
   const offerFor = offersOfLists(active, (place) => lists.get(listOf(place.choice) ?? ''));
-  return inStep.map(({ place, swap, lost, isAgain }) =>
-    earlierOffer(offerFor(place), place.found, kept, { swap, isAgain, swappedAway }, lost),
+  const offers = withinFree(active, inStep.map(({ place }) => offerFor(place)), (index) =>
+    lists.get(listOf(inStep[index]!.place.choice) ?? ''),
+  );
+  return inStep.map(({ place, swap, lost, isAgain }, index) =>
+    earlierOffer(offers[index]!, place.found, kept, { swap, isAgain, swappedAway }, lost),
   );
 }
 

@@ -14,3 +14,9 @@ export function collectiveItemTable(entries: readonly Entry[]): string {
   });
   return `{\n${lines.join(',\n')}\n}\n`;
 }
+
+/** The ids of all magic items of the SRD without their prefix, as one text, because the engine pays for each string. */
+export function magicItemIds(entries: readonly Entry[]): string {
+  const slugs = entries.filter(({ type }) => type === 'magic-item').map(slugOf).sort();
+  return `${JSON.stringify({ slugs: slugs.join(' ') })}\n`;
+}
