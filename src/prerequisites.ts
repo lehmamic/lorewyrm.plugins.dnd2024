@@ -133,16 +133,21 @@ function phraseOf(prerequisite: Prerequisite, names: Names, language: Language):
   }
   const isAny = 'any' in prerequisite;
   const parts = isAny ? prerequisite.any : flattened([prerequisite]);
-  const word = isAny ? texts.or : texts.and;
-  const isNamed = (part: Prerequisite) => nameOf(part, names, language) !== undefined;
-  const named = joinedNames(parts.filter(isNamed), word, names, language);
-  const phrases = parts.filter((part) => !isNamed(part));
-  const isLevel = (part: Prerequisite) => 'value' in part;
-  return [
-    ...phrases.filter(isLevel).map((part) => phraseOf(part, names, language)),
-    ...(named ? [texts.needs(named)] : []),
-    ...phrases.filter((part) => !isLevel(part)).map((part) => phraseOf(part, names, language)),
-  ].join(isAny ? texts.or : ', ');
+  const namedParts: Prerequisite[] = [];
+  const levels: string[] = [];
+  const others: string[] = [];
+  // Why: a loop without callbacks, because every prerequisite of the candidates of a choice comes here and the engine
+  // pays for each.
+  for (let index = 0; index < parts.length; index++) {
+    const part = parts[index]!;
+    if (nameOf(part, names, language) !== undefined) {
+      namedParts.push(part);
+    } else {
+      ('value' in part ? levels : others).push(phraseOf(part, names, language));
+    }
+  }
+  const named = joinedNames(namedParts, isAny ? texts.or : texts.and, names, language);
+  return [...levels, ...(named ? [texts.needs(named)] : []), ...others].join(isAny ? texts.or : ', ');
 }
 
 function sentence(prerequisite: Prerequisite, names: Names, language: Language): string {

@@ -30,7 +30,19 @@ type EntryData = {
 const tableOfType: Record<string, string> = table;
 const systemPrefix = 'dnd-2024:';
 
+const factsOfEntries = new WeakMap<Entry, Facts>();
+
+// Why: the checks of every choice ask for the facts of the same entries, and the engine pays for each object.
 export function factsOfEntry(entry: Entry): Facts {
+  let facts = factsOfEntries.get(entry);
+  if (!facts) {
+    facts = readEntryFacts(entry);
+    factsOfEntries.set(entry, facts);
+  }
+  return facts;
+}
+
+function readEntryFacts(entry: Entry): Facts {
   const { type, tags = [], data, rolls, prerequisites } = entry;
   const found = (data ?? {}) as EntryData;
   if (type === 'spell') {

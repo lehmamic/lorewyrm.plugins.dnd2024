@@ -36,6 +36,8 @@ const listedIds: Record<string, string[]> = {
   skill: skillTable.map(({ id }) => id),
   tool: toolTable.map(({ id }) => id),
 };
+// Why: the engine of the server pays for each entry that it reads, and the plugin carries the skills and tools of the SRD.
+const listedEntries = new Map<string, Entry>([...skillTable, ...toolTable].map((entry) => [entry.id, entry]));
 
 type Noun = 'skill' | 'tool' | 'cantrip' | 'spell' | 'feat' | 'language' | 'weapon' | 'option';
 
@@ -303,7 +305,7 @@ function groups(key: string, choice: PickChoice, active: ActiveCharacter, host: 
   const ids = [...new Set([...listed, ...picked])];
   return Object.fromEntries(
     ids.flatMap((id) => {
-      const entry = active.find(id);
+      const entry = listedEntries.get(id) ?? active.find(id);
       const group = entry && fitsFilter(entry, choice.from) ? groupOf(entry, host) : undefined;
       return group ? [[id, { group }] as const] : [];
     }),

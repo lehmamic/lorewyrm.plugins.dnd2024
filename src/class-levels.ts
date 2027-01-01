@@ -121,7 +121,17 @@ export function classesOf(
 }
 
 export function distinctClasses(byLevel: ClassTimeline): Entry[] {
-  return byLevel.filter((entry, index) => index === 0 || byLevel.findIndex(({ id }) => id === entry.id) === index);
+  const ids: string[] = [];
+  const distinct: Entry[] = [];
+  // Why: a loop without callbacks, because the engine pays for each, and a character has a class for every level.
+  for (let index = 0; index < byLevel.length; index++) {
+    const entry = byLevel[index]!;
+    if (!ids.includes(entry.id)) {
+      ids.push(entry.id);
+      distinct.push(entry);
+    }
+  }
+  return distinct;
 }
 
 export function classLevel(byLevel: ClassTimeline, classId: string): number {

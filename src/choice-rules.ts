@@ -139,17 +139,44 @@ function rollReason(type: string): LocalizedText {
   return type === 'damage' ? lockReasons.noDamage : type === 'attack' ? lockReasons.noAttack : lockReasons.noRoll;
 }
 
+const noParts: NonNullable<Extract<Roll, { type: 'attack' }>['damage']> = [];
+
+// Why: loops without callbacks here and below, because the checks run for every candidate and the engine pays for each.
 function hasRollOfType(roll: Roll, type: string): boolean {
-  return roll.type === type || (roll.type === 'attack' && !!roll.damage?.some((part) => part.type === type));
+  if (roll.type === type) {
+    return true;
+  }
+  const parts = (roll.type === 'attack' && roll.damage) || noParts;
+  for (let index = 0; index < parts.length; index++) {
+    if (parts[index]!.type === type) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // Why: a spell that attacks with a weapon has no roll of its own, because the weapon rolls the attack and the damage.
 const weaponRolls: readonly string[] = ['attack', 'damage'];
 
-export function fitsRolls({ rolls, weaponAttack }: Facts, types: readonly string[]): boolean {
-  return types.every(
-    (type) => (weaponAttack && weaponRolls.includes(type)) || rolls?.some((roll) => hasRollOfType(roll, type)),
-  );
+const noRolls: readonly Roll[] = [];
+
+export function fitsRolls({ rolls = noRolls, weaponAttack }: Facts, types: readonly string[]): boolean {
+  for (let index = 0; index < types.length; index++) {
+    const type = types[index]!;
+    if (!(weaponAttack && weaponRolls.includes(type)) && !hasRollOf(rolls, type)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function hasRollOf(rolls: readonly Roll[], type: string): boolean {
+  for (let index = 0; index < rolls.length; index++) {
+    if (hasRollOfType(rolls[index]!, type)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function ratingOf(text: string): number {
@@ -425,12 +452,26 @@ export function locksOptions(rules: readonly ChoiceRule[]): boolean {
 }
 
 export function lockValues(rules: readonly ChoiceRule[]): unknown[] {
-  return lockRules.map((key) => {
-    const value = rules.find((rule) => rule[key] !== undefined)?.[key];
-    return typeof value === 'object'
-      ? Object.entries(value).map(([level, { maxChallengeRating, flySpeed }]) => [level, maxChallengeRating, flySpeed])
-      : value;
-  });
+  const values: unknown[] = [];
+  for (let index = 0; index < lockRules.length; index++) {
+    const value = ruleValue(rules, lockRules[index]!);
+    values.push(
+      typeof value === 'object'
+        ? Object.entries(value).map(([level, { maxChallengeRating, flySpeed }]) => [level, maxChallengeRating, flySpeed])
+        : value,
+    );
+  }
+  return values;
+}
+
+function ruleValue<K extends keyof ChoiceRule>(rules: readonly ChoiceRule[], key: K): ChoiceRule[K] | undefined {
+  for (let index = 0; index < rules.length; index++) {
+    const value = rules[index]![key];
+    if (value !== undefined) {
+      return value;
+    }
+  }
+  return undefined;
 }
 
 export function changeValues(rules: readonly ChoiceRule[]): string {
@@ -438,7 +479,7 @@ export function changeValues(rules: readonly ChoiceRule[]): string {
 }
 
 function checkOf<K extends ValueRule>(key: K, rules: readonly ChoiceRule[], context: LockContext) {
-  const value = rules.find((rule) => rule[key] !== undefined)?.[key];
+  const value = ruleValue(rules, key);
   const check = value === undefined ? undefined : checks[key](value as NonNullable<ChoiceRule[K]>, context);
   return check ? [{ rule: key, check }] : [];
 }
