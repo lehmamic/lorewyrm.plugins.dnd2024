@@ -1,4 +1,5 @@
 import {
+  addedSource,
   type Entry,
   type EntryFilter,
   type EntryOrigin,
@@ -6,7 +7,14 @@ import {
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
-import { type ActiveCharacter, entriesById, entriesOfTypes, isSpellOfOtherClass } from './character';
+import {
+  type ActiveCharacter,
+  copiedSpellIds,
+  entriesById,
+  entriesOfTypes,
+  isCopiedSpell,
+  isSpellOfOtherClass,
+} from './character';
 import { isFromFeat, type OfferedChoice, rememberedByFilter } from './choices';
 import { fitsFilter } from './entry-filter';
 import { classOf, originOf, ownerOf } from './origins';
@@ -20,6 +28,7 @@ type KnownSpell = { entry: Entry; source: EntryOrigin };
 type StepChoice = NonNullable<StepOptions['choices']>[number];
 type ChoiceState = NonNullable<StepOptions['states']>[string];
 type OwnedList = NonNullable<ChoiceState['owned']>;
+type Lock = NonNullable<ChoiceState['limits']>[number];
 
 const en = {
   owned: (origin: string) => `You already have this spell: ${origin}.`,
@@ -35,10 +44,26 @@ function textsOf({ locale }: HostApiV1) {
   return locale.split('-')[0] === 'de' ? de : en;
 }
 
+// Why: loops without a callback here and below, because a wizard can have hundreds of spells in the spell book and the
+// engine pays for each call and for each object that is taken apart.
 function spellsElsewhere({ entries }: ActiveCharacter, shown: ReadonlySet<string>): SpellSources[] {
-  return entriesOfTypes(entries, ['spell'])
-    .map(({ entry, sources }) => ({ entry, sources: sources.filter(({ from, role }) => role && !shown.has(from)) }))
-    .filter(({ sources }) => sources.length > 0);
+  const spells = entriesOfTypes(entries, ['spell']);
+  const elsewhere: SpellSources[] = [];
+  for (let index = 0; index < spells.length; index++) {
+    const { entry, sources } = spells[index]!;
+    const kept: EntryOrigin[] = [];
+    for (let place = 0; place < sources.length; place++) {
+      const source = sources[place]!;
+      // Why: without a spell book, an added spell is none that the character has.
+      if (source.role && source.from !== addedSource && !shown.has(source.from)) {
+        kept.push(source);
+      }
+    }
+    if (kept.length > 0) {
+      elsewhere.push({ entry, sources: kept });
+    }
+  }
+  return elsewhere;
 }
 
 function spellsPickedHere({ entries }: ActiveCharacter, shown: ReadonlySet<string>): KnownSpell[] {
@@ -67,27 +92,63 @@ function remembering<T>(calculate: (classId: ClassId) => T): (classId: ClassId) 
   };
 }
 
+function ofOneClass(
+  entries: ActiveCharacter['entries'],
+  spells: readonly SpellSources[],
+  classId: string,
+): SpellSources[] {
+  const found: SpellSources[] = [];
+  for (let index = 0; index < spells.length; index++) {
+    const spell = spells[index]!;
+    let others = 0;
+    while (others < spell.sources.length && !isSpellOfOtherClass(entries, spell.sources[others]!, classId)) {
+      others++;
+    }
+    found.push(
+      others === spell.sources.length
+        ? spell
+        : { entry: spell.entry, sources: spell.sources.filter((source) => !isSpellOfOtherClass(entries, source, classId)) },
+    );
+  }
+  return found;
+}
+
 function spellsOfClass({ entries }: ActiveCharacter, spells: readonly SpellSources[]): SpellsOfClass {
-  const ofClass = remembering((classId) =>
-    classId === undefined
-      ? spells
-      : spells.map(({ entry, sources }) => ({
-          entry,
-          sources: sources.filter((source) => !isSpellOfOtherClass(entries, source, classId)),
-        })),
-  );
+  const ofClass = remembering((classId) => (classId === undefined ? spells : ofOneClass(entries, spells, classId)));
   const all = remembering((classId) => knownSpells(ofClass(classId), []));
-  return (classId, exceptRoles = []) =>
-    exceptRoles.length > 0 ? knownSpells(ofClass(classId), exceptRoles) : all(classId);
+  const without = new Map<string, KnownSpell[]>();
+  return (classId, exceptRoles = []) => {
+    if (exceptRoles.length === 0) {
+      return all(classId);
+    }
+    const key = `${classId} ${exceptRoles.join()}`;
+    const found = without.get(key) ?? knownSpells(ofClass(classId), exceptRoles);
+    without.set(key, found);
+    return found;
+  };
 }
 
 function knownSpells(spells: readonly SpellSources[], exceptRoles: readonly string[]): KnownSpell[] {
-  const known = spells.flatMap(({ entry, sources }) => {
-    const others = exceptRoles.length > 0 ? sources.filter(({ role }) => !exceptRoles.includes(role!)) : sources;
-    const source = others.find(isGrant) ?? others[0];
-    return source ? [{ entry, source }] : [];
-  });
-  return [...known.filter(({ source }) => isGrant(source)), ...known.filter(({ source }) => !isGrant(source))];
+  const granted: KnownSpell[] = [];
+  const picked: KnownSpell[] = [];
+  for (let index = 0; index < spells.length; index++) {
+    const spell = spells[index]!;
+    let first: EntryOrigin | undefined;
+    let grant: EntryOrigin | undefined;
+    for (let place = 0; !grant && place < spell.sources.length; place++) {
+      const source = spell.sources[place]!;
+      if (!exceptRoles.includes(source.role!)) {
+        first ??= source;
+        grant = isGrant(source) ? source : undefined;
+      }
+    }
+    if (grant) {
+      granted.push({ entry: spell.entry, source: grant });
+    } else if (first) {
+      picked.push({ entry: spell.entry, source: first });
+    }
+  }
+  return granted.concat(picked);
 }
 
 function mayRepeatCantrip({ from, role }: EntryOrigin, key: string, active: ActiveCharacter): boolean {
@@ -209,6 +270,27 @@ export function withOptionsOf(from: EntryFilter, locked: readonly string[]): Ent
   return left.length > 0 ? { ...rest, exceptIds: left } : rest;
 }
 
+// Why: one limit for all added spells, which have one reason. A wizard can have hundreds, and each limit costs the
+// engine of the server at every choice of the spell book.
+function withOnePageLimit(spells: readonly KnownSpell[], lockOf: (spell: KnownSpell) => Lock): Lock[] {
+  const limits: Lock[] = [];
+  const pages: string[] = [];
+  let page: KnownSpell | undefined;
+  for (let index = 0; index < spells.length; index++) {
+    const spell = spells[index]!;
+    if (isCopiedSpell(spell.source)) {
+      page = spell;
+      pages.push(spell.entry.id);
+    } else {
+      limits.push(lockOf(spell));
+    }
+  }
+  if (page) {
+    limits.push({ ...lockOf(page), options: pages });
+  }
+  return limits;
+}
+
 export function withKnownSpells(
   options: StepOptions,
   active: ActiveCharacter,
@@ -221,7 +303,7 @@ export function withKnownSpells(
   const knownBy = spellsOfClass(active, spells);
   const now = knownBy(undefined);
   if (offers.length === 0) {
-    const gains = now.filter(({ source }) => isGrant(source)).map(({ entry }) => entry.id);
+    const gains = now.filter(({ source }) => isGrant(source) && !isCopiedSpell(source)).map(({ entry }) => entry.id);
     return gains.length > 0 ? { ...options, gains } : options;
   }
 
@@ -246,7 +328,7 @@ export function withKnownSpells(
       lockedIn.set(key, locked);
     }
   }
-  const locks = new Map<KnownSpell, NonNullable<ChoiceState['limits']>[number]>();
+  const locks = new Map<KnownSpell, Lock>();
   const lockOf = (spell: KnownSpell) => {
     const { entry, source } = spell;
     const lock = locks.get(spell) ?? {
@@ -258,8 +340,10 @@ export function withKnownSpells(
     return lock;
   };
   const states: Record<string, ChoiceState> = { ...options.states };
+  const hasPages = copiedSpellIds(active.character).size > 0;
   for (const [key, owned] of ownedOf) {
-    const limits = (lockedIn.get(key) ?? []).map(lockOf);
+    const locked = lockedIn.get(key) ?? [];
+    const limits = hasPages ? withOnePageLimit(locked, lockOf) : locked.map(lockOf);
     states[key] = {
       ...states[key],
       owned,

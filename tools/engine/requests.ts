@@ -227,6 +227,25 @@ function repeatedRequests(name: string, finished: CharacterDraft): EngineRequest
   ];
 }
 
+// Why: every spell that a wizard can write into the spell book is the worst case of the additions of the player.
+const copiedSpells = packEntries
+  .filter(({ type, tags }) => type === 'spell' && tags?.includes('wizard') && tags.includes('leveled'))
+  .map(({ id }) => ({ id, as: 'spellbook' }));
+
+function copiedRequests(name: string, { draft, finished }: PlayedLevel, before: CharacterDraft): EngineRequest[] {
+  if (!finished.entries.some(({ id }) => id === 'dnd-2024:class:wizard')) {
+    return [];
+  }
+  const writing = (character: CharacterDraft) => ({ ...character, additions: copiedSpells });
+  const title = `${name}, every spell in the spellbook`;
+  const character = writing(finished);
+  return [
+    ...stepRequests(title, workflows.levelUp, writing(draft), writing(before)),
+    ...stepRequests(title, workflows.change, character, character),
+    ...sheetRequests(title, character),
+  ];
+}
+
 function laterRequests(name: string, { draft, finished }: PlayedLevel, before: CharacterDraft | undefined) {
   return [
     ...(before ? stepRequests(name, workflows.levelUp, draft, before) : []),
@@ -264,6 +283,9 @@ function* requestsOf(plan: AutoPlay): Generator<EngineRequest> {
       }
     }
     yield* laterRequests(name, level, before);
+    if (level.finished.level === 5) {
+      yield* copiedRequests(name, level, before!);
+    }
     if (level.finished.level === 20) {
       yield* finishedRequests(name, playToLevel20(plan).draft);
       yield* magicItemRequests(name, level.finished);

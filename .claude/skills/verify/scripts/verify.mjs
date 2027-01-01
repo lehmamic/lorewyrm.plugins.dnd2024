@@ -22,7 +22,7 @@ const buildInputs = [
   'tools/compendium',
 ];
 const equippedTypes = ['armor', 'weapon', 'magic-item'];
-const restartingSteps = ['give', 'take', 'add', 'add-own', 'unpack', 'equip', 'unequip', 'attune', 'unattune', 'play', 'override', 'note', 'load'];
+const restartingSteps = ['give', 'take', 'write', 'erase', 'add', 'add-own', 'unpack', 'equip', 'unequip', 'attune', 'unattune', 'play', 'override', 'note', 'load'];
 const characterName = 'Verify Tester';
 
 const help = `Usage: node .claude/skills/verify/scripts/verify.mjs <command>
@@ -71,6 +71,8 @@ Steps: names in double quotes are exact, /…/ is a regular expression. A choice
   rule <id> on|off                      The game master switches a rule option of the campaign
   give "<entry>" | take "<entry>"       The game master gives a finished character an entry, or takes it away
   cannot-give "<entry>"                 No addition kind of the pack allows this entry
+  write "<entry>" | erase "<entry>"     The player adds an entry of a kind that allows the owner, or removes one of their own
+  cannot-write "<entry>"                No addition kind of the pack lets the player add this entry
   pack <folder>                         Also knows the entries of this content pack, such as fixtures/content-packs/<id>. They
                                         replace entries of the plugin with the same id. Put an absolute folder in quotes
   load <file>                           Finished character of an earlier version, migrated by the plugin, such as
@@ -681,6 +683,24 @@ function createDriver(plugin, folder, state, unpictured) {
   }
 
   const isAllowedAddition = (entry) => (pack.additionKinds ?? []).find(({ from }) => api.matchesFilter(entry, from));
+  const ownerKind = (entry) =>
+    (pack.additionKinds ?? []).find(({ from, ownerMayAdd }) => ownerMayAdd && api.matchesFilter(entry, from));
+
+  function addAddition(entry, kind) {
+    const rest = (state.character.additions ?? []).filter(({ id }) => id !== entry.id);
+    state.character.additions = [...rest, { id: entry.id, ...(kind.as ? { as: kind.as } : {}) }];
+    state.written = (state.written ?? []).filter((id) => id !== entry.id);
+  }
+
+  function addedNamed(name) {
+    const additions = state.character.additions ?? [];
+    const found = additions.filter(({ id }) => isName(nameOf(id), name) || id.endsWith(`:${name}`));
+    return only(found, `additions are called ${name}`, additions.map((addition) => nameOf(addition.id))).id;
+  }
+
+  function removeAddition(id) {
+    state.character.additions = state.character.additions.filter((addition) => addition.id !== id);
+  }
 
   const tracedOf = (character) => api.traceEntries(character, find, api.entryLevelsOf(pack));
   const traced = () => tracedOf(state.character);
@@ -1854,8 +1874,7 @@ function createDriver(plugin, folder, state, unpictured) {
       finished();
       const entry = entryNamed(name);
       const kind = isAllowedAddition(entry) ?? fail(`No addition kind allows ${text(entry.name)} (${entry.id}).`);
-      const rest = (state.character.additions ?? []).filter(({ id }) => id !== entry.id);
-      state.character.additions = [...rest, { id: entry.id, ...(kind.as ? { as: kind.as } : {}) }];
+      addAddition(entry, kind);
       return `${text(kind.label)}: ${entry.id}`;
     },
     'cannot-give': ([name]) => {
@@ -1865,10 +1884,33 @@ function createDriver(plugin, folder, state, unpictured) {
     },
     take: ([name]) => {
       finished();
-      const additions = state.character.additions ?? [];
-      const found = additions.filter(({ id }) => isName(nameOf(id), name) || id.endsWith(`:${name}`));
-      const { id } = only(found, `additions are called ${name}`, additions.map((addition) => nameOf(addition.id)));
-      state.character.additions = additions.filter((addition) => addition.id !== id);
+      const id = addedNamed(name);
+      removeAddition(id);
+      return id;
+    },
+    write: ([name]) => {
+      finished();
+      const entry = entryNamed(name);
+      const kind = ownerKind(entry) ?? fail(`The player may not add ${text(entry.name)} (${entry.id}).`);
+      if (state.character.additions?.some(({ id }) => id === entry.id)) {
+        fail(`${entry.id} is added already.`);
+      }
+      addAddition(entry, kind);
+      state.written.push(entry.id);
+      return `${text(kind.label)}: ${entry.id}`;
+    },
+    'cannot-write': ([name]) => {
+      finished();
+      const entry = entryNamed(name);
+      return ownerKind(entry) ? fail(`The player can add ${entry.id}.`) : `The player may not add ${entry.id}`;
+    },
+    erase: ([name]) => {
+      finished();
+      const id = addedNamed(name);
+      if (!state.written?.includes(id)) {
+        fail(`${id} is from the game master, the player cannot remove it.`);
+      }
+      removeAddition(id);
       return id;
     },
     pack: ([folder]) => {

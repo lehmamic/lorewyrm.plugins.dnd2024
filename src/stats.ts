@@ -37,6 +37,7 @@ import {
   firstClassData,
   hasRole,
   idsWithRole,
+  isCopiedSpell,
   maxScoreOf,
   overridesOf,
   proficiencyBonus,
@@ -775,10 +776,12 @@ function isGivenByLink(id: string, from: string, { entries, linkedKeys }: Active
 
 // Why: the app reads the origin from the stored picks, and a linked choice has none.
 function originRoles(spell: ActiveEntry, active: ActiveCharacter): string[] {
-  const { entry, sources } = spell;
+  const { entry } = spell;
   if (entry.type !== 'spell' || !isMoreThanListed(spell)) {
     return [];
   }
+  // Why: a page of the spell book says nothing about where the spell is from.
+  const sources = spell.sources.filter((source) => !isCopiedSpell(source));
   if (!sources.every(({ from }) => isGivenByLink(entry.id, from, active))) {
     return [];
   }

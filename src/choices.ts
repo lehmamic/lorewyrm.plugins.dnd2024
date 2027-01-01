@@ -22,6 +22,7 @@ import {
   type ActiveCharacter,
   activeCharacter,
   type ActiveEntry,
+  copiedSpellIds,
   entriesById,
   entriesOfTypes,
   fromsById,
@@ -171,6 +172,8 @@ export function ownedOf(active: ActiveCharacter, level: number): CharacterDraft 
     }
     return {
       ...active.character,
+      // Why: the entries below have the additions, and each check of a prerequisite would copy them again.
+      additions: [],
       level,
       values: { ...prerequisiteValues(active), level },
       entries: active.entries.map((found) => ({ id: found.entry.id })),
@@ -1166,9 +1169,18 @@ export function located(active: ActiveCharacter, found: ActiveEntry, open: OpenC
   return { found, key, choice, step: stepOf(source), pickedIn: source.from };
 }
 
+// Why: a spell that was added to the spell book is no new one for a pick, but the same one picked before stays.
+function copiedPicks({ character }: ActiveCharacter, { key, choice }: OpenChoice): string[] {
+  if (!character.additions || choice.type !== 'pick' || choice.grantAs !== 'spellbook') {
+    return [];
+  }
+  const copied = copiedSpellIds(character);
+  return selectedIds(character.choices[key]).filter((id) => copied.has(id));
+}
+
 // Why: the picks of each time in one choice have a key of their own, and the SRD asks for another one each time.
-function locksOfOtherTimes(active: ActiveCharacter, { choices }: ActiveEntry, { key, choice }: OpenChoice): Lock[] {
-  const ids: string[] = [];
+function locksOfTaken(active: ActiveCharacter, { choices }: ActiveEntry, { key, choice }: OpenChoice): Lock[] {
+  const ids = copiedPicks(active, { key, choice });
   // Why: a loop without a callback, because the engine pays for each call and a class has dozens of choices.
   for (let index = 0; index < choices.length; index++) {
     const open = choices[index]!;
@@ -1187,7 +1199,7 @@ function offerOf(
   const { found, key, step, choice, until } = place;
   const { entry } = found;
   const leveled = until === undefined ? found : leveledAt(active.classByLevel, found, until);
-  const ofOtherTimes = locksOfOtherTimes(active, found, place);
+  const ofTaken = locksOfTaken(active, found, place);
   const labelled = { ...choice, label: labelOf(active, choice, found) };
   const { changes } = changesAtRest(active, choice, entry);
   // Why: changed in place, because the engine pays for every copy of an object.
@@ -1202,7 +1214,7 @@ function offerOf(
       labelled.type === 'pick' && locksOptions(rules)
         ? locked(active, entry, key, labelled, rules, {}, lockingOf(active, key, labelled, rules, found), [], leveled)
         : unlocked;
-    const allLocks = locks.concat(ofOtherTimes);
+    const allLocks = locks.concat(ofTaken);
     const offer = { key, step, choice: labelled, isBlocked: isAllLocked, isBlockedOnlyInStep, locks: allLocks, ...scoreCap };
     return withPlace(offer, place);
   }
@@ -1224,7 +1236,7 @@ function offerOf(
     isBlockedOnlyInStep,
     isTaken,
     taken,
-    locks: locks.concat(ofOtherTimes),
+    locks: locks.concat(ofTaken),
   };
   return withPlace(offer, place);
 }
@@ -1298,7 +1310,7 @@ export function offersOfLists(
     const rules = rulesOf(found.entry, choice.id);
     // Why: what restricts an option, such as the prerequisites of a feat, can depend on the picks of this one choice.
     const isOwn = locksOptions(rules) || (choice.type === 'pick' && isRestrictable(choice.from?.types ?? []));
-    if (choice.type !== 'pick' || !shared || isOwn || locksOfOtherTimes(active, found, place).length > 0) {
+    if (choice.type !== 'pick' || !shared || isOwn || locksOfTaken(active, found, place).length > 0) {
       return offerOf(active, place, shared);
     }
     // Why: the choices of a list mostly differ only in their level, and the engine pays for each filter.
