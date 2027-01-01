@@ -453,6 +453,7 @@ An entry of a content pack can bring its own `data.actions` and `data.uses`. Eac
 | `chosen` | The choices of the player that the `text` speaks of, as `[{ "choice", "entry" }]`, see below |
 | `data.uses[]` | `resource`, `max`, optionally `option`, and one of `recharge` and `regains`. `recharge` is the rest that gives all uses back, `short-rest` or `long-rest`. `regains` is a text with the rule for uses that no rest gives back, see [Charges](#charges). `max` is `{ "kind": "fixed", "amount" }`, `{ "kind": "value", "value", "times", "plus", "min" }` with a derived value or `level`, where `plus` is added after `times`, or `{ "kind": "steps", "steps": [{ "at", "amount" }] }` by level, or `{ "kind": "sum", "of" }` with a list of these, which are added up |
 | `data.recovers[]` | `resource`, `rest` (`short-rest` or `long-rest`), and `amount`: the part of the resource that comes back after this rest, on top of its `recharge`. Of several rules for one rest, the greatest amount counts. A rule that gives nothing beyond the `recharge` changes nothing |
+| `data.chosen[]` | The choices of the player that the row of the entry names, as `[{ "choice", "entry" }]`, see below |
 | `data.ownUses[]` | Resources whose uses belong to one class. See [Levels in several classes](#levels-in-several-classes) |
 
 An action whose text speaks of a choice names what was chosen:
@@ -466,12 +467,20 @@ An action whose text speaks of a choice names what was chosen:
 - The description then ends with "Chosen: …." with the names of all picks. Without a pick it ends with "Nothing chosen yet."
 - Every open choice with that id counts, also one that a picked option grants. A choice that is not open does not count.
 - `entry` is the id of another entry of the character that holds the choice. Without it, it is the entry of the action.
-- A chosen entry is also a mark of the action that points to it. An action has at most five marks, so with more picks only the first ones are marks. The text names all of them, and the app links names in a text. When `spell` puts the action into the row of a spell, that row gets only the text.
+- A chosen entry is also a mark of the action that points to it. An action has at most twenty marks, so with more picks only the first ones are marks. The text names all of them, and the app links names in a text. When `spell` puts the action into the row of a spell, that row gets only the text.
 - An option that grants Resistance has the damage type behind its name. A part of another action has the sentence in its mark.
 - `[]` says that the choice is made in play, or that the choices of the entry have nothing to do with the action. Nothing is added.
-- The name beside the boxes of a use comes from `values` in `pack.json`. The plugin API cannot put the choice there.
+- The name beside the boxes of a use comes from `values` in `pack.json`. Beneath it, the `note` of the use names the same sentence with the picks of the actions that spend the use, each chosen entry as a link. Only actions of an entry that gives the use count, with `data.uses` or a grant of the resource. So the boxes of Magic Initiate name its spell. Those of Wild Shape, which the class gives, have no note, and do not name the land of Nature’s Sanctuary.
 
-An action has to state `chosen` when its entry has a choice and the action has no `option`, when its `option` brings a further choice, or when its `text` or `condition` has "chose", "chosen", "picked", "selected", or "gewählt". `LOREWYRM_CONTENT_PACK=<pack> npm run check-options` checks this for a content pack, and that every choice that `chosen` names exists and is of the type `pick`, `assign`, or `table`. It cannot see that a text depends on the choice of another entry, or that an action with `option` speaks of the option without naming it.
+A trait or feature can depend on a choice without an action, such as the damage type of an ancestry. The entry then states `data.chosen`, in the same form, and the `note` of its row names the picks with the same sentence:
+
+```json
+"data": { "chosen": [{ "entry": "dnd-2024:species:dragonborn", "choice": "draconic-ancestry" }] }
+```
+
+A note has at most 1000 characters. A longer one names the picks without links, cut at the limit.
+
+An action has to state `chosen` when its entry has a choice and the action has no `option`, when its `option` brings a further choice, or when its `text` or `condition` has "chose", "chosen", "picked", "selected", or "gewählt". `LOREWYRM_CONTENT_PACK=<pack> npm run check-options` checks this for a content pack, and that every choice that a `chosen` of an action or an entry names exists and is of the type `pick`, `assign`, or `table`. It cannot see that a text depends on the choice of another entry, or that an action with `option` speaks of the option without naming it.
 
 An action with a saving throw, here with effects to choose from:
 
