@@ -533,6 +533,18 @@ function arrivalsIn(active: ActiveCharacter, id: string): { from: string; level:
   return arrivals;
 }
 
+function arrivesBy(active: ActiveCharacter, id: string, from: string, until: number | undefined): boolean {
+  if (until === undefined) {
+    return true;
+  }
+  for (const arrival of arrivalsIn(active, id)) {
+    if (arrival.from === from && arrival.level <= until) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function comesLater(active: ActiveCharacter, id: string, from: string, isOwn: (from: string) => boolean): boolean {
   const arrivals = arrivalsIn(active, id);
   let theirs = Infinity;
@@ -568,9 +580,12 @@ function takenElsewhere(
   shared: ReadonlySet<string> | undefined,
   choice: PickChoice,
   rules: ChoiceRule[],
-  classId: string | undefined,
+  { classId, until }: Leveled,
 ): string[] {
-  const isElsewhereInList = (from: string) => (shared ? !shared.has(from) : from !== key);
+  const isInList = (from: string) => (shared ? shared.has(from) : from === key);
+  const isElsewhereInList = (from: string) => !isInList(from);
+  // Why: what the character gets after the level of the choice does not hold an option, as in a level-up at that level.
+  const isElsewhere = (id: string, from: string) => !isInList(from) && arrivesBy(active, id, from, until);
   if (!choice.grantAs) {
     const types = exclusiveTypesOf(choice.from?.types ?? []);
     return shared
@@ -580,11 +595,11 @@ function takenElsewhere(
   const picked = picksIn(active, key, shared);
   const isFixed = !isChangedAtRest(choice);
   const isOwn = (from: string) => !isElsewhereInList(from);
-  const staysValid = (id: string, froms: readonly string[], counts: (from: string) => boolean) => {
+  const staysValid = (id: string, froms: readonly string[], counts: (id: string, from: string) => boolean) => {
     for (let index = 0; index < froms.length; index++) {
       const from = froms[index]!;
       if (
-        counts(from) &&
+        counts(id, from) &&
         !((isFixed || !isChoiceKey(from)) && isGivenByChange(active, id, from)) &&
         !mayTakeFromRole(active, from, choice.grantAs) &&
         !comesLater(active, id, from, isOwn)
@@ -596,20 +611,21 @@ function takenElsewhere(
   };
   if (choice.grantAs === 'cantrip') {
     // Why: a class and a feat may teach the same cantrip. The SRD has too few cleric cantrips to forbid it.
-    const counts = (from: string) => isElsewhereInList(from) && isFromFeat(from, active) === isFromFeat(key, active);
+    const counts = (id: string, from: string) =>
+      isElsewhere(id, from) && isFromFeat(from, active) === isFromFeat(key, active);
     return holdersOf(active.entries, ['cantrip'], classId)
-      .filter((holder) => holder.froms.some(counts))
-      .filter((holder) => !picked.includes(holder.entry.id) || !staysValid(holder.entry.id, holder.froms, counts))
+      .filter(({ entry, froms }) => froms.some((from) => counts(entry.id, from)))
+      .filter(({ entry, froms }) => !picked.includes(entry.id) || !staysValid(entry.id, froms, counts))
       .map(({ entry }) => entry.id);
   }
   if (choice.grantAs === 'proficiency') {
-    const isElsewhere = proficiencyElsewhere(active, key);
+    const isOtherProficiency = proficiencyElsewhere(active, key);
     return holdersOf(active.entries, ['proficiency'])
       .filter(({ entry, froms }) =>
         froms.some(
           (from) =>
-            isElsewhereInList(from) &&
-            isElsewhere({ from, role: 'proficiency' }) &&
+            isElsewhere(entry.id, from) &&
+            isOtherProficiency({ from, role: 'proficiency' }) &&
             !(picked.includes(entry.id) && comesLater(active, entry.id, from, isOwn)),
         ),
       )
@@ -618,23 +634,28 @@ function takenElsewhere(
   const drawsFromSpellbook = isFromSpellbook(rules);
   const roles = drawsFromSpellbook ? [choice.grantAs] : (exclusiveRoles[choice.grantAs] ?? []);
   const blocks = drawsFromSpellbook
-    ? (from: string) => isElsewhereInList(from) && spellbookPickOf(active, from) !== undefined
-    : isElsewhereInList;
-  const isHeldByBlocker = (froms: readonly string[]) =>
-    !drawsFromSpellbook || froms.some((from) => !isElsewhereInList(from) || blocks(from));
+    ? (id: string, from: string) => isElsewhere(id, from) && spellbookPickOf(active, from) !== undefined
+    : isElsewhere;
+  const isHeldByBlocker = (id: string, froms: readonly string[]) => {
+    for (let index = 0; index < froms.length; index++) {
+      if (isInList(froms[index]!) || blocks(id, froms[index]!)) {
+        return true;
+      }
+    }
+    return false;
+  };
   const heldElsewhere = () => {
     const held: string[] = [];
     for (const holder of holdersOf(active.entries, roles, classId)) {
       const { id } = holder.entry;
-      if (picked.includes(id) ? !staysValid(id, holder.froms, blocks) : isHeldByBlocker(holder.froms)) {
+      if (picked.includes(id) ? !staysValid(id, holder.froms, blocks) : isHeldByBlocker(id, holder.froms)) {
         held.push(id);
       }
     }
     return held;
   };
-  return shared
-    ? remembered(heldFor, shared, `${roles.join()} ${choice.grantAs} ${isFixed} ${drawsFromSpellbook}`, heldElsewhere)
-    : heldElsewhere();
+  const place = `${roles.join()} ${choice.grantAs} ${isFixed} ${drawsFromSpellbook} ${until}`;
+  return shared ? remembered(heldFor, shared, place, heldElsewhere) : heldElsewhere();
 }
 
 function exclusiveTypesOf(types: readonly string[]): string[] {
@@ -1072,7 +1093,7 @@ function narrowedFilter(
   const from = choice.from ?? {};
   const types = from.types ?? [];
   const rules = rulesOf(owner, choice.id);
-  const held = takenElsewhere(active, key, shared, choice, rules, leveled.classId);
+  const held = takenElsewhere(active, key, shared, choice, rules, leveled);
   const keepsSkills = choice.grantAs === 'proficiency' && rules.some(({ ifAlready }) => ifAlready);
   const elsewhere = keepsSkills
     ? held.filter((id) => !id.includes(':skill:') || isExpertElsewhere(active, id, key))

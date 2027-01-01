@@ -125,6 +125,10 @@ const withAnswer = ({ build, level, others, choice, answer }: Case, at = level) 
 const workflows: [string, Judge][] = [
   ['create', (made) => codesOf({ workflow: 'create', step: 'class', character: withAnswer(made) }, made.choice)],
   [
+    'create at level 20',
+    (made) => codesOf({ workflow: 'create', step: 'class', character: withAnswer(made, 20) }, made.choice),
+  ],
+  [
     'change choices',
     (made) =>
       codesOf(
@@ -151,6 +155,92 @@ const workflows: [string, Judge][] = [
 describe.each(workflows)('%s', (_, judge) => {
   it.each(cases)('judges $name by its own level', (made) => {
     expect(judge(made)).toEqual(made.codes);
+  });
+});
+
+type Request = Parameters<typeof options>[0];
+
+const pickable = (request: Request, choice: string, among: readonly string[]) => {
+  const result = options(request, host);
+  const offered = result.choices?.find(({ key }) => key === choice)?.choice;
+  if (offered?.type !== 'pick') {
+    return undefined;
+  }
+  const state = result.states?.[choice];
+  const locked = new Set([
+    ...(offered.from?.exceptIds ?? []),
+    ...(state?.limits ?? []).filter(({ max }) => max === 0).flatMap(({ options }) => options),
+    ...(state?.owned ?? []).filter(({ repeatable }) => !repeatable).map(({ id }) => id),
+  ]);
+  const listed = offered.from?.ids;
+  return among.filter((option) => (!listed || listed.includes(option)) && !locked.has(option));
+};
+
+type Offer = {
+  name: string;
+  level: number;
+  others: CharacterDraft['choices'];
+  choice: string;
+  among: string[];
+  offered: string[];
+};
+
+const saves = ['str', 'dex', 'con', 'int', 'wis', 'cha'].map((ability) => id(`proficiency:save-${ability}`));
+const rogueSkills = ['stealth', 'perception', 'acrobatics', 'insight'].map((skill) => id(`skill:${skill}`));
+
+const offerCases: Offer[] = [
+  {
+    name: 'a saving throw of an early feat that a later feature of the class gives',
+    level: 4,
+    others: { [id('class:rogue#feat-4')]: { entries: [steadyMind.id] } },
+    choice: id('feat:glass-steady-mind#save'),
+    among: saves,
+    offered: ['str', 'con', 'wis', 'cha'].map((ability) => id(`proficiency:save-${ability}`)),
+  },
+  {
+    name: 'an early Expertise in a skill that a later feat also makes expert',
+    level: 1,
+    others: {
+      [id('class:rogue#feat-4')]: { entries: [sharpEye.id] },
+      [id('feat:glass-sharp-eye#expertise')]: picks('skill:stealth'),
+    },
+    choice: id('feature:rogue-expertise#expertise'),
+    among: rogueSkills,
+    offered: rogueSkills,
+  },
+];
+
+const createAt = (level: number, made: Offer) =>
+  pickable({ workflow: 'create', step: 'class', character: rogue(level, made.others) }, made.choice, made.among);
+
+// Why: a level-up cannot reach level 1, so there create at level 1 stands for it.
+const levelUpTo = (made: Offer) => {
+  if (made.level === 1) {
+    return createAt(1, made);
+  }
+  const after = rogue(made.level, made.others);
+  const character = { ...after, choices: { ...after.choices, 'level-up#class': { entries: [id('class:rogue')] } } };
+  const kept = keptOfLevelUp(rogue(made.level - 1, {}));
+  return pickable({ workflow: 'level-up', step: 'features', character, kept }, made.choice, made.among);
+};
+
+const offerWorkflows: [string, (made: Offer) => string[] | undefined][] = [
+  ['create at the level of the choice', (made) => createAt(made.level, made)],
+  ['create at level 20', (made) => createAt(20, made)],
+  [
+    'change choices at level 20',
+    (made) => {
+      const character = rogue(20, made.others);
+      const request = { workflow: changeWorkflow, step: 'class', character, kept: keptOf(character) };
+      return pickable(request, made.choice, made.among);
+    },
+  ],
+  ['level-up to the level of the choice', levelUpTo],
+];
+
+describe.each(offerWorkflows)('%s', (_, offered) => {
+  it.each(offerCases)('offers $name as at its own level', (made) => {
+    expect(offered(made)).toEqual(made.offered);
   });
 });
 
