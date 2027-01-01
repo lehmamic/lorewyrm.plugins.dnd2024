@@ -19,7 +19,7 @@ import { type Chosen, chosenBy } from './chosen-names';
 import {
   availableRolls,
   type EntryRolls,
-  entryRolls,
+  rollsWithoutPages,
   idOfCaster,
   initiativeDieRolls,
   slugOf,
@@ -486,7 +486,7 @@ function joinedLevels(rolled: readonly EntryRolls[]): EntryRolls[] {
 }
 
 function entryActions(sheet: CharacterSheet, counters: Counters): Listed[] {
-  const rolled = joinedLevels(entryRolls(sheet));
+  const rolled = joinedLevels(rollsWithoutPages(sheet));
   const rolledBy = new Map(rolled.map((found) => [`${found.active.entry.id} ${found.caster?.id}`, found]));
   const offered = offeredActions(sheet);
   const damage = actionDamageRolls(sheet);

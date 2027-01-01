@@ -189,4 +189,51 @@ describe('a stored pick of a choice that is no longer offered', () => {
     expect(offered(fighter(12))).not.toContain(knackKey);
     expect(arcana(fighter(12))).toBe(0);
   });
+
+  const chain: Entry = {
+    id: id('feat:glass-chain'),
+    type: 'feat',
+    name: { en: 'Glass Chain', de: 'Glaskette' },
+    tags: ['general'],
+    data: {
+      category: 'general',
+      choiceRules: [
+        { choice: 'first', onlyIf: { value: 'dex', min: 15 } },
+        { choice: 'second', onlyIf: { has: id('skill:arcana') } },
+      ],
+    },
+    choices: [
+      { id: 'first', type: 'pick', count: 1, from: { types: ['skill'] }, grantAs: 'proficiency' },
+      { id: 'second', type: 'pick', count: 1, from: { types: ['skill'] }, grantAs: 'proficiency' },
+    ],
+  };
+  const chainHost = testHost({ extra: [chain] });
+  const chained = (dex: number): CharacterDraft => ({
+    ...fighter(dex),
+    entries: [{ id: id('class:fighter') }, { id: chain.id }],
+    choices: { [`${chain.id}#first`]: picks('skill:arcana'), [`${chain.id}#second`]: picks('skill:history') },
+  });
+  const skill = (character: CharacterDraft, name: string) =>
+    deriveStats(character, chainHost).values![`skill.${name}`];
+
+  it('drops a pick whose choice only the pick of a dropped choice opened', () => {
+    expect([skill(chained(16), 'arcana'), skill(chained(16), 'history')]).toEqual([2, 2]);
+    expect([skill(chained(12), 'arcana'), skill(chained(12), 'history')]).toEqual([0, 0]);
+  });
+
+  it('drops a pick that only meets the rules of its own choice', () => {
+    const loop: Entry = {
+      ...chain,
+      id: id('feat:glass-loop'),
+      name: { en: 'Glass Loop', de: 'Glasschleife' },
+      data: { category: 'general', choiceRules: [{ choice: 'first', onlyIf: { has: id('skill:arcana') } }] },
+      choices: [chain.choices![0]!],
+    };
+    const character: CharacterDraft = {
+      ...fighter(16),
+      entries: [{ id: id('class:fighter') }, { id: loop.id }],
+      choices: { [`${loop.id}#first`]: picks('skill:arcana') },
+    };
+    expect(deriveStats(character, testHost({ extra: [loop] })).values!['skill.arcana']).toBe(0);
+  });
 });

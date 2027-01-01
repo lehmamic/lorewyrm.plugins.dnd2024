@@ -1395,8 +1395,7 @@ function meetsRules(active: ActiveCharacter, { level }: ActiveEntry, rules: read
   return true;
 }
 
-function hasOnlyIf({ entry }: ActiveEntry): boolean {
-  const rules = (entry.data as { choiceRules?: ChoiceRule[] } | undefined)?.choiceRules ?? [];
+function hasOnlyIf(rules: readonly ChoiceRule[]): boolean {
   for (let index = 0; index < rules.length; index++) {
     if (rules[index]!.onlyIf) {
       return true;
@@ -1405,15 +1404,34 @@ function hasOnlyIf({ entry }: ActiveEntry): boolean {
   return false;
 }
 
-/** The stored picks of choices that the character no longer meets the rules of, so that no step offers them. */
-export function closedChoiceKeys(active: ActiveCharacter): string[] {
-  return active.entries.filter(hasOnlyIf).flatMap((found) =>
-    found.choices
-      .filter(
-        ({ key, choice }) => active.character.choices[key] && !meetsRules(active, found, rulesOf(found.entry, choice.id)),
-      )
-      .map(({ key }) => key),
-  );
+/**
+ * The stored picks of choices that the character no longer meets the rules of, so that no step offers them.
+ * A choice is judged without its own pick, which `withoutPick` traces.
+ */
+export function closedChoiceKeys(active: ActiveCharacter, withoutPick: (key: string) => ActiveCharacter): string[] {
+  const closed: string[] = [];
+  for (let at = 0; at < active.entries.length; at++) {
+    const found = active.entries[at]!;
+    if (!hasOnlyIf((found.entry.data as { choiceRules?: ChoiceRule[] } | undefined)?.choiceRules ?? [])) {
+      continue;
+    }
+    for (let index = 0; index < found.choices.length; index++) {
+      const { key, choice } = found.choices[index]!;
+      const rules = rulesOf(found.entry, choice.id);
+      if (!active.character.choices[key] || !hasOnlyIf(rules)) {
+        continue;
+      }
+      if (!meetsRules(active, found, rules) || !metWithoutPick(withoutPick(key), key, rules)) {
+        closed.push(key);
+      }
+    }
+  }
+  return closed;
+}
+
+function metWithoutPick(other: ActiveCharacter, key: string, rules: readonly ChoiceRule[]): boolean {
+  const owner = other.entries.find(({ choices }) => choices.some((open) => open.key === key));
+  return !owner || meetsRules(other, owner, rules);
 }
 
 function withMetRules(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {

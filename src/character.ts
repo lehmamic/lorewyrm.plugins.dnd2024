@@ -163,16 +163,27 @@ export function linkedChoices(entry: Entry): LinkedChoice[] {
 }
 
 function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
-  const active = traced(draft, find);
-  const closed = closedChoiceKeys(active);
+  let choices = draft.choices;
+  const withoutPick = (key: string) => traced({ ...draft, choices: without(choices, [key]) }, find);
+  let active = traced(draft, find);
+  let closed = closedChoiceKeys(active, withoutPick);
   if (closed.length === 0) {
     return active;
   }
-  const choices = { ...draft.choices };
-  for (const key of closed) {
-    delete choices[key];
+  for (let rounds = Object.keys(choices).length; closed.length > 0 && rounds > 0; rounds--) {
+    choices = without(choices, closed);
+    active = traced({ ...draft, choices }, find);
+    closed = closedChoiceKeys(active, withoutPick);
   }
-  return traced({ ...draft, choices }, find);
+  return active;
+}
+
+function without(choices: CharacterDraft['choices'], keys: readonly string[]): CharacterDraft['choices'] {
+  const rest = { ...choices };
+  for (const key of keys) {
+    delete rest[key];
+  }
+  return rest;
 }
 
 function traced(draft: CharacterDraft, find: FindEntry): ActiveCharacter {

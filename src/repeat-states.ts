@@ -16,7 +16,7 @@ function repeatableEntries(active: ActiveCharacter, { key, choice, wholeFilter }
     return [];
   }
   const held = entriesById(active.entries);
-  // Why: a key has one number only, so nothing can be taken again inside what is itself taken again.
+  // Why: the key of a pick numbers one repeat only, so a repeatable owner offers none.
   const owner = held.get(ownerOf({ from: key }))?.entry;
   if (owner && isRepeatable(owner)) {
     return [];

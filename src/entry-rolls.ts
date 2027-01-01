@@ -152,21 +152,22 @@ export function availableRolls(active: ActiveEntry, sheet: CharacterSheet): Avai
 
 const rollsOfSheet = new WeakMap<CharacterSheet, readonly EntryRolls[]>();
 
-/** The rolls of the entries, without the pages of the spellbook. */
-export function entryRolls(sheet: CharacterSheet): readonly EntryRolls[] {
+export function rollsWithoutPages(sheet: CharacterSheet): readonly EntryRolls[] {
   const known = rollsOfSheet.get(sheet) ?? findEntryRolls(sheet, sheet.entries);
   rollsOfSheet.set(sheet, known);
   return known;
 }
 
 export function entryAndPageRolls(sheet: CharacterSheet): readonly EntryRolls[] {
-  return sheet.pages.length > 0 ? [...entryRolls(sheet), ...findEntryRolls(sheet, sheet.pages)] : entryRolls(sheet);
+  return sheet.pages.length > 0
+    ? [...rollsWithoutPages(sheet), ...findEntryRolls(sheet, sheet.pages)]
+    : rollsWithoutPages(sheet);
 }
 
 // Why: an id of a roll starts with the slug of its entry, and only a page whose slug could start one of the names
 // needs its rolls. Working out the rolls of every page costs the engine much with a full spellbook.
 export function takenRollIds(sheet: CharacterSheet, names: readonly string[]): Set<string> {
-  const taken = new Set(entryRolls(sheet).flatMap(({ rolls }) => rolls.map(({ id }) => id)));
+  const taken = new Set(rollsWithoutPages(sheet).flatMap(({ rolls }) => rolls.map(({ id }) => id)));
   const starts = names.map((name) => `${name}-`);
   const pages = sheet.pages.filter(({ entry }) => {
     const start = `${slugOf(entry.id)}-`;

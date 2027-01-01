@@ -124,7 +124,7 @@ export type CharacterSheet = {
   hitPoints: number;
   active: ActiveCharacter;
   entries: ActiveEntry[];
-  /** The spells that only a page of the spellbook gives. They are listed and rolled, and nothing else reads them. */
+  /** Spells that only a spellbook page gives; left out of values and rules. */
   pages: readonly ActiveEntry[];
   inventory: Inventory;
   worn: WornArmor;
