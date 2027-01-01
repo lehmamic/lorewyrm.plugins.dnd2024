@@ -8,6 +8,7 @@ rest what the rules allow.
 - `features-groups` groups the rows under the class, the species and the feats, with every species trait as a row of its own.
 - `features-uses` shows the limited uses at their feature, also of species traits, with what each rest gives back.
 - `features-chosen` shows what was chosen under its feature, also for each time that a feat is taken.
+- `features-note` names in the row what another entry holds, such as the ancestry at Damage Resistance, and beneath the name of a use what its action spends it for. Only the pictures of `shot` show these notes.
 - `features-change` changes a pick that may change after a rest, and leaves the others alone.
 
 ## How to get to it (user POV)

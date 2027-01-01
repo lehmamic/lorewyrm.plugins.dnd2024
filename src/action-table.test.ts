@@ -43,7 +43,10 @@ type Uses = { resource: string; max: Maximum; recharge: string; option?: { choic
 type Row = { actions: Action[]; uses?: Uses[] };
 
 const root = `${import.meta.dirname}/..`;
-const table: Record<string, Row> = JSON.parse(readFileSync(`${root}/action-rules.json`, 'utf8'));
+const written: Record<string, Row> = JSON.parse(readFileSync(`${root}/action-rules.json`, 'utf8'));
+const table = Object.fromEntries(
+  Object.entries(written).filter(([, row]) => Object.keys(row).some((key) => key !== 'chosen')),
+);
 const entriesOf = (type: string): SrdEntry[] =>
   JSON.parse(readFileSync(`${root}/srd/entries/${type}.json`, 'utf8'));
 
@@ -266,7 +269,7 @@ const exempt = Object.values(exceptions).flat();
 
 describe('the table of actions', () => {
   it('has only entries of the SRD, sorted by id', () => {
-    const ids = Object.keys(table);
+    const ids = Object.keys(written);
 
     expect(ids.filter((id) => !entries.has(id))).toEqual([]);
     expect(ids).toEqual([...ids].sort());

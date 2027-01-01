@@ -44,29 +44,34 @@ function speaks(action: Unread): boolean {
   );
 }
 
-function actionsOfData({ id, data }: Entry): Unread[] {
-  const listed = (data as Unread | undefined)?.actions ?? (table as Record<string, Unread>)[id]?.actions;
-  return Array.isArray(listed) ? listed.filter(isObject) : [];
+function dataOf({ id, data }: Entry, field: 'actions' | 'chosen'): unknown {
+  return (data as Unread | undefined)?.[field] ?? (table as Record<string, Unread>)[id]?.[field];
 }
 
 export function chosenProblems(checked: readonly Entry[], all: readonly Entry[] = checked): string[] {
   const byId = new Map(all.map((entry) => [entry.id, entry]));
+  const referenceProblems = (entry: Entry, chosen: unknown, where: string) => {
+    const references = readChosen(chosen);
+    if (!references) {
+      return [`${where}: chosen is invalid`];
+    }
+    return references.flatMap(({ choice, entry: other = entry.id }) => {
+      const holder = byId.get(other);
+      return holder && hasNameable(holder, choice) ? [] : [`${where}: ${other} has no choice ${choice}`];
+    });
+  };
   return checked
     .filter(({ type }) => type !== 'monster')
-    .flatMap((entry) =>
-      actionsOfData(entry).flatMap((action) => {
+    .flatMap((entry) => {
+      const listed = dataOf(entry, 'actions');
+      const ofActions = (Array.isArray(listed) ? listed.filter(isObject) : []).flatMap((action) => {
         const where = `${entry.id}#${String(action.id)}`;
         if (action.chosen === undefined) {
           return dependsOnChoice(entry, action) || speaks(action) ? [`${where}: states no chosen`] : [];
         }
-        const references = readChosen(action.chosen);
-        if (!references) {
-          return [`${where}: chosen is invalid`];
-        }
-        return references.flatMap(({ choice, entry: other = entry.id }) => {
-          const holder = byId.get(other);
-          return holder && hasNameable(holder, choice) ? [] : [`${where}: ${other} has no choice ${choice}`];
-        });
-      }),
-    );
+        return referenceProblems(entry, action.chosen, where);
+      });
+      const ofEntry = dataOf(entry, 'chosen');
+      return [...ofActions, ...(ofEntry === undefined ? [] : referenceProblems(entry, ofEntry, entry.id))];
+    });
 }

@@ -1,7 +1,9 @@
 import type { DerivedStats, Entry, LocalizedText } from '@lorewyrm/plugin-api';
 
-import { actionsOf, isChosen, maximumAmount, resourceCopies, resourceKey } from './action-rules';
+import { actionsOf, isChosen, maximumAmount, offeredActions, resourceCopies, resourceKey } from './action-rules';
 import { attunementPlaces, attunementResource } from './attunement';
+import type { ActiveEntry } from './character';
+import { chosenBy, type Referring } from './chosen-names';
 import { hitDiceKinds } from './hit-points';
 import { isInUse } from './inventory';
 import type { CharacterSheet } from './stats';
@@ -90,6 +92,38 @@ function recovered(sheet: CharacterSheet, resources: Resources): Resources {
   return resources;
 }
 
+function givenBy(active: ActiveEntry, sheet: CharacterSheet): Set<string> {
+  const granted = active.grants.flatMap((grant) =>
+    grant.type === 'resource' ? [resourceKey(grant.resource, active, sheet.active)] : [],
+  );
+  const used = actionsOf(active.entry)
+    .uses.filter((rule) => isChosen(rule, active, sheet))
+    .flatMap(({ resource }) => resourceCopies(resource, active, sheet).map((copy) => copy.resource));
+  return new Set([...granted, ...used]);
+}
+
+function notedOnOwnUses(sheet: CharacterSheet, resources: Resources): Resources {
+  const referring = new Map<string, Referring[]>();
+  for (const { active, rule, copies } of offeredActions(sheet)) {
+    const { chosen } = rule;
+    if (!chosen?.length) {
+      continue;
+    }
+    const given = givenBy(active, sheet);
+    for (const { resource } of copies.filter((copy) => given.has(copy.resource))) {
+      referring.set(resource, [...(referring.get(resource) ?? []), { source: active, chosen }]);
+    }
+  }
+  for (const [key, found] of referring) {
+    const known = resources[key];
+    const chosen = chosenBy(found, sheet);
+    if (known && chosen) {
+      resources[key] = { ...known, note: chosen.note };
+    }
+  }
+  return resources;
+}
+
 const elsewhere = /^(hitPoints|hitDice(\..+)?|attunement|pactSlots|spellSlots\..+|deathSaves\..+)$/;
 
 export function isShownElsewhere(resource: string): boolean {
@@ -123,7 +157,7 @@ export function resourceSources(sheet: CharacterSheet): Map<string, ResourceSour
 }
 
 export function resourcesOf(sheet: CharacterSheet): Resources {
-  return recovered(sheet, {
+  const resources = recovered(sheet, {
     hitPoints: { max: sheet.hitPoints, recharge: longRest },
     ...hitDice(sheet),
     'deathSaves.successes': { max: 3, recharge: shortRest },
@@ -132,4 +166,5 @@ export function resourcesOf(sheet: CharacterSheet): Resources {
     ...used(sheet, granted(sheet)),
     [attunementResource]: { max: attunementPlaces(sheet.active) },
   });
+  return notedOnOwnUses(sheet, resources);
 }

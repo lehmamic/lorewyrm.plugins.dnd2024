@@ -241,6 +241,7 @@ describe('actions of an entry', () => {
       uses: [],
       recovers: [],
       ownUses: [],
+      chosen: [],
     });
   });
 
@@ -261,13 +262,14 @@ describe('actions of an entry', () => {
       uses: isRead ? [uses] : [],
       recovers: [],
       ownUses: [],
+      chosen: [],
     });
   });
 
   it('prefers the data of an entry over the table, each on its own', () => {
     const own = invented('glass-own', { actions: [], uses: [], recovers: [] });
 
-    expect(actionsOf(own)).toEqual({ actions: [], uses: [], recovers: [], ownUses: [] });
+    expect(actionsOf(own)).toEqual({ actions: [], uses: [], recovers: [], ownUses: [], chosen: [] });
   });
 });
 
@@ -423,7 +425,8 @@ describe('the actions of the SRD', () => {
 
     const rests = row.recharges ? { recharges: row.recharges } : { recharge: row.recharge };
 
-    expect(stats.resources![row.resource]).toEqual({ max: row.max, ...rests });
+    const { note: _, ...uses } = stats.resources![row.resource]!;
+    expect(uses).toEqual({ max: row.max, ...rests });
     expect(actions.some(({ resource }) => resource === row.resource)).toBe(true);
   });
 
@@ -488,7 +491,7 @@ describe('the actions of the SRD', () => {
   it('does not read the actions of a stat block', () => {
     const monster = packEntries.find(({ type, data }) => type === 'monster' && data?.actions)!;
 
-    expect(actionsOf(monster)).toEqual({ actions: [], uses: [], recovers: [], ownUses: [] });
+    expect(actionsOf(monster)).toEqual({ actions: [], uses: [], recovers: [], ownUses: [], chosen: [] });
   });
 });
 
@@ -598,8 +601,8 @@ describe('the Unarmed Strike', () => {
     expect(action('glass-trip-trip')).toMatchObject({ rolls: ['unarmed-strike-save'], range: label('5 ft.', '5 Fuß') });
   });
 
-  it('takes at most five marks and no mark twice', () => {
-    const parts = Array.from({ length: 7 }, (_, index) => ({
+  it('takes at most twenty marks and no mark twice', () => {
+    const parts = Array.from({ length: 22 }, (_, index) => ({
       id: `part-${index}`,
       partOf: 'main',
       label: text(`Part ${Math.max(0, index - 1)}`),
@@ -613,7 +616,7 @@ describe('the Unarmed Strike', () => {
     expect(actions.filter((found) => found.entry === entry.id)).toHaveLength(1);
     expect(action('glass-many-main')!.rolls).toEqual(['unarmed-strike-save']);
     expect(action('glass-many-main')!.marks!.map((mark) => mark.label.en)).toEqual(
-      [0, 1, 2, 3, 4].map((index) => `Part ${index}`),
+      Array.from({ length: 20 }, (_, index) => `Part ${index}`),
     );
   });
 });

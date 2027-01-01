@@ -11,7 +11,7 @@ A player finds everything the character can do in one list, reads what each chos
 - `actions-general` lists the actions of the rules under their group, marked as general.
 - `actions-ranges` shows the range of spells, longer with Eldritch Spear and Potent Spellcasting.
 - `actions-uses` shows the limited actions of class and species with their uses.
-- `actions-chosen` names what the player chose in the actions that speak of it, such as the spell of Magic Initiate, with a mark that links to it.
+- `actions-chosen` names what the player chose in the actions that speak of it, such as the spell of Magic Initiate, with a mark that links to it. The use of Magic Initiate names the spell beneath its name, which only the pictures of `shot` show.
 - `actions-damage` lists every feature and spell that adds damage to a hit, with the damage of the level as a roll and a short condition.
 - `actions-with-weapon` shows the attack of Shillelagh, True Strike and a pact weapon with the weapon that is held, next to the row of the weapon.
 - `actions-saves` shows the ability and the DC of every saving throw that a feature forces, and the effects of Cunning Strike and Open Hand Technique.
