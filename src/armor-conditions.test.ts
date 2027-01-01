@@ -263,6 +263,58 @@ describe('a condition on the held weapons', () => {
     );
   });
 
+  describe('of a new Monk', () => {
+    const soldier = 'dnd-2024:background:soldier';
+    const newMonk = (pack: string, further: { id: string; as?: string; quantity?: number }[] = []) => {
+      const character = {
+        systemId: 'dnd-2024',
+        level: 1,
+        values: { str: 10, dex: 15, con: 13, int: 8, wis: 14, cha: 12 },
+        choices: {
+          [choiceKey(soldier, 'ability-scores')]: { assign: { con: 1, str: 2 } },
+          [choiceKey(soldier, 'equipment')]: { options: [pack] },
+          [choiceKey('dnd-2024:class:monk', 'equipment')]: { options: ['a'] },
+        },
+        entries: [{ id: 'dnd-2024:class:monk' }, { id: 'dnd-2024:species:human' }, { id: soldier }, ...further],
+      };
+      const host = testHost();
+      const rolls = describeRolls({ character }, host);
+      const roll = (id: string) => rolls.find((found) => found.id === id)!;
+      return {
+        inventory: Object.values(deriveStats(character, host).inventory ?? {}),
+        martialArts: {
+          damage: roll('unarmed-strike').damage![0]!.text,
+          difficulty: roll('unarmed-strike-save').difficulty,
+          tone: roll('bonus-unarmed-strike').circumstance?.tone,
+        },
+      };
+    };
+    const kept = { damage: '1d6+2 bludgeoning', difficulty: 12, tone: undefined };
+    const carried = (inventory: object[], weapon: string) =>
+      inventory.find((item) => 'entry' in item && item.entry === `dnd-2024:weapon:${weapon}`);
+
+    it('keeps Martial Arts with a bow of the starting equipment and carries the bow', () => {
+      const { inventory, martialArts } = newMonk('a');
+
+      expect(martialArts).toEqual(kept);
+      expect(carried(inventory, 'shortbow')).toMatchObject({ equipped: false });
+      expect(carried(inventory, 'spear')).toMatchObject({ equipped: true });
+    });
+
+    it.each(['greataxe', 'light-crossbow'])('keeps Martial Arts with a bought %s', (weapon) => {
+      const { inventory, martialArts } = newMonk('b', [{ id: `dnd-2024:weapon:${weapon}`, as: 'purchased' }]);
+
+      expect(martialArts).toEqual(kept);
+      expect(carried(inventory, weapon)).toMatchObject({ equipped: false });
+    });
+
+    it('loses Martial Arts when the player equips such a weapon', () => {
+      const { martialArts } = newMonk('b', [{ id: 'dnd-2024:weapon:greataxe', as: 'equipped' }]);
+
+      expect(martialArts.tone).toBe('impossible');
+    });
+  });
+
   it.each([
     { weapons: [], attack: '1d20+6', damage: '1d8+3 bludgeoning', difficulty: 14, tone: undefined },
     { weapons: ['quarterstaff'], attack: '1d20+6', damage: '1d8+3 bludgeoning', difficulty: 14, tone: undefined },

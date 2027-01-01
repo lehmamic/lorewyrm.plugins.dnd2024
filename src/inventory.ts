@@ -11,7 +11,8 @@ import {
 
 import { type ActiveCharacter, type ActiveEntry, ownedEntries } from './character';
 import { isStartingPick } from './higher-start';
-import { isArmor, isEquippable, itemCategory } from './item-kinds';
+import { isArmor, isEquippable, isWeapon, itemCategory } from './item-kinds';
+import { keepsWeaponRules } from './worn-armor';
 
 type CompendiumItem = Extract<InventoryItem, { entry: string }>;
 type StartingRow = { entry: string; quantity: number; equipped: boolean };
@@ -78,7 +79,10 @@ function startingItems(active: ActiveCharacter): ActiveEntry[] {
     item.equipped ||
     isBought(item) ||
     item.sources.some(({ from, role }) => from !== ownedSource && role === undefined);
-  const items = active.entries.filter(isPossession).map((item) => ({ ...item, equipped: isCarried(item) }));
+  const isKept = keepsWeaponRules(active);
+  const startsEquipped = (item: ActiveEntry) =>
+    item.equipped || (isCarried(item) && (!isWeapon(item.entry) || isKept(item.entry)));
+  const items = active.entries.filter(isPossession).map((item) => ({ ...item, equipped: startsEquipped(item) }));
   const worn = active.entries.filter(({ entry }) => slotOf(entry));
   const preferred = [worn.filter(({ equipped }) => equipped), worn.filter(isPicked), worn.filter(isBought)];
   return items.map((item) => {
