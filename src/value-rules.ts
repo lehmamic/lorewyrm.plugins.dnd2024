@@ -552,10 +552,22 @@ export function checkMinimum(rules: readonly ActiveValueRule[]): CheckMinimum | 
 
 export type SlotHealing = { plus: number; source: Entry };
 
+const slotHealingOf = new WeakMap<readonly ActiveValueRule[], SlotHealing | null>();
+
+// Why: each casting of a spell asks, and the engine pays for each callback.
 export function slotHealingRule(rules: readonly ActiveValueRule[]): SlotHealing | undefined {
-  return rules
-    .flatMap(({ rule, source: { entry } }) => (rule.kind === 'slot-healing' ? [{ plus: rule.plus, source: entry }] : []))
-    .sort((left, right) => right.plus - left.plus)[0];
+  const known = slotHealingOf.get(rules);
+  if (known !== undefined) {
+    return known ?? undefined;
+  }
+  let best: SlotHealing | undefined;
+  for (const { rule, source } of rules) {
+    if (rule.kind === 'slot-healing' && (!best || rule.plus > best.plus)) {
+      best = { plus: rule.plus, source: source.entry };
+    }
+  }
+  slotHealingOf.set(rules, best ?? null);
+  return best;
 }
 
 type Healer = { isSpell?: boolean; resource?: string };

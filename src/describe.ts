@@ -18,7 +18,7 @@ import { type ActiveEntry, proficiencyFactor } from './character';
 import {
   availableRolls,
   type Casting,
-  entryRolls,
+  entryAndPageRolls,
   idOfCaster,
   initiativeDieRolls,
   slugOf,
@@ -44,7 +44,7 @@ import { extraAttacks } from './extra-attacks';
 import { isItem } from './inventory';
 import { isWeapon } from './item-kinds';
 import { optionTexts, weaponProperties } from './option-texts';
-import { type CharacterSheet, isSaveProficient, sheetForCompanion, shownValues, spellCastings } from './stats';
+import { type CharacterSheet, isSaveProficient, sheetForCompanion, shownValues, spellCastings, withPages } from './stats';
 import { type Ability, abilityKeys, camelCase, damageTypeText, ruleEntryIds, skillId, skills, textsFor } from './tables';
 import { unarmedAttacks, unarmedSave } from './unarmed-strike';
 import { type CriticalRange, hasHalfProficiency, maximizesHealing } from './value-rules';
@@ -475,7 +475,7 @@ function castersOfSpells(sheet: CharacterSheet, describer: Describer): RollDescr
   }
   const { host } = describer;
   const withWeapon = new Set([...weaponAttacks(sheet).values()].flat().map(({ action }) => action.active));
-  return sheet.entries
+  return withPages(sheet)
     .filter((active) => active.entry.type === 'spell' && !withWeapon.has(active) && availableRolls(active, sheet).length === 0)
     .flatMap((active) =>
       spellCastings(sheet, active).flatMap(({ sheet: own, caster }) =>
@@ -571,7 +571,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
     const own = { damage: (damageOfActions.get(key) ?? []).filter(({ id }) => !splitHealing.has(id)) };
     rolls.push({ ...described, ...own, entry, ...(isSpell && ofSpells ? { circumstance: ofSpells } : {}) });
   }
-  for (const { active, sheet: ownSheet, caster, castLevel, slotVariant, rolls: own } of entryRolls(sheet)) {
+  for (const { active, sheet: ownSheet, caster, castLevel, slotVariant, rolls: own } of entryAndPageRolls(sheet)) {
     const { entry } = active;
     const weapon = isWeapon(entry) ? { weapon: entry.id } : {};
     const entryDescriber = { ...describer, context: { ...describer.context, sheet: ownSheet, ...weapon } };
