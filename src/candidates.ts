@@ -95,18 +95,35 @@ export function factsOfCandidate(id: string): Facts | undefined {
   return factsById.get(id);
 }
 
-const spellLevels = new Map<string, number>();
+/** The level and the tags of an SRD spell, as the plugin carries them. */
+export type SrdSpell = { level: number; tags: string[] };
 
-// Why: a page of the spell book needs only the level of its spell, and the engine pays about 30 KB to read an entry.
-export function srdSpellLevel(id: string): number | undefined {
-  if (spellLevels.size === 0) {
-    // Why: `match` gives only texts, and the level is the first tag of that kind on a line.
-    for (const line of tableOfType.spell!.match(/^[^|\n]+\|[^|\n]*? (?:cantrip|level-\d) /gm) ?? []) {
-      const level = line.endsWith(' cantrip ') ? 0 : Number(line.charAt(line.length - 2));
-      spellLevels.set(`${systemPrefix}spell:${line.slice(0, line.indexOf('|'))}`, level);
+const spellPrefix = `${systemPrefix}spell:`;
+
+// Why: a page of the spell book needs only the level and the tags of its spell, and the engine pays about 30 KB to read
+// an entry. Each page looks up its own line, because a row for every spell and a regular expression cost more.
+export function srdSpell(id: string): SrdSpell | undefined {
+  if (!id.startsWith(spellPrefix)) {
+    return undefined;
+  }
+  const table = tableOfType.spell!;
+  const line = `\n${id.slice(spellPrefix.length)}|`;
+  const start = table.startsWith(line.slice(1)) ? 0 : table.indexOf(line);
+  if (start < 0) {
+    return undefined;
+  }
+  const from = table.indexOf('|', start + 1) + 1;
+  const tags = table.slice(from, table.indexOf('|', from)).trim().split(' ');
+  for (let index = 0; index < tags.length; index++) {
+    const tag = tags[index]!;
+    if (tag === 'cantrip') {
+      return { level: 0, tags };
+    }
+    if (tag.length === 7 && tag.startsWith('level-') && tag.charAt(6) >= '0' && tag.charAt(6) <= '9') {
+      return { level: Number(tag.charAt(6)), tags };
     }
   }
-  return spellLevels.get(id);
+  return undefined;
 }
 
 const matching = new Map<string, readonly string[]>();

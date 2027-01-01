@@ -10,7 +10,7 @@ import {
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
-import { srdSpellLevel } from './candidates';
+import { srdSpell } from './candidates';
 import plugin from './system';
 import { createAutoPlayer } from './test/auto-player';
 import { testHost } from './test/characters';
@@ -197,9 +197,11 @@ describe('a page of the spell book', () => {
     return { listed, read };
   };
 
-  it('knows the level of each SRD spell as its entry says', () => {
-    const levels = ofType(packEntries, 'spell').map((found) => [found.id, srdSpellLevel(found.id)]);
-    expect(levels).toEqual(ofType(packEntries, 'spell').map((found) => [found.id, found.data?.level]));
+  it('knows the level and the tags of each SRD spell as its entry says', () => {
+    const spells = ofType(packEntries, 'spell').map((found) => [found.id, srdSpell(found.id)]);
+    expect(spells).toEqual(
+      ofType(packEntries, 'spell').map((found) => [found.id, { level: found.data?.level, tags: found.tags }]),
+    );
   });
 
   it('lists an SRD spell with its level without reading its entry', () => {

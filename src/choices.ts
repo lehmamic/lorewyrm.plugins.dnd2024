@@ -420,8 +420,8 @@ type AllowedChange = { by: Entry['id']; change: ListChange };
 const changingOf: Known<boolean> = new WeakMap();
 type ListEntry = { id: string; data?: { listChanges?: ListChange[]; listLimits?: ListLimit[] } };
 
-function hasListRules({ data }: ListEntry): boolean {
-  return data?.listChanges !== undefined || data?.listLimits !== undefined;
+function hasListRules(entry: ListEntry): boolean {
+  return entry.data?.listChanges !== undefined || entry.data?.listLimits !== undefined;
 }
 
 type ListRules = { changes: AllowedChange[]; limits: ListLimit[] };
@@ -430,7 +430,8 @@ const listRulesOfActive = new WeakMap<ActiveCharacter, ListRules>();
 function listRules(active: ActiveCharacter): ListRules {
   let found = listRulesOfActive.get(active);
   if (!found) {
-    const ofEntries = active.entries.map(({ entry }) => entry as ListEntry).filter(hasListRules);
+    // Why: a page of the spell book gives only its spell, and reading the rest of its entry costs the engine.
+    const ofEntries = active.entries.flatMap((found) => (found.page ? [] : (found.entry as ListEntry))).filter(hasListRules);
     found = {
       changes: ofEntries.flatMap(({ id, data }) => (data?.listChanges ?? []).map((change) => ({ by: id, change }))),
       limits: ofEntries.flatMap(({ data }) => data?.listLimits ?? []),
@@ -638,7 +639,7 @@ function takenElsewhere(
             !(picked.includes(entry.id) && comesLater(active, entry.id, from, isOwn)),
         ),
       )
-      .map(({ entry }) => entry.id);
+      .map((holder) => holder.entry.id);
   }
   const drawsFromSpellbook = isFromSpellbook(rules);
   const roles = drawsFromSpellbook ? [choice.grantAs] : (exclusiveRoles[choice.grantAs] ?? []);
@@ -782,7 +783,7 @@ function spellsGivenByClass(
     holdersOf(active.entries, [role])
       .filter(({ entry }) => !entry.tags?.includes(slug) && fitsFilter(entry, { types, tags: otherTags }))
       .filter(({ entry }) => entriesById(active.entries).get(entry.id)!.sources.some(isOfClass))
-      .map(({ entry }) => entry.id),
+      .map((holder) => holder.entry.id),
   );
   return { given, otherTags };
 }
@@ -799,7 +800,10 @@ function castersOf(active: ActiveCharacter): ActiveEntry[] {
   let casters = castersOfActive.get(active);
   if (!casters) {
     casters = active.entries.filter(
-      ({ entry, level }) => entry.progression && progressionValue(entry, level, 'maxSpellLevel') !== undefined,
+      (found) =>
+        !found.page &&
+        !!found.entry.progression &&
+        progressionValue(found.entry, found.level, 'maxSpellLevel') !== undefined,
     );
     castersOfActive.set(active, casters);
   }
@@ -1343,7 +1347,7 @@ export function located(active: ActiveCharacter, found: ActiveEntry, open: OpenC
 }
 
 // Why: a spell that was added to the spell book is no new one for a pick, but the same one picked before stays.
-function copiedPicks({ character }: ActiveCharacter, { key, choice }: OpenChoice): string[] {
+function copiedPicks(character: CharacterDraft, key: string, choice: Choice): string[] {
   if (!character.additions || choice.type !== 'pick' || choice.grantAs !== 'spellbook') {
     return [];
   }
@@ -1352,12 +1356,12 @@ function copiedPicks({ character }: ActiveCharacter, { key, choice }: OpenChoice
 }
 
 // Why: the picks of each time in one choice have a key of their own, and the SRD asks for another one each time.
-function locksOfTaken(active: ActiveCharacter, { choices }: ActiveEntry, { key, choice }: OpenChoice): Lock[] {
-  const ids = copiedPicks(active, { key, choice });
+function locksOfTaken(active: ActiveCharacter, found: ActiveEntry, place: OpenChoice): Lock[] {
+  const ids = copiedPicks(active.character, place.key, place.choice);
   // Why: a loop without a callback, because the engine pays for each call and a class has dozens of choices.
-  for (let index = 0; index < choices.length; index++) {
-    const open = choices[index]!;
-    if (open.choice.id === choice.id && open.key !== key && open.choice.type === 'pick') {
+  for (let index = 0; index < found.choices.length; index++) {
+    const open = found.choices[index]!;
+    if (open.choice.id === place.choice.id && open.key !== place.key && open.choice.type === 'pick') {
       ids.push(...selectedIds(active.character.choices[open.key]));
     }
   }
@@ -1425,10 +1429,10 @@ export function applicableChoices(active: ActiveCharacter): (OpenChoice & { foun
   return applicable;
 }
 
-function meetsRules(active: ActiveCharacter, { level }: ActiveEntry, rules: readonly ChoiceRule[]): boolean {
+function meetsRules(active: ActiveCharacter, found: ActiveEntry, rules: readonly ChoiceRule[]): boolean {
   for (let index = 0; index < rules.length; index++) {
     const { onlyIf } = rules[index]!;
-    if (onlyIf && !meetsPrerequisite(onlyIf, ownedOf(active, level))) {
+    if (onlyIf && !meetsPrerequisite(onlyIf, ownedOf(active, found.level))) {
       return false;
     }
   }

@@ -640,8 +640,8 @@ export function withPages({ entries, pages }: Pick<CharacterSheet, 'entries' | '
   return pages.length > 0 ? [...entries, ...pages] : entries;
 }
 
-export function buildSheet(character: CharacterDraft, host: HostApiV1, readsPages = true): CharacterSheet {
-  const active = activeCharacter(character, host, { readsPages });
+export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
+  const active = activeCharacter(character, host);
   const { level } = active;
   const pages = active.entries.filter(isPage);
   const { entries, inventory, attuned, valueRules, unpaired, lent } = equippedCharacter(
@@ -908,7 +908,7 @@ export function shownValues(sheet: CharacterSheet): Record<string, number> {
 }
 
 export function deriveStats(character: CharacterDraft, host: HostApiV1): DerivedStats {
-  const sheet = buildSheet(character, host, false);
+  const sheet = buildSheet(character, host);
   const resources = resourcesOf(sheet);
   const { groups: ofFeatures, placeOf } = groupsOf(sheet, host);
   const groups = [...ofFeatures, ...spellGroups(sheet, resources)];

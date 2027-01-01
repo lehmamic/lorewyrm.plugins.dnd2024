@@ -391,7 +391,7 @@ export function withFeatChoices(
 ): StepOptions {
   const feats = new Map(
     active.entries
-      .filter(({ entry }) => entry.type === 'feat')
+      .filter((found) => found.entry.type === 'feat')
       .flatMap((found) => found.choices.map((open) => [open.key, { found, open }] as const)),
   );
   const states = offers.flatMap((offer) => {

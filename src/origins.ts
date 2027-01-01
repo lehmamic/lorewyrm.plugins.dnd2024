@@ -26,9 +26,10 @@ function isKind(type: string): type is OriginKind {
 
 export const originKinds = Object.keys(en.kinds).filter(isKind);
 
-export function ownerOf({ from }: Pick<EntryOrigin, 'from'>): string {
-  const end = from.indexOf('#');
-  return end < 0 ? from : from.slice(0, end);
+// Why: no parameters taken apart in the functions that run for each source, because the engine pays for it at each call.
+export function ownerOf(source: Pick<EntryOrigin, 'from'>): string {
+  const end = source.from.indexOf('#');
+  return end < 0 ? source.from : source.from.slice(0, end);
 }
 
 // An origin such as `owned` or `create#languages` names no entry, and the server refuses to look it up.
@@ -37,8 +38,8 @@ export function ownerEntryOf(source: EntryOrigin, active: ActiveCharacter): Entr
   return id.includes(':') ? active.find(id) : null;
 }
 
-export function classOf(source: Pick<EntryOrigin, 'from'>, { entries }: ActiveCharacter): string | undefined {
-  return entriesById(entries).get(ownerOf(source))?.classId;
+export function classOf(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): string | undefined {
+  return entriesById(active.entries).get(ownerOf(source))?.classId;
 }
 
 export function ownerWhere(

@@ -134,7 +134,7 @@ export function distinctClasses(byLevel: ClassTimeline): Entry[] {
 }
 
 export function classLevel(byLevel: ClassTimeline, classId: string): number {
-  return byLevel.filter(({ id }) => id === classId).length;
+  return byLevel.filter((entry) => entry.id === classId).length;
 }
 
 export function leveledAt(byLevel: ClassTimeline, { level, classId }: Leveled, until: number): Leveled {

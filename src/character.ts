@@ -19,7 +19,7 @@ import {
 
 import { hasActionRules } from './action-rules';
 import type { Attunement } from './attunement';
-import { srdSpellLevel } from './candidates';
+import { srdSpell } from './candidates';
 import { rulesOf } from './choice-rules';
 import { closedChoiceKeys } from './choices';
 import {
@@ -40,10 +40,7 @@ export type ActiveEntry = Leveled & {
   equipped: boolean;
   dormant?: Exclude<Attunement, 'works'>;
   copies?: ReadonlyMap<string, readonly number[]>;
-  /**
-   * A page of the spell book with an SRD spell. Its entry is read only when something needs more than these, and taking
-   * `entry` apart in the parameters of a callback reads it.
-   */
+  /** A page of the spell book with an SRD spell. Its entry is read only when something needs more than id, type, and tags. */
   page?: { id: string; level: number };
 };
 
@@ -69,7 +66,7 @@ export type ActiveCharacter = {
   linkedKeys: Set<string>;
   repeated: RepeatedPicks;
   unknownIds: string[];
-  find: FindEntry;
+  find: CachedFind;
   offered?: StepRequest['offered'];
 };
 
@@ -85,9 +82,62 @@ export function overridesOf(character: CharacterDraft): Record<string, number> {
   return character.play?.overrides ?? {};
 }
 
-function cachedFind(host: HostApiV1): FindEntry {
+type CachedFind = FindEntry & {
+  /** The entry of an SRD spell, as it is known or as a page of the spell book with the tags that the plugin carries. */
+  page: (id: string, tags: string[]) => Entry | null;
+};
+
+type UnreadKey = Exclude<keyof Entry, 'id' | 'type' | 'tags'>;
+
+const unreadKeys: Record<UnreadKey, true> = {
+  replaces: true,
+  unlisted: true,
+  name: true,
+  description: true,
+  summary: true,
+  wordForms: true,
+  listForms: true,
+  params: true,
+  capacity: true,
+  contents: true,
+  rollTable: true,
+  choices: true,
+  grants: true,
+  progression: true,
+  rolls: true,
+  data: true,
+  prerequisites: true,
+  sources: true,
+  variants: true,
+  image: true,
+  untranslated: true,
+  omits: true,
+  schemaVersion: true,
+};
+
+// Why: one prototype for the pages of a call, because the engine pays for each property that is defined on an object. The
+// first field that a page reads makes the entry its prototype, so that a further one costs no call.
+function unreadPage(host: HostApiV1): object {
+  return Object.defineProperties(
+    {},
+    Object.fromEntries(
+      Object.keys(unreadKeys).map((key) => [
+        key,
+        {
+          get(this: Entry) {
+            const entry = host.entries.get<Entry>(this.id);
+            Object.setPrototypeOf(this, entry ?? Object.prototype);
+            return entry?.[key as UnreadKey];
+          },
+        },
+      ]),
+    ),
+  );
+}
+
+function cachedFind(host: HostApiV1): CachedFind {
   const known = new Map<string, Entry | null>();
-  return (id) => {
+  const find = (id: string) => {
     const cached = known.get(id);
     if (cached !== undefined) {
       return cached;
@@ -96,6 +146,21 @@ function cachedFind(host: HostApiV1): FindEntry {
     known.set(id, entry);
     return entry;
   };
+  let unread: object | undefined;
+  // Why: a page needs only what the plugin carries of an SRD spell, and the engine pays about 30 KB to read an entry.
+  const page = (id: string, tags: string[]) => {
+    const cached = known.get(id);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const entry: Entry = Object.create((unread ??= unreadPage(host)));
+    entry.id = id;
+    entry.type = 'spell';
+    entry.tags = tags;
+    known.set(id, entry);
+    return entry;
+  };
+  return Object.assign(find, { page });
 }
 
 export function ownedEntries(entries: readonly CharacterEntry[]): CharacterEntry[] {
@@ -140,8 +205,7 @@ function addCopiedSpells(
   active: ActiveEntry[],
   ids: ReadonlySet<string>,
   level: number,
-  find: FindEntry,
-  readsPages: boolean,
+  find: CachedFind,
 ) {
   const book = active.find(hasSpellbook);
   const source: EntryOrigin = { from: book?.entry.id ?? addedSource, root: addedSource, role: 'spellbook' };
@@ -154,13 +218,13 @@ function addCopiedSpells(
       }
       continue;
     }
-    const spellLevel = readsPages || hasActionRules(id) ? undefined : srdSpellLevel(id);
-    const entry = spellLevel === undefined ? find(id) : null;
-    if (!entry && spellLevel === undefined) {
+    const srd = hasActionRules(id) ? undefined : srdSpell(id);
+    const entry = srd ? find.page(id, srd.tags) : find(id);
+    if (!entry) {
       continue;
     }
     const added: ActiveEntry = {
-      entry: entry!,
+      entry,
       sources: [source],
       grants: [],
       choices: [],
@@ -168,10 +232,8 @@ function addCopiedSpells(
       level: book?.level ?? level,
       classId: book?.classId,
     };
-    if (spellLevel !== undefined) {
-      let read: Entry | null | undefined;
-      added.page = { id, level: spellLevel };
-      Object.defineProperty(added, 'entry', { get: () => (read ??= find(id)) });
+    if (srd) {
+      added.page = { id, level: srd.level };
     }
     active.push(added);
     held.set(id, added);
@@ -182,17 +244,17 @@ export function linkedChoices(entry: Entry): LinkedChoice[] {
   return (entry.data as { linkedChoices?: LinkedChoice[] } | undefined)?.linkedChoices ?? noLinks;
 }
 
-function calculate(draft: CharacterDraft, find: FindEntry, readsPages = true): ActiveCharacter {
+function calculate(draft: CharacterDraft, find: CachedFind): ActiveCharacter {
   let choices = draft.choices;
-  const withoutPick = (key: string) => traced({ ...draft, choices: without(choices, [key]) }, find, readsPages);
-  let active = traced(draft, find, readsPages);
+  const withoutPick = (key: string) => traced({ ...draft, choices: without(choices, [key]) }, find);
+  let active = traced(draft, find);
   let closed = closedChoiceKeys(active, withoutPick);
   if (closed.length === 0) {
     return active;
   }
   for (let rounds = Object.keys(choices).length; closed.length > 0 && rounds > 0; rounds--) {
     choices = without(choices, closed);
-    active = traced({ ...draft, choices }, find, readsPages);
+    active = traced({ ...draft, choices }, find);
     closed = closedChoiceKeys(active, withoutPick);
   }
   return active;
@@ -206,7 +268,7 @@ function without(choices: CharacterDraft['choices'], keys: readonly string[]): C
   return rest;
 }
 
-function traced(draft: CharacterDraft, find: FindEntry, readsPages: boolean): ActiveCharacter {
+function traced(draft: CharacterDraft, find: CachedFind): ActiveCharacter {
   const linkedKeys = new Set<string>();
   const level = characterLevel(draft);
   const kept = withoutLaterClasses(draft, level);
@@ -284,10 +346,10 @@ function traced(draft: CharacterDraft, find: FindEntry, readsPages: boolean): Ac
   }
   withExpertiseIfAlready(active);
   if (copied.size > 0) {
-    addCopiedSpells(active, copied, level, find, readsPages);
+    addCopiedSpells(active, copied, level, find);
   }
   const unknownIds = traced
-    .filter((found) => !found.entry && found.sources.some(({ from }) => from === ownedSource))
+    .filter((found) => !found.entry && found.sources.some((source) => source.from === ownedSource))
     .map(({ id }) => id)
     .concat(unknownClasses);
   return {
@@ -333,16 +395,9 @@ function withExpertiseIfAlready(active: ActiveEntry[]) {
 export function activeCharacter(
   draft: CharacterDraft,
   host: HostApiV1,
-  {
-    isTolerant = false,
-    readsPages = true,
-  }: {
-    isTolerant?: boolean;
-    /** False when the pages of the spell book are only listed, as in deriveStats. The steps read them anyway. */
-    readsPages?: boolean;
-  } = {},
+  { isTolerant = false }: { isTolerant?: boolean } = {},
 ): ActiveCharacter {
-  const active = calculate(draft, cachedFind(host), readsPages);
+  const active = calculate(draft, cachedFind(host));
   if (active.unknownIds.length > 0 && !isTolerant) {
     throw new Error(`Unknown entry ${active.unknownIds[0]}`);
   }
@@ -367,9 +422,9 @@ export function firstClassData({ classByLevel }: ActiveCharacter): ClassData {
 }
 
 // Why: for an entry picked in a workflow, the API gives the key of the choice as the root, not the id of an entry.
-export function rootEntry({ character, find }: ActiveCharacter, root: string): Entry | null {
-  const id = root.includes(':') ? root : character.choices[root]?.entries?.[0];
-  return id === undefined ? null : find(id);
+export function rootEntry(active: ActiveCharacter, root: string): Entry | null {
+  const id = root.includes(':') ? root : active.character.choices[root]?.entries?.[0];
+  return id === undefined ? null : active.find(id);
 }
 
 export function levelReached({ classByLevel }: ActiveCharacter, { classId }: Leveled, level: number): number {
@@ -378,7 +433,7 @@ export function levelReached({ classByLevel }: ActiveCharacter, { classId }: Lev
 
 export function progressionValue(entry: Entry, level: number, key: string): number | undefined {
   const steps = entry.progression?.steps ?? [];
-  return steps.findLast(({ at, values }) => at <= level && values?.[key] !== undefined)?.values?.[key];
+  return steps.findLast((step) => step.at <= level && step.values?.[key] !== undefined)?.values?.[key];
 }
 
 export function progressionValues(entry: Entry, level: number): Record<string, number> {
@@ -492,7 +547,7 @@ export function fromsById(
 }
 
 export function idsWithRole(entries: readonly ActiveEntry[], roles: readonly string[], classId?: string): string[] {
-  return holdersOf(entries, roles, classId).map(({ entry }) => entry.id);
+  return holdersOf(entries, roles, classId).map((holder) => holder.entry.id);
 }
 
 export function hasRole(entries: readonly ActiveEntry[], id: string, role: string): boolean {

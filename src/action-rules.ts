@@ -463,7 +463,7 @@ function readEntryActions(entry: Entry): EntryActions {
 
 export function pickedIn(choiceId: string, { choices }: ActiveEntry, { character }: ActiveCharacter): string[] {
   return choices
-    .filter(({ choice }) => choice.id === choiceId)
+    .filter((open) => open.choice.id === choiceId)
     .flatMap(({ key }) => {
       const selection = character.choices[key];
       const assigned = Object.entries(selection?.assign ?? {}).filter(([, amount]) => amount > 0);

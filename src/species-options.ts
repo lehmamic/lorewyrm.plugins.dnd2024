@@ -260,7 +260,7 @@ export function choiceStates(
   offers: readonly { key: string; choice: Choice }[],
   host: HostApiV1,
 ): Pick<StepOptions, 'states'> {
-  const species = active.entries.filter(({ entry }) => entry.type === 'species');
+  const species = active.entries.filter((found) => found.entry.type === 'species');
   const states = offers.flatMap(({ key, choice }) => {
     const owner = species.find(({ choices }) => choices.some((open) => open.key === key));
     const state = owner && choice.type === 'pick' ? choiceState(owner.entry, choice, host) : undefined;

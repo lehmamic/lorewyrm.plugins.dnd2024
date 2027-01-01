@@ -117,7 +117,7 @@ export function withListPicks(
     const all = marksByFilter(offer, () => {
       const marks = marksByList.get(list) ?? marksOfList(active, list, host);
       marksByList.set(list, marks);
-      return marks.filter(({ entry }) => fitsFilter(entry, wholeFilter));
+      return marks.filter((mark) => fitsFilter(mark.entry, wholeFilter));
     });
     const parts = fields.get(key);
     const marked = markedFields.get(all) ?? new Set<string>();
