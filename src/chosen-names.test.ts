@@ -49,7 +49,7 @@ describe('actions of the SRD that name what was chosen', () => {
     });
     expect(cast.marks).toEqual([mark(en, de, `spell:${spell}`)]);
     expect(cast.resource).toBe(`magicInitiate${list[0]!.toUpperCase()}${list.slice(1)}`);
-    expect(resources[cast.resource!]).toEqual({ max: 1, recharge: 'long-rest' });
+    expect(resources[cast.resource!]).toMatchObject({ max: 1, recharge: 'long-rest' });
   });
 
   it('says that no spell of Magic Initiate is chosen yet', () => {
@@ -122,7 +122,7 @@ describe('actions of the SRD that name what was chosen', () => {
       'Gewählt: Wolf, Ratte, Spinne, Frosch, Katze, Reitpferd.',
     );
     expect(many.action('druid-wild-shape-wild-shape').marks!.map((found) => 'entry' in found && found.entry)).toEqual(
-      ['wolf', 'rat', 'spider', 'frog', 'cat'].map((slug) => id(`monster:${slug}`)),
+      ['wolf', 'rat', 'spider', 'frog', 'cat', 'riding-horse'].map((slug) => id(`monster:${slug}`)),
     );
     expect(many.action('druid-wild-shape-leave-form').description!.en).toBe('Leave your Beast form early.');
     ends(sheet({ classId: 'druid', level: 2 }).action('druid-wild-shape-wild-shape').description, ...nothing);
@@ -200,6 +200,7 @@ const spellPick = (choiceId: string, count = 1) => ({
 });
 
 const spells = ['glass-bolt', 'glass-ward', 'glass-1', 'glass-2', 'glass-3', 'glass-4', 'glass-5'].map(spell);
+const numbered = Array.from({ length: 21 }, (_, index) => `glass-many-${index}`);
 
 function chooser(entries: Entry[], choices: CharacterDraft['choices']) {
   const draft = armored({ classId: 'fighter', choices });
@@ -345,19 +346,18 @@ describe('actions of an invented entry that names what was chosen', () => {
     const entry = invented(
       'glass-many',
       { actions: [{ id: 'many', text: text('Many.'), chosen: [{ choice: 'spells' }] }] },
-      { choices: [spellPick('spells', 6)] },
+      { choices: [spellPick('spells', 21)] },
     );
-    const picks = ['glass-1', 'glass-2', 'glass-3', 'glass-4', 'glass-5', 'glass-bolt'];
-    const action = chooser([entry], {
-      [`${entry.id}#spells`]: { entries: picks.map((slug) => id(`spell:${slug}`)) },
+    const action = chooser([entry, ...numbered.map(spell)], {
+      [`${entry.id}#spells`]: { entries: numbered.map((slug) => id(`spell:${slug}`)) },
     }).action('glass-many-many');
 
     ends(
       action.description,
-      `Chosen: ${picks.join(', ')}.`,
-      `Gewählt: ${picks.map((slug) => `${slug} (de)`).join(', ')}.`,
+      `Chosen: ${numbered.join(', ')}.`,
+      `Gewählt: ${numbered.map((slug) => `${slug} (de)`).join(', ')}.`,
     );
-    expect(action.marks).toEqual(picks.slice(0, 5).map((slug) => mark(slug, `${slug} (de)`, `spell:${slug}`)));
+    expect(action.marks).toEqual(numbered.slice(0, 20).map((slug) => mark(slug, `${slug} (de)`, `spell:${slug}`)));
   });
 
   it('names equal option ids of two choices, and no entry that is gone', () => {
@@ -407,6 +407,148 @@ describe('actions of an invented entry that names what was chosen', () => {
     const entry = invented('glass-bad', { actions: [{ id: 'bad', text: text('Bad.'), chosen }] });
 
     expect(chooser([entry], {}).action('glass-bad-bad')).toBeUndefined();
+  });
+});
+
+const noteIn = (en: string, de: string) => ({ en: `Chosen: ${en}.`, de: `Gewählt: ${de}.` });
+const noNote = { en: 'Nothing chosen yet.', de: 'Noch nichts gewählt.' };
+
+function built(classId: string, species: string | undefined, level: number, owned: string[], choices: CharacterDraft['choices']) {
+  const draft = armored({ classId, level, owned, choices });
+  const extra = species ? [{ id: id(`species:${species}`) }] : [];
+  return deriveStats({ ...draft, entries: [...draft.entries, ...extra] }, testHost());
+}
+
+describe('the note of a use', () => {
+  it.each([
+    { list: 'cleric', spell: 'bless', en: 'Bless', de: 'Segnen' },
+    { list: 'druid', spell: 'entangle', en: 'Entangle', de: 'Verstricken' },
+    { list: 'wizard', spell: 'magic-missile', en: 'Magic Missile', de: 'Magisches Geschoss' },
+  ])('links the spell of Magic Initiate ($list) and says when there is none', ({ list, spell, en, de }) => {
+    const feat = `feat:magic-initiate-${list}`;
+    const resource = `magicInitiate${list[0]!.toUpperCase()}${list.slice(1)}`;
+    const of = (choices: CharacterDraft['choices']) =>
+      sheet({ classId: 'fighter', owned: [feat], choices }).resources[resource];
+
+    expect(of({ [`${id(feat)}#level-1-spell`]: { entries: [id(`spell:${spell}`)] } })).toEqual({
+      max: 1,
+      recharge: 'long-rest',
+      note: noteIn(`[${en}](entry:dnd-2024:spell:${spell})`, `[${de}](entry:dnd-2024:spell:${spell})`),
+    });
+    expect(of({})!.note).toEqual(noNote);
+  });
+
+  it('says nothing at Wild Shape, which the class gives and other entries spend', () => {
+    const { resources } = sheet({
+      classId: 'druid',
+      level: 14,
+      owned: ['subclass:circle-of-the-land'],
+      choices: {
+        [`${id('feature:druid-wild-shape')}#known-forms`]: { entries: [id('monster:wolf')] },
+        [`${id('feature:circle-of-the-land-circle-of-the-land-spells')}#land`]: { options: ['arid-land'] },
+      },
+    });
+
+    expect(resources.wildShape!.note).toBeUndefined();
+  });
+});
+
+describe('the note of a row', () => {
+  const rows = [
+    {
+      row: 'circle-of-the-land-natures-ward',
+      classId: 'druid',
+      level: 10,
+      owned: ['subclass:circle-of-the-land'],
+      choice: 'circle-of-the-land-circle-of-the-land-spells#land',
+      option: 'arid-land',
+      en: 'Arid Land (Fire)',
+      de: 'Trockenes Land (Feuer)',
+    },
+    {
+      row: 'dragonborn-damage-resistance',
+      classId: 'fighter',
+      species: 'dragonborn',
+      choice: 'species:dragonborn#draconic-ancestry',
+      option: 'red',
+      en: 'Red (Fire)',
+      de: 'Rot (Feuer)',
+    },
+    {
+      row: 'tiefling-otherworldly-presence',
+      classId: 'fighter',
+      species: 'tiefling',
+      choice: 'species:tiefling#spellcasting-ability',
+      option: 'cha',
+      en: 'Charisma',
+      de: 'Charisma',
+    },
+    {
+      row: 'cleric-improved-blessed-strikes',
+      classId: 'cleric',
+      level: 14,
+      choice: 'cleric-blessed-strikes#blessed-strikes',
+      option: 'divine-strike',
+      en: 'Divine Strike',
+      de: 'Göttlicher Schlag',
+    },
+    {
+      row: 'druid-improved-elemental-fury',
+      classId: 'druid',
+      level: 15,
+      choice: 'druid-elemental-fury#elemental-fury',
+      option: 'primal-strike',
+      en: 'Primal Strike',
+      de: 'Urschlag',
+    },
+  ];
+
+  it.each(rows)('names the pick at $row', ({ row, classId, species, level = 1, owned = [], choice, option, en, de }) => {
+    const key = choice.startsWith('species:') ? id(choice) : id(`feature:${choice}`);
+    const note = (choices: CharacterDraft['choices']) =>
+      built(classId, species, level, owned, choices).entries!.find((found) => found.id === id(`feature:${row}`))!.note;
+
+    expect(note({ [key]: { options: [option] } })).toEqual(noteIn(en, de));
+    expect(note({})).toEqual(noNote);
+  });
+});
+
+describe('an entry of a content pack', () => {
+  const gift = invented(
+    'glass-gift',
+    {
+      chosen: [{ choice: 'spell' }],
+      actions: [{ id: 'gift', text: text('Use.'), resource: 'glassGift', chosen: [{ choice: 'spell' }] }],
+      uses: [{ resource: 'glassGift', max: { kind: 'fixed', amount: 1 }, recharge: 'long-rest' }],
+    },
+    { type: 'feat', choices: [spellPick('spell')] },
+  );
+  const named = { ...spell('glass-odd'), name: text('[glass] \\ odd') };
+  const of = (entry: Entry, choices: CharacterDraft['choices']) => {
+    const draft = armored({ classId: 'fighter', choices });
+    const stats = deriveStats(
+      { ...draft, entries: [...draft.entries, { id: entry.id }] },
+      testHost({ extra: [entry, named, ...spells, ...numbered.map(spell)] }),
+    );
+    return { use: stats.resources!.glassGift, row: stats.entries!.find((found) => found.id === entry.id)!.note };
+  };
+
+  it('names its pick at its row and its use, with the brackets of a name escaped', () => {
+    const { use, row } = of(gift, { [`${gift.id}#spell`]: { entries: [named.id] } });
+    const written = '\\[glass\\] \\\\ odd';
+    const note = noteIn(`[${written}](entry:${named.id})`, `[${written} (de)](entry:${named.id})`);
+
+    expect(row).toEqual(note);
+    expect(use!.note).toEqual(note);
+  });
+
+  it('names picks without links when the links do not fit a note', () => {
+    const many = invented('glass-gift', gift.data, { type: 'feat', choices: [spellPick('spell', 21)] });
+    const stats = of(many, { [`${many.id}#spell`]: { entries: numbered.map((slug) => id(`spell:${slug}`)) } });
+
+    expect(stats.row!.en).toMatch(/^Chosen: glass-many-0, glass-many-1, /);
+    expect(stats.row!.en).not.toContain('entry:');
+    expect(stats.row!.en!.length).toBeLessThanOrEqual(1000);
   });
 });
 

@@ -2940,7 +2940,8 @@
         },
         "magicInitiateCleric": {
           "max": 1,
-          "recharge": "long-rest"
+          "recharge": "long-rest",
+          "note": { "en": "Nothing chosen yet.", "de": "Noch nichts gewählt." }
         }
       },
       "actions": [
@@ -3989,7 +3990,8 @@
         },
         "magicInitiateCleric": {
           "max": 1,
-          "recharge": "long-rest"
+          "recharge": "long-rest",
+          "note": { "en": "Nothing chosen yet.", "de": "Noch nichts gewählt." }
         }
       },
       "actions": [
@@ -17974,7 +17976,8 @@
         },
         "magicInitiateWizard": {
           "max": 1,
-          "recharge": "long-rest"
+          "recharge": "long-rest",
+          "note": { "en": "Nothing chosen yet.", "de": "Noch nichts gewählt." }
         }
       },
       "actions": [
@@ -20380,7 +20383,8 @@
         {
           "id": "dnd-2024:feature:tiefling-otherworldly-presence",
           "roles": ["species-trait"],
-          "group": "species-tiefling"
+          "group": "species-tiefling",
+          "note": { "en": "Chosen: Intelligence.", "de": "Gewählt: Intelligenz." }
         },
         { "id": "dnd-2024:feature:paladin-fighting-style", "group": "class-paladin" },
         { "id": "dnd-2024:feature:paladin-paladins-smite", "group": "class-paladin" },
@@ -20573,8 +20577,8 @@
         "stonecunning": { "max": 4, "recharge": "long-rest" },
         "magicalCunning": { "max": 1, "recharge": "long-rest" },
         "contactPatron": { "max": 1, "recharge": "long-rest" },
-        "mysticArcanum6": { "max": 1, "recharge": "long-rest" },
-        "magicInitiateCleric": { "max": 1, "recharge": "long-rest" },
+        "mysticArcanum6": { "max": 1, "recharge": "long-rest", "note": { "en": "Chosen: [Circle of Death](entry:dnd-2024:spell:circle-of-death).", "de": "Gewählt: [Todeskreis](entry:dnd-2024:spell:circle-of-death)." } },
+        "magicInitiateCleric": { "max": 1, "recharge": "long-rest", "note": { "en": "Chosen: [Sanctuary](entry:dnd-2024:spell:sanctuary).", "de": "Gewählt: [Heiligtum](entry:dnd-2024:spell:sanctuary)." } },
         "darkOnesOwnLuck": { "max": 4, "recharge": "long-rest" }
       },
       "actions": [
@@ -21271,7 +21275,7 @@
         "elvenLineage3": { "max": 1, "recharge": "long-rest" },
         "elvenLineage5": { "max": 1, "recharge": "long-rest" },
         "arcaneRecovery": { "max": 1, "recharge": "long-rest" },
-        "magicInitiateCleric": { "max": 1, "recharge": "long-rest" }
+        "magicInitiateCleric": { "max": 1, "recharge": "long-rest", "note": { "en": "Chosen: [Bless](entry:dnd-2024:spell:bless).", "de": "Gewählt: [Segnen](entry:dnd-2024:spell:bless)." } }
       },
       "actions": [
         {

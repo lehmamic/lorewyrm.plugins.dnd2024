@@ -1,7 +1,8 @@
 import type { Choice, ChoiceOption, Entry, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { resistanceOf, resistancesGranted } from './action-damage';
-import { type ActionRule, pickedIn } from './action-rules';
+import { type ChosenReference, pickedIn } from './action-rules';
+import { withinLimit } from './armor-texts';
 import { type ActiveEntry, entriesById } from './character';
 import { optionTexts } from './option-texts';
 import type { CharacterSheet } from './stats';
@@ -11,7 +12,11 @@ type Locale = 'en' | 'de';
 
 type Pick = { name: (locale: Locale) => string; entry?: Entry };
 
-export type Chosen = { text: LocalizedText; entries: readonly Entry[] };
+export type Chosen = { text: LocalizedText; note: LocalizedText; entries: readonly Entry[] };
+
+export type Referring = { source: ActiveEntry; chosen: readonly ChosenReference[] };
+
+const noteLimit = 1000;
 
 const named = (text: LocalizedText, locale: Locale) => text[locale] ?? text.en!;
 
@@ -62,35 +67,57 @@ function pickOf(id: string, choices: readonly Choice[], { active }: CharacterShe
   return entry ? { name: (locale) => named(entry.name, locale), entry } : undefined;
 }
 
-function picksOf(rule: ActionRule, source: ActiveEntry, sheet: CharacterSheet): Pick[] {
+function picksOf(referring: readonly Referring[], sheet: CharacterSheet): Pick[] {
   const picks = new Map<string, Pick>();
-  for (const { choice, entry } of rule.chosen ?? []) {
-    const holder = entry === undefined ? source : entriesById(sheet.entries).get(entry);
-    if (!holder) {
-      continue;
-    }
-    const choices = holder.choices.map((open) => open.choice).filter(({ id }) => id === choice);
-    for (const id of pickedIn(choice, holder, sheet.active)) {
-      const pick = pickOf(id, choices, sheet);
-      if (pick) {
-        picks.set(pick.entry ? id : `${holder.entry.id}#${choice}/${id}`, pick);
+  for (const { source, chosen } of referring) {
+    for (const { choice, entry } of chosen) {
+      const holder = entry === undefined ? source : entriesById(sheet.entries).get(entry);
+      if (!holder) {
+        continue;
+      }
+      const choices = holder.choices.map((open) => open.choice).filter(({ id }) => id === choice);
+      for (const id of pickedIn(choice, holder, sheet.active)) {
+        const pick = pickOf(id, choices, sheet);
+        if (pick) {
+          picks.set(pick.entry ? id : `${holder.entry.id}#${choice}/${id}`, pick);
+        }
       }
     }
   }
   return [...picks.values()];
 }
 
-export function chosenBy(rule: ActionRule, source: ActiveEntry, sheet: CharacterSheet): Chosen | undefined {
-  if (!rule.chosen?.length) {
+const escaped = (name: string) => name.replace(/[[\]\\]/g, '\\$&');
+
+function linked({ name, entry }: Pick, locale: Locale): string {
+  const written = escaped(name(locale));
+  return entry ? `[${written}](entry:${entry.id})` : written;
+}
+
+function sentence(picks: readonly Pick[], written: (pick: Pick, locale: Locale) => string): LocalizedText {
+  const namesIn = (locale: Locale) => picks.map((pick) => written(pick, locale)).join(', ');
+  return picks.length > 0
+    ? { en: `Chosen: ${namesIn('en')}.`, de: `Gewählt: ${namesIn('de')}.` }
+    : { en: 'Nothing chosen yet.', de: 'Noch nichts gewählt.' };
+}
+
+function noteOf(picks: readonly Pick[]): LocalizedText {
+  const note = sentence(picks, linked);
+  if ([note.en!, note.de!].every((text) => text.length <= noteLimit)) {
+    return note;
+  }
+  const plain = sentence(picks, ({ name }, locale) => escaped(name(locale)));
+  return { en: withinLimit(plain.en!, noteLimit), de: withinLimit(plain.de!, noteLimit) };
+}
+
+export function chosenBy(referring: readonly Referring[], sheet: CharacterSheet): Chosen | undefined {
+  if (referring.every(({ chosen }) => chosen.length === 0)) {
     return undefined;
   }
-  const picks = picksOf(rule, source, sheet);
-  const namesIn = (locale: Locale) => picks.map(({ name }) => name(locale)).join(', ');
+  const picks = picksOf(referring, sheet);
   return {
-    text:
-      picks.length > 0
-        ? { en: `Chosen: ${namesIn('en')}.`, de: `Gewählt: ${namesIn('de')}.` }
-        : { en: 'Nothing chosen yet.', de: 'Noch nichts gewählt.' },
+    text: sentence(picks, ({ name }, locale) => name(locale)),
+    note: noteOf(picks),
     entries: picks.flatMap(({ entry }) => entry ?? []),
   };
 }

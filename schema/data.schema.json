@@ -1523,6 +1523,11 @@
           "description": "Resources whose uses belong to one class, because the text says so, such as this class's Channel Divinity. A second class of the character with the same resource then has uses of its own, under the key <resource>.<class>. Without it the higher maximum counts. It replaces what the plugin knows for the entry.",
           "type": "array",
           "items": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$", "maxLength": 64 }
+        },
+        "chosen": {
+          "description": "The choices of the player that the entry depends on. The row of the entry on the sheet names what was chosen, in its note, with a link to each chosen entry. choice is the id of a choice, and every open choice with that id counts. entry is the id of another entry of the character that holds the choice, else it is this entry. It replaces what the plugin knows for the entry. Not for monsters.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ChosenReference" }
         }
       }
     },

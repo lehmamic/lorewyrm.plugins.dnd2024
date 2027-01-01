@@ -66,7 +66,7 @@ const ranks = { weapon: 0, unarmed: 1, own: 2, spell: 3, general: 4 } as const;
 
 const actionLimit = 100;
 const rollLimit = 20;
-const markLimit = 5;
+const markLimit = 20;
 const labelLimit = 300;
 const descriptionLimit = 1000;
 
@@ -392,7 +392,7 @@ function ownAction(given: OwnAction): Listed {
     weaponProperties,
     numbers: companionNumbers(sheet, active, rule),
     copy,
-    chosenOf: (of) => chosenBy(of, active, sheet),
+    chosenOf: ({ chosen = [] }) => chosenBy([{ source: active, chosen }], sheet),
   });
   const listed: Listed = {
     action: { ...action, ...(range ? { range } : {}) },

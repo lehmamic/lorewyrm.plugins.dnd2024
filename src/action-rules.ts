@@ -98,6 +98,7 @@ export type EntryActions = {
   uses: readonly UsesRule[];
   recovers: readonly RecoverRule[];
   ownUses: readonly string[];
+  chosen: readonly ChosenReference[];
 };
 
 export type ResourceCopy = { copy?: number; resource: string };
@@ -434,9 +435,9 @@ export function actionsOf(entry: Entry): EntryActions {
 // Why: a book layer replaces an entry with its data, and would lose what only the entry of the SRD says.
 function readEntryActions(entry: Entry): EntryActions {
   if (entry.type === 'monster') {
-    return { actions: [], uses: [], recovers: [], ownUses: [] };
+    return { actions: [], uses: [], recovers: [], ownUses: [], chosen: [] };
   }
-  type Raw = { actions?: unknown; uses?: unknown; recovers?: unknown; ownUses?: unknown };
+  type Raw = { actions?: unknown; uses?: unknown; recovers?: unknown; ownUses?: unknown; chosen?: unknown };
   const own = entry.data as Raw | undefined;
   const ofTable = (table as Record<string, Raw>)[entry.id];
   const collective = entry.type === 'magic-item' ? entry.data?.base : undefined;
@@ -447,6 +448,7 @@ function readEntryActions(entry: Entry): EntryActions {
     uses: listOf(raw('uses'), readUses),
     recovers: listOf(raw('recovers'), readRecovery),
     ownUses: listOf(raw('ownUses'), (key) => (isResourceKey(key) ? [key] : [])),
+    chosen: readChosen(raw('chosen')) ?? [],
   };
 }
 

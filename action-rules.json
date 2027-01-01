@@ -512,6 +512,14 @@
       }
     ]
   },
+  "dnd-2024:feature:circle-of-the-land-natures-ward": {
+    "chosen": [
+      {
+        "entry": "dnd-2024:feature:circle-of-the-land-circle-of-the-land-spells",
+        "choice": "land-10"
+      }
+    ]
+  },
   "dnd-2024:feature:cleric-blessed-strikes": {
     "actions": [
       {
@@ -687,6 +695,14 @@
       }
     ]
   },
+  "dnd-2024:feature:cleric-improved-blessed-strikes": {
+    "chosen": [
+      {
+        "entry": "dnd-2024:feature:cleric-blessed-strikes",
+        "choice": "blessed-strikes"
+      }
+    ]
+  },
   "dnd-2024:feature:cleric-sear-undead": {
     "actions": [
       {
@@ -787,6 +803,14 @@
       }
     ]
   },
+  "dnd-2024:feature:dragonborn-damage-resistance": {
+    "chosen": [
+      {
+        "entry": "dnd-2024:species:dragonborn",
+        "choice": "draconic-ancestry"
+      }
+    ]
+  },
   "dnd-2024:feature:druid-archdruid": {
     "actions": [
       {
@@ -878,6 +902,14 @@
           "option": "primal-strike"
         },
         "chosen": []
+      }
+    ]
+  },
+  "dnd-2024:feature:druid-improved-elemental-fury": {
+    "chosen": [
+      {
+        "entry": "dnd-2024:feature:druid-elemental-fury",
+        "choice": "elemental-fury"
       }
     ]
   },
@@ -2251,6 +2283,14 @@
           "en": "Make a Dexterity (Sleight of Hand) check to pick a lock or disarm a trap with Thieves’ Tools or to pick a pocket, or take the Utilize action, or take the Magic action to use a magic item that requires it.",
           "de": "Führe einen Geschicklichkeitswurf (Fingerfertigkeit) aus, um mit Diebeswerkzeug ein Schloss zu knacken oder eine Falle zu entschärfen oder um einen Taschendiebstahl auszuführen, oder führe die Verwenden-Aktion oder für einen magischen Gegenstand, der sie erfordert, die magische Aktion aus."
         }
+      }
+    ]
+  },
+  "dnd-2024:feature:tiefling-otherworldly-presence": {
+    "chosen": [
+      {
+        "entry": "dnd-2024:species:tiefling",
+        "choice": "spellcasting-ability"
       }
     ]
   },

@@ -14,10 +14,11 @@ import {
 
 import { baseScore } from './ability-methods';
 import { distinctClasses } from './class-levels';
-import { pickedIn } from './action-rules';
+import { actionsOf, pickedIn } from './action-rules';
 import { actionList } from './actions';
 import { carryInventory } from './carried-items';
 import { carryingCapacity } from './carrying-capacity';
+import { chosenBy } from './chosen-names';
 import {
   type ActiveCondition,
   activeConditions,
@@ -793,10 +794,8 @@ function isUnlistedFeature({ description, data }: Entry): boolean {
   return !description || data?.prerequisiteOnly === true;
 }
 
-function listedEntries(
-  { entries, active: character }: CharacterSheet,
-  placeOf: ReturnType<typeof groupsOf>['placeOf'],
-): ListedEntry[] {
+function listedEntries(sheet: CharacterSheet, placeOf: ReturnType<typeof groupsOf>['placeOf']): ListedEntry[] {
+  const { entries, active: character } = sheet;
   const listed = entries.flatMap((active): { found: ListedEntry; order: number }[] => {
     const { entry, sources, classId } = active;
     const roles = [
@@ -813,7 +812,8 @@ function listedEntries(
       ...(spellLevel === undefined ? {} : { level: spellLevel }),
       ...(group ? { group } : {}),
     };
-    return [{ found, order: level }];
+    const chosen = chosenBy([{ source: active, chosen: actionsOf(entry).chosen }], sheet);
+    return [{ found: chosen ? { ...found, note: chosen.note } : found, order: level }];
   });
   return listed.sort((left, right) => left.order - right.order).map(({ found }) => found);
 }
