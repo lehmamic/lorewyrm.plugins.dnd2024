@@ -32,8 +32,8 @@ function levelOfChoice(active: ActiveCharacter, key: string): number {
 }
 
 /**
- * The changes of the ability scores that count for the prerequisites of a pick: without those of the pick itself and of
- * feats that the character takes at the same level or later.
+ * The changes of the ability scores that count for the prerequisites of a pick: without those of the pick itself, of
+ * feats that the character takes at the same level, and of everything from a later level.
  */
 export function scoreChangesBefore(active: ActiveCharacter, key: string): readonly ScoreChange[] {
   const byId = entriesById(active.entries);
@@ -42,9 +42,11 @@ export function scoreChangesBefore(active: ActiveCharacter, key: string): readon
     if (source.from === key) {
       return false;
     }
-    if (found.entry.type === 'feat' && !isGrant(source)) {
+    const isPickedFeat = found.entry.type === 'feat' && !isGrant(source);
+    if (isPickedFeat || (found.entry.type === 'feature' && above.length === 0)) {
       level ??= levelOfChoice(active, key);
-      if (levelOf(source, active) >= level) {
+      const arrival = levelOf(source, active);
+      if (arrival > level || (arrival === level && isPickedFeat)) {
         return false;
       }
     }

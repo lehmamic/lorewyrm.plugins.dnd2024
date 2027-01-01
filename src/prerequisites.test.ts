@@ -8,6 +8,7 @@ import { deriveStats } from './stats';
 import { appWith } from './test/app';
 import { fighter, testHost } from './test/characters';
 import { keptOf } from './test/kept';
+import { leveled } from './test/leveled';
 import { options, validateStep } from './workflow';
 
 const id = (local: string) => `dnd-2024:${local}`;
@@ -232,6 +233,34 @@ describe('a feat that needs a score', () => {
 
       expect([after.codes(later), after.locks(later).includes(grappler)]).toEqual([[], false]);
       expect([before.codes(feat), before.locks(feat).includes(grappler)]).toEqual([['prerequisite-unmet'], true]);
+    });
+
+    it('is refused when a change takes away the score that the feat needed', () => {
+      const improvement = id('feat:ability-score-improvement');
+      const picked = (raised: Record<string, number>) =>
+        at(8, {
+          ...scores(10, 12),
+          [`${improvement}#abilities`]: { assign: raised },
+          [feat]: { entries: [improvement] },
+          [later]: { entries: [grappler] },
+          [increase]: { assign: { dex: 1 } },
+        });
+      const stored = picked({ dex: 1, wis: 1 });
+
+      expect(ask(stored, stored).codes(later)).toEqual([]);
+      expect(ask(picked({ con: 1, wis: 1 }), stored).codes(later)).toEqual(['prerequisite-unmet']);
+    });
+
+    it('does not count what a feature of a later level adds', () => {
+      const own = id('class:barbarian#feat-4');
+      const barbarian = (dex: number) =>
+        leveled([['barbarian', 20]], {
+          values: { str: 10, dex, con: 14, int: 10, wis: 10, cha: 10 },
+          choices: { [own]: { entries: [grappler] } },
+        });
+
+      expect(ask(barbarian(12)).codes(own)).toEqual(['prerequisite-unmet']);
+      expect(ask(barbarian(13)).codes(own)).toEqual([]);
     });
 
     it('does not count the increase of another feat of the same level', () => {

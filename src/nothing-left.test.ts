@@ -57,6 +57,13 @@ describe('an ability score increase', () => {
     expect(validateChoices(character, testHost()).filter(({ choice }) => choice === id(increase))).toEqual([]);
   });
 
+  it('takes no points for an ability that the feat does not name', () => {
+    const character = fighter(20, 20, { int: 2 });
+
+    expect(ask(character, increase).codes).toEqual(['pattern-mismatch']);
+    expect(ask(fighter(20, 20, { str: 1 }), increase).codes).toEqual([]);
+  });
+
   it('never raises a score above 20', () => {
     expect(deriveStats(fighter(20, 20, { str: 1 }), testHost()).values.str).toBe(20);
     expect(ask(fighter(20, 19, { str: 1 }), increase).codes).toEqual(['score-too-high']);
@@ -135,6 +142,26 @@ describe('the second Fighting Style of the Champion', () => {
   });
 });
 
+describe('Spell Mastery', () => {
+  const key = 'feature:wizard-spell-mastery#level-1-spell';
+  const wizard = (choices: Record<string, ChoiceSelection> = {}) =>
+    leveled([['wizard', 18]], {
+      choices: withIds({
+        'class:wizard#spellbook-1': picks('spell:magic-missile'),
+        ...choices,
+      }),
+    });
+  const request = { workflow: 'create', step: 'spells' };
+
+  it('asks for the level 1 spell when the spellbook has one, also without a level 2 spell', () => {
+    const open = ask(wizard(), key, request);
+    const done = ask(wizard({ [key]: picks('spell:magic-missile') }), key, request);
+
+    expect(open).toMatchObject({ choice: { count: 1 }, codes: ['missing'] });
+    expect(done.codes).toEqual([]);
+  });
+});
+
 describe('the Expertise of a Rogue', () => {
   const key = 'feature:rogue-expertise#expertise';
   const later = 'feature:rogue-expertise#expertise-6';
@@ -156,6 +183,15 @@ describe('the Expertise of a Rogue', () => {
     const draft = scout([], { 'class:ranger#skills': picks('skill:stealth', 'skill:perception') });
 
     expect(ask(draft, key).choice).toMatchObject({ count: 2 });
+  });
+
+  it('refuses a skill that a change takes away, also when the choice was short before', () => {
+    const own = { [key]: picks('skill:acrobatics') };
+    const stored = scout(['skill:acrobatics'], own);
+    const request = { workflow: 'change-choices', step: 'class', kept: keptOf(stored) };
+
+    expect(ask(stored, key, request).codes).toEqual([]);
+    expect(ask(scout(['skill:sleight-of-hand'], own), key, request).codes).toEqual(['not-allowed']);
   });
 
   it('asks for the only skill that is left when the class has no further skill to give', () => {

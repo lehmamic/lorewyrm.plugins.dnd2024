@@ -14,6 +14,7 @@ import {
   type LocalizedText,
   meetsPrerequisite,
   type OpenChoice,
+  type Prerequisite,
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
@@ -1275,7 +1276,7 @@ function pickIssues(
   { key, locks = [] }: OfferedChoice,
   choice: PickChoice,
   selection: ChoiceSelection,
-  ownedFor: (isNew: boolean) => CharacterDraft,
+  ownedFor: (isNew: boolean, prerequisites: Prerequisite) => CharacterDraft,
   locked: ReadonlySet<string>,
   kept: readonly string[],
   { spared, unchanged, swappedAway }: Sparing,
@@ -1325,7 +1326,7 @@ function pickIssues(
       return true;
     }
     const prerequisites = active.find(id)?.prerequisites;
-    const owned = prerequisites ? ownedFor(!isKept(id, index)) : undefined;
+    const owned = prerequisites ? ownedFor(!isKept(id, index), prerequisites) : undefined;
     if (!prerequisites || !owned || outside.includes(id) || meets(prerequisites, owned)) {
       return false;
     }
@@ -1407,6 +1408,16 @@ function sparingOf(active: ActiveCharacter, { key, earlier, lost }: OfferedChoic
 }
 
 // Why: a new content pack can make an answered choice short again, and that must not stop a change of another one.
+function hasMovedIncrease({ character: { choices } }: ActiveCharacter, kept: Kept = {}): boolean {
+  for (const key in kept) {
+    const assign = kept[key]?.assign;
+    if (assign && JSON.stringify(assign) !== JSON.stringify(choices[key]?.assign)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function isStillShort(
   active: ActiveCharacter,
   { key, choice }: OfferedChoice,
@@ -1441,33 +1452,42 @@ export function choiceIssues(
       return [];
     }
     if (isStuck(offer, active, context)) {
+      if (choice.type === 'assign') {
+        const isOfChoice = Object.keys(selection?.assign ?? {}).every((target) => choice.targets.includes(target));
+        return isOfChoice ? [] : [{ choice: key, code: 'pattern-mismatch' }];
+      }
       return isOptional && selectedIds(selection).length === 0 ? [] : [{ choice: key, code: 'blocked' }];
     }
-    if (isStillShort(active, offer, context)) {
-      return [];
-    }
+    const wasShort = isStillShort(active, offer, context);
     if (!selection) {
-      return [{ choice: key, code: 'missing' }];
+      return wasShort ? [] : [{ choice: key, code: 'missing' }];
     }
     if (choice.type === 'assign') {
       return assignIssues(active, offer, choice, selection);
     }
-    return choice.type === 'pick'
+    const issues = choice.type === 'pick'
       ? pickIssues(
           active,
           offer,
           choice,
           selection,
           // Why: a release before let a feat meet its prerequisite with its own increase, and that one stays valid.
-          (isNew) => {
+          (isNew, prerequisites) => {
             const { level } = requiredLevel(active, leveledOf(active, ownerOf({ from: key })), choice);
-            return isNew && context.isStep && isOfFeats(choice) ? ownedForPrerequisites(active, level, key) : ownedOf(active, level);
+            const before = isNew || !hasMovedIncrease(active, context.kept) ? undefined : context.before;
+            if (!context.isStep || !isOfFeats(choice) || (!isNew && !before)) {
+              return ownedOf(active, level);
+            }
+            const strict = ownedForPrerequisites(active, level, key);
+            const wasMet = () => meets(prerequisites, ownedForPrerequisites(before!(), level, key));
+            return isNew || (!meets(prerequisites, strict) && wasMet()) ? strict : ownedOf(active, level);
           },
           refusedByRules(offer, context, active.character),
           sparedPicks(active.character, context.kept, key),
           sparingOf(active, offer, context.kept),
         )
       : [];
+    return wasShort ? issues.filter(({ code }) => code !== 'count-mismatch') : issues;
   });
 }
 
