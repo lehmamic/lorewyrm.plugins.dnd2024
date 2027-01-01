@@ -61,18 +61,18 @@ For the wizards on level 5 it also adds every Wizard spell of the SRD to the spe
 
 | Character | Listed from level | Highest |
 |---|---|---|
-| Three classes | 6 | 25.9 MB |
-| Two classes | 6 | 24.7 MB |
-| Several classes with a wizard that copied every Wizard spell of the SRD it can into the spellbook | 1 | 26.1 MB |
-| Warlock | 12 | 19.4 MB |
-| Druid | 10 | 19.1 MB |
-| Wizard | 16 | 18.9 MB |
-| Sorcerer | 17 | 18.1 MB |
-| Cleric | 20 | 17.0 MB |
-| Bard | 20 | 16.8 MB |
-| Paladin | 20 | 16.3 MB |
+| Three classes | 6 | 25.6 MB |
+| Two classes | 6 | 24.5 MB |
+| Several classes with a wizard that copied every Wizard spell of the SRD it can into the spellbook | 1 | 25.8 MB |
+| Warlock | 13 | 19.1 MB |
+| Druid | 12 | 18.9 MB |
+| Wizard | 17 | 18.5 MB |
+| Sorcerer | 17 | 17.8 MB |
+| Cleric | 20 | 16.9 MB |
+| Bard | 20 | 16.7 MB |
+| Paladin | 20 | 16.2 MB |
 
-The check plays characters with two classes only to level 20, with a median of 19.5 MB, and those with three classes on every level. Nine worn magic items, of which the three that give spells are attuned, change a sheet by less than 1 MB. The reasons are the same for all of them:
+The check plays characters with two classes only to level 20, with a median of 19.4 MB, and those with three classes on every level. Nine worn magic items, of which the three that give spells are attuned, change a sheet by less than 1 MB. The reasons are the same for all of them:
 
 - The host makes a new string of each entry that the plugin reads and parses it. The sheet needs every entry of the character, about 28 KB each. A character with three classes on level 20 has about 170 of them, which is about 5.5 MB.
 - `traceEntries` of `@lorewyrm/plugin-api` traces these entries for about 4.5 MB.

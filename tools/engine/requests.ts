@@ -121,10 +121,10 @@ const classesOf = ({ entries }: CharacterDraft) =>
 // Why: README.md lists these sheets with their values.
 const listedLimit = 28;
 const listedFrom: Record<string, number> = {
-  'dnd-2024:class:druid': 10,
-  'dnd-2024:class:warlock': 12,
+  'dnd-2024:class:druid': 12,
+  'dnd-2024:class:warlock': 13,
   'dnd-2024:class:sorcerer': 17,
-  'dnd-2024:class:wizard': 16,
+  'dnd-2024:class:wizard': 17,
   'dnd-2024:class:bard': 20,
   'dnd-2024:class:cleric': 20,
   'dnd-2024:class:paladin': 20,
