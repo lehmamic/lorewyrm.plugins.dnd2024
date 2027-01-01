@@ -154,8 +154,7 @@ export function ownedOf(active: ActiveCharacter, level: number): CharacterDraft 
   });
 }
 
-/** The character whom the prerequisites of a pick are about, without what the pick itself adds to the scores. */
-function ownedBefore(active: ActiveCharacter, level: number, key: string): CharacterDraft {
+function ownedForPrerequisites(active: ActiveCharacter, level: number, key: string): CharacterDraft {
   return remembered(ownedBeforePicks, active, `${level} ${key}`, () => {
     const owned = ownedOf(active, level);
     const changes = scoreChangesBefore(active, key);
@@ -614,8 +613,7 @@ function classSlugs(active: ActiveCharacter): string[] {
   return slugs;
 }
 
-// Why: what a feature gives counts as a spell of its class, such as a cantrip from the Pact of the Tome, but has no tag
-// of the class when it is not on the spell list.
+// Why: a spell that a feature of a class gives counts as a spell of that class, also without its tag.
 function spellsGivenByClass(
   active: ActiveCharacter,
   rules: ChoiceRule[],
@@ -801,7 +799,7 @@ function locked(
   const rules = limitedRules(active, choice, ownRules);
   const prerequisiteLevel = requiredLevel(active, leveled, choice);
   const { level } = prerequisiteLevel;
-  const owned = () => (isOfFeats(choice) ? ownedBefore(active, level, key) : ownedOf(active, level));
+  const owned = () => (isOfFeats(choice) ? ownedForPrerequisites(active, level, key) : ownedOf(active, level));
   const context: LockContext = {
     active,
     prerequisiteLevel,
@@ -1408,8 +1406,7 @@ function sparingOf(active: ActiveCharacter, { key, earlier, lost }: OfferedChoic
   return { spared, unchanged: !earlier.isAgain && isUnchanged(active, key, kept), swappedAway: earlier.swappedAway };
 }
 
-// Why: a choice that had nothing left when the player answered it can ask for more by now, such as with a new content
-// pack. That stops no change of another choice.
+// Why: a new content pack can make an answered choice short again, and that must not stop a change of another one.
 function isStillShort(
   active: ActiveCharacter,
   { key, choice }: OfferedChoice,
@@ -1464,7 +1461,7 @@ export function choiceIssues(
           // Why: a release before let a feat meet its prerequisite with its own increase, and that one stays valid.
           (isNew) => {
             const { level } = requiredLevel(active, leveledOf(active, ownerOf({ from: key })), choice);
-            return isNew && context.isStep && isOfFeats(choice) ? ownedBefore(active, level, key) : ownedOf(active, level);
+            return isNew && context.isStep && isOfFeats(choice) ? ownedForPrerequisites(active, level, key) : ownedOf(active, level);
           },
           refusedByRules(offer, context, active.character),
           sparedPicks(active.character, context.kept, key),

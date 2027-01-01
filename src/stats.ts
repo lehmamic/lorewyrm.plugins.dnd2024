@@ -189,8 +189,7 @@ type Scores = Record<string, number>;
 
 export type ScoreChange = {
   found: ActiveEntry;
-  /** The choice that makes the change, or undefined for a grant of the entry. */
-  key?: string;
+  choiceKey?: string;
   maximum: number;
   apply: (scores: Scores) => void;
 };
@@ -202,7 +201,6 @@ function raiseUpTo(cap: number, scores: Scores, target: string, amount: number) 
   scores[target] = score + Math.min(amount, Math.max(0, cap - score));
 }
 
-/** What changes the ability scores, in the order in which it counts. */
 export function scoreChanges(active: ActiveCharacter): readonly ScoreChange[] {
   const known = changesOfScores.get(active);
   if (known) {
@@ -212,7 +210,7 @@ export function scoreChanges(active: ActiveCharacter): readonly ScoreChange[] {
     const { found, key, values, mode, maxScore } = raise;
     return {
       found,
-      key,
+      choiceKey: key,
       maximum: maxScore ?? 0,
       apply: (scores) => {
         if (mode === 'set' || maxScore === undefined) {

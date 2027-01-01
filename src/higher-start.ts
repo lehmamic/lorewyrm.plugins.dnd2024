@@ -13,7 +13,7 @@ import { createWorkflow } from './ability-methods';
 import type { ActiveCharacter } from './character';
 import { choiceIssues, type Kept } from './choices';
 import collectiveItems from './collective-items.json';
-import { variantBases } from './variant-bases';
+import { collectiveItemsOfPacks } from './collective-items-of-packs';
 import { experienceByLevel } from './tables';
 
 type Rarity = keyof typeof collectiveItems;
@@ -151,7 +151,7 @@ function pickOffer(
   const key = choiceKey(createWorkflow, id);
   const texts = textsOf(host);
   const ofSrd = collectiveItems[rarity].map((slug) => `dnd-2024:magic-item:${slug}`);
-  const exceptIds = [...new Set(ofSrd.concat(variantBases(active, picksPrefix)))];
+  const exceptIds = [...new Set(ofSrd.concat(collectiveItemsOfPacks(active, picksPrefix)))];
   const choice: Choice = {
     id,
     type: 'pick',

@@ -1,14 +1,13 @@
 import type { ActiveCharacter } from './character';
 import table from './magic-item-ids.json';
 
-// Why: each entry costs the engine of the server about 25 KB. A pack with more items than this is read in even steps,
-// which still finds an entry with several variants.
+// Why: each entry costs the engine of the server about 25 KB. Even steps through a larger pack miss only entries with few
+// variants.
 const readsAtMost = 400;
 const srdPrefix = 'dnd-2024:magic-item:';
 const basesOfActive = new WeakMap<ActiveCharacter, string[]>();
 
-/** The collective entries that the offered variants of content packs name as their base. */
-export function variantBases(active: ActiveCharacter, keyPrefix: string): string[] {
+export function collectiveItemsOfPacks(active: ActiveCharacter, keyPrefix: string): string[] {
   const known = basesOfActive.get(active);
   if (known) {
     return known;

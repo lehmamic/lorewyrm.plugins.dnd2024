@@ -24,8 +24,7 @@ function stepWith({ progression }: Entry, id: string) {
   return step && { track: progression!.track, at: step.at };
 }
 
-/** The character level that brings the choice with this key. */
-function levelOfKey(active: ActiveCharacter, key: string): number {
+function levelOfChoice(active: ActiveCharacter, key: string): number {
   const ownerId = ownerOf({ from: key });
   const owner = entriesById(active.entries).get(ownerId)?.entry;
   const step = owner && stepWith(owner, splitPickKey(key).base.slice(ownerId.length + 1));
@@ -44,7 +43,7 @@ export function scoreChangesBefore(active: ActiveCharacter, key: string): readon
       return false;
     }
     if (found.entry.type === 'feat' && !isGrant(source)) {
-      level ??= levelOfKey(active, key);
+      level ??= levelOfChoice(active, key);
       if (levelOf(source, active) >= level) {
         return false;
       }
@@ -55,8 +54,8 @@ export function scoreChangesBefore(active: ActiveCharacter, key: string): readon
     );
   };
   const changes = scoreChanges(active);
-  const before = changes.filter(({ found, key: choice }) =>
-    (choice === undefined ? found.sources : [pickOfChoice(found, choice, active.repeated)]).some((source) =>
+  const before = changes.filter(({ found, choiceKey }) =>
+    (choiceKey === undefined ? found.sources : [pickOfChoice(found, choiceKey, active.repeated)]).some((source) =>
       isBefore(found, source),
     ),
   );

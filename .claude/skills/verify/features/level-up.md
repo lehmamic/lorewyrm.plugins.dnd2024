@@ -15,7 +15,6 @@ A finished character gains a level: hit points by average or by die, the feature
 - `level-lost-picks` asks again for a pick that needed a replaced one and says why, also in `Change choices`.
 - `level-locks` locks an option that a rule does not allow, and says why.
 - `level-own-increase` refuses a feat that would meet its prerequisite only with its own increase.
-- `level-nothing-left` asks for no more picks or points than are free.
 
 ## How to get to it (user POV)
 

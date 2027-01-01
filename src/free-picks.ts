@@ -27,8 +27,7 @@ function asNothingLeft<C extends Choice>(offer: OfferedChoice, choice: C): Offer
   return { ...offer, choice: { ...choice, optional: true }, isBlocked: true, isBlockedOnlyInStep: false };
 }
 
-/** Asks for no more points than the scores can take below their maximum. */
-function withinMaximum(active: ActiveCharacter, offer: OfferedChoice, choice: AssignChoice): OfferedChoice {
+function withinMaxScore(active: ActiveCharacter, offer: OfferedChoice, choice: AssignChoice): OfferedChoice {
   const { key, maxScore } = offer;
   if (maxScore === undefined || choice.mode === 'set') {
     return offer;
@@ -118,7 +117,7 @@ function mayGetMore(active: ActiveCharacter, { fromRoles = [], key }: OfferedCho
   );
 }
 
-// Why: an entry such as an invocation that improves a cantrip needs something to pick, so the player takes another one.
+// Why: an entry that needs something to pick, such as an invocation that improves a cantrip, is refused without it.
 function isRefusedWith(active: ActiveCharacter, key: string, free: readonly string[]): boolean {
   return free.length === 0 && prerequisiteNoteOf(active.find(ownerOf({ from: key }))) !== undefined;
 }
@@ -128,7 +127,7 @@ function minimumOf(offers: readonly OfferedChoice[], key: string): number {
   return choice?.type === 'pick' ? countRange(choice.count).min : 0;
 }
 
-/** Makes every choice ask for no more than what is still free. `sharedBy` gives the keys that are one field with an offer. */
+/** `sharedBy` gives the keys that are one field with an offer. */
 export function withinFree(
   active: ActiveCharacter,
   offers: readonly OfferedChoice[],
@@ -167,7 +166,7 @@ export function withinFree(
       isShort(choice, choices[offer.key])
         ? pickWithin(offer, choice, index)
         : choice.type === 'assign'
-          ? withinMaximum(active, offer, choice)
+          ? withinMaxScore(active, offer, choice)
           : offer,
     );
   }
