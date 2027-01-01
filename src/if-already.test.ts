@@ -4,7 +4,7 @@ import type { ChoiceSelection, Entry } from '@lorewyrm/plugin-api';
 
 import { deriveStats } from './stats';
 import { fighter, testHost } from './test/characters';
-import { validateStep } from './workflow';
+import { options, validateStep } from './workflow';
 
 const id = (local: string) => `dnd-2024:${local}`;
 const picks = (...locals: string[]): ChoiceSelection => ({ entries: locals.map(id) });
@@ -41,5 +41,36 @@ describe('a pick whose rule gives expertise if the character is already proficie
 
   it('gives proficiency in a skill the character is not proficient in yet', () => {
     expect(deriveStats(fighterPicking('skill:survival'), host).values['skill.survival']).toBe(3);
+  });
+});
+
+describe('a pick whose rule gives expertise in a skill with expertise from elsewhere', () => {
+  const keen: Entry = {
+    id: id('feat:glass-keen-ear'),
+    type: 'feat',
+    name: { en: 'Glass Keen Ear' },
+    grants: [{ type: 'entry', entry: id('skill:perception'), as: 'expertise' }],
+  };
+  const keenHost = testHost({ extra: [sharpened, keen] });
+  const draft = (skill: string) => {
+    const plain = fighterPicking(skill);
+    return { ...plain, entries: [...plain.entries, { id: keen.id }] };
+  };
+  const request = (skill: string) => ({ workflow: 'create', step: 'class', character: draft(skill) });
+
+  it('is not offered', () => {
+    const offer = options(request('skill:insight'), keenHost).choices!.find(({ key }) => key === `${feat}#skill`)!;
+    const { exceptIds = [] } = offer.choice.type === 'pick' ? (offer.choice.from ?? {}) : {};
+
+    expect(exceptIds).toContain(id('skill:perception'));
+    expect(exceptIds).not.toContain(id('skill:insight'));
+  });
+
+  it('is refused', () => {
+    const issuesOf = (skill: string) =>
+      validateStep(request(skill), keenHost).filter(({ choice }) => choice === `${feat}#skill`);
+
+    expect(issuesOf('skill:perception')).not.toEqual([]);
+    expect(issuesOf('skill:insight')).toEqual([]);
   });
 });

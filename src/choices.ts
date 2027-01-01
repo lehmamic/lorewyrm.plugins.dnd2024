@@ -995,7 +995,11 @@ function narrowedFilter(
   const rules = rulesOf(owner, choice.id);
   const held = takenElsewhere(active, key, shared, choice, rules, leveled.classId);
   const keepsSkills = choice.grantAs === 'proficiency' && rules.some(({ ifAlready }) => ifAlready);
-  const elsewhere = keepsSkills ? held.filter((id) => !id.includes(':skill:')) : held;
+  const isExpertElsewhere = (id: string) =>
+    entriesById(active.entries)
+      .get(id)
+      ?.sources.some(({ from, role }) => role === 'expertise' && from !== key) === true;
+  const elsewhere = keepsSkills ? held.filter((id) => !id.includes(':skill:') || isExpertElsewhere(id)) : held;
   const doubles = refusedDoubles(active, { key, choice }, shared).filter((id) => !elsewhere.includes(id));
   const others = types.includes('language') ? doubles.concat(ruleEntryIds.common) : doubles;
   const locking = locksOptions(rules) || isRestrictable(types) ? lockingOf(active, key, choice, rules, leveled) : undefined;

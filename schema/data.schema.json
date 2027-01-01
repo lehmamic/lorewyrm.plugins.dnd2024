@@ -345,7 +345,7 @@
           "enum": ["attack", "save", "check", "damage", "duality", "roll-under", "pool"]
         },
         "ifAlready": {
-          "description": "A skill the character is already proficient in can be picked again. With expertise, such a pick gives Expertise in the skill.",
+          "description": "A skill the character is already proficient in can be picked again. With expertise, such a pick gives Expertise in the skill, and a skill with Expertise from elsewhere is not offered.",
           "type": ["string", "boolean"],
           "minLength": 1,
           "not": { "const": false }
