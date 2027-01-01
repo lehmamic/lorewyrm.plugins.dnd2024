@@ -548,9 +548,9 @@ goto class
 select "Bard"
 choose "class:bard#skills" "Acrobatics" "Deception" "Performance"
 choose "class:bard#subclass" "College of Lore"
-choose "Bonus Proficiencies" "Arcana" "History" "Nature"
-locked "class:bard#expertise-2" "Arcana"
-unlocked "class:bard#expertise-2" "Acrobatics"
+choose "feature:college-of-lore-bonus-proficiencies#skills" "Arcana" "History" "Nature"
+locked "feature:bard-expertise#expertise" "Arcana"
+unlocked "feature:bard-expertise#expertise" "Acrobatics"
 ```
 
 ## Gotchas

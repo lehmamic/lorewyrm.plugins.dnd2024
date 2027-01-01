@@ -129,9 +129,9 @@ finish
 ```steps
 change-choices
 goto abilities
-assign "Point buy" str=13 dex=11 con=14 int=8 wis=12 cha=14
+assign "Point buy" str=13 dex=12 con=14 int=8 wis=12 cha=14
 issue prerequisite-unmet
-assign "Point buy" str=13 dex=11 con=13 int=8 wis=13 cha=14
+assign "Point buy" str=13 dex=13 con=13 int=8 wis=13 cha=14
 clean
 assign "Point buy" str=13 dex=11 con=13 int=8 wis=14 cha=14
 clean
