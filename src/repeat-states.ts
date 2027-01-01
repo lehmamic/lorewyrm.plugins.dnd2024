@@ -37,7 +37,6 @@ export function withRepeats(
 ): StepOptions {
   const listOf = ({ choice }: OfferedChoice) => (choice.type === 'pick' ? choice.list : undefined);
   const states: NonNullable<StepOptions['states']> = {};
-  // Why: the callbacks of the loop make the engine pay for each offer, also for one without anything to repeat.
   for (const offer of offers.filter(({ wholeFilter }) => isRestrictable(wholeFilter?.types ?? []))) {
     const { key, choice } = offer;
     const entries = repeatableEntries(active, offer);

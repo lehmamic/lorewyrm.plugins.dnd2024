@@ -96,7 +96,6 @@ export type OfferedChoice = {
   earlier?: Earlier;
   /** Kept picks that no longer fit, because the player replaced what they need. */
   lost?: ReadonlySet<string>;
-  /** The level of the character that the choice belongs to, unless it is the current one or the pick can change later. */
   until?: number;
   /** The highest spell level at the level of the choice. Only choices of a list with the same one are one field. */
   maxSpellLevel?: number;
@@ -144,7 +143,6 @@ type OfferFilter = {
   isShownTogether?: SharedStep;
   isOpen?: (offer: LocatedChoice) => boolean;
   sharesLists?: boolean;
-  /** Judges each choice at the level that it belongs to, not at the level of the finished character. */
   isAtOwnLevel?: boolean;
 };
 
@@ -186,7 +184,6 @@ function ownedForPrerequisites(active: ActiveCharacter, leveled: Leveled, key: s
   );
 }
 
-/** What the character has at a level, for the prerequisites of what it takes at the next one. */
 export function ownedAt(active: ActiveCharacter, level: number): Owned {
   return ownedWithScores(active, { level, until: level }, scoreChangesAt(active, level));
 }
@@ -212,7 +209,6 @@ function ownedWithScores(
   return {
     ...owned,
     values,
-    // Why: a prerequisite mostly asks for one entry, and the engine pays for the level of each.
     isHeld: (id) => entriesById(active.entries).has(id) && arrivalLevel(id, active) <= until,
     get entries() {
       entries ??= owned.entries.filter(({ id }) => arrivalLevel(id, active) <= until);
@@ -709,11 +705,12 @@ const spellLevels = Array.from({ length: 9 }, (_, index) => `level-${index + 1}`
 
 const castersOfActive = new WeakMap<ActiveCharacter, ActiveEntry[]>();
 
-// Why: the choices of every level ask for the spell levels, and the engine pays for each entry that they look at.
 function castersOf(active: ActiveCharacter): ActiveEntry[] {
   let casters = castersOfActive.get(active);
   if (!casters) {
-    casters = active.entries.filter(({ entry, level }) => entry.progression && progressionValue(entry, level, 'maxSpellLevel') !== undefined);
+    casters = active.entries.filter(
+      ({ entry, level }) => entry.progression && progressionValue(entry, level, 'maxSpellLevel') !== undefined,
+    );
     castersOfActive.set(active, casters);
   }
   return casters;
@@ -1022,9 +1019,9 @@ function narrowedFilter(
   const open = namesIds && given.length > 0 ? { ...from, tags: otherTags } : from;
   const wholeFilter = filterWith(open, anyTags, ids);
   const offeredFilter = offeredIds === ids ? wholeFilter : filterWith(open, anyTags, offeredIds);
-  const lockedFilter = () => (namesIds ? { ...offeredFilter, tags: from.tags, ids: undefined } : offeredFilter);
+  const lockedFilter = namesIds ? { ...offeredFilter, tags: from.tags, ids: undefined } : offeredFilter;
   const { locks, isAllLocked, isBlockedOnlyInStep, countFree } = locking
-    ? locked(active, owner, key, choice, rules, lockedFilter(), locking, taken, leveled, given)
+    ? locked(active, owner, key, choice, rules, lockedFilter, locking, taken, leveled, given)
     : unlocked;
   const isNoneLeft = left?.length === 0;
   return {
@@ -1047,7 +1044,6 @@ function narrowedFilter(
   };
 }
 
-// Why: one copy, because the engine pays for every copy of an object.
 function filterWith(filter: EntryFilter, anyTags: string[] | undefined, ids: string[] | undefined): EntryFilter {
   if (!anyTags && !ids) {
     return filter;
@@ -1202,8 +1198,9 @@ function offerOf(
       labelled.type === 'pick' && locksOptions(rules)
         ? locked(active, entry, key, labelled, rules, {}, lockingOf(active, key, labelled, rules, found), [], leveled)
         : unlocked;
-    const offer = { key, step, choice: labelled, isBlocked: isAllLocked, isBlockedOnlyInStep, locks: locks.concat(ofOtherTimes) };
-    return withPlace({ ...offer, ...scoreCap }, place);
+    const allLocks = locks.concat(ofOtherTimes);
+    const offer = { key, step, choice: labelled, isBlocked: isAllLocked, isBlockedOnlyInStep, locks: allLocks, ...scoreCap };
+    return withPlace(offer, place);
   }
   const widened = replacementsOf(active, labelled, entry);
   const narrowed = narrowedFilter(active, entry, key, widened, leveled, keys);
@@ -1322,7 +1319,6 @@ export function offersOfLists(
       return offer;
     }
     const { changes, from, optional } = same.choice;
-    // Why: changed in place, because the engine pays for every copy of an object.
     const asked = { ...choice, label: labelOf(active, choice, found) };
     if (changes) {
       asked.changes = changes;

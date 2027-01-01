@@ -117,7 +117,6 @@ export function levelOf(source: EntryOrigin, active: ActiveCharacter): number {
   return arrivalOf(source, active, []);
 }
 
-/** What a class, or the character, holds with one of the roles, for a choice only what it had by then. */
 export function heldWithRole(
   active: ActiveCharacter,
   roles: readonly string[],

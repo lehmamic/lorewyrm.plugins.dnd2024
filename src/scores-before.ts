@@ -59,7 +59,6 @@ export function scoreChangesBefore(active: ActiveCharacter, key: string): readon
   return changesUpTo(active, () => (level ??= levelOfChoice(active, key)), key);
 }
 
-/** The changes of the ability scores that the character has at a level. */
 export function scoreChangesAt(active: ActiveCharacter, level: number): readonly ScoreChange[] {
   return changesUpTo(active, () => level);
 }

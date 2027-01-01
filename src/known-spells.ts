@@ -169,7 +169,6 @@ function ownedByChoice(
   const besideOf = remembering((classId) =>
     classId === undefined ? beside : beside.filter(({ source }) => !isSpellOfOtherClass(active.entries, source, classId)),
   );
-  // Why: the fields of a list leave out the same spells, and the engine pays for each spell that a choice looks at.
   const outsideOf = new Map<string, SpellBeside[]>();
   const besidePlace = (classId: ClassId, place: string) => {
     const known = `${classId} ${place}`;

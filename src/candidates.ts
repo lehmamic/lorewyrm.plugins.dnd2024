@@ -62,14 +62,14 @@ const readTypes = new Set<string>();
 function readFacts(type: string) {
   const lines = tableOfType[type]!.split('\n').map((line) => line.split('|'));
   const parsed = JSON.parse(`[${lines.map((line) => line[2] || '{}').join()}]`) as Facts[];
-  for (let index = 0; index < lines.length; index++) {
+  lines.forEach((line, index) => {
     const facts = parsed[index]!;
-    facts.tags = lines[index]![1]!.trim().split(' ');
+    facts.tags = line[1]!.trim().split(' ');
     if (type === 'spell') {
       facts.castingTime ??= 'Action';
     }
-    factsById.set(`${systemPrefix}${type}:${lines[index]![0]}`, facts);
-  }
+    factsById.set(`${systemPrefix}${type}:${line[0]}`, facts);
+  });
 }
 
 export function factsOfCandidate(id: string): Facts | undefined {

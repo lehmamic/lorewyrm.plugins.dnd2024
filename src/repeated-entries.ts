@@ -47,11 +47,10 @@ export function abilityChoiceOf(entry: Entry): string {
 
 // Why: the picks of all times are one selection, so the spells of each time could not keep an ability of their own.
 export function isRepeatable(entry: Entry): boolean {
-  return (entry.data as { repeatable?: boolean } | undefined)?.repeatable === true && !hasAbilityChoice(entry);
-}
-
-function hasAbilityChoice(entry: Entry): boolean {
-  return !!entry.choices?.some(({ id }) => id === abilityChoiceOf(entry));
+  return (
+    (entry.data as { repeatable?: boolean } | undefined)?.repeatable === true &&
+    !entry.choices?.some(({ id }) => id === abilityChoiceOf(entry))
+  );
 }
 
 export function isGrant({ from }: Pick<EntryOrigin, 'from'>): boolean {

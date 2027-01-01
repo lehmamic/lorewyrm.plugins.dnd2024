@@ -30,12 +30,12 @@ function marksOutside(
   marks: readonly ListMark[],
   key: string,
   fields: ReadonlyMap<string, string>,
-  occasions: readonly string[] | undefined,
+  parts: readonly string[] | undefined,
 ): Mark[] {
   const outside: Mark[] = [];
   for (let index = 0; index < marks.length; index++) {
     const pick = marks[index]!;
-    const isInField = occasions ? holdsAll(fields.get(pick.key), occasions) : pick.key === key;
+    const isInField = parts ? holdsAll(fields.get(pick.key), parts) : pick.key === key;
     if (!isInField && !outside.includes(pick.mark)) {
       outside.push(pick.mark);
     }
@@ -43,9 +43,9 @@ function marksOutside(
   return outside;
 }
 
-function holdsAll(field: string | undefined, occasions: readonly string[]): boolean {
-  for (let index = 0; index < occasions.length; index++) {
-    if (!field?.includes(occasions[index]!)) {
+function holdsAll(field: string | undefined, parts: readonly string[]): boolean {
+  for (let index = 0; index < parts.length; index++) {
+    if (!field?.includes(parts[index]!)) {
       return false;
     }
   }
@@ -81,10 +81,9 @@ function joined(known: readonly Mark[], marks: readonly Mark[], all: readonly Li
   return rows;
 }
 
-// Why: the choices of a list whose highest spell level differs are fields of their own.
-function occasionsOf({ choice, maxSpellLevel = 0 }: Pick<OfferedChoice, 'choice' | 'maxSpellLevel'>): string {
-  const occasions = choice.type === 'pick' ? changesOf(choice).map(({ at }) => at) : [];
-  return occasions.concat(`spell-level-${maxSpellLevel}`).join(' ');
+function fieldPartsOf({ choice, maxSpellLevel = 0 }: Pick<OfferedChoice, 'choice' | 'maxSpellLevel'>): string {
+  const parts = choice.type === 'pick' ? changesOf(choice).map(({ at }) => at) : [];
+  return parts.concat(`spell-level-${maxSpellLevel}`).join(' ');
 }
 
 // Why: the app drops the marks of picks in a joined field, and the engine pays for each. An earlier choice and a gap of a
@@ -93,7 +92,7 @@ function fieldsOf(offers: readonly OfferedChoice[], kept: Kept | undefined): Map
   return new Map(
     offers
       .filter(({ key, earlier }) => !earlier && (!kept || !!kept[key]))
-      .map((offer) => [offer.key, ` ${occasionsOf(offer)} `]),
+      .map((offer) => [offer.key, ` ${fieldPartsOf(offer)} `]),
   );
 }
 
@@ -107,7 +106,6 @@ export function withListPicks(
   const states = { ...options.states };
   const fields = isJoined ? fieldsOf(offers, kept) : new Map<string, string>();
   const marksByFilter = rememberedByFilter<ListMark[]>();
-  // Why: the fields of a list have filters of their own, and the engine pays for each mark.
   const marksByList = new Map<string, ReturnType<typeof marksOfList>>();
   const markedFields = new Map<ListMark[], Set<string>>();
   for (const offer of offers) {
@@ -121,14 +119,14 @@ export function withListPicks(
       marksByList.set(list, marks);
       return marks.filter(({ entry }) => fitsFilter(entry, wholeFilter));
     });
-    const occasions = fields.get(key);
+    const parts = fields.get(key);
     const marked = markedFields.get(all) ?? new Set<string>();
     markedFields.set(all, marked);
     // Why: the app shows the marks of all choices of a field together, so the first choice has them for the others.
-    const isMarked = occasions !== undefined && marked.has(occasions);
-    const others = isMarked ? [] : marksOutside(all, key, fields, occasions?.trim().split(' ').map((at) => ` ${at} `));
-    if (occasions !== undefined) {
-      marked.add(occasions);
+    const isMarked = parts !== undefined && marked.has(parts);
+    const others = isMarked ? [] : marksOutside(all, key, fields, parts?.trim().split(' ').map((at) => ` ${at} `));
+    if (parts !== undefined) {
+      marked.add(parts);
     }
     const known = states[key]?.owned ?? [];
     if (others.length > 0 || known.length > 0) {
