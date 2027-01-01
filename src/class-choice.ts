@@ -86,7 +86,7 @@ export function lacksClassOfLevel({ character, classByLevel, level }: ActiveChar
 }
 
 function prerequisitesOf({ data }: Entry): Prerequisite | undefined {
-  return (data as ClassData).multiclass?.prerequisites;
+  return (data as ClassData | undefined)?.multiclass?.prerequisites;
 }
 
 function reasonAgainst(added: Entry, held: readonly Entry[], before: ActiveCharacter): LocalizedText | undefined {

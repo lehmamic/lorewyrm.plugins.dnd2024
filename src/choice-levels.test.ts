@@ -219,6 +219,85 @@ describe('choices that the rules let a player change later', () => {
 
     expect(isOffered(id('class:warlock#eldritch-invocations-1'), id('feature:warlock-ascendant-step'))).toBe(true);
   });
+
+  it('offer a cantrip from a later level to what builds on the cantrips', () => {
+    const blast = id('feature:warlock-agonizing-blast');
+    const now = {
+      ...fighter({ level: 9 }),
+      entries: [{ id: id('class:warlock') }],
+      choices: {
+        [id('class:warlock#eldritch-invocations-2')]: { entries: [blast] },
+        [id('class:warlock#cantrips-1')]: { entries: spells('chill-touch', 'prestidigitation') },
+        [id('class:warlock#cantrips-4')]: { entries: spells('eldritch-blast') },
+      },
+    };
+
+    expect(look('spells', { now, before: now }).isOffered(`${blast}#cantrip`, spells('eldritch-blast')[0]!)).toBe(true);
+  });
+});
+
+describe.each(workflows)('a spell of a feat in %s', (_, workflow, hasKept) => {
+  const student: Entry = {
+    id: feat('invented-student'),
+    type: 'feat',
+    name: { en: 'Invented Student' },
+    tags: ['general'],
+    data: { repeatable: true },
+    choices: [
+      {
+        id: 'spell',
+        type: 'pick',
+        label: { en: 'Spell' },
+        from: { types: ['spell'], tags: ['wizard', 'leveled'] },
+        count: 1,
+        grantAs: 'prepared',
+      },
+    ],
+  };
+  const spell = `${student.id}#spell`;
+  const offers = (now: CharacterDraft) =>
+    look('spells', { now, before: hasKept ? now : undefined, extra: [student] }, workflow);
+
+  it('has the spell levels of today when the character had no spell slots yet', () => {
+    const now = leveled(
+      [
+        ['fighter', 4],
+        ['wizard', 5],
+      ],
+      { choices: { [id('class:fighter#feat-4')]: { entries: [student.id] } } },
+    );
+
+    expect(offers(now).isOffered(spell, spells('fireball')[0]!)).toBe(true);
+    expect(offers(now).isOffered(spell, spells('wish')[0]!)).toBe(false);
+  });
+
+  it('has the spell levels of the last time when the character takes the feat again', () => {
+    const now = wizard({
+      level: 9,
+      choices: {
+        [id('class:wizard#feat-4')]: { entries: [student.id] },
+        [id('class:wizard#feat-8')]: { entries: [student.id] },
+      },
+    });
+    const { isOffered } = offers(now);
+
+    expect(isOffered(spell, spells('ice-storm')[0]!)).toBe(true);
+    expect(isOffered(spell, spells('cone-of-cold')[0]!)).toBe(false);
+  });
+
+  it('has the spell levels of today when a rest can change it', () => {
+    const [choice] = student.choices!;
+    const resting: Entry = { ...student, choices: [{ ...choice!, changes: [{ at: 'long-rest' }] } as Choice] };
+    const now = wizard({ level: 9, choices: { [id('class:wizard#feat-4')]: { entries: [student.id] } } });
+    const offered = (extra: Entry) =>
+      look('spells', { now, before: hasKept ? now : undefined, extra: [extra] }, workflow).isOffered(
+        spell,
+        spells('fireball')[0]!,
+      );
+
+    expect(offered(student)).toBe(false);
+    expect(offered(resting)).toBe(true);
+  });
 });
 
 describe.each(workflows)('Expertise in %s', (_, workflow, hasKept) => {
@@ -351,6 +430,26 @@ describe('the prerequisite of several classes', () => {
     expect(messages(before, before)).toEqual([]);
     expect(messages(now, before)).toEqual([expect.stringContaining('Intelligence 13 or higher')]);
     expect(messages(now, now)).toEqual([]);
+  });
+
+  it('breaks nothing by a score that the player set on the sheet', () => {
+    const now = { ...of(legal), play: { overrides: { int: 6 } } };
+
+    expect(messages(now)).toEqual([]);
+  });
+
+  it('waits until every score is assigned', () => {
+    expect(messages(of({ 'create#ability-method': { options: ['standard-array'] } }), undefined, 'create')).toEqual([]);
+  });
+
+  it('asks nothing of a class without data', () => {
+    const bare: Entry = { id: id('class:invented-bare'), type: 'class', name: { en: 'Bare' } };
+    const now = of(legal, [
+      ['fighter', 2],
+      [bare.id, 2],
+    ]);
+
+    expect(look('abilities', { now, before: now, extra: [bare] }).issues).toEqual([]);
   });
 
   it('spares a character who was finished without it', () => {

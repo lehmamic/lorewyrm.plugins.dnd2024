@@ -729,6 +729,10 @@ function spellLevelTags(active: ActiveCharacter, owner: Entry, leveled: Leveled)
         }
       }
     }
+    // Why: a choice from before the first spell slots has no limit of its own, so the one of today counts.
+    if (highest === 0 && until !== undefined) {
+      return spellLevelTags(active, owner, leveledOf(active, owner.id));
+    }
     return highest > 0 ? spellLevels.slice(0, highest) : undefined;
   });
 }
