@@ -119,6 +119,7 @@ export function stepOffers(active: ActiveCharacter, scope: OfferScope): OfferedC
       : offeredChoices(active, {
           isInStep: ({ step }) => step === scope.step,
           sharesLists: true,
+          isAtOwnLevel: true,
         }),
   );
 }

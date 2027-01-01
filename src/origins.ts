@@ -1,6 +1,7 @@
 import type { Entry, EntryOrigin, HostApiV1 } from '@lorewyrm/plugin-api';
 
-import { type ActiveCharacter, type ActiveEntry, entriesById, levelReached } from './character';
+import { type ActiveCharacter, type ActiveEntry, entriesById, idsWithRole, levelReached } from './character';
+import type { Leveled } from './class-levels';
 import { isGrant, splitPickKey } from './repeated-entries';
 
 const en = {
@@ -61,11 +62,9 @@ export function ownerWhere(
   return undefined;
 }
 
-type EntryLevels = Map<string, number>;
+const arrivalLevels = new WeakMap<readonly ActiveEntry[], Map<string, number>>();
 
-const entryLevels = new WeakMap<readonly ActiveEntry[], EntryLevels>();
-
-function arrivalOf(source: EntryOrigin, levels: EntryLevels, active: ActiveCharacter): number {
+function arrivalOf(source: EntryOrigin, active: ActiveCharacter, below: readonly string[]): number {
   const ownerId = ownerOf(source);
   let at = source.step?.at;
   if (at === undefined && !isGrant(source)) {
@@ -73,45 +72,64 @@ function arrivalOf(source: EntryOrigin, levels: EntryLevels, active: ActiveChara
     at = ownerEntryOf(source, active)?.choices?.find(({ id }) => id === choiceId)?.level;
   }
   const owner = entriesById(active.entries).get(ownerId);
-  return Math.max(owner && at !== undefined ? levelReached(active, owner, at) : (at ?? 1), levels.get(ownerId) ?? 1);
+  return Math.max(owner && at !== undefined ? levelReached(active, owner, at) : (at ?? 1), arrivalBelow(ownerId, active, below));
 }
 
-function levelsOf(active: ActiveCharacter): EntryLevels {
-  const known = entryLevels.get(active.entries);
-  if (known) {
+// Why: entries can grant each other, and a way that comes back to an entry never gives it at an earlier level.
+function arrivalBelow(id: string, active: ActiveCharacter, below: readonly string[]): number {
+  if (below.includes(id)) {
+    return Infinity;
+  }
+  const found = entriesById(active.entries).get(id);
+  if (!found) {
+    return 1;
+  }
+  if (found.entry.type === 'class') {
+    return levelReached(active, found, 1);
+  }
+  let levels = arrivalLevels.get(active.entries);
+  if (!levels) {
+    levels = new Map();
+    arrivalLevels.set(active.entries, levels);
+  }
+  const known = levels.get(id);
+  if (known !== undefined) {
     return known;
   }
-  const levels: EntryLevels = new Map(active.entries.map(({ entry }) => [entry.id, Infinity]));
-  // Why: entries can grant each other, so the levels go down from Infinity until none changes.
-  let isSettled = false;
-  while (!isSettled) {
-    isSettled = true;
-    for (const found of active.entries) {
-      const { entry, sources } = found;
-      let level = Infinity;
-      for (let index = 0; index < sources.length; index++) {
-        const source = sources[index]!;
-        level = Math.min(level, arrivalOf(source, levels, active));
-      }
-      if (entry.type === 'class') {
-        level = levelReached(active, found, 1);
-      }
-      if (level < levels.get(entry.id)!) {
-        levels.set(entry.id, level);
-        isSettled = false;
-      }
-    }
+  const path = below.concat(id);
+  let level = Infinity;
+  for (let index = 0; index < found.sources.length; index++) {
+    const arrival = arrivalOf(found.sources[index]!, active, path);
+    level = arrival < level ? arrival : level;
   }
-  entryLevels.set(active.entries, levels);
-  return levels;
+  // Why: below another entry, the level can lack a way that comes back to that one.
+  if (below.length === 0) {
+    levels.set(id, level);
+  }
+  return level;
 }
 
 export function arrivalLevel(id: string, active: ActiveCharacter): number {
-  return levelsOf(active).get(id) ?? 1;
+  return arrivalBelow(id, active, []);
 }
 
 export function levelOf(source: EntryOrigin, active: ActiveCharacter): number {
-  return arrivalOf(source, levelsOf(active), active);
+  return arrivalOf(source, active, []);
+}
+
+export function heldWithRole(
+  active: ActiveCharacter,
+  roles: readonly string[],
+  { classId, until }: Omit<Leveled, 'level'>,
+): string[] {
+  const held = idsWithRole(active.entries, roles, classId);
+  return until === undefined
+    ? held
+    : held.filter((id) =>
+        entriesById(active.entries)
+          .get(id)!
+          .sources.some((source) => roles.includes(source.role ?? '') && levelOf(source, active) <= until),
+      );
 }
 
 export function originEntryOf(source: EntryOrigin, active: ActiveCharacter): Entry | undefined {

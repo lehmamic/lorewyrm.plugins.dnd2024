@@ -1,4 +1,4 @@
-import { changesOf, type EntryFilter, type HostApiV1, type StepOptions } from '@lorewyrm/plugin-api';
+import { changesOf, type Entry, type HostApiV1, type StepOptions } from '@lorewyrm/plugin-api';
 
 import { type ActiveCharacter, entriesById } from './character';
 import { type Kept, listPicks, type OfferedChoice, rememberedByFilter } from './choices';
@@ -10,34 +10,46 @@ type Mark = NonNullable<NonNullable<StepOptions['states']>[string]['owned']>[num
 
 type ListMark = { key: string; mark: Mark };
 
-function marksOfList(
-  active: ActiveCharacter,
-  list: string,
-  filter: EntryFilter | undefined,
-  host: HostApiV1,
-): ListMark[] {
+function marksOfList(active: ActiveCharacter, list: string, host: HostApiV1): (ListMark & { entry: Entry })[] {
   const byId = entriesById(active.entries);
   const made = new Map<string, Mark>();
   return listPicks(active, list).flatMap(({ id, key }) => {
     const found = byId.get(id);
     const source = found?.sources.find((candidate) => candidate.from === key);
-    if (!found || !source || !fitsFilter(found.entry, filter)) {
+    if (!found || !source) {
       return [];
     }
     const mark = made.get(id) ?? { id, label: host.localize(found.entry.name), origin: originOf(source, active, host) };
     made.set(id, mark);
-    return [{ key, mark }];
+    return [{ key, mark, entry: found.entry }];
   });
 }
 
-function marksOutside(marks: readonly ListMark[], isField: (key: string) => boolean): Mark[] {
+// Why: loops without callbacks, because this runs for every pick of a list at every field and the engine pays for each.
+function marksOutside(
+  marks: readonly ListMark[],
+  key: string,
+  fields: ReadonlyMap<string, string>,
+  parts: readonly string[] | undefined,
+): Mark[] {
   const outside: Mark[] = [];
-  for (const { key, mark } of marks) {
-    if (!isField(key) && !outside.includes(mark)) {
-      outside.push(mark);
+  for (let index = 0; index < marks.length; index++) {
+    const pick = marks[index]!;
+    const isInField = parts ? holdsAll(fields.get(pick.key), parts) : pick.key === key;
+    if (!isInField && !outside.includes(pick.mark)) {
+      outside.push(pick.mark);
     }
   }
   return outside;
+}
+
+function holdsAll(field: string | undefined, parts: readonly string[]): boolean {
+  for (let index = 0; index < parts.length; index++) {
+    if (!field?.includes(parts[index]!)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 // Why: no map, set, or copied string per choice, because the engine pays for them and a wizard has dozens of choices.
@@ -69,8 +81,9 @@ function joined(known: readonly Mark[], marks: readonly Mark[], all: readonly Li
   return rows;
 }
 
-function occasionsOf({ choice }: Pick<OfferedChoice, 'choice'>): string {
-  return choice.type === 'pick' ? changesOf(choice).map(({ at }) => at).join(' ') : '';
+function fieldPartsOf({ choice, maxSpellLevel = 0 }: Pick<OfferedChoice, 'choice' | 'maxSpellLevel'>): string {
+  const parts = choice.type === 'pick' ? changesOf(choice).map(({ at }) => at) : [];
+  return parts.concat(`spell-level-${maxSpellLevel}`).join(' ');
 }
 
 // Why: the app drops the marks of picks in a joined field, and the engine pays for each. An earlier choice and a gap of a
@@ -79,7 +92,7 @@ function fieldsOf(offers: readonly OfferedChoice[], kept: Kept | undefined): Map
   return new Map(
     offers
       .filter(({ key, earlier }) => !earlier && (!kept || !!kept[key]))
-      .map((offer) => [offer.key, ` ${occasionsOf(offer)} `]),
+      .map((offer) => [offer.key, ` ${fieldPartsOf(offer)} `]),
   );
 }
 
@@ -93,30 +106,27 @@ export function withListPicks(
   const states = { ...options.states };
   const fields = isJoined ? fieldsOf(offers, kept) : new Map<string, string>();
   const marksByFilter = rememberedByFilter<ListMark[]>();
-  const byOccasions = new Map<ListMark[], Map<string, Mark[]>>();
+  const marksByList = new Map<string, ReturnType<typeof marksOfList>>();
+  const markedFields = new Map<ListMark[], Set<string>>();
   for (const offer of offers) {
     const { key, choice, wholeFilter } = offer;
     const list = choice.type === 'pick' ? choice.list : undefined;
     if (list === undefined) {
       continue;
     }
-    const all = marksByFilter(offer, () => marksOfList(active, list, wholeFilter, host));
-    const occasions = fields.get(key)?.trim();
-    let others: Mark[] | undefined;
-    if (occasions === undefined) {
-      others = marksOutside(all, (member) => member === key);
-    } else {
-      const known = byOccasions.get(all) ?? new Map<string, Mark[]>();
-      byOccasions.set(all, known);
-      others = known.get(occasions);
-      if (!others) {
-        const needed = occasions.split(' ');
-        others = marksOutside(all, (member) => {
-          const theirs = fields.get(member);
-          return theirs !== undefined && needed.every((at) => !at || theirs.includes(` ${at} `));
-        });
-        known.set(occasions, others);
-      }
+    const all = marksByFilter(offer, () => {
+      const marks = marksByList.get(list) ?? marksOfList(active, list, host);
+      marksByList.set(list, marks);
+      return marks.filter(({ entry }) => fitsFilter(entry, wholeFilter));
+    });
+    const parts = fields.get(key);
+    const marked = markedFields.get(all) ?? new Set<string>();
+    markedFields.set(all, marked);
+    // Why: the app shows the marks of all choices of a field together, so the first choice has them for the others.
+    const isMarked = parts !== undefined && marked.has(parts);
+    const others = isMarked ? [] : marksOutside(all, key, fields, parts?.trim().split(' ').map((at) => ` ${at} `));
+    if (parts !== undefined) {
+      marked.add(parts);
     }
     const known = states[key]?.owned ?? [];
     if (others.length > 0 || known.length > 0) {

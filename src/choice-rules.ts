@@ -14,6 +14,7 @@ import { type ActiveCharacter, entriesById, entriesOfTypes, fromsById, idsWithRo
 import type { Leveled } from './class-levels';
 import { isBackgroundBonus } from './choice-steps';
 import { fitsFilter } from './entry-filter';
+import { heldWithRole } from './origins';
 import { canBeMet, prerequisiteNoteOf, requirementText } from './prerequisites';
 import { castingTimeReason, challengeRatingReason, joinedTexts, lockReasons } from './rule-texts';
 import { weaponTags } from './stats';
@@ -80,6 +81,9 @@ export function rulesOf(entry: Entry, choiceId: string): ChoiceRule[] {
 
 export type PickLack = 'no-spell' | 'nothing' | 'all-used';
 
+/** A character as prerequisites see it. `isHeld` answers for one entry without going through all of them. */
+export type Owned = CharacterDraft & { isHeld?: (id: string) => boolean };
+
 export type LockContext = {
   active: ActiveCharacter;
   prerequisiteLevel: Leveled;
@@ -88,7 +92,7 @@ export type LockContext = {
   isSourced: boolean;
   isOwn: (from: string) => boolean;
   spellLevelTags: () => readonly string[] | undefined;
-  owned: () => CharacterDraft;
+  owned: () => Owned;
   pickLack: (id: string) => PickLack | undefined;
 };
 
@@ -198,7 +202,7 @@ const checks: { [K in ValueRule]: (value: NonNullable<ChoiceRule[K]>, context: L
       const proficient = weaponTags(active);
       return (_, facts) => (facts()?.tags.some((tag) => proficient.includes(tag)) ? undefined : reason);
     }
-    const held = new Set(idsWithRole(active.entries, [role], ownerLevel.classId));
+    const held = new Set(heldWithRole(active, [role], ownerLevel));
     return (id) => (held.has(id) ? undefined : reason);
   },
   lacksRole: (role, { active, isOwn, ownerLevel }) => {
@@ -265,13 +269,13 @@ function requirementOf(
 ): LocalizedText {
   const known = requirements.get(active) ?? new Map<string, LocalizedText>();
   requirements.set(active, known);
-  const place = JSON.stringify([prerequisites, note, isLackingSpell, classId]);
+  const isOfValue = !!prerequisites && 'value' in prerequisites && !note;
+  const place = isOfValue
+    ? `${prerequisites.value} ${prerequisites.min} ${isLackingSpell} ${classId}`
+    : JSON.stringify([prerequisites, note, isLackingSpell, classId]);
   let reason = known.get(place);
   if (!reason) {
-    reason = requirementText(
-      { prerequisites, note },
-      { find: (id) => active.find(id) ?? undefined, className: classId ? active.find(classId)?.name : undefined },
-    );
+    reason = requirementFor(active, prerequisites, note, classId);
     if (isLackingSpell) {
       reason = joinedTexts(reason, lockReasons.spellFirst);
     }
@@ -280,17 +284,33 @@ function requirementOf(
   return reason;
 }
 
+// Why: the callbacks of this function and the next ones are not in their callers, which run for every option of a choice.
+// The engine pays for a callback also in a call that never gets to it.
+function requirementFor(
+  active: ActiveCharacter,
+  prerequisites: Prerequisite | undefined,
+  note: LocalizedText | undefined,
+  classId: string | undefined,
+): LocalizedText {
+  const className = classId ? active.find(classId)?.name : undefined;
+  return requirementText({ prerequisites, note }, { find: (id) => active.find(id) ?? undefined, className });
+}
+
 const openScores = new WeakMap<ActiveCharacter, boolean>();
 
-function hasOpenScores(active: ActiveCharacter): boolean {
+function lacksScores({ character, entries }: ActiveCharacter): boolean {
+  return (
+    abilityIssues(character).length > 0 ||
+    entriesOfTypes(entries, ['background']).some(({ entry, choices }) =>
+      choices.some(({ key, choice }) => isBackgroundBonus(choice, entry.type) && !character.choices[key]?.assign),
+    )
+  );
+}
+
+export function hasOpenScores(active: ActiveCharacter): boolean {
   let isOpen = openScores.get(active);
   if (isOpen === undefined) {
-    const { character, entries } = active;
-    isOpen =
-      abilityIssues(character).length > 0 ||
-      entriesOfTypes(entries, ['background']).some(({ entry, choices }) =>
-        choices.some(({ key, choice }) => isBackgroundBonus(choice, entry.type) && !character.choices[key]?.assign),
-      );
+    isOpen = lacksScores(active);
     openScores.set(active, isOpen);
   }
   return isOpen;
@@ -321,7 +341,6 @@ function pickCheck(context: LockContext): Check | undefined {
   };
 }
 
-const metBy = new WeakMap<CharacterDraft, Map<string, boolean>>();
 const idsOf = new WeakMap<readonly CharacterEntry[], Set<string>>();
 
 function addIds(ids: Set<string>, entries: readonly CharacterEntry[]) {
@@ -343,21 +362,25 @@ function hasEntry(entries: readonly CharacterEntry[], id: string): boolean {
   return ids.has(id);
 }
 
+function hasPart(parts: readonly Prerequisite[], character: Owned, isMet: boolean): boolean {
+  return parts.some((part) => meets(part, character) === isMet);
+}
+
 // Why: many options ask for the same, such as a pact, and the API searches through all the entries for each of them,
 // which the engine pays for.
-export function meets(prerequisites: Prerequisite, character: CharacterDraft): boolean {
+export function meets(prerequisites: Prerequisite, character: Owned): boolean {
   if ('has' in prerequisites) {
-    return [character.entries, character.additions ?? []].some((entries) => hasEntry(entries, prerequisites.has));
+    const { has } = prerequisites;
+    const isHeld = character.isHeld ? character.isHeld(has) : hasEntry(character.entries, has);
+    return isHeld || hasEntry(character.additions ?? [], has);
   }
   if ('all' in prerequisites) {
-    return prerequisites.all.every((part) => meets(part, character));
+    return !hasPart(prerequisites.all, character, false);
   }
-  const known = metBy.get(character) ?? new Map<string, boolean>();
-  metBy.set(character, known);
-  const place = JSON.stringify(prerequisites);
-  const isMet = known.get(place) ?? meetsPrerequisite(prerequisites, character);
-  known.set(place, isMet);
-  return isMet;
+  if ('any' in prerequisites) {
+    return hasPart(prerequisites.any, character, true);
+  }
+  return 'not' in prerequisites ? !meets(prerequisites.not, character) : meetsPrerequisite(prerequisites, character);
 }
 
 function prerequisiteCheck(context: LockContext): Check | undefined {
@@ -365,7 +388,7 @@ function prerequisiteCheck(context: LockContext): Check | undefined {
   if (type === undefined || !isRestrictable([type])) {
     return undefined;
   }
-  let character: CharacterDraft | undefined;
+  let character: Owned | undefined;
   return (id, facts) => {
     const found = facts();
     const prerequisites = found?.prerequisites;
@@ -432,15 +455,20 @@ export function locksOf(rules: readonly ChoiceRule[], ids: readonly string[], co
   const held = entriesById(active.entries);
   const locks = new Map<LocalizedText, Lock>();
   let current = '';
+  let read: Facts | undefined;
   // Why: one function for all ids, so that a long list of candidates costs little memory in the engine.
   const facts = (): Facts | undefined => {
-    const entry = held.get(current)?.entry;
-    const known = entry ? undefined : factsOfCandidate(current);
-    const loaded = entry ?? (known ? undefined : active.find(current));
-    return known ?? (loaded ? factsOfEntry(loaded) : undefined);
+    if (!read) {
+      const entry = held.get(current)?.entry;
+      const known = entry ? undefined : factsOfCandidate(current);
+      const loaded = entry ?? (known ? undefined : active.find(current));
+      read = known ?? (loaded ? factsOfEntry(loaded) : undefined);
+    }
+    return read;
   };
   for (const id of ids) {
     current = id;
+    read = undefined;
     for (let index = 0; index < found.length; index++) {
       const { rule, check } = found[index]!;
       const reason = check(id, facts);

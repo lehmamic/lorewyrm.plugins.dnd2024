@@ -14,6 +14,7 @@ A finished character gains a level: hit points by average or by die, the feature
 - `level-twice` takes the same invocation twice in one choice, with a cantrip or a feat of its own for each, and clears one of the two.
 - `level-lost-picks` asks again for a pick that needed a replaced one and says why, also in `Change choices`.
 - `level-locks` locks an option that a rule does not allow, and says why.
+- `level-of-choice` judges each choice at the level it was made at, in the creation at a higher level and in `Change choices`.
 - `level-own-increase` refuses a feat that would meet its prerequisite only with its own increase.
 
 ## How to get to it (user POV)
@@ -520,6 +521,36 @@ choose "feat:magic-initiate-wizard#spellcasting-ability@2" "Charisma"
 finish
 see "Light" "Mending" "Shield"
 surface lessons features spells
+```
+
+- **A choice offers what its own level allows.** Epic Boons need level 19. The two spells of Wizard level 5 can be of level 3, the first six only of level 1.
+  Expertise of Bard level 2 comes before the skills of level 3.
+
+```steps
+create 20
+goto class
+select "Fighter"
+locked "class:fighter#feat-4" "Boon of Fate"
+locked "class:fighter#feat-16" "Boon of Fate"
+send "class:fighter#feat-4" "Boon of Fate"
+issue prerequisite-unmet
+create 20
+goto class
+select "Wizard"
+goto spells
+offers "class:wizard#spellbook-1" "Magic Missile"
+withholds "class:wizard#spellbook-1" "Fireball" "Wish"
+offers "class:wizard#spellbook-5" "Magic Missile" "Fireball"
+withholds "class:wizard#spellbook-5" "Wish"
+offers "class:wizard#spellbook-17" "Wish"
+create 3
+goto class
+select "Bard"
+choose "class:bard#skills" "Acrobatics" "Deception" "Performance"
+choose "class:bard#subclass" "College of Lore"
+choose "feature:college-of-lore-bonus-proficiencies#skills" "Arcana" "History" "Nature"
+locked "feature:bard-expertise#expertise" "Arcana"
+unlocked "feature:bard-expertise#expertise" "Acrobatics"
 ```
 
 ## Gotchas

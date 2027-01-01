@@ -13,10 +13,7 @@ export function withLocks(
   const states = { ...options.states };
   const made = new Map<NonNullable<OfferedChoice['locks']>[number], OptionLimit>();
   let isLocking = false;
-  for (const { key, locks, lost } of offers) {
-    if (!locks?.length) {
-      continue;
-    }
+  for (const { key, locks = [], lost } of offers.filter((offer) => offer.locks?.length)) {
     const stored = kept ? [] : storedPicks(character, key);
     // Why: the host still holds a selection whose entry is gone, and it must not spare that one.
     const sparesKept = !kept || !!kept[key];

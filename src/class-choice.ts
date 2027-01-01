@@ -8,22 +8,26 @@ import {
   type LocalizedText,
   meetsPrerequisite,
   type OptionLimit,
+  type Prerequisite,
   type StepIssue,
   type StepOptions,
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
+import { pointBuyKey } from './ability-methods';
 import { addedIds, candidateIds } from './candidates';
 import type { ActiveCharacter, ClassData } from './character';
 import { choiceLabel } from './choice-labels';
-import { ownedOf } from './choices';
+import { hasOpenScores } from './choice-rules';
+import { type Kept, ownedAt, ownedOf } from './choices';
 import { classLevel, classLevels, distinctClasses, isClassPick, levelUpWorkflow } from './class-levels';
 import { requirementText } from './prerequisites';
+import { abilityKeys } from './tables';
 import { characterBefore } from './step-character';
+import { characterBefore as characterWith } from './swaps';
 
 type ChoiceState = NonNullable<StepOptions['states']>[string];
 type OptionState = NonNullable<ChoiceState['options']>[string];
-type Kept = StepRequest['kept'];
 
 export const classKey = choiceKey(levelUpWorkflow, classLevels.choice);
 
@@ -34,6 +38,10 @@ const texts = {
   fixed: {
     en: 'You can no longer change your first class, because you chose a class for a later level.',
     de: 'Deine erste Klasse kannst du nicht mehr ändern, weil du für eine spätere Stufe eine Klasse gewählt hast.',
+  },
+  several: {
+    en: 'The ability scores no longer allow levels in several classes. ',
+    de: 'Die Attributswerte erlauben keine Stufen in mehreren Klassen mehr. ',
   },
   own: { en: 'Your classes', de: 'Deine Klassen' },
   added: { en: 'New classes', de: 'Neue Klassen' },
@@ -77,15 +85,28 @@ export function lacksClassOfLevel({ character, classByLevel, level }: ActiveChar
   return pickedIds(character).length === 0 && distinctClasses(classByLevel.slice(0, level - 1)).length > 1;
 }
 
+function prerequisitesOf({ data }: Entry): Prerequisite | undefined {
+  return (data as ClassData | undefined)?.multiclass?.prerequisites;
+}
+
 function reasonAgainst(added: Entry, held: readonly Entry[], before: ActiveCharacter): LocalizedText | undefined {
   const owned = ownedOf(before, before.level);
-  const names = { find: (id: string) => before.find(id) ?? undefined };
-  const unmet = [added, ...held].flatMap(({ name, data }) => {
-    const prerequisites = (data as ClassData).multiclass?.prerequisites;
-    return prerequisites && !meetsPrerequisite(prerequisites, owned)
-      ? [{ name, text: requirementText({ prerequisites }, names) }]
-      : [];
-  });
+  return requirementsOf(
+    [added, ...held].filter((entry) => !meetsAll(prerequisitesOf(entry), owned)),
+    before,
+  );
+}
+
+function meetsAll(prerequisites: Prerequisite | undefined, owned: CharacterDraft): boolean {
+  return !prerequisites || meetsPrerequisite(prerequisites, owned);
+}
+
+function requirementsOf(classes: readonly Entry[], { find }: ActiveCharacter): LocalizedText | undefined {
+  const names = { find: (id: string) => find(id) ?? undefined };
+  const unmet = classes.map((entry) => ({
+    name: entry.name,
+    text: requirementText({ prerequisites: prerequisitesOf(entry) }, names),
+  }));
   const textIn = (language: 'en' | 'de') =>
     unmet.map(({ name, text }) => `${name[language] ?? name.en}: ${text[language]}`).join(' ');
   return unmet.length > 0 ? { en: textIn('en'), de: textIn('de') } : undefined;
@@ -168,8 +189,49 @@ export function classIssues(request: StepRequest, host: HostApiV1): StepIssue[] 
   return reason ? issue('prerequisite-unmet', reason) : [];
 }
 
+function unmetClasses(active: ActiveCharacter): LocalizedText | undefined {
+  const { character, classByLevel } = active;
+  // Why: a value that the player set on the sheet can come from any time, so it breaks nothing here.
+  const states = character.play?.overrides
+    ? [active, { ...active, character: { ...character, play: { ...character.play, overrides: {} } } }]
+    : [active];
+  const classes = distinctClasses(classByLevel);
+  const unmet = new Set<Entry>();
+  for (const [index, added] of classes.entries()) {
+    const level = classByLevel.indexOf(added);
+    const held = classes.slice(0, index + 1);
+    for (const entry of index === 0 ? [] : held) {
+      const prerequisites = prerequisitesOf(entry);
+      if (!states.some((one) => meetsAll(prerequisites, ownedAt(one, level)))) {
+        unmet.add(entry);
+      }
+    }
+  }
+  return requirementsOf([...unmet], active);
+}
+
+/** The prerequisites that the character had to meet before each level that began a further class. */
+export function severalClassesIssues(active: ActiveCharacter, kept: Kept | undefined, host: HostApiV1): StepIssue[] {
+  if (distinctClasses(active.classByLevel).length < 2 || hasOpenScores(active)) {
+    return [];
+  }
+  const reason = unmetClasses(active);
+  if (!reason || (kept && hasSamePoints(active, kept) && unmetClasses(characterWith(active, kept))?.en === reason.en)) {
+    return [];
+  }
+  const message = { en: texts.several.en + reason.en, de: texts.several.de + reason.de };
+  return [{ code: 'prerequisite-unmet', message: host.localize(message) }];
+}
+
+// Why: bought scores are values of the character, which kept does not have, so only the points tell that they changed.
+function hasSamePoints({ character }: ActiveCharacter, kept: Kept): boolean {
+  const before = kept[pointBuyKey]?.spend ?? {};
+  const now = character.choices[pointBuyKey]?.spend ?? {};
+  return abilityKeys.every((ability) => (before[ability] ?? 0) === (now[ability] ?? 0));
+}
+
 // Why: a level that names its class keeps it, so another first class would become one more class of the character.
-function fixedFirstClass({ find }: ActiveCharacter, kept: Kept): Entry | undefined {
+function fixedFirstClass({ find }: ActiveCharacter, kept: StepRequest['kept']): Entry | undefined {
   return kept && Object.keys(kept.choices).some(isClassPick)
     ? kept.entries.flatMap((id) => find(id) ?? []).find(({ type }) => type === 'class')
     : undefined;

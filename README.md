@@ -490,6 +490,7 @@ An action with a saving throw, here with effects to choose from:
 - A new class needs `data.multiclass.prerequisites` of the new class and of every class that the character has, with the scores before the level-up. A class that the character has needs nothing. A class without `prerequisites` is always allowed.
 - The step locks a class with the reason. It knows the classes of the SRD from `src/candidates.json`, those of a content pack from [the lists of the app](#the-table-of-the-srd-and-the-lists-of-the-app), and the classes that the character has.
 - A roll for hit points counts only for its die: `level-up#hit-points-roll` for the die of the first class, and `level-up#hit-points-roll-d<n>` for another one.
+- Creation and Change choices check these prerequisites again in the step Abilities, see [The level of a choice](#the-level-of-a-choice).
 - In Change choices the first class is fixed as soon as a level names its class, also when it names the first one: the level would keep it as a second class. The class of a finished level cannot change.
 
 A choice never asks for more than is free. When fewer options are left than its count, it asks for those, and when none is left, for nothing, such as the second Fighting Style of a Champion who has every style. It counts the entries of the content packs from [the lists of the app](#the-table-of-the-srd-and-the-lists-of-the-app), so it asks for the whole count until the app has sent the list. These are the exceptions:
@@ -785,6 +786,20 @@ Another entry can replace the limits of `byLevel`, such as a subclass that allow
 An entry that lists `prerequisites` is locked in the same way while the character does not meet them, with a reason such as "From level 9, needs Pact of the Tome.". `describeOptions` states the requirement of every feat and feature, so an entry of a content pack shows it too. A lock of a prerequisite alone never blocks a choice. The class comes before the ability scores, so a prerequisite of a score locks nothing until the scores and the bonus of the background are assigned. `validateStep` reports such a pick at any time. The ability scores for the prerequisites of a feat are those without the increases of this feat and of the other feats that the character gets at the same level, and without everything from a later level. So a feat does not meet its prerequisite with its own increase. A feat that a stored character already has stays, unless a change in Change choices takes away the score that it needs.
 
 `data.prerequisiteNote` holds a prerequisite that `prerequisites` cannot express, such as a cantrip that deals damage, as a phrase in the words of the book. The entry is locked while a required choice of its own asks for something that the character has to hold and does not, and the reason holds the level, the note, and the step to choose in first. `validateStep` refuses a new pick of it with `prerequisite-unmet`. The step Class comes before the step Spells, so a new Warlock picks the cantrip and then goes back to the invocation. The steps can be done in any order.
+
+#### The level of a choice
+
+Creation and Change choices judge each choice at the level of the character that it belongs to, as the level-up did. Later levels do not count for it:
+
+- A feat is measured by the level, the ability scores, and the entries of its level. So an Epic Boon fits into the slot of level 19, and not into that of level 4.
+- A choice of spells with the tag `leveled` offers the spell levels that the class had slots for. The choices of the spellbook of a Wizard therefore form one field for each highest spell level, and a spell of one field is not offered in another.
+- A choice with `requiresRole`, such as Expertise, takes only what the character had with this role by then.
+
+The current level counts for a choice that can change later, because nothing tells when the player made the pick. These are the choices with a rule that has `change`, those of an entry that such a choice gives, such as the cantrip of an invocation, and those that pick from what such a choice gives. `src/own-level.ts` finds the level.
+
+A pick in `kept` that meets the rules only at the current level stays, because earlier versions offered it. It is refused when a change takes away what it had at its own level.
+
+The step Abilities also checks the prerequisites for several classes again. Each level that began a further class needs `data.multiclass.prerequisites` of this class and of those before it, with the scores before this level. A score that the player set on the sheet breaks nothing. A finished character who already broke a prerequisite gets no message while the change leaves it as it was.
 
 ### Repeatable entries
 

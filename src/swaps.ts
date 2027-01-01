@@ -10,7 +10,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { addedIds, candidateIds } from './candidates';
-import { type ActiveCharacter, type ActiveEntry, idsWithRole, withChoices } from './character';
+import { type ActiveCharacter, type ActiveEntry, withChoices } from './character';
 import { levelRuleOf } from './choice-changes';
 import { choiceLabel } from './choice-labels';
 import { isRestrictable, locksOptions, rulesOf } from './choice-rules';
@@ -27,9 +27,10 @@ import {
   requiredRoles,
   selectedIds,
 } from './choices';
+import type { Leveled } from './class-levels';
 import { withinFree } from './free-picks';
 import { withOptionsOf } from './known-spells';
-import { classOf } from './origins';
+import { classOf, heldWithRole } from './origins';
 import { isGrant, isRepeatable, sourcesOfChoice, splitPickKey, takesPick, timesOf } from './repeated-entries';
 import { weaponTags } from './stats';
 import {
@@ -100,35 +101,37 @@ function isGivenUpAs({ entries, character }: ActiveCharacter, role: string, id: 
   );
 }
 
+type HolderLevel = Omit<Leveled, 'level'>;
+
 // Why: a pick such as the cantrip of an invocation stops fitting when the player replaces what it improves.
 // Only what no replaced pick explains needs the character before, such as an option or a proficiency with a kind of
 // weapon, because the engine pays for tracing a second character.
 function lostPicks(
   active: ActiveCharacter,
   { key, role }: { key: string; role: string | undefined },
-  classId: string | undefined,
+  leveled: HolderLevel,
   kept: Kept,
   swappedAway: ReadonlySet<string>,
 ): ReadonlySet<string> {
   if (role === undefined || swappedAway.size === 0) {
     return noIds;
   }
-  const missing = notHeld(active, role, classId, selectedIds(kept[key]));
+  const missing = notHeld(active, role, leveled, selectedIds(kept[key]));
   const unexplained = missing.filter((id) => !isGivenUpAs(active, role, id, kept));
   if (unexplained.length === 0) {
     return missing.length > 0 ? new Set(missing) : noIds;
   }
-  const missingBefore = notHeld(characterBefore(active, kept), role, classId, unexplained);
+  const missingBefore = notHeld(characterBefore(active, kept), role, leveled, unexplained);
   return new Set(missing.filter((id) => !missingBefore.includes(id)));
 }
 
 function notHeld(
   active: ActiveCharacter,
   role: string,
-  classId: string | undefined,
+  leveled: HolderLevel,
   ids: readonly string[],
 ): string[] {
-  const held = idsWithRole(active.entries, [role], classId);
+  const held = heldWithRole(active, [role], leveled);
   return ids.filter((id) => {
     const entry = held.includes(id) ? undefined : active.find(id);
     return entry && !(entry.type === 'weapon' && entry.tags?.some((tag) => weaponTags(active).includes(tag)));
@@ -146,8 +149,9 @@ export function withLostPicks(
     return offers;
   }
   return offers.map((offer) => {
-    const { key, fromRoles } = offer;
-    const lost = lostPicks(active, { key, role: fromRoles?.[0] }, classOf({ from: key }, active), kept, swappedAway);
+    const { key, fromRoles, until } = offer;
+    const leveled = { classId: classOf({ from: key }, active), until };
+    const lost = lostPicks(active, { key, role: fromRoles?.[0] }, leveled, kept, swappedAway);
     return lost.size > 0 ? { ...offer, lost } : offer;
   });
 }
@@ -253,7 +257,7 @@ export function earlierOffers(
     .filter(({ key }) => kept[key])
     .flatMap((found) => {
       const [role] = requiredRoles(rulesOf(found.found.entry, found.choice.id));
-      const lost = lostPicks(active, { key: found.key, role }, found.found.classId, kept, swappedAway);
+      const lost = lostPicks(active, { key: found.key, role }, { classId: found.found.classId }, kept, swappedAway);
       const again = againOf(active, found, kept);
       const swap = swapOf(found);
       if (!again) {

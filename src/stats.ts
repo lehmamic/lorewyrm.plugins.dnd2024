@@ -224,7 +224,7 @@ export function scoreChanges(active: ActiveCharacter): readonly ScoreChange[] {
     };
   });
   for (const found of active.entries) {
-    if (isItem(found.entry)) {
+    if (found.grants.length === 0 || isItem(found.entry)) {
       continue;
     }
     for (const grant of found.grants) {

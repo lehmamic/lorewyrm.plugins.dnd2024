@@ -8,7 +8,7 @@ import { keysBelowPick, timesOf } from './repeated-entries';
 import { lockReasons } from './rule-texts';
 
 function repeatableEntries(active: ActiveCharacter, { key, choice, wholeFilter }: OfferedChoice): Entry[] {
-  if (choice.type !== 'pick' || !wholeFilter || !isRestrictable(wholeFilter.types ?? [])) {
+  if (choice.type !== 'pick' || !wholeFilter) {
     return [];
   }
   if (countRange(choice.count).max < 2 && choice.list === undefined) {
@@ -37,7 +37,7 @@ export function withRepeats(
 ): StepOptions {
   const listOf = ({ choice }: OfferedChoice) => (choice.type === 'pick' ? choice.list : undefined);
   const states: NonNullable<StepOptions['states']> = {};
-  for (const offer of offers) {
+  for (const offer of offers.filter(({ wholeFilter }) => isRestrictable(wholeFilter?.types ?? []))) {
     const { key, choice } = offer;
     const entries = repeatableEntries(active, offer);
     if (choice.type !== 'pick' || entries.length === 0) {
