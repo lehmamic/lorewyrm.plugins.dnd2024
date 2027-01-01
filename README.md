@@ -61,7 +61,7 @@ For the wizards on level 5 it also adds every Wizard spell of the SRD to the spe
 
 | Character | Listed from level | Highest |
 |---|---|---|
-| Three classes | 6 | 25.6 MB |
+| Three classes | 6 | 25.9 MB |
 | Two classes | 6 | 24.5 MB |
 | Several classes with a wizard that copied every Wizard spell of the SRD it can into the spellbook | 1 | 25.8 MB |
 | Warlock | 13 | 19.1 MB |
