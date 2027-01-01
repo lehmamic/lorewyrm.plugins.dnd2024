@@ -529,7 +529,7 @@ Hit Dice of one kind are the resource `hitDice` with the sides `hitDie.sides`. W
 
 When two classes have a resource or a column of the class table with the same name, the higher one counts. Uses that the rules give to one class, as "this class's Channel Divinity" does, stay apart: `data.ownUses` of the feature names the resource, and the class that gets it second has it as `<resource>.<class>`, such as `channelDivinity.paladin`. `pack.json` needs a label for this key.
 
-One limit remains for content packs. When a class gives a feat, the app compares the `level` of the choices and progression steps of this feat with the level in the class. The plugin uses the level of the character for everything else in the feat.
+The `entryLevels` of `level-up` list feats under `characterLevel`, so the app also counts the `level` of the choices and progression steps of a feat by the level of the character, also when a class gives the feat. A choice that a feat brings at a later level is asked in the level-up to it. A character of level 20 makes a choice that it missed, for example after a content pack added it, in Change choices: the step of the choice offers it as open.
 
 #### Spells of several classes
 

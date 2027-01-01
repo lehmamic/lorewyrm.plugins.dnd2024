@@ -13,6 +13,7 @@ export const classLevels: EntryLevels = {
   workflow: levelUpWorkflow,
   choice: 'class',
   entries: { types: ['class'] },
+  characterLevel: { types: ['feat'] },
   later: { withoutRoles: ['proficiency'], withoutChoices: ['equipment'], data: 'multiclass' },
 };
 
