@@ -287,9 +287,12 @@ describe('damage of cantrips', () => {
           classId: 'cleric',
           level: 7,
           abilities: { wis },
-          choices: picked('cleric-blessed-strikes#blessed-strikes', option),
+          choices: {
+            ...picked('cleric-blessed-strikes#blessed-strikes', option),
+            [id('class:cleric#cantrips-1')]: { entries: [id('spell:sacred-flame')] },
+          },
         },
-        spells,
+        spells.filter((spell) => spell !== 'sacred-flame'),
       );
 
     expect(damageOf(cleric('potent-spellcasting', 16), 'sacred-flame-radiant')).toBe('2d8+3');

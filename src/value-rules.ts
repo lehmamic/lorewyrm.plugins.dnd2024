@@ -574,9 +574,12 @@ export function advantageSources(rules: readonly ActiveValueRule[], target: Adva
 const spellGivers: readonly string[] = ['class', 'species', 'background', 'feat'];
 
 function isSpellOfClass({ sources }: ActiveEntry, classId: string, active: ActiveCharacter): boolean {
-  return sources.some(
-    (source) => ownerWhere(source, active, ({ entry }) => spellGivers.includes(entry.type))?.entry.id === classId,
-  );
+  const isOfList = ({ entry }: ActiveEntry) =>
+    entry.id === classId || (entry.type !== 'class' && entry.data?.spellList === classId.split(':').pop());
+  return sources.some((source) => {
+    const owner = ownerWhere(source, active, ({ entry }) => spellGivers.includes(entry.type));
+    return owner !== undefined && isOfList(owner);
+  });
 }
 
 export function selectsSpell(

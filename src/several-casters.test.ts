@@ -451,6 +451,63 @@ describe('a spell of a feat or species', () => {
     });
   });
 
+  describe('with the feature of a class for the cantrips of its list', () => {
+    const potentCantrips = (classId: string, feat: string, picked: string[], from = host) => {
+      const plain = leveled([[classId, 16], ['fighter', 4]], {
+        values: abilities,
+        choices: {
+          [`${feat}#cantrips`]: spells(...picked),
+          [`${feat}#spellcasting-ability`]: { options: ['wis'] },
+          [id('feature:druid-elemental-fury#elemental-fury')]: { options: ['potent-spellcasting'] },
+          [id('feature:cleric-blessed-strikes#blessed-strikes')]: { options: ['potent-spellcasting'] },
+        },
+      });
+      const character = { ...plain, entries: [...plain.entries, { id: feat }] };
+      const actions = deriveStats(character, from).actions!;
+      return Object.fromEntries(
+        picked.map((slug) => {
+          const [damage] = rollsOf(character, slug, from).flatMap((roll) =>
+            roll.type === 'damage' ? [roll.text] : (roll.damage ?? []).map(({ text }) => text),
+          );
+          const range = actions.find(({ entry }) => entry === id(`spell:${slug}`))?.range?.en;
+          return [slug, [damage, range]];
+        }),
+      );
+    };
+
+    it.each([
+      {
+        classId: 'druid',
+        feat: 'magic-initiate-druid',
+        spells: { 'poison-spray': ['4d12+3 poison', '330 ft.'], 'produce-flame': ['4d8+3 fire', 'Self'] },
+      },
+      {
+        classId: 'druid',
+        feat: 'magic-initiate-wizard',
+        spells: { 'poison-spray': ['4d12 poison', '30 ft.'], 'fire-bolt': ['4d10 fire', '120 ft.'] },
+      },
+      { classId: 'cleric', feat: 'magic-initiate-cleric', spells: { 'sacred-flame': ['4d8+3 radiant', '60 ft.'] } },
+      { classId: 'cleric', feat: 'magic-initiate-wizard', spells: { 'fire-bolt': ['4d10 fire', '120 ft.'] } },
+    ])('adds it to a $classId with the cantrips of $feat only from its list', ({ classId, feat, spells: rows }) => {
+      expect(potentCantrips(classId, id(`feat:${feat}`), Object.keys(rows))).toEqual(rows);
+    });
+
+    it('adds it to the cantrips of a feat of a content pack with the list of the class', () => {
+      const magicInitiate = packEntries.find((entry) => entry.id === id('feat:magic-initiate-druid'))!;
+      const glade = (spellList: string): Entry => ({
+        ...magicInitiate,
+        id: 'demo:feat:glade-whisper',
+        name: { en: 'Glade Whisper', de: 'Lichtungsflüstern' },
+        data: { ...magicInitiate.data, spellList },
+      });
+      const damageWith = (spellList: string) =>
+        potentCantrips('druid', 'demo:feat:glade-whisper', ['poison-spray'], testHost({ extra: [glade(spellList)] }));
+
+      expect(damageWith('druid')).toEqual({ 'poison-spray': ['4d12+3 poison', '330 ft.'] });
+      expect(damageWith('wizard')).toEqual({ 'poison-spray': ['4d12 poison', '30 ft.'] });
+    });
+  });
+
   it('counts for the first class when no entry gives it', () => {
     expect(linesOf({ entries: [{ id: id('class:druid') }, { id: id('spell:poison-spray') }] })).toEqual(ofClasses);
   });
