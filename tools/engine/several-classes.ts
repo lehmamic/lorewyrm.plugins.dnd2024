@@ -16,11 +16,14 @@ const worn = [
   'wand-of-fireballs',
 ];
 
+// Why: these three give spells, so their attunement costs the most.
+const attuned = ['staff-of-power', 'ring-of-spell-storing', 'wand-of-fireballs'];
+
 export function wearingMagicItems(character: CharacterDraft): CharacterDraft {
   const inventory = Object.fromEntries(
-    worn.map((slug, index) => [
+    worn.map((slug) => [
       slug,
-      { entry: `dnd-2024:magic-item:${slug}`, quantity: 1, equipped: true, states: { attuned: index < 3 } },
+      { entry: `dnd-2024:magic-item:${slug}`, quantity: 1, equipped: true, states: { attuned: attuned.includes(slug) } },
     ]),
   );
   return { ...character, play: { ...character.play, inventory } };

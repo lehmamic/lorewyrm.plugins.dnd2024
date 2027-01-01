@@ -44,7 +44,7 @@ The server runs the plugin in the JavaScript engine [Jint](https://github.com/se
 It has two parts:
 
 - `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. Each request has the lists of SRD ids that the app offers, because they count towards the limit too. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. `holding` is measured for the finished characters with the rules and facilities of `fixtures/content-packs/dnd-2024-bastions`, `crafting` for the characters with magic variants and the item that casts the most spells, and `hazard` for every trap of the SRD in each range of levels and in both languages. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
-- For every combination of two and three classes of the SRD, it plays a character to level 20, with ten and ten or six, seven, and seven levels, and writes `deriveStats` with and without nine worn magic items, three of them attuned.
+- For every combination of two and three classes of the SRD, it plays a character to level 20, with ten and ten or six, seven, and seven levels, and writes `deriveStats` with and without nine worn magic items, of which the three that give spells are attuned.
 - `tools/engine/engine-check.csproj` runs each request in a new engine, with the package in `dist/` and the host scripts of `@lorewyrm/plugin-api`. It counts the bytes that the call allocates, without the setup of the engine. It also measures the `options` and `validateStep` cases of `golden.json`.
 
 The check does not measure [entries of a content pack that the plugin reads for a lock](#the-table-of-the-srd-and-the-lists-of-the-app). Each needs about 25 KB. With 136 made up entries the most expensive call needed 19 MB, and with 408 it needed 26 MB.
@@ -57,24 +57,23 @@ For the wizards on level 5 it also adds every Wizard spell of the SRD to the spe
 
 #### Sheets above 16 MB
 
-`deriveStats` cannot stay within 16 MB for these characters. `tools/engine/requests.ts` lists them, with a limit of 28 MB. The values are the highest of the check, with the SRD alone.
+`deriveStats` cannot stay within 16 MB for these characters. `tools/engine/requests.ts` lists them, with a limit of 28 MB, from the first level on which the check measured more than 16 MB. The values are the highest of the check, with the SRD alone.
 
 | Character | Listed from level | Highest |
 |---|---|---|
-| Three classes | 5 | 26.4 MB |
-| Two classes | 5 | 25.2 MB |
-| A wizard with every Wizard spell of the SRD in the spellbook | 5 | 23.2 MB |
-| Warlock | 10 | 19.7 MB |
-| Druid | 8 | 19.6 MB |
-| Wizard | 13 | 19.3 MB |
-| Sorcerer | 12 | 18.3 MB |
-| Cleric | 15 | 17.4 MB |
-| Bard | 16 | 17.1 MB |
-| Paladin | 17 | 16.6 MB |
-| Ranger | 17 | 16.1 MB |
-| Monk | 20 | 15.9 MB |
+| Three classes | 6 | 26.3 MB |
+| Two classes | 6 | 25.0 MB |
+| A wizard with every Wizard spell of the SRD in the spellbook | 1 | 23.1 MB |
+| Warlock | 12 | 19.6 MB |
+| Druid | 10 | 19.5 MB |
+| Wizard | 16 | 19.2 MB |
+| Sorcerer | 16 | 18.2 MB |
+| Cleric | 20 | 17.3 MB |
+| Bard | 20 | 17.1 MB |
+| Paladin | 20 | 16.5 MB |
+| Ranger | 20 | 16.0 MB |
 
-A class is listed from the first level above 15 MB, so that a small change does not fail the check. The reasons are the same for all of them:
+The check plays characters with two classes only to level 20, with a median of 19.8 MB, and those with three classes on every level. With nine worn magic items, of which the three that give spells are attuned, a sheet needs 0.1 to 0.2 MB more. The reasons are the same for all of them:
 
 - The host makes a new string of each entry that the plugin reads and parses it. The sheet needs every entry of the character, about 28 KB each. A character with three classes on level 20 has about 170 of them, which is about 5.5 MB.
 - `traceEntries` of `@lorewyrm/plugin-api` traces these entries for about 4.5 MB.

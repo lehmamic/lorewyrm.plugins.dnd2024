@@ -118,20 +118,19 @@ function sheetRequest(name: string, operation: PluginOperation, input: unknown):
 const classesOf = ({ entries }: CharacterDraft) =>
   entries.filter(({ id }) => packEntries.find((entry) => entry.id === id)?.type === 'class').map(({ id }) => id);
 
-// Why: the README lists these sheets with their values, because they need more than 16 MB.
+// Why: README.md lists these sheets with their values.
 const listedLimit = 28;
 const listedFrom: Record<string, number> = {
-  'dnd-2024:class:druid': 8,
-  'dnd-2024:class:warlock': 10,
-  'dnd-2024:class:sorcerer': 12,
-  'dnd-2024:class:wizard': 13,
-  'dnd-2024:class:cleric': 15,
-  'dnd-2024:class:bard': 16,
-  'dnd-2024:class:paladin': 17,
-  'dnd-2024:class:ranger': 17,
-  'dnd-2024:class:monk': 20,
+  'dnd-2024:class:druid': 10,
+  'dnd-2024:class:warlock': 12,
+  'dnd-2024:class:sorcerer': 16,
+  'dnd-2024:class:wizard': 16,
+  'dnd-2024:class:bard': 20,
+  'dnd-2024:class:cleric': 20,
+  'dnd-2024:class:paladin': 20,
+  'dnd-2024:class:ranger': 20,
 };
-const severalClassesFrom = 5;
+const severalClassesFrom = 6;
 
 function isListed(character: CharacterDraft): boolean {
   const classes = classesOf(character);
