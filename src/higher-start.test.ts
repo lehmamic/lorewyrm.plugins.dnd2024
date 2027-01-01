@@ -7,12 +7,14 @@ import {
   type CharacterDraft,
   type Entry,
   type Inventory,
+  matchesFilter,
   type Shop,
   shopAccount,
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
 import { deriveStats } from './stats';
+import { appWith } from './test/app';
 import { tablesOf } from './test/book-tables';
 import { fighter, testHost } from './test/characters';
 import { options, validateStep } from './workflow';
@@ -239,6 +241,47 @@ describe('the magic items of a higher start', () => {
     ['of the gear table', id('item:potion-of-healing')],
   ])('cannot be one %s', (_, entry) => {
     expect(issuesOf(withPick('uncommon', entry))).toEqual([[keyOf('uncommon'), 'not-allowed']]);
+  });
+
+  describe('with a collective entry of a content pack', () => {
+    const glassItem = (slug: string, tags: string[], data: Entry['data'] = {}): Entry => ({
+      id: `sample:magic-item:${slug}`,
+      type: 'magic-item',
+      name: { en: slug },
+      tags,
+      data,
+    });
+    const blade = glassItem('glass-blade', ['uncommon', 'rare']);
+    const variants = [
+      glassItem('glass-blade-short', ['uncommon'], { base: blade.id }),
+      glassItem('glass-blade-long', ['rare'], { base: blade.id }),
+    ];
+    const extra = [blade, ...variants, lantern];
+    const { at } = appWith(extra);
+    const ask = (rarity: string, picked: Entry) => {
+      const character = { ...withPick(rarity, picked.id), startLevel: 11 };
+      const { choices = [], issues } = at({ workflow: 'create', step: 'equipment', character });
+      const { choice } = choices.find(({ key }) => key === keyOf(rarity))!;
+      return {
+        offered: extra.filter((entry) => matchesFilter(entry, choice.type === 'pick' ? choice.from! : {})),
+        codes: issues.filter(({ choice: key }) => key === keyOf(rarity)).map(({ code }) => code),
+      };
+    };
+
+    it.each([
+      ['uncommon', [variants[0], lantern]],
+      ['rare', [variants[1]]],
+    ])('offers its variants instead of it as %s', (rarity, expected) => {
+      expect(ask(rarity, expected[0]!).offered).toEqual(expected);
+      expect(ask(rarity, blade).codes).toContain('not-allowed');
+      expect(ask(rarity, expected[0]!).codes).not.toContain('not-allowed');
+    });
+
+    it('offers an entry that no other names as its base', () => {
+      const alone = appWith([blade]).at({ workflow: 'create', step: 'equipment', character: withPick('uncommon', blade.id) });
+
+      expect(alone.issues.filter(({ choice }) => choice === keyOf('uncommon'))).toEqual([]);
+    });
   });
 
   it('explains them once, above the first rarity', () => {
