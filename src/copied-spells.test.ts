@@ -228,6 +228,15 @@ describe('a level-up of a wizard with an added spell', () => {
     expect(plugin.deriveStats(both, host)).toEqual(plugin.deriveStats(picked, host));
   });
 
+  it('asks for no spell of the book when every one was added', () => {
+    const all = adding(wizard5, ...wizardSpells.map((entry) => entry.id), echo.id);
+    const levelUp = { ...request({ ...all, level: 6 }), kept: keptOfLevelUp(all) };
+
+    expect(offers(change(all), prepared, fireball)).toBe(true);
+    expect((optionsAt(levelUp).choices ?? []).map((open) => open.key)).not.toContain(book6);
+    expect(issuesAt(levelUp).map((issue) => issue.choice)).not.toContain(book6);
+  });
+
   it('refuses to pick an added spell anew after the level-up', () => {
     const other = choosing(at6, book6, spell('fly'), spell('counterspell'));
 
@@ -284,6 +293,9 @@ describe('a character without a spell book', () => {
     });
 
     expect(statsWith).toEqual(stats);
+    expect(plugin.describeRolls!({ character: withBook }, host)).toEqual(
+      expect.arrayContaining(plugin.describeRolls!({ character }, host)),
+    );
     expect(withoutBook).toEqual(held);
     expect(heldWith.filter((entry) => !before.has(entry.id)).every((entry) => entry.roles?.join() === 'spellbook')).toBe(
       true,
@@ -307,6 +319,17 @@ describe('a character without a spell book', () => {
       });
       expect(optionsAt(levelUp(withBook))).toEqual(optionsAt(levelUp(character)));
     }
+  });
+});
+
+describe('a fighter with the feat Magic Initiate', () => {
+  const level1 = `${id('feat:magic-initiate-wizard')}#level-1-spell`;
+  const fighter = played(5, id('class:fighter'));
+
+  it('can still choose an added spell there', () => {
+    const character = adding(fighter, spell('shield'));
+
+    expect(offers(change(character, character, 'spells'), level1, spell('shield'))).toBe(true);
   });
 });
 

@@ -52,7 +52,9 @@ The app asks for one recipe of `crafting` at a time, and so does the check. The 
 
 It prints the most expensive call of each step. `deriveStats`, `describeRolls`, and `validateChoices` are in the table without a limit. The time in the table depends on the machine and is not checked.
 
-For the wizards on level 5 it also adds every Wizard spell of the SRD to the spellbook, the most that the player can add. On higher levels such a character needs more than 16 MB: on level 20 the most expensive step needed 27 MB, below the 32 MB of the server. A wizard who adds only some spells needs less.
+For the wizards on level 5 it also adds every Wizard spell of the SRD to the spellbook. On higher levels such a character needs more than 16 MB: on level 20 the most expensive step needed 30 MB, close to the 32 MB of the server. With 40 added spells it needed 18 MB. Each spell of a content pack that a player adds counts too.
+
+The calls without a limit in the check grow faster with added spells. `deriveStats` of a wizard on level 20 needed 24 MB without any, 29 MB with 40, and 32 MB with 60. On level 5 it reached 32 MB with about 140.
 
 Some things cost much more in this engine than they look. A call of `JSON.parse` needs about 6 KB, however short its text is. Taking an object apart, as in `for (const { entry } of entries)` or `({ entry }) => …`, needs about 200 bytes each time, which adds up in a loop over all entries of a character. A plain loop with `found.entry` needs nothing. Each `for (const … of …)` needs about 360 bytes, also for an empty list, and each new callback about 280. So a loop inside of another loop counts with an index. An entry without `grants`, `choices`, and `progression`, such as a spell, is left out while the API traces the character, because its empty lists cost about 5 KB.
 
@@ -1463,7 +1465,7 @@ A Wizard can copy a spell that they found into the spellbook. The player of the 
 - With a spellbook, the added spell belongs to the entry that has the book, so it has the class and the spellcasting ability of the Wizard. Every choice that picks from the spellbook takes it, with the usual limits, such as the spell level.
 - It uses no pick. A later pick of the spellbook shows it as already known and refuses it. A pick that was made before stays valid, and the spell then counts once.
 - When the player removes it again, a choice that still holds it reports an issue.
-- Without a spellbook, the entry changes no value and no choice.
+- Without a spellbook, the entry changes no value and no choice. The sheet still lists the spell, and it has its rolls.
 - The entry gives nothing else. `grants` and `choices` of an added spell do not count.
 
 ### Choices of feats
