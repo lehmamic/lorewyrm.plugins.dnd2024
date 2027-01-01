@@ -188,6 +188,9 @@ describe('readStatblock', () => {
       size: 'small-or-medium',
       type: 'Humanoid',
     });
+    const open = read(`Medium or Large Monstrosity, Neutral${facts}`, { size: ['medium', 'large'] });
+    expect(open.size).toBeUndefined();
+    expect(open.type).toBe('Medium or Large Monstrosity');
     expect(read(`Large Swarm of Tiny Beasts, Unaligned${facts}`, { size: 'large', swarm: true })).toMatchObject({
       size: 'large',
       type: 'Swarm of Tiny Beasts',
