@@ -61,25 +61,24 @@ For the wizards on level 5 it also adds every Wizard spell of the SRD to the spe
 
 | Character | Listed from level | Highest |
 |---|---|---|
-| Three classes | 6 | 26.3 MB |
-| Two classes | 6 | 25.0 MB |
-| A wizard with every Wizard spell of the SRD in the spellbook | 1 | 23.1 MB |
-| Warlock | 12 | 19.6 MB |
-| Druid | 10 | 19.5 MB |
-| Wizard | 16 | 19.2 MB |
-| Sorcerer | 16 | 18.2 MB |
-| Cleric | 20 | 17.3 MB |
-| Bard | 20 | 17.1 MB |
-| Paladin | 20 | 16.5 MB |
-| Ranger | 20 | 16.0 MB |
+| Three classes | 6 | 25.9 MB |
+| Two classes | 6 | 24.7 MB |
+| Several classes with a wizard that copied every Wizard spell of the SRD it can into the spellbook | 1 | 26.1 MB |
+| Warlock | 12 | 19.4 MB |
+| Druid | 10 | 19.1 MB |
+| Wizard | 16 | 18.9 MB |
+| Sorcerer | 17 | 18.1 MB |
+| Cleric | 20 | 17.0 MB |
+| Bard | 20 | 16.8 MB |
+| Paladin | 20 | 16.3 MB |
 
-The check plays characters with two classes only to level 20, with a median of 19.8 MB, and those with three classes on every level. With nine worn magic items, of which the three that give spells are attuned, a sheet needs 0.1 to 0.2 MB more. The reasons are the same for all of them:
+The check plays characters with two classes only to level 20, with a median of 19.5 MB, and those with three classes on every level. Nine worn magic items, of which the three that give spells are attuned, change a sheet by less than 1 MB. The reasons are the same for all of them:
 
 - The host makes a new string of each entry that the plugin reads and parses it. The sheet needs every entry of the character, about 28 KB each. A character with three classes on level 20 has about 170 of them, which is about 5.5 MB.
 - `traceEntries` of `@lorewyrm/plugin-api` traces these entries for about 4.5 MB.
 - The sheet goes over every spell and feature several times: for the inventory, the value rules, the resources, the actions, and the rolls. Each pass costs 0.1 to 0.5 MB, and none of them is a waste that could go.
 
-Spells and features add up, so the casters with the most spells come first, and several classes have the entries of each of them. A spell in the spellbook that the wizard only copied costs about 31 KB to read, because the list of entries shows its level, and stays out of the other passes.
+Spells and features add up, so the casters with the most spells come first, and several classes have the entries of each of them. A spell of the SRD in the spellbook that the wizard only copied is not read for the sheet: its level comes from `src/candidates.json`, and it stays out of the other passes. A copied spell of a content pack costs about 31 KB to read, because the list of entries shows its level. The steps still read every page.
 
 Some things cost much more in this engine than they look. A call of `JSON.parse` needs about 6 KB, however short its text is. Taking an object apart, as in `for (const { entry } of entries)` or `({ entry }) => …`, needs about 200 bytes each time, which adds up in a loop over all entries of a character. A plain loop with `found.entry` needs nothing. Each `for (const … of …)` needs about 360 bytes, also for an empty list, and each new callback about 280. So a loop inside of another loop counts with an index. An entry without `grants`, `choices`, and `progression`, such as a spell, is left out while the API traces the character, because its empty lists cost about 5 KB.
 
@@ -1116,7 +1115,7 @@ Class features, species traits, and feats print their `summary` after the name. 
 
 When a list does not fit its block, the app uses empty space of the blocks above and below, then a smaller text, and only then shortens the short texts. So the blocks have the heights that a character of level 10 needs. At level 20, some classes with many features or feats get shortened texts, more often in German. So does a character of level 10 whose armor prints hints below the class features, such as a missing training. A part with a `height` in `pack.json` never gets more than that, so give it the room that its longest text needs.
 
-`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield, and with six of the magic items worn. Four characters of level 10 with two classes are checked too. They have more features than one class, so their texts may be shortened. What the magic items change stands below the proficiencies. It needs Chrome or Chromium, or `CHROME_PATH` set to its program, and does not run in CI. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
+`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield, and with six of the magic items worn. Four characters of level 10 with two classes are checked too. They have more features than one class, so their texts may be shortened. What the magic items change stands below the proficiencies. It needs Chrome or Chromium, or `CHROME_PATH` set to its program. CI runs it with the Chrome of the runner. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
 
 The npm packages do not contain the print view of the app. The check follows the rules in the section "Print" of the README of `@lorewyrm/plugin-api`, with its own fonts, margins, and spacing. It shows whether the blocks have the right sizes, not how the app draws them. Print a character in the app to see that.
 

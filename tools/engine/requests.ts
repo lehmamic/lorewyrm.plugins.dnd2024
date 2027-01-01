@@ -123,19 +123,19 @@ const listedLimit = 28;
 const listedFrom: Record<string, number> = {
   'dnd-2024:class:druid': 10,
   'dnd-2024:class:warlock': 12,
-  'dnd-2024:class:sorcerer': 16,
+  'dnd-2024:class:sorcerer': 17,
   'dnd-2024:class:wizard': 16,
   'dnd-2024:class:bard': 20,
   'dnd-2024:class:cleric': 20,
   'dnd-2024:class:paladin': 20,
-  'dnd-2024:class:ranger': 20,
 };
 const severalClassesFrom = 6;
 
 function isListed(character: CharacterDraft): boolean {
   const classes = classesOf(character);
   const from = classes.length > 1 ? severalClassesFrom : listedFrom[classes[0]!];
-  return (character.level ?? 1) >= (from ?? Infinity) || Boolean(character.additions?.length);
+  const isCopying = classes.length > 1 && Boolean(character.additions?.length);
+  return (character.level ?? 1) >= (from ?? Infinity) || isCopying;
 }
 
 function deriveRequest(name: string, character: CharacterDraft, group = 'deriveStats'): EngineRequest {
