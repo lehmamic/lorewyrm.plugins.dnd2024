@@ -372,13 +372,29 @@ function hazardRequests(): EngineRequest[] {
   );
 }
 
+const wizardId = 'dnd-2024:class:wizard';
+
+// Why: a wizard copies spells of the levels that its own wizard levels give slots for.
+function copiedUpTo(wizardLevels: number) {
+  const highest = Math.min(9, Math.ceil(wizardLevels / 2));
+  return packEntries
+    .filter(({ type, tags }) => type === 'spell' && tags?.includes('wizard') && tags.includes('leveled'))
+    .filter(({ data }) => Number(data?.level) <= highest)
+    .map(({ id }) => ({ id, as: 'spellbook' }));
+}
+
 function* combinationRequests(): Generator<EngineRequest> {
   for (const plan of everyCombination()) {
     const { draft } = playToLevel20({ ...plan, ...playedToLevel20[0]! });
     const classes = [plan.classId, ...Object.values(plan.classAt ?? {})];
     const name = `${[...new Set(classes)].map(nameOf).join(', ')}, level 20`;
+    const wizardLevels = classes.filter((id) => id === wizardId).length;
     yield deriveRequest(name, draft, 'deriveStats several classes');
     yield deriveRequest(`${name}, nine worn magic items`, wearingMagicItems(draft), 'deriveStats several classes');
+    if (wizardLevels > 0) {
+      const copying = { ...draft, additions: [...(draft.additions ?? []), ...copiedUpTo(wizardLevels)] };
+      yield deriveRequest(`${name}, every spell it can copy in the spellbook`, copying, 'deriveStats several classes');
+    }
   }
 }
 

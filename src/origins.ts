@@ -113,8 +113,22 @@ export function arrivalLevel(id: string, active: ActiveCharacter): number {
   return arrivalBelow(id, active, []);
 }
 
+const sourceLevels = new WeakMap<readonly ActiveEntry[], Map<string, number>>();
+
+// Why: many entries come from one origin, and its level depends only on where and at which step it is.
 export function levelOf(source: EntryOrigin, active: ActiveCharacter): number {
-  return arrivalOf(source, active, []);
+  let levels = sourceLevels.get(active.entries);
+  if (!levels) {
+    levels = new Map();
+    sourceLevels.set(active.entries, levels);
+  }
+  const key = source.step?.at === undefined ? source.from : `${source.from} ${source.step.at}`;
+  let level = levels.get(key);
+  if (level === undefined) {
+    level = arrivalOf(source, active, []);
+    levels.set(key, level);
+  }
+  return level;
 }
 
 export function heldWithRole(

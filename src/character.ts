@@ -17,7 +17,9 @@ import {
   type ValueGrant,
 } from '@lorewyrm/plugin-api';
 
+import { hasActionRules } from './action-rules';
 import type { Attunement } from './attunement';
+import { srdSpellLevel } from './candidates';
 import { rulesOf } from './choice-rules';
 import { closedChoiceKeys } from './choices';
 import {
@@ -38,6 +40,11 @@ export type ActiveEntry = Leveled & {
   equipped: boolean;
   dormant?: Exclude<Attunement, 'works'>;
   copies?: ReadonlyMap<string, readonly number[]>;
+  /**
+   * A page of the spell book with an SRD spell. Its entry is read only when something needs more than these, and taking
+   * `entry` apart in the parameters of a callback reads it.
+   */
+  page?: { id: string; level: number };
 };
 
 export type ClassData = {
@@ -129,7 +136,13 @@ function hasSpellbook({ choices }: ActiveEntry): boolean {
 // Why: the trace lists additions before the picks, which moves a spell in the actions, and a page in a book gives nothing
 // else. So the pages come in afterwards: they belong to the entry that has the book, as its class and ability do. A spell
 // that is in the book anyway counts once, so the pick of it stays valid. Without a book, a page changes no held spell.
-function addCopiedSpells(active: ActiveEntry[], ids: ReadonlySet<string>, level: number, find: FindEntry) {
+function addCopiedSpells(
+  active: ActiveEntry[],
+  ids: ReadonlySet<string>,
+  level: number,
+  find: FindEntry,
+  readsPages: boolean,
+) {
   const book = active.find(hasSpellbook);
   const source: EntryOrigin = { from: book?.entry.id ?? addedSource, root: addedSource, role: 'spellbook' };
   const held = new Map(active.map((found) => [found.entry.id, found]));
@@ -141,20 +154,27 @@ function addCopiedSpells(active: ActiveEntry[], ids: ReadonlySet<string>, level:
       }
       continue;
     }
-    const entry = find(id);
-    if (entry) {
-      const added: ActiveEntry = {
-        entry,
-        sources: [source],
-        grants: [],
-        choices: [],
-        equipped: false,
-        level: book?.level ?? level,
-        classId: book?.classId,
-      };
-      active.push(added);
-      held.set(id, added);
+    const spellLevel = readsPages || hasActionRules(id) ? undefined : srdSpellLevel(id);
+    const entry = spellLevel === undefined ? find(id) : null;
+    if (!entry && spellLevel === undefined) {
+      continue;
     }
+    const added: ActiveEntry = {
+      entry: entry!,
+      sources: [source],
+      grants: [],
+      choices: [],
+      equipped: false,
+      level: book?.level ?? level,
+      classId: book?.classId,
+    };
+    if (spellLevel !== undefined) {
+      let read: Entry | null | undefined;
+      added.page = { id, level: spellLevel };
+      Object.defineProperty(added, 'entry', { get: () => (read ??= find(id)) });
+    }
+    active.push(added);
+    held.set(id, added);
   }
 }
 
@@ -162,17 +182,17 @@ export function linkedChoices(entry: Entry): LinkedChoice[] {
   return (entry.data as { linkedChoices?: LinkedChoice[] } | undefined)?.linkedChoices ?? noLinks;
 }
 
-function calculate(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
+function calculate(draft: CharacterDraft, find: FindEntry, readsPages = true): ActiveCharacter {
   let choices = draft.choices;
-  const withoutPick = (key: string) => traced({ ...draft, choices: without(choices, [key]) }, find);
-  let active = traced(draft, find);
+  const withoutPick = (key: string) => traced({ ...draft, choices: without(choices, [key]) }, find, readsPages);
+  let active = traced(draft, find, readsPages);
   let closed = closedChoiceKeys(active, withoutPick);
   if (closed.length === 0) {
     return active;
   }
   for (let rounds = Object.keys(choices).length; closed.length > 0 && rounds > 0; rounds--) {
     choices = without(choices, closed);
-    active = traced({ ...draft, choices }, find);
+    active = traced({ ...draft, choices }, find, readsPages);
     closed = closedChoiceKeys(active, withoutPick);
   }
   return active;
@@ -186,7 +206,7 @@ function without(choices: CharacterDraft['choices'], keys: readonly string[]): C
   return rest;
 }
 
-function traced(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
+function traced(draft: CharacterDraft, find: FindEntry, readsPages: boolean): ActiveCharacter {
   const linkedKeys = new Set<string>();
   const level = characterLevel(draft);
   const kept = withoutLaterClasses(draft, level);
@@ -264,7 +284,7 @@ function traced(draft: CharacterDraft, find: FindEntry): ActiveCharacter {
   }
   withExpertiseIfAlready(active);
   if (copied.size > 0) {
-    addCopiedSpells(active, copied, level, find);
+    addCopiedSpells(active, copied, level, find, readsPages);
   }
   const unknownIds = traced
     .filter((found) => !found.entry && found.sources.some(({ from }) => from === ownedSource))
@@ -313,9 +333,16 @@ function withExpertiseIfAlready(active: ActiveEntry[]) {
 export function activeCharacter(
   draft: CharacterDraft,
   host: HostApiV1,
-  { isTolerant = false }: { isTolerant?: boolean } = {},
+  {
+    isTolerant = false,
+    readsPages = true,
+  }: {
+    isTolerant?: boolean;
+    /** False when the pages of the spell book are only listed, as in deriveStats. The steps read them anyway. */
+    readsPages?: boolean;
+  } = {},
 ): ActiveCharacter {
-  const active = calculate(draft, cachedFind(host));
+  const active = calculate(draft, cachedFind(host), readsPages);
   if (active.unknownIds.length > 0 && !isTolerant) {
     throw new Error(`Unknown entry ${active.unknownIds[0]}`);
   }
@@ -373,6 +400,10 @@ export function entriesOfTypes(entries: readonly ActiveEntry[], types: readonly 
 }
 
 type RoleHolder = { entry: Entry; froms: string[] };
+
+export function idOf(found: ActiveEntry): string {
+  return found.page?.id ?? found.entry.id;
+}
 
 const holders = new WeakMap<readonly ActiveEntry[], Map<string, RoleHolder[]>>();
 const withRoles = new WeakMap<readonly ActiveEntry[], readonly ActiveEntry[]>();
@@ -441,7 +472,7 @@ export function entriesById(entries: readonly ActiveEntry[]): ReadonlyMap<string
   }
   const byId = new Map<string, ActiveEntry>();
   for (const found of entries) {
-    byId.set(found.entry.id, found);
+    byId.set(idOf(found), found);
   }
   activeById.set(entries, byId);
   return byId;

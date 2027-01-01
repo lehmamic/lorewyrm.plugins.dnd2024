@@ -95,6 +95,20 @@ export function factsOfCandidate(id: string): Facts | undefined {
   return factsById.get(id);
 }
 
+const spellLevels = new Map<string, number>();
+
+// Why: a page of the spell book needs only the level of its spell, and the engine pays about 30 KB to read an entry.
+export function srdSpellLevel(id: string): number | undefined {
+  if (spellLevels.size === 0) {
+    // Why: `match` gives only texts, and the level is the first tag of that kind on a line.
+    for (const line of tableOfType.spell!.match(/^[^|\n]+\|[^|\n]*? (?:cantrip|level-\d) /gm) ?? []) {
+      const level = line.endsWith(' cantrip ') ? 0 : Number(line.charAt(line.length - 2));
+      spellLevels.set(`${systemPrefix}spell:${line.slice(0, line.indexOf('|'))}`, level);
+    }
+  }
+  return spellLevels.get(id);
+}
+
 const matching = new Map<string, readonly string[]>();
 
 // Why: one expression per filter, because the engine of the server pays for every line that is split off the table.

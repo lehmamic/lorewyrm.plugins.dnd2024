@@ -17,7 +17,7 @@ export function spellLevelOf(entry: Entry): number | undefined {
   return level !== undefined && spellLevels.includes(level) ? level : undefined;
 }
 
-function groupId(level: number): string {
+export function groupId(level: number): string {
   return `spell-level-${level}`;
 }
 

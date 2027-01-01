@@ -426,6 +426,10 @@ const listOf = <T>(value: unknown, read: (item: unknown) => T[]) => (Array.isArr
 
 const readActions = new WeakMap<Entry, EntryActions>();
 
+export function hasActionRules(id: string): boolean {
+  return id in table;
+}
+
 export function actionsOf(entry: Entry): EntryActions {
   const known = readActions.get(entry) ?? readEntryActions(entry);
   readActions.set(entry, known);
@@ -489,9 +493,12 @@ function ownersOfResources(active: ActiveCharacter): Owners {
     return known;
   }
   const holders = active.entries
-    .flatMap(({ entry, classId }) =>
-      classId === undefined ? [] : actionsOf(entry).ownUses.map((resource) => ({ resource, classId, id: entry.id })),
-    )
+    .flatMap((found) => {
+      const { classId } = found;
+      return classId === undefined || found.page
+        ? []
+        : actionsOf(found.entry).ownUses.map((resource) => ({ resource, classId, id: found.entry.id }));
+    })
     .sort((one, other) => arrivalLevel(one.id, active) - arrivalLevel(other.id, active));
   const owners = new Map<string, string[]>();
   for (const { resource, classId } of holders) {

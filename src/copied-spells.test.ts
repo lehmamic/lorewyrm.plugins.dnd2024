@@ -10,6 +10,7 @@ import {
   type StepRequest,
 } from '@lorewyrm/plugin-api';
 
+import { srdSpellLevel } from './candidates';
 import plugin from './system';
 import { createAutoPlayer } from './test/auto-player';
 import { testHost } from './test/characters';
@@ -182,6 +183,38 @@ describe('a spell that was added to the spell book', () => {
     const gone = spell('glass-gone');
 
     expect(() => hooks(preparing(adding(wizard5, gone), prepared, gone))).not.toThrow();
+  });
+});
+
+describe('a page of the spell book', () => {
+  const listedWith = (added: string) => {
+    const read: string[] = [];
+    const counting = {
+      ...host,
+      entries: { get: <T>(wanted: string) => (read.push(wanted), host.entries.get<T>(wanted)) },
+    };
+    const listed = plugin.deriveStats(adding(wizard5, added), counting).entries!.find((found) => found.id === added);
+    return { listed, read };
+  };
+
+  it('knows the level of each SRD spell as its entry says', () => {
+    const levels = ofType(packEntries, 'spell').map((found) => [found.id, srdSpellLevel(found.id)]);
+    expect(levels).toEqual(ofType(packEntries, 'spell').map((found) => [found.id, found.data?.level]));
+  });
+
+  it('lists an SRD spell with its level without reading its entry', () => {
+    const banishment = spell('banishment');
+    const { listed, read } = listedWith(banishment);
+
+    expect(listed).toEqual({ id: banishment, roles: ['spellbook'], level: 4, group: 'spell-level-4' });
+    expect(read).not.toContain(banishment);
+  });
+
+  it('reads the entry of a spell of a content pack', () => {
+    const { listed, read } = listedWith(echo.id);
+
+    expect(listed).toEqual({ id: echo.id, roles: ['spellbook'] });
+    expect(read).toContain(echo.id);
   });
 });
 

@@ -67,7 +67,7 @@ import { classOf, originEntryOf, originKindOf, ownerWhere } from './origins';
 import { abilityChoiceOf } from './repeated-entries';
 import { resourcesOf } from './resources';
 import { shopOf } from './shop';
-import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
+import { groupId, isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
 import { isSpellSlot, slotsOfSeveralClasses } from './spell-slots';
 import { type ServedFocus, servedFocuses } from './spellcasting-focus';
 import { classSpellValue, derivedTexts } from './stat-texts';
@@ -341,8 +341,8 @@ function ownedAbility(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter
 }
 
 function abilityOfClassId(active: ActiveCharacter, classId: string): Ability | undefined {
-  const named = ({ entry, classId: found }: ActiveEntry) =>
-    found === classId ? namedAbility(entry, typesNamingSheetAbility) : undefined;
+  const named = (found: ActiveEntry) =>
+    found.classId === classId ? namedAbility(found.entry, typesNamingSheetAbility) : undefined;
   const ofClass = entriesById(active.entries).get(classId);
   return (ofClass && named(ofClass)) ?? active.entries.map(named).find((found) => found !== undefined);
 }
@@ -640,8 +640,8 @@ export function withPages({ entries, pages }: Pick<CharacterSheet, 'entries' | '
   return pages.length > 0 ? [...entries, ...pages] : entries;
 }
 
-export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
-  const active = activeCharacter(character, host);
+export function buildSheet(character: CharacterDraft, host: HostApiV1, readsPages = true): CharacterSheet {
+  const active = activeCharacter(character, host, { readsPages });
   const { level } = active;
   const pages = active.entries.filter(isPage);
   const { entries, inventory, attuned, valueRules, unpaired, lent } = equippedCharacter(
@@ -847,6 +847,11 @@ function listedEntries(sheet: CharacterSheet, placeOf: ReturnType<typeof groupsO
   const { active: character } = sheet;
   const listed: { found: ListedEntry; order: number }[] = [];
   for (const active of withPages(sheet)) {
+    if (active.page && isPage(active)) {
+      const { id, level } = active.page;
+      listed.push({ found: { id, roles: ['spellbook'], level, group: groupId(level) }, order: 0 });
+      continue;
+    }
     const { entry, sources, classId } = active;
     const isOfItem = isItem(entry);
     const roles: string[] = [];
@@ -903,7 +908,7 @@ export function shownValues(sheet: CharacterSheet): Record<string, number> {
 }
 
 export function deriveStats(character: CharacterDraft, host: HostApiV1): DerivedStats {
-  const sheet = buildSheet(character, host);
+  const sheet = buildSheet(character, host, false);
   const resources = resourcesOf(sheet);
   const { groups: ofFeatures, placeOf } = groupsOf(sheet, host);
   const groups = [...ofFeatures, ...spellGroups(sheet, resources)];

@@ -2,7 +2,7 @@ import type { DamageRoll, Entry, EntryOrigin, Roll } from '@lorewyrm/plugin-api'
 
 import { type ActionRule, actionsOf, isOffered } from './action-rules';
 import { type CastLevel, castLevels, castWays } from './cast-levels';
-import type { ActiveEntry } from './character';
+import { type ActiveEntry, idOf } from './character';
 import { isWeapon } from './item-kinds';
 import { spellLevelOf } from './spell-groups';
 import { type CharacterSheet, sheetForEntry, spellCastings } from './stats';
@@ -31,7 +31,7 @@ type AvailableRoll = {
 };
 
 export function slugOf(entryId: string): string {
-  return entryId.split(':').pop()!;
+  return entryId.slice(entryId.lastIndexOf(':') + 1);
 }
 
 export function uniqueId(wanted: string, taken: Set<string>): string {
@@ -169,8 +169,8 @@ export function entryAndPageRolls(sheet: CharacterSheet): readonly EntryRolls[] 
 export function takenRollIds(sheet: CharacterSheet, names: readonly string[]): Set<string> {
   const taken = new Set(rollsWithoutPages(sheet).flatMap(({ rolls }) => rolls.map(({ id }) => id)));
   const starts = names.map((name) => `${name}-`);
-  const pages = sheet.pages.filter(({ entry }) => {
-    const start = `${slugOf(entry.id)}-`;
+  const pages = sheet.pages.filter((page) => {
+    const start = `${slugOf(idOf(page))}-`;
     return starts.some((found) => found.startsWith(start) || start.startsWith(found));
   });
   for (const { rolls } of findEntryRolls(sheet, pages)) {
