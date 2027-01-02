@@ -3,8 +3,9 @@ import { countRange, type Entry, type HostApiV1, type OptionLimit, type StepOpti
 import { addedIds, candidateIds, factsOfCandidate } from './candidates';
 import { type ActiveCharacter, entriesById } from './character';
 import { isRestrictable } from './choice-rules';
-import { canTakeAgain, type OfferedChoice, possibleTimes, selectedIds } from './choices';
-import { keysBelowPick, timesOf } from './repeated-entries';
+import { type OfferedChoice, possibleTimes, selectedIds } from './choices';
+import { ownerOf } from './origins';
+import { isRepeatable, keysBelowPick, timesOf } from './repeated-entries';
 import { lockReasons } from './rule-texts';
 
 function repeatableEntries(active: ActiveCharacter, { key, choice, wholeFilter }: OfferedChoice): Entry[] {
@@ -14,17 +15,32 @@ function repeatableEntries(active: ActiveCharacter, { key, choice, wholeFilter }
   if (countRange(choice.count).max < 2 && choice.list === undefined) {
     return [];
   }
-  const ids = new Set([
-    ...candidateIds(wholeFilter),
-    ...addedIds(wholeFilter, active.offered?.[key]),
-    ...selectedIds(active.character.choices[key]),
-  ]);
-  return [...ids].flatMap((id) => {
-    // Why: the engine pays for each entry that is read, and the table has the facts of the SRD.
-    const known = entriesById(active.entries).has(id) ? undefined : factsOfCandidate(id);
-    const entry = known && !known.isRepeatable ? null : active.find(id);
-    return entry && canTakeAgain(active, key, entry) ? [entry] : [];
-  });
+  const held = entriesById(active.entries);
+  // Why: the key of a pick numbers one repeat only, so a repeatable owner offers none.
+  const owner = held.get(ownerOf({ from: key }))?.entry;
+  if (owner && isRepeatable(owner)) {
+    return [];
+  }
+  const seen = new Set<string>();
+  const found: Entry[] = [];
+  for (const ids of [
+    candidateIds(wholeFilter),
+    addedIds(wholeFilter, active.offered?.[key]),
+    selectedIds(active.character.choices[key]),
+  ]) {
+    for (const id of ids) {
+      if (!seen.has(id)) {
+        seen.add(id);
+        // Why: the engine pays for each entry that is read, and the table has the facts of the SRD.
+        const known = held.has(id) ? undefined : factsOfCandidate(id);
+        const entry = known && !known.isRepeatable ? null : active.find(id);
+        if (entry && isRepeatable(entry)) {
+          found.push(entry);
+        }
+      }
+    }
+  }
+  return found;
 }
 
 /** Marks what a choice can take more than once, as often as the choices of the entry leave something to pick. */

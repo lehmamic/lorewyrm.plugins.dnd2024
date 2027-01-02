@@ -10,7 +10,7 @@ Rule plugin `dnd-2024` (D&D 2024 with the SRD 5.2.1) for Lorewyrm, built against
 | `npm run build` | The SRD pack is written to `compendium/`, the references of the book lead somewhere, manifest, both packs, and golden cases match their schemas, the tabs and preview sections that the sheet and the workflows name exist, and the theme has enough contrast |
 | `npm test` | The golden cases give the expected results, the migration fixtures still migrate, every other reference in `pack.json` resolves, such as values, resources, rolls, entry ids, and data paths, the SRD entries match `schema/data.schema.json`, the schema describes every `data` field that the plugin reads, and the other unit tests pass |
 | `npm run check:srd` | The entries in `srd/entries/` match the SRD name lists and both PDFs, every entry and fixed option has a description and a summary that agree with its data, and the book of the pack matches both PDFs. It needs `uv` |
-| `npm run check:engine` | Every step of the workflows stays within 16 MB per call in the engine of the server, for characters of every class. It needs the .NET 10 SDK and takes about a minute |
+| `npm run check:engine` | Every step of the workflows and `deriveStats` stay within 16 MB per call in the engine of the server, for characters of every class and every combination of two and three classes. The sheets that the README lists stay within 28 MB. It needs the .NET 10 SDK and takes about eight minutes |
 | `npm run check:print` | The printed sheet has room for characters of every class. It needs Chrome or Chromium. Run it after a change of `sheet.print` or of a `summary` |
 | `npx lorewyrm pack check-options <pack> --plugin .` | The plugin offers every class and option of a content pack |
 
@@ -47,7 +47,7 @@ The unit tests read `dist/`. After a change, run `npm run build` before you call
 - Releases run only in `release.yml`. Do not upload to production or push a release tag by hand.
 - The log of the repository is public. Never print the output of an upload without the filter in `tools/release/`.
 - `api` in `manifest.json` is the API version that the plugin needs from the server. A newer `@lorewyrm/plugin-api` package alone is no reason to raise it.
-- The server stops a call that allocates more than 32 MB, and Node does not show it. After a change in what a step calculates, run `npm run check:engine`. Fix the plugin, do not raise the limit of the check.
+- The server stops a call that allocates more than 64 MB, and Node does not show it. That is a reserve: the plugin aims at 16 MB per call. After a change in what a step or the sheet calculates, run `npm run check:engine`. Fix the plugin, do not raise the limit of the check or list more sheets.
 - The version of Jint in `tools/engine/engine-check.csproj` is the one of the server. `README.md` says how to raise it.
 - Armor rules are in `armor-rules.json` and in the entries. Change both.
 - Actions and limited uses of the SRD are only in `action-rules.json`. SRD entries do not repeat them.

@@ -174,12 +174,12 @@ function ownedRows(active: ActiveCharacter, host: HostApiV1): (known: readonly K
   return (known) => known.map(rowOf);
 }
 
-function picksSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
-  return choice.type === 'pick' && !!choice.from?.types?.includes('spell');
+function picksSpells(offer: Pick<StepChoice, 'choice'>): boolean {
+  return offer.choice.type === 'pick' && !!offer.choice.from?.types?.includes('spell');
 }
 
-export function teachesSpells({ choice }: Pick<StepChoice, 'choice'>): boolean {
-  return choice.type === 'pick' && !!choice.grantAs && picksSpells({ choice });
+export function teachesSpells(offer: Pick<StepChoice, 'choice'>): boolean {
+  return offer.choice.type === 'pick' && !!offer.choice.grantAs && picksSpells(offer);
 }
 
 type SpellBeside = KnownSpell & { place: string | undefined; isOfFeat: boolean };
@@ -303,7 +303,7 @@ export function withKnownSpells(
   const knownBy = spellsOfClass(active, spells);
   const now = knownBy(undefined);
   if (offers.length === 0) {
-    const gains = now.filter(({ source }) => isGrant(source) && !isCopiedSpell(source)).map(({ entry }) => entry.id);
+    const gains = now.filter((spell) => isGrant(spell.source) && !isCopiedSpell(spell.source)).map((spell) => spell.entry.id);
     return gains.length > 0 ? { ...options, gains } : options;
   }
 
@@ -357,7 +357,7 @@ export function withKnownSpells(
   const widened = new Map<EntryFilter, { ids: string; from: EntryFilter }>();
   const choices = (options.choices ?? []).map((open) => {
     const { key, choice } = open;
-    const locked = lockedIn.get(key)?.map(({ entry }) => entry.id);
+    const locked = lockedIn.get(key)?.map((spell) => spell.entry.id);
     if (!locked || choice.type !== 'pick' || !choice.from) {
       return open;
     }

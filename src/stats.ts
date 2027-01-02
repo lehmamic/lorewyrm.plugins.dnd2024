@@ -67,7 +67,7 @@ import { classOf, originEntryOf, originKindOf, ownerWhere } from './origins';
 import { abilityChoiceOf } from './repeated-entries';
 import { resourcesOf } from './resources';
 import { shopOf } from './shop';
-import { isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
+import { groupId, isMoreThanListed, spellGroupOf, spellGroups } from './spell-groups';
 import { isSpellSlot, slotsOfSeveralClasses } from './spell-slots';
 import { type ServedFocus, servedFocuses } from './spellcasting-focus';
 import { classSpellValue, derivedTexts } from './stat-texts';
@@ -124,6 +124,8 @@ export type CharacterSheet = {
   hitPoints: number;
   active: ActiveCharacter;
   entries: ActiveEntry[];
+  /** Spells that only a spellbook page gives; left out of values and rules. */
+  pages: readonly ActiveEntry[];
   inventory: Inventory;
   worn: WornArmor;
   armorRules: ActiveArmorRule[];
@@ -339,16 +341,29 @@ function ownedAbility(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter
 }
 
 function abilityOfClassId(active: ActiveCharacter, classId: string): Ability | undefined {
-  const named = ({ entry, classId: found }: ActiveEntry) =>
-    found === classId ? namedAbility(entry, typesNamingSheetAbility) : undefined;
+  const named = (found: ActiveEntry) =>
+    found.classId === classId ? namedAbility(found.entry, typesNamingSheetAbility) : undefined;
   const ofClass = entriesById(active.entries).get(classId);
   return (ofClass && named(ofClass)) ?? active.entries.map(named).find((found) => found !== undefined);
 }
 
-export function castingAbilityOf(source: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): Ability | undefined {
-  const classId = classOf(source, active);
+const abilitiesOfOrigins = new WeakMap<ActiveCharacter, Map<string, Ability | null>>();
+
+export function castingAbilityOf({ from }: Pick<EntryOrigin, 'from'>, active: ActiveCharacter): Ability | undefined {
+  let known = abilitiesOfOrigins.get(active);
+  if (!known) {
+    known = new Map();
+    abilitiesOfOrigins.set(active, known);
+  }
+  const found = known.get(from);
+  if (found !== undefined) {
+    return found ?? undefined;
+  }
+  const classId = classOf({ from }, active);
   const ofOwnClass = () => (classId === undefined ? undefined : abilityOfClassId(active, classId));
-  return ownedAbility(source, active) ?? ofOwnClass() ?? abilityOfClass(active);
+  const ability = ownedAbility({ from }, active) ?? ofOwnClass() ?? abilityOfClass(active);
+  known.set(from, ability ?? null);
+  return ability;
 }
 
 function classCasters(active: ActiveCharacter): ClassCaster[] {
@@ -381,12 +396,30 @@ function sheetWithAbility(sheet: CharacterSheet, abilities: readonly (Ability | 
       return isBetter ? found : best;
     }, undefined);
   if (ability && sheet.spellcastingAbility !== ability) {
-    const { values, spellBonuses } = sheet;
-    const calculated = withBonuses(spellcastingValues(values, ability), spellBonuses);
-    const own = Object.entries(calculated).map(([key, value]) => [key, values[`${key}.${ability}`] ?? value]);
-    return { ...sheet, spellcastingAbility: ability, values: { ...values, ...Object.fromEntries(own) } };
+    return { ...sheet, spellcastingAbility: ability, values: valuesWithAbility(sheet, ability) };
   }
   return sheet.spellcastingAbility ? sheet : undefined;
+}
+
+type AbilityValues = { spellBonuses: CharacterSheet['spellBonuses']; byAbility: Map<Ability, Record<string, number>> };
+
+const valuesOfAbility = new WeakMap<CharacterSheet['values'], AbilityValues>();
+
+function valuesWithAbility({ values, spellBonuses }: CharacterSheet, ability: Ability): Record<string, number> {
+  let known = valuesOfAbility.get(values);
+  if (known?.spellBonuses !== spellBonuses) {
+    known = { spellBonuses, byAbility: new Map() };
+    valuesOfAbility.set(values, known);
+  }
+  const found = known.byAbility.get(ability);
+  if (found) {
+    return found;
+  }
+  const calculated = withBonuses(spellcastingValues(values, ability), spellBonuses);
+  const own = Object.entries(calculated).map(([key, value]) => [key, values[`${key}.${ability}`] ?? value]);
+  const withAbility = { ...values, ...Object.fromEntries(own) };
+  known.byAbility.set(ability, withAbility);
+  return withAbility;
 }
 
 export function spellValueOf(sheet: CharacterSheet, entryId: string, target: SpellTarget): number | undefined {
@@ -520,11 +553,15 @@ function sheetForSpell(
   }
   const damageBonus = spellDamageBonus(own, spell);
   const sides = spellDieSides(own, spell);
+  const isMaximumHealing = maximizesHealing(own.valueRules, { isSpell: true });
+  if (damageBonus === 0 && !sides && !isMaximumHealing) {
+    return own;
+  }
   return {
     ...own,
     ...(damageBonus !== 0 ? { spellDamageBonus: damageBonus } : {}),
     ...(sides ? { spellDieSides: sides } : {}),
-    ...(maximizesHealing(own.valueRules, { isSpell: true }) ? { maximumHealing: true } : {}),
+    ...(isMaximumHealing ? { maximumHealing: true } : {}),
   };
 }
 
@@ -595,10 +632,21 @@ export function equippedCharacter(active: ActiveCharacter) {
   return { entries, inventory, attuned, valueRules, unpaired, lent };
 }
 
+function isPage({ sources }: ActiveEntry): boolean {
+  return sources.every(isCopiedSpell);
+}
+
+export function withPages({ entries, pages }: Pick<CharacterSheet, 'entries' | 'pages'>): readonly ActiveEntry[] {
+  return pages.length > 0 ? [...entries, ...pages] : entries;
+}
+
 export function buildSheet(character: CharacterDraft, host: HostApiV1): CharacterSheet {
   const active = activeCharacter(character, host);
   const { level } = active;
-  const { entries, inventory, attuned, valueRules, unpaired, lent } = equippedCharacter(active);
+  const pages = active.entries.filter(isPage);
+  const { entries, inventory, attuned, valueRules, unpaired, lent } = equippedCharacter(
+    pages.length > 0 ? { ...active, entries: active.entries.filter((found) => !isPage(found)) } : active,
+  );
   const itemEffects: ItemEffect[] = lentEffects(lent);
   const scores = abilityScores(active);
   applyItemScores(scores, entries, valueRules, itemEffects);
@@ -734,6 +782,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
     hitPoints: overridesOf(character)[hitPointTarget] ?? total[hitPointTarget]!,
     active,
     entries,
+    pages,
     inventory,
     worn,
     armorRules,
@@ -764,7 +813,7 @@ function isGivenByLink(id: string, from: string, { entries, linkedKeys }: Active
   if (from.includes('#')) {
     return linkedKeys.has(from);
   }
-  const owner = entries.find(({ entry }) => entry.id === from);
+  const owner = entriesById(entries).get(from);
   const linked = owner?.choices.filter(({ key }) => linkedKeys.has(key)) ?? [];
   if (!owner || linked.length === 0) {
     return false;
@@ -795,26 +844,45 @@ function isUnlistedFeature({ description, data }: Entry): boolean {
 }
 
 function listedEntries(sheet: CharacterSheet, placeOf: ReturnType<typeof groupsOf>['placeOf']): ListedEntry[] {
-  const { entries, active: character } = sheet;
-  const listed = entries.flatMap((active): { found: ListedEntry; order: number }[] => {
+  const { active: character } = sheet;
+  const listed: { found: ListedEntry; order: number }[] = [];
+  for (const active of withPages(sheet)) {
+    if (active.page && isPage(active)) {
+      const { id, level } = active.page;
+      listed.push({ found: { id, roles: ['spellbook'], level, group: groupId(level) }, order: 0 });
+      continue;
+    }
     const { entry, sources, classId } = active;
-    const roles = [
-      ...new Set(sources.map(({ role }) => (classId === entry.id ? leveledRole : (role ?? ownedRole)))),
-    ].filter((role) => !isItem(entry) || (role !== ownedRole && role !== 'equipped' && role !== purchasedRole));
+    const isOfItem = isItem(entry);
+    const roles: string[] = [];
+    for (const { role } of sources) {
+      const shown = classId === entry.id ? leveledRole : (role ?? ownedRole);
+      const isHidden = isOfItem && (shown === ownedRole || shown === 'equipped' || shown === purchasedRole);
+      if (!isHidden && !roles.includes(shown)) {
+        roles.push(shown);
+      }
+    }
     if (roles.length === 0 || (entry.type === 'feature' && isUnlistedFeature(entry))) {
-      return [];
+      continue;
     }
     const spellLevel = entry.type === 'spell' ? (entry.data as { level?: number } | undefined)?.level : undefined;
-    const { group = spellGroupOf(entry), level = 0 } = placeOf(active) ?? {};
-    const found = {
-      id: entry.id,
-      ...(roles.join() === ownedRole ? {} : { roles: [...originRoles(active, character), ...roles] }),
-      ...(spellLevel === undefined ? {} : { level: spellLevel }),
-      ...(group ? { group } : {}),
-    };
-    const chosen = chosenBy([{ source: active, chosen: actionsOf(entry).chosen }], sheet);
-    return [{ found: chosen ? { ...found, note: chosen.note } : found, order: level }];
-  });
+    const place = placeOf(active);
+    const group = place?.group ?? spellGroupOf(entry);
+    const found: ListedEntry = { id: entry.id };
+    if (roles.length !== 1 || roles[0] !== ownedRole) {
+      const origins = originRoles(active, character);
+      found.roles = origins.length > 0 ? [...origins, ...roles] : roles;
+    }
+    if (spellLevel !== undefined) {
+      found.level = spellLevel;
+    }
+    if (group) {
+      found.group = group;
+    }
+    const { chosen } = actionsOf(entry);
+    const note = chosen.length > 0 ? chosenBy([{ source: active, chosen }], sheet)?.note : undefined;
+    listed.push({ found: note === undefined ? found : { ...found, note }, order: place?.level ?? 0 });
+  }
   return listed.sort((left, right) => left.order - right.order).map(({ found }) => found);
 }
 

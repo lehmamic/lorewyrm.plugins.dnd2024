@@ -9,8 +9,8 @@ import {
   pickedIn,
 } from './action-rules';
 import { type CastLevel, castLevels } from './cast-levels';
-import type { ActiveEntry } from './character';
-import { entryRolls, idAtLevel, slugOf, uniqueId } from './entry-rolls';
+import { type ActiveEntry, entriesById } from './character';
+import { idAtLevel, slugOf, takenRollIds, uniqueId } from './entry-rolls';
 import { castSources, type CharacterSheet } from './stats';
 import { maximizesHealing } from './value-rules';
 
@@ -34,7 +34,7 @@ export function damageKey({ active, rule }: Pick<OfferedAction, 'active' | 'rule
 }
 
 export function shownEntry(entryId: string, { feature, companion }: ActionRule, { entries }: CharacterSheet): string {
-  const has = (wanted: string | undefined): wanted is string => entries.some(({ entry }) => entry.id === wanted);
+  const has = (wanted: string | undefined): wanted is string => wanted !== undefined && entriesById(entries).has(wanted);
   return [companion?.statblock, feature].find(has) ?? entryId;
 }
 
@@ -82,9 +82,10 @@ export function diceOf(
 }
 
 export function actionDamageRolls(sheet: CharacterSheet): Map<string, ActionDamageRoll[]> {
-  const taken = new Set(entryRolls(sheet).flatMap(({ rolls }) => rolls.map(({ id }) => id)));
+  const offers = offeredActions(sheet);
+  const taken = takenRollIds(sheet, offers.map(({ active, rule }) => actionId(active.entry.id, rule.id)));
   const found = new Map<string, ActionDamageRoll[]>();
-  for (const offered of offeredActions(sheet)) {
+  for (const offered of offers) {
     const { active, rule } = offered;
     const dice = rule.damage && diceOf(rule.damage, active, sheet);
     if (!dice) {

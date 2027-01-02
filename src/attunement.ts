@@ -147,7 +147,7 @@ export function withAttunement(inventory: Inventory, active: ActiveCharacter): I
 
 export function attunementPlaces({ entries }: Pick<ActiveCharacter, 'entries'>): number {
   const granted = entries
-    .filter(({ entry }) => !isItem(entry))
+    .filter((found) => found.grants.length > 0 && !isItem(found.entry))
     .flatMap(({ grants }) =>
       grants.flatMap((grant) =>
         grant.type === 'resource' && grant.resource === attunementResource ? [grant.max] : [],

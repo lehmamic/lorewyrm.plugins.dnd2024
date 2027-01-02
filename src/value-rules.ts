@@ -552,10 +552,22 @@ export function checkMinimum(rules: readonly ActiveValueRule[]): CheckMinimum | 
 
 export type SlotHealing = { plus: number; source: Entry };
 
+const slotHealingOf = new WeakMap<readonly ActiveValueRule[], SlotHealing | null>();
+
+// Why: each casting of a spell asks, and the engine pays for each callback.
 export function slotHealingRule(rules: readonly ActiveValueRule[]): SlotHealing | undefined {
-  return rules
-    .flatMap(({ rule, source: { entry } }) => (rule.kind === 'slot-healing' ? [{ plus: rule.plus, source: entry }] : []))
-    .sort((left, right) => right.plus - left.plus)[0];
+  const known = slotHealingOf.get(rules);
+  if (known !== undefined) {
+    return known ?? undefined;
+  }
+  let best: SlotHealing | undefined;
+  for (const { rule, source } of rules) {
+    if (rule.kind === 'slot-healing' && (!best || rule.plus > best.plus)) {
+      best = { plus: rule.plus, source: source.entry };
+    }
+  }
+  slotHealingOf.set(rules, best ?? null);
+  return best;
 }
 
 type Healer = { isSpell?: boolean; resource?: string };
@@ -574,9 +586,12 @@ export function advantageSources(rules: readonly ActiveValueRule[], target: Adva
 const spellGivers: readonly string[] = ['class', 'species', 'background', 'feat'];
 
 function isSpellOfClass({ sources }: ActiveEntry, classId: string, active: ActiveCharacter): boolean {
-  return sources.some(
-    (source) => ownerWhere(source, active, ({ entry }) => spellGivers.includes(entry.type))?.entry.id === classId,
-  );
+  const isOfList = ({ entry }: ActiveEntry) =>
+    entry.id === classId || (entry.type !== 'class' && entry.data?.spellList === classId.split(':').pop());
+  return sources.some((source) => {
+    const owner = ownerWhere(source, active, ({ entry }) => spellGivers.includes(entry.type));
+    return owner !== undefined && isOfList(owner);
+  });
 }
 
 export function selectsSpell(

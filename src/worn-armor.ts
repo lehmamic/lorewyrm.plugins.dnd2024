@@ -88,6 +88,16 @@ export function activeArmorRules(active: ActiveCharacter, entries: readonly Acti
   );
 }
 
+export function keepsWeaponRules(active: ActiveCharacter): (entry: Entry) => boolean {
+  const limits = activeArmorRules(active, active.entries).flatMap(({ rule: { while: condition } }) =>
+    typeof condition.weapons === 'object' ? [{ weapons: condition.weapons }] : [],
+  );
+  return (entry) => {
+    const weapons = [heldWeapon(entry, active.find)];
+    return limits.every((limit) => isMet(limit, { armor: 'none', shield: false, weapons }));
+  };
+}
+
 export function isSameOption(left: ChosenOption | undefined, right: ChosenOption | undefined): boolean {
   return left?.choice === right?.choice && left?.option === right?.option;
 }

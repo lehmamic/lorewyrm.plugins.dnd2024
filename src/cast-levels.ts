@@ -58,7 +58,8 @@ export function castWays(sheet: CharacterSheet, entry: Entry, sources: readonly 
 }
 
 export function castLevels(sheet: CharacterSheet, entry: Entry, sources: readonly EntryOrigin[]): CastLevel[] {
-  const { pactSlots = 0, pactSlotLevel = 0, ...values } = sheet.values;
+  const { values } = sheet;
+  const { pactSlots = 0, pactSlotLevel = 0 } = values;
   const own = spellLevelOf(entry);
   if (!own || pactSlots <= 0) {
     return [];

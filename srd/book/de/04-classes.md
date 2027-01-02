@@ -811,7 +811,7 @@ In diesem Abschnitt wird die Zauberliste des Druiden vorgestellt. Die Zauber si
 | *Nebelwolke* | Beschwörungsmagie | K |
 | *Person bezaubern* | Verzauberungsmagie | − |
 | *Schutz vor Gut und Böse* | Bannmagie | K, M |
-| *Springen* | Verwandlungsmagie | − |
+| *Sprung* | Verwandlungsmagie | − |
 | *Tierfreundschaft* | Verzauberungsmagie | − |
 | *Verstricken* | Beschwörungsmagie | K |
 | *Wasser erschaffen oder zerstören* | Verwandlungsmagie | − |
@@ -1555,7 +1555,7 @@ In diesem Abschnitt wird die Zauberliste des Waldläufers vorgestellt. Die Zaube
 | *Magie entdecken* | Erkenntnismagie | K, R |
 | *Mit Tieren sprechen* | Erkenntnismagie | R |
 | *Nebelwolke* | Beschwörungsmagie | K |
-| *Springen* | Verwandlungsmagie | − |
+| *Sprung* | Verwandlungsmagie | − |
 | *Tierfreundschaft* | Verzauberungsmagie | − |
 | *Verstricken* | Beschwörungsmagie | K |
 | *Wunden heilen* | Bannmagie | − |
@@ -1917,7 +1917,7 @@ In diesem Abschnitt wird die Zauberliste des Zauberers vorgestellt. Die Zauber s
 | *Schmieren* | Beschwörungsmagie | − |
 | *Selbstverkleidung* | Illusionsmagie | − |
 | *Sprachen verstehen* | Erkenntnismagie | R |
-| *Springen* | Verwandlungsmagie | − |
+| *Sprung* | Verwandlungsmagie | − |
 | *Sprühende Farben* | Illusionsmagie | − |
 | *Strahl der Übelkeit* | Nekromantie | − |
 
@@ -1957,7 +1957,7 @@ In diesem Abschnitt wird die Zauberliste des Zauberers vorgestellt. Die Zauber s
 |---|---|---|
 | *Blitz* | Hervorrufungsmagie | − |
 | *Feuerball* | Hervorrufungsmagie | − |
-| *Fliegen* | Verwandlungsmagie | K |
+| *Flug* | Verwandlungsmagie | K |
 | *Flimmern* | Verwandlungsmagie | − |
 | *Furcht* | Illusionsmagie | K |
 | *Gasförmige Gestalt* | Verwandlungsmagie | K |
@@ -2248,7 +2248,7 @@ In diesem Abschnitt wird die Zauberliste des Hexenmeisters vorgestellt. Die Zaub
 | *Sprachen verstehen* | Erkenntnismagie | R |
 | *Unsichtbarer Diener* | Beschwörungsmagie | R |
 | *Verderben* | Verzauberungsmagie | K |
-| *Verwünschen* | Verzauberungsmagie | K |
+| *Verwünschung* | Verzauberungsmagie | K |
 
 **Hexenmeisterzauber des 2. Grades**
 
@@ -2269,7 +2269,7 @@ In diesem Abschnitt wird die Zauberliste des Hexenmeisters vorgestellt. Die Zaub
 
 | Zauber | Schule | Besonderheit |
 |---|---|---|
-| *Fliegen* | Verwandlungsmagie | K |
+| *Flug* | Verwandlungsmagie | K |
 | *Fluch brechen* | Bannmagie | − |
 | *Furcht* | Illusionsmagie | K |
 | *Gasförmige Gestalt* | Verwandlungsmagie | K |
@@ -2495,7 +2495,7 @@ In diesem Abschnitt wird die Zauberliste des Magiers vorgestellt. Die Zauber sin
 | *Schwebende Scheibe* | Beschwörungsmagie | R |
 | *Selbstverkleidung* | Illusionsmagie | − |
 | *Sprachen verstehen* | Erkenntnismagie | R |
-| *Springen* | Verwandlungsmagie | − |
+| *Sprung* | Verwandlungsmagie | − |
 | *Sprühende Farben* | Illusionsmagie | − |
 | *Strahl der Übelkeit* | Nekromantie | − |
 | *Unsichtbarer Diener* | Beschwörungsmagie | R |
@@ -2547,7 +2547,7 @@ In diesem Abschnitt wird die Zauberliste des Magiers vorgestellt. Die Zauber sin
 |---|---|---|
 | *Blitz* | Hervorrufungsmagie | − |
 | *Feuerball* | Hervorrufungsmagie | − |
-| *Fliegen* | Verwandlungsmagie | K |
+| *Flug* | Verwandlungsmagie | K |
 | *Flimmern* | Verwandlungsmagie | − |
 | *Fluch brechen* | Bannmagie | − |
 | *Fluch* | Nekromantie | K |

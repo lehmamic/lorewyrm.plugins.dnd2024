@@ -3,7 +3,7 @@ import type { LocalizedText } from '@lorewyrm/plugin-api';
 import { actionId, damageKey, shownEntry } from './action-damage';
 import { type Abilities, type ActionSave, offeredActions } from './action-rules';
 import type { ActiveEntry } from './character';
-import { entryRolls, uniqueId } from './entry-rolls';
+import { takenRollIds, uniqueId } from './entry-rolls';
 import { type CharacterSheet, spellValueOf } from './stats';
 
 export type ActionSaveRoll = {
@@ -25,9 +25,10 @@ function difficultyOf({ dc }: ActionSave, { entry }: ActiveEntry, sheet: Charact
 }
 
 export function actionSaves(sheet: CharacterSheet): Map<string, ActionSaveRoll> {
-  const taken = new Set(entryRolls(sheet).flatMap(({ rolls }) => rolls.map(({ id }) => id)));
+  const offers = offeredActions(sheet);
+  const taken = takenRollIds(sheet, offers.map(({ active, rule }) => actionId(active.entry.id, rule.id)));
   const found = new Map<string, ActionSaveRoll>();
-  for (const offered of offeredActions(sheet)) {
+  for (const offered of offers) {
     const { active, rule } = offered;
     if (!rule.save) {
       continue;

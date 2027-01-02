@@ -77,6 +77,7 @@ function newOffers(
     isShownTogether: () => true,
     isOpen: isNew,
     sharesLists: true,
+    isAtOwnLevel: true,
   });
 }
 

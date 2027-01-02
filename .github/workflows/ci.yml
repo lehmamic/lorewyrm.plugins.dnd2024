@@ -65,3 +65,8 @@ jobs:
 
       - name: Check the memory limit of the server
         run: npm run check:engine
+
+      - name: Check the printed sheet
+        run: node tools/print/check-print.ts
+        env:
+          CHROME_PATH: /usr/bin/google-chrome

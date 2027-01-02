@@ -26,13 +26,12 @@ function raisedScores({ choices }: ActiveEntry, { character }: ActiveCharacter):
 function givenBy(background: ActiveEntry, active: ActiveCharacter, type: 'feat' | 'skill' | 'tool') {
   return active.entries
     .filter(
-      ({ entry, sources }) =>
-        entry.type === type &&
-        sources.some(
+      (found) =>
+        found.sources.some(
           (source) =>
             ownerOf(source) === background.entry.id &&
             (type === 'feat' || (source.role !== undefined && proficient.includes(source.role))),
-        ),
+        ) && found.entry.type === type,
     )
     .map(({ entry }) => entry.name);
 }

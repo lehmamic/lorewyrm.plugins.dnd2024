@@ -18,7 +18,7 @@ import { isRestrictable } from './choice-rules';
 import { listPicks, type OfferedChoice, proficiencyElsewhere } from './choices';
 import { fitsFilter } from './entry-filter';
 import { optionTexts } from './option-texts';
-import { namedOrigin, originOf } from './origins';
+import { levelOf, namedOrigin, originOf } from './origins';
 import { clamp, plainText } from './plain-text';
 import { castingAbilityChoice, isGrant, isRepeatable, pickOfChoice, sourcesOfChoice, timesOf } from './repeated-entries';
 import { paragraphText } from './species-options';
@@ -36,6 +36,8 @@ const listedIds: Record<string, string[]> = {
   skill: skillTable.map(({ id }) => id),
   tool: toolTable.map(({ id }) => id),
 };
+// Why: the engine of the server pays for each entry that it reads, and the plugin carries the skills and tools of the SRD.
+const listedEntries = new Map<string, Entry>([...skillTable, ...toolTable].map((entry) => [entry.id, entry]));
 
 type Noun = 'skill' | 'tool' | 'cantrip' | 'spell' | 'feat' | 'language' | 'weapon' | 'option';
 
@@ -303,7 +305,7 @@ function groups(key: string, choice: PickChoice, active: ActiveCharacter, host: 
   const ids = [...new Set([...listed, ...picked])];
   return Object.fromEntries(
     ids.flatMap((id) => {
-      const entry = active.find(id);
+      const entry = listedEntries.get(id) ?? active.find(id);
       const group = entry && fitsFilter(entry, choice.from) ? groupOf(entry, host) : undefined;
       return group ? [[id, { group }] as const] : [];
     }),
@@ -311,7 +313,7 @@ function groups(key: string, choice: PickChoice, active: ActiveCharacter, host: 
 }
 
 function knownProficiencies(
-  { key, isTaken }: OfferedChoice,
+  { key, isTaken, until }: OfferedChoice,
   declared: EntryFilter | undefined,
   active: ActiveCharacter,
   host: HostApiV1,
@@ -319,7 +321,7 @@ function knownProficiencies(
   if (!declared) {
     return [];
   }
-  return ownedEntries(declared, proficiencyElsewhere(active, key), isTaken, active, host);
+  return ownedEntries(declared, proficiencyElsewhere(active, key), isTaken, active, host, until);
 }
 
 function ownedEntries(
@@ -328,6 +330,7 @@ function ownedEntries(
   isTaken: OfferedChoice['isTaken'],
   active: ActiveCharacter,
   host: HostApiV1,
+  until?: number,
 ): NonNullable<ChoiceState['owned']> {
   const owned: NonNullable<ChoiceState['owned']> = [];
   // Why: loops without callbacks, because every choice of a step comes here and the engine pays for each call.
@@ -338,7 +341,11 @@ function ownedEntries(
     let source: EntryOrigin | undefined;
     for (let index = 0; index < sources.length; index++) {
       const candidate = sources[index]!;
-      if ((!source || (!isGrant(source) && isGrant(candidate))) && isElsewhere(candidate, entry)) {
+      if (
+        (!source || (!isGrant(source) && isGrant(candidate))) &&
+        isElsewhere(candidate, entry) &&
+        (until === undefined || levelOf(candidate, active) <= until)
+      ) {
         source = candidate;
       }
     }
@@ -384,7 +391,7 @@ export function withFeatChoices(
 ): StepOptions {
   const feats = new Map(
     active.entries
-      .filter(({ entry }) => entry.type === 'feat')
+      .filter((found) => found.entry.type === 'feat')
       .flatMap((found) => found.choices.map((open) => [open.key, { found, open }] as const)),
   );
   const states = offers.flatMap((offer) => {
@@ -406,7 +413,7 @@ export function withProficiencies(
     if (offer.pickedIn !== undefined || choice.type !== 'pick' || (role !== 'proficiency' && role !== 'expertise')) {
       return [];
     }
-    const { key, wholeFilter, isTaken } = offer;
+    const { key, wholeFilter, isTaken, until } = offer;
     const isElsewhere =
       role === 'proficiency'
         ? proficiencyElsewhere(active, key)
@@ -414,7 +421,7 @@ export function withProficiencies(
     const before = options.states?.[key];
     const hasGroups = offeredTypes(wholeFilter, active).includes('skill');
     const grouped = hasGroups ? groups(key, choice, active, host) : {};
-    const owned = wholeFilter ? ownedEntries(wholeFilter, isElsewhere, isTaken, active, host) : [];
+    const owned = wholeFilter ? ownedEntries(wholeFilter, isElsewhere, isTaken, active, host, until) : [];
     const state: ChoiceState = {
       ...before,
       ...(Object.keys(grouped).length > 0 ? { options: { ...before?.options, ...grouped } } : {}),

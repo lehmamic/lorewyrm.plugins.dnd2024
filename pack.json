@@ -3075,6 +3075,7 @@
       "entryLevels": {
         "choice": "class",
         "entries": { "types": ["class"] },
+        "characterLevel": { "types": ["feat"] },
         "later": {
           "withoutRoles": ["proficiency"],
           "withoutChoices": ["equipment"],

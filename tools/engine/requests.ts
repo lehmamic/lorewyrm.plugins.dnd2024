@@ -19,6 +19,7 @@ import { classOf, ofType, severalClasses } from '../../src/test/play-every-subcl
 import { withEverySwap } from '../../src/test/swaps';
 import { options } from '../../src/workflow';
 import { offeredLists } from '../release/offered-lists.ts';
+import { everyCombination, wearingMagicItems } from './several-classes';
 
 export type EngineRequest = {
   character: string;
@@ -28,6 +29,7 @@ export type EngineRequest = {
   locale?: string;
   offered?: StepRequest['offered'];
   expectsNoIssue: boolean;
+  limit?: number;
 };
 
 type PluginWorkflow = NonNullable<PluginPack['workflows']>[number];
@@ -113,9 +115,36 @@ function sheetRequest(name: string, operation: PluginOperation, input: unknown):
   return { character: name, group: operation, operation, input, expectsNoIssue: false };
 }
 
+const classesOf = ({ entries }: CharacterDraft) =>
+  entries.filter(({ id }) => packEntries.find((entry) => entry.id === id)?.type === 'class').map(({ id }) => id);
+
+// Why: README.md lists these sheets with their values.
+const listedLimit = 28;
+const listedFrom: Record<string, number> = {
+  'dnd-2024:class:druid': 12,
+  'dnd-2024:class:warlock': 13,
+  'dnd-2024:class:sorcerer': 17,
+  'dnd-2024:class:wizard': 17,
+  'dnd-2024:class:bard': 20,
+  'dnd-2024:class:cleric': 20,
+  'dnd-2024:class:paladin': 20,
+};
+const severalClassesFrom = 6;
+
+function isListed(character: CharacterDraft): boolean {
+  const classes = classesOf(character);
+  const from = classes.length > 1 ? severalClassesFrom : listedFrom[classes[0]!];
+  const isCopying = classes.length > 1 && Boolean(character.additions?.length);
+  return (character.level ?? 1) >= (from ?? Infinity) || isCopying;
+}
+
+function deriveRequest(name: string, character: CharacterDraft, group = 'deriveStats'): EngineRequest {
+  return { ...sheetRequest(name, 'deriveStats', character), group, ...(isListed(character) ? { limit: listedLimit } : {}) };
+}
+
 function sheetRequests(name: string, character: CharacterDraft): EngineRequest[] {
   return [
-    sheetRequest(name, 'deriveStats', character),
+    deriveRequest(name, character),
     sheetRequest(name, 'describeRolls', { character }),
     sheetRequest(name, 'validateChoices', character),
     sheetRequest(name, 'holding', { character, ...bastion }),
@@ -343,6 +372,32 @@ function hazardRequests(): EngineRequest[] {
   );
 }
 
+const wizardId = 'dnd-2024:class:wizard';
+
+// Why: a wizard copies spells of the levels that its own wizard levels give slots for.
+function copiedUpTo(wizardLevels: number) {
+  const highest = Math.min(9, Math.ceil(wizardLevels / 2));
+  return packEntries
+    .filter(({ type, tags }) => type === 'spell' && tags?.includes('wizard') && tags.includes('leveled'))
+    .filter(({ data }) => Number(data?.level) <= highest)
+    .map(({ id }) => ({ id, as: 'spellbook' }));
+}
+
+function* combinationRequests(): Generator<EngineRequest> {
+  for (const plan of everyCombination()) {
+    const { draft } = playToLevel20({ ...plan, ...playedToLevel20[0]! });
+    const classes = [plan.classId, ...Object.values(plan.classAt ?? {})];
+    const name = `${[...new Set(classes)].map(nameOf).join(', ')}, level 20`;
+    const wizardLevels = classes.filter((id) => id === wizardId).length;
+    yield deriveRequest(name, draft, 'deriveStats several classes');
+    yield deriveRequest(`${name}, nine worn magic items`, wearingMagicItems(draft), 'deriveStats several classes');
+    if (wizardLevels > 0) {
+      const copying = { ...draft, additions: [...(draft.additions ?? []), ...copiedUpTo(wizardLevels)] };
+      yield deriveRequest(`${name}, every spell it can copy in the spellbook`, copying, 'deriveStats several classes');
+    }
+  }
+}
+
 export function* engineRequests(): Generator<EngineRequest> {
   for (const plan of ofType(packEntries, 'subclass').flatMap(plans)) {
     yield* requestsOf(plan);
@@ -352,4 +407,5 @@ export function* engineRequests(): Generator<EngineRequest> {
   }
   yield* higherStartRequests(higherStart);
   yield* hazardRequests();
+  yield* combinationRequests();
 }

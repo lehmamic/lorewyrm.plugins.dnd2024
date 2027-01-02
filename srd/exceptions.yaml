@@ -134,12 +134,6 @@
   extra: '2'
   missing: '1'
 - check: text
-  entry: dnd-2024:monster:night-hag
-  lang: de
-  reason: The German PDF misprints the damage. The English PDF, the average and the roll give 2d8+4.
-  extra: '5'
-  missing: '4'
-- check: text
   entry: dnd-2024:monster:noble
   lang: de
   reason: The German PDF misprints the damage. The English PDF, the average and the roll give 1d8+1.
@@ -218,12 +212,6 @@
   extra: '4,5'
   missing: '1,5'
 - check: book
-  name: monsters-a-z/monsters-a-z-k-n
-  lang: de
-  reason: 'Night Hag: The German PDF misprints the damage. The English PDF, the average and the roll give 2d8+4.'
-  extra: '5'
-  missing: '4'
-- check: book
   name: monsters-a-z/monsters-a-z-o-r
   lang: de
   reason: 'Ochre Jelly: The German PDF misprints the Blindsight as 36 m. The English PDF gives 60 feet, which is 18 m.'
@@ -283,6 +271,198 @@
   reason: The heading Leicht of the German PDF stands in the book as Licht, the name in its spell lists and texts.
   extra: ''
   missing: 'Licht'
+- check: text
+  entry: dnd-2024:feature:warlock-otherworldly-leap
+  lang: de
+  reason: 'The German PDF calls the spell Sprung also Springen. The book uses Sprung, the name of the spell that the link leads to.'
+  extra: 'Springen'
+  missing: 'Sprung'
+- check: text
+  entry: dnd-2024:feature:warlock-pact-magic
+  lang: de
+  reason: 'The German PDF calls the spell Verwünschung also Verwünschen. The book uses Verwünschung, the name of the spell that the link leads to.'
+  extra: 'Verwünschen'
+  missing: 'Verwünschung'
+- check: text
+  entry: dnd-2024:magic-item:oil-of-etherealness
+  lang: de
+  reason: 'The German PDF calls the spell Ätherische Gestalten also Körperlosigkeit. The book uses Ätherische Gestalten, the name of the spell that the link leads to.'
+  extra: 'Körperlosigkeit'
+  missing: 'Ätherische Gestalten'
+- check: text
+  entry: dnd-2024:magic-item:plate-armor-of-etherealness
+  lang: de
+  reason: 'The German PDF calls the spell Ätherische Gestalten also Körperlosigkeit. The book uses Ätherische Gestalten, the name of the spell that the link leads to.'
+  extra: 'Körperlosigkeit'
+  missing: 'Ätherische Gestalten'
+- check: text
+  entry: dnd-2024:magic-item:ring-of-jumping
+  lang: de
+  reason: 'The German PDF calls the spell Sprung also Springen. The book uses Sprung, the name of the spell that the link leads to.'
+  extra: 'Springen'
+  missing: 'Sprung'
+- check: text
+  entry: dnd-2024:monster:archmage
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to.'
+  extra: 'Fliegen'
+  missing: 'Flug'
+- check: text
+  entry: dnd-2024:monster:ghost
+  lang: de
+  reason: 'The German PDF calls the spell Ätherische Gestalten also Körperlosigkeit. The book uses Ätherische Gestalten, the name of the spell that the link leads to.'
+  extra: 'Körperlosigkeit'
+  missing: 'Ätherische Gestalten'
+- check: text
+  entry: dnd-2024:monster:glabrezu
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to.'
+  extra: 'Fliegen'
+  missing: 'Flug'
+- check: text
+  entry: dnd-2024:monster:incubus
+  lang: de
+  reason: 'The German PDF calls the spell Ätherische Gestalten also Körperlosigkeit. The book uses Ätherische Gestalten, the name of the spell that the link leads to.'
+  extra: 'Körperlosigkeit'
+  missing: 'Ätherische Gestalten'
+- check: text
+  entry: dnd-2024:monster:mage
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to.'
+  extra: 'Fliegen'
+  missing: 'Flug'
+- check: text
+  entry: dnd-2024:monster:night-hag
+  lang: de
+  reason: 'The German PDF misprints the damage. The English PDF, the average and the roll give 2d8+4. The German PDF calls the spell Ätherische Gestalten also Körperlosigkeit. The book uses Ätherische Gestalten, the name of the spell that the link leads to.'
+  extra: '5 … Körperlosigkeit'
+  missing: '4 … Ätherische Gestalten'
+- check: text
+  entry: dnd-2024:monster:rakshasa
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to.'
+  extra: 'Fliegen'
+  missing: 'Flug'
+- check: text
+  entry: dnd-2024:spell:guards-and-wards
+  lang: de
+  reason: 'The German PDF calls the spell Spinnennetz also Netz. The book uses Spinnennetz, the name of the spell that the link leads to.'
+  extra: 'Netz'
+  missing: 'Spinnennetz'
+- check: book
+  name: classes/warlock
+  lang: de
+  reason: 'The German PDF calls the spell Verwünschung also Verwünschen. The book uses Verwünschung, the name of the spell that the link leads to.'
+  extra: 'Verwünschen'
+  missing: 'Verwünschung'
+- check: book
+  name: classes/warlock
+  lang: de
+  reason: 'The German PDF calls the spell Sprung also Springen. The book uses Sprung, the name of the spell that the link leads to.'
+  extra: 'Springen'
+  missing: 'Sprung'
+- check: book
+  name: classes/barbarian
+  lang: de
+  reason: 'The German PDF calls the spell Sprung also Springen. The book uses Sprung, the name of the spell that the link leads to.'
+  extra: ''
+  missing: 'Sprung'
+- check: book
+  name: classes/druid
+  lang: de
+  reason: 'The German PDF calls the spell Sprung also Springen. The book uses Sprung, the name of the spell that the link leads to.'
+  extra: 'Springen'
+  missing: 'Sprung'
+- check: book
+  name: classes/ranger
+  lang: de
+  reason: 'The German PDF calls the spell Sprung also Springen. The book uses Sprung, the name of the spell that the link leads to.'
+  extra: 'Springen'
+  missing: 'Sprung'
+- check: book
+  name: classes/sorcerer
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to. The German PDF calls the spell Sprung also Springen. The book uses Sprung, the name of the spell that the link leads to.'
+  extra: 'Fliegen Springen'
+  missing: 'Flug Sprung'
+- check: book
+  name: classes/warlock
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to. The German PDF calls the spell Verwünschung also Verwünschen. The book uses Verwünschung, the name of the spell that the link leads to.'
+  extra: 'Fliegen Verwünschen'
+  missing: 'Flug Verwünschung'
+- check: book
+  name: classes/wizard
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to. The German PDF calls the spell Sprung also Springen. The book uses Sprung, the name of the spell that the link leads to.'
+  extra: 'Fliegen Springen'
+  missing: 'Flug'
+- check: book
+  name: spells/spell-descriptions-w-z
+  lang: de
+  reason: 'The German PDF calls the spell Spinnennetz also Netz. The book uses Spinnennetz, the name of the spell that the link leads to.'
+  extra: 'Netz'
+  missing: 'Spinnennetz'
+- check: book
+  name: magic-items/magic-items-a-z-h-q
+  lang: de
+  reason: 'The German PDF calls the spell Ätherische Gestalten also Körperlosigkeit. The book uses Ätherische Gestalten, the name of the spell that the link leads to.'
+  extra: 'Körperlosigkeit'
+  missing: 'Ätherische Gestalten'
+- check: book
+  name: magic-items/magic-items-a-z-r-t
+  lang: de
+  reason: 'The German PDF calls the spell Sprung also Springen. The book uses Sprung, the name of the spell that the link leads to.'
+  extra: 'Springen'
+  missing: 'Sprung'
+- check: book
+  name: magic-items/magic-items-a-z-r-t
+  lang: de
+  reason: 'The German PDF calls the spell Ätherische Gestalten also Körperlosigkeit. The book uses Ätherische Gestalten, the name of the spell that the link leads to.'
+  extra: 'Körperlosigkeit'
+  missing: 'Ätherische Gestalten'
+- check: book
+  name: monsters-a-z/monsters-a-z-g-j
+  lang: de
+  reason: 'The German PDF calls the spell Ätherische Gestalten also Körperlosigkeit. The book uses Ätherische Gestalten, the name of the spell that the link leads to.'
+  extra: 'Körperlosigkeit'
+  missing: 'Ätherische Gestalten'
+- check: book
+  name: monsters-a-z/monsters-a-z-g-j
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to.'
+  extra: 'Fliegen'
+  missing: 'Flug'
+- check: book
+  name: monsters-a-z/monsters-a-z-g-j
+  lang: de
+  reason: 'The German PDF calls the spell Ätherische Gestalten also Körperlosigkeit. The book uses Ätherische Gestalten, the name of the spell that the link leads to.'
+  extra: 'Körperlosigkeit'
+  missing: 'Ätherische Gestalten'
+- check: book
+  name: monsters-a-z/monsters-a-z-k-n
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to.'
+  extra: 'Fliegen'
+  missing: 'Flug'
+- check: book
+  name: monsters-a-z/monsters-a-z-k-n
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to.'
+  extra: 'Fliegen'
+  missing: 'Flug'
+- check: book
+  name: monsters-a-z/monsters-a-z-k-n
+  lang: de
+  reason: 'Night Hag: The German PDF misprints the damage. The English PDF, the average and the roll give 2d8+4. The German PDF calls the spell Ätherische Gestalten also Körperlosigkeit. The book uses Ätherische Gestalten, the name of the spell that the link leads to.'
+  extra: '5 … Körperlosigkeit'
+  missing: '4 … Ätherische Gestalten'
+- check: book
+  name: monsters-a-z/monsters-a-z-o-r
+  lang: de
+  reason: 'The German PDF calls the spell Flug also Fliegen. The book uses Flug, the name of the spell that the link leads to.'
+  extra: 'Fliegen'
+  missing: 'Flug'
 - check: text
   entry: dnd-2024:spell:demiplane
   lang: de

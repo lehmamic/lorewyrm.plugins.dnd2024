@@ -345,13 +345,13 @@
           "enum": ["attack", "save", "check", "damage", "duality", "roll-under", "pool"]
         },
         "ifAlready": {
-          "description": "A skill the character is already proficient in can be picked again. With expertise, such a pick gives Expertise in the skill.",
+          "description": "A skill the character is already proficient in can be picked again. With expertise, such a pick gives Expertise in the skill, and a skill with Expertise from elsewhere is not offered.",
           "type": ["string", "boolean"],
           "minLength": 1,
           "not": { "const": false }
         },
         "onlyIf": {
-          "description": "The choice is offered only when the character meets this condition.",
+          "description": "The choice is offered only when the character meets this condition. A stored pick counts only then, so a pick stays without effect while a correction takes the choice away.",
           "$ref": "#/$defs/Prerequisite"
         },
         "change": {
@@ -698,7 +698,7 @@
           "then": {
             "properties": {
               "class": {
-                "description": "The spells that the character has from this class or its subclass, not from a feat.",
+                "description": "The spells that the character has from this class or its subclass, or from a feat, species, or background whose spellList is the last part of this id.",
                 "$ref": "#/$defs/EntryId"
               },
               "tags": {
@@ -1580,6 +1580,11 @@
         "maxScore": {
           "description": "The highest score that the assign choices of the entry can reach, and up to which its value grants of mode add raise an ability score. A higher score stays. Not for items.",
           "type": "integer"
+        },
+        "spellList": {
+          "description": "The class whose spell list the spells of a feat, species, or background come from, as the last part of the id of the class, such as druid. Its spells count for a value rule that selects the spells of this class.",
+          "type": "string",
+          "minLength": 1
         },
         "spellcastingAbilityChoice": {
           "description": "The id of the choice of the entry whose answer is the spellcasting ability for its spells, such as an assign choice that raises an ability. Without it, the choice spellcasting-ability.",

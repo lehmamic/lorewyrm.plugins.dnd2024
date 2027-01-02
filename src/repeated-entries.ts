@@ -55,8 +55,8 @@ function hasAbilityChoice(entry: Entry): boolean {
   return !!entry.choices?.some(({ id }) => id === abilityChoiceOf(entry));
 }
 
-export function isGrant({ from }: Pick<EntryOrigin, 'from'>): boolean {
-  return !from.includes('#');
+export function isGrant(source: Pick<EntryOrigin, 'from'>): boolean {
+  return !source.from.includes('#');
 }
 
 /** How often the character takes the entry: once for each pick, and once for everything that gives it. */
@@ -84,12 +84,12 @@ export function sourcesOfChoice({ sources }: Sources, key: string): EntryOrigin[
 
 export function takesPick(
   choices: CharacterDraft['choices'],
-  { from, pick }: Pick<EntryOrigin, 'from' | 'pick'>,
+  source: Pick<EntryOrigin, 'from' | 'pick'>,
   id: string,
 ): boolean {
-  const around = splitPickKey(from).pick;
-  return numberedPicks(choices[from]?.entries ?? []).some(
-    (one) => one.id === id && pickWithin(around, one.pick) === (pick ?? 1),
+  const around = splitPickKey(source.from).pick;
+  return numberedPicks(choices[source.from]?.entries ?? []).some(
+    (one) => one.id === id && pickWithin(around, one.pick) === (source.pick ?? 1),
   );
 }
 

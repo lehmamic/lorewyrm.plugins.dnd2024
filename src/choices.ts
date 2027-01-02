@@ -420,8 +420,8 @@ type AllowedChange = { by: Entry['id']; change: ListChange };
 const changingOf: Known<boolean> = new WeakMap();
 type ListEntry = { id: string; data?: { listChanges?: ListChange[]; listLimits?: ListLimit[] } };
 
-function hasListRules({ data }: ListEntry): boolean {
-  return data?.listChanges !== undefined || data?.listLimits !== undefined;
+function hasListRules(entry: ListEntry): boolean {
+  return entry.data?.listChanges !== undefined || entry.data?.listLimits !== undefined;
 }
 
 type ListRules = { changes: AllowedChange[]; limits: ListLimit[] };
@@ -430,7 +430,8 @@ const listRulesOfActive = new WeakMap<ActiveCharacter, ListRules>();
 function listRules(active: ActiveCharacter): ListRules {
   let found = listRulesOfActive.get(active);
   if (!found) {
-    const ofEntries = active.entries.map(({ entry }) => entry as ListEntry).filter(hasListRules);
+    // Why: a page of the spell book gives only its spell, and reading the rest of its entry costs the engine.
+    const ofEntries = active.entries.flatMap((found) => (found.page ? [] : (found.entry as ListEntry))).filter(hasListRules);
     found = {
       changes: ofEntries.flatMap(({ id, data }) => (data?.listChanges ?? []).map((change) => ({ by: id, change }))),
       limits: ofEntries.flatMap(({ data }) => data?.listLimits ?? []),
@@ -514,6 +515,10 @@ function mayTakeFromRole(active: ActiveCharacter, from: string, role: string | u
 }
 
 const heldFor: Known<string[], ReadonlySet<string>> = new WeakMap();
+const heldFromFor: Known<Held, ReadonlySet<string>> = new WeakMap();
+
+/** The ids that are held elsewhere, with the level of the character that each is held from when it matters. */
+type Held = { ids: string[]; from?: number[] };
 const arrivalsOf: Known<{ from: string; level: number }[]> = new WeakMap();
 
 function arrivalsIn(active: ActiveCharacter, id: string): { from: string; level: number }[] {
@@ -531,6 +536,18 @@ function arrivalsIn(active: ActiveCharacter, id: string): { from: string; level:
     known.set(id, arrivals);
   }
   return arrivals;
+}
+
+function arrivalFrom(active: ActiveCharacter, id: string, from: string): number {
+  const sources = entriesById(active.entries).get(id)?.sources ?? [];
+  let level = Infinity;
+  for (let index = 0; index < sources.length; index++) {
+    if (sources[index]!.from === from) {
+      level = Math.min(level, levelOf(sources[index]!, active));
+    }
+  }
+  // Why: an origin without a known level counts from the start, as before the level of a choice counted.
+  return level === Infinity ? -Infinity : level;
 }
 
 function comesLater(active: ActiveCharacter, id: string, from: string, isOwn: (from: string) => boolean): boolean {
@@ -551,13 +568,12 @@ function comesLater(active: ActiveCharacter, id: string, from: string, isOwn: (f
 const picksOfShared = new WeakMap<ReadonlySet<string>, string[]>();
 
 function picksIn(active: ActiveCharacter, key: string, shared: ReadonlySet<string> | undefined): string[] {
-  const own = (member: string) => active.character.choices[member]?.entries ?? [];
   if (!shared) {
-    return own(key);
+    return active.character.choices[key]?.entries ?? [];
   }
   let picks = picksOfShared.get(shared);
   if (!picks) {
-    picks = [...shared].flatMap(own);
+    picks = [...shared].flatMap((member) => active.character.choices[member]?.entries ?? []);
     picksOfShared.set(shared, picks);
   }
   return picks;
@@ -569,21 +585,31 @@ function takenElsewhere(
   shared: ReadonlySet<string> | undefined,
   choice: PickChoice,
   rules: ChoiceRule[],
-  classId: string | undefined,
+  { classId, until }: Leveled,
 ): string[] {
-  const isElsewhereInList = (from: string) => (shared ? !shared.has(from) : from !== key);
+  const isInList = (from: string) => (shared ? shared.has(from) : from === key);
+  const isElsewhereInList = (from: string) => !isInList(from);
+  // Why: what the character gets after the level of the choice does not hold an option, as in a level-up at that level.
+  // Before the level of the character nothing arrives later, so the levels are worked out only for an earlier choice.
+  const isEarlier = until !== undefined && until < active.level;
+  const isElsewhere = (id: string, from: string) =>
+    !isInList(from) && (!isEarlier || arrivalFrom(active, id, from) <= until!);
+  if (!choice.grantAs) {
+    const types = exclusiveTypesOf(choice.from?.types ?? []);
+    return shared
+      ? remembered(heldFor, shared, `types ${types.join()}`, () => heldOfTypes(active, types, isElsewhereInList))
+      : heldOfTypes(active, types, isElsewhereInList);
+  }
   const picked = picksIn(active, key, shared);
   const isFixed = !isChangedAtRest(choice);
   const isOwn = (from: string) => !isElsewhereInList(from);
-  const staysValid = (id: string, froms: readonly string[], counts: (from: string) => boolean) => {
+  const isExcused = (id: string, from: string) =>
+    ((isFixed || !isChoiceKey(from)) && isGivenByChange(active, id, from)) ||
+    mayTakeFromRole(active, from, choice.grantAs) ||
+    comesLater(active, id, from, isOwn);
+  const staysValid = (id: string, froms: readonly string[], counts: (id: string, from: string) => boolean) => {
     for (let index = 0; index < froms.length; index++) {
-      const from = froms[index]!;
-      if (
-        counts(from) &&
-        !((isFixed || !isChoiceKey(from)) && isGivenByChange(active, id, from)) &&
-        !mayTakeFromRole(active, from, choice.grantAs) &&
-        !comesLater(active, id, from, isOwn)
-      ) {
+      if (counts(id, froms[index]!) && !isExcused(id, froms[index]!)) {
         return false;
       }
     }
@@ -591,53 +617,115 @@ function takenElsewhere(
   };
   if (choice.grantAs === 'cantrip') {
     // Why: a class and a feat may teach the same cantrip. The SRD has too few cleric cantrips to forbid it.
-    const counts = (from: string) => isElsewhereInList(from) && isFromFeat(from, active) === isFromFeat(key, active);
-    return holdersOf(active.entries, ['cantrip'], classId)
-      .filter((holder) => holder.froms.some(counts))
-      .filter((holder) => !picked.includes(holder.entry.id) || !staysValid(holder.entry.id, holder.froms, counts))
-      .map(({ entry }) => entry.id);
+    const counts = (id: string, from: string) =>
+      isElsewhere(id, from) && isFromFeat(from, active) === isFromFeat(key, active);
+    const held: string[] = [];
+    for (const { entry, froms } of holdersOf(active.entries, ['cantrip'], classId)) {
+      const { id } = entry;
+      if (picked.includes(id) ? !staysValid(id, froms, counts) : froms.some((from) => counts(id, from))) {
+        held.push(id);
+      }
+    }
+    return held;
   }
   if (choice.grantAs === 'proficiency') {
-    const isElsewhere = proficiencyElsewhere(active, key);
+    const isOtherProficiency = proficiencyElsewhere(active, key);
     return holdersOf(active.entries, ['proficiency'])
-      .filter(({ froms }) =>
-        froms.some((from) => isElsewhereInList(from) && isElsewhere({ from, role: 'proficiency' })),
+      .filter(({ entry, froms }) =>
+        froms.some(
+          (from) =>
+            isElsewhere(entry.id, from) &&
+            isOtherProficiency({ from, role: 'proficiency' }) &&
+            !(picked.includes(entry.id) && comesLater(active, entry.id, from, isOwn)),
+        ),
       )
-      .map(({ entry }) => entry.id);
+      .map((holder) => holder.entry.id);
   }
-  if (choice.grantAs) {
-    const drawsFromSpellbook = isFromSpellbook(rules);
-    const roles = drawsFromSpellbook ? [choice.grantAs] : (exclusiveRoles[choice.grantAs] ?? []);
-    const blocks = drawsFromSpellbook
-      ? (from: string) => isElsewhereInList(from) && spellbookPickOf(active, from) !== undefined
-      : isElsewhereInList;
-    const isHeldByBlocker = (froms: readonly string[]) =>
-      !drawsFromSpellbook || froms.some((from) => !isElsewhereInList(from) || blocks(from));
-    const heldElsewhere = () => {
-      const held: string[] = [];
-      for (const holder of holdersOf(active.entries, roles, classId)) {
-        const { id } = holder.entry;
-        if (picked.includes(id) ? !staysValid(id, holder.froms, blocks) : isHeldByBlocker(holder.froms)) {
-          held.push(id);
+  const drawsFromSpellbook = isFromSpellbook(rules);
+  const roles = drawsFromSpellbook ? [choice.grantAs] : (exclusiveRoles[choice.grantAs] ?? []);
+  const blocks = drawsFromSpellbook
+    ? (from: string) => !isInList(from) && spellbookPickOf(active, from) !== undefined
+    : isElsewhereInList;
+  // Why: choices of one list at other levels share what is held, and only the level it is held from differs.
+  const heldElsewhere = (): Held => {
+    const ids: string[] = [];
+    const levels: number[] = [];
+    for (const holder of holdersOf(active.entries, roles, classId)) {
+      const { id } = holder.entry;
+      const isPicked = picked.includes(id);
+      let from = Infinity;
+      for (let index = 0; index < holder.froms.length && from !== -Infinity; index++) {
+        const source = holder.froms[index]!;
+        if (!isPicked && isInList(source)) {
+          from = -Infinity;
+        } else if (blocks(source) && (!isPicked || !isExcused(id, source))) {
+          from = isEarlier ? Math.min(from, arrivalFrom(active, id, source)) : -Infinity;
         }
       }
-      return held;
-    };
-    return shared
-      ? remembered(heldFor, shared, `${roles.join()} ${choice.grantAs} ${isFixed} ${drawsFromSpellbook}`, heldElsewhere)
-      : heldElsewhere();
+      if (from !== Infinity) {
+        ids.push(id);
+        levels.push(from);
+      }
+    }
+    return isEarlier ? { ids, from: levels } : { ids };
+  };
+  const heldBy = ({ ids, from }: Held) => (from ? ids.filter((_, index) => from[index]! <= until!) : ids);
+  if (!shared) {
+    return heldBy(heldElsewhere());
   }
-  const types = (choice.from?.types ?? []).filter((type) => exclusiveTypes.includes(type));
-  return entriesOfTypes(active.entries, types)
-    .filter(({ entry, sources }) => !isRepeatable(entry) && sources.some(({ from }) => isElsewhereInList(from)))
-    .map(({ entry }) => entry.id);
+  const place = `${roles.join()} ${choice.grantAs} ${isFixed} ${drawsFromSpellbook} ${isEarlier}`;
+  const held = remembered(heldFromFor, shared, place, heldElsewhere);
+  return isEarlier ? remembered(heldFor, shared, `${place} ${until}`, () => heldBy(held)) : held.ids;
+}
+
+function exclusiveTypesOf(types: readonly string[]): string[] {
+  const found: string[] = [];
+  for (let index = 0; index < types.length; index++) {
+    if (exclusiveTypes.includes(types[index]!)) {
+      found.push(types[index]!);
+    }
+  }
+  return found;
+}
+
+function heldOfTypes(
+  active: ActiveCharacter,
+  types: readonly string[],
+  isElsewhere: (from: string) => boolean,
+): string[] {
+  const held: string[] = [];
+  const found = entriesOfTypes(active.entries, types);
+  for (let index = 0; index < found.length; index++) {
+    const { entry, sources } = found[index]!;
+    if (!isRepeatable(entry) && hasSourceElsewhere(sources, isElsewhere)) {
+      held.push(entry.id);
+    }
+  }
+  return held;
+}
+
+function hasSourceElsewhere(sources: readonly EntryOrigin[], isElsewhere: (from: string) => boolean): boolean {
+  for (let index = 0; index < sources.length; index++) {
+    if (isElsewhere(sources[index]!.from)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 const requiredOf: Known<string[]> = new WeakMap();
 const spellLevelTagsOf: Known<string[] | undefined> = new WeakMap();
 
 export function requiredRoles(rules: ChoiceRule[]): string[] {
-  return rules.flatMap(({ fromRole, requiresRole }) => fromRole ?? requiresRole ?? []);
+  const roles: string[] = [];
+  for (let index = 0; index < rules.length; index++) {
+    const { fromRole, requiresRole } = rules[index]!;
+    const role = fromRole ?? requiresRole;
+    if (role !== undefined) {
+      roles.push(role);
+    }
+  }
+  return roles;
 }
 
 function requiredIds(
@@ -695,7 +783,7 @@ function spellsGivenByClass(
     holdersOf(active.entries, [role])
       .filter(({ entry }) => !entry.tags?.includes(slug) && fitsFilter(entry, { types, tags: otherTags }))
       .filter(({ entry }) => entriesById(active.entries).get(entry.id)!.sources.some(isOfClass))
-      .map(({ entry }) => entry.id),
+      .map((holder) => holder.entry.id),
   );
   return { given, otherTags };
 }
@@ -712,7 +800,10 @@ function castersOf(active: ActiveCharacter): ActiveEntry[] {
   let casters = castersOfActive.get(active);
   if (!casters) {
     casters = active.entries.filter(
-      ({ entry, level }) => entry.progression && progressionValue(entry, level, 'maxSpellLevel') !== undefined,
+      (found) =>
+        !found.page &&
+        !!found.entry.progression &&
+        progressionValue(found.entry, found.level, 'maxSpellLevel') !== undefined,
     );
     castersOfActive.set(active, casters);
   }
@@ -816,11 +907,11 @@ function lockingOf(
   key: string,
   choice: Choice,
   rules: ChoiceRule[],
-  { classId }: Leveled,
+  { classId, until }: Leveled,
 ): Locking {
   const isOwn = isOwnChoice(active, key, choice);
   const role = rules.find((rule) => rule.lacksRole !== undefined)?.lacksRole;
-  return { isOwn, lacked: role === undefined ? noIds : new Set(lackedIds(active, role, isOwn, classId)) };
+  return { isOwn, lacked: role === undefined ? noIds : new Set(lackedIds(active, role, isOwn, classId, until)) };
 }
 
 type Locked = { locks: Lock[]; isAllLocked: boolean; isBlockedOnlyInStep?: boolean; countFree?: () => number };
@@ -831,7 +922,13 @@ const locksOfActive: Known<Lock[]> = new WeakMap();
 
 // Why: a picked entry lacks something only when its own choice does, not when it could not be picked once more.
 function withLackOfPicked(active: ActiveCharacter, key: string, locks: Lock[], context: LockContext): Lock[] {
-  const picked = picksIn(active, key, undefined).filter((id) => prerequisiteNoteOf(active.find(id)));
+  const picks = picksIn(active, key, undefined);
+  const picked: string[] = [];
+  for (let index = 0; index < picks.length; index++) {
+    if (prerequisiteNoteOf(active.find(picks[index]!))) {
+      picked.push(picks[index]!);
+    }
+  }
   if (picked.length === 0) {
     return locks;
   }
@@ -895,7 +992,7 @@ function locked(
     prerequisiteLevel,
     ownerLevel: leveled,
     type: filter.types?.length === 1 ? filter.types[0] : undefined,
-    isSourced: rules.some(({ fromRole, requiresRole }) => (fromRole ?? requiresRole) !== undefined),
+    isSourced: requiredRoles(rules).length > 0,
     isOwn,
     spellLevelTags: () => spellLevelTags(active, owner, leveled),
     owned,
@@ -918,25 +1015,16 @@ function locked(
   const picked = picksIn(active, key, undefined);
   // Why: the list follows the answered filter, which leaves out what is taken, and a stored character has no lists.
   const named = lacked.size > 0 ? picked.concat([...lacked].filter((id) => !picked.includes(id))) : picked;
-  const extras = named.filter((id) => {
-    // Why: a set of the candidates costs the engine more than it saves, because a choice has few picks.
-    const entry = candidates.includes(id) ? null : active.find(id);
-    return entry && fitsFilter(entry, whole);
-  });
+  const extras = extraIds(active, named, candidates, whole);
   const ofAll = extras.length > 0 ? ofCandidates.concat(locksOf(rules, extras, context)) : ofCandidates;
   const locks = withLackOfPicked(active, key, ofAll, context);
-  const isLeftNoneBy = (some: readonly Lock[]) => {
-    const unavailable = new Set(some.flatMap(({ ids }) => ids).concat(hidden));
-    return candidates.every((id) => unavailable.has(id)) && extras.every((id) => unavailable.has(id));
-  };
-  // Why: a later step can still meet a prerequisite, such as a cantrip, so prerequisites alone never block a choice.
-  const ofRules = ofAll.filter(({ rule }) => rule !== 'prerequisites' && rule !== 'pickLack');
-  const isAllLocked = ofRules.length > 0 && isLeftNoneBy(ofRules);
+  const ofRules = blockingLocks(ofAll);
+  const isAllLocked = ofRules.length > 0 && isLeftNoneBy(ofRules, hidden, candidates, extras);
   const always = isAllLocked ? ofAll.filter(({ rule }) => rulesOfEveryCharacter.includes(rule)) : [];
   return {
     locks,
     isAllLocked,
-    isBlockedOnlyInStep: isAllLocked && !(always.length > 0 && isLeftNoneBy(always)),
+    isBlockedOnlyInStep: isAllLocked && !(always.length > 0 && isLeftNoneBy(always, hidden, candidates, extras)),
     // Why: the app sends no list for a choice of an unpicked entry, so only what has to be held can be counted.
     countFree: () => {
       if (!rules.some(({ requiresRole }) => requiresRole !== undefined)) {
@@ -946,6 +1034,46 @@ function locked(
       return candidates.filter((id) => !unavailable.has(id)).length;
     },
   };
+}
+
+function extraIds(
+  active: ActiveCharacter,
+  named: readonly string[],
+  candidates: readonly string[],
+  whole: EntryFilter,
+): string[] {
+  const extras: string[] = [];
+  for (let index = 0; index < named.length; index++) {
+    const id = named[index]!;
+    // Why: a set of the candidates costs the engine more than it saves, because a choice has few picks.
+    const entry = candidates.includes(id) ? null : active.find(id);
+    if (entry && fitsFilter(entry, whole)) {
+      extras.push(id);
+    }
+  }
+  return extras;
+}
+
+// Why: a later step can still meet a prerequisite, such as a cantrip, so prerequisites alone never block a choice.
+function blockingLocks(locks: readonly Lock[]): Lock[] {
+  const blocking: Lock[] = [];
+  for (let index = 0; index < locks.length; index++) {
+    const { rule } = locks[index]!;
+    if (rule !== 'prerequisites' && rule !== 'pickLack') {
+      blocking.push(locks[index]!);
+    }
+  }
+  return blocking;
+}
+
+function isLeftNoneBy(
+  some: readonly Lock[],
+  hidden: readonly string[],
+  candidates: readonly string[],
+  extras: readonly string[],
+): boolean {
+  const unavailable = new Set(some.flatMap(({ ids }) => ids).concat(hidden));
+  return candidates.every((id) => unavailable.has(id)) && extras.every((id) => unavailable.has(id));
 }
 
 function namedIds(
@@ -988,17 +1116,19 @@ function narrowedFilter(
   const from = choice.from ?? {};
   const types = from.types ?? [];
   const rules = rulesOf(owner, choice.id);
-  const held = takenElsewhere(active, key, shared, choice, rules, leveled.classId);
+  const held = takenElsewhere(active, key, shared, choice, rules, leveled);
   const keepsSkills = choice.grantAs === 'proficiency' && rules.some(({ ifAlready }) => ifAlready);
-  const elsewhere = keepsSkills ? held.filter((id) => !id.includes(':skill:')) : held;
-  const doubles = refusedDoubles(active, { key, choice }, shared).filter((id) => !elsewhere.includes(id));
+  const elsewhere = keepsSkills
+    ? held.filter((id) => !id.includes(':skill:') || isExpertElsewhere(active, id, key))
+    : held;
+  const doubles = withoutIds(refusedDoubles(active, { key, choice }, shared), elsewhere);
   const others = types.includes('language') ? doubles.concat(ruleEntryIds.common) : doubles;
   const locking = locksOptions(rules) || isRestrictable(types) ? lockingOf(active, key, choice, rules, leveled) : undefined;
   const all = others.length > 0 ? elsewhere.concat(others) : elsewhere;
   const taken = locking && locking.lacked.size > 0 ? all.filter((id) => !locking.lacked.has(id)) : all;
   const isWeapon = types.length === 1 && types[0] === 'weapon';
   const fromRoles = requiredRoles(rules);
-  const isLockedByRole = rules.some(({ requiresRole }) => requiresRole !== undefined && !isSourceRole(requiresRole));
+  const isLockedByRole = isLockedByRoleOf(rules);
   const { given, otherTags } = isLockedByRole ? spellsGivenByClass(active, rules, from) : nothingGiven;
   const withRole = isWeapon ? undefined : requiredIds(active, rules, fromRoles, leveled);
   const required =
@@ -1014,11 +1144,7 @@ function narrowedFilter(
       ? from.ids
       : ids;
   const mayBeLanguage = types.length === 0 || types.includes('language');
-  const isUnpickable = (id: string) => {
-    const entry = active.find(id);
-    return !!entry && isUnpickableLanguage(entry);
-  };
-  const left = offeredIds?.filter((id) => !taken.includes(id) && !(mayBeLanguage && isUnpickable(id)));
+  const left = offeredIds && leftIds(active, offeredIds, taken, mayBeLanguage);
   const levels = isOfLeveledSpells(choice) ? spellLevelTags(active, owner, leveled) : undefined;
   const tagged = types.length === 1 && types[0] === 'language' ? pickableLanguages.anyTags : undefined;
   const anyTags = levels ?? from.anyTags ?? tagged;
@@ -1049,6 +1175,57 @@ function narrowedFilter(
     isBlockedOnlyInStep: !isNoneLeft && !!isBlockedOnlyInStep,
     countFree: countFree ?? (() => left?.length ?? Infinity),
   };
+}
+
+// Why: functions of their own and loops without callbacks, because every choice of a step comes to narrowedFilter, and
+// the engine pays for each callback that a call makes, also for one that it never calls.
+function isExpertElsewhere(active: ActiveCharacter, id: string, key: string): boolean {
+  return (
+    entriesById(active.entries)
+      .get(id)
+      ?.sources.some(({ from, role }) => role === 'expertise' && from !== key) === true
+  );
+}
+
+function withoutIds(ids: string[], others: readonly string[]): string[] {
+  const kept: string[] = [];
+  for (let index = 0; index < ids.length; index++) {
+    if (!others.includes(ids[index]!)) {
+      kept.push(ids[index]!);
+    }
+  }
+  return kept;
+}
+
+function isLockedByRoleOf(rules: readonly ChoiceRule[]): boolean {
+  for (let index = 0; index < rules.length; index++) {
+    const { requiresRole } = rules[index]!;
+    if (requiresRole !== undefined && !isSourceRole(requiresRole)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function leftIds(
+  active: ActiveCharacter,
+  ids: readonly string[],
+  taken: readonly string[],
+  mayBeLanguage: boolean,
+): string[] {
+  const left: string[] = [];
+  for (let index = 0; index < ids.length; index++) {
+    const id = ids[index]!;
+    if (!taken.includes(id) && !(mayBeLanguage && isUnpickableId(active, id))) {
+      left.push(id);
+    }
+  }
+  return left;
+}
+
+function isUnpickableId(active: ActiveCharacter, id: string): boolean {
+  const entry = active.find(id);
+  return !!entry && isUnpickableLanguage(entry);
 }
 
 function filterWith(filter: EntryFilter, anyTags: string[] | undefined, ids: string[] | undefined): EntryFilter {
@@ -1170,7 +1347,7 @@ export function located(active: ActiveCharacter, found: ActiveEntry, open: OpenC
 }
 
 // Why: a spell that was added to the spell book is no new one for a pick, but the same one picked before stays.
-function copiedPicks({ character }: ActiveCharacter, { key, choice }: OpenChoice): string[] {
+function copiedPicks(character: CharacterDraft, key: string, choice: Choice): string[] {
   if (!character.additions || choice.type !== 'pick' || choice.grantAs !== 'spellbook') {
     return [];
   }
@@ -1179,12 +1356,12 @@ function copiedPicks({ character }: ActiveCharacter, { key, choice }: OpenChoice
 }
 
 // Why: the picks of each time in one choice have a key of their own, and the SRD asks for another one each time.
-function locksOfTaken(active: ActiveCharacter, { choices }: ActiveEntry, { key, choice }: OpenChoice): Lock[] {
-  const ids = copiedPicks(active, { key, choice });
+function locksOfTaken(active: ActiveCharacter, found: ActiveEntry, place: OpenChoice): Lock[] {
+  const ids = copiedPicks(active.character, place.key, place.choice);
   // Why: a loop without a callback, because the engine pays for each call and a class has dozens of choices.
-  for (let index = 0; index < choices.length; index++) {
-    const open = choices[index]!;
-    if (open.choice.id === choice.id && open.key !== key && open.choice.type === 'pick') {
+  for (let index = 0; index < found.choices.length; index++) {
+    const open = found.choices[index]!;
+    if (open.choice.id === place.choice.id && open.key !== place.key && open.choice.type === 'pick') {
       ids.push(...selectedIds(active.character.choices[open.key]));
     }
   }
@@ -1252,8 +1429,56 @@ export function applicableChoices(active: ActiveCharacter): (OpenChoice & { foun
   return applicable;
 }
 
-function meetsRules(active: ActiveCharacter, { level }: ActiveEntry, rules: readonly ChoiceRule[]): boolean {
-  return rules.length === 0 || rules.every(({ onlyIf }) => !onlyIf || meetsPrerequisite(onlyIf, ownedOf(active, level)));
+function meetsRules(active: ActiveCharacter, found: ActiveEntry, rules: readonly ChoiceRule[]): boolean {
+  for (let index = 0; index < rules.length; index++) {
+    const { onlyIf } = rules[index]!;
+    if (onlyIf && !meetsPrerequisite(onlyIf, ownedOf(active, found.level))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function hasOnlyIf(rules: readonly ChoiceRule[]): boolean {
+  for (let index = 0; index < rules.length; index++) {
+    if (rules[index]!.onlyIf) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * The stored picks of choices that the character no longer meets the rules of, so that no step offers them.
+ * A choice is judged without its own pick, which `withoutPick` traces.
+ */
+export function closedChoiceKeys(active: ActiveCharacter, withoutPick: (key: string) => ActiveCharacter): string[] {
+  const closed: string[] = [];
+  for (let at = 0; at < active.entries.length; at++) {
+    const found = active.entries[at]!;
+    if (
+      found.choices.length === 0 ||
+      !hasOnlyIf((found.entry.data as { choiceRules?: ChoiceRule[] } | undefined)?.choiceRules ?? [])
+    ) {
+      continue;
+    }
+    for (let index = 0; index < found.choices.length; index++) {
+      const { key, choice } = found.choices[index]!;
+      const rules = rulesOf(found.entry, choice.id);
+      if (!active.character.choices[key] || !hasOnlyIf(rules)) {
+        continue;
+      }
+      if (!meetsRules(active, found, rules) || !metWithoutPick(withoutPick(key), key, rules)) {
+        closed.push(key);
+      }
+    }
+  }
+  return closed;
+}
+
+function metWithoutPick(other: ActiveCharacter, key: string, rules: readonly ChoiceRule[]): boolean {
+  const owner = other.entries.find(({ choices }) => choices.some((open) => open.key === key));
+  return !owner || meetsRules(other, owner, rules);
 }
 
 function withMetRules(active: ActiveCharacter): (OpenChoice & { found: ActiveEntry })[] {
@@ -1427,14 +1652,15 @@ function assignIssues(
 
 function pickIssues(
   active: ActiveCharacter,
-  { key, locks = [], until }: OfferedChoice,
+  offer: OfferedChoice,
   choice: PickChoice,
   selection: ChoiceSelection,
-  ownedFor: (isNew: boolean, prerequisites: Prerequisite) => Owned,
+  context: IssueContext,
   locked: ReadonlySet<string>,
   kept: readonly string[],
   { spared, unchanged, swappedAway }: Sparing,
 ): ChoiceIssue[] {
+  const { key, locks = [] } = offer;
   const issues: ChoiceIssue[] = [];
   const entries = selection.entries ?? [];
   const options = selection.options ?? [];
@@ -1444,60 +1670,132 @@ function pickIssues(
     issues.push({ choice: key, code: 'count-mismatch', params: { min, max } });
   }
   const doubles = picked > 0 && hasDoubles(active, choice) ? refusedDoubles(active, { key, choice }) : [];
-  const isKept = (id: string, index: number) =>
-    entries.slice(0, index + 1).filter((other) => other === id).length <= kept.filter((other) => other === id).length;
-  // Why: a release before offered the spell levels of the finished character, and such a pick stays valid.
-  const fits = (entry: Entry, index: number) =>
-    fitsFilter(entry, choice.from) ||
-    (until !== undefined &&
-      isOfLeveledSpells(choice) &&
-      isKept(entry.id, index) &&
-      fitsFilter(entry, { ...choice.from, anyTags: currentSpellLevels(active, key) }));
-  const outside = [
-    ...entries.filter((id, index) => {
-      if (spared.has(id)) {
-        return false;
-      }
-      const entry = active.find(id);
-      return (
-        locked.has(id) ||
-        doubles.includes(id) ||
-        !choice.from ||
-        !entry ||
-        !fits(entry, index) ||
-        isUnpickableLanguage(entry) ||
-        (entries.indexOf(id) !== index && !canTakeAgain(active, key, entry))
-      );
-    }),
-    ...options.filter(
-      (id, index) =>
-        !spared.has(id) &&
-        (locked.has(id) ||
-          doubles.includes(id) ||
-          !choice.options?.some((option) => option.id === id) ||
-          options.indexOf(id) !== index),
-    ),
-  ];
+  const outside: string[] = [];
+  for (let index = 0; index < entries.length; index++) {
+    const id = entries[index]!;
+    if (spared.has(id)) {
+      continue;
+    }
+    const entry = active.find(id);
+    if (
+      locked.has(id) ||
+      doubles.includes(id) ||
+      !choice.from ||
+      !entry ||
+      !fitsPick(active, offer, choice, entry, isKept(entries, kept, entry.id, index)) ||
+      isUnpickableLanguage(entry) ||
+      (entries.indexOf(id) !== index && !canTakeAgain(active, key, entry))
+    ) {
+      outside.push(id);
+    }
+  }
+  for (let index = 0; index < options.length; index++) {
+    const id = options[index]!;
+    if (
+      !spared.has(id) &&
+      (locked.has(id) || doubles.includes(id) || !hasOption(choice, id) || options.indexOf(id) !== index)
+    ) {
+      outside.push(id);
+    }
+  }
   if (outside.length > 0) {
     issues.push({ choice: key, code: 'not-allowed', params: { entries: outside.join(',') } });
   }
-  const lacking = locks.filter(({ rule }) => rule === 'pickLack').flatMap(({ ids }) => ids);
-  const unmet = entries.filter((id, index) => {
-    if (lacking.includes(id) && !outside.includes(id) && !isKept(id, index)) {
-      return true;
+  const unmet: string[] = [];
+  for (let index = 0; index < entries.length; index++) {
+    const id = entries[index]!;
+    if (isLacking(locks, id) && !outside.includes(id) && !isKept(entries, kept, id, index)) {
+      unmet.push(id);
+      continue;
     }
     const prerequisites = active.find(id)?.prerequisites;
-    const owned = prerequisites ? ownedFor(!isKept(id, index), prerequisites) : undefined;
+    const owned = prerequisites
+      ? ownedForPick(active, offer, context, !isKept(entries, kept, id, index), prerequisites)
+      : undefined;
     if (!prerequisites || !owned || outside.includes(id) || meets(prerequisites, owned)) {
-      return false;
+      continue;
     }
     // Why: a pick from before is refused only when what the player replaced is what it needs.
-    return !spared.has(id) || meetsPrerequisite(prerequisites, ownedWith(owned, swappedAway));
-  });
+    if (!spared.has(id) || meetsPrerequisite(prerequisites, ownedWith(owned, swappedAway))) {
+      unmet.push(id);
+    }
+  }
   if (unmet.length > 0) {
     issues.push({ choice: key, code: 'prerequisite-unmet', params: { entries: unmet.join(',') } });
   }
   return issues;
+}
+
+function timesIn(ids: readonly string[], id: string, end: number): number {
+  let times = 0;
+  for (let index = 0; index < end; index++) {
+    if (ids[index] === id) {
+      times++;
+    }
+  }
+  return times;
+}
+
+function isKept(entries: readonly string[], kept: readonly string[], id: string, index: number): boolean {
+  return timesIn(entries, id, index + 1) <= timesIn(kept, id, kept.length);
+}
+
+// Why: a release before offered the spell levels of the finished character, and such a pick stays valid.
+function fitsPick(
+  active: ActiveCharacter,
+  { key, until }: OfferedChoice,
+  choice: PickChoice,
+  entry: Entry,
+  wasKept: boolean,
+): boolean {
+  return (
+    fitsFilter(entry, choice.from) ||
+    (until !== undefined &&
+      isOfLeveledSpells(choice) &&
+      wasKept &&
+      fitsFilter(entry, { ...choice.from, anyTags: currentSpellLevels(active, key) }))
+  );
+}
+
+function hasOption(choice: PickChoice, id: string): boolean {
+  for (const option of choice.options ?? []) {
+    if (option.id === id) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isLacking(locks: readonly Lock[], id: string): boolean {
+  for (const { rule, ids } of locks) {
+    if (rule === 'pickLack' && ids.includes(id)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Why: a release before let a pick meet its prerequisite with its own increase or a later level, and it stays valid.
+function ownedForPick(
+  active: ActiveCharacter,
+  { key, choice, until }: OfferedChoice,
+  { before, isStep }: IssueContext,
+  isNew: boolean,
+  prerequisites: Prerequisite,
+): Owned {
+  const owner = leveledOf(active, ownerOf({ from: key }));
+  if (isStep && (isOfFeats(choice) || until !== undefined) && (isNew || before)) {
+    const ownLevel = until === undefined ? owner : leveledAt(active.classByLevel, owner, until);
+    const required = requiredLevel(active, ownLevel, choice);
+    const strict = ownedForPrerequisites(active, required, key);
+    if (
+      isNew ||
+      (!meets(prerequisites, strict) && meets(prerequisites, ownedForPrerequisites(before!(), required, key)))
+    ) {
+      return strict;
+    }
+  }
+  return ownedOf(active, requiredLevel(active, owner, choice).level);
 }
 
 function currentSpellLevels(active: ActiveCharacter, key: string): string[] | undefined {
@@ -1627,20 +1925,7 @@ export function choiceIssues(
           offer,
           choice,
           selection,
-          // Why: a release before let a pick meet its prerequisite with its own increase or a later level, and it stays valid.
-          (isNew, prerequisites) => {
-            const owner = leveledOf(active, ownerOf({ from: key }));
-            const { before, isStep } = context;
-            const current = () => ownedOf(active, requiredLevel(active, owner, choice).level);
-            if (!isStep || !(isOfFeats(choice) || until !== undefined) || (!isNew && !before)) {
-              return current();
-            }
-            const ownLevel = until === undefined ? owner : leveledAt(active.classByLevel, owner, until);
-            const required = requiredLevel(active, ownLevel, choice);
-            const strict = ownedForPrerequisites(active, required, key);
-            const wasMet = () => meets(prerequisites, ownedForPrerequisites(before!(), required, key));
-            return isNew || (!meets(prerequisites, strict) && wasMet()) ? strict : current();
-          },
+          context,
           refusedByRules(offer, context, active.character),
           sparedPicks(active.character, context.kept, key),
           sparingOf(active, offer, context.kept),

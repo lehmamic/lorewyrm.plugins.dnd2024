@@ -426,22 +426,31 @@ const listOf = <T>(value: unknown, read: (item: unknown) => T[]) => (Array.isArr
 
 const readActions = new WeakMap<Entry, EntryActions>();
 
+export function hasActionRules(id: string): boolean {
+  return id in table;
+}
+
 export function actionsOf(entry: Entry): EntryActions {
   const known = readActions.get(entry) ?? readEntryActions(entry);
   readActions.set(entry, known);
   return known;
 }
 
+const noActions: EntryActions = { actions: [], uses: [], recovers: [], ownUses: [], chosen: [] };
+
 // Why: a book layer replaces an entry with its data, and would lose what only the entry of the SRD says.
 function readEntryActions(entry: Entry): EntryActions {
   if (entry.type === 'monster') {
-    return { actions: [], uses: [], recovers: [], ownUses: [], chosen: [] };
+    return noActions;
   }
   type Raw = { actions?: unknown; uses?: unknown; recovers?: unknown; ownUses?: unknown; chosen?: unknown };
   const own = entry.data as Raw | undefined;
   const ofTable = (table as Record<string, Raw>)[entry.id];
   const collective = entry.type === 'magic-item' ? entry.data?.base : undefined;
   const ofCollective = isText(collective) ? (table as Record<string, Raw>)[collective] : undefined;
+  if (!ofTable && !ofCollective && !own?.actions && !own?.uses && !own?.recovers && !own?.ownUses && !own?.chosen) {
+    return noActions;
+  }
   const raw = (field: keyof Raw) => own?.[field] ?? ofTable?.[field] ?? ofCollective?.[field];
   return {
     actions: listOf(raw('actions'), readAction),
@@ -454,7 +463,7 @@ function readEntryActions(entry: Entry): EntryActions {
 
 export function pickedIn(choiceId: string, { choices }: ActiveEntry, { character }: ActiveCharacter): string[] {
   return choices
-    .filter(({ choice }) => choice.id === choiceId)
+    .filter((open) => open.choice.id === choiceId)
     .flatMap(({ key }) => {
       const selection = character.choices[key];
       const assigned = Object.entries(selection?.assign ?? {}).filter(([, amount]) => amount > 0);
@@ -484,9 +493,12 @@ function ownersOfResources(active: ActiveCharacter): Owners {
     return known;
   }
   const holders = active.entries
-    .flatMap(({ entry, classId }) =>
-      classId === undefined ? [] : actionsOf(entry).ownUses.map((resource) => ({ resource, classId, id: entry.id })),
-    )
+    .flatMap((found) => {
+      const { classId } = found;
+      return classId === undefined || found.page
+        ? []
+        : actionsOf(found.entry).ownUses.map((resource) => ({ resource, classId, id: found.entry.id }));
+    })
     .sort((one, other) => arrivalLevel(one.id, active) - arrivalLevel(other.id, active));
   const owners = new Map<string, string[]>();
   for (const { resource, classId } of holders) {
@@ -503,13 +515,30 @@ export function resourceKey(resource: string, { classId = '' }: ActiveEntry, act
 
 const onlyCopy: readonly number[] = [1];
 
+const copiesOfEntries = new WeakMap<readonly ActiveEntry[], ReadonlyMap<string, number>>();
+
+function copyCounts(entries: readonly ActiveEntry[]): ReadonlyMap<string, number> {
+  const known = copiesOfEntries.get(entries);
+  if (known) {
+    return known;
+  }
+  const counts = new Map<string, number>();
+  for (const { copies } of entries) {
+    for (const [resource, own] of copies ?? []) {
+      counts.set(resource, (counts.get(resource) ?? 0) + own.length);
+    }
+  }
+  copiesOfEntries.set(entries, counts);
+  return counts;
+}
+
 export function resourceCopies(
   resource: string,
   source: ActiveEntry,
   { active, entries }: CharacterSheet,
 ): readonly ResourceCopy[] {
   const key = resourceKey(resource, source, active);
-  const isOneOfSeveral = entries.flatMap(({ copies }) => copies?.get(resource) ?? []).length > 1;
+  const isOneOfSeveral = (copyCounts(entries).get(resource) ?? 0) > 1;
   return (source.copies?.get(resource) ?? onlyCopy).map((copy) => {
     const ofCopy = `${key}.copy${copy}`;
     return { copy: isOneOfSeveral ? copy : undefined, resource: copy > 1 && isResourceKey(ofCopy) ? ofCopy : key };

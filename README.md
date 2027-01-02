@@ -39,22 +39,46 @@ The folder `fixtures/content-packs/dnd-2024-classes` holds a sample pack with in
 
 ### The memory limit of the server
 
-The server runs the plugin in the JavaScript engine [Jint](https://github.com/sebastienros/jint) and stops a call that allocates more than 32 MB. Node and the browser have no such limit, so a step that is too expensive only fails on the server. `npm run check:engine` fails when a step needs more than 16 MB, which leaves room for the content of other packs. It also fails when a call throws, when it needs more than 5 million statements or a recursion deeper than 256, when a finished step of `create` still reports an issue, and when a step of `pack.json` was not measured.
+The server runs the plugin in the JavaScript engine [Jint](https://github.com/sebastienros/jint) and stops a call that allocates more than 64 MB. That limit is only a reserve: the plugin aims at 16 MB per call, which leaves room for the content of other packs. Node and the browser have no such limit, so a call that is too expensive only fails on the server. `npm run check:engine` fails when a step or `deriveStats` needs more than 16 MB, except for [the listed sheets](#sheets-above-16-mb), which fail above 28 MB. It also fails when a call throws, when it needs more than 5 million statements or a recursion deeper than 256, when a finished step of `create` still reports an issue, and when a step of `pack.json` was not measured.
 
 It has two parts:
 
 - `tools/engine/write-requests.ts` plays characters and writes the requests to `tools/engine/obj/`: every class with every species and background of the SRD at creation, and each class with two origins up to level 20, for `level-up` and `change-choices`. Four more characters, which together have every class, have levels in three classes. Each request has the lists of SRD ids that the app offers, because they count towards the limit too. For the finished level 20 characters it also writes `options` and `validateStep` of every step of `create`, because a change after a rest checks them. They are also measured with magic variants equipped. `holding` is measured for the finished characters with the rules and facilities of `fixtures/content-packs/dnd-2024-bastions`, `crafting` for the characters with magic variants and the item that casts the most spells, and `hazard` for every trap of the SRD in each range of levels and in both languages. The two origins are the most expensive ones: Tiefling with Acolyte, and Elf with Sage.
+- For every combination of two and three classes of the SRD, it plays a character to level 20, with ten and ten or six, seven, and seven levels, and writes `deriveStats` with and without nine worn magic items, of which the three that give spells are attuned.
 - `tools/engine/engine-check.csproj` runs each request in a new engine, with the package in `dist/` and the host scripts of `@lorewyrm/plugin-api`. It counts the bytes that the call allocates, without the setup of the engine. It also measures the `options` and `validateStep` cases of `golden.json`.
 
 The check does not measure [entries of a content pack that the plugin reads for a lock](#the-table-of-the-srd-and-the-lists-of-the-app). Each needs about 25 KB. With 136 made up entries the most expensive call needed 19 MB, and with 408 it needed 26 MB.
 
 The app asks for one recipe of `crafting` at a time, and so does the check. The API allows 100 in one request, which needed 21 MB with the items that cast the most spells.
 
-It prints the most expensive call of each step. `deriveStats`, `describeRolls`, and `validateChoices` are in the table without a limit. The time in the table depends on the machine and is not checked.
+It prints the most expensive call of each step. `describeRolls` and `validateChoices` are in the table without a limit. The time in the table depends on the machine and is not checked.
 
-For the wizards on level 5 it also adds every Wizard spell of the SRD to the spellbook. On higher levels such a character needs more than 16 MB: on level 20 the most expensive step needed 30 MB, close to the 32 MB of the server. With 40 added spells it needed 18 MB. Each spell of a content pack that a player adds counts too.
+For the wizards on level 5 it also adds every Wizard spell of the SRD to the spellbook. On higher levels such a character needs more than 16 MB: on level 20 the most expensive step needed 30 MB. With 40 added spells it needed 18 MB. Each spell of a content pack that a player adds counts too.
 
-The calls without a limit in the check grow faster with added spells. `deriveStats` of a wizard on level 20 needed 24 MB without any, 29 MB with 40, and 32 MB with 60. On level 5 it reached 32 MB with about 140.
+#### Sheets above 16 MB
+
+`deriveStats` cannot stay within 16 MB for these characters. `tools/engine/requests.ts` lists them, with a limit of 28 MB, from the first level on which the check measured more than 16 MB. The values are the highest of the check, with the SRD alone.
+
+| Character | Listed from level | Highest |
+|---|---|---|
+| Three classes | 6 | 25.9 MB |
+| Two classes | 6 | 24.5 MB |
+| Several classes with a wizard that copied every Wizard spell of the SRD it can into the spellbook | 1 | 25.8 MB |
+| Warlock | 13 | 19.1 MB |
+| Druid | 12 | 18.9 MB |
+| Wizard | 17 | 18.5 MB |
+| Sorcerer | 17 | 17.8 MB |
+| Cleric | 20 | 16.9 MB |
+| Bard | 20 | 16.7 MB |
+| Paladin | 20 | 16.2 MB |
+
+The check plays characters with two classes only to level 20, with a median of 19.4 MB, and those with three classes on every level. Nine worn magic items, of which the three that give spells are attuned, change a sheet by less than 1 MB. The reasons are the same for all of them:
+
+- The host makes a new string of each entry that the plugin reads and parses it. The sheet needs every entry of the character, about 28 KB each. A character with three classes on level 20 has about 170 of them, which is about 5.5 MB.
+- `traceEntries` of `@lorewyrm/plugin-api` traces these entries for about 4.5 MB.
+- The sheet goes over every spell and feature several times: for the inventory, the value rules, the resources, the actions, and the rolls. Each pass costs 0.1 to 0.5 MB, and none of them is a waste that could go.
+
+Spells and features add up, so the casters with the most spells come first, and several classes have the entries of each of them. A spell of the SRD in the spellbook that the wizard only copied is not read for the sheet: its level comes from `src/candidates.json`, and it stays out of the other passes. A copied spell of a content pack costs about 31 KB to read, because the list of entries shows its level. The steps still read every page.
 
 Some things cost much more in this engine than they look. A call of `JSON.parse` needs about 6 KB, however short its text is. Taking an object apart, as in `for (const { entry } of entries)` or `({ entry }) => …`, needs about 200 bytes each time, which adds up in a loop over all entries of a character. A plain loop with `found.entry` needs nothing. Each `for (const … of …)` needs about 360 bytes, also for an empty list, and each new callback about 280. So a loop inside of another loop counts with an index. An entry without `grants`, `choices`, and `progression`, such as a spell, is left out while the API traces the character, because its empty lists cost about 5 KB.
 
@@ -529,7 +553,7 @@ Hit Dice of one kind are the resource `hitDice` with the sides `hitDie.sides`. W
 
 When two classes have a resource or a column of the class table with the same name, the higher one counts. Uses that the rules give to one class, as "this class's Channel Divinity" does, stay apart: `data.ownUses` of the feature names the resource, and the class that gets it second has it as `<resource>.<class>`, such as `channelDivinity.paladin`. `pack.json` needs a label for this key.
 
-One limit remains for content packs. When a class gives a feat, the app compares the `level` of the choices and progression steps of this feat with the level in the class. The plugin uses the level of the character for everything else in the feat.
+The `entryLevels` of `level-up` list feats under `characterLevel`, so the app also counts the `level` of the choices and progression steps of a feat by the level of the character, also when a class gives the feat. A choice that a feat brings at a later level is asked in the level-up to it. A character of level 20 makes a choice that it missed, for example after a content pack added it, in Change choices: the step of the choice offers it as open.
 
 #### Spells of several classes
 
@@ -1003,7 +1027,7 @@ A facility names its `kind`. The app does not offer a facility without a `kind`,
 - **Orders.** Each slug of `activities` is an order of the rules. The facility changes one with an entry of the same `id` in `orders`, or offers several variants of it with other ids and the slug in `activity`. A variant takes from the order of the rules what it does not say itself. `sizes` limits it to these sizes. An order needs a name from the rules or the facility, because the plugin cannot read the names in `facets`. Without one it is left out.
 - **Requirements.** The facility is locked, with the reason, below its `level` and while the character does not meet the `prerequisites` of the entry. `data.prerequisiteNote` is for what no field can express. The bastion shows it with the hint that nobody checks it, and it locks nothing.
 
-A facility with `prerequisites` costs the server about 0.25 MB at level 20 and one without them 0.15 MB, on top of 10 MB for the first one with `prerequisites`. So 60 facilities that all have some need 25 of the 32 MB, see [The memory limit of the server](#the-memory-limit-of-the-server).
+A facility with `prerequisites` costs the server about 0.25 MB at level 20 and one without them 0.15 MB, on top of 10 MB for the first one with `prerequisites`. So 60 facilities that all have some need 25 MB, see [The memory limit of the server](#the-memory-limit-of-the-server).
 
 Money in this data has a whole `amount` and one of the currencies `cp`, `sp`, `ep`, `gp`, and `pp`. The schema describes the fields. Check the pack against it: `lorewyrm pack validate` does not, and one wrong value, such as an unknown currency, makes the app refuse the whole bastion. The schema cannot check whether a `kind`, a size, or an order exists in the rules: the plugin leaves out what refers to nothing. `fixtures/content-packs/dnd-2024-bastions` holds an invented pack with all of it.
 
@@ -1091,7 +1115,7 @@ Class features, species traits, and feats print their `summary` after the name. 
 
 When a list does not fit its block, the app uses empty space of the blocks above and below, then a smaller text, and only then shortens the short texts. So the blocks have the heights that a character of level 10 needs. At level 20, some classes with many features or feats get shortened texts, more often in German. So does a character of level 10 whose armor prints hints below the class features, such as a missing training. A part with a `height` in `pack.json` never gets more than that, so give it the room that its longest text needs.
 
-`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield, and with six of the magic items worn. Four characters of level 10 with two classes are checked too. They have more features than one class, so their texts may be shortened. What the magic items change stands below the proficiencies. It needs Chrome or Chromium, or `CHROME_PATH` set to its program, and does not run in CI. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
+`npm run check:print` checks this for characters of level 10 and 20 of every class, with eight magic items more than they start with, and at level 10 also in plate armor with a shield, and with six of the magic items worn. Four characters of level 10 with two classes are checked too. They have more features than one class, so their texts may be shortened. What the magic items change stands below the proficiencies. It needs Chrome or Chromium, or `CHROME_PATH` set to its program. CI runs it with the Chrome of the runner. It writes the sheets as PDF to `tools/print/obj/`. It fails when a block has no room for its content, when a text of a level 10 character without armor hints is shortened, or when a sheet does not have two pages.
 
 The npm packages do not contain the print view of the app. The check follows the rules in the section "Print" of the README of `@lorewyrm/plugin-api`, with its own fonts, margins, and spacing. It shows whether the blocks have the right sizes, not how the app draws them. Print a character in the app to see that.
 

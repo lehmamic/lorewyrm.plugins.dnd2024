@@ -13,6 +13,7 @@ export const classLevels: EntryLevels = {
   workflow: levelUpWorkflow,
   choice: 'class',
   entries: { types: ['class'] },
+  characterLevel: { types: ['feat'] },
   later: { withoutRoles: ['proficiency'], withoutChoices: ['equipment'], data: 'multiclass' },
 };
 
@@ -120,11 +121,20 @@ export function classesOf(
 }
 
 export function distinctClasses(byLevel: ClassTimeline): Entry[] {
-  return byLevel.filter((entry, index) => index === 0 || byLevel.findIndex(({ id }) => id === entry.id) === index);
+  const ids: string[] = [];
+  const distinct: Entry[] = [];
+  for (let index = 0; index < byLevel.length; index++) {
+    const entry = byLevel[index]!;
+    if (!ids.includes(entry.id)) {
+      ids.push(entry.id);
+      distinct.push(entry);
+    }
+  }
+  return distinct;
 }
 
 export function classLevel(byLevel: ClassTimeline, classId: string): number {
-  return byLevel.filter(({ id }) => id === classId).length;
+  return byLevel.filter((entry) => entry.id === classId).length;
 }
 
 export function leveledAt(byLevel: ClassTimeline, { level, classId }: Leveled, until: number): Leveled {

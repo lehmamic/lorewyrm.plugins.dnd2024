@@ -124,14 +124,11 @@ function readAbilities(data: StatblockValues) {
 
 function readSize(size: unknown) {
   const candidates = (Array.isArray(size) ? size : [size]).map((value) => text(value).toLowerCase());
-  if (candidates.length > 2) {
-    return undefined;
+  if (candidates.length === 2) {
+    return candidates.includes('small') && candidates.includes('medium') ? 'small-or-medium' : undefined;
   }
-  const id =
-    candidates.length === 2 && candidates.includes('small') && candidates.includes('medium')
-      ? 'small-or-medium'
-      : candidates[0]!;
-  return (sizes as readonly string[]).includes(id) ? id : undefined;
+  const [id] = candidates;
+  return candidates.length === 1 && (sizes as readonly string[]).includes(id!) ? id : undefined;
 }
 
 function readTypeLine(subtitle: string, data: StatblockValues) {

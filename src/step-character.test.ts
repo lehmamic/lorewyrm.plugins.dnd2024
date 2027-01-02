@@ -64,6 +64,7 @@ describe('the offers of a step', () => {
           isShownTogether: (pick, offer) => isOfSpells(pick) === isOfSpells(offer),
           isOpen: isNew,
           sharesLists: true,
+          isAtOwnLevel: true,
         });
         for (const step of steps) {
           const expected = all.filter((offer) => isOfSpells(offer) === (step === LevelUpStep.Spells));
